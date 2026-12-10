@@ -11,8 +11,8 @@ use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The agent that runs a task cancels it with its reason; a run that moved on since it was read and a task that

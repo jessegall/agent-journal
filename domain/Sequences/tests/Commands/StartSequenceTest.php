@@ -13,10 +13,10 @@ use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * An agent starts a run in its session: the run runs at its first step, follows the agent and puts its state on the

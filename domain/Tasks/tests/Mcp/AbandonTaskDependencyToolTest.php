@@ -10,11 +10,11 @@ use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Mcp\Tools\AbandonTaskDependencyTool;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsMcpTool(AbandonTaskDependencyTool::class)]
 final class AbandonTaskDependencyToolTest extends McpToolEntryTestCase

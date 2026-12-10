@@ -8,8 +8,8 @@ use Domain\Sequences\Commands\CancelSequence\CancelSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A running sequence is cancelled and stays at the step it reached.

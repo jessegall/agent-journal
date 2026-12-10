@@ -8,12 +8,12 @@ use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A search opens a task's Logs at one line, by the line's own address.

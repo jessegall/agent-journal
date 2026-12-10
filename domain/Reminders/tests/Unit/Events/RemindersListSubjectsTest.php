@@ -7,7 +7,7 @@ namespace Domain\Reminders\Tests\Unit\Events;
 use App\Http\Enums\PageData;
 use Domain\Reminders\Events\ReminderChanged;
 use Domain\Reminders\Tests\TestCase;
-use Tests\Support\Assertions\AssertsListSubjects;
+use Tests\Deprecated\Support\Assertions\AssertsListSubjects;
 
 /**
  * A new reminder refreshes the reminders list and no other.

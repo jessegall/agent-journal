@@ -8,8 +8,8 @@ use Domain\Plans\Commands\RecordPlanProgress\RecordPlanProgressCommand;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A plan keeps the task counts it is given.

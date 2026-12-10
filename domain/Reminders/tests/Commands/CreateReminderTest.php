@@ -10,8 +10,8 @@ use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A user makes a reminder of their own with its title and due time, open until it is finished.

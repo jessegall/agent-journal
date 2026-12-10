@@ -9,11 +9,11 @@ use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Illuminate\Support\Str;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner sends a message into one of their chats, with the files attached to it.

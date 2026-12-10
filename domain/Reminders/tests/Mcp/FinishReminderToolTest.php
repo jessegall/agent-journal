@@ -9,11 +9,11 @@ use Domain\Reminders\Commands\FinishReminder\FinishReminderCommand;
 use Domain\Reminders\Mcp\Tools\FinishReminderTool;
 use Domain\Reminders\RemindersDomain;
 use Domain\Reminders\Tests\Fixtures\ReminderFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent finishes one of its reminders.

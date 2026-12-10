@@ -16,8 +16,8 @@ use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The user removes a rule that holds, and it stops holding; an agent may not remove one, and a rule that is not there

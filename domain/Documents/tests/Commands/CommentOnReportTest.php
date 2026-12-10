@@ -10,9 +10,9 @@ use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A reader comments on a report named by its number or id, as themselves; a report that is not there is refused

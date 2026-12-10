@@ -12,9 +12,9 @@ use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Scripts\Models\ScriptRun;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stop of a session on a profile with a STOP script starts one run for the stop and suspends it while the workspace

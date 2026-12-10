@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests;
 
 use Domain\Chat\ChatDomain;
-use Tests\Support\DomainBoot;
-use Tests\TestCase as BaseTestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase as BaseTestCase;
 
 /**
  * The base of every test of the Chat domain, so what all of them share has one place.

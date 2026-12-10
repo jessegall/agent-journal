@@ -29,12 +29,12 @@ use Domain\Documents\Models\Document;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestProjectFactory;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\TestProjectFactory;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * An agent proposes sharing a document it may read and learns only the proposal's number and status; it may not create

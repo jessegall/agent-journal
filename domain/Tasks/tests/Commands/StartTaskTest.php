@@ -42,10 +42,10 @@ use PhpOption\Option;
 use RuntimeException;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Tasks\FailsInsideStart;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * An agent starts a task: it opens the task's first run and holds the task, and a retry under the same key gets

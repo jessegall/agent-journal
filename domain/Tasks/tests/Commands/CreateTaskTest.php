@@ -8,9 +8,9 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * Creating a task files an open task of the project with its title and brief, takes the next task number and records

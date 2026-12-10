@@ -16,8 +16,8 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Domain\Plans\PlansDomain;
 use Tests\Fixtures\Hooks\Declarations\OwnerlessState;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * The declarations read at boot refuse a state event listener that no domain and not Core owns, naming it, as they

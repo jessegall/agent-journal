@@ -8,8 +8,8 @@ use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignee;
 use App\Support\Reflection\Reflector;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * An assignee is not an actor by contract.

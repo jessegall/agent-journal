@@ -17,11 +17,11 @@ use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Projects\OwnedWrite;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\NoProject;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\NoProject;
+use Tests\Deprecated\TestCase;
 
 /**
  * A command that writes a project's record passes only where its sender works: one selected project writes only

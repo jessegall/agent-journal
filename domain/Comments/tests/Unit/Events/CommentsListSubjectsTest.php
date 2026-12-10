@@ -8,7 +8,7 @@ use App\Http\Enums\PageData;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Tests\TestCase;
-use Tests\Support\Assertions\AssertsListSubjects;
+use Tests\Deprecated\Support\Assertions\AssertsListSubjects;
 
 /**
  * A posted comment refreshes the comments list and no other.

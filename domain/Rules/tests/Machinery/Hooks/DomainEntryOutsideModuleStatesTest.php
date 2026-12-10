@@ -9,8 +9,8 @@ use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\TestCase;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
-use Tests\Support\CommittedHookStack;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommittedHookStack;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * A module outside the domain folder, such as a paid or third-party one, declares its own state in its Domain class and

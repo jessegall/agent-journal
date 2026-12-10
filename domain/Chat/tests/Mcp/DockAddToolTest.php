@@ -16,11 +16,11 @@ use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent in a chat with the owner docks a record above their conversation.

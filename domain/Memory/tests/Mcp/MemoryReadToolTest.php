@@ -7,11 +7,11 @@ namespace Domain\Memory\Tests\Mcp;
 use Domain\Memory\Mcp\Tools\MemoryReadTool;
 use Domain\Memory\MemoryDomain;
 use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent reads one of its memories whole.

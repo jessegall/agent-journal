@@ -19,9 +19,9 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A report is filed under its own numbers, and a document number never selects it; it is linked once to each record it

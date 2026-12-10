@@ -19,8 +19,8 @@ use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The planner undoes their apply: the earlier waits come back, and with nothing left to undo, Undo is refused.

@@ -16,8 +16,8 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * A chat message's context menu, the Chat pilot: on an ordinary message in a chat the viewer is in it offers Reply and

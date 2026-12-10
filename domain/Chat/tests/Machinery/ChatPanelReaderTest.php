@@ -13,8 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\OptionalProp;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * Each opened branch, folded chat and subagent conversation is its own key, read only for the records the visit names;

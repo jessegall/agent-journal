@@ -6,7 +6,7 @@ namespace Domain\Memory\Tests;
 
 use Domain\Memory\MemoryDomain;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\TestCase as BaseTestCase;
+use Tests\Deprecated\TestCase as BaseTestCase;
 
 /**
  * The base of every test of the Memory domain, so what all of them share has one place.

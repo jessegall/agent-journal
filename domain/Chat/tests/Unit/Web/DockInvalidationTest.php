@@ -11,8 +11,8 @@ use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Listeners\BroadcastProtectedViewInvalidation;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\DockChanged;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * A dock change rereads both sides' pages through the page change, a revoked share sends every open page the signal

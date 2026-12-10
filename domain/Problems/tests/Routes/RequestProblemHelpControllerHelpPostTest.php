@@ -7,12 +7,12 @@ namespace Domain\Problems\Tests\Routes;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
 use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\ProblemsDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner's handoff reaches AskAboutProblem and the page gets back the chat; anyone else is refused before the

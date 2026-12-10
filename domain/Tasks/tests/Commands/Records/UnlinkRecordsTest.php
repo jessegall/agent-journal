@@ -10,11 +10,11 @@ use App\Records\Dtos\RecordPair;
 use App\Records\Models\Link;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
+use Tests\Deprecated\TestCase;
 
 /**
  * A reader takes away the link between two records, named either way round, and both records stay.

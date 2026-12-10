@@ -25,8 +25,8 @@ use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * A run shown in the conversation it started from: once it outlasts a quick command its card docks in that chat with

@@ -8,8 +8,8 @@ use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNot
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * An answer to an agent's question keeps a notice for that agent; an answer to a user's question keeps none.

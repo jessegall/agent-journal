@@ -14,8 +14,8 @@ use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A context start shows as a mark in the agent's chat: a session start is a checked line, a compaction a line across

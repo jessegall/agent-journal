@@ -6,7 +6,7 @@ namespace Domain\Memory\Tests\Unit;
 
 use Domain\Memory\MemoryDomain;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Assertions\AssertsDomainDeclarations;
+use Tests\Deprecated\Support\Assertions\AssertsDomainDeclarations;
 
 /**
  * The Memory domain describes itself, requires only the domains that were approved and exports its listed types.

@@ -17,9 +17,9 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Tests\TestCase;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * The owner opens a draft that a session left unsaveable as a new draft of its document, holding its text.

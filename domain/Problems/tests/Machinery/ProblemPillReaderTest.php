@@ -11,8 +11,8 @@ use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The owner's pages carry the problems summary; the console is read only when a reload asks for it, as a list

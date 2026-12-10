@@ -11,8 +11,8 @@ use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\ChatProblemHandoff;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * With Chat installed, a problem is handed over in the owner's ordinary pair chat with the agent: the route of a chat

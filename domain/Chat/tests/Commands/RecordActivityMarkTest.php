@@ -11,8 +11,8 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * Something an agent did beside talking shows in its own chat as one event line that reads the mark.

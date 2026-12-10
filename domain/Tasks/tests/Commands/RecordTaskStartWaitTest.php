@@ -9,8 +9,8 @@ use Domain\Tasks\Commands\RecordTaskStartWait\RecordTaskStartWaitCommand;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * An agent's wait to start a task is kept only while the task, read again under the lock, is unstarted and waits.

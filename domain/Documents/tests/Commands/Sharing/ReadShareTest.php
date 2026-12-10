@@ -27,12 +27,12 @@ use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestProjectFactory;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestProjectFactory;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Throwable;
 
 /**

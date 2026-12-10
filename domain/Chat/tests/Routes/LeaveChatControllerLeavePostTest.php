@@ -7,11 +7,11 @@ namespace Domain\Chat\Tests\Routes;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use Domain\Chat\ChatDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A member leaves a group chat, with the payload the page records.

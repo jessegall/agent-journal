@@ -20,8 +20,8 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A mark's change shown in the chat its fact named: a new mark is one event line, a replay of the same version changes

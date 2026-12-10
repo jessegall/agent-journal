@@ -17,9 +17,9 @@ use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Support\DocumentType;
 use Domain\Documents\Tests\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A record's context menu reads on demand for the viewer, here on the Documents pilot: the owner gets the document's

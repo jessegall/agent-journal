@@ -27,12 +27,12 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\Seeding\SessionHook;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Seeding\SessionHook;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * A real skill read reaches Chat as a mark: read while the agent works in a chat, that chat shows it once and the

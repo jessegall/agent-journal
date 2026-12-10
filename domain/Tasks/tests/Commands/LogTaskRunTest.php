@@ -16,8 +16,8 @@ use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A task run's log keeps its lines against the run current when they were written, in order, and is read a bounded

@@ -9,8 +9,8 @@ use Domain\Memory\Commands\SaveMemory\SaveMemoryCommand;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * An agent keeps a memory of its own with its text and weight; the same request sent again keeps one memory.

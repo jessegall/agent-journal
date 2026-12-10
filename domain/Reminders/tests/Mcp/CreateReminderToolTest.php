@@ -8,11 +8,11 @@ use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Mcp\Tools\CreateReminderTool;
 use Domain\Reminders\RemindersDomain;
 use Illuminate\Support\Str;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent sets a reminder for a time and is given the reminder.

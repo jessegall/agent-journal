@@ -9,9 +9,9 @@ use App\Settings\DisabledSettingsGroup;
 use App\Settings\Setting\SettingRegistry;
 use Domain\Reporting\Settings\ReporterConfiguration;
 use Domain\Reporting\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A settings group the test journal switches off reads back off, shown on the reporter's group.

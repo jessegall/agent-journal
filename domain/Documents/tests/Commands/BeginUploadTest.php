@@ -9,9 +9,9 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\UploadInvalid;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * An agent begins an upload in its session of a declared type, size and digest, which waits for its parts; a size past the upload

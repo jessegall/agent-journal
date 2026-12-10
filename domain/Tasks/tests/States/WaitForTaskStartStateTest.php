@@ -14,10 +14,10 @@ use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\WaitForTaskStartState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * An agent's refused start waits on its own wait's reviews: a review of another wait or an older review changes

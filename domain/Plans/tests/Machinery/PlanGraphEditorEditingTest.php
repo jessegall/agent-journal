@@ -19,8 +19,8 @@ use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The plan graph's Suggest keeps a suggestion that drops the waits phase order or other waits

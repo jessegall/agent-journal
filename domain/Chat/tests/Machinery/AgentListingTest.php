@@ -16,8 +16,8 @@ use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Spatie\LaravelData\Optional;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * The chat list shows each agent with the viewer's unread messages in its chat and when that chat last moved; an

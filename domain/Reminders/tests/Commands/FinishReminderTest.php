@@ -12,8 +12,8 @@ use Domain\Reminders\Exceptions\ReminderEnded;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Tests\Fixtures\ReminderFixtureBuilder;
 use Domain\Reminders\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Its owner finishes an open reminder, which is then done; a finished one cannot be finished again, and another

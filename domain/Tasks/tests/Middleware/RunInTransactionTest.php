@@ -58,12 +58,12 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\Bus\KeptListenerFailureSink;
-use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\Support\Bus\KeptListenerFailureSink;
+use Tests\Deprecated\Support\Bus\RunsModuleCommands;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\TestCase;
 use WeakReference;
 
 /**

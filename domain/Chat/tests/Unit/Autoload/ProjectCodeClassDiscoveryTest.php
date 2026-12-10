@@ -11,8 +11,8 @@ use App\Support\ProjectCode;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Illuminate\Console\Command as ConsoleCommand;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * A folder's classes of one type are found from the folder, in a domain package as in Core, and an abstract base

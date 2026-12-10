@@ -8,8 +8,8 @@ use Domain\Profiles\Console\Commands\ProfileActivateCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Every update activates the profiles: before the owner signs up the journal installs the built-ins itself, and a

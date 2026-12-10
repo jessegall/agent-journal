@@ -13,8 +13,8 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A restart docks in the chat of whoever asked it with the agent, with one chat mark, both reading the restart's card.

@@ -10,8 +10,8 @@ use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The asker and the target of a question read it, and only the asker's read of the answered question marks its

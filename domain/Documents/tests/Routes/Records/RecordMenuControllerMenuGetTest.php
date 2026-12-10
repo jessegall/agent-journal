@@ -7,13 +7,13 @@ namespace Domain\Documents\Tests\Routes\Records;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Support\DocumentType;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 #[TestsRoute('GET', 'records.menu')]
 final class RecordMenuControllerMenuGetTest extends RouteEntryTestCase

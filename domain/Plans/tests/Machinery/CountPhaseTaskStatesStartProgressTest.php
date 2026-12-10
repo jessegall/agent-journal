@@ -18,10 +18,10 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Events\Dispatcher;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Settings\SwitchesDomainsOff;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Settings\SwitchesDomainsOff;
 
 /**
  * A task's start notifies the plan that holds it, after the commit: a task in no phase notifies no plan, and with Plans

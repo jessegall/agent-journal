@@ -7,7 +7,7 @@ namespace Domain\Sequences\Tests\Unit;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\SequencesDomain;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Assertions\AssertsDomainDeclarations;
+use Tests\Deprecated\Support\Assertions\AssertsDomainDeclarations;
 
 /**
  * The Sequences domain describes itself, requires only the domains that were approved and exports its listed types.

@@ -6,8 +6,8 @@ namespace Domain\Scripts\Tests\Routes;
 
 use Domain\Scripts\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 
 /**
  * The owner opens a built-in script example beside the list by its own address.

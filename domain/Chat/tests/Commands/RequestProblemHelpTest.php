@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Agents\Models\Agent;
 use App\Messages\Models\Message;
 use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;
@@ -20,10 +19,10 @@ use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner hands a problem to an agent in their pair chat: one plain message with the problem and the note, the

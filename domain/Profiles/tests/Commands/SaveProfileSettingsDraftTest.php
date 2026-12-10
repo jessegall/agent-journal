@@ -12,9 +12,9 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(SaveProfileSettingsDraftCommand::class)]
 final class SaveProfileSettingsDraftTest extends TestCase

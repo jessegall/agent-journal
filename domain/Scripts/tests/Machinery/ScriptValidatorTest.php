@@ -22,8 +22,8 @@ use Domain\Scripts\Support\ScriptValidator;
 use Domain\Scripts\Tests\Fixtures\ExampleScriptKeyword;
 use Domain\Scripts\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsMachinery(ScriptValidator::class)]
 final class ScriptValidatorTest extends TestCase

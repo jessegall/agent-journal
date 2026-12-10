@@ -21,8 +21,8 @@ use Tests\Fixtures\Boundary\Events\Chat\Events\MessageSent;
 use Tests\Fixtures\Boundary\Events\Plans\Listeners\MessageListener;
 use Tests\Fixtures\Boundary\Events\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\Events\Tasks\TasksDomain;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * Only the listener pairs a domain may see are registered: its own events, the exported events of the domains it

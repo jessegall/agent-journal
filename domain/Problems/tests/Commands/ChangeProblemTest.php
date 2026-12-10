@@ -22,8 +22,8 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The owner hides a problem at the version they saw and shows it again, one by one or all at once; a version the

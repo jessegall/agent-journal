@@ -13,9 +13,9 @@ use Domain\Tasks\Listeners\BindTaskVerificationResult;
 use Domain\Tasks\TasksDomain;
 use stdClass;
 use Tests\Fixtures\Listeners\CountingListener;
-use Tests\Support\DomainBoot;
-use Tests\Support\Settings\SwitchesDomainsOff;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Settings\SwitchesDomainsOff;
+use Tests\Deprecated\TestCase;
 
 /**
  * A domain's listeners run only while the domain that owns them is available, asked when the event is delivered;

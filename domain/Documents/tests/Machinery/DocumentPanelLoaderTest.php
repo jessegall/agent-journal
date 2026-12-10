@@ -11,9 +11,9 @@ use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Http\Loaders\DocumentPanelLoader;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A document reads for a side panel by its number, as a link names it, or by its id, as a search hit or a chat card

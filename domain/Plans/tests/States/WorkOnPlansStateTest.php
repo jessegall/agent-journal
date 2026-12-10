@@ -22,11 +22,11 @@ use Domain\Plans\Support\States\WorkOnPlansState;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * An agent that starts a plan gets the plan's working frame in the same command; the plan stays its current plan until

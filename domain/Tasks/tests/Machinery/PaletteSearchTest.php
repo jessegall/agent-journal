@@ -9,8 +9,8 @@ use App\Http\Palette\Data\SearchInput;
 use App\Http\Palette\PaletteSearch;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The palette's search finds a task by the words of its title; words too short to search find nothing and say so.

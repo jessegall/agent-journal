@@ -9,9 +9,9 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(RemoveScriptEditorCommand::class)]
 final class RemoveScriptEditorTest extends TestCase

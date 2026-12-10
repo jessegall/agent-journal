@@ -10,8 +10,8 @@ use Domain\Memory\Exceptions\MemoryRevisionChanged;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * An agent changes the text or weight of its own memory at the revision it read, which moves it on one revision; a

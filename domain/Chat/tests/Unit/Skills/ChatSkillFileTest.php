@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Unit\Skills;
 use App\Skills\Conditions\EveryoneSkillCondition;
 use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Messages skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

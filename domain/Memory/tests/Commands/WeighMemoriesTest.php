@@ -11,8 +11,8 @@ use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * An agent weighs its memories again in one call: each takes its new weight, nought included, and the whole call is

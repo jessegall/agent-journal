@@ -14,7 +14,7 @@ use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Events\TaskVerificationRecorded;
 use Domain\Tasks\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Assertions\AssertsEventPayloads;
+use Tests\Deprecated\Support\Assertions\AssertsEventPayloads;
 
 /**
  * The published shape of each fact the Tasks domain raises: its fields with their types, delivered after the

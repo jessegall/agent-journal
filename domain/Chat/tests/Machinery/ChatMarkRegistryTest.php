@@ -17,7 +17,7 @@ use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
 use Domain\Memory\Events\MemoryWeighed;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * Which factory makes an event's chat mark: the event's own class wins, else its nearest registered group; two equally

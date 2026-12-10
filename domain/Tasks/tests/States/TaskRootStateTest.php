@@ -11,9 +11,9 @@ use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\TaskRootState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * A kept wait to start a task goes on its agent's stack with the prerequisites it waits on.

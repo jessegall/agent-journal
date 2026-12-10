@@ -19,11 +19,11 @@ use Domain\Tasks\Tests\TestCase;
 use Illuminate\Database\DatabaseManager;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * The journal's event window opens after the arrangement, sees each event once by its own type or its group's, lets

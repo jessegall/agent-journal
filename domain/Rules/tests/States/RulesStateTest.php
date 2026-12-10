@@ -12,10 +12,10 @@ use App\States\StateBuilder;
 use Domain\Rules\Support\States\RulesState;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * The rules state on the real engine, right above the root: it notifies the agent every active rule at the session

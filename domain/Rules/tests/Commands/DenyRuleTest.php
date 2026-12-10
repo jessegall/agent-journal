@@ -12,8 +12,8 @@ use Domain\Rules\Models\Rule;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The user denies a proposed rule, which never holds; an agent may not deny one, and a rule that already holds cannot

@@ -11,9 +11,9 @@ use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * The editor saves a draft's title, abstract and body as one action; a save on a version older than the draft's is

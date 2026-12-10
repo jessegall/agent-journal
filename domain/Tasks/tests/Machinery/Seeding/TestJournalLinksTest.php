@@ -9,11 +9,11 @@ use App\Records\Dtos\RecordPair;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * The journal asserts links by their two records either way round: a link made twice, once the other way, is one, and

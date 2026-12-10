@@ -7,7 +7,6 @@ namespace Domain\Chat\Tests\Commands\Messages;
 use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Domains\DomainRegistry;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -22,9 +21,9 @@ use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Communication\FailingMessageListener;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\TestCase;
 
 /**
  * A member sends to an inbox under its next number, a reply names its target and a resend gives back the same message;

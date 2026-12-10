@@ -10,8 +10,8 @@ use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 
 #[TestsRoute('POST', 'scripts.load-template')]
 final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase

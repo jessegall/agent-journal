@@ -21,10 +21,10 @@ use Illuminate\Support\Str;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\InstallsNotesModule;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\InstallsNotesModule;
 
 /**
  * A user undocks a entry: undocking on chat's own page returns there, a retried dock under the first key answers

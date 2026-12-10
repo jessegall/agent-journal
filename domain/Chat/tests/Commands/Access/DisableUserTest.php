@@ -9,10 +9,10 @@ use App\Actors\ActorReference;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner disables a user's account, and with chats on, every chat the user was in ends for them.

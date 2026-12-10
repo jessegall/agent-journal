@@ -15,13 +15,13 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GithubRepositoryClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'integrations.github-sign-in-poll')]
 final class PollGithubDeviceLoginControllerGithubSignInPollPostTest extends GuardedRouteEntryTestCase

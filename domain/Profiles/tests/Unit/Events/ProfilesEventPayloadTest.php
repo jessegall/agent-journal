@@ -8,7 +8,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Assertions\AssertsEventPayloads;
+use Tests\Deprecated\Support\Assertions\AssertsEventPayloads;
 
 /**
  * The published shape of each fact the Profiles domain raises: its fields with their types, delivered after the

@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Unit;
 use Domain\Profiles\Support\Skills\ProfilesSkill;
 use Domain\Profiles\Support\Skills\ScriptEditorSkill;
 use Domain\Profiles\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 final class ShippedSkillFilesTest extends TestCase
 {

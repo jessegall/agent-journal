@@ -23,9 +23,9 @@ use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
 use PhpOption\Option;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateStack;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\StateStack;
 
 /**
  * A run whose task the agent no longer holds is resumed explicitly, which assigns the task to the agent again.

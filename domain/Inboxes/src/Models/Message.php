@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Data\UpdateMessageData;
+use Domain\Inboxes\Events\MessageCreated;
+use Domain\Inboxes\Events\MessageDeleted;
+use Domain\Inboxes\Events\MessageRead;
+use Domain\Inboxes\Events\MessageReaderRemoved;
+use Domain\Inboxes\Events\MessageUpdated;
+use Domain\Inboxes\Exceptions\MessageRefused;
+use Domain\Inboxes\Resources\MessageResource;
+use Domain\Inboxes\Support\MessageNumberAllocator;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * A message written in an inbox, numbered within it.
+ *
+ * @property string $id
+ * @property string $inbox_id
+ * @property string $actor_key
+ * @property int $number
+ * @property string $body
+ * @property string|null $answers_message_id
+ */
+#[Table('messages')]
+final class Message extends ChildModel
+{
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new message by a member of the inbox, given the uploads the Data names.
+     */
+    public static function create(Inbox $inbox, Actor $actor, CreateMessageData $data): self
+    {
+        $inbox->assertMember($actor);
+
+        $message = new self();
+        $message->inbox_id = $inbox->id;
+        $message->actor_key = $actor->getKey();
+        $message->number = MessageNumberAllocator::next($inbox);
+        $message->body = $data->body;
+        $message->answers_message_id = $data->answersMessageId;
+        $message->save();
+
+        foreach ($inbox->uploads()->withIds($data->uploadIds)->get() as $upload) {
+            $upload->giveTo($message);
+        }
+
+        $message->raise(new MessageCreated($inbox->id, $message->id, $message->number, $actor->getKey()));
+
+        return $message;
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function update(Actor $actor, UpdateMessageData $data): void
+    {
+        $this->assertWriter($actor);
+        $this->body = $data->body;
+        $this->save();
+        $this->raise(new MessageUpdated($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Removes the message; its readers and uploads go with it through their cascading keys.
+     */
+    public function delete(): bool
+    {
+        $inboxId = $this->inbox_id;
+        $id = $this->id;
+        $deleted = (bool) parent::delete();
+        $this->raise(new MessageDeleted($inboxId, $id));
+
+        return $deleted;
+    }
+
+    /**
+     * Records that the actor opened the message; nothing for an actor who read it already.
+     */
+    public function read(Actor $actor): void
+    {
+        if ($this->isReadBy($actor)) {
+            return;
+        }
+
+        MessageReader::create($this, $actor);
+        $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
+    }
+
+    /**
+     * Makes the message unread again for the actor, when the actor read it.
+     */
+    public function removeReader(Actor $actor): void
+    {
+        if (! $this->isReadBy($actor)) {
+            return;
+        }
+
+        $this->readers()->ofActor($actor)->delete();
+        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
+    }
+
+    // ----------[ Answers ]----------
+
+    public function isReadBy(Actor $actor): bool
+    {
+        return $this->readers()->ofActor($actor)->exists();
+    }
+
+    public function asResource(): MessageResource
+    {
+        return new MessageResource(
+            $this->id,
+            $this->inbox_id,
+            $this->actor_key,
+            $this->number,
+            $this->body,
+            $this->answers_message_id,
+        );
+    }
+
+    // ----------[ Assertions ]----------
+
+    private function assertWriter(Actor $actor): void
+    {
+        if ($this->actor_key !== $actor->getKey()) {
+            throw MessageRefused::notWriter($this->id, $actor->getKey());
+        }
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    /**
+     * @return HasMany<MessageReader, $this>
+     */
+    public function readers(): HasMany
+    {
+        return $this->hasMany(MessageReader::class);
+    }
+
+    /**
+     * @return HasMany<Upload, $this>
+     */
+    public function uploads(): HasMany
+    {
+        return $this->hasMany(Upload::class);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function writtenBy(Builder $query, Actor $actor): void
+    {
+        $query->where('actor_key', $actor->getKey());
+    }
+}

@@ -6,8 +6,8 @@ namespace Domain\Problems\Tests\Machinery;
 
 use Domain\Problems\Support\ProblemAccess;
 use Domain\Problems\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Only the journal's admitted owner may see or act on problems: an inbox member, a guest and another user may not

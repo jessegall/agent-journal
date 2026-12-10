@@ -7,8 +7,8 @@ namespace Domain\Problems\Tests\Machinery;
 use Domain\Problems\Http\Middleware\Support\ValidateProblemOwner;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\Route;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A problems route lets the owner through and answers anyone else with a bare 403 that names no problem.

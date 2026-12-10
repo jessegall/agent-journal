@@ -10,8 +10,8 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Support\TasksHomeSource;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Home lists each blocked task as an item that needs the owner, and counts the tasks finished this week.

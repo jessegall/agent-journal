@@ -17,10 +17,10 @@ use Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch\PrivateDispa
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\Middleware\RefusesAll;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Bus\RunsModuleCommands;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\TestId;
 
 /**
  * A command of a domain that is not available is refused after Core's first steps and before its handler or any of

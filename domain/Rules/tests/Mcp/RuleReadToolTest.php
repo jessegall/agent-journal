@@ -7,11 +7,11 @@ namespace Domain\Rules\Tests\Mcp;
 use Domain\Rules\Mcp\Tools\RuleReadTool;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent reads one rule with what it replaces.

@@ -17,10 +17,10 @@ use App\Search\SearchDiagnosticWriter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Tests\Fixtures\Search\CollectingLogger;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestId;
-use Tests\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\TestCase;
 
 /**
  * Measures the Tasks search over the million-task corpus, outside the ordinary suites: run it by its path. Each

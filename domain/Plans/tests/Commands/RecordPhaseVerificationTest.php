@@ -15,9 +15,9 @@ use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A phase relies only on a current validated result receipt published after its tasks last changed; an evidence

@@ -9,8 +9,8 @@ use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A member takes away their own pin of a message and leaves another member's; a message outside the inbox is refused.

@@ -9,10 +9,10 @@ use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 use Domain\Memory\MemoryDomain;
 use Domain\Memory\Models\Memory;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A row a command's model cannot find is answered as the command's refusal: the record does not exist or is not

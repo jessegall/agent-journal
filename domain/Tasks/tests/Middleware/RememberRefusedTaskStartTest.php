@@ -11,8 +11,8 @@ use Domain\Tasks\Middleware\RememberRefusedTaskStart;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 
 /**
  * An agent's start refused on unfinished prerequisites keeps its wait once the refused start rolled back, and the

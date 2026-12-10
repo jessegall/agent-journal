@@ -9,8 +9,8 @@ use Domain\Reporting\Commands\StartDueUpdateReport\StartDueUpdateReportCommand;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Tests\TestCase;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A due report starts once: with a signed-in account and no run in the interval; without an account nothing starts.

@@ -16,8 +16,8 @@ use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The owner's reporter starts on the window since the last report: a reporter agent, its running run and its job in

@@ -15,8 +15,8 @@ use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(RemoveChatCommand::class)]
 final class RemoveChatTest extends TestCase

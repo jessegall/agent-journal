@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands\Assignments;
 
-use App\Access\Models\User;
-use App\Agents\Models\Agent;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Commands\Assign\AssignCommand;
 use App\Assignments\Commands\Reassign\ReassignCommand;
@@ -22,8 +20,8 @@ use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * An agent and a user are assigned a record and it is reassigned from one to the other.

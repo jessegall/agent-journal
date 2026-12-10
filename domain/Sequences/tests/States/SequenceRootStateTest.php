@@ -9,9 +9,9 @@ use Domain\Sequences\Support\States\SequenceRootState;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * A started run goes on its agent's stack, and attaching it again keeps the one frame.

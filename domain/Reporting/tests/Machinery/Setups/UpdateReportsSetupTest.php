@@ -13,8 +13,8 @@ use Domain\Reporting\Setups\UpdateReportsSetup;
 use Domain\Reporting\Tests\TestCase;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The owner is offered the update reports setup beside the welcome; its one step says whether the reporter is on and

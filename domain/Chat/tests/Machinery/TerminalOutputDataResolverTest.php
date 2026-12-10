@@ -13,8 +13,8 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputDataResolver;
 use Domain\Chat\Http\Support\TerminalOccurrence;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsMachinery(TerminalOutputDataResolver::class)]
 final class TerminalOutputDataResolverTest extends TestCase

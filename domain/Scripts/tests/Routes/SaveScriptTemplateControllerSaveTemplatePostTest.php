@@ -7,8 +7,8 @@ namespace Domain\Scripts\Tests\Routes;
 use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Scripts\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 
 #[TestsRoute('POST', 'scripts.save-template')]
 final class SaveScriptTemplateControllerSaveTemplatePostTest extends TestCase

@@ -9,9 +9,9 @@ use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Domain\Profiles\Models\ProfileRevisionRetirement;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner revokes a profile: it is retired and its current revision is retired exactly, once, so a revision before

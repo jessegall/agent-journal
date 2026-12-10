@@ -19,8 +19,8 @@ use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(AdvanceScriptTestStepCommand::class)]
 final class AdvanceScriptTestStepTest extends TestCase

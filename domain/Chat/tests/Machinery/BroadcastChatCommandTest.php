@@ -10,8 +10,8 @@ use Domain\Chat\Events\ChatCommandChanged;
 use Domain\Chat\Listeners\BroadcastChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * Each change of an agent's activity line changes the running command of the chats the agent is in, named by their

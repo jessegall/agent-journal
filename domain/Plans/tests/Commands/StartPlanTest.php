@@ -18,10 +18,10 @@ use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Hooks\TestFailure;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * A planned plan starts once and says who started it; a paused plan, a start that rolls back and a request with no

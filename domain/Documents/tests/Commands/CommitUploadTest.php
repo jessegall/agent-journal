@@ -19,9 +19,9 @@ use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Support\DocumentSource;
 use Domain\Documents\Support\ReportSource;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 #[TestsCommand(CommitUploadCommand::class)]
 final class CommitUploadTest extends TestCase

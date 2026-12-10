@@ -12,8 +12,8 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\FileService;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The composer's message is posted into the chat with the files attached to it, each kept as the sender's upload the

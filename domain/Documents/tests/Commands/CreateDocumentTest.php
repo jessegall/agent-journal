@@ -9,9 +9,9 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A document starts with Markdown it can be published with again: what its own draft could never close is refused.

@@ -10,8 +10,8 @@ use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Docking\DockedRun;
 use Domain\Chat\Tests\Fixtures\Docking\OpenGate;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A docked process run says where it stands: starting until its first segment spawns, running after.

@@ -13,9 +13,9 @@ use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptSource;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The journal makes a profile a test names, saves drafts and activates profiles through

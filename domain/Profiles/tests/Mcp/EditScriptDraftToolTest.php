@@ -11,10 +11,10 @@ use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptValidation;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsMcpTool(EditScriptDraftTool::class)]
 final class EditScriptDraftToolTest extends McpToolEntryTestCase

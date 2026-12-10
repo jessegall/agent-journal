@@ -6,9 +6,9 @@ namespace Domain\Integrations\Tests;
 
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\IntegrationsDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase as BaseTestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\TestCase as BaseTestCase;
 
 /**
  * The base of every test of the Integrations domain: the domain booted, and its sealed credentials kept in a temporary

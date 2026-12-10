@@ -9,8 +9,8 @@ use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Support\Cards\RichText;
 use Domain\Chat\Support\Marks\MarkContent;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A skill mark's dialog shows the skill's text and inspects the skill's page; a mark of a skill the journal no

@@ -9,7 +9,7 @@ use App\Http\Enums\PageData;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\Assertions\AssertsListSubjects;
+use Tests\Deprecated\Support\Assertions\AssertsListSubjects;
 
 /**
  * A defined sequence refreshes the sequences list; a reached step refreshes the runs and never the definitions.

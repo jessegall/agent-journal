@@ -14,9 +14,9 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Tests\TestCase;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * The draft an agent held in a session that ended closes: a valid change becomes the next revision, one that cannot be

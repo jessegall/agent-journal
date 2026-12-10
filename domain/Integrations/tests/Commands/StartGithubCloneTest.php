@@ -11,8 +11,8 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsCommand(StartGithubCloneCommand::class)]
 final class StartGithubCloneTest extends TestCase

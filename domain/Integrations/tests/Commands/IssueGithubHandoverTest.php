@@ -9,8 +9,8 @@ use Domain\Integrations\Enums\GithubHandoverStatus;
 use Domain\Integrations\Http\Resolvers\WaitingHandoverResolver;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsCommand(IssueGithubHandoverCommand::class)]
 final class IssueGithubHandoverTest extends TestCase

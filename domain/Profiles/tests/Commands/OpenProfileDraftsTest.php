@@ -7,8 +7,8 @@ namespace Domain\Profiles\Tests\Commands;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Each profile named gets one draft, a profile named twice included, and naming them again makes no second draft.

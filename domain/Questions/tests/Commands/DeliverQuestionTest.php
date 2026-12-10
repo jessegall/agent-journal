@@ -8,8 +8,8 @@ use App\Notifications\Models\NotificationOccurrence;
 use Domain\Questions\Commands\DeliverQuestion\DeliverQuestionCommand;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A question becomes one notification of its target, and notifying again makes no second one.

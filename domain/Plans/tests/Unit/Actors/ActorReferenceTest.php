@@ -7,8 +7,8 @@ namespace Domain\Plans\Tests\Unit\Actors;
 use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
 use Domain\Plans\PlansDomain;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 final class ActorReferenceTest extends TestCase
 {

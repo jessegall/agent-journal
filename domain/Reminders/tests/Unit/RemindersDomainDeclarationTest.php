@@ -6,7 +6,7 @@ namespace Domain\Reminders\Tests\Unit;
 
 use Domain\Reminders\RemindersDomain;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Assertions\AssertsDomainDeclarations;
+use Tests\Deprecated\Support\Assertions\AssertsDomainDeclarations;
 
 /**
  * The Reminders domain describes itself, requires only the domains that were approved and exports its listed types.

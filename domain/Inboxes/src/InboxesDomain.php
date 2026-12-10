@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\CommandBus;
+use App\Engine\Domains\Contracts\Domain;
+use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberHandler;
+use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Inboxes\Commands\CreateInbox\CreateInboxHandler;
+use Domain\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Inboxes\Commands\CreateMessage\CreateMessageHandler;
+use Domain\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Inboxes\Commands\CreateUpload\CreateUploadHandler;
+use Domain\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Inboxes\Commands\DeleteInbox\DeleteInboxHandler;
+use Domain\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Inboxes\Commands\DeleteMessage\DeleteMessageHandler;
+use Domain\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Inboxes\Commands\ReadMessage\ReadMessageHandler;
+use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberHandler;
+use Domain\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderHandler;
+use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
+use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxHandler;
+use Domain\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
+use Domain\Inboxes\Commands\UpdateMessage\UpdateMessageHandler;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Data\UpdateInboxData;
+use Domain\Inboxes\Data\UpdateMessageData;
+use Domain\Inboxes\Models\Inbox;
+use Domain\Inboxes\Resources\InboxResource;
+use Domain\Inboxes\Resources\MessageResource;
+use Domain\Inboxes\Resources\UploadResource;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use PhpOption\Option;
+
+/**
+ * The Inboxes domain: inboxes, their members and their messages. The one way in for every other part.
+ */
+final readonly class InboxesDomain implements Domain
+{
+    public function __construct(private CommandBus $bus) {}
+
+    // ----------[ Registration ]----------
+
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            CreateInboxHandler::class,
+            UpdateInboxHandler::class,
+            DeleteInboxHandler::class,
+            AddInboxMemberHandler::class,
+            RemoveInboxMemberHandler::class,
+            CreateMessageHandler::class,
+            ReadMessageHandler::class,
+            UpdateMessageHandler::class,
+            DeleteMessageHandler::class,
+            RemoveMessageReaderHandler::class,
+            CreateUploadHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [];
+    }
+
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [];
+    }
+
+    // ----------[ Reads ]----------
+
+    /**
+     * @return Option<Inbox>
+     */
+    public function find(string $id): Option
+    {
+        return Option::fromValue(Inbox::query()->withId($id)->first());
+    }
+
+    public function findOrFail(string $id): Inbox
+    {
+        return Inbox::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * @return Collection<int, Inbox>
+     */
+    public function forActor(Actor $actor): Collection
+    {
+        return $this->listQuery($actor)->get();
+    }
+
+    /**
+     * The inboxes the actor is in, newest first, for a list page to search and page.
+     *
+     * @return Builder<Inbox>
+     */
+    public function listQuery(Actor $actor): Builder
+    {
+        return Inbox::query()->withMember($actor)->newestFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    /**
+     * @param  list<Actor>  $members
+     */
+    public function create(Actor $actor, CreateInboxData $data, array $members = []): InboxResource
+    {
+        $memberKeys = array_map(static fn (Actor $member) => $member->getKey(), $members);
+
+        return $this->bus->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberKeys));
+    }
+
+    public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource
+    {
+        return $this->bus->dispatch(new UpdateInboxCommand($actor->getKey(), $inboxId, $data));
+    }
+
+    public function delete(Actor $actor, string $inboxId): void
+    {
+        $this->bus->dispatch(new DeleteInboxCommand($actor->getKey(), $inboxId));
+    }
+
+    public function addMember(Actor $actor, string $inboxId, Actor $member): InboxResource
+    {
+        return $this->bus->dispatch(new AddInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
+    }
+
+    public function removeMember(Actor $actor, string $inboxId, Actor $member): InboxResource
+    {
+        return $this->bus->dispatch(new RemoveInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
+    }
+
+    public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
+    {
+        return $this->bus->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data));
+    }
+
+    public function readMessage(Actor $actor, string $inboxId, string $messageId): MessageResource
+    {
+        return $this->bus->dispatch(new ReadMessageCommand($actor->getKey(), $inboxId, $messageId));
+    }
+
+    public function updateMessage(Actor $actor, string $inboxId, string $messageId, UpdateMessageData $data): MessageResource
+    {
+        return $this->bus->dispatch(new UpdateMessageCommand($actor->getKey(), $inboxId, $messageId, $data));
+    }
+
+    public function deleteMessage(Actor $actor, string $inboxId, string $messageId): void
+    {
+        $this->bus->dispatch(new DeleteMessageCommand($actor->getKey(), $inboxId, $messageId));
+    }
+
+    public function removeMessageReader(Actor $actor, string $inboxId, string $messageId): MessageResource
+    {
+        return $this->bus->dispatch(new RemoveMessageReaderCommand($actor->getKey(), $inboxId, $messageId));
+    }
+
+    public function createUpload(Actor $actor, string $inboxId, CreateUploadData $data): UploadResource
+    {
+        return $this->bus->dispatch(new CreateUploadCommand($actor->getKey(), $inboxId, $data));
+    }
+}

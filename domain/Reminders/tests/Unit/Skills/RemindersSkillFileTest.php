@@ -6,7 +6,7 @@ namespace Domain\Reminders\Tests\Unit\Skills;
 
 use Domain\Reminders\Support\Skills\RemindersSkill;
 use Domain\Reminders\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Reminders skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

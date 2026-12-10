@@ -17,10 +17,10 @@ use App\Shell\ShellRuleRegistry;
 use App\Support\Syntax\TreeParser;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A module's rule bundle classifies commands only once the owner activates its exact digest; a changed bundle cannot

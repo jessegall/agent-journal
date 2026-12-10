@@ -12,9 +12,9 @@ use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\DraftText;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A whole draft text is written into an open draft as one edit; a write on a version older than the draft's is refused

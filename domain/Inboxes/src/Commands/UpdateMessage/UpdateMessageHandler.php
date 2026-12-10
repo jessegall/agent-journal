@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Commands\UpdateMessage;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Inboxes\Data\UpdateMessageData;
+use Domain\Inboxes\Models\Message;
+
+#[Handles(UpdateMessageCommand::class)]
+final readonly class UpdateMessageHandler extends CommandHandler
+{
+    public function handle(Message $message, Actor $actor, UpdateMessageData $data): Message
+    {
+        $message->update($actor, $data);
+
+        return $message;
+    }
+}

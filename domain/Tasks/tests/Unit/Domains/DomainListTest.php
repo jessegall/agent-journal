@@ -10,7 +10,7 @@ use App\Providers\DomainEventServiceProvider;
 use App\Support\Files\Contracts\FileService;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\TasksDomain;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class DomainListTest extends TestCase
 {

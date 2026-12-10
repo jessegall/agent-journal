@@ -16,12 +16,12 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestId;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * An open starts a draft at version one and opening again returns the same draft; another user is refused naming

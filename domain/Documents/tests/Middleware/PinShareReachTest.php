@@ -17,13 +17,13 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActorFactory;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\TestCase;
 
 /**
  * A share command runs in the projects its root reaches, whatever the owner selected: a preview of a global root made

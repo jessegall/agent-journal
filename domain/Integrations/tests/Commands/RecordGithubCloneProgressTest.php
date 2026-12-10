@@ -9,8 +9,8 @@ use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProg
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsCommand(RecordGithubCloneProgressCommand::class)]
 final class RecordGithubCloneProgressTest extends TestCase

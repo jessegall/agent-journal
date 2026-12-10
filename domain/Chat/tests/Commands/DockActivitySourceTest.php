@@ -10,8 +10,8 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A projected source docks in its admitted chat once, attributed to the captured recipient; docking it again answers

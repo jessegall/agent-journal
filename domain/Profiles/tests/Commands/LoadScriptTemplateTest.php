@@ -14,7 +14,7 @@ use Domain\Scripts\Enums\TemplateInsertion;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Tests\Commands\ScriptTemplateTestCase;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(LoadScriptTemplateCommand::class)]
 final class LoadScriptTemplateTest extends ScriptTemplateTestCase

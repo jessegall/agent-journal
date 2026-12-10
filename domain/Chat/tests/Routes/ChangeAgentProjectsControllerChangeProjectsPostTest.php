@@ -9,12 +9,12 @@ use App\Agents\Data\AgentProjectSetData;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
 use Domain\Chat\ChatDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'chat.change-projects')]
 final class ChangeAgentProjectsControllerChangeProjectsPostTest extends GuardedRouteEntryTestCase

@@ -9,7 +9,7 @@ use App\Http\Enums\PageData;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\Assertions\AssertsListSubjects;
+use Tests\Deprecated\Support\Assertions\AssertsListSubjects;
 
 /**
  * A filed report refreshes the reports list and a created document the documents list, each no other.

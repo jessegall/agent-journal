@@ -9,9 +9,9 @@ use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificati
 use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * Once a member leaves an inbox, the journal hides the notifications of the questions asked of them there and counts

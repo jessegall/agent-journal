@@ -16,8 +16,8 @@ use App\Support\Files\FileService;
 use Domain\Chat\Commands\FinishChatRemoval\FinishChatRemovalCommand;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A removed chat's inboxes go with their messages and uploaded files once its agents stopped; while one still runs,

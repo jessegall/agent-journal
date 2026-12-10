@@ -10,8 +10,8 @@ use App\Messages\Models\Message;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * Starting a chat opens the members' inbox through Core and sends the first message when one is given, in one

@@ -7,7 +7,7 @@ namespace Domain\Comments\Tests\Unit\Events;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Assertions\AssertsEventPayloads;
+use Tests\Deprecated\Support\Assertions\AssertsEventPayloads;
 
 /**
  * The published shape of each fact the Comments domain raises: its fields with their types, delivered after the

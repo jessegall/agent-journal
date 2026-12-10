@@ -21,10 +21,10 @@ use Domain\Rules\Resolvers\ActiveRuleResolver;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestId;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * The user approves a proposed rule for its project or as Global, and it then holds; an agent may not approve one, a

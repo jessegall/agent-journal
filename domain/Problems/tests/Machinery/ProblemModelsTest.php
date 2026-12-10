@@ -21,8 +21,8 @@ use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Each problem model is made by its own constructor and read through its named scopes: one active occurrence per

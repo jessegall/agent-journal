@@ -12,8 +12,8 @@ use Domain\Chat\Tests\TestCase;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Spatie\LaravelData\Optional;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * Home lists each question an agent waits on as an item that needs the owner, opening the chat it was asked in.

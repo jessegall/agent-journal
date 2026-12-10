@@ -7,8 +7,8 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(ReadScriptDraftCommand::class)]
 final class ReadScriptDraftTest extends TestCase

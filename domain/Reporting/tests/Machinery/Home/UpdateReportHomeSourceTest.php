@@ -14,9 +14,9 @@ use Domain\Reporting\Http\Support\UpdateReportHomeSource;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * Home shows the owner an update report is ready while the newest filed one is still open, and links to it; a

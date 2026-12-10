@@ -11,12 +11,12 @@ use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Tests\Fixtures\NoteFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\Enums\FixtureRefusalType;
-use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\Seeding\FixtureRegistry;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
+use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Deprecated\Support\Seeding\FixtureRegistry;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The fixture registry keeps each domain's own builders: one built object per class, a foreign or second registration

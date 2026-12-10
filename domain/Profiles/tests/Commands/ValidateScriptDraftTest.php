@@ -10,8 +10,8 @@ use Domain\Profiles\Commands\ValidateScriptDraft\ValidateScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(ValidateScriptDraftCommand::class)]
 final class ValidateScriptDraftTest extends TestCase

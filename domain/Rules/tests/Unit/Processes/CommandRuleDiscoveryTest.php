@@ -10,7 +10,7 @@ use App\Shell\Enums\ScopeType;
 use App\Shell\ShellRuleRegistry;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A module declares its own programs through CommandRuleProvider; the domain foundation hands them to Core without

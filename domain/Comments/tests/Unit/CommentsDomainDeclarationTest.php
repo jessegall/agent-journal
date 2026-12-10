@@ -7,7 +7,7 @@ namespace Domain\Comments\Tests\Unit;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Assertions\AssertsDomainDeclarations;
+use Tests\Deprecated\Support\Assertions\AssertsDomainDeclarations;
 
 /**
  * The Comments domain describes itself, requires only the domains that were approved and exports its listed types.

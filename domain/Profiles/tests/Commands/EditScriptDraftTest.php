@@ -13,8 +13,8 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(EditScriptDraftCommand::class)]
 final class EditScriptDraftTest extends TestCase

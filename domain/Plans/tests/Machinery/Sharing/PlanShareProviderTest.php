@@ -14,9 +14,9 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
 
 /**
  * A shared plan previews as a summary root: its title shows, while its phases stay out of the shared page and the

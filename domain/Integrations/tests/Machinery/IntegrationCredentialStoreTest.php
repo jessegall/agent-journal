@@ -20,8 +20,8 @@ use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsMachinery(IntegrationCredentialStore::class)]
 final class IntegrationCredentialStoreTest extends TestCase

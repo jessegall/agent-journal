@@ -8,8 +8,8 @@ use Domain\Memory\Commands\ReviseMemory\ReviseMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Revising a memory stores its new text and weight as the next revision, and a value left out stays as it was.

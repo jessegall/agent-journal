@@ -8,11 +8,11 @@ use Carbon\CarbonImmutable;
 use Domain\Reporting\Mcp\Tools\ReporterChangesReadTool;
 use Domain\Reporting\ReportingDomain;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The reporter reads the changes of its running run's window.

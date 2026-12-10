@@ -21,8 +21,8 @@ use App\Sharing\Exceptions\InvalidRecordIdentity;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * The assignment registry: each record type and actor type is declared once with a provider of the right interface,

@@ -7,10 +7,10 @@ namespace Domain\Profiles\Tests\Mcp;
 use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Domain\Profiles\Mcp\Tools\SaveScriptRevisionTool;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsMcpTool(SaveScriptRevisionTool::class)]
 final class SaveScriptRevisionToolTest extends McpToolEntryTestCase

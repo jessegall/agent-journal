@@ -15,7 +15,7 @@ use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Assertions\AssertsEventPayloads;
+use Tests\Deprecated\Support\Assertions\AssertsEventPayloads;
 
 /**
  * The published shape of each fact the Documents domain raises: its fields with their types, delivered after the

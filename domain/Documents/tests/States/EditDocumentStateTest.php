@@ -13,10 +13,10 @@ use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Support\States\EditDocumentState;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * An agent's open draft holds its stop once, follows only its own draft's facts, and ends when that draft is closed

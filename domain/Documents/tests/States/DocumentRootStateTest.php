@@ -12,10 +12,10 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\States\DocumentRootState;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * An agent's draft goes on its stack, and a user's draft keeps no state.

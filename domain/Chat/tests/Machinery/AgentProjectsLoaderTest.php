@@ -6,7 +6,6 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
-use App\Agents\Models\Agent;
 use App\Agents\Resources\AgentProjectResource;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
@@ -15,8 +14,8 @@ use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 use Domain\Chat\Http\Loaders\AgentProjectsLoader;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The projects an agent is given, at the revision they were read, beside the projects the owner can give it; an agent

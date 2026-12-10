@@ -13,9 +13,9 @@ use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Cancelling a script test run marks it cancelled.

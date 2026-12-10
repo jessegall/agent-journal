@@ -8,9 +8,9 @@ use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(StopIdleScriptEditorCommand::class)]
 final class StopIdleScriptEditorTest extends TestCase

@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Unit\Hooks;
 
 use App\States\StateBuilder;
-use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\TestText;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\TestText;
+use Tests\Deprecated\TestCase;
 
 /**
  * A task or plan frame names its work record and answers its own instruction, read fresh each time it is asked.

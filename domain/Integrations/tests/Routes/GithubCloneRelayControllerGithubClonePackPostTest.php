@@ -13,13 +13,13 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'integrations.github-clone-pack')]
 final class GithubCloneRelayControllerGithubClonePackPostTest extends RouteEntryTestCase

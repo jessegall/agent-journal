@@ -9,8 +9,8 @@ use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A member reacts to a message with one emoji, sent as a reply to it in its inbox; anything but one emoji is refused

@@ -9,8 +9,8 @@ use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesComman
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The journal installs the profiles its configuration names, and none when it names none; installing again adds no

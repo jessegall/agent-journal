@@ -6,7 +6,7 @@ namespace Domain\Questions\Tests\Unit;
 
 use Domain\Questions\QuestionsDomain;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Assertions\AssertsDomainDeclarations;
+use Tests\Deprecated\Support\Assertions\AssertsDomainDeclarations;
 
 /**
  * The Questions domain describes itself, requires only the domains that were approved and exports its listed types.

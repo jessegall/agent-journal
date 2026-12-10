@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Unit\Skills;
 
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Tasks skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

@@ -22,9 +22,9 @@ use Domain\Scripts\Exceptions\InvalidScript;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestId;
 
 #[TestsCommand(SaveProfileDraftCommand::class)]
 final class SaveProfileDraftTest extends TestCase

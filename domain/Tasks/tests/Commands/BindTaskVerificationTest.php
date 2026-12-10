@@ -22,9 +22,9 @@ use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\StartsWithApprovedAcmePair;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A worker makes a process run it opened a check of its current task run; the run's published result is bound to

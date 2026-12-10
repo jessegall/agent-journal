@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Unit\Skills;
 
 use Domain\Sequences\Support\Skills\SequencesSkill;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Sequences skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

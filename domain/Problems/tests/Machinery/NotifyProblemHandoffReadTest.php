@@ -26,8 +26,8 @@ use Domain\Problems\Listeners\NotifyProblemHandoffRead;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A committed problem change, preference change, fix setting change and the recipient's read of a handoff each

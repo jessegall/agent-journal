@@ -6,7 +6,7 @@ namespace Domain\Memory\Tests\Unit\Skills;
 
 use Domain\Memory\Support\Skills\MemorySkill;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Memory skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

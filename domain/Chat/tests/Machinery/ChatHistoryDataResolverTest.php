@@ -9,8 +9,8 @@ use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryDataResolver;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * The history of a chat admitted by its host.

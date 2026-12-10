@@ -10,8 +10,8 @@ use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesDataResolver;
 use Domain\Chat\Tests\TestCase;
 use Spatie\LaravelData\Optional;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The chat list's next page holds the agents after the one its cursor names, those never active by id downward, and

@@ -18,9 +18,9 @@ use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Support\ScriptExampleLibrary;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TestsCommand(RunScriptTestCommand::class)]
 final class RunScriptTestTest extends TestCase

@@ -23,10 +23,10 @@ use Tests\Fixtures\Domains\Tasks\States\TaskWatchDomain;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchLog;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchState;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommittedHookStack;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\InstallsCommandModules;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommittedHookStack;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\InstallsCommandModules;
+use Tests\Deprecated\Support\TestId;
 
 /**
  * Real task events visit every live task watch from the top of the stack, ask no agent for a turn, and each watch

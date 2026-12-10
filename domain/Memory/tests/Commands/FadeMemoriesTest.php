@@ -10,8 +10,8 @@ use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A compaction fades the calling agent's memories: each is one lighter, one at the lightest weight or weighed nought

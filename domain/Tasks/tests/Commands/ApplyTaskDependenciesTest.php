@@ -17,8 +17,8 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * Several waits change at once only against the graph version they were read at, and any change

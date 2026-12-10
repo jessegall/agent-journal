@@ -13,8 +13,8 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependencyHistory;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A wait whose prerequisite was cancelled still holds its task until it is removed; the removal frees the task and

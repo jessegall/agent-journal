@@ -26,8 +26,8 @@ use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Support\InstallationProblemScanner;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Http\Request;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * The owner reads the console by SQL counts and stable pages.

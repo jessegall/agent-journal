@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\Unit\Events;
 use App\Http\Enums\PageData;
 use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Tests\TestCase;
-use Tests\Support\Assertions\AssertsListSubjects;
+use Tests\Deprecated\Support\Assertions\AssertsListSubjects;
 
 /**
  * A refused rule refreshes the rules list and no other.

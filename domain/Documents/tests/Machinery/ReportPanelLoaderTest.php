@@ -10,9 +10,9 @@ use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Http\Loaders\ReportPanelLoader;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestProjectFactory;
 
 /**
  * A report reads for a side panel by its number, with its text as safe HTML; an unknown number is missing and a key

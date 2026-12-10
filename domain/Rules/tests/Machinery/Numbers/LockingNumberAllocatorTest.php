@@ -23,12 +23,12 @@ use Tests\Fixtures\Modules\NumberAllocation\Exceptions\EntryRefused;
 use Tests\Fixtures\Modules\NumberAllocation\Models\NumberedEntry;
 use Tests\Fixtures\Modules\NumberAllocation\Models\NumberedGroup;
 use Tests\Fixtures\Modules\NumberAllocation\NumberAllocationDomain;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\InstallsCommandModules;
-use Tests\Support\TestId;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\InstallsCommandModules;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Numbers within a group: each group counts on its own, a refused command takes its number

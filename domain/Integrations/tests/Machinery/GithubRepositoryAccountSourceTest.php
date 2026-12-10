@@ -16,8 +16,8 @@ use Domain\Integrations\Tests\TestCase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsMachinery(GithubRepositoryAccountSource::class)]
 final class GithubRepositoryAccountSourceTest extends TestCase

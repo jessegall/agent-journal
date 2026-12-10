@@ -6,7 +6,7 @@ namespace Domain\Rules\Tests\Unit\Skills;
 
 use Domain\Rules\Support\Skills\RulesSkill;
 use Domain\Rules\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Rules skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

@@ -15,8 +15,8 @@ use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Support\InstallationProblemScanner;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * One subject's occurrence follows its source.

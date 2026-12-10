@@ -8,11 +8,11 @@ use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Domain\Questions\Mcp\Tools\QuestionReadTool;
 use Domain\Questions\QuestionsDomain;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent reads a question asked in its inbox.

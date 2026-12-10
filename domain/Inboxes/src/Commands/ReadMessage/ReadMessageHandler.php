@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Commands\ReadMessage;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Inboxes\Models\Message;
+
+#[Handles(ReadMessageCommand::class)]
+final readonly class ReadMessageHandler extends CommandHandler
+{
+    public function handle(Message $message, Actor $actor): Message
+    {
+        $message->read($actor);
+
+        return $message;
+    }
+}

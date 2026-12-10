@@ -12,13 +12,13 @@ use App\Settings\Exceptions\SettingDisabled;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Storage\EncodedValue;
 use Domain\Rules\RulesDomain;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\InstallsCommandModules;
-use Tests\Support\Settings\ChangesReviewsSettings;
-use Tests\Support\Settings\UsesReviewsSettings;
-use Tests\TestCase;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\InstallsCommandModules;
+use Tests\Deprecated\Support\Settings\ChangesReviewsSettings;
+use Tests\Deprecated\Support\Settings\UsesReviewsSettings;
+use Tests\Deprecated\TestCase;
 
 /**
  * A setting stored once is the next revision and stored again changes nothing; clearing it is a revision of its own;

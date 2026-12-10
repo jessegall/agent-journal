@@ -6,12 +6,12 @@ namespace Domain\Rules\Tests\Mcp;
 
 use Domain\Rules\Mcp\Tools\RulesListTool;
 use Domain\Rules\RulesDomain;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\Generated;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\Generated;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The entry test of the tool RulesListTool, as the generator wrote it.

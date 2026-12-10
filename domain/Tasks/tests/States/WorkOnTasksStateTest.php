@@ -18,11 +18,11 @@ use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use PhpOption\Option;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\SessionHook;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\SessionHook;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * One state holds every task an agent works on: the task taken or focused last is in focus, and closing it gives the

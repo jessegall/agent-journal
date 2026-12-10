@@ -14,8 +14,8 @@ use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Http\Support\ConversationPager;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * Each of the user's messages shows how far it got: sent, arrived in the agent's session, read by the agent, or not

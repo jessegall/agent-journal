@@ -13,8 +13,8 @@ use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * Each problem change is numbered in the transaction that made it.

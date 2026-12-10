@@ -6,12 +6,12 @@ namespace Domain\Integrations\Tests\Routes;
 
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('GET', 'integrations.github-handover-script')]
 final class GithubHandoverScriptControllerGithubHandoverScriptGetTest extends RouteEntryTestCase

@@ -12,8 +12,8 @@ use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsCommand(DisconnectGithubAccountCommand::class)]
 final class DisconnectGithubAccountTest extends TestCase

@@ -12,7 +12,7 @@ use Domain\Plans\Events\PlanReviewRequested;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Assertions\AssertsEventPayloads;
+use Tests\Deprecated\Support\Assertions\AssertsEventPayloads;
 
 /**
  * The published shape of each fact the Plans domain raises: its fields with their types, delivered after the

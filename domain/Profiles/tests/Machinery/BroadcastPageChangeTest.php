@@ -15,8 +15,8 @@ use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Events\ScriptTestProgressed;
 use Domain\Scripts\Events\ScriptTestQueued;
 use Illuminate\Broadcasting\PrivateChannel;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A script fact reaches only the admitted owner, under the event of its own profile: the editor open on another

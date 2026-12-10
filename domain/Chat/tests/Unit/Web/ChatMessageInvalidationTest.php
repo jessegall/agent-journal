@@ -8,8 +8,8 @@ use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Http\Enums\ChatPageData;
-use Tests\Support\DomainBoot;
-use Tests\TestCase;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\TestCase;
 
 /**
  * A change to a chat's entries rereads that chat's messages alone: it names the chat's own messages event, hands the

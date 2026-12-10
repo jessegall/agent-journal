@@ -48,15 +48,15 @@ use Illuminate\Support\Str;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
-use Tests\Support\TestProjectFactory;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\Support\TestProjectFactory;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * The owner creates a share from a fresh preview under a request key: it holds a new token, the selected members at

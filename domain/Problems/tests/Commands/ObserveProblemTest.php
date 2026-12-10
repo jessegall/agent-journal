@@ -9,8 +9,8 @@ use Domain\Problems\Commands\ObserveProblem\ObserveProblemCommand;
 use Domain\Problems\Dtos\BrowserError;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 /**
  * A problem seen the first time opens its problem; the same problem seen again keeps that one problem.

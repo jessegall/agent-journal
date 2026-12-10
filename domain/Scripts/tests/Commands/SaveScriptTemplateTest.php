@@ -7,7 +7,7 @@ namespace Domain\Scripts\Tests\Commands;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptTemplate;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(SaveScriptTemplateCommand::class)]
 final class SaveScriptTemplateTest extends ScriptTemplateTestCase

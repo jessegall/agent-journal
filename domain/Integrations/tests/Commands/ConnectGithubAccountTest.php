@@ -10,8 +10,8 @@ use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 
 #[TestsCommand(ConnectGithubAccountCommand::class)]
 final class ConnectGithubAccountTest extends TestCase

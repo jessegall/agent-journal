@@ -33,11 +33,11 @@ use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\Support\Bus\RunsModuleCommands;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\TestCase;
 
 /**
  * A keyed write runs once per actor's key: a repeat answers from the receipt, a changed payload conflicts, a keyless

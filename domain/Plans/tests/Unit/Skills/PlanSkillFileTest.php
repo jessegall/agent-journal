@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Unit\Skills;
 
 use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Tests\TestCase;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Plans skill names its Markdown file and renders from it: its purpose and every ## heading of the file are

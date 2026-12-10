@@ -10,10 +10,10 @@ use Domain\Questions\Events\QuestionAnswerRead;
 use Domain\Questions\Support\States\AwaitQuestionAnswerState;
 use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 
 /**
  * An answer the asker has not read keeps asking the agent to read it, and ends only when the asker read the answered

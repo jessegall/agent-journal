@@ -8,7 +8,7 @@ use App\Support\Data\RecordIdentity;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\CommitsHookRecords;
 
 abstract class ScriptTemplateTestCase extends TestCase
 {

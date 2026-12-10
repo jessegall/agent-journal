@@ -9,8 +9,8 @@ use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Scripts\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 
 /**
  * The owner opens the saved script templates.

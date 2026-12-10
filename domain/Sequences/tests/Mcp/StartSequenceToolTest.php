@@ -8,11 +8,11 @@ use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Mcp\Tools\StartSequenceTool;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsMcpTool(StartSequenceTool::class)]
 final class StartSequenceToolTest extends McpToolEntryTestCase

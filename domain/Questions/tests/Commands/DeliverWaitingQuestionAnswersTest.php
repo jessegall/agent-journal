@@ -8,8 +8,8 @@ use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuesti
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The journal hands an agent's running session the notices of answers it has not had yet, oldest first, and counts

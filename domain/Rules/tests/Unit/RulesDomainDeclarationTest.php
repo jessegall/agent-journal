@@ -6,7 +6,7 @@ namespace Domain\Rules\Tests\Unit;
 
 use Domain\Rules\RulesDomain;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Assertions\AssertsDomainDeclarations;
+use Tests\Deprecated\Support\Assertions\AssertsDomainDeclarations;
 
 /**
  * The Rules domain describes itself, requires only the domains that were approved and exports its listed types.

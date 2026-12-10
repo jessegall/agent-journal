@@ -12,8 +12,8 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Exceptions\InvalidScript;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(SaveScriptRevisionCommand::class)]
 final class SaveScriptRevisionTest extends TestCase
