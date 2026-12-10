@@ -6,7 +6,6 @@ namespace Domain\Memory\Events;
 
 use App\Actors\ActorReference;
 use App\States\Contracts\Events\Event;
-use Domain\Memory\MemoryEntity;
 
 /**
  * A fact about memories: every event of that subject implements it, so a listener typed on it receives them all.

@@ -11,7 +11,6 @@ namespace Tests\Architecture\Support;
 final readonly class LayoutRootList
 {
     private const array CORE_ROOT_FILES = [
-        'Entity.php',
         'CoreCommandCatalogue.php',
         'CorePageCatalogue.php',
         'CoreMcpToolCatalogue.php',
@@ -122,12 +121,11 @@ final readonly class LayoutRootList
     }
 
     /**
-     * A subject's root holds its entity, its base command and its target, such as ProjectEntity.php, ProjectCommand.php
-     * and ProjectTarget.php.
+     * A subject's root holds its base command and its target, such as ProjectCommand.php and ProjectTarget.php.
      */
     private static function isNotSubjectRootFile(string $file): bool
     {
-        return preg_match('/^\w+(Entity|Command|Target)\.php$/', $file) !== 1;
+        return preg_match('/^\w+(Command|Target)\.php$/', $file) !== 1;
     }
 
     /**

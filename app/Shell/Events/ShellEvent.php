@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
-use App\Shell\ShellEntity;
 use App\States\Contracts\Events\Event;
 
 /**

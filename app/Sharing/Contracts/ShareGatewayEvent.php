@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Contracts;
 
-use App\Sharing\SharingEntity;
 use App\States\Contracts\Events\Event;
 
 /**

@@ -61,15 +61,13 @@ final readonly class InterfaceLocationValidator extends ArchitectureValidator
     }
 
     /**
-     * An entity or a target in the root of its subject, such as app/Projects/ProjectEntity.php or ProjectTarget.php,
-     * or the base Entity of app.
+     * A target in the root of its subject, such as app/Projects/ProjectTarget.php.
      */
     private static function isSubjectRootContract(string $path): bool
     {
         $name = basename($path);
-        $isNamedForRole = str_ends_with($name, 'Entity.php') || str_ends_with($name, 'Target.php');
 
-        return $isNamedForRole
+        return str_ends_with($name, 'Target.php')
             && ! in_array(basename(dirname($path)), ['Contracts', 'Events', 'Models', 'Data', 'Dtos'], true);
     }
 

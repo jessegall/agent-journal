@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class NoteCommand extends Command implements NoteEntity {}
+abstract readonly class NoteCommand extends Command {}

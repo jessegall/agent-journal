@@ -7,12 +7,10 @@ namespace Tests\Fixtures\CommandGroups\Pins;
 use App\Bus\Command;
 
 /**
- * The pins subject's base command, which wrongly belongs to no PinEntity.
+ * The pins subject's base command.
  *
  * @template TResult
  *
  * @extends Command<TResult>
  */
-abstract readonly class PinCommand extends Command
-{
-}
+abstract readonly class PinCommand extends Command {}

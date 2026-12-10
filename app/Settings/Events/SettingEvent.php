@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Settings\Events;
 
-use App\Settings\SettingEntity;
 use App\States\Contracts\Events\Event;
 
 /**

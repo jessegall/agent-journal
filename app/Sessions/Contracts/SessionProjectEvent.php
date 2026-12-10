@@ -6,7 +6,6 @@ namespace App\Sessions\Contracts;
 
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionEvent;
-use App\Sessions\SessionEntity;
 
 interface SessionProjectEvent extends SessionEvent
 {

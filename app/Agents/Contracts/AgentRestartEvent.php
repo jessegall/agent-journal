@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
-use App\Agents\AgentEntity;
 use App\Agents\Events\AgentEvent;
 use App\Records\Contracts\RecordChanged;
 

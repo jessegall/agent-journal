@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Events;
 
-use App\Http\HttpEntity;
 use App\States\Contracts\Events\Event;
 
 /**

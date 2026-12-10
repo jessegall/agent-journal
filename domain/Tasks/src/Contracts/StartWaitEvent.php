@@ -6,7 +6,6 @@ namespace Domain\Tasks\Contracts;
 
 use App\Actors\ActorReference;
 use App\States\Contracts\Events\Event;
-use Domain\Tasks\TaskEntity;
 
 /**
  * A fact about an agent's wait to start a task.

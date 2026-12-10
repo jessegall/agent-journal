@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Sessions\SessionEntity;
 use App\States\Contracts\Events\Event;
 
 /**

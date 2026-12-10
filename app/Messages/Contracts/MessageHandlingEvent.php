@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Contracts;
 
-use App\Messages\MessageEntity;
 use App\States\Contracts\Events\Event;
 
 /**

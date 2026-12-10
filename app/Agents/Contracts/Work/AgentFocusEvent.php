@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts\Work;
 
-use App\Agents\AgentEntity;
 use App\States\Contracts\Events\Event;
 use App\Support\Data\RecordIdentity;
 

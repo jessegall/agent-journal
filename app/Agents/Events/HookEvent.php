@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Events;
 
-use App\Agents\AgentEntity;
 use App\States\Contracts\Events\Event;
 
 /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
-use Domain\Chat\ChatEntity;
 use Domain\Chat\Events\ChatEvent;
 
 /**

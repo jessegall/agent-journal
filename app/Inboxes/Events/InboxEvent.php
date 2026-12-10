@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Events;
 
-use App\Inboxes\InboxEntity;
 use App\States\Contracts\Events\Event;
 
 /**

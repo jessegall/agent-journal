@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Events;
 
-use App\Drivers\DriverEntity;
 use App\States\Contracts\Events\Event;
 
 /**

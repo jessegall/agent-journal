@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\SkillEntity;
 use App\States\Contracts\Events\Event;
 
 /**

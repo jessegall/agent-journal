@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Contracts;
 
-use App\Projects\ProjectEntity;
 use App\States\Contracts\Events\Event;
 use DateTimeImmutable;
 

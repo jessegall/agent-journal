@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\CommandRegistry;
-use Illuminate\Container\Container;
 use App\Bus\Command;
-use App\Entity;
 use App\Projects\ProjectTarget;
+use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
+use Illuminate\Container\Container;
 use Illuminate\Support\Str;
-use PhpOption\Option;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
@@ -24,10 +22,7 @@ use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteHandler;
 use Tests\Fixtures\CommandGroups\Notes\Commands\Support\NoteCommandHandler;
-use Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
-use Tests\Fixtures\CommandGroups\Pins\PinCommand;
-use Tests\Fixtures\CommandGroups\Tags\TagEntity;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -97,7 +92,7 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
     // ----------[ Tests ]----------
 
     /**
-     * Every command implements its domain's group, which extends the domain's entity, and no other domain's entity; a
+     * Every command implements its domain's group; a
      * command that carries a projectId implements ProjectTarget, and its handler extends the domain's handler base when
      * the domain has one. It fails on every place it finds.
      */
@@ -110,12 +105,12 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a command outside its group entity or project and a group outside its entity are found', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]]), new FixtureCase('every command belongs to its group', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]])];
+                return [new FixtureCase('a command outside its group or project is found', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]]), new FixtureCase('every command belongs to its group', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]])];
             }
 
             private const string FIXTURES = 'tests/Fixtures/CommandGroups';
 
-            public function test_a_command_outside_its_group_entity_or_project_and_a_group_outside_its_entity_are_found(): void
+            public function test_a_command_outside_its_group_or_project_is_found(): void
             {
                 $faults = self::faultsIn([base_path(self::FIXTURES)]);
 
@@ -123,8 +118,6 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
                     self::groupFault(DropNoteCommand::class, NoteCommand::class),
                     self::projectFault(MoveNoteCommand::class),
                     self::handlerFault(RenameNoteHandler::class, NoteCommandHandler::class),
-                    self::foreignEntityFault(TagNoteCommand::class, TagEntity::class),
-                    self::entityFault(PinCommand::class, 'Tests\\Fixtures\\CommandGroups\\Pins\\PinEntity'),
                 ], $faults);
             }
 
@@ -136,8 +129,8 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
             }
 
             /**
-             * Each command of the folders that implements no group of its subject, implements another subject's entity, or
-             * carries a projectId without ProjectTarget, and each group that extends no entity of its subject, in name order.
+             * Each command of the folders that implements no group of its subject, or carries a projectId without
+             * ProjectTarget, in name order.
              *
              * @param  list<string>  $folders
              * @return list<string>
@@ -167,18 +160,9 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
                 $group = self::groupOf($command);
 
                 $subject = Str::before($command, '\\Commands\\');
-                $entity = self::entityOf($subject);
 
                 if (! self::implements($command, $group)) {
                     $faults[] = self::groupFault($command, $group);
-                }
-
-                if (self::implements($command, $group) && ! self::implements($group, $entity)) {
-                    $faults[] = self::entityFault($group, $entity);
-                }
-
-                foreach (self::foreignEntitiesOf($command, $subject) as $foreign) {
-                    $faults[] = self::foreignEntityFault($command, $foreign);
                 }
 
                 if ($hasProjectId && ! self::implements($command, ProjectTarget::class)) {
@@ -226,85 +210,6 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
             private static function groupFault(string $command, string $group): string
             {
                 return "{$command} implements no {$group}";
-            }
-
-            private static function entityFault(string $group, string $entity): string
-            {
-                return "{$group} extends no {$entity}";
-            }
-
-            private static function foreignEntityFault(string $command, string $entity): string
-            {
-                return "{$command} implements {$entity} of another subject";
-            }
-
-            /**
-             * The entity interface of a subject: its root, then the subject's last word in the singular and Entity, such as
-             * App\\Projects\\ProjectEntity.
-             */
-            private static function entityOf(string $subject): string
-            {
-                $singular = Str::singular(class_basename($subject));
-
-                return "{$subject}\\{$singular}Entity";
-            }
-
-            /**
-             * The entity interfaces of another subject the command implements other than through a target, which any subject
-             * may implement.
-             *
-             * @return list<string>
-             */
-            private static function foreignEntitiesOf(string $command, string $subject): array
-            {
-                $interfaces = Reflector::find($command)->map(self::interfacesOf(...))->getOrElse([]);
-                $names = array_map(self::nameOf(...), $interfaces);
-                $throughTargets = array_merge([], ...array_map(self::targetInterfacesOf(...), $interfaces));
-                $foreign = [];
-
-                $bases = [Entity::class];
-
-                foreach (array_diff($names, $throughTargets, $bases) as $name) {
-                    $isEntity = str_ends_with($name, 'Entity') && ! str_starts_with($name, $subject.'\\');
-
-                    if ($isEntity) {
-                        $foreign[] = $name;
-                    }
-                }
-
-                return $foreign;
-            }
-
-            /**
-             * @param  Reflector<object>  $interface
-             */
-            private static function nameOf(Reflector $interface): string
-            {
-                return $interface->name();
-            }
-
-            /**
-             * The project target and every interface it extends; nothing for any other interface.
-             *
-             * @param  Reflector<object>  $interface
-             * @return list<string>
-             */
-            private static function targetInterfacesOf(Reflector $interface): array
-            {
-                if (! Reflector::matchesType($interface->name(), ProjectTarget::class)) {
-                    return [];
-                }
-
-                return [$interface->name(), ...array_map(self::nameOf(...), $interface->interfaces())];
-            }
-
-            /**
-             * @param  Reflector<object>  $declaration
-             * @return list<Reflector<object>>
-             */
-            private static function interfacesOf(Reflector $declaration): array
-            {
-                return $declaration->interfaces();
             }
 
             private static function projectFault(string $command): string

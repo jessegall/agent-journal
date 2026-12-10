@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\Processes\ProcessEntity;
 use App\States\Contracts\Events\Event;
 
 /**
