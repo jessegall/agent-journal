@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Queries;
 
-use App\Access\BuiltInAuthorizationCatalogue;
+use App\Access\Data\SessionAuthorization;
 use App\Access\Contracts\OperationNameCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\AccessPolicy;
@@ -38,7 +38,6 @@ final readonly class PolicyQuery
 {
     public function __construct(
         private OperationNameCatalogue $operations,
-        private PolicyCatalogue $policies,
         private CommandRegistry $commands,
         private AgentImage $image,
     ) {}
@@ -56,9 +55,7 @@ final readonly class PolicyQuery
 
         $start = $this->startPolicy($profile, $project, $configurationDigest);
 
-        $authorization = BuiltInAuthorizationCatalogue::for($profile->base, $this->policies->grantable())
-            ->without($profile->refusedGrants)
-            ->denying($this->applicationCommands($profile->key, $profile->refusedCommands))
+        $authorization = new SessionAuthorization()
             ->withDispatch($profile->key, $profile->canDispatchSubagents, $profile->canDispatchNativeSubagents);
 
         return ProfileDefinition::from([
@@ -229,28 +226,6 @@ final readonly class PolicyQuery
             $project->changesAccess() => PolicyOriginType::ProjectType,
             default => PolicyOriginType::GlobalDefault,
         };
-    }
-
-    /**
-     * The refused commands, each a registered application command; an unknown or trusted one is refused.
-     *
-     * @param  list<string>  $commands
-     * @return list<class-string<Command<mixed>>>
-     *
-     * @throws ProfilePolicyRefused
-     */
-    private function applicationCommands(StartProfileKey $key, array $commands): array
-    {
-        foreach ($commands as $command) {
-            if (! $this->commands->has($command)) {
-                throw ProfilePolicyRefused::unknownCommand($key, $command);
-            }
-        }
-
-        /**
-         * @var list<class-string<Command<mixed>>> $commands
-         */
-        return $commands;
     }
 
     private function startPolicy(

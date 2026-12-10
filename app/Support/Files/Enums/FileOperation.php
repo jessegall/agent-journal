@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Files\Enums;
 
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use App\Support\Files\Exceptions\UnknownPatchAction;
 
 /**
@@ -33,17 +33,17 @@ enum FileOperation: string
     /**
      * Every access the operation needs on its path.
      *
-     * @return list<AccessType>
+     * @return list<ShellAccess>
      */
     public function accessTypes(): array
     {
         return match ($this) {
-            self::Create => [AccessType::Create],
-            self::Edit => [AccessType::Update],
-            self::Delete => [AccessType::Delete],
+            self::Create => [ShellAccess::Create],
+            self::Edit => [ShellAccess::Edit],
+            self::Delete => [ShellAccess::Delete],
             self::Write => [
-                AccessType::Create,
-                AccessType::Update,
+                ShellAccess::Create,
+                ShellAccess::Edit,
             ],
         };
     }

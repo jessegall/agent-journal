@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Data;
 
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use App\Bus\Support\Validation\ValidationOnRead;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Between;
@@ -26,7 +26,7 @@ final class StopCondition extends Data
 
     /**
      * @param  list<string>  $arguments
-     * @param  list<AccessType>  $accessTypes
+     * @param  list<ShellAccess>  $accessTypes
      */
     public function __construct(
         public readonly string $key,
@@ -52,7 +52,7 @@ final class StopCondition extends Data
             $this->key,
             $this->executable,
             $this->arguments,
-            array_map(fn (AccessType $type) => $type->value, $this->accessTypes),
+            array_map(fn (ShellAccess $type) => $type->value, $this->accessTypes),
             $this->folder,
             $this->timeoutSeconds,
             $this->outputBytes,

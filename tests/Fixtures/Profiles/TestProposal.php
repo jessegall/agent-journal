@@ -9,7 +9,6 @@ use App\Agents\Enums\ModelTier;
 use Domain\Profiles\Support\PolicyOverride;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProposedProfile;
-use App\Access\Dtos\RefusedGrant;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 
@@ -19,15 +18,11 @@ use App\Sessions\Support\StartProfileKey;
  */
 final class TestProposal
 {
-    /**
-     * @param  list<RefusedGrant>  $refusedGrants
-     */
     public static function profile(
         string $key,
         ProfileBase $type,
         string $instructions = 'Work.',
         ModelTier $tier = ModelTier::Inventive,
-        array $refusedGrants = [],
         string $preferredDriver = 'claude',
     ): ProposedProfile {
         $startProfileKey = StartProfileKey::fromString($key);
@@ -42,7 +37,6 @@ final class TestProposal
             null,
             PolicyOverride::none(),
             [],
-            $refusedGrants,
         );
     }
 

@@ -12,7 +12,6 @@ use Domain\Profiles\Dtos\ProfileConfiguration;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Dtos\ProposedPolicyOverride;
 use Domain\Profiles\Dtos\ProposedProfileFieldSet;
-use Domain\Profiles\Dtos\ProposedRefusedGrant;
 use Domain\Profiles\Dtos\ProposedStopCondition;
 use Domain\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
@@ -138,11 +137,6 @@ final readonly class ProfileProposal
             $fields->stopConditions,
         );
 
-        $refusedGrants = array_map(
-            fn (ProposedRefusedGrant $refused) => $refused->toRefusedGrant(),
-            $fields->refusedGrants,
-        );
-
         return new ProposedProfile(
             $profileKey,
             $label,
@@ -153,8 +147,6 @@ final readonly class ProfileProposal
             $container,
             $override,
             $stopConditions,
-            $refusedGrants,
-            $fields->refusedCommands,
             $fields->description,
             $fields->canDispatchSubagents,
             $fields->canDispatchNativeSubagents,
