@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Enums;
 
-use App\Access\Enums\ProfileAudience;
 use App\Agents\Exceptions\UnknownAccessType;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -61,21 +60,5 @@ enum AccessType: string
     public function changesFiles(): bool
     {
         return in_array($this, [self::Create, self::Edit, self::Delete, self::Test, self::Build], true);
-    }
-
-    /**
-     * Which built-in agent profiles this access is for on an ordinary policy: journal work for anyone, running tests
-     * and builds for a profile that may change its workspace, deleting for a coordinator, and administration for
-     * the owner.
-     */
-    public function audience(): ProfileAudience
-    {
-        return match ($this) {
-            self::Read, self::Search, self::Create, self::Edit,
-            self::Execute, self::Network, self::Publish => ProfileAudience::Anyone,
-            self::Test, self::Build => ProfileAudience::Writable,
-            self::Delete => ProfileAudience::Main,
-            self::Admin => ProfileAudience::Owner,
-        };
     }
 }

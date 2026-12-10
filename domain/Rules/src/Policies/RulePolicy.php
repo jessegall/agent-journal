@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Rules\Policies;
 
 use App\Access\Contracts\Policy;
-use App\Access\Contracts\RestrictedPolicy;
-use App\Access\Enums\ProfileAudience;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
@@ -17,7 +15,7 @@ use Illuminate\Auth\Access\Response;
  * Who may propose and review rules: the grants decide; that nobody approves their own proposal is the rule's own
  * invariant, for every actor.
  */
-final readonly class RulePolicy implements RestrictedPolicy
+final readonly class RulePolicy implements Policy
 {
     public static function model(): string
     {
@@ -34,16 +32,5 @@ final readonly class RulePolicy implements RestrictedPolicy
         }
 
         return Response::allow();
-    }
-
-    /**
-     * Who among the built-in agent profiles may also be granted each access of this policy.
-     */
-    public static function additionalAudience(AccessType $access): ProfileAudience
-    {
-        return match ($access) {
-            AccessType::Edit, AccessType::Delete, AccessType::Edit => ProfileAudience::Owner,
-            default => ProfileAudience::Anyone,
-        };
     }
 }

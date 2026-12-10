@@ -6,7 +6,6 @@ namespace App\Access\Dtos;
 
 use App\Access\Contracts\OwnerPolicy;
 use App\Access\Contracts\Policy;
-use App\Access\Contracts\RestrictedPolicy;
 use App\Access\Contracts\WorkspacePolicy;
 use App\Agents\Enums\AccessType;
 use App\Support\Reflection\Reflector;
@@ -29,7 +28,7 @@ final class PolicyDefinition extends Dto
      *
      * @return list<AccessType>
      */
-    public function grantsForAgents(bool $isMain, bool $isReadOnly): array
+    public function grantsForAgents(bool $isReadOnly): array
     {
         if (Reflector::factory()->isSubclassOf($this->policy, OwnerPolicy::class)) {
             return [];
@@ -37,7 +36,7 @@ final class PolicyDefinition extends Dto
 
         $accesses = array_filter(
             $this->accesses,
-            fn (AccessType $access) => $this->isGrantedToAgent($access, $isMain, $isReadOnly),
+            fn (AccessType $access) => $this->isGrantedToAgent($access, $isReadOnly),
         );
 
         return array_values($accesses);
@@ -56,25 +55,13 @@ final class PolicyDefinition extends Dto
         return $this->policy::model();
     }
 
-    private function isGrantedToAgent(AccessType $access, bool $isMain, bool $isReadOnly): bool
+    /**
+     * A read-only agent is never granted an access that changes the files of a workspace policy.
+     */
+    private function isGrantedToAgent(AccessType $access, bool $isReadOnly): bool
     {
-        if ($this->doesNotAdmitAgent($access, $isMain, $isReadOnly)
-        ) {
-            return false;
-        }
+        $isWorkspacePolicy = Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class);
 
-        if (Reflector::factory()->isSubclassOf($this->policy, RestrictedPolicy::class)) {
-            return $this->policy::additionalAudience($access)->admitsAgent($isMain, $isReadOnly);
-        }
-
-        return true;
-    }
-
-    private function doesNotAdmitAgent(AccessType $access, bool $isMain, bool $isReadOnly): bool
-    {
-        return ! $access->audience()->admitsAgent($isMain, $isReadOnly)
-            || ($isReadOnly
-                && Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class)
-                && $access->changesFiles());
+        return ! ($isReadOnly && $isWorkspacePolicy && $access->changesFiles());
     }
 }
