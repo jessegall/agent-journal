@@ -15,7 +15,7 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## Doing
 
-- **Reminders**, **Comments**, **Sequences**, **Profiles** and **Skills**: the next simple domains, one by one.
+- **Reminders**, **Comments**, **Profiles** and **Skills**: the next simple domains, one by one.
 
 ## To do
 
@@ -28,9 +28,11 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- **Access** (users, sign-in), **Accounts**, **Assignments**, **Drivers**,
-  **Installation**, **Mcp**, **Notifications**, **Processes**, **Projects**, **Records**, **Search**, **Sessions**,
-  **Settings**, **Setups**, **Sharing**, **Shell**, **Skills**, **States**.
+- Engine parts (owner 69414): **Records** (`app/Engine/Records`), **Shell** with its processes (`app/Engine/Shell`),
+  **Drivers** (the contract in `app/Engine/Drivers`, with **Accounts** in `app/Engine/Drivers/Accounts`; the
+  implementations in `app/Drivers/Claude` and `app/Drivers/Codex`, installation included).
+- **Access**: no domain; a plain HTTP sign-in route in the app on Laravel's default login (owner 69414).
+- **Mcp**, **Notifications**, **Projects**, **Search**, **Sessions**, **Settings**, **Setups**, **Skills**, **States**.
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
   helpers of the parts above, rebuilt with the part they serve.
 
@@ -41,6 +43,7 @@ Domains:
 ## Not rebuilt
 
 - **Problems** and **Reporting** (owner 69351, 69353): deleted outright.
+- **Sequences**, **Sharing** and **Assignments** (owner 69414): not ported for now; handled later.
 
 ## Done
 
@@ -50,8 +53,9 @@ Domains:
 - **Actors**: the engine's `Actor` contract and stand-in, and the Actors domain (create).
 - **Inboxes** (doc 282): inboxes, members, messages, readers and uploads, with their pages and MCP tools.
 - **Agents** (doc 283): the named, numbered profile of an actor, with its pages and MCP tools.
-- **Engine pages and MCP**: `app/Engine/Pages` (a list page layout drawn by the Vue `ListPageLayout`) and
-  `app/Engine/Mcp` (`CommandTool`, `JournalServer`), built new because the old machinery reaches the old app whole.
+- **Pages and MCP**: `app/Http` (a list page layout drawn by the Vue `ListPageLayout`) and `app/Mcp` (`CommandTool`,
+  `JournalServer`), built new because the old machinery reaches the old app whole; not engine (owner 69402).
+- **Old code contained**: every old class of `app` in `app/Deprecated` (owner 69402).
 - **Reflection**: moved whole to `app/Engine/Reflection` as an engine part (owner 69365).
 - **Docker**: moved whole to `app/Engine/Docker` as an engine part (owner 69321).
 - **Blueprint**: doc 281 (Domain blueprint) and doc 282 (Inboxes), written and agreed with the owner.
