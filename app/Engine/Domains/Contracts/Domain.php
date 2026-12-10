@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Domains\Contracts;
+
+use App\Engine\Bus\CommandHandler;
+
+/**
+ * A domain built on the engine: the one class another domain, a page, a listener or a tool touches. It lists by hand
+ * what the domain registers; nothing of it is found by scanning.
+ */
+interface Domain
+{
+    /**
+     * The domains this one stands on.
+     *
+     * @return list<class-string<Domain>>
+     */
+    public function requires(): array;
+
+    /**
+     * The handlers of the domain's commands.
+     *
+     * @return list<class-string<CommandHandler>>
+     */
+    public function handlers(): array;
+
+    /**
+     * The domain's MCP tools.
+     *
+     * @return list<class-string>
+     */
+    public function mcpTools(): array;
+
+    /**
+     * The listeners of the domain, by the event each hears.
+     *
+     * @return array<class-string, list<class-string>>
+     */
+    public function listeners(): array;
+
+    /**
+     * The folder of the domain's migrations.
+     */
+    public function migrations(): string;
+
+    /**
+     * The domain's route files.
+     *
+     * @return list<string>
+     */
+    public function routes(): array;
+}

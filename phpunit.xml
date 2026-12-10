@@ -4,15 +4,27 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Unit,Entry,Machinery"
+         defaultTestSuite="Engine,Domains"
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
     </extensions>
     <testsuites>
+        <!-- The engine's own machinery tests: what composer test runs, with the rebuilt domains. -->
+        <testsuite name="Engine">
+            <directory>engine-tests</directory>
+        </testsuite>
+        <!-- The domains rebuilt on the engine: their commands, pages and MCP tools. -->
+        <testsuite name="Domains">
+            <directory>domain/Actors/tests</directory>
+            <directory>domain/Inboxes/tests</directory>
+        </testsuite>
+        <!-- The old code's suites below run only when named by their testsuite option. -->
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
             <directory>domain/*/tests/Unit</directory>
+            <exclude>domain/Actors/tests</exclude>
+            <exclude>domain/Inboxes/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
             <directory>tests/Commands</directory>
@@ -28,6 +40,8 @@
             <directory>domain/*/tests/Mcp</directory>
             <directory>domain/*/tests/Middleware</directory>
             <directory>domain/*/tests/Reads</directory>
+            <exclude>domain/Actors/tests</exclude>
+            <exclude>domain/Inboxes/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">
             <directory>tests/Machinery</directory>

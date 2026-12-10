@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Bus;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Exceptions\CommandInsideCommand;
+use App\Engine\Domains\DomainModel;
+use Generator;
+use Illuminate\Contracts\Bus\Dispatcher as JobDispatcher;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\ConnectionInterface;
+use Throwable;
+
+/**
+ * Runs a command on its handler in a transaction of its own, then sends what the command's models raised and what its
+ * handler yielded, in order, once the transaction has committed.
+ */
+final class CommandBus
+{
+    private Command|null $running = null;
+
+    public function __construct(
+        private readonly Container $container,
+        private readonly HandlerMap $handlers,
+        private readonly TargetResolver $targets,
+        private readonly MessageCollector $messages,
+        private readonly ConnectionInterface $database,
+        private readonly EventDispatcher $events,
+        private readonly JobDispatcher $jobs,
+    ) {}
+
+    /**
+     * What the handler gives back: a model as its resource, anything else as it is.
+     */
+    public function dispatch(Command $command): mixed
+    {
+        if ($this->running !== null) {
+            throw CommandInsideCommand::for($command::class, $this->running::class);
+        }
+
+        $result = $this->runInTransaction($command);
+
+        foreach ($this->messages->take() as $message) {
+            $this->send($message);
+        }
+
+        return $result instanceof DomainModel ? $result->asResource() : $result;
+    }
+
+    private function runInTransaction(Command $command): mixed
+    {
+        $this->running = $command;
+
+        try {
+            return $this->database->transaction(fn (): mixed => $this->run($command));
+        } catch (Throwable $failure) {
+            $this->messages->clear();
+
+            throw $failure;
+        } finally {
+            $this->running = null;
+        }
+    }
+
+    private function run(Command $command): mixed
+    {
+        $handlerClass = $this->handlers->handlerOf($command::class);
+        $handler = $this->container->make($handlerClass);
+        $arguments = $this->targets->argumentsFor($command, $handlerClass);
+
+        $result = $handler->handle(...$arguments);
+
+        if (! $result instanceof Generator) {
+            return $result;
+        }
+
+        foreach ($result as $yielded) {
+            $this->messages->collect($yielded);
+        }
+
+        return $result->getReturn();
+    }
+
+    private function send(BusMessage $message): void
+    {
+        match (true) {
+            $message instanceof Command => $this->dispatch($message),
+            $message instanceof ShouldQueue => $this->jobs->dispatch($message),
+            default => $this->events->dispatch($message),
+        };
+    }
+}

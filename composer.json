@@ -72,6 +72,8 @@
             "Domain\\Sequences\\": "domain/Sequences/src/",
             "Domain\\Sequences\\Database\\Seeders\\": "domain/Sequences/database/seeders/",
             "Domain\\Tasks\\": "domain/Tasks/src/",
+            "Domain\\Actors\\": "domain/Actors/src/",
+            "Domain\\Inboxes\\": "domain/Inboxes/src/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
@@ -93,6 +95,9 @@
             "Domain\\Sequences\\Tests\\": "domain/Sequences/tests/",
             "Domain\\Memory\\Tests\\": "domain/Memory/tests/",
             "Domain\\Tasks\\Tests\\": "domain/Tasks/tests/",
+            "Domain\\Actors\\Tests\\": "domain/Actors/tests/",
+            "Domain\\Inboxes\\Tests\\": "domain/Inboxes/tests/",
+            "EngineTests\\": "engine-tests/",
             "Tests\\Fixtures\\Modules\\DispatchFixture\\": "tests/Fixtures/Modules/DispatchFixture/src/",
             "Tests\\Fixtures\\Modules\\NumberAllocation\\": "tests/Fixtures/Modules/NumberAllocation/src/",
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",
