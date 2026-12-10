@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Engine\Domains\RebuiltDomainServiceProvider;
 use App\Mcp\Providers\McpServiceProvider;
 use App\Providers\AccessServiceProvider;
 use App\Providers\ActorsServiceProvider;
@@ -62,4 +63,5 @@ return [
     AccessServiceProvider::class,
     WebServiceProvider::class,
     TypeScriptServiceProvider::class,
+    RebuiltDomainServiceProvider::class,
 ];
