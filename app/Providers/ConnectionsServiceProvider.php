@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommandDispatcher;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
@@ -19,8 +15,7 @@ use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\CurrentProject;
-use App\Projects\Policies\ConnectionsPolicy;
-use App\Projects\Project\ConnectFoundFolder;
+use App\Projects\Models\Project;
 use App\Projects\Project\ProjectCheckoutStore;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectJoinValidator;
@@ -53,10 +48,9 @@ final class ConnectionsServiceProvider extends ServiceProvider
             ->withoutOverlapping();
     }
 
-    public function boot(PolicyCatalogue $policies, GrantRegistry $entries, ListReadRegistry $lists): void
+    public function boot(ListReadRegistry $lists): void
     {
-        $lists->register(PageData::Projects, ConnectionsPolicy::model());
-
+        $lists->register(PageData::Projects, Project::class);
     }
 
     private function bindProjectAccess(): void

@@ -4,14 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\ReadGrant as ReadGrantContract;
-use App\Access\Dtos\PolicyDefinition;
-use App\Access\ReadGrant;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Commands\WatchUnwatchedSignIns\WatchUnwatchedSignInsCommand;
-use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Agents\AgentActorProvider;
 use App\Agents\AgentAssigneeProvider;
@@ -20,13 +14,9 @@ use App\Agents\AgentContext;
 use App\Agents\AgentVisibility;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Contracts\EditorInboxReader;
-use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\NoEditorInboxReader;
-use App\Agents\Policies\ActivityPolicy;
-use App\Agents\Policies\AgentPolicy;
 use App\Agents\RequestSession;
-use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Bus\Contracts\JournalCommandDispatcher;
@@ -75,23 +65,17 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->scoped(AgentAssigneeProvider::class);
 
         $this->bindSessionAdmission();
-
     }
 
     public function boot(
-        GrantRegistry $systemEntries,
         AssignmentRegistration $assignments,
         ActorProviderRegistration $actors,
-        PolicyCatalogue $policies,
         Dispatcher $events,
         ListReadRegistry $lists,
     ): void {
         $lists->register(PageData::AgentsList, Agent::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
 
-        $this->registerAgentPolicies($policies);
-
-        $this->allowSystemEntries($systemEntries);
         $this->registerAgentActors($actors);
         $this->loadCoreRoutes('agents/agents.php');
 
@@ -165,7 +149,6 @@ final class AgentsServiceProvider extends ServiceProvider
     private function bindAgentReads(): void
     {
         $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
-        $this->app->bind(ReadGrantContract::class, ReadGrant::class);
     }
 
     private function bindSessionContext(): void
@@ -189,16 +172,6 @@ final class AgentsServiceProvider extends ServiceProvider
             AgentClientConfiguration::class,
             fn ($app) => $app->make(SessionTokenSourceContract::class)->forCurrentStart(),
         );
-    }
-
-    private function registerAgentPolicies(PolicyCatalogue $policies): void
-    {
-
-    }
-
-    private function allowSystemEntries(GrantRegistry $entries): void
-    {
-
     }
 
     private function registerAgentActors(ActorProviderRegistration $actors): void

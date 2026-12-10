@@ -4,19 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\ReadEntitlement;
-use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\OwnerCommandDispatcher;
 use App\Http\Home\HomeSourceRegistry;
 use App\Setups\SetupProviderRegistry;
 use Domain\Reporting\Commands\StartDueUpdateReport\StartDueUpdateReportCommand;
 use Domain\Reporting\Http\Support\UpdateReportHomeSource;
-use Domain\Reporting\Policies\ReporterRunPolicy;
-use Domain\Reporting\ReportingDomain;
 use Domain\Reporting\Setups\UpdateReportsSetup;
-use Domain\Reporting\Support\Mcp\ReporterChangesReadResult;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,8 +20,6 @@ use Illuminate\Support\ServiceProvider;
 final class ReportingServiceProvider extends ServiceProvider
 {
     public function boot(
-        ReadEntitlementRegistry $reads,
-        GrantRegistry $systemEntries,
         HomeSourceRegistry $homeSources,
         SetupProviderRegistry $setups,
     ): void {

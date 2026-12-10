@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Providers;
 
-use App\Agents\Enums\AccessType;
-use App\Access\Contracts\GrantRegistry;
 use App\Domains\DomainServiceSelection;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\NoStopPreparation;
@@ -19,7 +17,6 @@ use Domain\Profiles\Console\Commands\ProfileListCommand;
 use Domain\Profiles\Console\Commands\ProfileShowCommand;
 use Domain\Profiles\Console\Commands\SkillAccessCommand;
 use Domain\Profiles\Contracts\ProfileScriptReader;
-use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Scripts\ProfileScriptRevisionStatus;
 use Domain\Profiles\Scripts\ProfileSessionScriptSource;
@@ -63,9 +60,8 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
         ]);
     }
 
-    public function boot(GrantRegistry $grants): void
+    public function boot(): void
     {
-
         $routes = dirname(__DIR__, 2).'/routes';
         $this->loadRoutesFrom($routes.'/pages.php');
         $this->loadRoutesFrom($routes.'/scripts.php');

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\ReadEntitlement;
-use App\Agents\Enums\AccessType;
 use App\Agents\Models\AgentRestart;
 use App\Bus\FactCodecRegistry;
 use App\Domains\ScriptClassRegistry;
@@ -18,7 +14,6 @@ use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Models\ProcessRun;
 use App\Support\ProjectCode;
@@ -84,8 +79,6 @@ final class ChatServiceProvider extends ServiceProvider
     public function boot(
         ScriptClassRegistry $scriptClasses,
         ShellPropsRegistry $shellProps,
-        ReadEntitlementRegistry $reads,
-        GrantRegistry $members,
         InboxMemberRouteRegistry $memberRoutes,
         NotificationTargetRegistryContract $notificationTargets,
         DockRegistrationContract $docks,
@@ -98,7 +91,7 @@ final class ChatServiceProvider extends ServiceProvider
 
         $this->registerSources($shellProps, $marks, $codecs, $homeSources);
         $this->registerDockSources($docks);
-        $this->registerMembership($members, $memberRoutes, $notificationTargets);
+        $this->registerMembership($memberRoutes, $notificationTargets);
 
         $this->registerPages($children);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
@@ -139,7 +132,6 @@ final class ChatServiceProvider extends ServiceProvider
     }
 
     private function registerMembership(
-        GrantRegistry $members,
         InboxMemberRouteRegistry $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Providers;
 
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\ReadEntitlement;
 use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
@@ -25,7 +23,6 @@ use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Pages\Plans\PlanTasksPage;
 use Domain\Plans\Http\Support\PlanOfTask;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Support\PhaseTiming;
 use Domain\Plans\Support\PlanChangeSource;
 use Domain\Plans\Support\PlanSource;
@@ -52,7 +49,6 @@ final class PlansServiceProvider extends ServiceProvider
         ScriptClassRegistry $scriptClasses,
         ChildPageRegistry $children,
         ExceptionHandler $exceptions,
-        ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         ChangeFeed $changes,
     ): void {
@@ -66,18 +62,12 @@ final class PlansServiceProvider extends ServiceProvider
         $changes->register(PlanChangeSource::class);
 
         $summaries->register(Plan::linkType(), PlanSummaryProvider::class);
-        $this->declareReads($reads);
 
         $this->registerExceptionResponses($exceptions);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
         $this->registerChildPages($children);
-    }
-
-    private function declareReads(ReadEntitlementRegistry $reads): void
-    {
-
     }
 
     private function registerChildPages(ChildPageRegistry $children): void

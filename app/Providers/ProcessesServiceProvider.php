@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Bus\Classification\CommandClassifier;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceiptGate as ResultReceiptsContract;
@@ -16,18 +12,13 @@ use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTarget
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunHandler;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ForegroundDeadline;
-use App\Processes\Policies\ProcessPolicy;
-use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProgramClassifier;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\RequiredServiceSet;
 use App\Processes\ResultReceiptGate;
 use App\Processes\ShellCommandParser;
-use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRuleSet;
-use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
-use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\ProgramClassifierRegistry;
 use App\Shell\ProjectRuleStore;
 use App\Shell\ShellRuleRegistry;
@@ -61,20 +52,15 @@ final class ProcessesServiceProvider extends ServiceProvider
             ProgramClassifierRegistry::class,
             fn () => new ProgramClassifierRegistry([new ProgramClassifier()]),
         );
-
     }
 
     public function boot(
-        PolicyCatalogue $policies,
         NotificationTargetRegistryContract $notificationTargets,
         ForegroundDeadline $deadline,
-        GrantRegistry $systemEntries,
     ): void {
         // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
         $deadline->seconds();
         $notificationTargets->register(RunNotificationTargetQuery::KEY, RunNotificationTargetQuery::class);
-
-        $this->registerProcessPolicies($policies, $systemEntries);
 
         RequiredServiceSet::assertBound($this->app);
 
@@ -111,16 +97,6 @@ final class ProcessesServiceProvider extends ServiceProvider
     {
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceiptGate::class);
-    }
-
-    private function registerProcessPolicies(PolicyCatalogue $policies, GrantRegistry $entries): void
-    {
-
-        // An approved reader activates its rules, which marks the project's unfinished runs stale.
-        $approval = [
-            AccessType::Update,
-        ];
-
     }
 
     private function scheduleProcessMaintenance(): void

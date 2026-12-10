@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Providers;
 
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\ReadEntitlement;
 use Domain\Memory\Models\Memory;
-use Domain\Memory\Policies\MemoryPolicy;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -18,8 +15,5 @@ final class MemoryServiceProvider extends ServiceProvider
 {
     public function register(): void {}
 
-    public function boot(ReadEntitlementRegistry $reads): void
-    {
-
-    }
+    public function boot(): void {}
 }

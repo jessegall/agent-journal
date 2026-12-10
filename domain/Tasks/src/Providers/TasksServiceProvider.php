@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\ReadEntitlement;
 use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
@@ -32,9 +29,7 @@ use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Support\TasksHomeSource;
 use Domain\Tasks\Http\TaskPanelReader;
-use Domain\Tasks\Listeners\BindTaskVerificationResult;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Support\TaskChangeSource;
 use Domain\Tasks\Support\TaskProgressCounter;
 use Domain\Tasks\Support\TaskSource;
@@ -59,9 +54,7 @@ final class TasksServiceProvider extends ServiceProvider
         ScriptClassRegistry $scriptClasses,
         ShellPropsRegistry $shellProps,
         ChildPageRegistry $children,
-        ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
-        GrantRegistry $systemEntries,
         HomeSourceRegistry $homeSources,
         ChangeFeed $changes,
     ): void {
@@ -77,7 +70,7 @@ final class TasksServiceProvider extends ServiceProvider
         $shellProps->add(TaskPanelReader::class);
         $changes->register(TaskChangeSource::class);
 
-        $this->registerRecordReads($reads, $summaries);
+        $this->registerRecordReads($summaries);
 
         $homeSources->add(TasksHomeSource::class);
         $this->registerChildPages($children);
@@ -87,14 +80,9 @@ final class TasksServiceProvider extends ServiceProvider
     /**
      * Who may read a task and how a task is summed up where it is linked.
      */
-    private function registerRecordReads(ReadEntitlementRegistry $reads, RecordSummaryRegistryContract $summaries): void
+    private function registerRecordReads(RecordSummaryRegistryContract $summaries): void
     {
         $summaries->register(Task::linkType(), TaskSummaryProvider::class);
-        $this->declareReads($reads, $readGrant);
-    }
-
-    private function declareReads(ReadEntitlementRegistry $reads, ReadEntitlement $grant): void
-    {
     }
 
     private function registerChildPages(ChildPageRegistry $children): void

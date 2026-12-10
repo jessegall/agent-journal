@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Agents\Enums\AccessType;
 use App\Domains\ScriptClassRegistry;
 use Domain\Questions\Events\QuestionAnswered;
-use Domain\Questions\Policies\QuestionPolicy;
 use Illuminate\Support\ServiceProvider;
 
 final class QuestionsServiceProvider extends ServiceProvider
 {
-    public function boot(ScriptClassRegistry $scriptClasses, GrantRegistry $members): void
+    public function boot(ScriptClassRegistry $scriptClasses): void
     {
         $scriptClasses->register(QuestionAnswered::class);
     }

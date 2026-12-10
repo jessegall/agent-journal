@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
-use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Http\NoRecordHolderLabel;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -17,7 +12,6 @@ use App\Records\Contracts\ChangeFeed as ChangeFeedContract;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\Contracts\RecordRegistry as RecordRegistryContract;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
-use App\Records\Policies\RecordLinkPolicy;
 use App\Records\RecordSummaryRegistry;
 use App\Records\Support\RecordRegistry;
 use Illuminate\Support\ServiceProvider;
@@ -40,13 +34,8 @@ final class RecordsServiceProvider extends ServiceProvider
         $this->app->bindIf(RecordHolderLabel::class, NoRecordHolderLabel::class);
     }
 
-    public function boot(PolicyCatalogue $policies, GrantRegistry $grants): void
+    public function boot(): void
     {
-        $policies->register(
-            'Core',
-            new PolicyDefinition(RecordLinkPolicy::class, [AccessType::Create, AccessType::Update]),
-        );
-
         $this->loadCoreRoutes('records/links.php');
     }
 }

@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Bus\FactCodecRegistry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
@@ -19,7 +16,6 @@ use App\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\FileAccessPolicy;
 use App\Skills\FileMarkdownExcerptReader;
-use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTablesProbe;
 use App\Skills\Support\LazySkillCatalogue;
@@ -55,7 +51,7 @@ final class SkillsServiceProvider extends ServiceProvider
         $this->app->scoped(SkillCatalogueContract::class, $this->skillRepository(...));
     }
 
-    public function boot(PolicyCatalogue $policies, FactCodecRegistry $codecs): void
+    public function boot(FactCodecRegistry $codecs): void
     {
         $codecs->register(SkillReadCodec::class);
 
@@ -65,7 +61,6 @@ final class SkillsServiceProvider extends ServiceProvider
             Schedule::class,
             fn (Schedule $schedule) => $schedule->command('skill:refresh')->everyFiveMinutes()->withoutOverlapping(),
         );
-
     }
 
     private function skillRepository(Application $app): LazySkillCatalogue

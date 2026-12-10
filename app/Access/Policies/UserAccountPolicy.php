@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Access\Policies;
 
 use App\Access\AccessConfiguration;
-use App\Access\Contracts\OwnerPolicy;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
@@ -16,14 +15,9 @@ use App\Resolvers\Access\UserResolver;
  * Who may use the journal: only the configured owner uses all of it, and an enabled user who uses inboxes in the
  * browser uses its inboxes. Only the owner disables a user account.
  */
-final readonly class UserAccountPolicy implements OwnerPolicy
+final readonly class UserAccountPolicy
 {
     public function __construct(private AccessConfiguration $settings) {}
-
-    public static function model(): string
-    {
-        return User::class;
-    }
 
     /**
      * Only the configured owner uses the journal; with no owner configured, nobody does.

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Providers;
 
-use App\Access\Contracts\GrantRegistry;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\Agent;
-use App\Agents\Policies\AgentPolicy;
 use App\Domains\DomainRegistry;
 use App\Domains\DomainServiceSelection;
 use App\Domains\ScriptClassRegistry;
@@ -76,7 +74,6 @@ final class ScriptsServiceProvider extends ServiceProvider
         ScriptClassRegistry $classes,
         ScriptObjectRegistry $objects,
         ScriptKeywordRegistry $keywords,
-        GrantRegistry $grants,
         DomainRegistry $domains,
         ScriptDefinitionsBootstrapper $definitions,
     ): void {

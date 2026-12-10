@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
 use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
 use App\Settings\JournalSettings;
 use App\Settings\JournalSettingsReader;
-use App\Settings\Policies\SettingPolicy;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingsCatalogue;
@@ -42,9 +38,7 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->scoped(SettingsCatalogueContract::class, SettingsCatalogue::class);
     }
 
-    public function boot(PolicyCatalogue $policies): void
-    {
-    }
+    public function boot(): void {}
 
     /**
      * Every owner's settings, read from the database the first time one is asked for in the request or job, so a

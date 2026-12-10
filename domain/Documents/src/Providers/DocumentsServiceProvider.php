@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Providers;
 
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\ReadEntitlement;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Enums\AccessType;
 use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
@@ -39,7 +36,6 @@ use Domain\Documents\Models\Report;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
-use Domain\Documents\Policies\DocumentPolicy;
 use Domain\Documents\Support\AttachmentPager;
 use Domain\Documents\Support\DocumentChangeSource;
 use Domain\Documents\Support\DocumentPager;
@@ -51,7 +47,6 @@ use Domain\Documents\Support\ReportNotificationTargetSource;
 use Domain\Documents\Support\ReportPager;
 use Domain\Documents\Support\ReportSource;
 use Domain\Documents\Support\ReportSummaryProvider;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\ServiceProvider;
 
@@ -73,7 +68,6 @@ final class DocumentsServiceProvider extends ServiceProvider
     public function boot(
         ScriptClassRegistry $scriptClasses,
         ChildPageRegistry $children,
-        ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         NotificationTargetRegistryContract $notificationTargets,
         ChangeFeed $changes,
@@ -101,15 +95,11 @@ final class DocumentsServiceProvider extends ServiceProvider
     }
 
     /**
-     * Whether someone acts and may administer documents, who then reads every retained draft.
+     * Whether someone acts, who then reads every retained draft.
      */
     private function administersDocuments(): bool
     {
-        $hasActor = $this->app->make(CurrentActor::class)->hasActor();
-
-        $gate = $this->app->make(Gate::class);
-
-        return $hasActor && $gate->allows(AccessType::ViewAny->ability(), Document::class);
+        return $this->app->make(CurrentActor::class)->hasActor();
     }
 
     /**

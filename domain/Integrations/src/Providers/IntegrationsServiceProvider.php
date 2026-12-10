@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Providers;
 
-use App\Access\Contracts\GrantRegistry;
 use App\Http\Enums\PageData;
 use App\Http\Support\ListReadRegistry;
 use App\Projects\Contracts\RepositoryAccountSource;
-use App\Projects\Policies\ConnectionsPolicy;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
-use Domain\Integrations\Jobs\CloneGithubRepository;
-use Domain\Integrations\Policies\IntegrationPolicy;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\CredentialService\GithubCredentialClient;
 use Domain\Integrations\Support\GithubRepositoryAccountSource;
 use Illuminate\Support\ServiceProvider;
@@ -24,12 +21,9 @@ final class IntegrationsServiceProvider extends ServiceProvider
         $this->app->bind(GithubCredentialClientContract::class, GithubCredentialClient::class);
     }
 
-    public function boot(GrantRegistry $systemEntries, ListReadRegistry $lists): void
+    public function boot(ListReadRegistry $lists): void
     {
-        $lists->register(PageData::Integrations, IntegrationPolicy::model());
-
-        // The clone worker connects the folder it cloned into as a project.
-        $systemEntries->allow(CloneGithubRepository::WORK, ConnectionsPolicy::class);
+        $lists->register(PageData::Integrations, IntegrationAccount::class);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/integrations.php');
 

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
-use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCatalogue;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,7 +17,5 @@ final class SetupsServiceProvider extends ServiceProvider
         $this->app->scoped(SetupCatalogue::class);
     }
 
-    public function boot(PolicyCatalogue $policies): void
-    {
-    }
+    public function boot(): void {}
 }

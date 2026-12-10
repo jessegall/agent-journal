@@ -109,7 +109,7 @@ class JournalBuilder extends Builder
      * How many records this query finds. A count reads no record to lock, and a database refuses a lock on it, so a
      * count of a locked query counts without the lock.
      */
-    public function count(string $columns = '*'): int
+    public function count($columns = '*'): int
     {
         return $this->unlockedBase()->count($columns);
     }
@@ -117,7 +117,7 @@ class JournalBuilder extends Builder
     /**
      * The highest value of the column among the records this query finds, counted without a lock as count() is.
      */
-    public function max(string $column): mixed
+    public function max($column): mixed
     {
         return $this->unlockedBase()->max($column);
     }
@@ -125,7 +125,7 @@ class JournalBuilder extends Builder
     /**
      * The lowest value of the column among the records this query finds, counted without a lock as count() is.
      */
-    public function min(string $column): mixed
+    public function min($column): mixed
     {
         return $this->unlockedBase()->min($column);
     }
@@ -133,7 +133,7 @@ class JournalBuilder extends Builder
     /**
      * The sum of the column over the records this query finds, counted without a lock as count() is.
      */
-    public function sum(string $column): mixed
+    public function sum($column): mixed
     {
         return $this->unlockedBase()->sum($column);
     }

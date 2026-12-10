@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Share\SharePageLayout;
@@ -15,7 +12,6 @@ use App\Http\Pages\Share\ShareAuditPage;
 use App\Http\Pages\Share\ShareDetailsPage;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sharing\Contracts\ShareGatewayProvider;
-use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\Share\ShareRecordRegistry;
@@ -41,9 +37,8 @@ final class SharingServiceProvider extends ServiceProvider
         $this->app->singleton(ShareRecordRegistry::class);
     }
 
-    public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, PolicyCatalogue $policies, ChildPageRegistry $children): void
+    public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, ChildPageRegistry $children): void
     {
-
         $this->registerCoreGateways($gateways);
         $this->registerSharePages($children);
 

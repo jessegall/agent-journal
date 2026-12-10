@@ -4,17 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
-use App\Access\Commands\RegisterUser\RegisterUserCommand;
-use App\Access\Commands\RestoreFactoryResetOwner\RestoreFactoryResetOwnerCommand;
-use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Dtos\PolicyDefinition;
-use App\Access\Dtos\ReadEntitlement;
 use App\Actors\ActorDestinationProvider;
 use App\Actors\Contracts\ActorTypeRegistry;
-use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\SharedHolderQuery as SharedHoldersContract;
@@ -26,7 +17,6 @@ use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\InboxSharedHolderSource;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Contracts\MessageParticipantSource as MessageParticipantSourceContract;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\MessageChangeSource;
@@ -61,20 +51,14 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     public function boot(
         RecordProviderRegistration $records,
-        PolicyCatalogue $policies,
-        ReadEntitlementRegistry $reads,
         DestinationRegistry $destinations,
         AssignmentRegistration $assignments,
         NotificationTargetRegistry $notificationTargets,
         InboxMemberRouteRegistry $memberRoutes,
         ActorTypeRegistry $actorTypes,
-        GrantRegistry $grants,
         ChangeFeed $changes,
     ): void {
-        $this->registerInboxEntry($grants, $memberRoutes, $changes);
-        $this->declareMessageReads($reads);
-
-        $this->registerMessagePolicies($policies);
+        $this->registerInboxEntry($memberRoutes, $changes);
 
         $this->commands([InstallInboxesCommand::class]);
         $this->registerDestinations($destinations, $actorTypes);
@@ -110,21 +94,11 @@ final class CommunicationServiceProvider extends ServiceProvider
     }
 
     private function registerInboxEntry(
-        GrantRegistry $grants,
         InboxMemberRouteRegistry $routes,
         ChangeFeed $changes,
     ): void {
         $routes->open('communication.');
         $changes->register(MessageChangeSource::class);
-    }
-
-    private function declareMessageReads(ReadEntitlementRegistry $reads): void
-    {
-
-    }
-
-    private function registerMessagePolicies(PolicyCatalogue $policies): void
-    {
     }
 
     private function registerDestinations(DestinationRegistry $destinations, ActorTypeRegistry $actorTypes): void
