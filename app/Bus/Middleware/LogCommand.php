@@ -107,14 +107,11 @@ final readonly class LogCommand implements CommandMiddleware
      */
     private function audit(CommandCall $call, ActorNotAllowed $refusal): void
     {
-        $authorize = $this->registry->authorizeOf($call->name());
-
         $refusalMessage = 'Authorization refused for '.CommandName::of($call->name());
 
         $this->log->warning($refusalMessage, [
             'command' => $call->name(),
             'actor' => $call->actorText(),
-            ...($authorize === null ? [] : $authorize->auditFields()),
             'authority' => $this->actors->authority()->description(),
             'request_key' => $this->key->keyOfCurrentCommand(),
             'refusal' => $refusal->getMessage(),

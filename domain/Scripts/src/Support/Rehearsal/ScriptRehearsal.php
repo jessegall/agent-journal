@@ -45,8 +45,7 @@ final readonly class ScriptRehearsal
 
         foreach ($run as $command) {
             $key = ScriptCatalogue::nameOf($command::class);
-            $grant = $this->commands->applicationAuthorizeOf($command::class);
-            $admitted = $grant->isDefined() && $authorization->admits($command::class, $grant->get())->isAllowed;
+            $admitted = $this->commands->has($command::class);
             $arguments = json_encode((object) get_object_vars($command), JSON_THROW_ON_ERROR);
             $receipts[] = new ScriptTestReceipt($key, $arguments, $admitted, $step->responseToCommand($key));
 

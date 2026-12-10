@@ -6,13 +6,11 @@ namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DependedDomainValidator;
-use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
 use Closure;
@@ -31,7 +29,6 @@ final readonly class MiddlewareRunner
         private CommandRegistry $registry,
         private CurrentActor $actors,
         private CommandNesting $nesting,
-        private CommandAdmission $admission,
         private Publication $publication,
         private CommandEndContract $end,
         private DependedDomainValidator $dependedDomains,
@@ -58,14 +55,8 @@ final readonly class MiddlewareRunner
         return $this->through($this->module($name, MiddlewareStage::BeforeTransaction), $call, $next);
     }
 
-    private function authorize(CommandCall $call, Closure $next): mixed
+    private function finish(CommandCall $call, Closure $next): mixed
     {
-        if ($this->registry->isOpenToCallers($call->name())) {
-            $this->admission->assess(
-                $this->registry->effective($call, CommandAdmissionStage::BeforeHandler),
-            )->assertAllowed();
-        }
-
         return $this->end->finish($call, $next);
     }
 
@@ -196,7 +187,7 @@ final readonly class MiddlewareRunner
         return $this->through(
             $steps,
             $call,
-            fn (CommandCall $current) => $this->authorize($current, $next),
+            fn (CommandCall $current) => $this->finish($current, $next),
         );
     }
 

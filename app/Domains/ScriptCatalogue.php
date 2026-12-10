@@ -73,7 +73,7 @@ final readonly class ScriptCatalogue
     {
         return $this->reflectors->isSubclassOf($command, Command::class)
             && $this->classes->has($command)
-            && $this->commands->applicationAuthorizeOf($command)->isDefined();
+            && $this->commands->has($command);
     }
 
     /**

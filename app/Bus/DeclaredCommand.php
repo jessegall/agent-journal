@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\NeedsOneSnapshot;
@@ -17,8 +16,7 @@ use App\Support\ReceiptRetention;
 use App\Support\Reflection\Reflector;
 
 /**
- * One command an owner lists, with the handler of its name, and the one Authorize it may declare: a command without
- * one is only run by the journal's own code or yielded by another command.
+ * One command an owner lists, with the handler found for it.
  */
 final readonly class DeclaredCommand
 {
@@ -32,7 +30,6 @@ final readonly class DeclaredCommand
         public string $command,
         public CommandOwner $owner,
         public string $handler,
-        public Authorize|null $authorize = null,
     ) {}
 
     /**
@@ -45,17 +42,7 @@ final readonly class DeclaredCommand
      */
     public static function read(string $command, CommandOwner $owner, string $handler): self
     {
-        $declaration = Reflector::of($command);
-        $authorizations = $declaration->attributes(Authorize::class);
-        $declaresAuthorizeTwice = count($authorizations) > 1;
-
-        if ($declaresAuthorizeTwice) {
-            throw CommandDeclarationInvalid::for($command, 'it declares Authorize twice');
-        }
-
-        $authorize = $authorizations->first()->getOrElse(null);
-
-        return new self($command, $owner, $handler, $authorize);
+        return new self($command, $owner, $handler);
     }
 
     public function needsSnapshot(): bool

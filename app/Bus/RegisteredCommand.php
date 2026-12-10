@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
@@ -17,7 +16,6 @@ use App\Support\ReceiptRetention;
 final readonly class RegisteredCommand
 {
     /**
-     * @param  Authorize|null  $authorize  the application command's declaration; null for a trusted command
      * @param  class-string  $handler
      * @param  list<RegisteredMiddleware>  $middleware
      */
@@ -30,7 +28,6 @@ final readonly class RegisteredCommand
         public bool $isActorScopedReceipt,
         public ReceiptRetention $retention,
         public array $middleware,
-        public Authorize|null $authorize = null,
         public ReceiptPartition|null $receiptPartition = null,
     ) {}
 }

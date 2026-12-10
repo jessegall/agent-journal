@@ -42,7 +42,6 @@ final readonly class RegisterCommand implements Pipe
             isActorScopedReceipt: $declared->hasActorScopedReceipt(),
             retention: $declared->retention(),
             middleware: $middleware,
-            authorize: $declared->authorize,
             receiptPartition: $declared->receiptPartition(),
         );
     }

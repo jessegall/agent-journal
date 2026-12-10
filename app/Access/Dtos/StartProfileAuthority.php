@@ -8,8 +8,6 @@ use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Enums\AuthorizationType;
 use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Bus\Contracts\Command;
 use App\Sessions\Data\ProfileSnapshot;
 use Spatie\LaravelData\Dto;
 
@@ -19,16 +17,6 @@ use Spatie\LaravelData\Dto;
 final class StartProfileAuthority extends Dto implements AuthoritySource
 {
     public function __construct(public readonly ProfileSnapshot $profile) {}
-
-    /**
-     * Whether the pinned profile admits this application command.
-     *
-     * @param  class-string<Command<mixed>>  $command
-     */
-    public function admits(string $command, Authorize $authorize): bool
-    {
-        return $this->profile->admits($command, $authorize)->isAllowed;
-    }
 
     public function description(): string
     {

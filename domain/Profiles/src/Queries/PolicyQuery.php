@@ -242,7 +242,7 @@ final readonly class PolicyQuery
     private function applicationCommands(StartProfileKey $key, array $commands): array
     {
         foreach ($commands as $command) {
-            if ($this->commands->applicationAuthorizeOf($command)->isEmpty()) {
+            if (! $this->commands->has($command)) {
                 throw ProfilePolicyRefused::unknownCommand($key, $command);
             }
         }

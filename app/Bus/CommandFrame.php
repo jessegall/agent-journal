@@ -6,7 +6,6 @@ namespace App\Bus;
 
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Middleware\AdmitStack;
-use App\Bus\Middleware\AuthorizeCommand;
 use App\Bus\Middleware\BindDispatcher;
 use App\Bus\Middleware\GuardCommandOrigin;
 use App\Bus\Middleware\GuardCommandProject;
@@ -18,7 +17,6 @@ use App\Bus\Middleware\RefuseMissingModel;
 use App\Bus\Middleware\RefuseWriteDuringRead;
 use App\Bus\Middleware\RunInTransaction;
 use App\Bus\Middleware\UnlinkDeletedRecord;
-use App\Bus\Middleware\ValidateJobGrant;
 use App\Sharing\Middleware\PinShareReach;
 
 /**
@@ -55,8 +53,6 @@ final class CommandFrame
      */
     public const array INSIDE = [
         GuardCommandOrigin::class,
-        ValidateJobGrant::class,
-        AuthorizeCommand::class,
         PinShareReach::class,
         RecordReceipt::class,
         LinkCreatedRecord::class,

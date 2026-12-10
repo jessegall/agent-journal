@@ -4,23 +4,18 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
-use App\Bus\CommandCall;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
-use App\Bus\Dtos\EffectiveCommand;
 use App\Bus\Pipes\ReadCommandHandler;
 use App\Bus\Pipes\RegisterCommand;
 use App\Bus\Pipes\ValidateCommandHandler;
 use App\Bus\Pipes\ValidateCommandMiddleware;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
-use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\CommandEffectType;
 use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Every registered command with its handler, owner and middleware, checked once at start-up so a wrong declaration
@@ -85,37 +80,6 @@ final readonly class CommandRegistry
         return $this->entry($command)->handler;
     }
 
-    /**
-     * The policy and access the command declares; null for a command only the journal runs.
-     */
-    public function authorizeOf(string $command): Authorize|null
-    {
-        return $this->entry($command)->authorize;
-    }
-
-    /**
-     * The policy and access of a registered command; none for an unknown command or one only the journal runs.
-     *
-     * @return Option<Authorize>
-     */
-    public function applicationAuthorizeOf(string $command): Option
-    {
-        if (! $this->has($command)) {
-            return None::create();
-        }
-
-        return Option::fromValue($this->entry($command)->authorize);
-    }
-
-    /**
-     * Whether a user or an agent may ask for the command: it declares the policy that decides who may run it. A
-     * command without one is only run by the journal's own code or yielded by another command.
-     */
-    public function isOpenToCallers(string $command): bool
-    {
-        return $this->entry($command)->authorize !== null;
-    }
-
     public function ownerOf(string $command): string
     {
         return $this->entry($command)->owner;
@@ -129,13 +93,6 @@ final readonly class CommandRegistry
     public function effectOf(string $command): CommandEffectType
     {
         return $this->entry($command)->effect;
-    }
-
-    public function effective(CommandCall $call, CommandAdmissionStage $stage): EffectiveCommand
-    {
-        $registered = $this->entry($call->name());
-
-        return new EffectiveCommand($call->command(), $registered->effect, $registered->authorize, $stage);
     }
 
     public function requiresRequestKey(string $command): bool

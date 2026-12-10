@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Data;
 
 use App\Access\Contracts\Policy;
-use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Bus\Contracts\Command;
 use App\Sessions\Concerns\IncludesProfileContent;
 use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Support\StartProfileKey;
@@ -50,16 +47,6 @@ final class ProfileSnapshot extends Data
     public function allowsOperation(AccessOperationDeclaration $operation): bool
     {
         return $this->start->allowsOperation($operation);
-    }
-
-    /**
-     * Whether the profile admits this application command.
-     *
-     * @param  class-string<Command<mixed>>  $command
-     */
-    public function admits(string $command, Authorize $authorize): AccessDecision
-    {
-        return $this->authorization->admits($command, $authorize);
     }
 
     /**

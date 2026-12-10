@@ -6,20 +6,14 @@ namespace App\Access\Data;
 
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\RefusedGrant;
-use App\Access\Enums\AccessRuleType;
 use App\Access\Enums\AuthorizationType;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRefused;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
-use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Sessions\Support\StartProfileKey;
 use App\Shell\Dtos\AllowedNameList;
@@ -154,36 +148,7 @@ final class SessionAuthorization extends Data
      */
     public function permitsDirectStart(): bool
     {
-        return $this->canDispatchSubagents !== false && $this->admitsCreating(StartAgentCommand::class);
-    }
-
-    /**
-     * Whether an application command may run under this profile: a refused command never does, a held pair does.
-     *
-     * @param  class-string<Command<mixed>>  $command
-     */
-    public function admits(string $command, Authorize $authorization): AccessDecision
-    {
-        if ($this->refusesCommand($command)) {
-            $agentText = AgentText::of('core.access.profile_denies', ['name' => $command]);
-
-            return AccessDecision::refused(
-                AccessRuleType::ExplicitDenial,
-                $agentText,
-            );
-        }
-
-        if ($this->grants($authorization->policy, $authorization->access)) {
-            return AccessDecision::allowed(
-                AccessRuleType::ScopeGrant,
-                AgentText::of('core.access.profile_grants_pair'),
-            );
-        }
-
-        return AccessDecision::refused(
-            AccessRuleType::NotGranted,
-            AgentText::of('core.access.profile_does_not_grant_pair'),
-        );
+        return $this->canDispatchSubagents !== false;
     }
 
     /**
@@ -283,16 +248,6 @@ final class SessionAuthorization extends Data
     }
 
     /**
-     * @param  class-string<Command<mixed>>  $command
-     */
-    private function admitsCreating(string $command): bool
-    {
-        $creating = new Authorize(AgentPolicy::class, AccessType::Create);
-
-        return $this->admits($command, $creating)->isAllowed;
-    }
-
-    /**
      * Whether every dispatch right the other holds is held here too: dispatch rights are compared before the
      * unrestricted shortcut, as an unrestricted profile may still have them set off.
      */
@@ -347,11 +302,6 @@ final class SessionAuthorization extends Data
             $this->reads,
             fn (ScopedRead $held) => $held->name === $read->name && $held->target === null,
         );
-    }
-
-    private function refusesCommand(string $command): bool
-    {
-        return in_array($command, $this->refusedCommands, true);
     }
 
     /** @phpstan-assert-if-true =true $canDispatch */

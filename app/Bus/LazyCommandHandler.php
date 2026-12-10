@@ -17,7 +17,6 @@ use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultFrameFactory;
 use App\Domains\DependedDomainValidator;
 use App\Models\Support\Contracts\Identifiable;
-use App\Support\CommandRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Reflector;
@@ -83,7 +82,6 @@ final readonly class LazyCommandHandler
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
 
-        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command);
         $type = $this->reflectors->make($handler);
         $result = $this->driven($type, $frame, $handler, $command);
         $this->container->make(LoadUsageLog::class)->record($handlerClass, $readers);
@@ -162,9 +160,8 @@ final readonly class LazyCommandHandler
             throw CommandDeclarationInvalid::for($this->handler, 'its invocation did not return a handler');
         }
 
-        $authorize = $this->container->make(CommandRegistry::class)->authorizeOf($command::class);
         $validator = $this->container->make(ValidateCommandHandler::class);
-        $validator->validateHandler($command::class, $resolved::class, $authorize);
+        $validator->validateHandler($command::class, $resolved::class);
 
         return $resolved;
     }

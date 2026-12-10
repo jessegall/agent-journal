@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bus\Pipes;
 
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\NeedsOneSnapshot;
@@ -39,7 +38,6 @@ final readonly class ReadCommandHandler implements Pipe
         CommandEffectAttribute::class,
         RequiresRequestKey::class,
         RetainedActorRequestKey::class,
-        Authorize::class,
     ];
 
     public function handle(CommandDeclarationSet $declarations): CommandDeclarationSet
