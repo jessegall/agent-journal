@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Engine\ArchitectureTester;
 
@@ -29,28 +30,40 @@ final readonly class FrontendLayout
     ) {}
 
     /**
-     * The project's layout, its owners read from the roots file the client manifest writes.
+     * The project's layout, its owners the domains that hold a script folder.
      */
     public static function forProject(string $project): self
     {
-        /** @var array{owners: array<string, string>} $written */
-        $json = (string) file_get_contents($project.'/resources/js/generated/domain-roots.json');
-        $written = json_decode(
-            $json,
-            true,
-            flags: JSON_THROW_ON_ERROR,
-        );
+        $owners = self::ownersOf($project);
         $aliases = ['@/' => self::SHELL.'/'];
 
         foreach (['components', 'layouts', 'shared'] as $folder) {
             $aliases["@{$folder}/"] = self::SHELL.'/'.$folder.'/';
         }
 
-        foreach ($written['owners'] as $key => $folder) {
+        foreach ($owners as $key => $folder) {
             $aliases["@domain/{$key}/"] = $folder.'/';
         }
 
-        return new self($project, array_values($written['owners']), $aliases);
+        return new self($project, array_values($owners), $aliases);
+    }
+
+    /**
+     * Each domain that holds a script folder, by its name in kebab case, with that folder as a path from the project.
+     *
+     * @return array<string, string>
+     */
+    public static function ownersOf(string $project): array
+    {
+        $owners = [];
+        $folders = glob($project.'/domain/*/'.self::SHELL, GLOB_ONLYDIR) ?: [];
+
+        foreach ($folders as $folder) {
+            $name = basename(dirname($folder, 2));
+            $owners[Str::kebab($name)] = "domain/{$name}/".self::SHELL;
+        }
+
+        return $owners;
     }
 
     /**

@@ -657,7 +657,6 @@ final class DeadCode
             return [];
         }
 
-        $manifest = "{$root}/resources/js/generated/domain-roots.json";
         $registered = [];
 
         foreach ($scanned as $path => $scans) {
@@ -674,10 +673,6 @@ final class DeadCode
             }
         }
 
-        if (is_file($manifest)) {
-            return FrontendLayout::forProject($root)->unimportedFiles(array_keys($registered));
-        }
-
-        return new FrontendLayout($root, [], ['@/' => 'resources/js/'])->unimportedFiles(array_keys($registered));
+        return FrontendLayout::forProject($root)->unimportedFiles(array_keys($registered));
     }
 }

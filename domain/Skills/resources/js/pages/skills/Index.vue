@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { SkillsIndexPage } from "@/generated/types/skills";
+import type { SkillsIndexPage } from "@generated/types/skills";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<SkillsIndexPage>>();

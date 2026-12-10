@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { RulesIndexPage } from "@/generated/types/rules";
+import type { RulesIndexPage } from "@generated/types/rules";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<RulesIndexPage>>();

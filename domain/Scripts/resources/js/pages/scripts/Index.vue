@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { ScriptsIndexPage } from "@/generated/types/scripts";
+import type { ScriptsIndexPage } from "@generated/types/scripts";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<ScriptsIndexPage>>();

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { CommentsIndexPage } from "@/generated/types/comments";
+import type { CommentsIndexPage } from "@generated/types/comments";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<CommentsIndexPage>>();

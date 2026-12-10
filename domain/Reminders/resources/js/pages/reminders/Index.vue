@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { RemindersIndexPage } from "@/generated/types/reminders";
+import type { RemindersIndexPage } from "@generated/types/reminders";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<RemindersIndexPage>>();

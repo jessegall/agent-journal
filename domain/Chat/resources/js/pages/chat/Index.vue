@@ -3,8 +3,8 @@ import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import WriteChatMessageController from "@/actions/Domain/Chat/Http/Controllers/WriteChatMessageController";
-import type { ChatShowPage, ChatsIndexPage } from "@/generated/types/chat";
+import { store as writeChatMessage } from "@generated/routes/chats/messages";
+import type { ChatShowPage, ChatsIndexPage } from "@generated/types/chat";
 
 /**
  * The chats, and one chat beside them: its messages and marks in order, and a box to write in it.
@@ -19,7 +19,7 @@ const form = useForm({ body: "" });
 function writeMessage(): void {
     if (props.selectedKey === null) return;
 
-    form.submit(WriteChatMessageController(props.selectedKey), {
+    form.submit(writeChatMessage(props.selectedKey), {
         preserveScroll: true,
         onSuccess: () => form.reset(),
     });

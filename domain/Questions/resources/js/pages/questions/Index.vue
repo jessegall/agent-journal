@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { QuestionsIndexPage } from "@/generated/types/questions";
+import type { QuestionsIndexPage } from "@generated/types/questions";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<QuestionsIndexPage>>();

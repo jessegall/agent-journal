@@ -200,8 +200,6 @@ final class FrontendNameText
         }
 
         $shell = "{$this->root}/resources/js";
-        $json = (string) file_get_contents("{$shell}/generated/domain-roots.json");
-        $written = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
         $aliases = ['@/' => $shell.'/'];
 
         foreach ([
@@ -212,7 +210,7 @@ final class FrontendNameText
             $aliases["@{$folder}/"] = "{$shell}/{$folder}/";
         }
 
-        foreach ($written['owners'] as $key => $folder) {
+        foreach (FrontendLayout::ownersOf($this->root) as $key => $folder) {
             $aliases["@domain/{$key}/"] = "{$this->root}/{$folder}/";
         }
 

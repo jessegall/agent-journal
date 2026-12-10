@@ -1,0 +1,20 @@
+{
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./resources/js/*"],
+            "@components/*": ["./resources/js/components/*"],
+            "@layouts/*": ["./resources/js/layouts/*"],
+            "@shared/*": ["./resources/js/shared/*"],
+            "@generated/types/*": ["./resources/js/generated/types/*"],
+            "@generated/routes/*": ["./resources/js/routes/*"]
+        }
+    },
+    "include": [
+        "resources/js/**/*.ts",
+        "resources/js/**/*.d.ts",
+        "resources/js/**/*.tsx",
+        "resources/js/**/*.vue",
+        "domain/*/resources/js/**/*.ts",
+        "domain/*/resources/js/**/*.vue"
+    ]
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { DocumentsIndexPage } from "@/generated/types/documents";
+import type { DocumentsIndexPage } from "@generated/types/documents";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<DocumentsIndexPage>>();

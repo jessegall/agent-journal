@@ -6,7 +6,6 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
-import { domainAliases, watchedModuleRoots } from './vite.domains';
 import { quietReloads } from './vite.quiet-reloads';
 
 export default defineConfig({
@@ -42,13 +41,14 @@ export default defineConfig({
             : [wayfinder({ formVariants: true, command: 'php -d memory_limit=512M artisan wayfinder:generate' })]),
     ]),
     resolve: {
-        // The generated aliases name paths from the project root.
-        alias: Object.fromEntries(
-            Object.entries(domainAliases).map(([alias, path]) => [
-                alias,
-                fileURLToPath(new URL(path, import.meta.url)),
-            ]),
-        ),
+        // The shared kit and the generated types and routes, the same as tsconfig.paths.json names them.
+        alias: {
+            '@components': fileURLToPath(new URL('resources/js/components', import.meta.url)),
+            '@layouts': fileURLToPath(new URL('resources/js/layouts', import.meta.url)),
+            '@shared': fileURLToPath(new URL('resources/js/shared', import.meta.url)),
+            '@generated/types': fileURLToPath(new URL('resources/js/generated/types', import.meta.url)),
+            '@generated/routes': fileURLToPath(new URL('resources/js/routes', import.meta.url)),
+        },
         // One copy of CodeMirror's state and view: two copies break its instanceof checks.
         dedupe: ['@codemirror/state', '@codemirror/view'],
     },
@@ -85,11 +85,7 @@ export default defineConfig({
                 '**/.claude/**',
                 '**/.cursor/**',
                 '**/.junie/**',
-                (path: string) =>
-                    path.includes('/vendor/') &&
-                    !watchedModuleRoots.some((root) =>
-                        path.includes(`/${root}/`),
-                    ),
+                '**/vendor/**',
             ],
         },
     },

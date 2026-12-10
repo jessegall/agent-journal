@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { InboxesIndexPage } from "@/generated/types/inboxes";
+import type { InboxesIndexPage } from "@generated/types/inboxes";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<InboxesIndexPage>>();

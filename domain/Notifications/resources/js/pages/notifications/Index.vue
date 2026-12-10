@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { NotificationsIndexPage } from "@/generated/types/notifications";
+import type { NotificationsIndexPage } from "@generated/types/notifications";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<NotificationsIndexPage>>();

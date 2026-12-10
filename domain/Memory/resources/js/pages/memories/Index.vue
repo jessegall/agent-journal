@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { MemoryIndexPage } from "@/generated/types/memory";
+import type { MemoryIndexPage } from "@generated/types/memory";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<MemoryIndexPage>>();

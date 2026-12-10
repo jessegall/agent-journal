@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { ProfilesIndexPage } from "@/generated/types/profiles";
+import type { ProfilesIndexPage } from "@generated/types/profiles";
 
 defineOptions({ inheritAttrs: false });
 defineProps<Required<ProfilesIndexPage>>();
