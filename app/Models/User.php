@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
+/**
+ * A person who signs in, on Laravel's default login; signed in, they act in the journal as this actor.
+ *
+ * @property string $id
+ * @property string $name
+ * @property string $email
+ * @property string $password
+ */
+#[Table('users')]
+final class User extends Authenticatable implements Actor
+{
+    use HasUlids;
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return ['password' => 'hashed'];
+    }
+
+    public function getKey(): string
+    {
+        return (string) parent::getKey();
+    }
+}

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Deprecated\Access\Models\User;
+use App\Models\User;
 
 return [
 

@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Controllers\SignIn\SignInController;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(SignInController::class)]
+final class SignInTest extends EngineTestCase
+{
+    public function test_the_sign_in_page_shows_an_empty_form(): void
+    {
+        $this->get('/login')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('login/Index')
+            ->where('form.email', ''));
+    }
+
+    public function test_the_right_password_signs_in_and_acts_as_the_user(): void
+    {
+        $user = $this->user();
+
+        $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/');
+        $this->post('/logout');
+        $this->actingAs($user)->get('/inboxes');
+
+        $this->assertSame($user->getKey(), $this->app->make(CurrentActor::class)->actor()->getKey());
+    }
+
+    public function test_a_wrong_password_is_refused(): void
+    {
+        $this->user();
+
+        $this->assertThrows(
+            fn () => $this->post('/login', ['email' => 'ada@example.com', 'password' => 'wrong']),
+            ValidationException::class,
+        );
+        $this->assertGuest();
+    }
+
+    public function test_signing_out_ends_the_session(): void
+    {
+        $this->actingAs($this->user());
+
+        $this->post('/logout')->assertRedirect('/login');
+
+        $this->assertGuest();
+    }
+
+    private function user(): User
+    {
+        $user = new User();
+        $user->name = 'Ada';
+        $user->email = 'ada@example.com';
+        $user->password = 'secret-words';
+        $user->save();
+
+        return $user;
+    }
+}

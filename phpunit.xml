@@ -4,7 +4,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Domains"
+         defaultTestSuite="Engine,Domains,App"
 >
     <extensions>
         <bootstrap class="Tests\Deprecated\Support\TimeLimits\TimeLimitExtension"/>
@@ -28,6 +28,10 @@
             <directory>domain/Skills/tests</directory>
             <directory>domain/Reminders/tests</directory>
             <directory>domain/Tasks/tests</directory>
+        </testsuite>
+        <!-- The app's own parts beside the engine: sign-in. -->
+        <testsuite name="App">
+            <directory>tests/Http</directory>
         </testsuite>
         <!-- The old code's suites below run only when named by their testsuite option. -->
         <testsuite name="Unit">
