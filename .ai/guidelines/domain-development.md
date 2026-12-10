@@ -42,8 +42,9 @@ example. Read both whole before writing or changing a domain. These are its rule
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`: the only part another
   domain, a page, a listener or a tool touches.
 - It lists by hand its commands, MCP tools, listeners and migrations: nothing is discovered.
-- Its reads return models or an `Option`, never null; its writes dispatch commands, each with a `...Command` twin that
-  a handler of another domain yields.
+- Its reads return models or an `Option`, never null; its writes dispatch commands and give back their result.
+- A handler never calls another domain's writes: work in another domain starts from a listener of an event, a page, a
+  tool or a controller.
 
 ## Pages, tools and tests
 
