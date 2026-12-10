@@ -7,9 +7,11 @@ namespace Tests\Fixtures\RefactorTools\ResolverMethods;
 use App\Support\Resolver\ModelResolver;
 use PhpOption\Option;
 use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 
 /**
@@ -60,5 +62,15 @@ final class MemoResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return MemoResolver<LengthAwarePaginator<int, Memo>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 }
