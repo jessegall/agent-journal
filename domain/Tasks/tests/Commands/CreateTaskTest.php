@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskCreated;
+use Domain\Tasks\Exceptions\TaskRefused;
+
+#[Tests(CreateTaskCommand::class)]
+final class CreateTaskTest extends EngineTestCase
+{
+    public function test_a_task_opens_with_the_next_number(): void
+    {
+        $this->recordEvents();
+        $actor = $this->actor()->getKey();
+
+        $first = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData(' Fix the socket ', 'It drops.')));
+        $second = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData('Write the docs', '')));
+
+        $this->assertSame(['Fix the socket', TaskStatus::Open, ''], [$first->title, $first->status, $first->outcome]);
+        $this->assertSame($first->number + 1, $second->number);
+        $this->assertRaised(TaskCreated::class, fn (TaskCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_blank_title_is_refused(): void
+    {
+        $command = new CreateTaskCommand($this->actor()->getKey(), new CreateTaskData('  ', 'No title'));
+
+        $this->assertThrows(fn () => $this->dispatch($command), TaskRefused::class);
+        $this->assertDatabaseCount('tasks', 0);
+    }
+}

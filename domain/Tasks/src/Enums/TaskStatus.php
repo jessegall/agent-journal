@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Enums;
+
+/**
+ * Where a task stands. Completed and Cancelled end it.
+ */
+enum TaskStatus: string
+{
+    case Open = 'open';
+    case Started = 'started';
+    case Blocked = 'blocked';
+    case Testing = 'testing';
+    case Completed = 'completed';
+    case Cancelled = 'cancelled';
+
+    public function isEnded(): bool
+    {
+        return $this === self::Completed || $this === self::Cancelled;
+    }
+}

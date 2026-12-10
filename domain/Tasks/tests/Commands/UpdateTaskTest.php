@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskUpdated;
+use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\TasksDomain;
+
+#[Tests(UpdateTaskCommand::class)]
+final class UpdateTaskTest extends EngineTestCase
+{
+    public function test_the_parts_given_change_and_the_rest_stays(): void
+    {
+        $task = $this->task();
+        $this->recordEvents();
+
+        $updated = $this->dispatch(new UpdateTaskCommand($this->actor()->getKey(), $task->id, new UpdateTaskData(status: TaskStatus::Started)));
+
+        $this->assertSame(['Fix the socket', TaskStatus::Started], [$updated->title, $updated->status]);
+        $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status === 'started');
+    }
+
+    public function test_an_ended_task_keeps_its_outcome_and_only_reopens(): void
+    {
+        $task = $this->task();
+        $actor = $this->actor()->getKey();
+        $done = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
+        $ended = $this->dispatch(new UpdateTaskCommand($actor, $task->id, $done));
+        $restarted = new UpdateTaskCommand($actor, $task->id, new UpdateTaskData(status: TaskStatus::Started));
+
+        $this->assertSame('Fixed.', $ended->outcome);
+        $this->assertThrows(fn () => $this->dispatch($restarted), TaskRefused::class);
+
+        $reopened = $this->dispatch(new UpdateTaskCommand($actor, $task->id, new UpdateTaskData(status: TaskStatus::Open)));
+
+        $this->assertSame([TaskStatus::Open, ''], [$reopened->status, $reopened->outcome]);
+    }
+
+    private function task(): TaskResource
+    {
+        return $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+    }
+}

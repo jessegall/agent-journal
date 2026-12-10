@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Commands\CreateTask;
+
+use App\Engine\Bus\Attributes\AuthenticatedActor;
+use Domain\Tasks\Commands\TaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+
+/**
+ * Creates an open task with the next task number.
+ */
+final readonly class CreateTaskCommand extends TaskCommand
+{
+    public function __construct(
+        #[AuthenticatedActor]
+        public string $actorId,
+        public CreateTaskData $data,
+    ) {}
+}
