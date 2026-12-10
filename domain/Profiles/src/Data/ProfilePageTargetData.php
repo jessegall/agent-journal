@@ -12,7 +12,7 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One profile read in full: what kind of agent it is, the work it does, the driver it prefers, how many run, the rules it
+ * One profile read in full: the work it does, the driver it prefers, how many run, the rules it
  * works under and its scripts; a retired profile says only that.
  */
 #[TypeScript]
@@ -32,6 +32,6 @@ final class ProfilePageTargetData extends Data
 
     public static function retired(StartProfileKey $key, string $label, string $description): self
     {
-        return new self($key, $label, $description, true, null, null, null, null, Optional::create());
+        return new self($key, $label, $description, true, null, null, null, Optional::create());
     }
 }
