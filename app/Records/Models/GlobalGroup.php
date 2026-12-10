@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -74,7 +75,7 @@ final class GlobalGroup extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function journal(Builder $query): void
     {
         $query->where('name', self::JOURNAL);

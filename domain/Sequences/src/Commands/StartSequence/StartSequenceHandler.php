@@ -11,10 +11,8 @@ use App\Bus\Contracts\CommandAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -42,10 +40,10 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
+        #[Optional]
         private AgentSessionResolver $session,
 
-        #[Bind('sequenceRunId'), Lock, Scoped(SequenceRunResolver::FOLLOWED_BY_OR_UNASSIGNED, 'actor', reset: true)]
+        #[Lock]
         private SequenceRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -65,7 +63,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
     {
         $target = $this->target($command);
 
-        $sequenceRun = $this->run->resolve();
+        $sequenceRun = $this->run->followedByOrUnassigned($command->actor())->byId($command->sequenceRunId)->resolve();
 
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);
 
@@ -78,7 +76,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
     private function target(StartSequenceCommand $command): StackTarget
     {
-        $found = $this->session->resolve();
+        $found = $this->session->byId($command->sessionId)->resolve();
         $active = $found->filter(static fn (AgentSession $session) => $session->isActive());
         $refused = StackTargetRefused::forTarget("session {$command->sessionId}");
         $session = $active->getOrThrow($refused);

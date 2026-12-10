@@ -7,6 +7,7 @@ namespace Domain\Problems\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Models\Link;
@@ -269,7 +270,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function activeFor(Builder $query, ProblemSubject $subject): void
     {
         $query->where('active_key', $subject->key());
@@ -291,7 +292,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function closedAsCleared(Builder $query): void
     {
         $query->closedAs(ProblemStatus::Cleared);
@@ -302,7 +303,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function closedAsFixed(Builder $query): void
     {
         $query->closedAs(ProblemStatus::Fixed);
@@ -313,7 +314,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ignoredBy(Builder $query, ActorReference $owner): void
     {
         $query->active()->hiddenFrom($owner);
@@ -379,7 +380,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withIgnoresBy(Builder $query, ActorReference $owner): void
     {
         $query->withWhereHas('ignores', static fn (Builder|HasMany $ignore) => $ignore->byActor($owner));
@@ -412,7 +413,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function handedTo(Builder $query, ActorReference $recipient): void
     {
         $query->where('recipient_type', $recipient->actorType())->where('recipient_id', $recipient->actorId());
@@ -423,7 +424,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withMessage(Builder $query, RecordIdentity $message): void
     {
         $handoffs = Link::query()

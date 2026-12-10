@@ -20,9 +20,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -44,7 +42,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -62,7 +60,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
      */
     public function handle(ReassessSegmentOutputCommand $command): Generator
     {
-        $segment = $this->run->resolve()->getSegmentRun($command->segmentRunId);
+        $segment = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve()->getSegmentRun($command->segmentRunId);
 
         $this->assertReplayable($segment);
 

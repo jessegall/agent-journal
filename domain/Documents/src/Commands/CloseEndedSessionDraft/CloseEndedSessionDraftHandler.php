@@ -7,7 +7,6 @@ namespace Domain\Documents\Commands\CloseEndedSessionDraft;
 use App\Bus\Attributes\Atomic;
 use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\CloseDraft\CloseDraftCommand;
@@ -35,7 +34,7 @@ final readonly class CloseEndedSessionDraftHandler extends DocumentCommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('draft')]
+        #[Lock, Load('draft')]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -52,7 +51,7 @@ final readonly class CloseEndedSessionDraftHandler extends DocumentCommandHandle
      */
     public function handle(CloseEndedSessionDraftCommand $command): Generator
     {
-        $document = $this->document->resolve();
+        $document = $this->document->byId($command->documentId)->resolve();
 
         $open = $document->open_draft;
 

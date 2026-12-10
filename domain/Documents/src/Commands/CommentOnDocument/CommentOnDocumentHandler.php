@@ -6,11 +6,9 @@ namespace Domain\Documents\Commands\CommentOnDocument;
 
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\RecordCommentPoster;
 use Generator;
 
@@ -25,7 +23,6 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new DocumentReferenceScope('documentId'), DocumentResolver::SHARED_PUBLISHED)]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -36,7 +33,7 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
 
     public function handle(CommentOnDocumentCommand $command): Generator
     {
-        $document = $this->document->resolve();
+        $document = $this->document->withReference($command->documentId)->sharedPublished()->resolve();
 
         $comment = $this->comments->commentOn(
             new RecordIdentity(Document::linkType(), $document->id),

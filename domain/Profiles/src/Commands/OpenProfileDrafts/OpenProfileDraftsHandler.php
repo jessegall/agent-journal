@@ -6,7 +6,6 @@ namespace Domain\Profiles\Commands\OpenProfileDrafts;
 
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -25,7 +24,7 @@ final readonly class OpenProfileDraftsHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(ProfileDraftResolver::OF_PROFILES, ProfileDraftResolver::IN_PROFILE_ORDER)]
+        #[Many, Lock]
         private ProfileDraftResolver $drafts,
 
     ) {}
@@ -37,7 +36,7 @@ final readonly class OpenProfileDraftsHandler extends ProfileCommandHandler
 
         sort($profiles);
 
-        $drafted = $this->drafts->resolve()->pluck('profile_key')->all();
+        $drafted = $this->drafts->ofProfiles($command->profiles)->inProfileOrder()->resolve()->pluck('profile_key')->all();
 
         foreach (array_diff($profiles, $drafted) as $profile) {
             ProfileDraft::create($profile);

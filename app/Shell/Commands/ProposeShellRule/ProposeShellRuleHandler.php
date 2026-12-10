@@ -15,7 +15,6 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalValidator;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -36,7 +35,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('shellRequestId'), Lock]
+        #[Lock]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
@@ -55,7 +54,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     {
         $proposed = $command->proposed;
 
-        $request = $this->request->resolve();
+        $request = $this->request->byId($command->shellRequestId)->resolve();
 
         $needsReader = $request->pause_reason->needsReader();
 

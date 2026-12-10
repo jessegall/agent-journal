@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Events\SettingsRevised;
@@ -99,7 +100,7 @@ final class SettingsRecord extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ownedBy(Builder $query, string $owner): void
     {
         $query->where('owner', $owner);
@@ -111,7 +112,7 @@ final class SettingsRecord extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  list<string>  $owners
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofOwners(Builder $query, array $owners): void
     {
         $query->whereIn('owner', $owners);

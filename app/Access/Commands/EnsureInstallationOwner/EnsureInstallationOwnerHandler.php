@@ -12,7 +12,6 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Contracts\Hashing\Hasher;
 use PhpOption\Option;
@@ -32,7 +31,7 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(UserResolver::WITH_EMAIL)]
+        #[Optional]
         private UserResolver $user,
 
         // ----------[ Dependencies ]----------
@@ -48,7 +47,7 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
     {
         $password = $command->password;
 
-        $existing = $this->user->resolve();
+        $existing = $this->user->withEmail($command->email)->resolve();
 
         $owner = $existing->getOrCall(fn (): User => User::createForInstallation($command->name, $command->email, $password));
         $wasCreated = $existing->isEmpty();

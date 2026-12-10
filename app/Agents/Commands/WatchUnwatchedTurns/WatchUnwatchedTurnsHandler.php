@@ -11,7 +11,6 @@ use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -27,7 +26,7 @@ final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('unwatchedTurns'), Scoped(AgentSessionResolver::HAVING_UNWATCHED_TURNS)]
+        #[Many, Load('unwatchedTurns')]
         private AgentSessionResolver $sessions,
 
     ) {}
@@ -37,7 +36,7 @@ final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
      */
     public function handle(WatchUnwatchedTurnsCommand $command): Generator
     {
-        foreach ($this->sessions->resolve() as $session) {
+        foreach ($this->sessions->havingUnwatchedTurns()->resolve() as $session) {
             foreach ($session->unwatchedTurns as $turn) {
                 yield new WatchTurn($session->id, $turn->id);
             }

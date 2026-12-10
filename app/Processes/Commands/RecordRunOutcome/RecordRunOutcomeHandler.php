@@ -10,9 +10,7 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 
 /**
  * Records the result under the attempt's own lock: the first authoritative result wins over loss evidence that arrives
@@ -28,14 +26,14 @@ final readonly class RecordRunOutcomeHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
 
     public function handle(RecordRunOutcomeCommand $command): void
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
 
         $kept = $run->outcome;
 

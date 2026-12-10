@@ -11,7 +11,6 @@ use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -26,7 +25,7 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(TurnDispatchResolver::CLAIMED_BATCH)]
+        #[Many, Lock]
         private TurnDispatchResolver $dispatches,
 
     ) {}
@@ -36,7 +35,7 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
      */
     public function handle(ReleaseTurnDispatchClaimsCommand $command): Generator
     {
-        foreach ($this->dispatches->resolve() as $dispatch) {
+        foreach ($this->dispatches->claimedBatch($command->limit)->resolve() as $dispatch) {
             yield new WaitTurnDispatchUntilCommand($dispatch->id);
         }
     }

@@ -6,10 +6,10 @@ namespace App\Records\Models;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
-use App\Records\Events\AssignmentsEnded;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\Identifiable;
@@ -18,6 +18,7 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasUlidKey;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Concerns\RaisesEvents;
+use App\Records\Events\AssignmentsEnded;
 use App\Records\Models\Support\SignedInScope;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
@@ -241,7 +242,7 @@ final class AssignmentRecord extends MorphPivot implements EventSource, Identifi
      * @param  Builder<self>  $query
      * @param  array<string, Builder<*>>  $shared
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function heldOrSharedOnPage(
         Builder $query,
         AssigneeIdentity $holder,
@@ -262,7 +263,7 @@ final class AssignmentRecord extends MorphPivot implements EventSource, Identifi
      * @param  Builder<self>  $query
      * @param  array<string, list<string>>  $idsByType
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofAnyRecordsOldest(Builder $query, array $idsByType, int $limit): void
     {
         $query->ofAnyRecords($idsByType)->limit($limit)->oldestFirst();

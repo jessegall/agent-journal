@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Support\Project;
 
 use App\Agents\Concerns\HasProjectColumn;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
@@ -53,7 +54,7 @@ trait ProjectMembership
      *
      * @param  Builder<static>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
     protected function acrossProjects(Builder $query): void
     {
         $query->withoutGlobalScope(ProjectScope::class);

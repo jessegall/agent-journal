@@ -8,7 +8,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Records\Models\GlobalGroup;
 use App\Resolvers\Records\GlobalGroupResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -23,14 +22,14 @@ final readonly class InstallNumbersHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(GlobalGroupResolver::JOURNAL)]
+        #[Optional]
         private GlobalGroupResolver $group,
 
     ) {}
 
     public function handle(InstallNumbersCommand $command): void
     {
-        if ($this->group->exists()) {
+        if ($this->group->journal()->exists()) {
             return;
         }
 

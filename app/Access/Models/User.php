@@ -19,6 +19,7 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Contracts\RootModel;
@@ -330,7 +331,7 @@ class User extends Authenticatable implements
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withEmail(Builder $query, string $email): void
     {
         $query->where('email', $email);
@@ -357,7 +358,7 @@ class User extends Authenticatable implements
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function inIdOrder(Builder $query): void
     {
         $query->orderBy('id');
@@ -368,7 +369,7 @@ class User extends Authenticatable implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function firstMade(Builder $query): void
     {
         $query->orderBy('id')->limit(1);
@@ -379,7 +380,7 @@ class User extends Authenticatable implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function setupOwner(Builder $query): void
     {
         $query->where('is_setup_owner', true);

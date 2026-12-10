@@ -10,11 +10,9 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -32,7 +30,7 @@ final class FailedSessionsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Load('agent'), Scoped(AgentSessionResolver::FAILED_RECENT_FIRST, new PageScope('page'))]
+        #[Paged, Load('agent')]
         private readonly AgentSessionResolver $sessions,
 
     ) {}
@@ -54,7 +52,7 @@ final class FailedSessionsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        $page = $this->sessions->resolve();
+        $page = $this->sessions->failedRecentFirst()->resolve();
 
         return collect($page->items());
     }

@@ -7,7 +7,6 @@ namespace Domain\Documents\Commands\SettleDocument;
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\AddRecordSettlement\AddRecordSettlementCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
@@ -29,7 +28,6 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Lock, Load('currentRevision', 'lastSettlement')]
-        #[Scoped(DocumentResolver::NUMBERED_IN_JOURNAL, 'documentNumber')]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -43,7 +41,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
      */
     public function handle(SettleDocumentCommand $command): Generator
     {
-        $document = $this->document->resolve();
+        $document = $this->document->numberedInJournal($command->documentNumber)->resolve();
 
         $expectedRevision = $command->expectedRevision;
 

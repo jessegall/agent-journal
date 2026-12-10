@@ -13,7 +13,6 @@ use App\Records\Dtos\RecordPair;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use Generator;
@@ -34,10 +33,10 @@ final readonly class SaveHookCallHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('stackId'), Lock]
+        #[Lock]
         private AgentStackRecordResolver $record,
 
-        #[Many, Bind('waitingMessageIds'), Lock]
+        #[Many, Lock]
         private PendingAgentMessageResolver $messages,
 
     ) {}
@@ -47,8 +46,8 @@ final readonly class SaveHookCallHandler implements CommandHandler
      */
     public function handle(SaveHookCallCommand $command): Generator
     {
-        $stack = $this->record->resolve();
-        $waitingMessages = $this->messages->resolve();
+        $stack = $this->record->byId($command->stackId)->resolve();
+        $waitingMessages = $this->messages->byIds($command->waitingMessageIds)->resolve();
 
         foreach ($waitingMessages as $message) {
             $message->consume();

@@ -8,7 +8,6 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Jobs\StopIdleDriver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -25,7 +24,7 @@ final readonly class MarkSessionDriverReadyHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('driver')]
+        #[Lock, Load('driver')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -35,7 +34,7 @@ final readonly class MarkSessionDriverReadyHandler implements CommandHandler
      */
     public function handle(MarkSessionDriverReadyCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $driver = $session->startingDriverIn($command->generation);
 

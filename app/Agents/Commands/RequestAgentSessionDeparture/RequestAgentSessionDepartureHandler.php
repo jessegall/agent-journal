@@ -7,7 +7,6 @@ namespace App\Agents\Commands\RequestAgentSessionDeparture;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
@@ -23,14 +22,14 @@ final readonly class RequestAgentSessionDepartureHandler implements CommandHandl
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('agentSessionId'), Lock]
+        #[Lock]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(RequestAgentSessionDepartureCommand $command): void
     {
-        $agentSession = $this->session->resolve();
+        $agentSession = $this->session->byId($command->agentSessionId)->resolve();
 
         $agentSession->requestDeparture(CarbonImmutable::now());
     }

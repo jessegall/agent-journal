@@ -6,7 +6,6 @@ namespace Domain\Profiles\Commands\ApplyProfileSettings;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
@@ -19,8 +18,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Generator;
@@ -40,10 +37,10 @@ final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(new ProfileScope())]
+        #[Lock]
         private ProfileResolver $profile,
 
-        #[Lock, Scoped(new ProfileDraftScope())]
+        #[Lock]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
@@ -61,7 +58,7 @@ final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
 
         yield new OpenProfileDraftsCommand([$profileKey->key]);
 
-        $draft = $this->draft->resolve();
+        $draft = $this->draft->ofProfile($command->profile)->resolve();
 
         $activeRevision = $command->activeRevision;
 
@@ -86,7 +83,7 @@ final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
 
     private function assertCanSaveSettings(int $activeRevision, ProfileSettingsData $settings): void
     {
-        $profile = $this->profile->resolve();
+        $profile = $this->profile->withKey($activeRevision->profile)->resolve();
         $profile->assertSettingsCurrent($activeRevision, $settings);
 
         $active = $profile->activeSnapshot();

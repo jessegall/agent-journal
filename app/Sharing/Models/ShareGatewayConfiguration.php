@@ -6,6 +6,7 @@ namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -298,7 +299,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function havingEndpointsRunningOutside(Builder $query, string $runId): void
     {
         $query->whereHas('runningEndpoints', static fn (Builder $endpoint) => $endpoint->notOfRun($runId));
@@ -309,7 +310,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function defaultOtherThan(Builder $query, string $configurationId): void
     {
         $query->markedDefault()->whereKeyNot($configurationId);
@@ -318,7 +319,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function enabled(Builder $query): void
     {
         $query->whereNull('disabled_at');
@@ -329,7 +330,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function reopenBatch(Builder $query): void
     {
         $query->enabled()
@@ -342,7 +343,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function forGateway(Builder $query, string $gatewayKey): void
     {
         $query->where('gateway_key', $gatewayKey);
@@ -353,7 +354,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function newestVersion(Builder $query): void
     {
         $query->orderByDesc('configuration_version')->limit(1);

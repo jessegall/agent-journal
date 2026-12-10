@@ -10,7 +10,6 @@ use App\Records\LinkTypeRegistry;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,7 +26,7 @@ final readonly class LinkSessionOriginHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::BETWEEN_KEYS, 'record', 'origin')]
+        #[Many]
         private LinkResolver $links,
 
         // ----------[ Dependencies ]----------
@@ -42,7 +41,7 @@ final readonly class LinkSessionOriginHandler implements CommandHandler
 
         $origin = $command->origin;
 
-        if (! $this->links->exists()) {
+        if (! $this->links->betweenKeys($command->record, $command->origin)->exists()) {
             Link::createForKey($record, $origin->type, $origin->id);
         }
     }

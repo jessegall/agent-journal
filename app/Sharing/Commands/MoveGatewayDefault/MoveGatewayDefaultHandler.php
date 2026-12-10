@@ -9,10 +9,8 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -29,10 +27,10 @@ final readonly class MoveGatewayDefaultHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(ShareGatewayConfigurationResolver::ENABLED)]
+        #[Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
-        #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::DEFAULT_OTHER_THAN)]
+        #[Many, Lock]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
         // ----------[ Dependencies ]----------
@@ -43,7 +41,7 @@ final readonly class MoveGatewayDefaultHandler extends SharingCommandHandler
 
     public function handle(MoveGatewayDefaultCommand $command): void
     {
-        $configuration = $this->configuration->resolve();
+        $configuration = $this->configuration->enabled()->byId($command->configurationId)->resolve();
 
         $this->assertSetUp($configuration);
 
@@ -51,7 +49,7 @@ final readonly class MoveGatewayDefaultHandler extends SharingCommandHandler
             return;
         }
 
-        foreach ($this->previousDefaults->resolve() as $previousDefault) {
+        foreach ($this->previousDefaults->defaultOtherThan($command->configurationId)->resolve() as $previousDefault) {
             $previousDefault->loseDefault();
         }
 

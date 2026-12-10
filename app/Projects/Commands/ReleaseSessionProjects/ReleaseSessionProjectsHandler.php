@@ -7,7 +7,6 @@ namespace App\Projects\Commands\ReleaseSessionProjects;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 
 /**
@@ -22,14 +21,14 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Load('projects')]
+        #[Load('projects')]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(ReleaseSessionProjectsCommand $command): void
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         // A session that never had a turn admitted never took its projects.
         if (! $session->hasTakenTurns()) {

@@ -13,7 +13,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -31,11 +30,6 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('recentlyWrittenSegments')]
-        #[Scoped(
-            ProcessRunResolver::HOLDING_RECENTLY_WRITTEN_SEGMENTS,
-            ProcessRunResolver::ACROSS_ACTORS,
-            ProcessRunResolver::ACROSS_PROJECTS,
-        )]
         private ProcessRunResolver $runs,
 
     ) {}
@@ -48,7 +42,7 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
      */
     public function handle(ReadMissedOutputChunksCommand $command): Generator
     {
-        $segments = $this->recentSegmentsOf($this->runs->resolve());
+        $segments = $this->recentSegmentsOf($this->runs->holdingRecentlyWrittenSegments()->acrossActors()->acrossProjects()->resolve());
 
         foreach ($segments as $segment) {
             yield new AdvanceLiveReaderCommand($segment->process_run_id, $segment->id);

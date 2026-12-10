@@ -9,7 +9,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -22,7 +21,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('liveSession')]
+        #[Lock, Load('liveSession')]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -38,7 +37,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
      */
     public function handle(SetAgentDispatchCommand $command): void
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->agentId)->resolve();
 
         $authorization = $this->profiles->profileAuthorizationOf($agent->asResource());
 

@@ -8,7 +8,6 @@ use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -27,7 +26,7 @@ final class SetupOwnerResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(UserResolver::SETUP_OWNER)]
+        #[Optional]
         private readonly UserResolver $user,
 
     ) {}
@@ -45,6 +44,6 @@ final class SetupOwnerResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->user->resolve();
+        return $this->user->setupOwner()->resolve();
     }
 }

@@ -18,10 +18,8 @@ use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -41,10 +39,10 @@ final readonly class SendMessageHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private InboxResolver $inbox,
 
-        #[Many, Scoped(AgentSessionResolver::RUNNING_IN_INBOX)]
+        #[Many]
         private AgentSessionResolver $sessions,
 
     ) {}
@@ -56,7 +54,7 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $sender = $command->actor();
 
-        $inbox = $this->inbox->resolve();
+        $inbox = $this->inbox->byId($command->inboxId)->resolve();
 
         $message = $this->newMessage($command, $inbox, $sender);
 
@@ -94,7 +92,7 @@ final readonly class SendMessageHandler implements CommandHandler
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
         $recipients = $inbox->activeActorsOfType(Agent::class);
-        $sessions = $this->sessions->resolve()->all();
+        $sessions = $this->sessions->runningInInbox($inbox->inboxId())->resolve()->all();
         $agentIds = array_map(static fn (AgentSession $session): string => $session->agent_id, $sessions);
         $running = array_values(array_unique($agentIds));
 

@@ -7,7 +7,6 @@ namespace App\Shell\Commands\RecordEvidenceViews;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 
 final readonly class RecordEvidenceViewsHandler implements CommandHandler
 {
@@ -18,7 +17,6 @@ final readonly class RecordEvidenceViewsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
     ) {}
@@ -27,7 +25,7 @@ final readonly class RecordEvidenceViewsHandler implements CommandHandler
     {
         $reader = $command->actor();
 
-        $run = $this->run->resolve();
+        $run = $this->run->byId($command->processRunId)->resolve();
 
         $ranges = $command->ranges;
 

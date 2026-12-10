@@ -11,7 +11,6 @@ use App\Bus\Results\AfterCommit;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -29,7 +28,7 @@ final readonly class RecordToolCallHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -39,7 +38,7 @@ final readonly class RecordToolCallHandler implements CommandHandler
      */
     public function handle(RecordToolCallCommand $command): Generator
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->agentId)->resolve();
 
         $agent->createAgentToolCall($command->call);
 

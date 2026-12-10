@@ -8,7 +8,6 @@ use App\Agents\Concerns\RefusesUnusableSessions;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
@@ -27,7 +26,7 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('sessionToken', 'agent')]
+        #[Lock, Load('sessionToken', 'agent')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -38,7 +37,7 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 
     public function handle(RecordHeartbeatCommand $command): void
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $this->assertUsableSession($session);
         $session->recordHeartbeatAt($this->clock->now());

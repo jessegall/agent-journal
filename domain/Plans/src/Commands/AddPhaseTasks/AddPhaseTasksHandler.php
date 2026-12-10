@@ -6,11 +6,9 @@ namespace Domain\Plans\Commands\AddPhaseTasks;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Plans\Commands\MarkApprovalHistorical\MarkApprovalHistoricalCommand;
 use Domain\Plans\Commands\RecordPhaseProgress\RecordPhaseProgressCommand;
 use Domain\Plans\Commands\RecordPlanProgress\RecordPlanProgressCommand;
@@ -45,10 +43,10 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('plan')]
+        #[Lock, Load('plan')]
         private PhaseResolver $phase,
 
-        #[Many, Scoped(PhaseResolver::HOLDING_ANY_TASK, 'taskIds')]
+        #[Many]
         private PhaseResolver $holders,
 
         // ----------[ Dependencies ]----------
@@ -64,7 +62,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
     {
         $taskIds = $command->taskIds;
 
-        $phase = $this->phase->resolve();
+        $phase = $this->phase->byId($command->phaseId)->resolve();
 
         $plan = $phase->plan;
 
@@ -122,7 +120,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         $counts = array_count_values($flatTaskIds);
         $repeated = array_filter($counts, $this->isRepeated(...));
         $duplicates = array_keys($repeated);
-        $holders = $this->holders->resolve();
+        $holders = $this->holders->holdingAnyTask($taskIds->taskIds)->resolve();
         $placedIds = $holders->flatMap($this->taskIdsOf(...))->intersect($flatTaskIds);
         $placed = Option::fromValue($placedIds->first());
 

@@ -18,6 +18,7 @@ use App\Drivers\Models\HookCall;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
@@ -246,7 +247,7 @@ final class AgentStackRecord extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function tickingOpenBatchFrom(Builder $query, string $stackId, int $limit): void
     {
         $query->tickingOpen()->fromKey($stackId)->oldestFirst()->limit($limit);

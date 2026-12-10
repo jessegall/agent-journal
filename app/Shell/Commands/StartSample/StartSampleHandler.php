@@ -20,7 +20,6 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Syntax\TreeParser;
@@ -42,7 +41,7 @@ final readonly class StartSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('shellRequestId'), Lock, Load('project')]
+        #[Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
@@ -64,7 +63,7 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     public function handle(StartSampleCommand $command): ProcessRun
     {
-        $request = $this->request->resolve();
+        $request = $this->request->byId($command->shellRequestId)->resolve();
 
         $found = $request->lockedPermit($command->permitId);
 

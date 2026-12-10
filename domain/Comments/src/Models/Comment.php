@@ -7,6 +7,7 @@ namespace Domain\Comments\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\Commentable;
@@ -224,7 +225,7 @@ final class Comment extends JournalModel implements RootModel, Shareable
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function onTargetIdPage(Builder $query, RecordIdentity $target, IdListPage $page): void
     {
         $query->onTarget($target->type, $target->id)->onIdPage($page);
@@ -248,7 +249,7 @@ final class Comment extends JournalModel implements RootModel, Shareable
      * @param  Builder<self>  $query
      * @param  Option<CommentCursor>  $cursor
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function publicExcerpts(Builder $query, RecordIdentity $parent, Option $cursor, int $characters, int $count): void
     {
         $query->where('target_type', $parent->type)->where('target_id', $parent->id)->orderBy('created_at')->orderBy('id');

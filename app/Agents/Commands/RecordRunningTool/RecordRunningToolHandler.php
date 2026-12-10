@@ -8,7 +8,6 @@ use App\Agents\Enums\RunningToolStep;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -24,14 +23,14 @@ final readonly class RecordRunningToolHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('runningTool')]
+        #[Lock, Load('runningTool')]
         private AgentResolver $agent,
 
     ) {}
 
     public function handle(RecordRunningToolCommand $command): void
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->agentId)->resolve();
 
         $change = $command->change;
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RequestPlanReview;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanReviewRefused;
@@ -21,7 +20,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private PlanResolver $plan,
 
     ) {}
@@ -33,7 +32,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
      */
     public function handle(RequestPlanReviewCommand $command): PlanReviewEdition
     {
-        $plan = $this->plan->resolve();
+        $plan = $this->plan->byId($command->planId)->resolve();
 
         $review = $plan->createPlanReviewEdition($command->actor());
 

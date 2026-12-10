@@ -10,7 +10,6 @@ use App\Projects\Resources\HostMachineFolderResource;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Support\Collection;
 
@@ -30,7 +29,7 @@ final class MachineFoldersDataResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('linkedFolder'), Scoped(ProjectResolver::HAVING_LINKED_FOLDER)]
+        #[Many, Load('linkedFolder')]
         private readonly ProjectResolver $projects,
 
     ) {}
@@ -40,7 +39,7 @@ final class MachineFoldersDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $projects = $this->projects->resolve();
+        $projects = $this->projects->havingLinkedFolder()->resolve();
 
         $folders = [];
 

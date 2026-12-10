@@ -13,8 +13,6 @@ use App\Bus\Contracts\TransactionResultListener;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[InCommandTransaction]
@@ -32,7 +30,6 @@ final readonly class RequestTurnForEndedOutput implements TransactionResultListe
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}
@@ -42,7 +39,7 @@ final readonly class RequestTurnForEndedOutput implements TransactionResultListe
      */
     public function handle(RunOutcomeRecorded $event): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($event->runId)->resolve();
         $actor = $run->owningActor();
 
         if ($this->hasExistingSessionOutput($run, $actor)) {

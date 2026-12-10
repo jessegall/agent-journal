@@ -9,7 +9,6 @@ use App\Agents\Dtos\AgentText;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Files\Dtos\WorkspaceReadReference;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Models\Profile;
@@ -52,7 +51,6 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(ProfileResolver::WITH_KEY, 'request.profileKey')]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
@@ -68,7 +66,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
     {
         $request = $command->request;
 
-        $script = $this->profile->resolve()->scriptAt($request->startRevision);
+        $script = $this->profile->withKey($command->request->profileKey)->resolve()->scriptAt($request->startRevision);
 
         $continued = ContinuedRunResolver::of($request->actor, $request->work, $request->trigger)->resolve();
 

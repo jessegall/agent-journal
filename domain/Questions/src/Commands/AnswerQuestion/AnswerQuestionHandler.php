@@ -6,7 +6,6 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -31,7 +30,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(QuestionResolver::IN_INBOX_OF, 'actor')]
+        #[Lock]
         private QuestionResolver $question,
 
         // ----------[ Dependencies ]----------
@@ -49,7 +48,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
     {
         $answeredBy = $command->actor();
 
-        $question = $this->question->resolve();
+        $question = $this->question->byId($command->questionId)->inInboxOf($command->actor())->resolve();
 
         $question->answer($answeredBy, trim($command->answer), $this->clock->now());
 

@@ -6,9 +6,8 @@ namespace App\Sessions\Commands\CertifyStopVerification;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Support\Exceptions\StopVerificationMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
+use App\Sessions\Support\Exceptions\StopVerificationMissing;
 
 final readonly class CertifyStopVerificationHandler implements CommandHandler
 {
@@ -19,7 +18,6 @@ final readonly class CertifyStopVerificationHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AgentSessionResolver $session,
 
     ) {}
@@ -28,7 +26,7 @@ final readonly class CertifyStopVerificationHandler implements CommandHandler
     {
         $stopId = $command->stopId;
 
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $missing = StopVerificationMissing::for($stopId);
         $stopVerification = $session->stopVerificationOf($stopId)->getOrThrow($missing);

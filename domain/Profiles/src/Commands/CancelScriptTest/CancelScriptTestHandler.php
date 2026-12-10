@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\CancelScriptTest;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
@@ -24,7 +23,7 @@ final readonly class CancelScriptTestHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private ScriptTestRunResolver $run,
 
     ) {}
@@ -34,7 +33,7 @@ final readonly class CancelScriptTestHandler extends ProfileCommandHandler
      */
     public function handle(CancelScriptTestCommand $command): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->byId($command->runId)->resolve();
 
         if ($this->belongsToDifferentProfile($run, $command)) {
             throw ScriptInputRefused::invalidScenario();
