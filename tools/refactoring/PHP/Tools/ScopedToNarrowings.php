@@ -105,9 +105,9 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     private static function isMovable(TreeFile $file): bool
     {
         $isTool = str_contains($file->path, '/tools/');
-        $isResolver = str_contains($file->path, '/Resolvers/') && ! str_contains($file->path, '/Http/');
+        $isMachinery = str_contains($file->path, '/app/Support/Resolver/') || str_contains($file->path, '/Resolvers/Scopes/');
 
-        return ! $isTool && ! $isResolver;
+        return ! $isTool && ! $isMachinery;
     }
 
     private function moveFile(TreeFile $file): void
