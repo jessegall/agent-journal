@@ -36,22 +36,37 @@ import type { RepositoryAccountData } from "@shared/CoreTypes";
 import type { RepositoryData } from "@generated/types/connections";
 import type { LinkWay } from "./projectWays";
 import HintText from "@components/Text/HintText.vue";
+import PanelPending from "./PanelPending.vue";
+import { usePanelVisit } from "@shared/usePanelVisit";
 
 /**
  * Add project, as the setups design draws it: one card per way in, each on its own screen, and the project it
  * connected shown at the end. A local project, or a folder of this machine while the system bridge is off, is added
- * by one command run in its folder, which reports the folder's real path for the owner to confirm.
+ * by one command run in its folder, which reports the folder's real path for the owner to confirm. A host that has
+ * not loaded the folders or the account leaves them out: the dialog reads each when its way is entered.
  */
 const props = withDefaults(
     defineProps<{
-        exports: ProjectExportListItemData[];
+        exports?: ProjectExportListItemData[];
         attempt: ProjectExportAttemptData | null;
-        githubAccount: RepositoryAccountData;
+        availability?: string | null;
+        githubAccount?: RepositoryAccountData;
         refreshProps?: string[];
         openLabel?: string;
     }>(),
-    { refreshProps: () => [], openLabel: undefined },
+    {
+        exports: undefined,
+        availability: undefined,
+        githubAccount: undefined,
+        refreshProps: () => [],
+        openLabel: undefined,
+    },
 );
+const folders = usePanelVisit(["exportItems"]);
+const connection = usePanelVisit(["githubAccount"]);
+const importing = usePanelVisit(["exportAttempt", "exportAvailability"]);
+/** The id of the request whose listener this page holds; none while no request is shown. */
+const followedAttempt = ref<string | null>(null);
 const { installation } = useAppContext();
 /** Folders on this machine can be linked only when the journal runs on it. */
 const isLocalInstallation = computed(() => !installation.value.isHosted);
@@ -74,7 +89,7 @@ const connected = ref<{ folderId: string; item: ListPageItemData } | null>(null)
 const linking = ref<{ name: string; line: string } | null>(null);
 const replacedImport = ref<string | null>(null);
 const clone = computed(() => {
-    const attempt = props.githubAccount.latestImport;
+    const attempt = props.githubAccount?.latestImport;
 
     if (
         !isImportShown.value ||
@@ -98,13 +113,13 @@ watch(repository, (picked) => {
 const title = computed(() => {
     if (connected.value !== null) return words.value.connectedTitle;
     if (isImportShown.value) return `${words.value.addingTitle} ${repository.value?.fullName.split("/").at(-1) ?? words.value.repositoryWord}`;
-    if (selected.value === "repository" && props.githubAccount.isConnected) return words.value.chooseRepositoryTitle;
+    if (selected.value === "repository" && props.githubAccount?.isConnected) return words.value.chooseRepositoryTitle;
 
     return selected.value === null ? labels.value.heading : labels.value[selected.value].heading;
 });
 const canGoBack = computed(() => selected.value !== null && connected.value === null && !isImportShown.value);
 /** The folders the agent daemon holds that are no project yet, ready to connect. */
-const listed = computed(() => props.exports.filter((folder) => folder.isBound && folder.status === null));
+const listed = computed(() => (props.exports ?? []).filter((folder) => folder.isBound && folder.status === null));
 const isReported = computed(() => props.attempt?.status === "reported");
 const hasEnded = computed(() => issued.value !== null && sawAttempt.value && props.attempt === null);
 const isWaiting = computed(() => issued.value !== null && !isReported.value && !hasEnded.value);
@@ -114,6 +129,47 @@ watch(
         if (attempt !== null && attempt.id === issued.value?.attemptId) sawAttempt.value = true;
     },
 );
+watch(importing.state, (state) => {
+    if (state === "shown") sawAttempt.value = true;
+});
+/** A request that ended or was replaced keeps its listener until a full replacement of the page drops it. */
+watch(
+    () => props.attempt?.id ?? null,
+    (id) => {
+        if (followedAttempt.value === null) {
+            followedAttempt.value = id;
+
+            return;
+        }
+
+        if (id !== followedAttempt.value) attemptEnded();
+    },
+    { immediate: true },
+);
+/** The owner-scoped availability names the open request: a different one ends the followed request. */
+watch(
+    () => props.availability,
+    (available) => {
+        if (available === undefined) return;
+
+        if (followedAttempt.value !== null && available !== followedAttempt.value) {
+            attemptEnded();
+
+            return;
+        }
+
+        if (followedAttempt.value === null && available !== null && isOpen.value) importing.open();
+    },
+);
+/** The folder way, once its folders are read, goes straight to the command when no folder waits. */
+watch(folders.state, (state) => {
+    if (state === "shown" && selected.value === "folder" && listed.value.length === 0) void issueCommand(null);
+});
+
+function attemptEnded(): void {
+    followedAttempt.value = null;
+    router.visit(window.location.href, { replace: true, preserveScroll: true });
+}
 
 function open(): void {
     notice.value = null;
@@ -133,6 +189,13 @@ function continueWith(selectedWay: LinkWay | null): void {
     selected.value = selectedWay;
     notice.value = null;
 
+    if (selectedWay === "folder" && props.exports === undefined) {
+        folders.open();
+
+        return;
+    }
+
+    if (selectedWay === "repository" && props.githubAccount === undefined) connection.open();
     if (selectedWay === "cli" || (selectedWay === "folder" && listed.value.length === 0)) void issueCommand(null);
 }
 
@@ -150,11 +213,7 @@ async function issueCommand(folderName: string | null): Promise<void> {
 
 function followCommand(): void {
     sawAttempt.value = false;
-    router.reload({
-        only: ["exportAttempt"],
-        preserveErrors: true,
-        onSuccess: () => (sawAttempt.value = true),
-    });
+    importing.open();
 }
 
 function confirmFolder(): void {
@@ -172,7 +231,7 @@ function confirmFolder(): void {
                     "exportAttempt",
                     "projects",
                     "machineFolders",
-                    "layout",
+                    "results", "selectedKey",
                     "target",
                     ...props.refreshProps,
                 ],
@@ -190,15 +249,15 @@ function showRefusal(errors: Record<string, string>): void {
 
 /** Sends the picked repository to be cloned into a new project; the page lists it once the clone is ready. */
 function addRepository(): void {
-    const address = props.githubAccount.importAddress;
+    const address = props.githubAccount?.importAddress;
     if (repository.value === null || !address) return;
 
     const data = { repositoryId: repository.value.id, fullName: repository.value.fullName };
-    const last = props.githubAccount.latestImport;
+    const last = props.githubAccount?.latestImport;
     replacedImport.value = last && last.hasEnded ? last.id : null;
     isImportShown.value = true;
     router.post(address, data, {
-        only: ["projects", "exportItems", "githubAccount", "layout", "target", ...props.refreshProps],
+        only: ["projects", "exportItems", "githubAccount", "results", "selectedKey", "target", ...props.refreshProps],
         preserveScroll: true,
         onError: (errors) => {
             isImportShown.value = false;
@@ -215,7 +274,7 @@ function stopClone(): void {
         { url: address, method: "post" },
         {},
         {
-            only: ["githubAccount", "layout", "exportItems"],
+            only: ["githubAccount", "results", "selectedKey", "exportItems"],
             onError: showRefusal,
         },
     );
@@ -258,7 +317,7 @@ function connectFolder(folder: ProjectExportListItemData): void {
     const data = { exportId: folder.id, label: folder.id };
     connecting.value = true;
     sendPageAction(connect(), data, {
-        only: ["projects", "exportItems", "layout", "target", ...props.refreshProps],
+        only: ["projects", "exportItems", "results", "selectedKey", "target", ...props.refreshProps],
         onSuccess: () => showConnected(folder.id, { name: folder.name, line: folder.machinePath }),
         onError: showRefusal,
         onFinish: () => (connecting.value = false),
@@ -356,7 +415,13 @@ function connectAnother(): void {
             <template v-else-if="issuing.processing">
                 <InlineLoading>{{ words.commandMaking }}</InlineLoading>
             </template>
-            <template v-else-if="selected === 'repository'">
+            <template v-else-if="selected === 'repository' && githubAccount === undefined">
+                <PanelPending :state="connection.state.value" @retry="connection.retry" />
+            </template>
+            <template v-else-if="selected === 'folder' && exports === undefined">
+                <PanelPending :state="folders.state.value" @retry="folders.retry" />
+            </template>
+            <template v-else-if="selected === 'repository' && githubAccount !== undefined">
                 <GithubWay v-model="repository" :account="githubAccount" @cli="continueWith('cli')">
                     <template #heading><p class="text-small text-text-2">{{ words.waysLine }}</p></template>
                 </GithubWay>

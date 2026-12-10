@@ -5,7 +5,7 @@ import { dateTime } from "@shared/format";
 import { InfiniteScroll, router, useProp } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
-import type { TaskPageTargetData, TaskProofsData } from "@generated/types/tasks";
+import type { TaskHeaderData, TaskProofsData } from "@generated/types/tasks";
 
 /**
  * A task's Proofs tab: each check with what it checked, its outcome or pending result, its run, who asked for it
@@ -13,11 +13,11 @@ import type { TaskPageTargetData, TaskProofsData } from "@generated/types/tasks"
  * unavailable when the read came back empty; a task with no proofs says so.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target?: TaskPageTargetData }>();
+const props = defineProps<{ task?: TaskHeaderData }>();
 
 const { value: page, loading, loaded } = useProp<TaskProofsData | null>("proofs");
 const refused = ref(false);
-const taskNumber = computed(() => props.target?.number);
+const taskNumber = computed(() => props.task?.number);
 
 watch(taskNumber, () => {
     refused.value = false;

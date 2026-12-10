@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, it, vi } from "vitest";
-import type { ConversationData } from "@generated/types/chat";
+import type { ChatConversation } from "./composables/useChatWindow";
 import { holdsContract, RECORDED } from "@shared/testing/pageRequests";
 import type { SentRequest } from "@shared/testing/pageRequests";
 
@@ -23,7 +23,7 @@ const conversation = {
         { actor: member, label: "Bea", driver: null, role: "member" },
     ],
     capabilities: { canAdd: true, canRemove: true, canTransfer: true, canLeave: false, canClose: true },
-} as unknown as ConversationData;
+} as unknown as ChatConversation;
 
 function last(): SentRequest | undefined {
     return sent.at(-1);

@@ -2,13 +2,15 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import type { ChatEntryData, ChatData } from "@generated/types/chat";
+import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatWindow } from "../../../composables/useChatWindow";
 import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 const revealedProps = ref(new Set<string>());
 const cleanups: Array<() => void> = [];
 const reads: Array<Record<string, unknown>> = [];
+const readSelections: Array<string[] | undefined> = [];
 const messageSources = vi.hoisted((): unknown[] => []);
 
 vi.mock("./AgentsAtWorkButton.vue", () => ({ default: { template: "<div />" } }));
@@ -17,8 +19,9 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { viewer: { type: "owner", id: "user-1", canShare: true }, drivers: [] } }),
     router: {
         on: vi.fn(() => () => undefined),
-        post: (_url: string, body: Record<string, unknown>, options: { onFinish?: () => void }) => {
+        post: (_url: string, body: Record<string, unknown>, options: { only?: string[]; onFinish?: () => void }) => {
             reads.push(body);
+            readSelections.push(options.only);
             options.onFinish?.();
         },
     },
@@ -115,6 +118,9 @@ function chatWith(
         selectedAgents: [chatAgent("agent-1", "Main agent", { status: chatAgentStatus("working", "Working") })],
         selectedAgentId: "agent-1",
         canCreateChats: false,
+        sessionId: null,
+        label: "Main agent",
+        viewer: "user:user-1",
         conversation: {
             inboxId,
             label: "Main agent",
@@ -158,7 +164,7 @@ function chatWith(
                   ] as ChatEntryData[]
                 : [],
         },
-    } satisfies ChatData & { conversation: { entries: ChatEntryData[] } };
+    } satisfies ChatWindow & { conversation: { entries: ChatEntryData[] } };
 
     return chat;
 }
@@ -167,7 +173,7 @@ function mountPane(inboxId = "conversation-1", runningCommand: RunningCommandDat
     return mount(ChatPane, {
         props: {
             chat: chatWith(inboxId, runningCommand),
-            protectedProp: "window_chat_conversation",
+            protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
         },
     });
 }
@@ -195,6 +201,7 @@ describe("ChatPane", () => {
     beforeEach(() => {
         revealedProps.value = new Set();
         reads.length = 0;
+        readSelections.length = 0;
     });
 
     it("shows no members or add-someone button while group chats are hidden", async () => {
@@ -238,6 +245,16 @@ describe("ChatPane", () => {
         await flushPromises();
 
         expect(reads).toHaveLength(1);
+    });
+
+    it("marks messages read by reading only the unread count again", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const pane = mountPane();
+        await flushPromises();
+
+        pane.findComponent({ name: "MessageList" }).vm.$emit("seen", ["conversation-1-unread"]);
+
+        expect(readSelections.at(-1)).toEqual(["unreadCount"]);
     });
 
     it("reads again when the user opens another conversation", async () => {
@@ -308,7 +325,7 @@ describe("ChatPane", () => {
             mount(ChatPane, {
                 props: {
                     chat: chatWith("conversation-1", undefined, hasEntries),
-                    protectedProp: "window_chat_conversation",
+                    protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
                 },
             });
 
@@ -328,6 +345,7 @@ describe("ChatPane", () => {
             props: {
                 chat: { ...chatWith("conversation-1"), conversation: undefined },
                 protectedProp: "chat",
+                unreadProp: "unreadCount",
             },
         });
         await flushPromises();
@@ -341,7 +359,7 @@ describe("ChatPane", () => {
         const pane = mount(ChatPane, {
             props: {
                 chat: { ...chatWith("conversation-1"), addAccountAddress: "/accounts/new" },
-                protectedProp: "window_chat_conversation",
+                protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
             },
         });
         await flushPromises();
@@ -369,7 +387,7 @@ describe("ChatPane", () => {
         const pane = mount(ChatPane, {
             props: {
                 chat,
-                protectedProp: "window_chat_conversation",
+                protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
             },
         });
         await flushPromises();
@@ -397,7 +415,7 @@ describe("ChatPane", () => {
             attachTo: document.body,
             props: {
                 chat: chatWith("conversation-1", undefined, false),
-                protectedProp: "window_chat_conversation",
+                protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
             },
         });
         await flushPromises();
@@ -412,7 +430,7 @@ describe("ChatPane", () => {
             attachTo: document.body,
             props: {
                 chat: chatWith("conversation-1"),
-                protectedProp: "window_chat_conversation",
+                protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
             },
         });
         await flushPromises();
@@ -433,7 +451,7 @@ describe("ChatPane", () => {
             attachTo: document.body,
             props: {
                 chat: chatWith("conversation-1"),
-                protectedProp: "window_chat_conversation",
+                protectedProp: "window_chat_conversation", unreadProp: "unreadCount",
             },
         });
         await flushPromises();
@@ -449,7 +467,7 @@ describe("ChatPane", () => {
     it("unfolds a new chat’s steps alone, with no composer, and shows and focuses the composer when ready", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1", undefined, false);
-        const paneProps = { chat, protectedProp: "window_chat_conversation" };
+        const paneProps = { chat, protectedProp: "window_chat_conversation", unreadProp: "unreadCount" };
         chat.selectedAgents[0] = { ...chat.selectedAgents[0], status: chatAgentStatus("starting", "Starting the session") };
         const pane = mount(ChatPane, {
             attachTo: document.body,
@@ -476,7 +494,7 @@ describe("ChatPane", () => {
     it("keeps the conversation and its composer once the owner wrote, while the agent starts after the message", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1");
-        const paneProps = { chat, protectedProp: "window_chat_conversation" };
+        const paneProps = { chat, protectedProp: "window_chat_conversation", unreadProp: "unreadCount" };
         const written = chat.conversation!.entries[0];
         chat.conversation!.entries[0] = { ...written, author: "user:user-1", authorLabel: "Owner" };
         chat.selectedAgents[0] = { ...chat.selectedAgents[0], status: chatAgentStatus("starting", "Starting the session") };

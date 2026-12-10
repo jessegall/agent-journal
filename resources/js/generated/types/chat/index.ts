@@ -1,4 +1,4 @@
-import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, AgentSheetData, AgentRunFactList, AgentHeaderData, PageActionSetData, PageComponentData, ListPageLayoutData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, TurnThinkingStatus, RunningCommandData } from '../core';
+import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, RunningCommandData, AgentSheetData, AgentRunFactList, AgentHeaderData, PageActionSetData, PageComponentData, ListResultsData, ListFrameData, ListFiltersData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, TurnThinkingStatus } from '../core';
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
@@ -26,7 +26,10 @@ agent: AgentHeaderData,
 liveSessionId: string | null,
 actions: PageActionSetData,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AgentChatsPage = {
@@ -38,7 +41,10 @@ actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AgentChoiceScopeData = {
@@ -139,7 +145,10 @@ agent: AgentHeaderData,
 liveSessionId: string | null,
 actions: PageActionSetData,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type Alignment = 'start' | 'center' | 'end' | 'between';
@@ -151,7 +160,11 @@ activity: AgentToolCallsData,
 toolCall?: AgentToolCallDetailData,
 target: ChatPageTargetData,
 panel: ChatPanelData | null,
-readonly chat: ChatData,
+readonly conversation: ConversationHeaderData,
+readonly members: ChatMembersData | null,
+readonly unreadCount: number | null,
+readonly runningCommand: RunningCommandData | null,
+readonly debugLines?: AgentLogLineData[],
 readonly subagents: SubagentsData,
 readonly thinking: TurnThinkingData[],
 readonly latestChatMessageId: string | null,
@@ -166,14 +179,6 @@ readonly canRemove: boolean,
 readonly canTransfer: boolean,
 readonly canLeave: boolean,
 readonly canClose: boolean,
-};
-export type ChatData = {
-readonly selectedAgents: AgentOptionData[],
-readonly selectedAgentId?: string,
-readonly conversation?: ConversationData,
-readonly canCreateChats: boolean,
-readonly selectedInboxId?: string,
-readonly addAccountAddress?: string,
 };
 export type ChatEntryData = {
 readonly id: string,
@@ -198,6 +203,11 @@ readonly scope?: string,
 readonly requestId?: number,
 readonly hasNewer: boolean,
 };
+export type ChatMembersData = {
+readonly participants: ParticipantData[],
+readonly canEditParticipants: boolean,
+readonly capabilities: ChatCapabilitiesData,
+};
 export type ChatMessageResource = {
 readonly inboxId: string,
 readonly sourceType: string,
@@ -214,7 +224,11 @@ updatedAt: string | null,
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {
 panel: ChatPanelData | null,
-readonly chat: ChatData,
+readonly conversation: ConversationHeaderData,
+readonly members: ChatMembersData | null,
+readonly unreadCount: number | null,
+readonly runningCommand: RunningCommandData | null,
+readonly debugLines?: AgentLogLineData[],
 readonly subagents: SubagentsData,
 readonly thinking: TurnThinkingData[],
 readonly latestChatMessageId: string | null,
@@ -269,7 +283,11 @@ export type ChatTerminalPage = {
 terminal: AgentTerminalData,
 target: ChatPageTargetData,
 panel: ChatPanelData | null,
-readonly chat: ChatData,
+readonly conversation: ConversationHeaderData,
+readonly members: ChatMembersData | null,
+readonly unreadCount: number | null,
+readonly runningCommand: RunningCommandData | null,
+readonly debugLines?: AgentLogLineData[],
 readonly subagents: SubagentsData,
 readonly thinking: TurnThinkingData[],
 readonly latestChatMessageId: string | null,
@@ -280,18 +298,15 @@ title?: string | null,
 };
 export type ConsoleOutputNode = {type: 'console-output'; key: string; stream: 'stdout' | 'stderr' | 'combined'; selector: {runId: string; piece: number | null; segmentId: string | null; stream: 'stdout' | 'stderr' | 'merged' | null}; open: DockLink | null};
 export type ConsoleStream = 'stdout' | 'stderr' | 'combined';
-export type ConversationData = {
-readonly inboxId: string,
-readonly label: string,
-readonly agentId: string | null,
+export type ConversationHeaderData = {
+readonly selectedAgents: AgentOptionData[],
+readonly selectedInboxId?: string,
+readonly selectedAgentId?: string,
 readonly sessionId: string | null,
-readonly viewer: string,
-readonly participants: ParticipantData[],
-readonly canEditParticipants: boolean,
-readonly capabilities: ChatCapabilitiesData,
-readonly unreadCount: number,
-readonly runningCommand?: RunningCommandData,
-readonly debugLines: AgentLogLineData[],
+readonly label: string | null,
+readonly viewer: string | null,
+readonly canCreateChats: boolean,
+readonly addAccountAddress?: string,
 };
 export type CountedProgressNode = {type: 'counted-progress'; key: string; completed: number; total: number};
 export type CreateGroupInput = {
@@ -384,7 +399,11 @@ readonly profiles: StartableProfileData[],
 readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,
-readonly chat: ChatData,
+readonly conversation: ConversationHeaderData,
+readonly members: ChatMembersData | null,
+readonly unreadCount: number | null,
+readonly runningCommand: RunningCommandData | null,
+readonly debugLines?: AgentLogLineData[],
 readonly suggestedName: string,
 readonly addAccountForm?: AccountListData,
 readonly signInReceipt: SignInReceiptData | null,
@@ -434,7 +453,6 @@ readonly startAddress: string,
 readonly replaceAddress: string | null,
 readonly removeAddress: string | null,
 readonly isStopped: boolean,
-readonly chat?: ChatData,
 readonly position: string | null,
 };
 export type ScrollReadFailureData = {

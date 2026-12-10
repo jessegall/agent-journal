@@ -34,7 +34,7 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.agent-terminal', $values))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
-                ->where('chat.selectedInboxId', $inbox->id)
+                ->where('conversation.selectedInboxId', $inbox->id)
                 ->where('panel.key', 'terminal')
                 ->where('panel.agentId', $agent->id)
                 ->where('panel.component.path', 'components/terminal/AgentTerminalView')

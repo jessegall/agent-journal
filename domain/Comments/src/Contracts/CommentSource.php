@@ -22,6 +22,14 @@ interface CommentSource
     public function list(RecordIdentity $target, IdListPage $page): CommentList;
 
     /**
+     * The anchored comments of the record the lookup names, each on the revision it is asked for: a comment that is
+     * not on the record, has no anchor or is anchored to another revision is left out. At most one lookup is read.
+     *
+     * @param  array<string, string>  $revisionsByCommentId
+     */
+    public function anchored(RecordIdentity $target, array $revisionsByCommentId): CommentList;
+
+    /**
      * The address a user's comment on a record is posted to.
      */
     public function commentAddress(): string;

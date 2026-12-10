@@ -19,6 +19,7 @@ use App\Http\Pages\Projects\ProjectShowPage;
 use App\Http\Pages\Projects\Resolvers\GithubAccountDataResolver;
 use App\Http\Pages\Projects\Resolvers\MachineFoldersDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportAvailabilityDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportItemsDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
@@ -76,8 +77,10 @@ abstract class ProjectsPageLayout extends ListPageLayout
         public readonly LiveProp|array $exportItems,
         #[DataResolver(ProjectExportRefusalDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|string|null $exportRefusal,
-        #[DataResolver(ProjectExportAttemptDataResolver::class, invalidatedBy: [PageData::Projects])]
+        #[DataResolver(ProjectExportAttemptDataResolver::class, invalidatedBy: [PageData::ExportAttempt])]
         public readonly LiveProp|ProjectExportAttemptData|null $exportAttempt,
+        #[DataResolver(ProjectExportAvailabilityDataResolver::class, invalidatedBy: [PageData::Projects])]
+        public readonly LiveProp|string|null $exportAvailability,
         #[DataResolver(GithubAccountDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|RepositoryAccountData $githubAccount,
         #[DataCollectionOf(HostMachineFolderResource::class), DataResolver(MachineFoldersDataResolver::class, invalidatedBy: [PageData::Projects])]

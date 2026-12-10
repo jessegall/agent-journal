@@ -27,7 +27,10 @@ const props = defineProps<{
     serviceGroup: SettingsPage["serviceGroup"];
     service: SettingsPage["service"];
     serviceLog?: SettingsPage["serviceLog"];
-    layout: NonNullable<SettingsPage["layout"]>;
+    results: SettingsPage["results"];
+    frame: SettingsPage["frame"];
+    filters: SettingsPage["filters"];
+    selectedKey: SettingsPage["selectedKey"];
     groups: NonNullable<SettingsPage["groups"]>;
     isSetupRequired: SettingsPage["isSetupRequired"];
     unavailableLabel: SettingsPage["unavailableLabel"];
@@ -65,7 +68,7 @@ const { update } = useAppContext();
 const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
 const requestedService = computed(() => props.service || undefined);
 const lastObserved = computed(() => props.serviceSummary === null ? null : props.serviceSummary.observedAt);
-const diagnosticItem = computed(() => props.layout.items.find(item => item.key === SERVICES_SECTION));
+const diagnosticItem = computed(() => props.results.items.find(item => item.key === SERVICES_SECTION));
 const serviceLine = computed(() => {
     const counts: string[] = [];
     const summary = props.serviceSummary;
@@ -110,7 +113,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(section)"
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="selectedKey"
+        :is-reader-shown="Boolean(section)"
         :reader-width="isDiagnostic ? 'unrestricted' : 'settings'">
         <template #row="{ item, selected }">
             <ListItem :variant="item.line === null ? 'single' : 'two'" opens :selected="selected" :data-setting-group="item.key"

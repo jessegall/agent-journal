@@ -3,7 +3,7 @@ import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import { useFocusMode } from "@shared/focusMode";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { router } from "@inertiajs/vue3";
-import type { ChatPageTargetData, ChatPanelData, ChatData, TurnThinkingData } from "@generated/types/chat";
+import type { ChatPageTargetData, ChatPanelData, ConversationHeaderData, TurnThinkingData } from "@generated/types/chat";
 import { show as chatPage } from "@generated/routes/chat";
 import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
@@ -24,7 +24,7 @@ import SelectedAgent from "./SelectedAgent.vue";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
-    chat: ChatData;
+    conversation: ConversationHeaderData;
     thinking: TurnThinkingData[];
     target?: ChatPageTargetData;
     panel: ChatPanelData | null;
@@ -33,7 +33,7 @@ const panelView = computed(() => (props.panel === null ? null : pageComponent(pr
 const isSplit = computed(() => panelView.value !== null || split.shown.value !== null);
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
-provideHostKey("chat");
+provideHostKey("conversation");
 provideChatScrollScopes(provideChatReload());
 
 const split = useChatSplit();
@@ -65,8 +65,8 @@ onBeforeUnmount(focusMode.leave);
 
 // Closing a child page's panel goes back to the chat's own address.
 function closePanel(): void {
-    if (props.chat.selectedInboxId !== undefined)
-        router.visit(chatPage(props.chat.selectedInboxId).url, { preserveScroll: true });
+    if (props.conversation.selectedInboxId !== undefined)
+        router.visit(chatPage(props.conversation.selectedInboxId).url, { preserveScroll: true });
 }
 </script>
 
@@ -74,7 +74,10 @@ function closePanel(): void {
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
         <ToolbarRegion label="Chats" data-chat-bar>
             <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-                <SelectedAgent :selected-agents="chat.selectedAgents" :selected-agent-id="chat.selectedAgentId" />
+                <SelectedAgent
+                    :selected-agents="conversation.selectedAgents"
+                    :selected-agent-id="conversation.selectedAgentId"
+                />
             </div>
         </ToolbarRegion>
         <div ref="page" class="flex min-h-0 flex-1">
@@ -84,7 +87,7 @@ function closePanel(): void {
                 :style="isSplit ? { flexBasis: `${share * 100}%`, flexGrow: 0, flexShrink: 0 } : undefined"
                 :class="isSplit ? '' : 'flex-1'"
             >
-                <ChatSection v-bind="chat" :thinking="thinking" />
+                <ChatSection :conversation="conversation" :thinking="thinking" />
             </div>
             <template v-if="panel && panelView">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />

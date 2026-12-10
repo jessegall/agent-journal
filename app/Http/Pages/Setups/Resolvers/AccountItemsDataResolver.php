@@ -8,7 +8,6 @@ use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Enums\AccountStatus;
 use App\Drivers\DriverService;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\PageDataResolver;
@@ -24,7 +23,7 @@ use Illuminate\Container\Attributes\Scoped;
 final class AccountItemsDataResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly AccountAddFormDataResolver $addForm,
+        private readonly AddRecordsDataResolver $records,
         private readonly DriverService $drivers,
     ) {}
 
@@ -33,9 +32,7 @@ final class AccountItemsDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $addForm = $this->addForm->resolve();
-
-        return array_map($this->itemOf(...), $addForm->records);
+        return array_map($this->itemOf(...), $this->records->resolve());
     }
 
     private function itemOf(AccountSummaryData $account): ListPageItemData

@@ -1,4 +1,4 @@
-import { AgentResource, InboxResource, WorkspaceMode, ActivityEntryResource, AgentFocusResource, InboxMemberResource, MessageResource, AgentSessionResource, AgentRestartResource, ProjectResource, AgentProjectResource, ProjectWorktreeResource, AgentRunningToolResource, SkillReadEntryResource, AgentStartChoiceResource, AgentStopResource, AgentToolCallResource, PendingAgentMessageResource, ListPageLayoutData, FormData, AccessType } from '../core';
+import { AgentResource, InboxResource, WorkspaceMode, ActivityEntryResource, AgentFocusResource, InboxMemberResource, MessageResource, AgentSessionResource, AgentRestartResource, ProjectResource, AgentProjectResource, ProjectWorktreeResource, AgentRunningToolResource, SkillReadEntryResource, AgentStartChoiceResource, AgentStopResource, AgentToolCallResource, PendingAgentMessageResource, ListResultsData, ListFrameData, ListFiltersData, FormData, AccessType } from '../core';
 export type CommandFolder = 'workspace';
 export type ComparisonOperator = '==' | '!=';
 export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'type_mismatch' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
@@ -109,7 +109,10 @@ readonly scenario: ScriptScenario,
 };
 export type ScriptExampleShowPage = {
 target: ScriptTemplatePageTargetData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ScriptKeywordData = {
@@ -173,15 +176,24 @@ readonly description: string,
 };
 export type ScriptTemplateShowPage = {
 target: ScriptTemplatePageTargetData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ScriptTemplatesIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ScriptTemplatesPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ScriptTestReceipt = {

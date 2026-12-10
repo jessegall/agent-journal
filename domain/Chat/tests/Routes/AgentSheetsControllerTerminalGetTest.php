@@ -37,7 +37,7 @@ final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCa
                 ->where('sheet.key', 'terminal')
                 ->where('sheet.component.path', 'components/terminal/AgentTerminalView')
                 ->where('terminal.agentName', 'Agent 2')
-                ->has('layout')
+                ->has('results')
                 ->etc());
     }
 
@@ -55,7 +55,8 @@ final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCa
                     ->has('terminal')
                     ->missing('facts')
                     ->missing('agent')
-                    ->missing('layout')
+                    ->missing('results')
+                    ->missing('frame')
                     ->etc(),
                 only: $only,
             ));

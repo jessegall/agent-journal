@@ -6,6 +6,10 @@ namespace App\Http\Layouts\ListPage;
 
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\Dtos\ListSubject;
+use App\Http\Layouts\ListPage\Resolvers\ListFiltersDataResolver;
+use App\Http\Layouts\ListPage\Resolvers\ListFrameDataResolver;
+use App\Http\Layouts\ListPage\Resolvers\ListResultsDataResolver;
+use App\Http\Layouts\ListPage\Resolvers\ListSelectedKeyDataResolver;
 use App\Http\ListPage\ItemQuery;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
@@ -13,10 +17,11 @@ use App\Http\Pages\ListPage\Contracts\ItemSearch;
 use App\Http\Pages\ListPage\Contracts\ListFilter;
 use App\Http\Pages\ListPage\Contracts\SearchProvider;
 use App\Http\Pages\ListPage\Data\FormData;
+use App\Http\Pages\ListPage\Data\ListFiltersData;
+use App\Http\Pages\ListPage\Data\ListFrameData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\ListPageLayoutData;
-use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use App\Http\Pages\ListPage\Data\ListPageSearchData;
+use App\Http\Pages\ListPage\Data\ListResultsData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
@@ -26,30 +31,30 @@ use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * A list page's page object. A page names its title, the query of its rows, how a row shows each model, its search
  * provider, its filter enum, its actions and its texts; the list page searches, filters and pages the query itself and
- * sends the whole configuration of the list page layout as its layout.
+ * sends four props: the results, the frame around them, the filters and the selected key. Each is read only when the
+ * request asks for it.
  *
  * @template TItem
  */
 abstract class ListPageLayout extends PageObject implements ChildPageProvider
 {
-    private const int PAGE_SIZE = 50;
+    public const string PAGE_PARAMETER = 'page';
 
     private const string SEARCH_PARAMETER = 'q';
 
     private const string FILTER_PARAMETER = 'filter';
-
-    private const string PAGE_PARAMETER = 'page';
 
     #[Hidden, FromContainer(Request::class)]
     public Request $layoutRequest;
@@ -58,8 +63,23 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     public LiveValueMarker $layoutLive;
 
     #[Computed]
-    public LiveProp|ListPageLayoutData $layout {
-        get => $this->layout ??= $this->liveLayout();
+    public ClosureLazy|LiveProp|ListResultsData $results {
+        get => $this->results ??= $this->liveResults();
+    }
+
+    #[Computed]
+    public ClosureLazy|ListFrameData $frame {
+        get => $this->frame ??= Lazy::closure($this->frameValue(...));
+    }
+
+    #[Computed]
+    public ClosureLazy|ListFiltersData $filters {
+        get => $this->filters ??= Lazy::closure($this->filtersValue(...));
+    }
+
+    #[Computed]
+    public ClosureLazy|string|null $selectedKey {
+        get => $this->selectedKey ??= Lazy::closure($this->selectedKeyValue(...));
     }
 
     /**
@@ -218,80 +238,42 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     }
 
     /**
-     * The layout, read again when one of the list's subjects changes; a static list follows none.
+     * The results, read again when one of the list's subjects changes; a static list follows none and reads them only
+     * when the request asks for them.
      */
-    private function liveLayout(): mixed
+    private function liveResults(): mixed
     {
+        $results = ListResultsDataResolver::of($this);
         $events = array_map(static fn (ListSubject $subject): string => $subject->eventName(), $this->listSubjects());
 
         if ($events === []) {
-            return $this->layoutOf();
+            return Lazy::closure($results->resolve(...));
         }
 
-        return $this->layoutLive->on($this->layoutOf(...), $events);
+        return $this->layoutLive->on($results->resolve(...), $events);
     }
 
-    private function layoutOf(): ListPageLayoutData
+    private function frameValue(): ListFrameData
     {
-        $matching = $this->matching();
-        $total = (clone $matching)->count();
-        $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
-        $requestedPage = max(1, $this->layoutRequest->integer(self::PAGE_PARAMETER, 1));
-        $page = min($requestedPage, $lastPage);
-        $pages = $this->pageOf($matching, $page, $total);
-        $pages->appends($this->listQuery());
-        /** @var Collection<int, TItem> $records */
-        $records = $pages->getCollection();
-        $items = $this->itemsOf($records);
-        $pager = ListPagePagerData::fromPaginator($pages);
+        return ListFrameDataResolver::of($this)->resolve();
+    }
 
-        return new ListPageLayoutData(
-            title: $this->title(),
-            total: $total,
-            isBlank: $total === 0 && $this->isUnnarrowed(),
-            items: $items,
-            selectedKey: $this->selectedKey(),
-            listHref: $this->listHref(),
-            actions: $this->actions(),
-            views: $this->views(),
-            filters: $this->filters(),
-            search: $this->search(),
-            pager: $pager,
-            note: $this->note(),
-            empty: $this->emptyNotice(),
-            start: $this->startNotice(),
-            itemComponent: $this->itemComponentData(),
-            slotComponent: $this->slotComponent(),
-            forms: $this->creationForms(),
-        );
+    private function filtersValue(): ListFiltersData
+    {
+        return ListFiltersDataResolver::of($this)->resolve();
+    }
+
+    private function selectedKeyValue(): string|null
+    {
+        return ListSelectedKeyDataResolver::of($this)->resolve();
     }
 
     /**
-     * One page of the matching records: an item query pages what it holds, a database query reads only its page.
+     * Every record that matches the list's search and filter, before it is paged.
      *
-     * @param  Builder<covariant Model>|ItemQuery<TItem>  $matching
-     * @return LengthAwarePaginator<int, mixed>
-     */
-    private function pageOf(Builder|ItemQuery $matching, int $page, int $total): LengthAwarePaginator
-    {
-        if (! $this->isItemQuery($matching)) {
-            return $matching->paginate(self::PAGE_SIZE, pageName: self::PAGE_PARAMETER, page: $page, total: $total);
-        }
-
-        $items = $matching->forPage($page, self::PAGE_SIZE)->get();
-
-        $options = [
-            'path' => $this->layoutRequest->url(),
-            'pageName' => self::PAGE_PARAMETER,
-        ];
-
-        return new LengthAwarePaginator($items, $total, self::PAGE_SIZE, $page, $options);
-    }
-
-    /**
      * @return Builder<covariant Model>|ItemQuery<TItem>
      */
-    private function matching(): Builder|ItemQuery
+    final public function matchingQuery(): Builder|ItemQuery
     {
         $query = $this->query();
         $words = $this->searchWords();
@@ -335,7 +317,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     /**
      * Whether the list shows everything it holds: no words searched for and no filter chosen.
      */
-    private function isUnnarrowed(): bool
+    final public function isUnnarrowed(): bool
     {
         $selected = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
 
@@ -358,7 +340,87 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         return $type::tryFrom($selected) ?? $type::cases()[0];
     }
 
-    private function search(): ListPageSearchData|Optional
+    /**
+     * The rows of one page of the matching items, made together.
+     *
+     * @param  Collection<int, TItem>  $records
+     * @return list<ListPageItemData>
+     */
+    final public function itemsFor(Collection $records): array
+    {
+        return $this->itemsOf($records);
+    }
+
+    final public function pageTitle(): string
+    {
+        return $this->title();
+    }
+
+    final public function pageActions(): PageActionSetData
+    {
+        return $this->actions();
+    }
+
+    /**
+     * @return list<PageLinkData>
+     */
+    final public function pageViews(): array
+    {
+        return $this->views();
+    }
+
+    /**
+     * @return list<FormData>
+     */
+    final public function pageForms(): array
+    {
+        return $this->creationForms();
+    }
+
+    final public function pageNote(): string|null
+    {
+        return $this->note();
+    }
+
+    final public function pageEmptyNotice(): PageNoticeData
+    {
+        return $this->emptyNotice();
+    }
+
+    final public function pageStartNotice(): PageNoticeData|Optional
+    {
+        return $this->startNotice();
+    }
+
+    final public function pageItemComponent(): PageComponentData|Optional
+    {
+        return $this->itemComponentData();
+    }
+
+    final public function pageSlotComponent(): PageComponentData|Optional
+    {
+        return $this->slotComponent();
+    }
+
+    /**
+     * @return list<PageLinkData>
+     */
+    final public function pageFilterChoices(): array
+    {
+        return $this->filters();
+    }
+
+    final public function pageListHref(): string
+    {
+        return $this->listHref();
+    }
+
+    final public function pageSelectedKey(): string|null
+    {
+        return $this->selectedKey();
+    }
+
+    final public function pageSearch(): ListPageSearchData|Optional
     {
         if ($this->searchProvider() === null) {
             return Optional::create();
@@ -429,7 +491,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     }
 
     /** @return array<string, mixed> */
-    private function listQuery(): array
+    final public function listQuery(): array
     {
         $input = $this->layoutRequest->only([self::SEARCH_PARAMETER, self::FILTER_PARAMETER]);
 
@@ -472,16 +534,6 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         }
 
         return null;
-    }
-
-    /**
-     * @param  Builder<*>|ItemQuery<*>  $matching
-     *
-     * @phpstan-assert-if-true ItemQuery<*> $matching
-     */
-    private function isItemQuery(Builder|ItemQuery $matching): bool
-    {
-        return $matching instanceof ItemQuery;
     }
 
     /**

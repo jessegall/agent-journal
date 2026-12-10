@@ -1,4 +1,4 @@
-import { Icon, ItemMark, ListPageLayoutData } from '../core';
+import { Icon, ItemMark, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 import { RecordMenuTargetData } from '../shell';
 export type ReminderListItemData = {
 readonly dueAt: string,
@@ -25,6 +25,9 @@ actorId: string,
 };
 export type ReminderStatus = 'open' | 'done' | 'cancelled';
 export type RemindersPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };

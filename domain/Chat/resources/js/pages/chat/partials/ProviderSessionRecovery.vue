@@ -22,7 +22,7 @@ const choices = computed(() =>
 );
 
 function choose(type: RecoveryType): void {
-    sendPageAction(recoveryRoutes[type](props.agent.id), {}, { only: ["chat"] });
+    sendPageAction(recoveryRoutes[type](props.agent.id), {}, { only: ["conversation"] });
 }
 </script>
 

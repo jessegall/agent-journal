@@ -1,4 +1,4 @@
-import { NumberGroupResource, ProjectResource, ListPageLayoutData } from '../core';
+import { NumberGroupResource, ProjectResource, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type SequenceDetail = {
 readonly id: string,
 readonly name: string,
@@ -51,7 +51,10 @@ updatedAt: string | null,
 export type SequenceRunStatus = 'running' | 'finished' | 'cancelled';
 export type SequenceRunsPage = {
 readonly run?: SequenceRunItem,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type SequenceStepData = {
@@ -65,6 +68,9 @@ readonly actionScript: string | null,
 export type SequencesPage = {
 readonly selected?: SequenceDetail,
 readonly editor?: SequenceEditorSectionData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };

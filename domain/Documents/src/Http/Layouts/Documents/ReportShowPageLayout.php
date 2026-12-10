@@ -8,8 +8,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use Domain\Documents\Http\Pages\Documents\Data\ReportPageTargetData;
-use Domain\Documents\Http\Pages\Documents\Resolvers\ReportPageTargetDataResolver;
+use Domain\Documents\Http\Pages\Documents\Data\RecordHeaderData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportHeaderDataResolver;
 use Domain\Documents\Http\Requests\ReportPageRequest;
 use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Attributes\Computed;
@@ -24,8 +24,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ReportShowPageLayout extends DocumentsPageLayout implements ChildPage, TabPageProvider
 {
-    #[DataResolver(ReportPageTargetDataResolver::class)]
-    public ClosureLazy|ReportPageTargetData $target;
+    #[DataResolver(ReportHeaderDataResolver::class)]
+    public ClosureLazy|RecordHeaderData $record;
 
     #[Hidden, FromContainer(ReportPageRequest::class)]
     public ReportPageRequest $request;

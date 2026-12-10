@@ -29,7 +29,7 @@ final class SettingsControllerServicesGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('settings.services'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'services')
-                ->where('layout.selectedKey', 'services')
+                ->where('selectedKey', 'services')
                 ->has('serviceSummary.engine')
                 ->has('serviceSummary.agents')
                 ->where('serviceItems.group', 'engine')

@@ -15,10 +15,14 @@ import FolderReader from "./partials/FolderReader.vue";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
-    layout: ProjectsPageLayout["layout"];
+    results: ProjectsPageLayout["results"];
+    frame: ProjectsPageLayout["frame"];
+    filters: ProjectsPageLayout["filters"];
+    selectedKey: ProjectsPageLayout["selectedKey"];
     exportItems: NonNullable<ProjectsPageLayout["exportItems"]>;
     exportRefusal?: ProjectsPageLayout["exportRefusal"];
     exportAttempt?: ProjectsPageLayout["exportAttempt"];
+    exportAvailability?: ProjectsPageLayout["exportAvailability"];
     githubAccount: ProjectsPageLayout["githubAccount"];
     machineFolders: NonNullable<ProjectsPageLayout["machineFolders"]>;
 }>();
@@ -43,14 +47,15 @@ function openProject(projectId: string): void {
 const exportedItems = computed(() => new Map(
     props.exportItems.map(folder => [folder.projectId ?? `export:${folder.id}`, folder]),
 ));
-const declaredLayout = computed(() => shownFolderId.value === null
-    ? props.layout
-    : { ...props.layout, selectedKey: `export:${shownFolderId.value}` });
+const declaredKey = computed(() => shownFolderId.value === null
+    ? props.selectedKey
+    : `export:${shownFolderId.value}`);
 
 </script>
 
 <template>
-    <ListPageLayout :layout="declaredLayout" :is-reader-shown="Boolean(layout.slotComponent || shownFolder)"
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="declaredKey"
+        :is-reader-shown="Boolean(frame.slotComponent || shownFolder)"
         :page-props="{ ...$attrs, exportItems }" data-projects @dialog="addProject?.open()">
         <template #row="{ item, selected }">
             <template v-if="exportedItems.has(item.key)">
@@ -68,5 +73,5 @@ const declaredLayout = computed(() => shownFolderId.value === null
         </template>
     </ListPageLayout>
     <AddProjectDialog ref="addProject" :exports="exportItems" :attempt="exportAttempt ?? null"
-        :github-account="githubAccount" @linked="openLinked" />
+        :availability="exportAvailability" :github-account="githubAccount" @linked="openLinked" />
 </template>

@@ -39,6 +39,11 @@ use PhpOption\Option;
  */
 final readonly class CommentSource implements CommentSourceContract
 {
+    /**
+     * The most anchors one lookup reads.
+     */
+    private const int ANCHOR_LOOKUP_LIMIT = 1;
+
     public function __construct(
 
         private RecordRegistry $records,
@@ -65,9 +70,48 @@ final readonly class CommentSource implements CommentSourceContract
         ]);
     }
 
+    public function anchored(RecordIdentity $target, array $revisionsByCommentId): CommentList
+    {
+        $this->commentable($target);
+        $card = $this->records->card($target);
+        $found = [];
+
+        foreach (array_slice($revisionsByCommentId, 0, self::ANCHOR_LOOKUP_LIMIT, true) as $commentId => $revision) {
+            $comment = $this->anchoredComment($target, (string) $commentId, $revision);
+
+            if ($comment !== null) {
+                $found[] = $comment;
+            }
+        }
+
+        $names = ActorNameResolver::of([...array_map(fn (Comment $comment) => $comment->author, $found)])->resolve();
+
+        return CommentList::from([
+            'items' => array_map(fn (Comment $comment) => self::viewOf($card, $comment, $names), $found),
+        ]);
+    }
+
     public function commentAddress(): string
     {
         return route('comments.post', absolute: false);
+    }
+
+    private function anchoredComment(RecordIdentity $target, string $commentId, string $revision): Comment|null
+    {
+        $found = CommentResolver::option($commentId)->resolve();
+        $comment = $found->filter(static fn (Comment $comment) => $comment->isOn($target))->getOrElse(null);
+
+        if ($comment === null) {
+            return null;
+        }
+
+        $anchor = $comment->loadMissing('anchor')->textAnchor();
+
+        if ($anchor === null || $anchor->versionId !== $revision) {
+            return null;
+        }
+
+        return $comment;
     }
 
     /**

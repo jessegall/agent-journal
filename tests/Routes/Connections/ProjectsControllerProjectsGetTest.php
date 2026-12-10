@@ -65,7 +65,56 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         )->assertViewHas(
             'page',
             fn (array $page) => $page['liveProps']['exportAttempt']['listeners'][0]['events']
+                === [PageData::ExportAttempt->eventNameFor($attemptId)]
+                && $page['liveProps']['exportAvailability']['listeners'][0]['events']
                 === [PageData::Projects->eventName()],
+        );
+    }
+
+    public function test_an_unrelated_partial_reads_neither_the_open_request_nor_its_availability(): void
+    {
+        $journal = $this->journal->owner();
+        $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'))->get();
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
+                ->reloadOnly('exportRefusal', fn (AssertableInertia $reload) => $reload
+                    ->missing('exportAttempt')
+                    ->missing('exportAvailability')
+                    ->etc())
+                ->etc(),
+        );
+    }
+
+    public function test_without_an_open_request_the_attempt_is_null_with_no_listener_and_availability_listens(): void
+    {
+        $journal = $this->journal->owner();
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
+                ->where('exportAttempt', null)
+                ->where('exportAvailability', null)
+                ->etc(),
+        )->assertViewHas(
+            'page',
+            fn (array $page) => ! array_key_exists('exportAttempt', $page['liveProps'] ?? [])
+                && $page['liveProps']['exportAvailability']['listeners'][0]['events']
+                === [PageData::Projects->eventName()],
+        );
+    }
+
+    public function test_the_availability_reads_only_the_id_of_the_open_request(): void
+    {
+        $journal = $this->journal->owner();
+        $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'))->get()->id;
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
+                ->reloadOnly('exportAvailability', fn (AssertableInertia $reload) => $reload
+                    ->where('exportAvailability', $attemptId)
+                    ->missing('exportAttempt')
+                    ->etc())
+                ->etc(),
         );
     }
 

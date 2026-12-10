@@ -972,15 +972,21 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageItemData",
+        "class": "App\\Http\\Pages\\ListPage\\Data\\ListFiltersData",
         "owner": "core",
-        "symbol": "ListPageItemData",
+        "symbol": "ListFiltersData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageLayoutData",
+        "class": "App\\Http\\Pages\\ListPage\\Data\\ListFrameData",
         "owner": "core",
-        "symbol": "ListPageLayoutData",
+        "symbol": "ListFrameData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageItemData",
+        "owner": "core",
+        "symbol": "ListPageItemData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -993,6 +999,12 @@
         "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageSearchData",
         "owner": "core",
         "symbol": "ListPageSearchData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\ListPage\\Data\\ListResultsData",
+        "owner": "core",
+        "symbol": "ListResultsData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3396,12 +3408,6 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\ChatData",
-        "owner": "chat",
-        "symbol": "ChatData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
         "class": "Domain\\Chat\\Data\\ChatEntryData",
         "owner": "chat",
         "symbol": "ChatEntryData",
@@ -3417,6 +3423,12 @@
         "class": "Domain\\Chat\\Data\\ChatItemsPageData",
         "owner": "chat",
         "symbol": "ChatItemsPageData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\ChatMembersData",
+        "owner": "chat",
+        "symbol": "ChatMembersData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3444,9 +3456,9 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\ConversationData",
+        "class": "Domain\\Chat\\Data\\ConversationHeaderData",
         "owner": "chat",
-        "symbol": "ConversationData",
+        "symbol": "ConversationHeaderData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3924,12 +3936,6 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\DocumentCommentsSectionData",
-        "owner": "documents",
-        "symbol": "DocumentCommentsSectionData",
-        "module": "generated/types/documents/index.ts"
-    },
-    {
         "class": "Domain\\Documents\\Data\\DocumentFeedbackSectionData",
         "owner": "documents",
         "symbol": "DocumentFeedbackSectionData",
@@ -3957,12 +3963,6 @@
         "class": "Domain\\Documents\\Data\\DocumentRecipientData",
         "owner": "documents",
         "symbol": "DocumentRecipientData",
-        "module": "generated/types/documents/index.ts"
-    },
-    {
-        "class": "Domain\\Documents\\Data\\DocumentThreadData",
-        "owner": "documents",
-        "symbol": "DocumentThreadData",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4122,27 +4122,21 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\DocumentPageTargetData",
+        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\DocumentBodyData",
         "owner": "documents",
-        "symbol": "DocumentPageTargetData",
+        "symbol": "DocumentBodyData",
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\DocumentTextTabData",
+        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\DocumentCommentContextData",
         "owner": "documents",
-        "symbol": "DocumentTextTabData",
+        "symbol": "DocumentCommentContextData",
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\ReportPageTargetData",
+        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\RecordHeaderData",
         "owner": "documents",
-        "symbol": "ReportPageTargetData",
-        "module": "generated/types/documents/index.ts"
-    },
-    {
-        "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\ReportTextTabData",
-        "owner": "documents",
-        "symbol": "ReportTextTabData",
+        "symbol": "RecordHeaderData",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -5442,9 +5436,9 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Http\\Pages\\Tasks\\Data\\TaskPageTargetData",
+        "class": "Domain\\Tasks\\Http\\Pages\\Tasks\\Data\\TaskHeaderData",
         "owner": "tasks",
-        "symbol": "TaskPageTargetData",
+        "symbol": "TaskHeaderData",
         "module": "generated/types/tasks/index.ts"
     },
     {

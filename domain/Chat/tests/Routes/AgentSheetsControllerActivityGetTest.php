@@ -38,7 +38,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
                 ->where('sheet.key', 'activity')
                 ->where('sheet.component.path', 'components/toolLog/AgentActivityView')
                 ->where('activity.agentName', 'Agent 2')
-                ->has('layout')
+                ->has('results')
                 ->etc());
     }
 
@@ -57,7 +57,8 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
                     ->missing('facts')
                     ->missing('toolCall')
                     ->missing('agent')
-                    ->missing('layout')
+                    ->missing('results')
+                    ->missing('frame')
                     ->etc(),
                 only: $only,
             ));

@@ -12,7 +12,7 @@ import { provideHostKey } from "@shared/hostKey";
 import { scopedHistoryKey, useHistoryScope } from "@shared/scopedHistoryKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PageComponentData } from "@shared/CoreTypes";
-import type { TaskPageTargetData, TaskDependencyItemData } from "@generated/types/tasks";
+import type { TaskActionsData, TaskDependenciesData, TaskDependencyItemData, TaskHeaderData } from "@generated/types/tasks";
 import TaskActions from "./TaskActions.vue";
 import { TASK_STATUS } from "./taskStatus";
 
@@ -21,22 +21,28 @@ import { TASK_STATUS } from "./taskStatus";
  * page of its own at its own address, and the page names the component that fills the space below the tabs.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: TaskPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const task = computed(() => props.target);
+const props = defineProps<{
+    task: TaskHeaderData;
+    actions: TaskActionsData;
+    dependencies: TaskDependenciesData;
+    tab: string;
+    tabComponent: PageComponentData;
+}>();
+const task = computed(() => props.task);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A tab is drawn anew for another viewer, authority, project or task, so it remembers under that scope's key.
 const scope = useHistoryScope();
-const waitKey = computed(() => scopedHistoryKey(scope.value, "wait-focus", props.target.number));
+const waitKey = computed(() => scopedHistoryKey(scope.value, "wait-focus", props.task.number));
 
 // A form drawn on a tab reloads the task and the part of the tab it changed.
-provideRecordQuery(["target", "waitActions", "logs", "proofs", "comments"]);
-provideHostKey("target");
+provideRecordQuery(["task", "actions", "dependencies", "waitActions", "logs", "proofs", "comments"]);
+provideHostKey("task");
 
 // The task's waits on both sides, each with its term.
 const waitSides = computed(() => [
-    { term: "Waits for", items: task.value.waits.waitsFor },
-    { term: "Holds up", items: task.value.waits.holdsUp },
+    { term: "Waits for", items: props.dependencies.waitsFor },
+    { term: "Holds up", items: props.dependencies.holdsUp },
 ]);
 
 const ENDINGS = computed(() =>
@@ -58,7 +64,7 @@ function numbersOf(items: TaskDependencyItemData[]): string[] {
             ><span class="font-mono tabular-nums">Task {{ task.number }}</span
             ><template v-if="task.planLabel"> · {{ task.planLabel }}</template></template
         >
-        <template #actions><TaskActions :task="task" /></template>
+        <template #actions><TaskActions :task="task" :actions="actions" /></template>
         <FactList class="mt-3">
             <FactItem term="State"><StateBadge v-bind="TASK_STATUS[task.status]" /></FactItem>
             <FactItem term="Holder">{{ task.holder?.name ?? "Nobody yet" }}</FactItem>
@@ -84,7 +90,7 @@ function numbersOf(items: TaskDependencyItemData[]): string[] {
         </FactList>
         <Tabs :model-value="tab" :tabs="task.tabs" label="Task">
             <template #[tab]>
-                <component :is="tabView" :key="waitKey" :history-key="waitKey" v-bind="{ ...$attrs, target }" />
+                <component :is="tabView" :key="waitKey" :history-key="waitKey" v-bind="{ ...$attrs, task, dependencies }" />
             </template>
         </Tabs>
     </Reader>

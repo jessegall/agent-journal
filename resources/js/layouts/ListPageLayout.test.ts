@@ -4,11 +4,18 @@ import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "./listPage.fixture";
 
 const visits: string[] = [];
+const visitOptions: { only?: string[] }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
-    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    router: { get: (url: string) => visits.push(url), on: () => () => undefined },
+    Link: { props: ["href", "only"], template: "<a :href='href' :data-only='(only ?? []).join()'><slot /></a>" },
+    router: {
+        get: (url: string, _data: unknown, options: { only?: string[] }) => {
+            visits.push(url);
+            visitOptions.push(options);
+        },
+        on: () => () => undefined,
+    },
 }));
 
 const { default: ListPage } = await import("./ListPageLayout.vue");
@@ -25,7 +32,7 @@ const notices = {
 
 describe("ListPageLayout", () => {
     it("draws the layout a page object sends: rows with icon, mark and line, actions, views and filters", async () => {
-        const layout = listPageLayout({
+        const props = listPageLayout({
             title: "Profiles",
             items: [...rows],
             selectedKey: "subagent",
@@ -48,7 +55,7 @@ describe("ListPageLayout", () => {
             filters: [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: false }],
             ...notices,
         });
-        const view = mount(ListPage, { attachTo: document.body, props: { layout } });
+        const view = mount(ListPage, { attachTo: document.body, props });
 
         const drawn = view.findAll("[data-list-page-row]");
         expect(drawn.map((row) => row.attributes("href"))).toEqual(["/profiles/agent", "/profiles/subagent"]);
@@ -72,7 +79,7 @@ describe("ListPageLayout", () => {
         const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [option], isDrafted: false, optionsLabel: "More ways", only: [] };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
         const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
-        const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, filters, isBlank: true }) } });
+        const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, filters, isBlank: true }) });
 
         expect(view.find("[data-list-page-blank] [data-list-page-empty]").exists()).toBe(true);
         expect(view.findAll("[data-page-primary]")).toHaveLength(1);
@@ -84,7 +91,7 @@ describe("ListPageLayout", () => {
 
     it("draws the reader beside an empty list once a reader is shown, such as a creation form opened from it", () => {
         const view = mount(ListPage, {
-            props: { layout: listPageLayout({ ...notices, isBlank: true }), isReaderShown: true },
+            props: { ...listPageLayout({ ...notices, isBlank: true }), isReaderShown: true },
             slots: { reader: "<div data-test-reader>Add an account</div>" },
         });
 
@@ -95,20 +102,38 @@ describe("ListPageLayout", () => {
     it("leads the empty state's call to action with a plus when the action brings no icon", () => {
         const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
-        const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, isBlank: true }) } });
+        const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
 
         expect(view.get("[data-page-primary]").find("svg").exists()).toBe(true);
     });
 
     it("draws the empty state, and offers to clear a search that matches nothing", async () => {
-        const empty = mount(ListPage, { props: { layout: listPageLayout({ ...notices }) } });
+        const empty = mount(ListPage, { props: listPageLayout({ ...notices }) });
         expect(empty.get("[data-list-page-empty]").text()).toContain("No profiles");
 
         const search = { label: "Search", words: "zebra", parameter: "q", clears: ["page"], noMatch: "Nothing matches", clearLabel: "Clear" };
-        const searched = mount(ListPage, { props: { layout: listPageLayout({ search }) } });
+        const searched = mount(ListPage, { props: listPageLayout({ search }) });
         expect(searched.get("[data-list-page-no-match]").text()).toContain("Nothing matches");
         await searched.get("[data-list-page-no-match] button").trigger("click");
         await flushPromises();
         expect(new URL(visits.at(-1) ?? "", "http://journal.local").searchParams.has("q")).toBe(false);
+        expect(visitOptions.at(-1)?.only).toEqual(["results", "filters"]);
+    });
+
+    it("pages with links that request only the results", () => {
+        const pager = { page: 1, lastPage: 3, first_page_url: null, prev_page_url: null, next_page_url: "/rows?page=2", last_page_url: "/rows?page=3" };
+        const base = listPageLayout({ ...notices, items: [...rows] });
+        const view = mount(ListPage, { props: { ...base, results: { ...base.results, pager } } });
+
+        const next = view.get("[data-list-pager] a[href='/rows?page=2']");
+        expect(next.attributes("data-only")).toBe("results");
+    });
+
+    it("reloads the results and the filters when a filter is chosen", async () => {
+        const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: false }];
+        const view = mount(ListPage, { props: listPageLayout({ ...notices, items: [...rows], filters }) });
+
+        await view.get("[data-page-filters] button").trigger("click");
+        expect(visitOptions.at(-1)?.only).toEqual(["results", "filters"]);
     });
 });

@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use ArrayObject;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskActionsDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskBriefDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskDependenciesDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskHeaderDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsDataResolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskVerification;
 use Domain\Tasks\TasksDomain;
@@ -41,7 +46,7 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.proofs', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('target.number', (string) $task->number)
+                ->where('task.number', (string) $task->number)
                 ->where('tab', 'proofs')
                 ->has('proofs')
                 ->missing('logs')
@@ -88,6 +93,47 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
             });
     }
 
+    public function test_following_proofs_from_the_brief_reads_the_tab_and_proofs_and_builds_no_header_waits_or_brief(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.proofs', ['task' => $task->number]))
+            ->assertInertia(function (AssertableInertia $page): void {
+                $built = $this->constructionsOf(
+                    TaskHeaderDataResolver::class,
+                    TaskDependenciesDataResolver::class,
+                    TaskBriefDataResolver::class,
+                    TaskActionsDataResolver::class,
+                    TaskProofsDataResolver::class,
+                );
+                $page->reloadOnly(['tab', 'tabComponent', 'proofs'], fn (AssertableInertia $reload) => $reload
+                    ->where('tab', 'proofs')
+                    ->has('tabComponent')
+                    ->has('proofs')
+                    ->missing('task')
+                    ->missing('dependencies')
+                    ->missing('brief')
+                    ->missing('actions')
+                    ->etc());
+
+                $this->assertSame([0, 0, 0, 0, 1], array_values($built->getArrayCopy()));
+            });
+    }
+
+    public function test_direct_entry_draws_the_same_header_as_the_brief_it_was_followed_from(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
+        $owner = $this->actingAs($journal->ownerUser());
+
+        $brief = $owner->get(route('tasks.brief', ['task' => $task->number]))->inertiaProps('task');
+        $proofs = $owner->get(route('tasks.proofs', ['task' => $task->number]))->inertiaProps('task');
+
+        $this->assertSame($brief, $proofs);
+    }
+
     private static function proofTable(): string
     {
         return new TaskVerification()->getTable();
@@ -96,6 +142,25 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
     private static function taskTable(): string
     {
         return new Task()->getTable();
+    }
+
+    /**
+     * Counts how often the container builds each class from now on, by class name.
+     *
+     * @param  class-string  ...$classes
+     * @return ArrayObject<string, int>
+     */
+    private function constructionsOf(string ...$classes): ArrayObject
+    {
+        $built = new ArrayObject(array_fill_keys($classes, 0));
+
+        foreach ($classes as $class) {
+            $this->app->resolving($class, function () use ($built, $class): void {
+                $built[$class]++;
+            });
+        }
+
+        return $built;
     }
 
     /**

@@ -32,12 +32,12 @@ final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('rules.list', ['q' => 'service']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(RulesPageLayout::COMPONENT)
-                ->where('layout.total', 1)
-                ->where('layout.items.0.key', $id)
-                ->where('layout.items.0.label', 'Keep the service tidy')
-                ->where('layout.search.words', 'service')
-                ->where('layout.selectedKey', null)
-                ->where('layout.note', null)
+                ->where('results.total', 1)
+                ->where('results.items.0.key', $id)
+                ->where('results.items.0.label', 'Keep the service tidy')
+                ->where('filters.search.words', 'service')
+                ->where('selectedKey', null)
+                ->where('frame.note', null)
                 ->missing('target')
                 ->missing('request')
                 ->missing('rules'),

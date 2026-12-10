@@ -13,7 +13,8 @@ import { panelContentOf } from "@shared/panelContents";
 import { useChatSplit } from "../../composables/useChatSplit";
 import { useHandOver } from "../../composables/useHandOver";
 import { draftKey } from "../../composables/useMessageDrafts";
-import type { AgentOptionData, ChatData, ChatEntryData, TurnThinkingData } from "@generated/types/chat";
+import type { AgentOptionData, ChatEntryData, TurnThinkingData } from "@generated/types/chat";
+import type { ChatWindow } from "../../composables/useChatWindow";
 import type { ChatScrollScopeData, DockCardEnvelope } from "@generated/types/chat";
 import { scopedHistoryKey, useHistoryScope } from "@shared/scopedHistoryKey";
 import type { ReplyTarget } from "../../composables/useConversationIntents";
@@ -40,8 +41,10 @@ import SessionForm from "./partials/SessionForm.vue";
  * composer's place. Group chats are hidden for now.
  */
 const props = defineProps<{
-    chat: ChatData;
+    chat: ChatWindow;
     protectedProp: string;
+    // The prop of this chat's unread count: marking messages read reads only it again.
+    unreadProp: string;
     thinking?: TurnThinkingData[];
     editorWorkingVersion?: number;
     editorPlacement?: string;
@@ -404,7 +407,7 @@ function readShown(): void {
         },
         {
             async: true,
-            only: [props.protectedProp],
+            only: [props.unreadProp],
             preserveScroll: true,
             preserveState: true,
             onFinish: read.finish,

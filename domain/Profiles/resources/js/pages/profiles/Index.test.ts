@@ -32,7 +32,7 @@ const detail: ProfilePageTargetData = {
 
 describe("the Profiles pages", () => {
     it("links each profile to its own address and asks to choose one", () => {
-        const view = mount(Profiles, { props: { layout } });
+        const view = mount(Profiles, { props: layout });
 
         expect(view.get("[data-profiles] a").attributes("href")).toBe("/accounts/profiles/agent");
         expect(view.find("[data-reader-start]").exists()).toBe(true);

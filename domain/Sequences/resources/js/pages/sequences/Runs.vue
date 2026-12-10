@@ -10,7 +10,8 @@ defineProps<SequenceRunsPage>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(run)" data-runs>
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="selectedKey"
+        :is-reader-shown="Boolean(run)" data-runs>
         <template v-if="run" #reader><RunReader :run="run" /></template>
     </ListPageLayout>
 </template>

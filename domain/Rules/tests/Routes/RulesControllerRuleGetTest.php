@@ -33,14 +33,14 @@ final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('rules.rule', ['rule' => $id, 'q' => 'service']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(RulesPageLayout::COMPONENT)
-                ->where('layout.total', 1)
-                ->where('layout.items.0.key', $id)
-                ->where('layout.items.0.label', 'Keep the service tidy')
-                ->where('layout.search.words', 'service')
-                ->where('layout.selectedKey', $id)
-                ->where('layout.note', null)
+                ->where('results.total', 1)
+                ->where('results.items.0.key', $id)
+                ->where('results.items.0.label', 'Keep the service tidy')
+                ->where('filters.search.words', 'service')
+                ->where('selectedKey', $id)
+                ->where('frame.note', null)
                 ->where('target.id', $id)
-                ->where('layout.slotComponent.path', 'pages/rules/partials/RuleReader')
+                ->where('frame.slotComponent.path', 'pages/rules/partials/RuleReader')
                 ->where('target.status', RuleStatus::Proposed->value)
                 ->missing('request')
                 ->missing('rules'),
@@ -52,7 +52,7 @@ final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('rules.rule', ['rule' => 'gone']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('target', null)->has('layout.slotComponent')->has('layout.start.title'),
+            fn (AssertableInertia $page) => $page->where('target', null)->has('frame.slotComponent')->has('frame.start.title'),
         );
     }
 

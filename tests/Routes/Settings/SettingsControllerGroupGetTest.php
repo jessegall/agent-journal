@@ -26,7 +26,7 @@ final class SettingsControllerGroupGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('settings.group', ['settingGroup' => 'general']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'general')
-                ->where('layout.selectedKey', 'general')
+                ->where('selectedKey', 'general')
                 ->etc(),
         );
     }

@@ -136,6 +136,7 @@ use PhpOption\Option;
  * @property-read RunStatus $run_status
  * @property-read Collection<int, SegmentRun> $segments
  * @property-read int|null $segments_count
+ * @property-read Collection<int, SegmentRun> $segments_in_order
  * @property-read Collection<int, SegmentRun> $segments_awaiting_assessment
  * @property-read Collection<int, SegmentRun> $segment_batch
  *

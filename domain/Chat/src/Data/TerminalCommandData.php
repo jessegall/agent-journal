@@ -26,7 +26,7 @@ final class TerminalCommandData extends Data
 
     public static function commandOf(ProcessRun $run): self
     {
-        $pieces = $run->segmentsInOrder();
+        $pieces = $run->segments_in_order;
         $last = $pieces->last();
         $isEnded = $run->areLoadedSegmentsFinal();
         $exitCode = $isEnded ? $last?->end_code : null;

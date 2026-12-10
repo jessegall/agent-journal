@@ -1,4 +1,4 @@
-import { AgentFocusResource, NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentHeaderData, PageActionSetData, AgentSheetData } from '../core';
+import { AgentFocusResource, NumberGroupResource, ProjectResource, ListResultsData, ListFrameData, ListFiltersData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentHeaderData, PageActionSetData, AgentSheetData } from '../core';
 import { CommentList } from '../comments';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 export type AgentTasksPage = {
@@ -10,7 +10,10 @@ actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type SelectedTaskLogData = {
@@ -31,25 +34,42 @@ readonly isGone: boolean,
 };
 export type TaskBriefExcerptPage = {
 excerpt: TaskBriefExcerpt,
-target: TaskPageTargetData,
+brief: string,
+task: TaskHeaderData,
+actions: TaskActionsData,
+dependencies: TaskDependenciesData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type TaskBriefPage = {
-target: TaskPageTargetData,
+brief: string,
+task: TaskHeaderData,
+actions: TaskActionsData,
+dependencies: TaskDependenciesData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type TaskCommentsPage = {
 comments: CommentList,
-target: TaskPageTargetData,
+task: TaskHeaderData,
+actions: TaskActionsData,
+dependencies: TaskDependenciesData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type TaskDependenciesData = {
@@ -58,10 +78,15 @@ readonly holdsUp: TaskDependencyItemData[],
 };
 export type TaskDependenciesPage = {
 waitActions: TaskDependencyActionsData,
-target: TaskPageTargetData,
+task: TaskHeaderData,
+actions: TaskActionsData,
+dependencies: TaskDependenciesData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type TaskDependencyActionsData = {
@@ -152,6 +177,23 @@ export type TaskGraphSuggestion = {
 readonly baseVersion: string,
 readonly edges: TaskGraphEdge[],
 };
+export type TaskHeaderData = {
+readonly page: ReaderPage,
+readonly tabs: ChildPageTabData[],
+readonly number: string,
+readonly title: string,
+readonly status: TaskStatus,
+readonly revision: number,
+readonly label: string,
+readonly planLabel?: string,
+readonly holder?: AssignmentData,
+readonly latestRun?: number,
+readonly runningNow?: TaskRunnerData,
+readonly focusedBy?: string,
+readonly blockReason?: string,
+readonly resultNote?: string,
+readonly cancelReason?: string,
+};
 export type TaskHistoryEntryResource = {
 id: string,
 actorType: string,
@@ -203,32 +245,16 @@ export type TaskLogsPage = {
 logs: TaskLogsData,
 olderLogs: TaskStreamPageData,
 foundLog: SelectedTaskLogData | null,
-target: TaskPageTargetData,
+task: TaskHeaderData,
+actions: TaskActionsData,
+dependencies: TaskDependenciesData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
-};
-export type TaskPageTargetData = {
-readonly page: ReaderPage,
-readonly tabs: ChildPageTabData[],
-readonly waits: TaskDependenciesData,
-readonly number: string,
-readonly title: string,
-readonly status: TaskStatus,
-readonly revision: number,
-readonly brief: string,
-readonly briefHtml: string,
-readonly actions: TaskActionsData,
-readonly label: string,
-readonly planLabel?: string,
-readonly holder?: AssignmentData,
-readonly latestRun?: number,
-readonly runningNow?: TaskRunnerData,
-readonly focusedBy?: string,
-readonly blockReason?: string,
-readonly resultNote?: string,
-readonly cancelReason?: string,
 };
 export type TaskProofData = {
 id: string,
@@ -249,10 +275,15 @@ readonly nextAfter: string | null,
 };
 export type TaskProofsPage = {
 proofs: TaskProofsData,
-target: TaskPageTargetData,
+task: TaskHeaderData,
+actions: TaskActionsData,
+dependencies: TaskDependenciesData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type TaskResource = {
@@ -352,10 +383,16 @@ readonly task?: TaskResource,
 readonly taskRun?: TaskRunResource,
 };
 export type TasksIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type TasksPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };

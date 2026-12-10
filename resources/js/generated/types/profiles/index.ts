@@ -1,4 +1,4 @@
-import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListPageLayoutData, FormData, PagePanelData, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet } from '../core';
+import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListResultsData, ListFrameData, ListFiltersData, FormData, PagePanelData, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet } from '../core';
 import { StepStatus, SavedTemplatesData, ScriptTestSummaryData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
 export type GivenSkill = {
 readonly skill: SkillItem,
@@ -180,7 +180,10 @@ texts: Record<string, string>,
 target: ProfilePageTargetData,
 skills?: ProfileSkillList,
 editor?: ProfileSettingsEditorData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ProfileSkillChange = {
@@ -221,10 +224,16 @@ readonly updatedAt: string | null,
 readonly profileRun?: ProfileRunResource,
 };
 export type ProfilesIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ProfilesPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };

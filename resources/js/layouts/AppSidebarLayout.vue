@@ -18,14 +18,14 @@ import { useDocumentTitle } from "@/framework/documentTitle";
 import { shellSections } from "@layouts/shellSections";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
-import type { ListPageLayoutData, ShellData, ViewerData } from "@/generated/types/all";
+import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
 
 /**
  * The persistent shell every signed-in page sits in.
  */
 const page = usePage<{
     viewer: ViewerData;
-    layout?: ListPageLayoutData;
+    frame?: ListFrameData;
     shell?: ShellData;
     title?: string;
 }>();
@@ -36,7 +36,7 @@ useLiveConnection();
 usePresenceHeartbeat();
 useShellShortcuts();
 // The page's own title, such as Documents; a page that names none shows its component.
-const tabTitle = computed(() => page.props.title ?? page.props.layout?.title ?? null);
+const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? null);
 const title = computed(() => tabTitle.value ?? page.component);
 const documentTitle = useDocumentTitle(() => tabTitle.value);
 </script>

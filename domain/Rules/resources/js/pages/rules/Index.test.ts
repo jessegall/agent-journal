@@ -6,7 +6,8 @@ import Index from "./Index.vue";
 import RuleReader from "./partials/RuleReader.vue";
 import type { RuleView } from "@generated/types/rules";
 
-vi.mock("@inertiajs/vue3", () => ({
+vi.mock("@inertiajs/vue3", async (original) => ({
+    ...(await original<typeof import("@inertiajs/vue3")>()),
     setLayoutProps: () => undefined,
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     Form: { template: "<form><slot :processing='false' /></form>" },
@@ -19,14 +20,14 @@ const start = { icon: "rules", title: "Rules", text: "Choose one to read it." } 
 
 describe("the Rules pages", () => {
     it("draws the rules its page object lays out, the reader start while none is chosen", () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ items: [row], start }) } });
+        const view = mount(Index, { props: listPageLayout({ items: [row], start }) });
 
         expect(view.get("[data-list-page-row]").attributes("href")).toBe("/rules/r1");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
     });
 
     it("reads the chosen rule with Deny and Approve while it waits for review", () => {
-        const view = mount(RuleReader, { props: { target: proposed, layout: listPageLayout({ start }) } });
+        const view = mount(RuleReader, { props: { target: proposed, frame: listPageLayout({ start }).frame } });
 
         expect(view.get("[data-rule-reader]").text()).toContain("Rule 4");
         expect(view.get("[data-rule-review]").text()).toContain("Approve");
@@ -35,7 +36,7 @@ describe("the Rules pages", () => {
 
     it("shows the page's notice when the chosen rule is gone", () => {
         const gone = { icon: "rules", title: "This rule does not exist.", text: "Choose another." } as const;
-        const view = mount(RuleReader, { props: { layout: listPageLayout({ start: gone }) } });
+        const view = mount(RuleReader, { props: { frame: listPageLayout({ start: gone }).frame } });
 
         expect(view.text()).toContain(gone.title);
         expect(view.find("[data-rule-reader]").exists()).toBe(false);

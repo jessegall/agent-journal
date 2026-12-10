@@ -27,7 +27,7 @@ final class TasksControllerBriefGetTest extends GuardedRouteEntryTestCase
 
         $html = $this->actingAs($journal->ownerUser())
             ->get(route('tasks.brief', ['task' => $task->number]))
-            ->inertiaProps('target.briefHtml');
+            ->inertiaProps('brief');
 
         $this->assertSame([true, false], [str_contains($html, '<strong>ready</strong>'), str_contains($html, '<b>')]);
     }

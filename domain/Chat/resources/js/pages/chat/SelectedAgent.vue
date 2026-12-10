@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ChatData } from "@generated/types/chat";
+import type { ConversationHeaderData } from "@generated/types/chat";
 import ChatTabs from "./partials/ChatTabs.vue";
 import { useStatusAnnouncement } from "../../composables/useStatusAnnouncement";
 
@@ -8,7 +8,7 @@ import { useStatusAnnouncement } from "../../composables/useStatusAnnouncement";
  * The chat bar: the open chats as tabs with New chat and the chat list. The chosen agent is named
  * in its chat, above the composer; here its state changes are read out.
  */
-const props = defineProps<Pick<ChatData, "selectedAgents" | "selectedAgentId">>();
+const props = defineProps<Pick<ConversationHeaderData,"selectedAgents" | "selectedAgentId">>();
 
 const selected = computed(() => props.selectedAgents.find((agent) => agent.id === props.selectedAgentId));
 const announcement = useStatusAnnouncement(

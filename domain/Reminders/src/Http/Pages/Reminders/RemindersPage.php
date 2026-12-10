@@ -13,6 +13,7 @@ use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use Domain\Reminders\Http\View\ReminderListItemData;
 use Domain\Reminders\Models\Reminder;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
@@ -81,5 +82,14 @@ final class RemindersPage extends ListPageLayout
     protected function itemComponent(): string
     {
         return 'pages/reminders/partials/ReminderItem';
+    }
+
+    private function itemOf(Reminder $reminder): ReminderListItemData
+    {
+        $resource = $reminder->asResource();
+
+        $state = ucfirst($resource->status->value);
+
+        return new ReminderListItemData($resource->id, $resource->title, $resource->dueAt, $state);
     }
 }

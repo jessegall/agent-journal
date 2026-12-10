@@ -19,7 +19,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One saved revision of a document on its own page: the revision and its text as safe HTML.
+ * One saved revision of a document on its own page: the revision, and its text as safe HTML read apart from it.
  */
 #[TypeScript]
 final class RevisionPage extends PageObject
@@ -48,7 +48,7 @@ final class RevisionPage extends PageObject
         #[DataResolver(RevisionDataResolver::class)]
         public readonly ClosureLazy|RevisionView $revision,
         #[DataResolver(RevisionBodyHtmlDataResolver::class)]
-        public readonly string $bodyHtml,
+        public readonly ClosureLazy|string $text,
         #[Hidden, FromContainer(RevisionPageRequest::class)]
         public readonly RevisionPageRequest $request,
     ) {}

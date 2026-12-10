@@ -9,9 +9,10 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import StatusBanner from "@components/feedback/StatusBanner.vue";
 import Icon from "@components/icon/Icon.vue";
 import { router, usePage } from "@inertiajs/vue3";
-import type { ScriptEditorChatData } from "@generated/types/chat";
+import type { ConversationHeaderData, ScriptEditorChatData } from "@generated/types/chat";
 import { useKeyedForm } from "@shared/keyedPost";
-import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { useChatWindow } from "../composables/useChatWindow";
 import ChatPane from "../pages/chat/ChatPane.vue";
 
 provideChatScrollScopes();
@@ -48,20 +49,33 @@ const words = {
     noAnswer: "The journal did not answer",
 };
 const emit = defineEmits<{ showTests: [] }>();
-const page = usePage<{ scriptEditorChat?: ScriptEditorChatData | null }>();
+// The editor chat's parts are top-level props of their own, named apart from any other chat on the page, so each is
+// read again alone when only it changes.
+const editorProps = {
+    members: "editorMembers",
+    unreadCount: "editorUnreadCount",
+    runningCommand: "editorRunningCommand",
+    debugLines: "editorDebugLines",
+};
+const page = usePage<{ scriptEditorChat?: ScriptEditorChatData | null; editorConversation?: ConversationHeaderData }>();
 const loadedFor = ref<string | undefined>();
-const editor = computed(() => loadedFor.value === props.recordKey ? page.props.scriptEditorChat : undefined);
+const isLoaded = computed(() => loadedFor.value === props.recordKey);
+const editor = computed(() => (isLoaded.value ? page.props.scriptEditorChat : undefined));
+const { chat, canShowDiagnostics, showDiagnostics } = useChatWindow(
+    () => (isLoaded.value ? page.props.editorConversation : undefined),
+    editorProps,
+);
 const edit = useKeyedForm();
 const readFailed = ref(false);
 const notice = ref("");
-const agent = computed(() => editor.value?.chat?.selectedAgents.find(({ id }) => id === editor.value?.chat?.selectedAgentId));
+const agent = computed(() => chat.value?.selectedAgents.find(({ id }) => id === chat.value?.selectedAgentId));
 const capabilities = computed(() => [words.reads, words.writes, words.checks, words.tests, words.saves]);
 
 function load(): void {
     readFailed.value = false;
     const record = props.recordKey;
     router.reload({
-        only: ["scriptEditorChat"],
+        only: ["scriptEditorChat", "editorConversation", editorProps.members, editorProps.unreadCount, editorProps.runningCommand],
         preserveErrors: true,
         preserveUrl: true,
         data: { editorRecord: record },
@@ -80,10 +94,6 @@ function failedRead(): false {
 
 onMounted(load);
 watch(() => props.recordKey, load);
-const stopLive = router.on("live", (event) => {
-    if (props.recordKey !== undefined && event.detail.props.includes("chat")) load();
-});
-onScopeDispose(stopLive);
 
 function change(address: string): void {
     notice.value = "";
@@ -114,7 +124,7 @@ function change(address: string): void {
             <template v-if="notice || edit.form.errors.command">
                 <StatusBanner :title="edit.form.errors.command ?? notice" tone="danger" class="mx-4 mb-2" />
             </template>
-            <template v-if="editor.chat">
+            <template v-if="editor.position && chat">
                 <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2.5">
                     <div class="mr-auto flex min-w-0 flex-col">
                         <h2 class="text-body font-semibold">{{ words.agent }}</h2>
@@ -150,14 +160,22 @@ function change(address: string): void {
                     <StatusBanner :title="words.stopped" :detail="words.wake" class="m-4" />
                 </template>
                 <ChatPane
-                    :chat="editor.chat"
+                    :chat="chat"
                     protected-prop="scriptEditorChat"
+                    :unread-prop="editorProps.unreadCount"
                     timeline-slot="editor"
                     :messages-changed-on="editor"
                     :editor-working-version="workingVersion"
-                    :editor-placement="editor.position ?? undefined"
+                    :editor-placement="editor.position"
                     :editor-record="recordKey"
                 />
+                <template v-if="canShowDiagnostics">
+                    <div class="flex justify-center py-1">
+                        <Button variant="bordered" size="small" data-show-diagnostics @click="showDiagnostics">
+                            Show diagnostics
+                        </Button>
+                    </div>
+                </template>
                 <template v-if="hasTests">
                     <div class="flex justify-end border-t border-line px-4 py-2">
                         <Button size="sm" variant="bordered" @click="emit('showTests')">{{ words.testResults }}</Button>

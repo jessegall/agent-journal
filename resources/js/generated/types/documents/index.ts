@@ -1,4 +1,4 @@
-import { NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
+import { NumberGroupResource, ProjectResource, ListResultsData, ListFrameData, ListFiltersData, PageComponentData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
 import { CommentList, RecordCommentsSectionData } from '../comments';
 export type AttentionFilter = 'active' | 'settled' | 'all';
 export type AttentionStatus = 'active' | 'settled';
@@ -27,6 +27,10 @@ readonly firstLine: number,
 readonly lastLine: number,
 };
 export type DocumentBlockType = 'paragraph' | 'heading' | 'item' | 'code';
+export type DocumentBodyData = {
+readonly revision: string,
+readonly blocks: DocumentBlockData[],
+};
 export type DocumentCloseResource = {
 readonly documentId: string,
 readonly baseRevisionNumber: number,
@@ -44,21 +48,21 @@ id: string,
 createdAt: string | null,
 updatedAt: string | null,
 };
-export type DocumentCommentsSectionData = {
-readonly revision: string,
-readonly target: string,
+export type DocumentCommentContextData = {
 readonly commentAddress: string,
-readonly blocks: DocumentBlockData[],
-readonly threads: DocumentThreadData[],
-readonly recipients: DocumentRecipientData[],
-readonly feedbackAddress: string | null,
+readonly comments: RecordCommentsSectionData,
 };
 export type DocumentDetailsPage = {
 details: RecordInspection,
-target: DocumentPageTargetData,
+record: RecordHeaderData,
+editing: DraftState,
+feedbackChoices?: DocumentFeedbackSectionData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type DocumentDraftResource = {
@@ -82,18 +86,28 @@ readonly address: string,
 };
 export type DocumentHistoryPage = {
 history: RevisionCard[],
-target: DocumentPageTargetData,
+record: RecordHeaderData,
+editing: DraftState,
+feedbackChoices?: DocumentFeedbackSectionData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type DocumentLinksPage = {
 links: RecordLinksSectionData,
-target: DocumentPageTargetData,
+record: RecordHeaderData,
+editing: DraftState,
+feedbackChoices?: DocumentFeedbackSectionData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type DocumentListSelection = {
@@ -103,14 +117,6 @@ readonly perPage: number,
 readonly query: string | null,
 readonly revisions: boolean,
 readonly after: string | null,
-};
-export type DocumentPageTargetData = {
-readonly document: DocumentView,
-readonly editing: DraftState,
-readonly actions: LayoutMenuData,
-readonly feedback: DocumentFeedbackSectionData,
-readonly page: ReaderPage,
-readonly tabs: ChildPageTabData[],
 };
 export type DocumentPanelData = {
 readonly number: string,
@@ -166,27 +172,21 @@ createdAt: string | null,
 updatedAt: string | null,
 };
 export type DocumentTextPage = {
-text: DocumentTextTabData,
+documentText: DocumentBodyData,
+commentContext: DocumentCommentContextData,
+publicShare: boolean,
 comments: CommentList,
-target: DocumentPageTargetData,
+anchoredComments?: CommentList,
+record: RecordHeaderData,
+editing: DraftState,
+feedbackChoices?: DocumentFeedbackSectionData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
-};
-export type DocumentTextTabData = {
-readonly isPublic: boolean,
-readonly lines: DocumentCommentsSectionData,
-readonly comments: RecordCommentsSectionData,
-};
-export type DocumentThreadData = {
-readonly id: string,
-readonly firstLine: number,
-readonly lastLine: number,
-readonly author: string,
-readonly text: string,
-readonly recipient?: string,
-readonly readBy?: string,
 };
 export type DocumentView = {
 readonly revision: string,
@@ -201,11 +201,17 @@ abstract: string,
 body: string,
 };
 export type DocumentsIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type DocumentsPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type DraftEditorSectionData = {
@@ -253,6 +259,14 @@ readonly next: string | null,
 readonly total: number,
 };
 export type PublicationView = 'summary' | 'body' | 'revisions' | 'comments';
+export type RecordHeaderData = {
+readonly number: string,
+readonly attention: AttentionStatus,
+readonly page: ReaderPage,
+readonly tabs: ChildPageTabData[],
+readonly revision?: string,
+readonly actions?: LayoutMenuData,
+};
 export type RecordInspection = {
 readonly label: string,
 readonly attention: AttentionStatus,
@@ -299,25 +313,25 @@ readonly held: DraftView,
 };
 export type ReportDetailsPage = {
 details: RecordInspection,
-target: ReportPageTargetData,
+record: RecordHeaderData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ReportLinksPage = {
 links: RecordLinksSectionData,
-target: ReportPageTargetData,
+record: RecordHeaderData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
-};
-export type ReportPageTargetData = {
-readonly report: ReportView,
-readonly bodyHtml: string,
-readonly page: ReaderPage,
-readonly tabs: ChildPageTabData[],
 };
 export type ReportPanelData = {
 readonly number: string,
@@ -348,17 +362,18 @@ createdAt: string | null,
 updatedAt: string | null,
 };
 export type ReportTextPage = {
-text: ReportTextTabData,
+text: string,
+commentContext: RecordCommentsSectionData,
+publicShare: boolean,
 comments: CommentList,
-target: ReportPageTargetData,
+record: RecordHeaderData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
-};
-export type ReportTextTabData = {
-readonly isPublic: boolean,
-readonly comments: RecordCommentsSectionData,
 };
 export type ReportView = {
 readonly filedAt: string,
@@ -398,7 +413,7 @@ savedLabel: string,
 historicalLabel: string,
 emptyLabel: string,
 readonly revision: RevisionView,
-readonly bodyHtml: string,
+readonly text: string,
 title?: string | null,
 };
 export type RevisionView = {

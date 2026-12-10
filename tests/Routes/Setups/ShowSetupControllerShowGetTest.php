@@ -69,9 +69,64 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(AccountsPage::COMPONENT)
                 ->where('accountItems.0.key', $work->id)
                 ->where('accountItems.0.mark', ItemMark::Done->value)
-                ->has('addForm.methods')
                 ->has('driverChoices.0.line')
                 ->where('projectNotes', [])
+                ->etc(),
+        );
+    }
+
+    public function test_the_accounts_step_reads_nothing_of_the_wizard_while_the_dialog_is_closed(): void
+    {
+        $journal = $this->journal;
+        $run = $journal->welcomeRunAt('accounts');
+
+        $this->actingAs($journal->ownerUser())->get(route('setups.show', ['run' => $run->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(AccountsPage::COMPONENT)
+                ->missing('addMethods')
+                ->missing('addAttempts')
+                ->missing('addRecords')
+                ->etc(),
+        );
+    }
+
+    public function test_opening_the_wizard_reads_its_methods_attempts_and_records_together(): void
+    {
+        $journal = $this->journal;
+        $run = $journal->welcomeRunAt('accounts');
+        $journal->account('Work')->signInAccount('Work');
+        $work = $journal->accountCalled('Work');
+
+        $this->actingAs($journal->ownerUser())->get(route('setups.show', ['run' => $run->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->reloadOnly(
+                    ['addMethods', 'addAttempts', 'addRecords'],
+                    fn (AssertableInertia $opened) => $opened
+                        ->has('addMethods.0.methods')
+                        ->has('addAttempts', 0)
+                        ->where('addRecords.0.id', $work->id)
+                        ->missing('accountItems')
+                        ->missing('driverChoices')
+                        ->etc(),
+                )
+                ->etc(),
+        );
+    }
+
+    public function test_an_attempt_change_reads_only_the_attempts(): void
+    {
+        $journal = $this->journal;
+        $run = $journal->welcomeRunAt('accounts');
+
+        $this->actingAs($journal->ownerUser())->get(route('setups.show', ['run' => $run->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->reloadOnly(
+                    'addAttempts',
+                    fn (AssertableInertia $changed) => $changed
+                        ->has('addAttempts', 0)
+                        ->missing('addMethods')
+                        ->missing('addRecords')
+                        ->etc(),
+                )
                 ->etc(),
         );
     }

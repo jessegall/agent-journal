@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { usePanelVisit } from "@shared/usePanelVisit";
 import Button from "@components/button/Button.vue";
 import type { AccountsPage } from "@generated/types/setups";
 import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
@@ -11,6 +12,7 @@ import DriverIcon from "@components/icon/DriverIcon.vue";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
 import StepNote from "./partials/StepNote.vue";
+import WizardOpening from "./partials/WizardOpening.vue";
 
 /**
  * The step that signs the owner in to an account for the agents: the accounts there are, the add-account wizard over
@@ -21,6 +23,31 @@ const props = defineProps<AccountsPage>();
 
 const request = ref<WizardRequest | null>(null);
 const hasAccounts = computed(() => props.accountItems.length > 0);
+
+// The wizard's methods, attempts and records are read together when it opens and cleared when it closes.
+const account = usePanelVisit(["addMethods", "addAttempts", "addRecords"]);
+
+watch(request, (asked) => {
+    if (asked === null) {
+        account.close();
+
+        return;
+    }
+
+    if (account.state.value === "closed") {
+        account.open();
+    }
+});
+
+const wizard = computed(() => {
+    const { addMethods, addAttempts, addRecords } = props;
+
+    if (account.state.value !== "shown" || !addMethods || !addAttempts || !addRecords) {
+        return null;
+    }
+
+    return { methods: addMethods, attempts: addAttempts, records: addRecords };
+});
 </script>
 
 <template>
@@ -59,13 +86,18 @@ const hasAccounts = computed(() => props.accountItems.length > 0);
                 }}</Button>
             </template>
         </template>
-        <AddAccountWizard
-            :request="request"
-            :methods="addForm.methods"
-            :attempts="addForm.attempts"
-            :records="addForm.records"
-            account-form-prop="addForm"
-            @close="request = null"
-        />
+        <template v-if="wizard !== null">
+            <AddAccountWizard
+                :request="request"
+                :methods="wizard.methods"
+                :attempts="wizard.attempts"
+                :records="wizard.records"
+                account-form-key="addAttempts"
+                @close="request = null"
+            />
+        </template>
+        <template v-else-if="request !== null">
+            <WizardOpening :state="account.state.value" @retry="account.retry" @close="request = null" />
+        </template>
     </SetupStepPageLayout>
 </template>

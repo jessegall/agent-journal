@@ -19,7 +19,7 @@ const views = [
     { label: "Sequences", href: "/sequences", isCurrent: true },
     { label: "Runs", href: "/sequences/runs", isCurrent: false },
 ];
-const base = { layout: listPageLayout({ items: [release], views }), chosen: undefined, editor: undefined };
+const base = { ...listPageLayout({ items: [release], views }), selected: undefined, editor: undefined };
 
 describe("the Sequences page", () => {
     it("lists the sequences with their step count and offers the runs view", () => {
@@ -30,13 +30,13 @@ describe("the Sequences page", () => {
     });
 
     it("reads the chosen sequence with its steps and Edit steps", () => {
-        const chosen = {
+        const selected = {
             id: "s1",
             name: "Release",
             summary: "",
             steps: [{ id: "b", title: "Build", runsWhen: "held", doneWhen: "green", conditionScript: null, actionScript: null }],
         };
-        const view = mount(Index, { props: { ...base, chosen } });
+        const view = mount(Index, { props: { ...base, selected } });
 
         expect(view.get("[data-sequence-steps]").text()).toContain("done when green");
         expect(view.text()).toContain("Edit steps");
@@ -67,7 +67,7 @@ describe("the Runs page", () => {
             steps: ["Build", "Ship"],
         };
         const row = { key: "r1", label: "Run 3", line: "Release · step 2 of 2 · Ship", href: "/sequences/runs/3", icon: null, mark: null, markLabel: null };
-        const view = mount(Runs, { props: { layout: listPageLayout({ items: [row], selectedKey: "r1" }), run } });
+        const view = mount(Runs, { props: { ...listPageLayout({ items: [row], selectedKey: "r1" }), run } });
 
         expect(view.get("[data-runs]").text()).toContain("step 2 of 2 · Ship");
         expect(view.get("[aria-current='step']").text()).toContain("Current");

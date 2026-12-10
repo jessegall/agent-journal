@@ -33,7 +33,28 @@ final class DocumentsControllerRevisionGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(RevisionPage::COMPONENT)
                 ->where('revision.number', '1')
-                ->has('bodyHtml'));
+                ->has('text')
+                ->missing('bodyHtml'));
+    }
+
+    public function test_the_revision_text_renders_only_when_it_is_selected(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.revision', $call->parameters))
+            ->assertInertia(function (AssertableInertia $page): void {
+                $page->reloadOnly('text', fn (AssertableInertia $reload) => $reload
+                    ->where('text', fn (string $html) => str_contains($html, 'Text.'))
+                    ->missing('revision')
+                    ->missing('reader')
+                    ->etc());
+                $page->reloadOnly('revision', fn (AssertableInertia $reload) => $reload
+                    ->where('revision.number', '1')
+                    ->missing('text')
+                    ->etc());
+            });
     }
 
     protected static function bootedDomains(): array

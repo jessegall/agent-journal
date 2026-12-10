@@ -10,8 +10,9 @@ defineProps<IntegrationsPage>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="layout.selectedKey !== null" data-integrations>
-        <template v-if="layout.selectedKey === 'github'" #reader>
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="selectedKey"
+        :is-reader-shown="selectedKey !== null" data-integrations>
+        <template v-if="selectedKey === 'github'" #reader>
             <GithubReader :github="github" :repositories="repositories" />
         </template>
     </ListPageLayout>

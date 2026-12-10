@@ -34,8 +34,8 @@ final class SequencesControllerIndexGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.index'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
-                ->where('layout.items.0.key', $sequenceId)
-                ->where('layout.items.0.line', '1 step')
+                ->where('results.items.0.key', $sequenceId)
+                ->where('results.items.0.line', '1 step')
                 ->where('selected', null)
                 ->where('editor', null)
                 ->etc(),

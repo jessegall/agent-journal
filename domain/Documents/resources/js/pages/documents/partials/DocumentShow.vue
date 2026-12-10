@@ -9,7 +9,7 @@ import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import { openDocument } from "@generated/routes/documents";
 import type { PageComponentData } from "@shared/CoreTypes";
-import type { DocumentPageTargetData } from "@generated/types/documents";
+import type { DocumentFeedbackSectionData, DraftState, RecordHeaderData } from "@generated/types/documents";
 import DocumentFeedback from "../DocumentFeedback.vue";
 import DraftEditor from "../DraftEditor.vue";
 import RecoverForm from "../RecoverForm.vue";
@@ -22,32 +22,46 @@ import RecordMenu from "./RecordMenu.vue";
  * that fills the space below the tabs.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: DocumentPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const record = computed(() => props.target.document);
-const editing = computed(() => props.target.editing);
-const holder = computed(() => editing.value.holder ?? "someone else");
+const props = defineProps<{
+    record: RecordHeaderData;
+    editing: DraftState;
+    feedbackChoices?: DocumentFeedbackSectionData;
+    tab: string;
+    tabComponent: PageComponentData;
+}>();
+const holder = computed(() => props.editing.holder ?? "someone else");
 const tabView = computed(() => pageComponent(props.tabComponent));
 
-// A form or a comment drawn on a tab reloads the document and the tab it changed.
-provideRecordQuery(["target", "text", "history", "links", "details"]);
-provideHostKey("text");
+// A form or a comment drawn on a tab reloads the header and the parts of the tab it changed; the text is among them
+// because a closed draft is a new revision.
+provideRecordQuery([
+    "record",
+    "editing",
+    "documentText",
+    "commentContext",
+    "comments",
+    "history",
+    "links",
+    "details",
+]);
+provideHostKey("commentContext");
 
 function edit(): void {
-    router.post(openDocument.url(record.value.number), {}, { preserveScroll: true });
+    router.post(openDocument.url(props.record.number), {}, { preserveScroll: true });
 }
 </script>
 
 <template>
-    <Reader :page="target.page" data-document-record>
+    <Reader :page="record.page" data-document-record>
         <template #meta>Doc {{ record.number }} · revision {{ record.revision }}</template>
         <template #actions>
             <template v-if="editing.status === 'free'">
                 <Button size="small" variant="bordered" data-edit-document @click="edit">Edit</Button>
             </template>
-            <RecordMenu :menu="target.actions" />
+            <template v-if="record.actions !== undefined"><RecordMenu :menu="record.actions" /></template>
         </template>
         <div class="mt-3 flex flex-col gap-3">
-            <template v-if="target.feedback.recipients.length > 0"><DocumentFeedback v-bind="target.feedback" /></template>
+            <DocumentFeedback :choices="feedbackChoices" />
             <template v-if="editing.status === 'held_by_viewer' && editing.draft">
                 <DraftEditor :number="record.number" :draft="editing.draft" />
             </template>
@@ -58,9 +72,9 @@ function edit(): void {
                 <Notice>{{ holder }} is editing this document.</Notice>
             </template>
         </div>
-        <Tabs :model-value="tab" :tabs="target.tabs" label="Document">
+        <Tabs :model-value="tab" :tabs="record.tabs" label="Document">
             <template #[tab]>
-                <component :is="tabView" v-bind="{ ...$attrs, target }" />
+                <component :is="tabView" v-bind="{ ...$attrs, record, editing, feedbackChoices }" />
             </template>
         </Tabs>
     </Reader>

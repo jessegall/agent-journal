@@ -25,6 +25,7 @@ enum PageData: string implements LivePageData
     case Problems = 'problems';
     case SetupRun = 'setupRun';
     case Projects = 'projects';
+    case ExportAttempt = 'exportAttempt';
     case Accounts = 'accounts';
     case Integrations = 'integrations';
     case Skills = 'skills';
@@ -40,6 +41,9 @@ enum PageData: string implements LivePageData
     case Sequences = 'sequences';
     case SequenceRuns = 'sequenceRuns';
     case Settings = 'settings';
+    case ChatMembers = 'chatMembers';
+    case ChatUnread = 'chatUnread';
+    case ChatCommand = 'chatCommand';
 
     /**
      * The lists whose membership the shell's navigation and its counts show.

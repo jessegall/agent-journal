@@ -5,21 +5,31 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\RunningCommandData;
+use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
+use App\Http\PagePropertySet;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\PageObject;
-use App\Http\PagePropertySet;
-use Domain\Chat\Data\ChatData;
+use Domain\Chat\Data\AgentLogLineData;
+use Domain\Chat\Data\ChatMembersData;
 use Domain\Chat\Data\ChatPanelData;
+use Domain\Chat\Data\ConversationHeaderData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Data\TurnThinkingData;
 use Domain\Chat\Http\ChatLiveEventList;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatDebugLinesDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatMembersDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatRunningCommandDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsDataResolver;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatUnreadCountDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ConversationHeaderDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\LatestChatMessageIdDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ThinkingDataResolver;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\ChatScrollSource;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
@@ -45,10 +55,31 @@ class ChatPage extends PageObject implements ChildPageProvider
 
     /**
      * @param  LiveProp|list<TurnThinkingData>  $thinking
+     * @param  OptionalProp|list<AgentLogLineData>  $debugLines  The diagnostics, read only when the viewer asks.
      */
     public function __construct(
-        #[DataResolver(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
-        public readonly LiveProp|ChatData $chat,
+        #[DataResolver(ConversationHeaderDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        public readonly LiveProp|ConversationHeaderData $conversation,
+        #[DataResolver(
+            ChatMembersDataResolver::class,
+            invalidatedBy: [PageData::ChatMembers],
+            subjectRequest: ChatRequest::class,
+        )]
+        public readonly LiveProp|ChatMembersData|null $members,
+        #[DataResolver(
+            ChatUnreadCountDataResolver::class,
+            invalidatedBy: [PageData::ChatUnread],
+            subjectRequest: ChatRequest::class,
+        )]
+        public readonly LiveProp|int|null $unreadCount,
+        #[DataResolver(
+            ChatRunningCommandDataResolver::class,
+            invalidatedBy: [PageData::ChatCommand],
+            subjectRequest: ChatRequest::class,
+        )]
+        public readonly LiveProp|RunningCommandData|null $runningCommand,
+        #[DataCollectionOf(AgentLogLineData::class), DataResolver(ChatDebugLinesDataResolver::class)]
+        public readonly OptionalProp|array $debugLines,
         #[DataResolver(ChatSubagentsDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|SubagentsData $subagents,
         #[DataCollectionOf(TurnThinkingData::class), DataResolver(ThinkingDataResolver::class, invalidatedBy: LiveEventList::TURN_THINKING)]

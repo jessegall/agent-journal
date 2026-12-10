@@ -23,8 +23,8 @@ final class ScriptTemplatesControllerExamplesGetTest extends TestCase
     {
         $this->journal->owner()->get('scripts.examples')
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('layout.items.0.key', 'review-a-working-tree')
-                ->where('layout.items.0.href', route('scripts.example', ['example' => 'review-a-working-tree'], false))
+                ->where('results.items.0.key', 'review-a-working-tree')
+                ->where('results.items.0.href', route('scripts.example', ['example' => 'review-a-working-tree'], false))
                 ->missing('target'));
     }
 

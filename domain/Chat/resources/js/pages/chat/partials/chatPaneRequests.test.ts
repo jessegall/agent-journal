@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import type { ChatData } from "@generated/types/chat";
+import type { ChatWindow } from "../../../composables/useChatWindow";
 import { holdsContract, RECORDED } from "@shared/testing/pageRequests";
 import type { SentRequest } from "@shared/testing/pageRequests";
 
@@ -87,13 +87,14 @@ const chat = {
             },
         ],
     },
-} as unknown as ChatData;
+} as unknown as ChatWindow;
 
 function pane() {
     return mount(ChatPane, {
         props: {
             chat,
             protectedProp: PROP,
+            unreadProp: "unreadCount",
         },
     });
 }

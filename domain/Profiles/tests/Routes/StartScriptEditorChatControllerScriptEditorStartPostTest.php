@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -30,6 +31,35 @@ final class StartScriptEditorChatControllerScriptEditorStartPostTest extends Gua
                 ->has('editorPanels', 1)
                 ->reloadOnly('scriptEditorChat', fn (AssertableInertia $loaded) => $loaded
                     ->has('scriptEditorChat.startAddress')));
+    }
+
+    public function test_the_editor_chat_reads_each_of_its_roots_alone(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->account('Editor account')->signInAccount('Editor account');
+        $journal->openScriptEditor(StartProfileKey::fromString('agent'));
+
+        $journal->get('scripts.profile-script', ['profile' => 'agent'])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('editorUnreadCount')
+                ->reloadOnly('editorUnreadCount', fn (AssertableInertia $loaded) => $loaded
+                    ->where('editorUnreadCount', 0)
+                    ->missing('scriptEditorChat')
+                    ->missing('editorConversation')
+                    ->missing('editorMembers')
+                    ->missing('editorRunningCommand')
+                    ->missing('editorDebugLines')
+                    ->etc())
+                ->reloadOnly('editorMembers', fn (AssertableInertia $loaded) => $loaded
+                    ->has('editorMembers.participants')
+                    ->missing('editorUnreadCount')
+                    ->missing('editorConversation')
+                    ->etc())
+                ->reloadOnly('editorConversation', fn (AssertableInertia $loaded) => $loaded
+                    ->has('editorConversation.selectedAgents', 1)
+                    ->missing('editorUnreadCount')
+                    ->missing('editorMembers')
+                    ->etc()));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

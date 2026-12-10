@@ -3,7 +3,8 @@ import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import type { ProfileDriverChoice, ProfileDriverDefault } from "@generated/types/core";
+import type { ProfileDriverDefault } from "@generated/types/core";
+import type { ProfileDriverChoice } from "@generated/types/profiles";
 import { computed } from "vue";
 
 const props = defineProps<{

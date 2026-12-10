@@ -32,7 +32,7 @@ final class AgentsControllerSubagentsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('agent.id', $writer->id)
                 ->where('subagentItems.0.label', 'Reader')
-                ->where('layout.selectedKey', $writer->id)
+                ->where('selectedKey', $writer->id)
                 ->where('tab', 'subagents')
                 ->missing('facts')
                 ->etc(),

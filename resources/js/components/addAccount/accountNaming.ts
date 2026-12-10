@@ -1,5 +1,5 @@
 import { rename } from "@generated/routes/accounts";
-import type { ListPageLayoutData } from "@shared/CoreTypes";
+import type { ListResultsData } from "@shared/CoreTypes";
 import { useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 
@@ -65,7 +65,7 @@ export function useAccountNaming(account: () => { id: string; label: string; nam
 
         naming
             .transform(() => ({ label, seenRevision: nameRevision }))
-            .optimistic<{ layout?: ListPageLayoutData }>((props) => renamedIn(props.layout, id, label))
+            .optimistic<{ results?: ListResultsData }>((props) => renamedIn(props.results, id, label))
             .submit(rename({ account: id }), {
                 preserveScroll: true,
                 onSuccess: () => {
@@ -80,16 +80,16 @@ export function useAccountNaming(account: () => { id: string; label: string; nam
 }
 
 /**
- * The list page's layout with the account's row renamed, when the page lists accounts; any other page is left as it is.
+ * The list page's results with the account's row renamed, when the page lists accounts; any other page is left as it is.
  */
 function renamedIn(
-    layout: ListPageLayoutData | undefined,
+    results: ListResultsData | undefined,
     id: string,
     label: string,
-): { layout: ListPageLayoutData } | Record<string, never> {
-    if (layout === undefined) {
+): { results: ListResultsData } | Record<string, never> {
+    if (results === undefined) {
         return {};
     }
 
-    return { layout: { ...layout, items: layout.items.map((item) => (item.key === id ? { ...item, label } : item)) } };
+    return { results: { ...results, items: results.items.map((item) => (item.key === id ? { ...item, label } : item)) } };
 }

@@ -9,5 +9,5 @@ defineProps<RemindersPage>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" data-reminders />
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="selectedKey" data-reminders />
 </template>

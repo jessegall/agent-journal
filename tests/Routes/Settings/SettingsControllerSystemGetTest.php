@@ -38,7 +38,7 @@ final class SettingsControllerSystemGetTest extends GuardedRouteEntryTestCase
                 ->where('section', 'system')
                 ->has('factoryReset', fn (AssertableInertia $labels) => $labels->hasAll(['question', 'warning', 'confirm', 'cancel'])->etc())
                 ->where('machineCapacity.cores', 8)
-                ->where('layout.selectedKey', 'system')
+                ->where('selectedKey', 'system')
                 ->etc(),
         );
     }

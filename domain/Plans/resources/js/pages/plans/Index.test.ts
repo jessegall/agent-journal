@@ -52,7 +52,7 @@ describe("the Plans page", () => {
         const view = mount(Index, {
             attachTo: document.body,
             props: {
-                layout: listPageLayout({ items: [row], actions: { primary: newPlan, secondary: [], menu: [], menuLabel: "More" }, forms: [planForm] }),
+                ...listPageLayout({ items: [row], actions: { primary: newPlan, secondary: [], menu: [], menuLabel: "More" }, forms: [planForm] }),
             },
         });
 

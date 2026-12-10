@@ -33,7 +33,7 @@ final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsPage::COMPONENT)
                 ->where('run.number', $run->number)
                 ->where('run.steps', ['Build', 'Ship'])
-                ->where('layout.items.0.line', $standing)
+                ->where('results.items.0.line', $standing)
                 ->etc());
     }
 

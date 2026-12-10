@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import { declaredStyles } from "@shared/testing/driverStyles";
 
-type Projection = (props: { layout?: unknown }) => unknown;
+type Projection = (props: { results?: unknown }) => unknown;
 
 const submitted: Array<{
     projection: Projection;
@@ -37,8 +37,8 @@ vi.mock("@generated/routes/accounts", () => ({
 
 const { useAccountNaming } = await import("./accountNaming");
 
-const layout = {
-    title: "Accounts",
+const results = {
+    total: 2,
     items: [
         { key: "account-1", label: "Work" },
         { key: "account-2", label: "Home" },
@@ -57,9 +57,9 @@ describe("useAccountNaming", () => {
         save(() => undefined);
 
         expect(submitted[0].body).toEqual({ label: "Office", seenRevision: 3 });
-        expect(submitted[0].projection({ layout })).toEqual({
-            layout: {
-                ...layout,
+        expect(submitted[0].projection({ results })).toEqual({
+            results: {
+                ...results,
                 items: [
                     { key: "account-1", label: "Office" },
                     { key: "account-2", label: "Home" },

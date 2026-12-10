@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
+use App\Http\Enums\PageData;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\LeaveDepartingChats\LeaveDepartingChatsCommand;
+use Domain\Chat\Events\ChatMembersChanged;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -50,5 +53,26 @@ final class LeaveDepartingChatsTest extends TestCase
         $this->assertFalse($alsoLeft->hasActiveMember($guest));
         $this->assertTrue($left->hasActiveMember($owner));
         $this->assertTrue($untouched->hasActiveMember($owner));
+    }
+
+    public function test_each_left_chat_changes_its_members_and_the_others_do_not(): void
+    {
+        $chats = $this->journal->owner()->user('Guest')->user('Visitor')->fixtures(ChatFixtureBuilder::class)
+            ->pairChatBetween('Owner', 'Guest')
+            ->pairChatBetween('Owner', 'Visitor');
+        $leftId = $chats->pairChatOf('Owner', 'Guest')->id;
+        $untouchedId = $chats->pairChatOf('Owner', 'Visitor')->id;
+        Event::fake([ChatMembersChanged::class]);
+
+        $this->journal->asOwner(new LeaveDepartingChatsCommand(ActorReference::of($this->journal->userCalled('Guest'))));
+
+        $names = [];
+        Event::assertDispatched(ChatMembersChanged::class, function (ChatMembersChanged $changed) use (&$names): bool {
+            $names[] = $changed->eventName();
+
+            return true;
+        });
+        $this->assertContains(PageData::ChatMembers->eventNameFor($leftId), $names);
+        $this->assertNotContains(PageData::ChatMembers->eventNameFor($untouchedId), $names);
     }
 }

@@ -6,7 +6,6 @@ namespace App\Http\Pages\Setups\Resolvers;
 
 use App\Accounts\Data\DriverMethodsData;
 use App\Drivers\DriverService;
-use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Setups\Data\SetupDriverChoiceData;
 use Illuminate\Container\Attributes\Scoped;
@@ -20,7 +19,7 @@ use Illuminate\Container\Attributes\Scoped;
 final class DriverChoicesDataResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly AccountAddFormDataResolver $addForm,
+        private readonly AddMethodsDataResolver $methods,
         private readonly DriverService $drivers,
     ) {}
 
@@ -29,7 +28,7 @@ final class DriverChoicesDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        return array_map($this->choiceOf(...), $this->addForm->resolve()->methods);
+        return array_map($this->choiceOf(...), $this->methods->resolve());
     }
 
     private function choiceOf(DriverMethodsData $methods): SetupDriverChoiceData

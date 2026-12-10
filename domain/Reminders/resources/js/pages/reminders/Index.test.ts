@@ -25,7 +25,7 @@ const itemComponent = { owner: "Reminders", path: "pages/reminders/partials/Remi
 
 describe("the Reminders page", () => {
     it("draws each reminder through the reminder row its page object names, with its due time and state", async () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ items: [row], itemComponent }) } });
+        const view = mount(Index, { props: listPageLayout({ items: [row], itemComponent }) });
         await vi.dynamicImportSettled();
         await flushPromises();
 
@@ -36,7 +36,7 @@ describe("the Reminders page", () => {
 
     it("pages a long list, with the way back closed on the first page", () => {
         const pager = { page: 1, lastPage: 3, first_page_url: null, prev_page_url: null, next_page_url: "/reminders?page=2", last_page_url: "/reminders?page=3" };
-        const view = mount(Index, { props: { layout: listPageLayout({ items: [row], pager }) } });
+        const view = mount(Index, { props: listPageLayout({ items: [row], pager }) });
 
         expect(view.get("[data-list-pager-position]").text()).toBe("Page 1 of 3");
         expect(view.findAll("[data-list-pager] a").map((link) => link.text())).toEqual(["Next", "Last"]);

@@ -32,13 +32,13 @@ final class RemindersControllerListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('reminders.list'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(RemindersPage::COMPONENT)
-                ->where('layout.pager.page', 1)
-                ->where('layout.pager.lastPage', 1)
-                ->where('layout.pager.prev_page_url', null)
-                ->where('layout.pager.next_page_url', null)
-                ->where('layout.items.0.label', 'Standup')
-                ->where('layout.items.0.state', 'Open')
-                ->where('layout.itemComponent.owner', 'Reminders'),
+                ->where('results.pager.page', 1)
+                ->where('results.pager.lastPage', 1)
+                ->where('results.pager.prev_page_url', null)
+                ->where('results.pager.next_page_url', null)
+                ->where('results.items.0.label', 'Standup')
+                ->where('results.items.0.state', 'Open')
+                ->where('frame.itemComponent.owner', 'Reminders'),
         );
     }
 

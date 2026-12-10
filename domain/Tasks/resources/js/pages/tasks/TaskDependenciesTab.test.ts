@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import type { TaskPageTargetData, TaskDependencyActionsData, TaskDependenciesData } from "@generated/types/tasks";
+import type { TaskHeaderData, TaskDependencyActionsData, TaskDependenciesData } from "@generated/types/tasks";
 
 const memory = ref({ task: "" });
 const followed = {
@@ -41,15 +41,15 @@ const waits = {
 } as TaskDependenciesData;
 
 /** The task the tab is about, with only what the tab reads. */
-function taskOf(waits: TaskDependenciesData): TaskPageTargetData {
-    return { number: "31", waits } as TaskPageTargetData;
+function taskOf(waits: TaskDependenciesData): { task: TaskHeaderData; dependencies: TaskDependenciesData } {
+    return { task: { number: "31" } as TaskHeaderData, dependencies: waits };
 }
 
 const NO_ACTIONS = { canEdit: false, canSkip: false, choices: [] } as TaskDependencyActionsData;
 
 describe("TaskDependenciesTab", () => {
     it("lists the prerequisite under Waits for with its state and the waiting task under Holds up", () => {
-        const view = mount(TaskDependenciesTab, { props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" } });
+        const view = mount(TaskDependenciesTab, { props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" } });
         const waitsFor = view.get('section[aria-label="Waits for"]');
         const holdsUp = view.get('section[aria-label="Holds up"]');
 
@@ -61,7 +61,7 @@ describe("TaskDependenciesTab", () => {
     });
 
     it("shows a hidden prerequisite only as one it cannot see, and a skipped wait with its reason", () => {
-        const items = mount(TaskDependenciesTab, { props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" } }).findAll(
+        const items = mount(TaskDependenciesTab, { props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" } }).findAll(
             'section[aria-label="Waits for"] li',
         );
 
@@ -75,7 +75,7 @@ describe("TaskDependenciesTab", () => {
         followed.task = "24";
         const view = mount(TaskDependenciesTab, {
             attachTo: document.body,
-            props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
+            props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
         });
         await flushPromises();
 
@@ -85,7 +85,7 @@ describe("TaskDependenciesTab", () => {
 
         const later = mount(TaskDependenciesTab, {
             attachTo: document.body,
-            props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
+            props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
         });
         await flushPromises();
 
@@ -97,7 +97,7 @@ describe("TaskDependenciesTab", () => {
         followed.task = "99";
         const view = mount(TaskDependenciesTab, {
             attachTo: document.body,
-            props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
+            props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
         });
         await flushPromises();
 
@@ -109,7 +109,7 @@ describe("TaskDependenciesTab", () => {
     it("remembers the dependency the reader follows", async () => {
         followed.task = "";
         const view = mount(TaskDependenciesTab, {
-            props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
+            props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" },
         });
 
         await view.get('a[data-task-number="40"]').trigger("click");
@@ -122,11 +122,11 @@ describe("TaskDependenciesTab", () => {
 
 describe("TaskDependenciesTab changes", () => {
     it("offers no change to a caller the domain gives none, and Add, Remove and Skip to an editor", () => {
-        const reader = mount(TaskDependenciesTab, { props: { target: taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" } });
+        const reader = mount(TaskDependenciesTab, { props: { ...taskOf(waits), waitActions: NO_ACTIONS, historyKey: "wait" } });
         expect(reader.findAll("button").map((button) => button.text())).not.toContain("Add prerequisite");
 
         const editor = mount(TaskDependenciesTab, {
-            props: { target: taskOf(waits), waitActions: { canEdit: true, canSkip: true, choices: [] }, historyKey: "wait" },
+            props: { ...taskOf(waits), waitActions: { canEdit: true, canSkip: true, choices: [] }, historyKey: "wait" },
         });
         const labels = editor.findAll("button").map((button) => button.text());
         expect(labels).toContain("Add prerequisite");

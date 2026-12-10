@@ -34,7 +34,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('agent.id', $writer->id)
                 ->where('sessionItems.0.id', $session?->id)
-                ->where('layout.selectedKey', $writer->id)
+                ->where('selectedKey', $writer->id)
                 ->where('tab', 'sessions')
                 ->missing('facts')
                 ->etc(),
@@ -56,7 +56,10 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
                     ->missing('agent')
                     ->missing('liveSessionId')
                     ->missing('actions')
-                    ->missing('layout')
+                    ->missing('results')
+                    ->missing('frame')
+                    ->missing('filters')
+                    ->missing('selectedKey')
                     ->etc(),
                 only: $only,
             ),

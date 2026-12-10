@@ -47,11 +47,11 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(DocumentsPageLayout::COMPONENT)
-                ->where('layout.total', 2)
-                ->where('layout.items.0.label', "report {$report->number} · Trace")
-                ->where('layout.items.1.label', "doc {$document->number} · Design")
-                ->where('layout.search.label', null)
-                ->where('layout.filters.0.isCurrent', true)
+                ->where('results.total', 2)
+                ->where('results.items.0.label', "report {$report->number} · Trace")
+                ->where('results.items.1.label', "doc {$document->number} · Design")
+                ->where('filters.search.label', null)
+                ->where('filters.choices.0.isCurrent', true)
                 ->etc(),
         );
     }
@@ -72,11 +72,11 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library', ['q' => 'Found']))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('layout.total', 1)
-                ->where('layout.items.0.key', "report-{$report->number}")
-                ->where('layout.items.0.line', fn (string $line) => str_starts_with($line, 'report: '))
-                ->where('layout.search.label', null)
-                ->where('layout.search.words', 'Found')
+                ->where('results.total', 1)
+                ->where('results.items.0.key', "report-{$report->number}")
+                ->where('results.items.0.line', fn (string $line) => str_starts_with($line, 'report: '))
+                ->where('filters.search.label', null)
+                ->where('filters.search.words', 'Found')
                 ->etc(),
         );
     }
@@ -87,7 +87,7 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
         $journal->fixtures(DocumentFixtureBuilder::class)->publishedDocument('Design', 'Owner', 'The text');
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library', ['filter' => 'settled']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.total', 0)->etc(),
+            fn (AssertableInertia $page) => $page->where('results.total', 0)->etc(),
         );
     }
 

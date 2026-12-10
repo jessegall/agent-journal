@@ -34,7 +34,10 @@ final class DocumentsControllerReportLinksGetTest extends GuardedRouteEntryTestC
                 ->where('links.source', "report {$call->parameters['report']}")
                 ->where('links.linkUrl', route('links.add', absolute: false))
                 ->where('links.unlinkUrl', route('links.remove', absolute: false))
+                ->has('record.tabs')
                 ->missing('text')
+                ->missing('commentContext')
+                ->missing('comments')
                 ->etc());
     }
 

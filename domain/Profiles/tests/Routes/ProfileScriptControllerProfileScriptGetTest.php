@@ -60,6 +60,11 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                 ->has('loadTemplateForm.sendLabel')
                 ->has('editorPanels')
                 ->missing('scriptEditorChat')
+                ->missing('editorConversation')
+                ->missing('editorMembers')
+                ->missing('editorUnreadCount')
+                ->missing('editorRunningCommand')
+                ->missing('editorDebugLines')
                 ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
                     ->where('script.draft.profile', 'draft-test')
                     ->has('script.draft.diagnostics')

@@ -11,7 +11,7 @@ import type { RevisionPage } from "@generated/types/documents";
  */
 defineProps<{
     revision: NonNullable<RevisionPage["revision"]>;
-    bodyHtml: NonNullable<RevisionPage["bodyHtml"]>;
+    text: NonNullable<RevisionPage["text"]>;
     reader: RevisionPage["reader"];
     savedLabel: RevisionPage["savedLabel"];
     historicalLabel: RevisionPage["historicalLabel"];
@@ -35,7 +35,7 @@ defineProps<{
                 <template v-if="revision.body.trim() === ''"
                     ><p class="text-text-3">{{ emptyLabel }}</p></template
                 >
-                <template v-else><RichText :html="bodyHtml" /></template>
+                <template v-else><RichText :html="text" /></template>
             </div>
         </Reader>
     </div>

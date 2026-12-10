@@ -36,7 +36,7 @@ function removeTree(tree: string): void {
 }
 
 function removeProject(): void {
-    sendPageAction(remove(project.value.id), {}, { only: ["projects", "layout", "target", "exportItems", "machineFolders"] });
+    sendPageAction(remove(project.value.id), {}, { only: ["projects", "results", "selectedKey", "target", "exportItems", "machineFolders"] });
 }
 </script>
 

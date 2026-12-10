@@ -15,7 +15,13 @@ import ReaderStart from "@components/reader/ReaderStart.vue";
 import { useListQuery } from "@/composables/useListQuery";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
 import type { CreationDialogHandle } from "@/components/creation/guidedCreation";
-import type { ListPageLayoutData, ListPageItemData, PageActionData } from "@/generated/types/core";
+import type {
+    ListFiltersData,
+    ListFrameData,
+    ListPageItemData,
+    ListResultsData,
+    PageActionData,
+} from "@/generated/types/core";
 import { pageComponent } from "./pageComponents";
 
 /**
@@ -27,7 +33,10 @@ import { pageComponent } from "./pageComponents";
 defineOptions({ inheritAttrs: false });
 
 const props = defineProps<{
-    layout: ListPageLayoutData;
+    results: ListResultsData;
+    frame: ListFrameData;
+    filters: ListFiltersData;
+    selectedKey: string | null;
     isReaderShown?: boolean;
     readerWidth?: "settings" | "unrestricted";
     /** The page's own props, handed to the component the page names for its slot. */
@@ -42,13 +51,13 @@ const { visit } = useListQuery();
 
 
 // The parts of the layout the template draws, each by its own name.
-const listSearch = computed(() => props.layout.search);
+const listSearch = computed(() => props.filters.search);
 const searchWords = ref(listSearch.value?.words ?? "");
 watch(() => listSearch.value?.words, (words) => (searchWords.value = words ?? ""));
 const itemGroups = computed(() => {
     const groups = new Map<string | undefined, ListPageItemData[]>();
 
-    for (const item of props.layout.items) {
+    for (const item of props.results.items) {
         const items = groups.get(item.groupLabel) ?? [];
         items.push(item);
         groups.set(item.groupLabel, items);
@@ -56,19 +65,22 @@ const itemGroups = computed(() => {
 
     return [...groups];
 });
-const pager = computed(() => props.layout.pager);
-const start = computed(() => props.layout.start);
-const primary = computed(() => props.layout.actions.primary);
+const pager = computed(() => props.results.pager);
+const start = computed(() => props.frame.start);
+const primary = computed(() => props.frame.actions.primary);
+// Paging and filtering read only what they change; the frame and the selected row stay as they are.
+const PAGING_ONLY = ["results"];
+const FILTERING_ONLY = ["results", "filters"];
 
 const itemComponent = computed(() => {
-    const named = props.layout.itemComponent;
+    const named = props.frame.itemComponent;
 
     return named === undefined ? ListPageItem : pageComponent(named);
 });
 const isSearched = computed(() => (listSearch.value?.words ?? "").trim() !== "");
 // The child page's component the backend names for the reader slot, drawn with the page's own props.
 const slotComponent = computed(() => {
-    const named = props.layout.slotComponent;
+    const named = props.frame.slotComponent;
 
     return named === undefined ? null : pageComponent(named);
 });
@@ -107,14 +119,14 @@ function search(words: string | null): void {
     if (query === undefined) return;
 
     const cleared = Object.fromEntries(query.clears.map((parameter) => [parameter, null]));
-    visit({ ...cleared, [query.parameter]: words });
+    visit({ ...cleared, [query.parameter]: words }, FILTERING_ONLY);
 }
 </script>
 
 <template>
-    <template v-if="layout.isBlank && !isReaderShown">
+    <template v-if="results.isBlank && !isReaderShown">
         <div class="relative h-full" v-bind="$attrs" data-list-page data-list-page-blank>
-            <EmptyState v-bind="layout.empty" fill data-list-page-empty>
+            <EmptyState v-bind="frame.empty" fill data-list-page-empty>
                 <template v-if="primary">
                     <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                 </template>
@@ -122,10 +134,10 @@ function search(words: string | null): void {
         </div>
     </template>
     <template v-else>
-    <ListReaderLayout :narrow-shows="isReaderShown ? 'reader' : 'list'" :back="{ href: layout.listHref, label: layout.title }"
+    <ListReaderLayout :narrow-shows="isReaderShown ? 'reader' : 'list'" :back="{ href: filters.listHref, label: frame.title }"
         :reader-width="readerWidth" v-bind="$attrs" data-list-page>
         <template #top>
-            <PageHeader :title="layout.title" :count="layout.total">
+            <PageHeader :title="frame.title" :count="results.total">
                 <template #actions>
                     <template v-if="listSearch?.label">
                         <SearchField
@@ -138,31 +150,31 @@ function search(words: string | null): void {
                             @search="search"
                         />
                     </template>
-                    <HeaderActions :actions="layout.actions" @dialog="openDialog" />
+                    <HeaderActions :actions="frame.actions" @dialog="openDialog" />
                 </template>
             </PageHeader>
-            <template v-if="layout.views.length > 0"><PageViews :views="layout.views" /></template>
+            <template v-if="frame.views.length > 0"><PageViews :views="frame.views" /></template>
         </template>
         <template #list>
             <!-- The filters belong to the list: they stay above its rows and never push the reader beside it down. -->
-            <template v-if="layout.filters.length > 0">
-                <PageFilters :filters="layout.filters" class="sticky top-0 z-10 bg-bg" />
+            <template v-if="filters.choices.length > 0">
+                <PageFilters :filters="filters.choices" :only="FILTERING_ONLY" class="sticky top-0 z-10 bg-bg" />
             </template>
-            <template v-if="layout.items.length === 0 && isSearched && listSearch">
+            <template v-if="results.items.length === 0 && isSearched && listSearch">
                 <EmptyState :title="listSearch.noMatch" data-list-page-no-match>
                     <Button size="small" @click="search(null)">{{ listSearch.clearLabel }}</Button>
                 </EmptyState>
             </template>
-            <template v-else-if="layout.items.length === 0">
-                <EmptyState v-bind="layout.empty" data-list-page-empty>
+            <template v-else-if="results.items.length === 0">
+                <EmptyState v-bind="frame.empty" data-list-page-empty>
                     <template v-if="primary">
                         <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                     </template>
                 </EmptyState>
             </template>
             <template v-else>
-                <template v-if="layout.note">
-                    <p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ layout.note }}</p>
+                <template v-if="frame.note">
+                    <p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ frame.note }}</p>
                 </template>
                 <template v-for="[label, rows] in itemGroups" :key="label">
                     <template v-if="label">
@@ -171,15 +183,15 @@ function search(words: string | null): void {
                     <ul role="list" data-list-page-items>
                         <template v-for="row in rows" :key="row.key">
                             <li>
-                                <slot name="row" :item="row" :selected="row.key === layout.selectedKey">
-                                    <component :is="itemComponent" :item="row" :selected="row.key === layout.selectedKey" />
+                                <slot name="row" :item="row" :selected="row.key === selectedKey">
+                                    <component :is="itemComponent" :item="row" :selected="row.key === selectedKey" />
                                 </slot>
                             </li>
                         </template>
                     </ul>
                 </template>
                 <template v-if="pager.lastPage > 1">
-                    <ListPager v-bind="pager" />
+                    <ListPager v-bind="pager" :only="PAGING_ONLY" />
                 </template>
             </template>
         </template>
@@ -199,7 +211,7 @@ function search(words: string | null): void {
         </template>
     </ListReaderLayout>
     </template>
-    <template v-for="form in layout.forms" :key="form.name">
+    <template v-for="form in frame.forms" :key="form.name">
         <CreationDialog :ref="(dialog) => (forms[form.name] = dialog as CreationDialogHandle | null)" :form="form" />
     </template>
 </template>

@@ -68,7 +68,7 @@ function save(): void {
                     "The journal did not confirm the project change.";
             },
         },
-        ["chat"],
+        ["conversation"],
     );
 }
 </script>

@@ -4,7 +4,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Projects from "./Index.vue";
 import { listPageLayout } from "@layouts/listPage.fixture";
-import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
+import type { ProjectExportAttemptData, ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 const pageState = vi.hoisted(() => ({
@@ -63,14 +63,14 @@ const reader: ProjectPageTargetData = {
     project: shop,
     assigned: {
         agents: [{ id: "a-reader", name: "Reader", line: "Works in its own worktree", worksHere: true, mode: "worktree", isMain: true }],
-        pager: listPageLayout().pager,
+        pager: listPageLayout().results.pager,
     },
     others: {
         agents: [
             { id: "a-writer", name: "Writer", line: "Works in scratch", worksHere: false, mode: null, isMain: false },
             { id: "a-mover", name: "Mover", line: "Works in another project", worksHere: false, mode: null, isMain: false },
         ],
-        pager: listPageLayout().pager,
+        pager: listPageLayout().results.pager,
     },
     hasReadyFolder: false,
     isDisconnectable: false,
@@ -82,14 +82,14 @@ const reader: ProjectPageTargetData = {
             { id: "t-1", agentName: "Writer", branch: "journal/e/w", baseCommit: "abcdef123", path: ".journal/worktrees/e/w", status: "ready", diagnostic: null },
             { id: "t-2", agentName: "Mover", branch: "journal/e/m", baseCommit: null, path: ".journal/worktrees/e/m", status: "removed", diagnostic: null },
         ],
-        pager: listPageLayout().pager,
+        pager: listPageLayout().results.pager,
     },
 };
 
 const githubAccount = { isConnected: false };
 
 type ProjectProps = InstanceType<typeof Projects>["$props"];
-type ProjectMount = { props: Omit<ProjectProps, "layout"> & { projects: { id: string; label: string }[] }; global?: typeof DIALOG_INLINE };
+type ProjectMount = { props: Omit<ProjectProps, "results" | "frame" | "filters" | "selectedKey"> & { projects: { id: string; label: string }[] }; global?: typeof DIALOG_INLINE };
 
 function mountProjects({ props: { projects, ...props }, global }: ProjectMount) {
     const rows = props.exportItems.map(folder => ({
@@ -108,7 +108,7 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
     return mount(Projects, {
         props: {
             ...props,
-            layout: listPageLayout({
+            ...listPageLayout({
                 title: "Projects",
                 note: props.exportRefusal ?? null,
                 items: rows,
@@ -290,7 +290,7 @@ describe("the Projects page", () => {
         expect(visits.post).toHaveBeenCalledWith(
             "/integrations/github/imports",
             { repositoryId: "9000", fullName: "octo-owner/shop" },
-            expect.objectContaining({ only: ["projects", "exportItems", "githubAccount", "layout", "target"] }),
+            expect.objectContaining({ only: ["projects", "exportItems", "githubAccount", "results", "selectedKey", "target"] }),
         );
     });
 
@@ -373,6 +373,25 @@ describe("the Projects page", () => {
         await view.get("[data-confirm-folder-submit]").trigger("click");
 
         expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/folder-attempts/a-1/confirm", expect.objectContaining({ method: "post" }));
+    });
+
+    it("replaces the page once when the open request ends or another takes its place, and not for the same one", async () => {
+        const attempt: ProjectExportAttemptData = { id: "a-1", status: "waiting", folderName: null, hostMachineName: null, reportedPath: null, expiresAt: "2026-12-03T12:00:00Z" };
+        const view = mountProjects({
+            props: { projects: [shop], githubAccount, machineFolders: [], exportItems: [], exportAttempt: attempt, exportAvailability: "a-1" },
+            global: DIALOG_INLINE,
+        });
+        visits.visit.mockClear();
+
+        await view.setProps({ exportAvailability: "a-1" });
+        expect(visits.visit).not.toHaveBeenCalled();
+
+        await view.setProps({ exportAvailability: null });
+        expect(visits.visit).toHaveBeenCalledTimes(1);
+        expect(visits.visit).toHaveBeenCalledWith(window.location.href, { replace: true, preserveScroll: true });
+
+        await view.setProps({ exportAttempt: null });
+        expect(visits.visit).toHaveBeenCalledTimes(1);
     });
 
     it("says in the dialog why a confirm was refused, such as a folder linked already", async () => {

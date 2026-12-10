@@ -10,7 +10,7 @@ import Button from "@components/button/Button.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import { task as taskRoute } from "@generated/routes/tasks";
-import type { TaskDependencyActionsData, TaskDependencyItemData, TaskDependenciesData, TaskPageTargetData } from "@generated/types/tasks";
+import type { TaskDependencyActionsData, TaskDependencyItemData, TaskDependenciesData, TaskHeaderData } from "@generated/types/tasks";
 import TaskDependencyDialog from "./partials/TaskDependencyDialog.vue";
 import { taskStateLook } from "../../taskStyles";
 import HintText from "@components/Text/HintText.vue";
@@ -21,7 +21,12 @@ import HintText from "@components/Text/HintText.vue";
  * when the domain allows them, each in a dialog.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: TaskPageTargetData; waitActions: TaskDependencyActionsData; historyKey: string }>();
+const props = defineProps<{
+    task: TaskHeaderData;
+    dependencies?: TaskDependenciesData;
+    waitActions: TaskDependencyActionsData;
+    historyKey: string;
+}>();
 const followed = useRememberedReference({ task: "" }, props.historyKey);
 const actions = computed(() => props.waitActions);
 
@@ -29,11 +34,11 @@ const dialog = ref<{ change: "add" | "remove" | "skip"; prerequisite: string | u
 
 const reload = useRecordQuery();
 const list = useTemplateRef<HTMLElement>("list");
-const status = ref<"loading" | "shown" | "failed">(props.target.waits === undefined ? "loading" : "shown");
-const shown = ref<TaskDependenciesData | undefined>(props.target.waits);
+const status = ref<"loading" | "shown" | "failed">(props.dependencies === undefined ? "loading" : "shown");
+const shown = ref<TaskDependenciesData | undefined>(props.dependencies);
 
 watch(
-    () => props.target.waits,
+    () => props.dependencies,
     (waits) => {
         if (waits !== undefined) {
             shown.value = waits;
@@ -47,6 +52,7 @@ function request(): void {
     reload(
         {},
         {
+            only: ["dependencies"],
             onNetworkError: () => {
                 status.value = "failed";
 
@@ -113,8 +119,8 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskDependencyItemData)
     const other = others[item.type];
 
     return direction === "waitsFor"
-        ? `Task ${props.target.number} waits for ${other}`
-        : `${other.charAt(0).toUpperCase()}${other.slice(1)} waits for task ${props.target.number}`;
+        ? `Task ${props.task.number} waits for ${other}`
+        : `${other.charAt(0).toUpperCase()}${other.slice(1)} waits for task ${props.task.number}`;
 }
 </script>
 
@@ -198,7 +204,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskDependencyItemData)
         <template v-if="dialog !== null">
             <TaskDependencyDialog
                 :change="dialog.change"
-                :number="target.number"
+                :number="task.number"
                 :prerequisite="dialog.prerequisite"
                 :choices="actions?.choices ?? []"
                 @close="dialog = null"

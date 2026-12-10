@@ -27,10 +27,10 @@ final class AccountsControllerAccountsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('accounts.accounts'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsPageLayout::COMPONENT)
-                ->has('layout.items', 1)
-                ->where('layout.items.0.label', 'Work')
-                ->where('layout.items.0.account.driver', 'codex')
-                ->where('layout.items.0.account.status', 'unauthenticated')
+                ->has('results.items', 1)
+                ->where('results.items.0.label', 'Work')
+                ->where('results.items.0.account.driver', 'codex')
+                ->where('results.items.0.account.status', 'unauthenticated')
                 ->missing('addForm')
                 ->missing('target')
                 ->etc());
@@ -39,13 +39,13 @@ final class AccountsControllerAccountsGetTest extends GuardedRouteEntryTestCase
     public function test_with_no_account_the_page_lists_none(): void
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts'))
-            ->assertInertia(fn (AssertableInertia $page) => $page->has('layout.items', 0)->etc());
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('results.items', 0)->etc());
     }
 
     public function test_the_listed_accounts_reload_when_the_accounts_change(): void
     {
         $this->actingAs($this->journal->owner()->account('Work')->ownerUser())->get(route('accounts.accounts'))
-            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['results']['listeners'][0]['events']
                 === [PageData::Accounts->eventName()]);
     }
 

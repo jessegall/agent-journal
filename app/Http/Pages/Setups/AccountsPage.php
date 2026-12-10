@@ -4,30 +4,35 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
-use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountSummaryData;
+use App\Accounts\Data\DriverMethodsData;
+use App\Accounts\Data\SignInAttemptData;
 use App\Accounts\Data\SignInReceiptData;
 use App\Drivers\DriverService;
 use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupDriverChoiceData;
 use App\Http\Pages\Setups\Resolvers\AccountItemsDataResolver;
+use App\Http\Pages\Setups\Resolvers\AddAttemptsDataResolver;
+use App\Http\Pages\Setups\Resolvers\AddMethodsDataResolver;
+use App\Http\Pages\Setups\Resolvers\AddRecordsDataResolver;
 use App\Http\Pages\Setups\Resolvers\DriverChoicesDataResolver;
 use App\Http\Pages\Setups\Resolvers\ProjectNotesDataResolver;
 use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Installation\Contracts\AppContext;
 use Illuminate\Support\Str;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -63,8 +68,31 @@ final class AccountsPage extends SetupStepPageLayout
     #[DataCollectionOf(ListPageItemData::class), DataResolver(AccountItemsDataResolver::class, invalidatedBy: [PageData::Accounts])]
     public LiveProp|array $accountItems;
 
-    #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: [PageData::Accounts])]
-    public LiveProp|AccountListData $addForm;
+    /**
+     * @var list<DriverMethodsData>
+     */
+    #[TypeScriptOptional, DataCollectionOf(DriverMethodsData::class), DataResolver(AddMethodsDataResolver::class)]
+    public OptionalProp|array $addMethods;
+
+    /**
+     * @var list<SignInAttemptData>
+     */
+    #[
+        TypeScriptOptional,
+        DataCollectionOf(SignInAttemptData::class),
+        DataResolver(AddAttemptsDataResolver::class, invalidatedBy: [PageData::Accounts]),
+    ]
+    public OptionalProp|array $addAttempts;
+
+    /**
+     * @var list<AccountSummaryData>
+     */
+    #[
+        TypeScriptOptional,
+        DataCollectionOf(AccountSummaryData::class),
+        DataResolver(AddRecordsDataResolver::class, invalidatedBy: [PageData::Accounts]),
+    ]
+    public OptionalProp|array $addRecords;
 
     #[DataResolver(
         SignInReceiptDataResolver::class,
@@ -76,8 +104,8 @@ final class AccountsPage extends SetupStepPageLayout
     #[Hidden, FromContainer(AccountItemsDataResolver::class)]
     public AccountItemsDataResolver $accountReader;
 
-    #[Hidden, FromContainer(AccountAddFormDataResolver::class)]
-    public AccountAddFormDataResolver $addFormReader;
+    #[Hidden, FromContainer(AddRecordsDataResolver::class)]
+    public AddRecordsDataResolver $recordsReader;
 
     #[Hidden, FromContainer(DriverService::class)]
     public DriverService $drivers;
@@ -144,7 +172,7 @@ final class AccountsPage extends SetupStepPageLayout
      */
     private function connectedLine(): string
     {
-        $accounts = $this->addFormReader->resolve()->records;
+        $accounts = $this->recordsReader->resolve();
         $driverLabels = array_map($this->driverLabelOf(...), $accounts);
         $drivers = array_unique($driverLabels);
         $noun = Str::plural('account', count($accounts));

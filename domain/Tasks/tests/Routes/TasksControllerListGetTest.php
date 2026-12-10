@@ -33,12 +33,12 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['q' => 'example', 'filter' => 'open']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(TasksPageLayout::COMPONENT)
-                ->where('layout.search.words', 'example')
-                ->where('layout.total', 1)
-                ->where('layout.items.0.line', 'Journal · Open')
-                ->where('layout.filters.0.label', 'Open')
-                ->where('layout.filters.0.isCurrent', true)
-                ->where('layout.filters.2.isCurrent', false)
+                ->where('filters.search.words', 'example')
+                ->where('results.total', 1)
+                ->where('results.items.0.line', 'Journal · Open')
+                ->where('filters.choices.0.label', 'Open')
+                ->where('filters.choices.0.isCurrent', true)
+                ->where('filters.choices.2.isCurrent', false)
                 ->etc(),
         );
     }
@@ -48,10 +48,10 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.isBlank', true)->etc(),
+            fn (AssertableInertia $page) => $page->where('results.isBlank', true)->etc(),
         );
         $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.isBlank', false)->etc(),
+            fn (AssertableInertia $page) => $page->where('results.isBlank', false)->etc(),
         );
     }
 
@@ -61,7 +61,100 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
         $journal->fixtures(TaskFixtureBuilder::class)->createTask('An example');
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.total', 0)->where('layout.filters.1.isCurrent', true)->etc(),
+            fn (AssertableInertia $page) => $page->where('results.total', 0)->where('filters.choices.1.isCurrent', true)->etc(),
+        );
+    }
+
+    public function test_a_filter_reloads_the_results_and_the_filter_choices_alone(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(TaskFixtureBuilder::class)->createTask('An example');
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->reloadOnly('results', fn (AssertableInertia $reload) => $reload
+                    ->where('results.total', 0)
+                    ->where('results.items', [])
+                    ->missing('frame')
+                    ->missing('selectedKey')
+                    ->etc())
+                ->reloadOnly('filters', fn (AssertableInertia $reload) => $reload
+                    ->where('filters.choices.1.isCurrent', true)
+                    ->missing('results')
+                    ->missing('frame')
+                    ->etc()),
+        );
+    }
+
+    public function test_paging_reloads_only_the_results_and_reads_no_frame_or_filters(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $tasks = $journal->fixtures(TaskFixtureBuilder::class);
+        $tasks->createTask('First');
+        $tasks->createTask('Second');
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->has('frame.forms')
+                ->has('filters.choices')
+                ->reloadOnly('results', fn (AssertableInertia $reload) => $reload
+                    ->has('results.items', 2)
+                    ->where('results.total', 2)
+                    ->missing('frame')
+                    ->missing('filters')
+                    ->missing('selectedKey')
+                    ->etc()),
+        );
+    }
+
+    public function test_a_frame_reload_holds_the_frame_and_counts_no_results(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(TaskFixtureBuilder::class)->createTask('First');
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->reloadOnly('frame', fn (AssertableInertia $reload) => $reload
+                    ->has('frame.title')
+                    ->missing('results')
+                    ->missing('filters')
+                    ->etc()),
+        );
+    }
+
+    public function test_a_page_past_the_last_shows_the_last_page_and_count_and_rows_agree(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $tasks = $journal->fixtures(TaskFixtureBuilder::class);
+        $tasks->createTask('First');
+        $tasks->createTask('Second');
+        $tasks->createTask('Third');
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['page' => 99]))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('results.pager.page', 1)
+                ->where('results.pager.lastPage', 1)
+                ->where('results.total', 3)
+                ->has('results.items', 3)
+                ->etc(),
+        );
+    }
+
+    public function test_a_list_that_matches_nothing_has_one_empty_page_and_no_links(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('results.total', 0)
+                ->where('results.items', [])
+                ->where('results.pager.page', 1)
+                ->where('results.pager.lastPage', 1)
+                ->where('results.pager.first_page_url', null)
+                ->where('results.pager.prev_page_url', null)
+                ->where('results.pager.next_page_url', null)
+                ->where('results.pager.last_page_url', null)
+                ->etc(),
         );
     }
 
@@ -70,7 +163,7 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list'))
-            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['results']['listeners'][0]['events']
                 === [PageData::TasksList->eventName()]);
     }
 
@@ -82,7 +175,7 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->withHeader(SelectProject::HEADER, $projectId)
             ->get(route('tasks.list'))
-            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['results']['listeners'][0]['events']
                 === [PageData::TasksList->eventName()]);
     }
 

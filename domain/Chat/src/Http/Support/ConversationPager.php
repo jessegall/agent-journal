@@ -29,7 +29,7 @@ use Domain\Chat\Data\AgentLogLineData;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatItemsPageData;
-use Domain\Chat\Data\ConversationData;
+use Domain\Chat\Data\ChatMembersData;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Data\MessageTargetData;
 use Domain\Chat\Data\ParticipantData;
@@ -70,30 +70,27 @@ final readonly class ConversationPager
 
     ) {}
 
-    public function pageFor(ChatAgent|null $agent, Inbox $inbox): ConversationData
+    /**
+     * The chat's current members and the capabilities the viewer holds over that same membership.
+     */
+    public function membersOf(Inbox $inbox): ChatMembersData
     {
-        $inboxResource = $inbox->asResource();
+        $actors = $this->activeActorsOf($inbox);
+        $capabilities = $this->capabilitiesOf($this->actors->actor(), count($actors));
 
-        $viewer = $this->actors->actor();
+        return new ChatMembersData(
+            $this->participantsFor($actors),
+            $capabilities->canAdd || $capabilities->canRemove,
+            $capabilities,
+        );
+    }
 
-        $members = $this->membersOf($inbox);
-        $participants = $this->participantsFor($members);
-        $capabilities = $this->capabilitiesOf($viewer, count($members));
-        $reader = $this->viewerModel();
-
-        return ConversationData::from([
-            'inboxId' => $inboxResource->id,
-            'label' => $inboxResource->label,
-            'agentId' => $agent?->agentId,
-            'sessionId' => $agent?->sessionDetails->sessionId,
-            'viewer' => $viewer->text(),
-            'participants' => $participants,
-            'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
-            'capabilities' => $capabilities,
-            'unreadCount' => InboxResolver::one($inboxResource->id)->resolve()->unreadMessageCountOf($reader),
-            'runningCommand' => $this->runningCommand($agent),
-            'debugLines' => $this->debugLinesOf($agent),
-        ]);
+    /**
+     * The viewer's unread messages in the chat.
+     */
+    public function unreadCountOf(Inbox $inbox): int
+    {
+        return $inbox->unreadMessageCountOf($this->viewerModel());
     }
 
     /**
@@ -101,7 +98,7 @@ final readonly class ConversationPager
      *
      * @return list<AgentLogLineData>
      */
-    private function debugLinesOf(ChatAgent|null $agent = null): array
+    public function debugLinesOf(ChatAgent|null $agent = null): array
     {
         $sessionId = $agent?->sessionDetails->sessionId;
 
@@ -423,7 +420,7 @@ final readonly class ConversationPager
         return $this->participants->reader($this->actors->actor());
     }
 
-    private function runningCommand(ChatAgent|null $agent = null): RunningCommandData|Optional
+    public function runningCommand(ChatAgent|null $agent = null): RunningCommandData|Optional
     {
         if ($agent === null) {
             return Optional::create();
@@ -445,7 +442,7 @@ final readonly class ConversationPager
     /**
      * @return list<ActorReference>
      */
-    private function membersOf(Inbox $inbox): array
+    private function activeActorsOf(Inbox $inbox): array
     {
         return [
             ...$inbox->activeActorsOfType(User::class),

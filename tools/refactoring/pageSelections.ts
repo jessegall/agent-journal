@@ -19,7 +19,7 @@ export type Selection = {
 export type UnresolvedSelection = { line: number; trigger: string; reason: string };
 /** The fields a file reads of each prop it shows; "*" when it uses the whole value. */
 export type PropReads = Record<string, string[]>;
-export type FileSelections = { selections: Selection[]; unresolved: UnresolvedSelection[]; reads: PropReads };
+export type FileSelections = { selections: Selection[]; unresolved: UnresolvedSelection[]; reads: PropReads; pages: string[] };
 export type Alias = [prefix: string, folder: string];
 
 /** The pages a component mounted by the app shell reaches: all of them. */
@@ -30,12 +30,14 @@ type Found = { line: number; trigger: string; selected: KeySet; isExcept: boolea
 type Imported = { path: string | null; module: string; name: string };
 type Importers = { imported: Set<string>; registered: Set<string> };
 type Wrapper = { name: string; params: string[] };
-type PropBinding = { key: string; isRef: boolean };
+/** A local holding a prop through useProp, and how many .value reads stand between the local and the prop in a script. */
+type PropBinding = { key: string; valueSteps: number };
 type Scope = { module: Module; modules: Map<string, Module>; params: string[]; wrapper: Wrapper | null };
 type TemplateNode = {
     type: number;
     tag?: string;
     props?: TemplateProp[];
+    content?: { content: string };
     children?: TemplateNode[];
     loc: { start: { line: number } };
 };
@@ -251,7 +253,7 @@ function declareVariable(module: Module, node: ts.VariableDeclaration, initializ
         }
         if (isPropsCall(initializer)) module.propsObjects.add(node.name.text);
         const key = usedPropOf(initializer);
-        if (key !== null) module.propBindings.set(node.name.text, { key, isRef: true });
+        if (key !== null) module.propBindings.set(node.name.text, { key, valueSteps: 2 });
 
         return;
     }
@@ -264,7 +266,7 @@ function declareVariable(module: Module, node: ts.VariableDeclaration, initializ
         }
         if (isPropsCall(initializer)) module.props.add(element.name.text);
         const key = usedPropOf(initializer);
-        if (key !== null && name === "value") module.propBindings.set(element.name.text, { key, isRef: false });
+        if (key !== null && name === "value") module.propBindings.set(element.name.text, { key, valueSteps: 1 });
     }
 }
 
@@ -276,17 +278,20 @@ function usedPropOf(expression: ts.Expression): string | null {
     return expression.expression.text === "useProp" && name !== undefined && ts.isStringLiteralLike(name) ? name.text : null;
 }
 
-/** Records the prop fields a script or template expression reads: props.x.field, a useProp value, page.props.x. */
-function collectReads(module: Module, node: ts.Node): void {
-    const read = readOf(module, node);
+/**
+ * Records the prop fields a script or template expression reads: props.x.field, a useProp value, page.props.x. A
+ * template unwraps one ref by itself, so it reads a useProp local with one .value fewer than a script.
+ */
+function collectReads(module: Module, node: ts.Node, unwrappedSteps: number): void {
+    const read = readOf(module, node, unwrappedSteps);
     if (read !== null) {
         const fields = module.reads.get(read.key) ?? new Set<string>();
         module.reads.set(read.key, fields.add(fieldAfter(read.value)));
     }
-    ts.forEachChild(node, (child) => collectReads(module, child));
+    ts.forEachChild(node, (child) => collectReads(module, child, unwrappedSteps));
 }
 
-function readOf(module: Module, node: ts.Node): { key: string; value: ts.Expression } | null {
+function readOf(module: Module, node: ts.Node, unwrappedSteps: number): { key: string; value: ts.Expression } | null {
     if (ts.isPropertyAccessExpression(node)) {
         const owner = node.expression;
         const isPropsObject = ts.isIdentifier(owner) && module.propsObjects.has(owner.text);
@@ -297,12 +302,14 @@ function readOf(module: Module, node: ts.Node): { key: string; value: ts.Express
     if (!ts.isIdentifier(node) || !isValuePosition(node)) return null;
     const binding = module.propBindings.get(node.text);
     if (binding === undefined) return module.props.has(node.text) ? { key: node.text, value: node } : null;
-    const parent = node.parent;
-    if (!binding.isRef) return { key: binding.key, value: node };
+    let value: ts.Expression = node;
+    for (let step = unwrappedSteps; step < binding.valueSteps; step++) {
+        const parent = value.parent;
+        if (!ts.isPropertyAccessExpression(parent) || parent.name.text !== "value") return null;
+        value = parent;
+    }
 
-    return ts.isPropertyAccessExpression(parent) && parent.name.text === "value"
-        ? { key: binding.key, value: parent }
-        : null;
+    return { key: binding.key, value };
 }
 
 function isValuePosition(node: ts.Identifier): boolean {
@@ -366,6 +373,8 @@ function inspect(module: Module, modules: Map<string, Module>): void {
     module.found = [];
     const scope: Scope = { module, modules, params: [], wrapper: null };
     module.scripts.forEach(({ source, offset }) => inspectNode(source, scope, modules, source, offset));
+    module.reads = new Map();
+    module.scripts.forEach(({ source }) => collectReads(module, source, 0));
     module.template.forEach((node) => inspectElement(node, module, modules));
 }
 
@@ -687,7 +696,11 @@ function keysOfProperty(expression: ts.PropertyAccessExpression, scope: Scope, s
 }
 
 function inspectElement(node: TemplateNode, module: Module, modules: Map<string, Module>): void {
+    if (node.type === 5 && node.content) collectTemplateReads(module, node.content.content);
     if (node.type !== 1) return;
+    for (const prop of node.props ?? []) {
+        if (prop.exp) collectTemplateReads(module, prop.exp.content);
+    }
     const scope: Scope = { module, modules, params: [], wrapper: null };
     const props = node.props ?? [];
     const tag = node.tag ?? "";
@@ -760,6 +773,10 @@ function destinationOfText(text: string | undefined, module: Module): string | n
     return expression === null ? null : destinationOf(unwrap(expression), module);
 }
 
+function collectTemplateReads(module: Module, text: string): void {
+    collectReads(module, ts.createSourceFile("binding.ts", text, ts.ScriptTarget.Latest, true), 1);
+}
+
 function inspectHandler(text: string, line: number, module: Module, modules: Map<string, Module>): void {
     const source = ts.createSourceFile("handler.ts", text, ts.ScriptTarget.Latest, true);
     inspectNode(source, { module, modules, params: [], wrapper: null }, modules, source, line - 1);
@@ -805,7 +822,7 @@ function pagesOf(path: string, importers: Map<string, Importers>): string[] {
 function reportOf(module: Module, importers: Map<string, Importers>): FileSelections {
     const pages = pagesOf(module.path, importers);
     const reads = Object.fromEntries([...module.reads].map(([key, fields]) => [key, [...fields].sort()]));
-    const report: FileSelections = { selections: [], unresolved: [], reads };
+    const report: FileSelections = { selections: [], unresolved: [], reads, pages };
     for (const found of [...module.found].sort((first, second) => first.line - second.line)) {
         const { line, trigger, selected } = found;
         report.selections.push({

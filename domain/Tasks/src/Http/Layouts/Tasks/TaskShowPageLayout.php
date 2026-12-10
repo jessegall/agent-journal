@@ -8,8 +8,12 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use Domain\Tasks\Http\Pages\Tasks\Data\TaskPageTargetData;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskPageTargetDataResolver;
+use Domain\Tasks\Data\TaskActionsData;
+use Domain\Tasks\Data\TaskDependenciesData;
+use Domain\Tasks\Http\Pages\Tasks\Data\TaskHeaderData;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskActionsDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskDependenciesDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskHeaderDataResolver;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -24,8 +28,23 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class TaskShowPageLayout extends TasksPageLayout implements ChildPage, TabPageProvider
 {
-    #[DataResolver(TaskPageTargetDataResolver::class)]
-    public ClosureLazy|TaskPageTargetData $target;
+    /**
+     * The task the page is about: its header and tabs, kept while its tabs change.
+     */
+    #[DataResolver(TaskHeaderDataResolver::class)]
+    public ClosureLazy|TaskHeaderData $task;
+
+    /**
+     * What the caller may do with the task now, beside its header.
+     */
+    #[DataResolver(TaskActionsDataResolver::class)]
+    public ClosureLazy|TaskActionsData $actions;
+
+    /**
+     * The task's waits both ways, shown in its header and on its Waits tab.
+     */
+    #[DataResolver(TaskDependenciesDataResolver::class)]
+    public ClosureLazy|TaskDependenciesData $dependencies;
 
     #[Hidden, FromContainer(TaskRequest::class)]
     public TaskRequest $request;

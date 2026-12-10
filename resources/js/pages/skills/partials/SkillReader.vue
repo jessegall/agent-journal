@@ -74,14 +74,14 @@ function names(profiles: SkillProfileAccess[]): string {
 
 function turn(isOn: boolean): void {
     sendPageAction(isOn ? skillOn(skill.value.key) : skillOff(skill.value.key), {}, {
-        only: ["layout", "target"],
+        only: ["results", "selectedKey", "target"],
         onSuccess: () => (turnedOff.value = !isOn),
     });
 }
 
 function choose(profile: SkillProfileAccess, selected: SkillAccess): void {
     sendPageAction(skillAccess({ skill: skill.value.key, profile: profile.profileKey }), { access: selected }, {
-        only: ["layout", "target"],
+        only: ["results", "selectedKey", "target"],
     });
 }
 </script>

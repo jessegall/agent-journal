@@ -10,44 +10,55 @@ import LineCommentable from "./partials/LineCommentable.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuTrigger from "@components/menu/MenuTrigger.vue";
 import Button from "@components/button/Button.vue";
-import type { DocumentCommentsSectionData } from "@generated/types/documents";
+import type { DocumentBodyData, DocumentCommentContextData, DocumentFeedbackSectionData } from "@generated/types/documents";
+import type { TextCommentView } from "@generated/types/comments";
 import { lineDraftId, newLineDraft, sendLineComment } from "@domain/documents/components/display/lineComments";
 import type { LineDraft } from "@domain/documents/components/display/lineComments";
+import { openFeedback } from "./annotations";
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a
  * block, and the bar opens under it. A comment names the lines of the revision read, its draft is kept for those lines,
- * and a failed send offers Retry.
+ * and a failed send offers Retry. The comments drawn under the blocks are the annotations the page passes in.
  */
-const props = defineProps<DocumentCommentsSectionData>();
+const props = defineProps<{
+    documentText: DocumentBodyData;
+    commentContext: DocumentCommentContextData;
+    annotations: TextCommentView[];
+    feedbackChoices?: DocumentFeedbackSectionData;
+}>();
 const recordProps = useRecordProps();
 
 const state = ref<"idle" | "sending" | "failed">("idle");
 const drafts = reactive(new Map<string, LineDraft>());
 const feedback = useTemplateRef<HTMLElement>("feedback");
-const hasFeedback = computed(() => props.feedbackAddress !== null && props.recipients.length > 0);
+const blocks = computed(() => props.documentText.blocks);
+const revision = computed(() => props.documentText.revision);
+const target = computed(() => props.commentContext.comments.target);
 
 /** The place, from one, of the block that holds a line of the revision. */
 function blockOf(line: number): number {
-    return props.blocks.findIndex((block) => line >= block.firstLine && line <= block.lastLine) + 1;
+    return blocks.value.findIndex((block) => line >= block.firstLine && line <= block.lastLine) + 1;
 }
 
-const commentedBlocks = computed(() => [...new Set(props.threads.map((thread) => blockOf(thread.lastLine)))]);
+const commentedBlocks = computed(() => [
+    ...new Set(props.annotations.map((annotation) => blockOf(annotation.anchor.lastLine))),
+]);
 
 /** The first line of the first chosen block and the last line of the last. */
 function linesOf(from: number, to: number): { first: number; last: number } {
-    return { first: props.blocks[from - 1].firstLine, last: props.blocks[to - 1].lastLine };
+    return { first: blocks.value[from - 1].firstLine, last: blocks.value[to - 1].lastLine };
 }
 
 function textOf(from: number, to: number): string {
-    return props.blocks
+    return blocks.value
         .slice(from - 1, to)
         .map((block) => block.text)
         .join(" ");
 }
 
-function threadsEndingAt(block: number) {
-    return props.threads.filter((thread) => blockOf(thread.lastLine) === block);
+function annotationsEndingAt(block: number) {
+    return props.annotations.filter((annotation) => blockOf(annotation.anchor.lastLine) === block);
 }
 
 function rangeWords(first: number, last: number): string {
@@ -57,7 +68,7 @@ function rangeWords(first: number, last: number): string {
 /** The draft for the lines of these blocks of this revision, made the first time it is asked for. */
 function draftFor(from: number, to: number): LineDraft {
     const { first, last } = linesOf(from, to);
-    const id = lineDraftId(props.target, props.revision, first, last);
+    const id = lineDraftId(target.value, revision.value, first, last);
     const existing = drafts.get(id);
 
     if (existing !== undefined) {
@@ -73,10 +84,11 @@ function draftFor(from: number, to: number): LineDraft {
 function send(from: number, to: number, close: () => void): void {
     const { first, last } = linesOf(from, to);
     state.value = "sending";
-    sendLineComment(props.commentAddress, props.target, props.revision, first, last, draftFor(from, to), {
+    const address = props.commentContext.commentAddress;
+    sendLineComment(address, target.value, revision.value, first, last, draftFor(from, to), {
         only: recordProps,
         onSent: () => {
-            drafts.delete(lineDraftId(props.target, props.revision, first, last));
+            drafts.delete(lineDraftId(target.value, revision.value, first, last));
             state.value = "idle";
             close();
         },
@@ -84,14 +96,10 @@ function send(from: number, to: number, close: () => void): void {
     });
 }
 
-function sendFeedback(recipientId: string, from: number, to: number): void {
-    if (props.feedbackAddress === null) {
-        return;
-    }
-
+function sendFeedback(address: string, recipientId: string, from: number, to: number): void {
     const { first, last } = linesOf(from, to);
     router.post(
-        props.feedbackAddress,
+        address,
         { agent: recipientId, first_line: first, last_line: last },
         {
             preserveScroll: true,
@@ -123,15 +131,15 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
                 ></Block>
             </template>
             <template #thread="{ line }">
-                <template v-for="thread in threadsEndingAt(line)" :key="thread.id">
+                <template v-for="annotation in annotationsEndingAt(line)" :key="annotation.comment.id">
                     <CommentThread
-                        :author="thread.author"
-                        :name="thread.recipient ?? ''"
-                        :lines="rangeWords(thread.firstLine, thread.lastLine)"
-                        :text="thread.text"
-                        :is-sent="thread.readBy !== undefined"
+                        :author="`${annotation.comment.authorType} ${annotation.comment.authorId}`"
+                        name=""
+                        :lines="rangeWords(annotation.anchor.firstLine, annotation.anchor.lastLine)"
+                        :text="annotation.comment.body"
+                        :is-sent="false"
                         :replies="[]"
-                        :has-receipt="thread.readBy !== undefined"
+                        :has-receipt="false"
                         :can-reply="false"
                         :can-open-chat="false"
                     />
@@ -147,17 +155,17 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
                         @send="send(from, to, close)"
                         @cancel="close"
                     >
-                        <template v-if="hasFeedback">
-                            <div ref="feedback">
-                                <MenuTrigger variant="field" label="Send feedback to">
-                                    <template v-for="recipient in recipients" :key="recipient.id">
-                                        <MenuItem @click="sendFeedback(recipient.id, from, to)">{{
+                        <div ref="feedback">
+                            <MenuTrigger variant="field" label="Send feedback to" keeps-open-without-items @opened="openFeedback">
+                                <template v-if="feedbackChoices !== undefined">
+                                    <template v-for="recipient in feedbackChoices.recipients" :key="recipient.id">
+                                        <MenuItem @click="sendFeedback(feedbackChoices.address, recipient.id, from, to)">{{
                                             recipient.name
                                         }}</MenuItem>
                                     </template>
-                                </MenuTrigger>
-                            </div>
-                        </template>
+                                </template>
+                            </MenuTrigger>
+                        </div>
                     </CommentBar>
                     <template v-if="state === 'failed'">
                         <RetryNotice>

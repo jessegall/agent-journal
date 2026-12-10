@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import RichText from "@components/Text/RichText.vue";
-import type { TaskBriefExcerpt, TaskPageTargetData } from "@generated/types/tasks";
+import type { TaskBriefExcerpt } from "@generated/types/tasks";
 
 /**
  * A task's Brief tab: the brief drawn from its Markdown, or the part of it a search found, or that the part is gone.
  */
 defineOptions({ inheritAttrs: false });
-defineProps<{ target: TaskPageTargetData; excerpt?: TaskBriefExcerpt }>();
+defineProps<{ brief?: string; excerpt?: TaskBriefExcerpt }>();
 </script>
 
 <template>
@@ -16,7 +16,7 @@ defineProps<{ target: TaskPageTargetData; excerpt?: TaskBriefExcerpt }>();
     <template v-else-if="excerpt">
         <p class="text-body whitespace-pre-wrap text-text-2 [overflow-wrap:anywhere]" data-task-brief>{{ excerpt.text }}</p>
     </template>
-    <template v-else>
-        <RichText class="text-body [overflow-wrap:anywhere]" :html="target.briefHtml" data-task-brief />
+    <template v-else-if="brief !== undefined">
+        <RichText class="text-body [overflow-wrap:anywhere]" :html="brief" data-task-brief />
     </template>
 </template>

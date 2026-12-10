@@ -25,7 +25,12 @@ let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
 const projectDialogProps = shallowRef<Partial<Pick<ProjectsPageLayout, "exportItems" | "githubAccount">>>({});
-const reloads: Array<{ only: string[]; onSuccess: () => Promise<void>; onFinish: () => void }> = [];
+const reloads: Array<{
+    only: string[];
+    onSuccess: () => void;
+    onFinish: () => void;
+    onNetworkError: () => unknown;
+}> = [];
 enableAutoUnmount(afterEach);
 
 /** The accounts the start offers: both signed in, or none while no account is signed in. */
@@ -67,6 +72,7 @@ vi.mock("@inertiajs/vue3", () => ({
     router: {
         visit: (url: string) => visits.push(url),
         reload: (options: (typeof reloads)[number]) => reloads.push(options),
+        replaceProp: () => undefined,
         on: () => () => undefined,
     },
     useHttp: () => ({ processing: false }),
@@ -247,16 +253,11 @@ describe("the New chat form", () => {
 
         expect(view.find("[data-new-chat-project]").exists()).toBe(false);
         await view.get("[data-create-project]").trigger("click");
-        expect(reloads[0].only).toEqual(["exportItems", "exportAttempt", "githubAccount"]);
-
-        projectDialogProps.value = {
-            exportItems: [],
-            githubAccount: { isConnected: false },
-        };
-        await reloads[0].onSuccess();
-        reloads[0].onFinish();
         await flushPromises();
         expect(document.body.querySelector("[data-add-project-dialog]")).not.toBeNull();
+        expect(reloads).toHaveLength(0);
+
+        projectDialogProps.value = { exportItems: [] };
 
         view.getComponent(AddProjectDialog).vm.$emit("linked", "new-export");
         projectDialogProps.value = {
@@ -281,6 +282,26 @@ describe("the New chat form", () => {
         });
         await view.get("form").trigger("submit");
         expect(posts[0].body.mainProjectId).toBe("project-new");
+    });
+
+    it("reads only the account when the repository way is entered, and offers a retry when that read is lost", async () => {
+        const view = form();
+        await view.setProps({ projectChoices: [] });
+        await view.get("[data-create-project]").trigger("click");
+        await flushPromises();
+        (document.body.querySelector('[data-way="repository"]') as HTMLElement).click();
+        await flushPromises();
+
+        expect(reloads.map((reload) => reload.only)).toEqual([["githubAccount"]]);
+        expect(document.body.querySelector("[data-panel-loading]")).not.toBeNull();
+
+        reloads[0].onNetworkError();
+        await flushPromises();
+        expect(document.body.querySelector("[data-panel-failed]")).not.toBeNull();
+
+        (document.body.querySelector("[data-panel-retry]") as HTMLElement).click();
+        await flushPromises();
+        expect(reloads.map((reload) => reload.only)).toEqual([["githubAccount"], ["githubAccount"]]);
     });
 
     it("starts on another account with that account's own model and effort once it is chosen", async () => {

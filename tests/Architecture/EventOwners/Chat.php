@@ -9,7 +9,10 @@ use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Events\ActivityMarkShown;
+use Domain\Chat\Events\ChatCommandChanged;
+use Domain\Chat\Events\ChatMembersChanged;
 use Domain\Chat\Events\ChatMessageChanged;
+use Domain\Chat\Events\ChatUnreadChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Events\DockedSourceChanged;
 use Domain\Chat\Events\MessagePinRemoved;
@@ -59,6 +62,27 @@ return [
         'migrated' => false,
         'builders' => [
             'domain/Chat/src/Listeners/BroadcastDockedSourceChange.php',
+        ],
+    ],
+    ChatUnreadChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'builders' => [
+            'domain/Chat/src/Listeners/BroadcastChatUnread.php',
+        ],
+    ],
+    ChatMembersChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'builders' => [
+            'domain/Chat/src/Listeners/BroadcastChatMembers.php',
+        ],
+    ],
+    ChatCommandChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'builders' => [
+            'domain/Chat/src/Listeners/BroadcastChatCommand.php',
         ],
     ],
     ActivityMarkShown::class => [

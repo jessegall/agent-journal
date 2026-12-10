@@ -5,8 +5,17 @@ import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
 import Accounts from "./Accounts.vue";
 
 const post = vi.hoisted(() => vi.fn());
+const reload = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn(), on: vi.fn() }, usePage: () => ({ flash: {} }) }));
+vi.mock("@inertiajs/vue3", () => ({
+    router: { post, reload, replaceProp: vi.fn(), visit: vi.fn(), on: vi.fn() },
+    usePage: () => ({ flash: {} }),
+}));
+
+vi.mock("@/composables/protectedView", () => ({
+    protectedViewGeneration: { value: 0 },
+    trackProtectedRead: () => () => undefined,
+}));
 
 const cursor = {
     runId: "01J0000000000000000000RUN1",
@@ -34,10 +43,16 @@ const page = {
     continueChoice: "continue",
     skipLabel: "Skip for now",
     accountItems: [],
-    addForm: { records: [], attempts: [], methods: [{ driver: "claude-code", methods: [] }] },
     signInReceipt: null,
 };
-const stubs = { AddAccountWizard: true, DriverIcon: true };
+const wizardProps = {
+    addMethods: [{ driver: "claude-code", methods: [] }],
+    addAttempts: [],
+    addRecords: [],
+};
+const stubs = { AddAccountWizard: true, DriverIcon: true, Dialog: { template: "<div><slot /></div>" } };
+
+type Visit = { only: string[]; onSuccess: () => void; onNetworkError: () => boolean };
 
 describe("the accounts step", () => {
     it("offers to skip while no account is there, and moves on with the revision it shows", async () => {
@@ -52,12 +67,46 @@ describe("the accounts step", () => {
         });
     });
 
-    it("opens the add-account wizard on the driver whose card is chosen", async () => {
+    it("reads nothing of the wizard while its dialog is closed", () => {
+        reload.mockClear();
+        const view = mount(Accounts, { props: page, global: { stubs } });
+
+        expect(reload).not.toHaveBeenCalled();
+        expect(view.findComponent(AddAccountWizard).exists()).toBe(false);
+    });
+
+    it("opens the add-account wizard on the driver whose card is chosen once its three reads are there", async () => {
+        reload.mockClear();
         const view = mount(Accounts, { props: page, global: { stubs } });
 
         await view.get('[data-setup-driver="claude-code"]').trigger("click");
 
-        expect(view.getComponent(AddAccountWizard).props("request")).toEqual({ kind: "driver", driver: "claude-code" });
+        expect(reload).toHaveBeenCalledTimes(1);
+        expect(reload.mock.calls[0][0].only).toEqual(["addMethods", "addAttempts", "addRecords"]);
+        expect(view.find("[data-wizard-opening]").exists()).toBe(true);
+
+        await view.setProps(wizardProps);
+        (reload.mock.calls[0][0] as Visit).onSuccess();
+        await view.vm.$nextTick();
+
+        const wizard = view.getComponent(AddAccountWizard);
+        expect(wizard.props("request")).toEqual({ kind: "driver", driver: "claude-code" });
+        expect(wizard.props("methods")).toEqual(wizardProps.addMethods);
+        expect(wizard.props("accountFormKey")).toBe("addAttempts");
+    });
+
+    it("offers Retry when the read is lost, and reads the three together again", async () => {
+        reload.mockClear();
+        const view = mount(Accounts, { props: page, global: { stubs } });
+
+        await view.get('[data-setup-driver="claude-code"]').trigger("click");
+        (reload.mock.calls[0][0] as Visit).onNetworkError();
+        await view.vm.$nextTick();
+        await view.get("[data-wizard-retry]").trigger("click");
+
+        expect(reload).toHaveBeenCalledTimes(2);
+        expect(reload.mock.calls[1][0].only).toEqual(["addMethods", "addAttempts", "addRecords"]);
+        expect(view.findComponent(AddAccountWizard).exists()).toBe(false);
     });
 
     it("names each driver by whose account it takes, and notes the projects that need no account", () => {

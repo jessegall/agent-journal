@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@layouts/listPage.fixture";
 import Index from "./Index.vue";
 import TaskShow from "./partials/TaskShow.vue";
-import type { TaskPageTargetData } from "@generated/types/tasks";
+import type { TaskActionsData, TaskHeaderData } from "@generated/types/tasks";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -25,36 +25,38 @@ const row = {
 
 const provided = vi.hoisted(() => [] as string[]);
 
-vi.mock("@shared/hostKey", async (original) => {
-    const actual = await original<typeof import("@shared/hostKey")>();
+vi.mock("@shared/useRecordQuery", async (original) => {
+    const actual = await original<typeof import("@shared/useRecordQuery")>();
 
     return {
         ...actual,
-        provideHostKey: (propName: string) => {
-            provided.push(propName);
-            actual.provideHostKey(propName);
+        provideRecordQuery: (only: string[], address?: () => string) => {
+            provided.push(...only);
+            actual.provideRecordQuery(only, address);
         },
     };
 });
 
 describe("the Tasks page", () => {
     it("draws the tasks its page object lays out", () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ items: [row] }) } });
+        const view = mount(Index, { props: listPageLayout({ items: [row] }) });
 
         expect(view.get("[data-list-page-row='12']").text()).toContain("In focus of Agent 2");
         expect(view.get("[data-tasks] a").attributes("href")).toBe("/tasks/12");
     });
 
     it("keeps the task reloading after a form on one of its tabs sends", () => {
-        const target = { number: "12", tabs: [], waits: { waitsFor: [], holdsUp: [] } } as unknown as TaskPageTargetData;
+        const task = { number: "12", tabs: [] } as unknown as TaskHeaderData;
+        const actions = { offersStart: false } as TaskActionsData;
+        const dependencies = { waitsFor: [], holdsUp: [] };
         const tabComponent = { owner: "Tasks", path: "pages/tasks/TaskBriefTab" };
 
         mount(TaskShow, {
-            props: { target, tab: "brief", tabComponent },
+            props: { task, actions, dependencies, tab: "brief", tabComponent },
             global: { stubs: { Reader: true } },
         });
 
         // A form on a tab, such as a task's waits, reloads the task after it sends, so the change shows.
-        expect(provided).toContain("target");
+        expect(provided).toEqual(expect.arrayContaining(["task", "actions", "dependencies"]));
     });
 });

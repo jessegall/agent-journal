@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Http\Enums\PageData;
 use App\Messages\Models\MessageReadEntry;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Chat\Events\ChatUnreadChanged;
 use Domain\Chat\Tests\TestCase;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -33,5 +36,20 @@ final class ReadShownMessagesTest extends TestCase
 
         $this->assertSame(2, MessageReadEntry::query()->whereIn('message_id', [$first->id, $second->id])->count());
         $this->assertSame(0, MessageReadEntry::query()->where('message_id', $unshown->id)->count());
+    }
+
+    public function test_reading_changes_the_unread_count_of_that_chat_alone(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $message = $this->journal->postMessage('Planner', $inbox, 'Which port?');
+        Event::fake([ChatUnreadChanged::class]);
+
+        $this->journal->actAs('Owner')->run(new ReadShownMessagesCommand($inbox->id, [$message->id]));
+
+        Event::assertDispatched(
+            ChatUnreadChanged::class,
+            fn (ChatUnreadChanged $changed) => $changed->eventName() === PageData::ChatUnread->eventNameFor($inbox->id),
+        );
     }
 }

@@ -32,7 +32,8 @@ final class DocumentsControllerDocumentHistoryGetTest extends GuardedRouteEntryT
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('tab', 'history')
                 ->has('history')
-                ->missing('text')
+                ->missing('documentText')
+                ->missing('comments')
                 ->etc());
     }
 

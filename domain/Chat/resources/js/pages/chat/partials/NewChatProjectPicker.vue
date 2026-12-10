@@ -3,12 +3,11 @@ import Button from "@components/button/Button.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
-import HintText from "@components/Text/HintText.vue";
 import type { NewChatPage } from "@generated/types/chat";
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@shared/appContext";
 import type { ProjectsPageLayout } from "@shared/CoreTypes";
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import type { useProjectChoices } from "../../../composables/useProjectChoices";
 
 const props = defineProps<{
@@ -17,12 +16,12 @@ const props = defineProps<{
     disabled: boolean;
 }>();
 
-const page = usePage<Partial<Pick<ProjectsPageLayout, "exportItems" | "exportAttempt" | "githubAccount">>>();
+const page = usePage<
+    Partial<Pick<ProjectsPageLayout, "exportItems" | "exportAttempt" | "exportAvailability" | "githubAccount">>
+>();
 const { viewer } = useAppContext();
 const canCreate = computed(() => viewer.value.type === "owner");
 const dialog = useTemplateRef("projectDialog");
-const isLoading = ref(false);
-const loadFailed = ref(false);
 const projectOptions = computed(() =>
     props.projects.map((project) => ({ value: project.id, label: project.label, item: project.item })),
 );
@@ -45,42 +44,9 @@ watch([() => props.projects, () => page.props.exportItems, linkedFolderId], ([pr
     }
 });
 
-function refuseOpen(): false {
-    loadFailed.value = true;
-
-    return false;
-}
-
+/** Opening draws the dialog's shell alone; it reads the folders, the account or the import when its way is entered. */
 function openDialog(): void {
-    loadFailed.value = false;
-
-    if (dialog.value !== null) {
-        dialog.value.open();
-
-        return;
-    }
-
-    isLoading.value = true;
-    router.reload({
-        only: ["exportItems", "exportAttempt", "githubAccount"],
-        preserveErrors: true,
-        onSuccess: async () => {
-            await nextTick();
-            if (dialog.value === null) {
-                loadFailed.value = true;
-
-                return;
-            }
-
-            dialog.value.open();
-        },
-        onError: refuseOpen,
-        onNetworkError: refuseOpen,
-        onHttpException: refuseOpen,
-        onFinish: () => {
-            isLoading.value = false;
-        },
-    });
+    dialog.value?.open();
 }
 </script>
 
@@ -100,22 +66,19 @@ function openDialog(): void {
             <Button
                 variant="bordered"
                 :disabled="disabled"
-                :pending="isLoading"
                 data-create-project
                 @click="openDialog"
             >
                 Create project
             </Button>
         </template>
-        <template v-if="loadFailed">
-            <HintText role="status">Could not open Add project. Try again.</HintText>
-        </template>
     </SettingItem>
-    <template v-if="canCreate && page.props.exportItems && page.props.githubAccount">
+    <template v-if="canCreate">
         <AddProjectDialog
             ref="projectDialog"
             :exports="page.props.exportItems"
             :attempt="page.props.exportAttempt ?? null"
+            :availability="page.props.exportAvailability"
             :github-account="page.props.githubAccount"
             :refresh-props="['projectChoices']"
             open-label="Use this project"

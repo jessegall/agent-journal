@@ -30,8 +30,8 @@ final class ScriptTemplatesControllerTemplatesGetTest extends TestCase
         $journal->get('scripts.templates')
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('scripts/Templates')
-                ->where('layout.items.0.label', $template->name)
-                ->where('layout.items.0.href', route('scripts.template', ['template' => $template->id], false))
+                ->where('results.items.0.label', $template->name)
+                ->where('results.items.0.href', route('scripts.template', ['template' => $template->id], false))
                 ->missing('target'));
     }
 

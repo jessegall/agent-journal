@@ -34,7 +34,11 @@ final class DocumentsControllerDocumentLinksGetTest extends GuardedRouteEntryTes
                 ->where('links.source', "doc {$call->parameters['document']}")
                 ->where('links.linkUrl', route('links.add', absolute: false))
                 ->where('links.unlinkUrl', route('links.remove', absolute: false))
-                ->missing('text')
+                ->has('record.tabs')
+                ->missing('documentText')
+                ->missing('commentContext')
+                ->missing('comments')
+                ->missing('feedbackChoices')
                 ->etc());
     }
 

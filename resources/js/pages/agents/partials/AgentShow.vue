@@ -75,7 +75,7 @@ function stopAgent(): void {
         onAccepted: () => (refusal.value = ""),
         onRefused: (reason) => (refusal.value = reason ?? ""),
         onUncertain: () => (refusal.value = "Could not confirm the change to the agent."),
-    }, ["layout", "agent", "liveSessionId", "actions"]);
+    }, ["results", "selectedKey", "agent", "liveSessionId", "actions"]);
 }
 
 function deleteAgent(): void {
@@ -86,7 +86,7 @@ function deleteAgent(): void {
         onAccepted: () => (refusal.value = ""),
         onRefused: (reason) => (refusal.value = reason ?? ""),
         onUncertain: () => (refusal.value = "Could not confirm the change to the agent."),
-    }, ["layout", "agent", "liveSessionId", "actions"]);
+    }, ["results", "selectedKey", "agent", "liveSessionId", "actions"]);
 }
 </script>
 

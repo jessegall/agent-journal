@@ -33,13 +33,13 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.agent-activity', $values))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
-                ->where('chat.selectedInboxId', $inbox->id)
+                ->where('conversation.selectedInboxId', $inbox->id)
                 ->where('panel.key', 'activity')
                 ->where('panel.agentId', $agent->id)
                 ->where('panel.component.path', 'components/toolLog/AgentActivityView')
                 ->where('activity.agentName', 'Agent 2')
                 ->has('activity.items', 0)
-                ->where('agent.id', $agent->id)
+                ->where('target.id', $agent->id)
                 ->etc());
     }
 

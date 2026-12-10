@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use App\Http\Attributes\DataResolver;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskBriefDataResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,6 +17,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class TaskBriefPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.brief';
+
+    /**
+     * The brief as safe HTML: its Markdown drawn, nothing in it run.
+     */
+    #[DataResolver(TaskBriefDataResolver::class)]
+    public ClosureLazy|string $brief;
 
     public static function key(): string
     {

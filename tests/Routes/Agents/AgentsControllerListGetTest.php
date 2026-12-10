@@ -30,7 +30,7 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
         $this->journal->owner()->installProfiles()->setupsSetAside();
 
         $this->actingAs($this->journal->ownerUser())->get(route('agents.list'))
-            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['results']['listeners'][0]['events']
                 === [PageData::AgentsList->eventName()]);
     }
 
@@ -42,7 +42,7 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->withHeader(SelectProject::HEADER, $projectId)
             ->get(route('agents.list'))
-            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['results']['listeners'][0]['events']
                 === [PageData::AgentsList->eventNameFor($projectId)]);
     }
 
@@ -52,8 +52,8 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route('agents.list'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
-                ->where('layout.items', $this->labelsAre(['Writer']))
-                ->missing('layout.slotComponent')
+                ->where('results.items', $this->labelsAre(['Writer']))
+                ->missing('frame.slotComponent')
                 ->missing('agent'),
         );
     }
@@ -67,10 +67,10 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
         $searched = route('agents.list', ['filter' => $all, 'q' => 'Retir']);
 
         $this->actingAs($this->journal->ownerUser())->get($everyAgent)->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.items', $this->labelsAre(['Retired', 'Writer'])),
+            fn (AssertableInertia $page) => $page->where('results.items', $this->labelsAre(['Retired', 'Writer'])),
         );
         $this->get($searched)->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.items', $this->labelsAre(['Retired'])),
+            fn (AssertableInertia $page) => $page->where('results.items', $this->labelsAre(['Retired'])),
         );
     }
 

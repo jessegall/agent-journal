@@ -19,6 +19,8 @@ use Domain\Chat\Enums\AgentLogLineType;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Support\ChatAgentCatalogue;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
+use Illuminate\Database\Connection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -46,12 +48,79 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
-                ->where('chat.selectedInboxId', $inbox->id)
-                ->where('chat.selectedAgentId', $this->journal->agentCalled('Agent 2')->id)
-                ->where('chat.conversation.inboxId', $inbox->id)
-                ->where('chat.conversation.agentId', $this->journal->agentCalled('Agent 2')->id)
+                ->where('conversation.selectedInboxId', $inbox->id)
+                ->where('conversation.selectedAgentId', $this->journal->agentCalled('Agent 2')->id)
+                ->where('unreadCount', 0)
+                ->has('members.participants', 2)
+                ->missing('chat')
                 ->where('panel', null)
                 ->etc());
+    }
+
+    public function test_each_part_of_the_chat_reloads_alone(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.show', ['chat' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('debugLines')
+                ->reloadOnly('conversation', fn (AssertableInertia $reload) => $reload
+                    ->where('conversation.selectedInboxId', $inbox->id)
+                    ->missingAll(['members', 'unreadCount', 'runningCommand', 'debugLines'])
+                    ->etc())
+                ->reloadOnly('members', fn (AssertableInertia $reload) => $reload
+                    ->has('members.participants', 2)
+                    ->where('members.capabilities.canLeave', true)
+                    ->missingAll(['conversation', 'unreadCount', 'debugLines'])
+                    ->etc())
+                ->reloadOnly('unreadCount', fn (AssertableInertia $reload) => $reload
+                    ->where('unreadCount', 0)
+                    ->missingAll(['conversation', 'members', 'debugLines'])
+                    ->etc())
+                ->reloadOnly('runningCommand', fn (AssertableInertia $reload) => $reload
+                    ->where('runningCommand', null)
+                    ->missingAll(['conversation', 'members', 'unreadCount', 'debugLines'])
+                    ->etc())
+                ->reloadOnly('debugLines', fn (AssertableInertia $reload) => $reload
+                    ->has('debugLines', 0)
+                    ->missingAll(['conversation', 'members', 'unreadCount'])
+                    ->etc()));
+    }
+
+    public function test_the_unread_count_reads_no_history_and_no_session(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+        $connection = DB::connection();
+        $connection->enableQueryLog();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.show', ['chat' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->tap(fn () => $connection->flushQueryLog())
+                ->reloadOnly('unreadCount', function (AssertableInertia $reload) use ($connection): void {
+                    $this->assertSame([], self::readsOf($connection, 'chat_messages'));
+                    $this->assertSame([], self::readsOf($connection, 'agent_sessions'));
+                    $this->assertSame([], self::readsOf($connection, 'agents'));
+                    $reload->where('unreadCount', 0)->etc();
+                })->etc());
+    }
+
+    /**
+     * The select queries the connection ran that hold the text.
+     *
+     * @return list<string>
+     */
+    private static function readsOf(Connection $connection, string $text): array
+    {
+        $queries = array_column($connection->getQueryLog(), 'query');
+        $reads = array_filter($queries, static fn (string $query) => str_starts_with(strtolower($query), 'select'));
+
+        return array_values(array_filter($reads, static fn (string $query) => str_contains($query, $text)));
     }
 
     public function test_the_host_admits_distinct_history_props_for_two_occurrences(): void
@@ -115,7 +184,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
-                ->where('chat.addAccountAddress', route('accounts.new', [], false))
+                ->where('conversation.addAccountAddress', route('accounts.new', [], false))
                 ->etc());
     }
 
@@ -128,7 +197,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
-                ->missing('chat.addAccountAddress')
+                ->missing('conversation.addAccountAddress')
                 ->etc());
     }
 
@@ -160,11 +229,14 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
-                ->where('chat.conversation.debugLines.0.type', AgentLogLineType::TurnFailed->value)
-                ->where('chat.conversation.debugLines.0.detail', $failure->category->label())
-                ->where('chat.conversation.debugLines.0.reason', $failure->reason)
-                ->where('chat.selectedAgents.0.status.label', ChatAgentCatalogue::RECOVERY_LABEL)
-                ->where('chat.selectedAgents.0.status.reason', $failure->reason)
+                ->missing('debugLines')
+                ->where('conversation.selectedAgents.0.status.label', ChatAgentCatalogue::RECOVERY_LABEL)
+                ->where('conversation.selectedAgents.0.status.reason', $failure->reason)
+                ->reloadOnly('debugLines', fn (AssertableInertia $diagnostics) => $diagnostics
+                    ->where('debugLines.0.type', AgentLogLineType::TurnFailed->value)
+                    ->where('debugLines.0.detail', $failure->category->label())
+                    ->where('debugLines.0.reason', $failure->reason)
+                    ->etc())
                 ->etc());
     }
 

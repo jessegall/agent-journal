@@ -2,30 +2,56 @@
 import { router } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentCommentsSectionData } from "@generated/types/documents";
+import type { TextCommentView } from "@generated/types/comments";
+import type { DocumentBodyData, DocumentCommentContextData, DocumentFeedbackSectionData } from "@generated/types/documents";
 import DocumentComments from "./DocumentComments.vue";
 import { lineDraftId } from "@domain/documents/components/display/lineComments";
 
-function part(overrides: Partial<DocumentCommentsSectionData> = {}): DocumentCommentsSectionData {
+type Props = {
+    documentText: DocumentBodyData;
+    commentContext: DocumentCommentContextData;
+    annotations: TextCommentView[];
+    feedbackChoices?: DocumentFeedbackSectionData;
+};
+
+function part(overrides: Partial<Props> = {}): Props {
     return {
-        revision: "3",
-        target: "doc 7",
-        commentAddress: "/comments",
-        blocks: [1, 2, 3, 4].map((line) => ({
-            type: "paragraph",
-            text: `Line ${line}`,
-            html: `Line ${line}`,
-            firstLine: line,
-            lastLine: line,
-        })),
-        threads: [],
-        recipients: [],
-        feedbackAddress: null,
+        documentText: {
+            revision: "3",
+            blocks: [1, 2, 3, 4].map((line) => ({
+                type: "paragraph",
+                text: `Line ${line}`,
+                html: `Line ${line}`,
+                firstLine: line,
+                lastLine: line,
+            })),
+        },
+        commentContext: { commentAddress: "/comments", comments: { target: "doc 7", version: "3" } },
+        annotations: [],
         ...overrides,
     };
 }
 
-function mountPart(props: DocumentCommentsSectionData) {
+function annotation(id: string, line: number): TextCommentView {
+    return {
+        type: "text",
+        target: { id: "d", type: "doc", number: "7" } as unknown as TextCommentView["target"],
+        comment: { id, authorType: "user", authorId: "1", authorLabel: "U", createdAt: "", body: id, bodyHtml: id },
+        anchor: {
+            versionId: "v",
+            versionLabel: "3",
+            type: "lines",
+            sectionNumber: null,
+            firstLine: line,
+            lastLine: line,
+            quote: null,
+            startOffset: null,
+            endOffset: null,
+        },
+    };
+}
+
+function mountPart(props: Props) {
     return mount(DocumentComments, { props, attachTo: document.body });
 }
 
@@ -82,42 +108,33 @@ describe("the document comments", () => {
         view.unmount();
     });
 
-    it("shows Read by only when a delivery receipt supplies it, and offers no Reply or chat", () => {
-        const view = mountPart(
-            part({
-                threads: [
-                    {
-                        id: "a",
-                        firstLine: 1,
-                        lastLine: 1,
-                        author: "user 1",
-                        text: "One",
-                        recipient: "Agent 1",
-                        readBy: "Agent 1",
-                    },
-                    { id: "b", firstLine: 3, lastLine: 3, author: "user 1", text: "Two" },
-                ],
-            }),
-        );
+    it("draws a thread for each annotation under the block its last line is in, with no Reply or chat", () => {
+        const view = mountPart(part({ annotations: [annotation("One", 1), annotation("Two", 3)] }));
         const threads = view.findAll('[role="group"]');
 
-        expect(threads[0].text()).toContain("Read by Agent 1");
-        expect(threads[1].text()).not.toContain("Read by");
+        expect(threads).toHaveLength(2);
+        expect(threads[0].text()).toContain("One");
+        expect(threads[1].text()).toContain("Two");
         expect(view.findAll("button").some((button) => button.text() === "Reply")).toBe(false);
         view.unmount();
     });
 
-    it("offers the recipient menu only where the server supplies recipients and a feedback address", async () => {
-        const without = mountPart(part({ recipients: [{ id: "r", name: "Agent 1" }] }));
-        await without.get('[data-line="1"]').trigger("keydown", { key: "c" });
-        expect(without.find('[aria-haspopup="menu"]').exists()).toBe(false);
-        without.unmount();
+    it("asks for the feedback choices when the recipient menu opens, and lists them once they are installed", async () => {
+        const reload = vi.spyOn(router, "reload").mockImplementation(() => undefined);
+        const view = mountPart(part());
+        await view.get('[data-line="1"]').trigger("keydown", { key: "c" });
 
-        const withFeedback = mountPart(
-            part({ recipients: [{ id: "r", name: "Agent 1" }], feedbackAddress: "/feedback" }),
+        await view.get('[aria-haspopup="menu"]').trigger("click");
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["feedbackChoices"] }));
+        view.unmount();
+
+        const withChoices = mountPart(
+            part({ feedbackChoices: { recipients: [{ id: "r", name: "Agent 1" }], address: "/feedback" } }),
         );
-        await withFeedback.get('[data-line="1"]').trigger("keydown", { key: "c" });
-        expect(withFeedback.find('[aria-haspopup="menu"]').exists()).toBe(true);
-        withFeedback.unmount();
+        await withChoices.get('[data-line="1"]').trigger("keydown", { key: "c" });
+        await withChoices.get('[aria-haspopup="menu"]').trigger("click");
+        expect(withChoices.text()).toContain("Agent 1");
+        withChoices.unmount();
+        reload.mockRestore();
     });
 });

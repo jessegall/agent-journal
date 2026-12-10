@@ -30,7 +30,7 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.logs', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('target.number', (string) $task->number)
+                ->where('task.number', (string) $task->number)
                 ->where('tab', 'logs')
                 ->has('logs.newest')
                 ->has('olderLogs.entries', 0)

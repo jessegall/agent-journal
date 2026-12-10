@@ -36,6 +36,16 @@ final class RecordPageRequest extends FormRequest
                 'string',
                 'max:64',
             ],
+            'anchor' => [
+                'required_with:revision',
+                'string',
+                'max:64',
+            ],
+            'revision' => [
+                'required_with:anchor',
+                'integer',
+                'min:1',
+            ],
             'sectionsVersion' => [
                 'nullable',
                 'string',
@@ -67,6 +77,20 @@ final class RecordPageRequest extends FormRequest
     public function commentIdsToLocate(): array
     {
         return $this->optionalStringList('commentLocation');
+    }
+
+    /**
+     * The revision a comment anchor is asked for, by the comment's id, none or one.
+     *
+     * @return array<string, string>
+     */
+    public function anchorRevisions(): array
+    {
+        if (! $this->filled('anchor')) {
+            return [];
+        }
+
+        return [$this->string('anchor')->toString() => (string) $this->integer('revision')];
     }
 
     /**

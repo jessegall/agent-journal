@@ -1,4 +1,4 @@
-import { NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
+import { NumberGroupResource, ProjectResource, ListResultsData, ListFrameData, ListFiltersData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
 import { TaskGraphSuggestion, TaskGraph, TaskStatus, TaskDependencyPair } from '../tasks';
 export type PhaseHeadingData = {
 readonly number: string,
@@ -97,7 +97,10 @@ graph: TaskGraph,
 target: PlanPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type PlanGraphUndo = {
@@ -116,7 +119,10 @@ readonly tabs: ChildPageTabData[],
 };
 export type PlanPhasePage = {
 target: PlanPhasePageTargetData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type PlanPhasePageTargetData = {
@@ -205,7 +211,10 @@ export type PlanStateGroup = 'open' | 'waiting' | 'closed';
 export type PlanStatus = 'planned' | 'reviewing' | 'started' | 'paused' | 'cancelled' | 'done';
 export type PlanTaskPage = {
 target: PlanTaskPageTargetData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type PlanTaskPageTargetData = {
@@ -223,7 +232,10 @@ phaseHeadings: PlanOutlineData,
 target: PlanPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type PlanTasksTabData = {
@@ -250,11 +262,17 @@ readonly id: string,
 readonly name: string,
 };
 export type PlansIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type PlansPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type StartPlanData = {

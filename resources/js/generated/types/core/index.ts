@@ -75,7 +75,10 @@ renewed: string,
 addForm: AccountListData,
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AccountResource = {
@@ -107,7 +110,10 @@ export type AccountShowPage = {
 target: AccountPageTargetData,
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AccountTwoStepPage = {
@@ -124,20 +130,29 @@ title?: string | null,
 export type AccountsIndexPage = {
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AccountsNewPage = {
 addForm: AccountListData,
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AccountsPageLayout = {
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -173,7 +188,10 @@ actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AgentHeaderData = {
@@ -327,7 +345,10 @@ actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AgentSheetData = {
@@ -377,7 +398,10 @@ actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AgentToolCallResource = {
@@ -393,11 +417,17 @@ actorType: string,
 actorId: string,
 };
 export type AgentsIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AgentsPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type AppCodeChallengePage = {
@@ -700,6 +730,22 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly line: string,
 };
+export type ListFiltersData = {
+readonly listHref: string,
+readonly choices: PageLinkData[],
+readonly search?: ListPageSearchData,
+};
+export type ListFrameData = {
+readonly title: string,
+readonly actions: PageActionSetData,
+readonly views: PageLinkData[],
+readonly note: string | null,
+readonly empty: PageNoticeData,
+readonly start?: PageNoticeData,
+readonly itemComponent?: PageComponentData,
+readonly slotComponent?: PageComponentData,
+readonly forms: FormData[],
+};
 export type ListPageItemData = {
 readonly key: string,
 readonly label: string,
@@ -710,25 +756,6 @@ readonly mark: ItemMark | null,
 readonly markLabel: string | null,
 readonly groupLabel?: string,
 readonly contextMenu?: RecordMenuTargetData,
-};
-export type ListPageLayoutData = {
-readonly title: string,
-readonly total: number,
-readonly isBlank: boolean,
-readonly items: ListPageItemData[],
-readonly selectedKey: string | null,
-readonly listHref: string,
-readonly actions: PageActionSetData,
-readonly views: PageLinkData[],
-readonly filters: PageLinkData[],
-readonly search?: ListPageSearchData,
-readonly pager: ListPagePagerData,
-readonly note: string | null,
-readonly empty: PageNoticeData,
-readonly start?: PageNoticeData,
-readonly itemComponent?: PageComponentData,
-readonly slotComponent?: PageComponentData,
-readonly forms: FormData[],
 };
 export type ListPagePagerData = {
 readonly page: number,
@@ -745,6 +772,12 @@ readonly parameter: string,
 readonly clears: string[],
 readonly noMatch: string,
 readonly clearLabel: string,
+};
+export type ListResultsData = {
+readonly items: ListPageItemData[],
+readonly pager: ListPagePagerData,
+readonly total: number,
+readonly isBlank: boolean,
 };
 export type ListenerLane = 'in-command-transaction' | 'after-commit' | 'durable';
 export type LoginPage = {
@@ -979,7 +1012,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'script' | 'turnThinking' | 'notificationHead' | 'agents' | 'tasks' | 'problems' | 'setupRun' | 'projects' | 'accounts' | 'integrations' | 'skills' | 'profiles' | 'templates' | 'plans' | 'documents' | 'reports' | 'comments' | 'shares' | 'rules' | 'reminders' | 'sequences' | 'sequenceRuns' | 'settings';
+export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'script' | 'turnThinking' | 'notificationHead' | 'agents' | 'tasks' | 'problems' | 'setupRun' | 'projects' | 'exportAttempt' | 'accounts' | 'integrations' | 'skills' | 'profiles' | 'templates' | 'plans' | 'documents' | 'reports' | 'comments' | 'shares' | 'rules' | 'reminders' | 'sequences' | 'sequenceRuns' | 'settings' | 'chatMembers' | 'chatUnread' | 'chatCommand';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,
@@ -1305,9 +1338,13 @@ readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt: ProjectExportAttemptData | null,
+readonly exportAvailability: string | null,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ProjectWorktreeItem = {
@@ -1344,9 +1381,13 @@ readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt: ProjectExportAttemptData | null,
+readonly exportAvailability: string | null,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ProjectsPageLayout = {
@@ -1354,9 +1395,13 @@ readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt: ProjectExportAttemptData | null,
+readonly exportAvailability: string | null,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type ReadEntitlementType = 'grant' | 'named' | 'resolver';
@@ -1770,7 +1815,10 @@ readonly requestLogFilters: RequestLogPageInput | null,
 readonly olderRequests: OlderRequestsData | null,
 readonly openedRequest?: RequestLogEntryData | null,
 readonly factoryResetPending: boolean | null,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type SettingsRecordResource = {
@@ -2124,17 +2172,26 @@ authorId: string,
 };
 export type SkillShowPage = {
 target: SkillPageTargetData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type SkillStateFilter = '' | 'on' | 'off';
 export type SkillSwitch = 'on' | 'off';
 export type SkillsIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type SkillsPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type StackMeasurementLogResource = {

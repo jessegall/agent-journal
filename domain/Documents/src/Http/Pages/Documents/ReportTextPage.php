@@ -6,10 +6,12 @@ namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Attributes\DataResolver;
 use Domain\Comments\Data\CommentList;
+use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
-use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportBodyDataResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportCommentContextDataResolver;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportCommentsDataResolver;
-use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabDataResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportPublicShareDataResolver;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,8 +24,17 @@ final class ReportTextPage extends ReportShowPageLayout
 {
     public const string ROUTE = 'documents.report';
 
-    #[DataResolver(ReportTextTabDataResolver::class)]
-    public ClosureLazy|ReportTextTabData $text;
+    /**
+     * The report's text as safe HTML.
+     */
+    #[DataResolver(ReportBodyDataResolver::class)]
+    public ClosureLazy|string $text;
+
+    #[DataResolver(ReportCommentContextDataResolver::class)]
+    public ClosureLazy|RecordCommentsSectionData $commentContext;
+
+    #[DataResolver(ReportPublicShareDataResolver::class)]
+    public ClosureLazy|bool $publicShare;
 
     /**
      * @var ScrollProp<CommentList>|CommentList

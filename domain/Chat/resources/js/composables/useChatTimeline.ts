@@ -1,7 +1,8 @@
 import { type ChatReload, useChatReload } from "./useChatReload";
 import { router, usePage } from "@inertiajs/vue3";
 import type { InfiniteScrollRef } from "@inertiajs/core";
-import type { ChatItemsPageData, ConversationData } from "@generated/types/chat";
+import type { ChatItemsPageData } from "@generated/types/chat";
+import type { ChatConversation } from "./useChatWindow";
 import type { ScrollReadFailureData } from "@generated/types/chat";
 import { onInboxAccessEnded } from "@shared/inboxAccess";
 import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
@@ -12,7 +13,7 @@ import type { ChatReadingPosition } from "./chatReadingPosition";
 type History = ChatItemsPageData | ScrollReadFailureData;
 
 export function useChatTimeline(
-    conversation: Readonly<Ref<ConversationData | undefined>>,
+    conversation: Readonly<Ref<ChatConversation | undefined>>,
     slot: string,
     binding: () => string | undefined,
     record: () => string | undefined,

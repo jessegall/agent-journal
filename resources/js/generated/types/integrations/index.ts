@@ -1,5 +1,5 @@
 import { RepositoryPageData } from '../connections';
-import { ListPageLayoutData } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CredentialServiceOperation = 'seal' | 'erase' | 'repositories' | 'verify-repository' | 'advertisement' | 'upload-pack';
 export type CredentialServiceRefusal = 'token_refused' | 'token_unanswered' | 'unreadable';
 export type CredentialSource = 'pasted-token' | 'device-login' | 'cli-handover';
@@ -63,6 +63,9 @@ export type IntegrationProvider = 'github';
 export type IntegrationsPage = {
 readonly github: GithubConnectionData | null,
 readonly repositories?: RepositoryPageData,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };

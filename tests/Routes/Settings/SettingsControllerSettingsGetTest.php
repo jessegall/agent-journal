@@ -35,7 +35,7 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
                 ->where('section', '')
                 ->where('groups.0.key', 'general')
                 ->where('groups.0.items', self::holdsDisplayName(...))
-                ->where('layout.items', $this->areDomainDescriptionsSent(...))
+                ->where('results.items', $this->areDomainDescriptionsSent(...))
                 ->etc(),
         );
     }

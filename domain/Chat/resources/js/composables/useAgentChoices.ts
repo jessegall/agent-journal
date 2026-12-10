@@ -99,7 +99,8 @@ export function useAgentChoices(open: Readonly<Ref<boolean>>, filters: Readonly<
     });
 
     const stopLive = router.on("live", (event) => {
-        if (event.detail.props.includes("chat") || event.detail.props.includes("scriptEditorChat")) refresh();
+        const changed = event.detail.props;
+        if (changed.includes("conversation") || changed.includes("editorConversation")) refresh();
     });
     const stopWrites = router.on("finish", (event) => {
         if (event.detail.visit.method !== "get") refresh();

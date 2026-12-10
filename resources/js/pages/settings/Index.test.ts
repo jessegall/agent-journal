@@ -107,7 +107,7 @@ function mountSettings(input: { props: MountedProps }) {
             resetForm: form("reset", "Reset to defaults"),
             serviceLabels: { updating: "Updating", missing: "Not reporting", down: "down", running: "All running",
                 engine: "engine services", agents: "agent containers" },
-            layout: listPageLayout({
+            ...listPageLayout({
                 title: "Settings",
                 items: items,
                 selectedKey: section || groups[0]?.key || null,

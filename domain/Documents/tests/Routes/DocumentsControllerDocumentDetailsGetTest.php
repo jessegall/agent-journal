@@ -32,7 +32,10 @@ final class DocumentsControllerDocumentDetailsGetTest extends GuardedRouteEntryT
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('tab', 'details')
                 ->has('details.settlements')
-                ->missing('text')
+                ->has('record.attention')
+                ->has('editing.status')
+                ->missing('documentText')
+                ->missing('comments')
                 ->etc());
     }
 

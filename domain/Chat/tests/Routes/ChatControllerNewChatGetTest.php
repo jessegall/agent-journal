@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Http\Enums\PageData;
 use App\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
+use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Sessions\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
@@ -55,7 +56,8 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
         $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
-                ->has('chat.selectedAgents', 0)
+                ->has('conversation.selectedAgents', 0)
+                ->missing('chat')
                 ->missing('agentChoices')
                 ->reloadOnly('agentChoices', fn (AssertableInertia $options) => $options
                     ->where('agentChoices.status', 'ready')
@@ -83,6 +85,76 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
         );
 
         $this->assertSame($inboxes, Inbox::query()->count());
+    }
+
+    public function test_the_chat_roots_are_read_alone_and_no_envelope_carries_them(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
+                ->missing('chat')
+                ->reloadOnly('unreadCount', fn (AssertableInertia $reload) => $reload
+                    ->has('unreadCount')
+                    ->missing('conversation')
+                    ->missing('members')
+                    ->missing('runningCommand')
+                    ->missing('debugLines')
+                    ->etc())
+                ->reloadOnly('conversation', fn (AssertableInertia $reload) => $reload
+                    ->has('conversation.selectedAgents')
+                    ->missing('unreadCount')
+                    ->missing('members')
+                    ->etc())
+                ->etc(),
+        );
+    }
+
+    public function test_each_dialog_branch_is_read_alone_and_the_open_request_listens_on_its_own_event(): void
+    {
+        $journal = $this->journal->owner();
+        $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'))->get()->id;
+
+        $this->actingAs($journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
+                ->reloadOnly('exportItems', fn (AssertableInertia $reload) => $reload
+                    ->has('exportItems')
+                    ->missing('exportAttempt')
+                    ->missing('githubAccount')
+                    ->missing('exportAvailability')
+                    ->etc())
+                ->reloadOnly('githubAccount', fn (AssertableInertia $reload) => $reload
+                    ->has('githubAccount')
+                    ->missing('exportItems')
+                    ->missing('exportAttempt')
+                    ->etc())
+                ->reloadOnly(['exportAttempt', 'exportAvailability'], fn (AssertableInertia $reload) => $reload
+                    ->where('exportAttempt.id', $attemptId)
+                    ->where('exportAvailability', $attemptId)
+                    ->missing('exportItems')
+                    ->missing('githubAccount')
+                    ->etc())
+                ->etc(),
+        );
+    }
+
+    public function test_a_viewer_who_may_not_create_a_project_is_sent_no_dialog_branch_even_when_it_asks(): void
+    {
+        $journal = $this->journal->owner()->user('Member');
+
+        $this->actingAs($journal->userCalled('Member'))->get(route('chat.new-chat'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
+                ->reloadOnly(
+                    ['exportItems', 'exportAttempt', 'exportAvailability', 'githubAccount'],
+                    fn (AssertableInertia $reload) => $reload
+                        ->missing('exportItems')
+                        ->missing('exportAttempt')
+                        ->missing('exportAvailability')
+                        ->missing('githubAccount')
+                        ->etc(),
+                )
+                ->etc(),
+        );
     }
 
     protected static function bootedDomains(): array

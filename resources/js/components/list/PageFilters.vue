@@ -7,10 +7,10 @@ import type { PageLinkData } from "@/generated/types/core";
  * A list's filters under the header, as one row of pill chips at the header's own spacing; choosing one reads the list
  * again at its address, keeping the page's own state.
  */
-defineProps<{ filters: PageLinkData[] }>();
+const props = defineProps<{ filters: PageLinkData[]; only?: string[] }>();
 
 function choose(filter: PageLinkData): void {
-    router.get(filter.href, {}, { preserveState: true, preserveScroll: true, replace: true });
+    router.get(filter.href, {}, { preserveState: true, preserveScroll: true, replace: true, only: props.only });
 }
 </script>
 

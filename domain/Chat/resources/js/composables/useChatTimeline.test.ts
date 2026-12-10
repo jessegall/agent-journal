@@ -3,7 +3,8 @@ import { mount } from "@vue/test-utils";
 import type { ReloadOptions } from "@inertiajs/core";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive, ref } from "vue";
-import type { ChatScrollScopeData, ChatScrollScopesData, ConversationData } from "@generated/types/chat";
+import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types/chat";
+import type { ChatConversation } from "./useChatWindow";
 import { provideChatScrollScopes, useChatScrollScope } from "./useChatScrollScopes";
 import { useChatTimeline } from "./useChatTimeline";
 
@@ -103,7 +104,7 @@ describe("chat timeline", () => {
     it("reads again on a live change of the chat's messages, never on a send's own receipt", async () => {
         requests.length = 0;
         const changes = ref(0);
-        const conversation = ref({ inboxId: "inbox" } as ConversationData);
+        const conversation = ref({ inboxId: "inbox" } as ChatConversation);
         let receipts = ref<string[]>([]);
         const Host = defineComponent({
             setup() {

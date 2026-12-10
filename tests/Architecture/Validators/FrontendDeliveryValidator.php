@@ -13,8 +13,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * How browser code reaches the server. A fact is "line, tab, fault" for a raw fetch call (also through a name that
- * holds fetch), an import of axios, a header literal that dispatches page reads, or an assignment that replaces the
- * reload of Inertia's router. Echo and the presence heartbeat may call fetch.
+ * holds fetch), an import of axios, a header literal that dispatches page reads, a replaced router function, a
+ * hand-grown page array, counted pages, a made request key, or shared busy or draft state. Echo and the presence
+ * heartbeat may call fetch.
  *
  * @extends ArchitectureValidator<string>
  */
@@ -32,7 +33,36 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     private const string FETCH_REQUESTS = 'page-owned requests use Inertia';
 
-    private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
+    private const string SCRIPT_BLOCK = '~<script\b([^>]*)>(.*?)</script>~s';
+
+    private const string REPLY_NAMES = '~^(reply|response|rows|result|results|fetched|loaded|arrived)$~i';
+
+    private const string BUSY_NAMES = '~busy|pressed|sending|submitting|processing~i';
+
+    private const string STORE_NAMES = '~draft|cache|remembered|rows~i';
+
+    private const string CHAIN = '(?:\s*\??\.\s*[\w$]+|\s*\[[^\]]*\])*';
+
+    private const string LOOKUP_PAGES = '/resources/js/components/projects/RepositoryPicker.vue';
+
+    private const string KEYED_POST = '/resources/js/framework/keyedPost.ts';
+
+    private const string ROUTER_REPLACED = 'pass visit options to createInertiaApp '
+        .'instead of replacing a router function';
+
+    private const string GROWN_ARRAY = 'show the server\'s rows with Inertia\'s InfiniteScroll or a computed list, '
+        .'not a grown array';
+
+    private const string PAGE_COUNTED = 'let the paginator or Inertia\'s InfiniteScroll move to the next page '
+        .'instead of counting';
+
+    private const string PAGE_ADDRESS = 'let the paginator or Inertia\'s InfiniteScroll build the next page address';
+
+    private const string REQUEST_KEY = 'send a keyed write with useKeyedForm instead of making a request key';
+
+    private const string BUSY_FLAG = 'read busy and pressed state from useForm or useKeyedForm, not a shared flag';
+
+    private const string DRAFT_STORE = 'remember drafts with useRememberedRef instead of a module-level store';
 
     private const string MASKED = '~("(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)'
         .'|//[^\n]*|/\*.*?\*/~s';
@@ -65,8 +95,8 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
         $faults = [];
 
-        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base]) {
-            foreach (self::faultsIn($file->path, $script) as [$offset, $fault]) {
+        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base, $perInstance]) {
+            foreach (self::faultsIn($file->path, $script, $perInstance) as [$offset, $fault]) {
                 $faults[] = [1 + substr_count($file->code, "\n", 0, $base + $offset), $fault];
             }
         }
@@ -123,17 +153,26 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     }
 
     /**
-     * @return list<array{string, int}> the text of each script and where it starts in the file
+     * @return list<array{string, int, bool}> the text of each script, where it starts in the file and whether it is a
+     *                                        script setup, which belongs to one component instance
      */
     private static function scriptsOf(string $path, string $code): array
     {
         if (! str_ends_with($path, '.vue')) {
-            return [[$code, 0]];
+            return [[$code, 0, false]];
         }
 
-        self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_OFFSET_CAPTURE);
+        self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        return array_map(fn (array $block) => [$block[0], $block[1]], $blocks[1]);
+        $scripts = [];
+
+        foreach ($blocks as [, [$attributes], [$script, $start]]) {
+            if (is_string($attributes) && is_string($script) && is_int($start)) {
+                $scripts[] = [$script, $start, self::regexMatch('~\bsetup\b~', $attributes) === 1];
+            }
+        }
+
+        return $scripts;
     }
 
     /**
@@ -172,7 +211,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     /**
      * @return list<array{int, string}> the place and the fault of each finding of one script
      */
-    private static function faultsIn(string $path, string $script): array
+    private static function faultsIn(string $path, string $script, bool $perInstance): array
     {
         $clean = self::masked($script, false);
         $bare = self::masked($script, true);
@@ -185,7 +224,21 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
             $others = [...$others, ...self::fetchCalls($bare)];
         }
 
-        $others = [...$others, ...self::headerLiterals($clean), ...self::reloadAssignments($bare, $routers)];
+        $others = [...$others, ...self::headerLiterals($clean), ...self::routerReplacements($bare, $routers)];
+
+        if (! self::pathEndsWith($path, self::LOOKUP_PAGES)) {
+            $others = [...$others, ...self::grownArrays($bare)];
+        }
+
+        $others = [...$others, ...self::countedPages($bare), ...self::pageAddresses($clean)];
+
+        if (! self::pathEndsWith($path, self::KEYED_POST)) {
+            $others = [...$others, ...self::requestKeys($clean)];
+        }
+
+        if (! $perInstance) {
+            $others = [...$others, ...self::sharedState($bare)];
+        }
 
         usort($others, fn (array $first, array $second) => $first[0] <=> $second[0]);
 
@@ -236,28 +289,202 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
      */
     private static function headerLiterals(string $clean): array
     {
-        self::regexMatchAll('~(["\'`])(x-journal-chat-dock|x-journal-loader)\1~i', $clean, $found, PREG_OFFSET_CAPTURE);
+        $offsets = self::offsetsOf('~(["\'`])(x-journal-chat-dock|x-journal-loader)\1~i', $clean);
 
-        return array_map(fn (array $literal) => [$literal[1], 'page reads use named props'], $found[0]);
+        return array_map(fn (int $offset) => [$offset, 'page reads use named props'], $offsets);
+    }
+
+    private static function pathEndsWith(string $path, string $ending): bool
+    {
+        return str_ends_with(str_replace('\\', '/', $path), $ending);
     }
 
     /**
+     * An assignment to a property of the router, or Object.assign and Object.defineProperty on the router itself.
+     *
      * @param  list<string>  $routers
      * @return list<array{int, string}>
      */
-    private static function reloadAssignments(string $bare, array $routers): array
+    private static function routerReplacements(string $bare, array $routers): array
     {
-        self::regexMatchAll('~(?<![\w$.])([\w$]+)\.reload\s*=(?![=>])~', $bare, $found, PREG_OFFSET_CAPTURE);
-
+        $assigned = '~(?<![\w$.])([\w$]+)\s*(?:\.\s*[\w$]+|\[[^\]]*\])\s*=(?![=>])~';
+        $objectCall = '~(?<![\w$.])Object\s*\.\s*(?:assign|defineProperty)\s*\(\s*([\w$]+)\s*[,)]~';
         $faults = [];
 
-        foreach ($found[1] as $index => [$name]) {
-            if (in_array($name, $routers, true)) {
-                $faults[] = [$found[0][$index][1], "preserve Inertia's reload implementation"];
+        foreach ([$assigned, $objectCall] as $pattern) {
+            self::regexMatchAll($pattern, $bare, $found, PREG_OFFSET_CAPTURE);
+
+            foreach ($found[1] as $index => [$name]) {
+                if (in_array($name, $routers, true)) {
+                    $faults[] = [$found[0][$index][1], self::ROUTER_REPLACED];
+                }
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * A push of a reply's spread rows, or a list assigned an array literal that spreads them.
+     *
+     * @return list<array{int, string}>
+     */
+    private static function grownArrays(string $bare): array
+    {
+        $name = '(?<![\w$.])[\w$]+'.self::CHAIN;
+        $push = '~'.$name.'\s*\??\.\s*push\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)~';
+        $literal = '~(?<![\w$.])([\w$]+'.self::CHAIN.')\s*=(?![=>])\s*\[([^\]]*)\]~';
+        $faults = [];
+
+        self::regexMatchAll($push, $bare, $pushes, PREG_OFFSET_CAPTURE);
+
+        foreach ($pushes[1] as $index => [$arguments]) {
+            if (self::spreadsReply($arguments)) {
+                $faults[] = [$pushes[0][$index][1], self::GROWN_ARRAY];
+            }
+        }
+
+        self::regexMatchAll($literal, $bare, $literals, PREG_OFFSET_CAPTURE);
+
+        foreach ($literals[2] as $index => [$elements]) {
+            $offset = $literals[0][$index][1];
+            $isDeclaration = self::regexMatch(
+                '~\b(?:const|let|var)\s+$~',
+                substr($bare, max(0, $offset - 8), min(8, $offset)),
+            ) === 1;
+
+            if (! $isDeclaration && self::spreadsReply($elements)) {
+                $faults[] = [$offset, self::GROWN_ARRAY];
+            }
+        }
+
+        return $faults;
+    }
+
+    private static function spreadsReply(string $elements): bool
+    {
+        self::regexMatchAll('~(?:^|,)\s*\.\.\.\s*([\w$]+)~', $elements, $spreads);
+
+        return array_any($spreads[1], fn (string $name) => self::regexMatch(self::REPLY_NAMES, $name) === 1);
+    }
+
+    /**
+     * page + 1 and cursor + 1: the next page worked out by arithmetic.
+     *
+     * @return list<array{int, string}>
+     */
+    private static function countedPages(string $bare): array
+    {
+        $pattern = '~(?<![\w$.])(?:[\w$]+\s*\.\s*)*(?:page|cursor|offset|pageNumber|nextPage)'
+            .'(?:\s*\.\s*value)*\s*\+\s*1(?![\w$.])~i';
+
+        return array_map(fn (int $offset) => [$offset, self::PAGE_COUNTED], self::offsetsOf($pattern, $bare));
+    }
+
+    /**
+     * @return list<array{int, string}>
+     */
+    private static function pageAddresses(string $clean): array
+    {
+        $offsets = self::offsetsOf('~[?&](?:page|cursor)=~', $clean);
+
+        return array_map(fn (int $offset) => [$offset, self::PAGE_ADDRESS], $offsets);
+    }
+
+    /**
+     * @return list<array{int, string}>
+     */
+    private static function requestKeys(string $clean): array
+    {
+        $offsets = self::offsetsOf('~(["\'`])idempotency-key\1~i', $clean);
+
+        return array_map(fn (int $offset) => [$offset, self::REQUEST_KEY], $offsets);
+    }
+
+    /**
+     * Where each match of the pattern starts in the text.
+     *
+     * @return list<int>
+     */
+    private static function offsetsOf(string $pattern, string $text): array
+    {
+        self::regexMatchAll($pattern, $text, $found, PREG_OFFSET_CAPTURE);
+        $offsets = [];
+
+        foreach ($found[0] ?? [] as $match) {
+            if (is_array($match) && is_int($match[1] ?? null)) {
+                $offsets[] = $match[1];
+            }
+        }
+
+        return $offsets;
+    }
+
+    /**
+     * What a module-level declaration holds for every page and user: busy flags, or an empty store of drafts.
+     *
+     * @return list<array{int, string}>
+     */
+    private static function sharedState(string $bare): array
+    {
+        $pattern = '~(?<![\w$.])(?:const|let|var)\s+([\w$]+)\s*(?::[^=;\n]+)?=(?![=>])\s*~';
+        self::regexMatchAll($pattern, $bare, $declared, PREG_OFFSET_CAPTURE);
+
+        $faults = [];
+
+        foreach ($declared[0] as $index => [$text, $offset]) {
+            if (! self::isTopLevel($bare, $offset)) {
+                continue;
+            }
+
+            [$name, $at] = $declared[1][$index];
+            $fault = self::sharedStateFault($name, substr($bare, $offset + strlen($text)));
+
+            if ($fault !== '') {
+                $faults[] = [$at, $fault];
+            }
+        }
+
+        return $faults;
+    }
+
+    private static function isTopLevel(string $bare, int $offset): bool
+    {
+        $before = substr($bare, 0, $offset);
+
+        return substr_count($before, '{') + substr_count($before, '(') + substr_count($before, '[')
+            === substr_count($before, '}') + substr_count($before, ')') + substr_count($before, ']');
+    }
+
+    /**
+     * @param  string  $initial  the code from the start of the initial value
+     * @return string the fault, empty when the declaration is fine
+     */
+    private static function sharedStateFault(string $name, string $initial): string
+    {
+        $wrapped = false;
+        $state = '~^(?:ref|reactive|shallowRef|shallowReactive)\s*(?:<[^()]*?>)?\s*\(\s*~';
+
+        while (self::regexMatch($state, $initial, $call) === 1) {
+            $wrapped = true;
+            $initial = substr($initial, strlen($call[0]));
+        }
+
+        $isContainer = self::regexMatch('~^(?:\[|new\s+(?:Map|Set)\b)~', $initial) === 1;
+
+        if (self::regexMatch(self::BUSY_NAMES, $name) === 1 && ($wrapped || $isContainer)) {
+            return self::BUSY_FLAG;
+        }
+
+        $empty = '~^(?:\[\s*\]|new\s+(?:Map|Set)\s*(?:<[^()]*?>)?\s*(?:\(\s*\)|(?![<(])))~';
+
+        $isEmpty = self::regexMatch($empty, $initial) === 1;
+
+        if (self::regexMatch(self::STORE_NAMES, $name) === 1 && $isContainer && $isEmpty) {
+            return self::DRAFT_STORE;
+        }
+
+        return '';
     }
 
     /**
@@ -423,7 +650,42 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
      */
     public function fixtures(): array
     {
-        return [new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', ['tests/Fixtures/NativeDelivery/Transport'], ['tests/Fixtures/NativeDelivery/Transport/Fetching.vue:4	page-owned requests use Inertia', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:3	page reads use named props', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:5	preserve Inertia\'s reload implementation'])];
+        $folder = 'tests/Fixtures/NativeDelivery';
+
+        return [
+            new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', [$folder.'/Transport'], [
+                $folder."/Transport/Fetching.vue:4\t".self::FETCH_REQUESTS,
+                $folder."/Transport/Header.ts:3\tpage reads use named props",
+                $folder."/Transport/Header.ts:5\t".self::ROUTER_REPLACED,
+            ]),
+            new FixtureCase('a replaced router function is reported and visit options are not', [
+                $folder.'/Replacing.ts',
+                $folder.'/NativeVisit.ts',
+            ], [
+                $folder."/Replacing.ts:3\t".self::ROUTER_REPLACED,
+                $folder."/Replacing.ts:4\t".self::ROUTER_REPLACED,
+            ]),
+            new FixtureCase('a hand-grown page array, page counting and a made page address are reported', [
+                $folder.'/Growing.vue',
+                $folder.'/Paged.vue',
+            ], [
+                $folder."/Growing.vue:8\t".self::GROWN_ARRAY,
+                $folder."/Growing.vue:9\t".self::GROWN_ARRAY,
+                $folder."/Growing.vue:10\t".self::PAGE_COUNTED,
+                $folder."/Growing.vue:11\t".self::PAGE_ADDRESS,
+            ]),
+            new FixtureCase('a shared busy flag and a made request key are reported and a keyed form is not', [
+                $folder.'/Sending.vue',
+                $folder.'/KeyedForm.vue',
+            ], [
+                $folder."/Sending.vue:4\t".self::BUSY_FLAG,
+                $folder."/Sending.vue:11\t".self::REQUEST_KEY,
+            ]),
+            new FixtureCase('a module-level store of drafts is reported and a remembered draft is not', [
+                $folder.'/Draft.ts',
+                $folder.'/RememberedDraft.ts',
+            ], [$folder."/Draft.ts:1\t".self::DRAFT_STORE]),
+        ];
     }
 
     // ----------[ Tests ]----------

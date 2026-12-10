@@ -28,8 +28,8 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SkillsPageLayout::COMPONENT)
-                ->where('layout.items.0.line', fn (string $line) => str_starts_with($line, "{$profiles} profiles · "))
-                ->where('layout.filters.0.isCurrent', true)
+                ->where('results.items.0.line', fn (string $line) => str_starts_with($line, "{$profiles} profiles · "))
+                ->where('filters.choices.0.isCurrent', true)
                 ->missing('target')
                 ->etc(),
         );
@@ -40,7 +40,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills', ['filter' => 'off']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.total', 0)->where('layout.filters.2.isCurrent', true)->etc(),
+            fn (AssertableInertia $page) => $page->where('results.total', 0)->where('filters.choices.2.isCurrent', true)->etc(),
         );
     }
 
@@ -51,7 +51,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills', ['q' => $key]))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('layout.items', fn (Collection $records) => $records->pluck('key')->contains($key))
+                ->where('results.items', fn (Collection $records) => $records->pluck('key')->contains($key))
                 ->etc(),
         );
     }
@@ -61,7 +61,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills', ['q' => 'zebra crossing']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.total', 0)->etc(),
+            fn (AssertableInertia $page) => $page->where('results.total', 0)->etc(),
         );
     }
 

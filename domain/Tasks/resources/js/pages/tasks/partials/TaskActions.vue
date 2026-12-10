@@ -4,14 +4,14 @@ import Button from "@components/button/Button.vue";
 import Input from "@components/form/Input.vue";
 import { useKeyedForm } from "@shared/keyedPost";
 import { block, cancel, finish, start } from "@generated/routes/tasks";
-import type { TaskPageTargetData } from "@generated/types/tasks";
+import type { TaskActionsData, TaskHeaderData } from "@generated/types/tasks";
 import HintText from "@components/Text/HintText.vue";
 
 /**
  * What the reader may do with the task: Start, or why it cannot, Block and Cancel with their reason, and Finish with
  * what was done, each when allowed: one keyed change at the revision and run the reader shows, refusals below.
  */
-const props = defineProps<{ task: TaskPageTargetData }>();
+const props = defineProps<{ task: TaskHeaderData; actions: TaskActionsData }>();
 
 const ROUTES = { start, block, cancel, finish } as const;
 type Change = keyof typeof ROUTES;
@@ -38,7 +38,7 @@ function send(change: Change): void {
 
     changeSent.value = change;
     refusal.value = null;
-    const version = { revision: props.task.revision, run: props.task.actions.runNumber };
+    const version = { revision: props.task.revision, run: props.actions.runNumber };
     const data = change === "start" ? version : { ...version, reason: reason.value };
     post(ROUTES[change].url(props.task.number), data, {
         onAccepted: () => {
@@ -54,7 +54,7 @@ function send(change: Change): void {
 <template>
     <div class="flex flex-col items-end gap-2" data-task-actions>
         <div class="flex items-center gap-2">
-            <template v-if="task.actions.canStart">
+            <template v-if="actions.canStart">
                 <Button
                     variant="primary"
                     size="small"
@@ -64,21 +64,21 @@ function send(change: Change): void {
                     >Start</Button
                 >
             </template>
-            <template v-else-if="task.actions.offersStart">
-                <Button size="small" disabled :title="task.actions.startReason" data-task-start>Start</Button>
+            <template v-else-if="actions.offersStart">
+                <Button size="small" disabled :title="actions.startReason" data-task-start>Start</Button>
             </template>
-            <template v-if="task.actions.canFinish">
+            <template v-if="actions.canFinish">
                 <Button variant="primary" size="small" data-task-finish @click="asking = 'finish'">Finish</Button>
             </template>
-            <template v-if="task.actions.canBlock">
+            <template v-if="actions.canBlock">
                 <Button size="small" data-task-block @click="asking = 'block'">Block</Button>
             </template>
-            <template v-if="task.actions.canCancel">
+            <template v-if="actions.canCancel">
                 <Button size="small" data-task-cancel @click="asking = 'cancel'">Cancel</Button>
             </template>
         </div>
-        <template v-if="task.actions.offersStart && !task.actions.canStart && task.actions.startReason">
-            <HintText>{{ task.actions.startReason }}</HintText>
+        <template v-if="actions.offersStart && !actions.canStart && actions.startReason">
+            <HintText>{{ actions.startReason }}</HintText>
         </template>
         <template v-if="asking">
             <form class="flex items-center gap-2" @submit.prevent="send(asking)">

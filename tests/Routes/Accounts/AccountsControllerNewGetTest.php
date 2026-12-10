@@ -34,7 +34,7 @@ final class AccountsControllerNewGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.new'))
             ->assertViewHas('page', fn (array $page) => $page['liveProps']['addForm']['listeners'][0]['events']
                 === [PageData::Accounts->eventName()]
-                && $page['liveProps']['layout']['listeners'][0]['events'] === [PageData::Accounts->eventName()]);
+                && $page['liveProps']['results']['listeners'][0]['events'] === [PageData::Accounts->eventName()]);
     }
 
     public function test_a_followed_start_is_read_and_listened_to_by_its_key_alone(): void

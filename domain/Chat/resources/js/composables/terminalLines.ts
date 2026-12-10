@@ -59,6 +59,24 @@ function dockText(bytes: Uint8Array, provisional: boolean): string {
     return [...decode(Uint8Array.from(plain, (character) => character.charCodeAt(0)), provisional)].slice(0, 500).join("");
 }
 
+/** The end of the first unbroken run of bytes of each stream; a fragment past a gap does not advance it. */
+export function contiguousEnds(fragments: readonly TerminalFragmentData[]): Map<TerminalFragmentData["stream"], number> {
+    const ends = new Map<TerminalFragmentData["stream"], number>();
+    const sorted = [...fragments].sort((first, second) => first.startByte - second.startByte);
+    const broken = new Set<TerminalFragmentData["stream"]>();
+    for (const { stream, startByte, endByte } of sorted) {
+        const end = ends.get(stream);
+        if (end === undefined) {
+            ends.set(stream, endByte);
+        } else if (!broken.has(stream) && startByte <= end) {
+            ends.set(stream, Math.max(end, endByte));
+        } else {
+            broken.add(stream);
+        }
+    }
+    return ends;
+}
+
 export function terminalLines(
     fragments: readonly TerminalFragmentData[],
     finished: boolean,
@@ -72,12 +90,14 @@ export function terminalLines(
         let end = 0;
         let bytes: number[] = [];
         for (const fragment of sorted) {
-            if (fragment.startByte !== end) {
+            if (fragment.startByte > end) {
                 lines.push(...linesOf(stream, start, bytes, false, dock));
                 start = fragment.startByte;
                 bytes = [];
+            } else if (fragment.endByte <= end) {
+                continue;
             }
-            const raw = atob(fragment.bytesBase64);
+            const raw = atob(fragment.bytesBase64).slice(Math.max(0, end - fragment.startByte));
             for (const byte of raw) bytes.push(byte.charCodeAt(0));
             end = fragment.endByte;
         }

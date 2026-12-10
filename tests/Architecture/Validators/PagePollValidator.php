@@ -27,6 +27,10 @@ final readonly class PagePollValidator extends ArchitectureValidator
 
     private const string LOADER_READ = '/\bload\s*\(/';
 
+    private const string LISTENER = '/\baddEventListener\s*\(|\bconnection\s*\.\s*bind\s*\(/';
+
+    private const array PAGE_EVENTS = ['focus', 'visibilitychange'];
+
     // ----------[ Rule ]----------
 
     public function key(): string
@@ -50,10 +54,11 @@ final readonly class PagePollValidator extends ArchitectureValidator
             return [];
         }
 
-        $code = self::codeOf($file->code, str_ends_with($file->path, '.vue'));
+        $script = self::scriptOf($file->code, str_ends_with($file->path, '.vue'));
+        $code = self::codeOf($script);
         $lines = [];
 
-        foreach (self::offsets($code) as $offset) {
+        foreach (self::offsets($code, $script) as $offset) {
             $lines[] = (string) (substr_count(substr($code, 0, $offset), "\n") + 1);
         }
 
@@ -66,21 +71,29 @@ final readonly class PagePollValidator extends ArchitectureValidator
     }
 
     /**
-     * The script code with every comment and string blanked, so a word inside one never counts.
+     * The script text of the file, with everything else blanked so every offset stays the same.
      */
-    private static function codeOf(string $source, bool $isVue): string
+    private static function scriptOf(string $source, bool $isVue): string
     {
-        if ($isVue) {
-            self::regexMatchAll('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
-            $code = self::blank($source);
-
-            foreach ($scripts[1] as [$script, $offset]) {
-                $code = substr_replace($code, $script, $offset, strlen($script));
-            }
-
-            $source = $code;
+        if (! $isVue) {
+            return $source;
         }
 
+        self::regexMatchAll('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
+        $code = self::blank($source);
+
+        foreach ($scripts[1] as [$script, $offset]) {
+            $code = substr_replace($code, $script, $offset, strlen($script));
+        }
+
+        return $code;
+    }
+
+    /**
+     * The script code with every comment and string blanked, so a word inside one never counts.
+     */
+    private static function codeOf(string $source): string
+    {
         return self::regexReplaceCallback(
             <<<'PATTERN'
             ~//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`~s
@@ -98,11 +111,11 @@ final readonly class PagePollValidator extends ArchitectureValidator
     /**
      * @return list<int>
      */
-    private static function offsets(string $code): array
+    private static function offsets(string $code, string $script): array
     {
         self::regexMatchAll(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
         self::regexMatchAll(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
-        $offsets = array_column($polls[0], 1);
+        $offsets = [...array_column($polls[0], 1), ...self::listenerOffsets($code, $script)];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
             $callback = self::argument(substr($code, $offset + strlen($timer)));
@@ -112,6 +125,37 @@ final readonly class PagePollValidator extends ArchitectureValidator
             $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
 
             if (self::reaches($callback, $code, $reads, [])) {
+                $offsets[] = $offset;
+            }
+        }
+
+        return $offsets;
+    }
+
+    /**
+     * Where a focus or visibility listener, or a callback bound to the live connection, reads the server.
+     *
+     * @return list<int>
+     */
+    private static function listenerOffsets(string $code, string $script): array
+    {
+        self::regexMatchAll(self::LISTENER, $code, $listeners, PREG_OFFSET_CAPTURE);
+        $offsets = [];
+
+        foreach ($listeners[0] as [$listener, $offset]) {
+            $after = $offset + strlen($listener);
+            $named = self::regexMatch('/^\s*["\'`]([\w-]+)/', substr($script, $after), $name) === 1;
+            $event = $named ? $name[1] : '';
+            $isConnection = str_contains($listener, 'bind');
+
+            if (! $isConnection && ! in_array($event, self::PAGE_EVENTS, true)) {
+                continue;
+            }
+
+            $first = self::argument(substr($code, $after));
+            $callback = self::argument(substr($code, $after + strlen($first) + 1));
+
+            if (self::reaches($callback, $code, [self::READ, self::LOADER_READ], [])) {
                 $offsets[] = $offset;
             }
         }
@@ -187,7 +231,18 @@ final readonly class PagePollValidator extends ArchitectureValidator
      */
     public function fixtures(): array
     {
-        return [new FixtureCase('polls and timed page reads are found in core and domains', ['tests/Fixtures/PagePolls'], ['3', '7', '1', '5', '10'])];
+        return [
+            new FixtureCase(
+                'polls and timed page reads are found in core and domains',
+                ['tests/Fixtures/PagePolls'],
+                ['3', '7', '1', '5', '10'],
+            ),
+            new FixtureCase(
+                'listeners that reload the page outside its live props are found',
+                ['tests/Fixtures/PagePollListeners'],
+                ['5', '6', '10'],
+            ),
+        ];
     }
 
     // ----------[ Tests ]----------

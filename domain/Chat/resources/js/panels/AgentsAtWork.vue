@@ -35,7 +35,7 @@ watch(
     { immediate: true },
 );
 const page = usePage();
-watch(() => page.props.chat, read);
+watch(() => page.props.conversation, read);
 </script>
 
 <template>

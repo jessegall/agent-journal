@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TaskLogsData, TaskPageTargetData, TaskProofsData, TaskStreamEntryData } from "@generated/types/tasks";
+import type { TaskLogsData, TaskHeaderData, TaskProofsData, TaskStreamEntryData } from "@generated/types/tasks";
 
 type Callbacks = { onNetworkError: () => boolean; onHttpException: (response: { status: number }) => boolean };
 
@@ -143,7 +143,7 @@ describe("TaskProofsTab", () => {
         proofsProp.state.loaded = !loading;
     }
 
-    const target = { number: "12" } as TaskPageTargetData;
+    const task = { number: "12" } as TaskHeaderData;
 
     beforeEach(() => {
         replaced.length = 0;
@@ -152,7 +152,7 @@ describe("TaskProofsTab", () => {
     });
 
     it("reads nothing on mount and shows nothing before the proofs are selected", () => {
-        const view = mount(TaskProofsTab, { props: { target } });
+        const view = mount(TaskProofsTab, { props: { task } });
 
         expect(reloads).toEqual([]);
         expect(view.text()).toBe("");
@@ -160,16 +160,16 @@ describe("TaskProofsTab", () => {
 
     it("says it is loading while the proofs are read", () => {
         proofsRead(null, true);
-        const view = mount(TaskProofsTab, { props: { target } });
+        const view = mount(TaskProofsTab, { props: { task } });
 
         expect(view.text()).toContain("Loading proofs");
     });
 
     it("says No proofs yet for a task with none, apart from a read that came back empty", () => {
         proofsRead({ after: null, proofs: [], nextAfter: null } as TaskProofsData);
-        const empty = mount(TaskProofsTab, { props: { target } });
+        const empty = mount(TaskProofsTab, { props: { task } });
         proofsRead(null);
-        const unavailable = mount(TaskProofsTab, { props: { target } });
+        const unavailable = mount(TaskProofsTab, { props: { task } });
 
         expect(empty.text()).toContain("No proofs yet");
         expect(unavailable.text()).toContain("These proofs are not available");
@@ -178,7 +178,7 @@ describe("TaskProofsTab", () => {
 
     it("clears the proofs when a retry is refused for the same task", async () => {
         proofsRead(null);
-        const view = mount(TaskProofsTab, { props: { target } });
+        const view = mount(TaskProofsTab, { props: { task } });
 
         await view
             .findAll("button")
@@ -191,13 +191,13 @@ describe("TaskProofsTab", () => {
 
     it("ignores a refusal that arrives after another task opened", async () => {
         proofsRead(null);
-        const view = mount(TaskProofsTab, { props: { target } });
+        const view = mount(TaskProofsTab, { props: { task } });
 
         await view
             .findAll("button")
             .find((button) => button.text() === "Try again")
             ?.trigger("click");
-        await view.setProps({ target: { ...target, number: "13" } });
+        await view.setProps({ task: { ...task, number: "13" } });
         reloads[0].callbacks.onHttpException({ status: 403 });
 
         expect(replaced).toEqual([]);
@@ -205,7 +205,7 @@ describe("TaskProofsTab", () => {
 
     it("asks Inertia's scroll for the older proofs on request", async () => {
         proofsRead({ after: null, proofs: [], nextAfter: null } as TaskProofsData);
-        const view = mount(TaskProofsTab, { props: { target } });
+        const view = mount(TaskProofsTab, { props: { task } });
 
         await view
             .findAll("button")
@@ -231,7 +231,7 @@ describe("TaskProofsTab", () => {
             ],
             nextAfter: null,
         } as TaskProofsData);
-        const view = mount(TaskProofsTab, { props: { target } });
+        const view = mount(TaskProofsTab, { props: { task } });
 
         expect(view.text()).toContain("acme verify");
         expect(view.text()).toContain("Waiting for its result");

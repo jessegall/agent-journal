@@ -42,8 +42,8 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->has('actions')
                 ->missing('target')
                 ->where('facts.sessionModel', $session?->model)
-                ->where('layout.selectedKey', $writer->id)
-                ->where('layout.slotComponent.path', 'pages/agents/partials/AgentShow')
+                ->where('selectedKey', $writer->id)
+                ->where('frame.slotComponent.path', 'pages/agents/partials/AgentShow')
                 ->where('tab', 'general')
                 ->where('tabComponent.path', 'pages/agents/partials/AgentGeneralTab')
                 ->missing('sessionItems')
@@ -67,7 +67,7 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                     ->missing('agent')
                     ->missing('actions')
                     ->etc());
-                $sessionReads = $this->sessionReadCount();
+                $sessionReads = $this->runningSessionReadCount();
                 DB::flushQueryLog();
                 $page->reloadOnly('agent', fn (AssertableInertia $reload) => $reload
                     ->where('agent.name', 'Writer')
@@ -75,7 +75,7 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                     ->missing('actions')
                     ->etc());
 
-                $this->assertGreaterThan($this->sessionReadCount(), $sessionReads);
+                $this->assertGreaterThan($this->runningSessionReadCount(), $sessionReads);
             },
         );
     }
@@ -94,11 +94,15 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    private function sessionReadCount(): int
+    /**
+     * The reads of running sessions only; the sessions tab reads every session for its count.
+     */
+    private function runningSessionReadCount(): int
     {
         $statements = array_column(DB::getQueryLog(), 'query');
+        $sessionReads = array_filter($statements, fn (string $sql) => str_contains($sql, 'from "agent_sessions"'));
 
-        return count(array_filter($statements, fn (string $sql) => str_contains($sql, 'from "agent_sessions"')));
+        return count(array_filter($sessionReads, fn (string $sql) => str_contains($sql, '"status" in')));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

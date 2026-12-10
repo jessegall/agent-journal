@@ -28,10 +28,10 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
-                ->where('layout.items', fn (Collection $records) => $records->pluck('key')->contains('agent'))
-                ->where('layout.items.0.icon', Icon::Profiles->value)
+                ->where('results.items', fn (Collection $records) => $records->pluck('key')->contains('agent'))
+                ->where('results.items.0.icon', Icon::Profiles->value)
                 ->missing('target')
-                ->missing('layout.slotComponent'),
+                ->missing('frame.slotComponent'),
         );
     }
 
@@ -42,7 +42,7 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
-                ->where('layout.items', fn (Collection $records) => ! $records->pluck('key')->contains($scriptEditor))
+                ->where('results.items', fn (Collection $records) => ! $records->pluck('key')->contains($scriptEditor))
                 ->etc(),
         );
     }

@@ -21,7 +21,8 @@ function toneOf(mark: ItemMark | null): StateTone {
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="false" data-setups>
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="selectedKey"
+        :is-reader-shown="false" data-setups>
         <template #row="{ item, selected }">
             <ListPageItem :item="item" :selected="selected">
                 <template #lead>

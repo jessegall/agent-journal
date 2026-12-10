@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Pages\NewChat;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\RunningCommandData;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
 use App\Http\PagePropertySet;
@@ -18,13 +19,20 @@ use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Projects\Data\ProjectChoiceData;
 use App\Sessions\Data\StartableProfileData;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Chat\Data\ChatData;
+use Domain\Chat\Data\AgentLogLineData;
+use Domain\Chat\Data\ChatMembersData;
+use Domain\Chat\Data\ConversationHeaderData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatDebugLinesDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatMembersDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatRunningCommandDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatUnreadCountDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ConversationHeaderDataResolver;
 use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameDataResolver;
 use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyDataResolver;
 use Domain\Chat\Http\Pages\Resolvers\ProfilesDataResolver;
 use Domain\Chat\Http\Projects\ProjectDialogProvider;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\ChatScrollSource;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
@@ -49,6 +57,7 @@ final class NewChatPage extends PageObject
     /**
      * @param  Collection<int, StartableProfileData>  $profiles
      * @param  list<ProjectChoiceData>  $projectChoices
+     * @param  OptionalProp|list<AgentLogLineData>  $debugLines  The diagnostics, read only when the viewer asks.
      */
     public function __construct(
         #[DataCollectionOf(StartableProfileData::class), DataResolver(ProfilesDataResolver::class)]
@@ -59,8 +68,28 @@ final class NewChatPage extends PageObject
         public readonly LiveProp|array $projectChoices,
         #[Ulid, DataResolver(StartProjectIdDataResolver::class)]
         public readonly string|null $startProjectId,
-        #[DataResolver(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
-        public readonly LiveProp|ChatData $chat,
+        #[DataResolver(ConversationHeaderDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        public readonly LiveProp|ConversationHeaderData $conversation,
+        #[DataResolver(
+            ChatMembersDataResolver::class,
+            invalidatedBy: [PageData::ChatMembers],
+            subjectRequest: ChatRequest::class,
+        )]
+        public readonly LiveProp|ChatMembersData|null $members,
+        #[DataResolver(
+            ChatUnreadCountDataResolver::class,
+            invalidatedBy: [PageData::ChatUnread],
+            subjectRequest: ChatRequest::class,
+        )]
+        public readonly LiveProp|int|null $unreadCount,
+        #[DataResolver(
+            ChatRunningCommandDataResolver::class,
+            invalidatedBy: [PageData::ChatCommand],
+            subjectRequest: ChatRequest::class,
+        )]
+        public readonly LiveProp|RunningCommandData|null $runningCommand,
+        #[DataCollectionOf(AgentLogLineData::class), DataResolver(ChatDebugLinesDataResolver::class)]
+        public readonly OptionalProp|array $debugLines,
         #[DataResolver(SuggestedNameDataResolver::class)]
         public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]

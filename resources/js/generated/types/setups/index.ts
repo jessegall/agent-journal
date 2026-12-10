@@ -1,5 +1,5 @@
-import { SetupDriverChoiceData, ListPageItemData, SetupStepLayoutData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, Icon, RepositoryAccountData } from '../core';
-import { AccountListData, SignInReceiptData } from '../accounts';
+import { SetupDriverChoiceData, ListPageItemData, SetupStepLayoutData, ProjectExportAttemptData, ProjectChoiceData, ListResultsData, ListFrameData, ListFiltersData, Icon, RepositoryAccountData } from '../core';
+import { DriverMethodsData, SignInAttemptData, AccountSummaryData, SignInReceiptData } from '../accounts';
 export type AccountsPage = {
 anotherLabel: string,
 continueChoice: string,
@@ -7,7 +7,9 @@ skipLabel: string,
 driverChoices: SetupDriverChoiceData[],
 projectNotes: string[],
 accountItems: ListPageItemData[],
-addForm: AccountListData,
+addMethods?: DriverMethodsData[],
+addAttempts?: SignInAttemptData[],
+addRecords?: AccountSummaryData[],
 signInReceipt: SignInReceiptData | null,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
@@ -81,7 +83,10 @@ readonly completedAt: string | null,
 };
 export type SetupStatus = 'open' | 'dismissed' | 'completed';
 export type SetupsPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type WelcomePage = {

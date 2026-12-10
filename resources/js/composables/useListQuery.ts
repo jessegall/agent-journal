@@ -20,8 +20,8 @@ export function useListQuery() {
         return `${url.pathname}${url.search}`;
     }
 
-    function visit(changes: Record<string, string | number | null>): void {
-        router.get(hrefFor(changes), {}, { preserveState: true, preserveScroll: true, replace: true });
+    function visit(changes: Record<string, string | number | null>, only?: string[]): void {
+        router.get(hrefFor(changes), {}, { preserveState: true, preserveScroll: true, replace: true, only });
     }
 
     return { hrefFor, visit };

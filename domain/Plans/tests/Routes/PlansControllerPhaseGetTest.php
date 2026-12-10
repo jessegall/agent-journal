@@ -32,7 +32,7 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
             ->get(route($this->entry()->name, $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(PlansPageLayout::COMPONENT)
-                ->has('layout.items', 1)
+                ->has('results.items', 1)
                 ->where('target.title', 'Design')
                 ->where('target.totalTasks', 0)
                 ->has('phaseTasks_'.$call->parameters['phase'].'.records', 0)

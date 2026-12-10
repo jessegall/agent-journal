@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Http\Contracts\LiveSubject;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;
@@ -14,7 +15,7 @@ use PhpOption\Some;
  * A chat page's request: the chat its address names by its inbox.
  */
 #[Scoped]
-final class ChatRequest extends FormRequest
+final class ChatRequest extends FormRequest implements LiveSubject
 {
     /**
      * @return array<string, list<string>>
@@ -32,6 +33,14 @@ final class ChatRequest extends FormRequest
     public function selectedInbox(): Option
     {
         return $this->routed('chat');
+    }
+
+    /**
+     * The inbox the page follows: the chat its address names; none on the chats index.
+     */
+    public function liveSubject(): string|null
+    {
+        return $this->selectedInbox()->getOrElse(null);
     }
 
     /**

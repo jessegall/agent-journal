@@ -8,10 +8,15 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentPageTargetDataResolver;
+use Domain\Documents\Data\DocumentFeedbackSectionData;
+use Domain\Documents\Data\DraftState;
+use Domain\Documents\Http\Pages\Documents\Data\RecordHeaderData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentFeedbackChoicesDataResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentHeaderDataResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\RecordEditingDataResolver;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Models\LibraryEntry;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -24,8 +29,17 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class DocumentShowPageLayout extends DocumentsPageLayout implements ChildPage, TabPageProvider
 {
-    #[DataResolver(DocumentPageTargetDataResolver::class)]
-    public ClosureLazy|DocumentPageTargetData $target;
+    #[DataResolver(DocumentHeaderDataResolver::class)]
+    public ClosureLazy|RecordHeaderData $record;
+
+    #[DataResolver(RecordEditingDataResolver::class)]
+    public ClosureLazy|DraftState $editing;
+
+    /**
+     * Who feedback may be asked of, read only by the reload a feedback menu opening makes.
+     */
+    #[DataResolver(DocumentFeedbackChoicesDataResolver::class)]
+    public OptionalProp|DocumentFeedbackSectionData $feedbackChoices;
 
     #[Hidden, FromContainer(DocumentPageRequest::class)]
     public DocumentPageRequest $request;

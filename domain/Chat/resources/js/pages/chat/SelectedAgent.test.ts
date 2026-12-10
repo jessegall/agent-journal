@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { AgentOptionData, ChatData } from "@generated/types/chat";
+import type { AgentOptionData, ConversationHeaderData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ url: "/", props: { drivers: [], viewer: { id: "user-1" } } }),
@@ -11,7 +11,7 @@ vi.mock("./partials/ChatTabs.vue", () => ({ default: { name: "ChatTabs", templat
 
 const { default: SelectedAgent } = await import("./SelectedAgent.vue");
 
-function chatWith(agent: Partial<AgentOptionData>): ChatData {
+function chatWith(agent: Partial<AgentOptionData>): ConversationHeaderData {
     return {
         selectedAgents: [
             {
@@ -22,7 +22,7 @@ function chatWith(agent: Partial<AgentOptionData>): ChatData {
             },
         ],
         selectedAgentId: "agent-1",
-    } as unknown as ChatData;
+    } as unknown as ConversationHeaderData;
 }
 
 describe("SelectedAgent", () => {

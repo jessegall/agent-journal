@@ -9,13 +9,8 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Support\EditorInbox;
 use App\Resolvers\Inboxes\InboxResolver;
-use Domain\Chat\Data\AgentOptionData;
-use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
-use Domain\Chat\Support\AgentChatSummary;
-use Domain\Chat\Support\ChatAgentCatalogue;
 use Illuminate\Contracts\Routing\UrlGenerator;
-use Spatie\LaravelData\Optional;
 
 final readonly class ScriptEditorChat
 {
@@ -24,8 +19,6 @@ final readonly class ScriptEditorChat
         private EditorInboxReader $editors,
         private CurrentActor $actors,
         private UrlGenerator $urls,
-        private ChatAgentCatalogue $agents,
-        private ConversationPager $pages,
 
     ) {}
 
@@ -41,6 +34,9 @@ final readonly class ScriptEditorChat
         return $binding;
     }
 
+    /**
+     * The editor chat's addresses and place; its conversation is read from the props of its own chat.
+     */
     public function forProfile(string $profile): ScriptEditorChatData
     {
         $binding = $this->currentBinding($profile);
@@ -52,45 +48,19 @@ final readonly class ScriptEditorChat
                 'replaceAddress' => null,
                 'removeAddress' => null,
                 'isStopped' => false,
-                'chat' => Optional::create(),
             ]);
         }
 
-        return $this->attachedConversation($profile, $binding, $start);
-    }
-
-    private function attachedConversation(
-        string $profile,
-        EditorInbox $binding,
-        string $start,
-    ): ScriptEditorChatData {
         $position = [
             'profile' => $profile,
             'placement' => $binding->bindingId,
         ];
 
-        $agent = $this->agents->visibleAgent($binding->agentId);
-        $inbox = InboxResolver::one($binding->inboxId)->resolve();
-        $activity = new AgentChatSummary($inbox->id, 0, null, false);
-        $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
-        $conversation = $this->pages->pageFor($agent, $inbox);
-
-        $chat = ChatData::from([
-            'selectedAgents' => [$option],
-            'selectedAgentId' => $agent->agentId,
-            'selectedInboxId' => $inbox->id,
-            'conversation' => $conversation,
-        ]);
-
-        $replace = $this->urls->route('chat.script-editor.replace', $position, false);
-        $remove = $this->urls->route('chat.script-editor.remove', $position, false);
-
         return ScriptEditorChatData::from([
             'startAddress' => $start,
-            'replaceAddress' => $replace,
-            'removeAddress' => $remove,
+            'replaceAddress' => $this->urls->route('chat.script-editor.replace', $position, false),
+            'removeAddress' => $this->urls->route('chat.script-editor.remove', $position, false),
             'isStopped' => $binding->isStopped,
-            'chat' => $chat,
             'position' => $binding->bindingId,
         ]);
     }

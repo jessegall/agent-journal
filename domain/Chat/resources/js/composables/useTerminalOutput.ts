@@ -5,7 +5,7 @@ import type { Ref } from "vue";
 import type { StreamPositionData, TerminalFragmentData, TerminalLinesPageData, TerminalStatusData } from "@generated/types/chat";
 import type { ScrollReadFailureData, TerminalScrollScopeData } from "@generated/types/chat";
 import { onReconnected } from "@shared/retainedPages";
-import { terminalLines } from "./terminalLines";
+import { contiguousEnds, terminalLines } from "./terminalLines";
 
 const outputChanged = "process.output-changed";
 const nextReadBudget = 16 * 1024;
@@ -35,6 +35,7 @@ export function useTerminalOutput(
     let dirty = false;
     let waitingForOutput = false;
     let seededSegment: string | null | undefined;
+    let requestedGap: string | undefined;
     const restore = ref<TerminalAnchor>();
     const position = ref<TerminalAnchor>();
 
@@ -51,12 +52,14 @@ export function useTerminalOutput(
     const allLines = computed(() => terminalLines(fragments.value, finalized.value, dock));
     const lines = computed(() => allLines.value.slice(-shownLimit.value));
     const hasHiddenLines = computed(() => allLines.value.length > shownLimit.value);
-    const byteEnds = computed(() => {
-        const ends = new Map<string, number>();
-        for (const fragment of fragments.value) {
-            ends.set(fragment.stream, Math.max(ends.get(fragment.stream) ?? 0, fragment.endByte));
+    const byteEnds = computed(() => contiguousEnds(fragments.value));
+    const missingFrom = computed<TerminalAnchor | undefined>(() => {
+        for (const [stream, end] of byteEnds.value) {
+            if (fragments.value.some((fragment) => fragment.stream === stream && fragment.startByte > end)) {
+                return { stream, byte: end, top: 0 };
+            }
         }
-        return ends;
+        return undefined;
     });
     const parameters: ReloadOptions = {
         data: { occurrence: scope.token },
@@ -175,6 +178,15 @@ export function useTerminalOutput(
             readStatus();
             return;
         }
+        const gap = missingFrom.value;
+        if (gap !== undefined) {
+            const requested = gap.stream + ":" + gap.byte;
+            if (requestedGap === requested) return;
+            requestedGap = requested;
+            seed(gap);
+            return;
+        }
+        requestedGap = undefined;
         if (!waitingForOutput && hasUnseenBytes() && scroll.value?.hasNext()) {
             if (!hasCapacity()) {
                 seed(position.value);
@@ -219,6 +231,13 @@ export function useTerminalOutput(
     }
 
     watch(scroll, drain);
+    watch(() => run.value?.segmentId, (segment, before) => {
+        if (before === undefined || segment === before) return;
+        cancel?.();
+        requestedGap = undefined;
+        finalized.value = false;
+        waitingForOutput = false;
+    });
     watch([output, status], ([bytes, state]) => {
         if (bytes?.status === "refused" || state?.status === "refused") {
             refused.value = true;

@@ -41,7 +41,7 @@ const layout = listPageLayout({
 
 describe("the Skills page", () => {
     it("draws the skills its page object lays out, each at its own address", () => {
-        const view = mount(Skills, { props: { layout } });
+        const view = mount(Skills, { props: layout });
 
         expect(view.get("[data-skills] a").attributes("href")).toBe("/skills/journal-shell");
         expect(view.get("[data-list-page-row='journal-shell']").text()).toContain("3 profiles");

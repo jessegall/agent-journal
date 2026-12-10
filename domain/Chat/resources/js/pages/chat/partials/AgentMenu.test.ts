@@ -14,7 +14,7 @@ const submitted: SubmittedForm[] = [];
 const pageProps: Record<string, unknown> = reactive({
     viewer: { id: "owner", type: "owner" },
     drivers: [],
-    chat: { selectedInboxId: "inbox-1" },
+    conversation: { selectedInboxId: "inbox-1" },
 });
 
 vi.mock("@inertiajs/vue3", async () => {

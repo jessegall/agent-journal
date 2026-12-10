@@ -32,13 +32,51 @@ final class DocumentsControllerReportGetTest extends GuardedRouteEntryTestCase
             ->get(route('documents.report', $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(DocumentsPageLayout::COMPONENT)
-                ->where('target.report.title', 'Trace')
+                ->where('record.page.title', 'Trace')
                 ->where('tab', 'text')
-                ->where('target.bodyHtml', fn (string $html) => str_contains($html, 'Found it.'))
-                ->has('text.comments')
+                ->where('text', fn (string $html) => str_contains($html, 'Found it.'))
+                ->has('commentContext.target')
+                ->where('publicShare', false)
                 ->has('comments.items')
                 ->missing('details')
                 ->etc());
+    }
+
+    public function test_opening_sharing_loads_the_public_share_and_leaves_text_comments_and_feedback_idle(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.report', $call->parameters))
+            ->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly('publicShare', fn (AssertableInertia $reload) => $reload
+                ->where('publicShare', false)
+                ->missing('text')
+                ->missing('comments')
+                ->missing('commentContext')
+                ->missing('feedbackChoices')
+                ->missing('record')
+                ->etc()));
+    }
+
+    public function test_the_text_renders_only_when_it_is_selected(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.report', $call->parameters))
+            ->assertInertia(function (AssertableInertia $page) use ($call): void {
+                $page->reloadOnly('text', fn (AssertableInertia $reload) => $reload
+                    ->where('text', fn (string $html) => str_contains($html, 'Found it.'))
+                    ->missing('record')
+                    ->missing('comments')
+                    ->etc());
+                $page->reloadOnly('record', fn (AssertableInertia $reload) => $reload
+                    ->where('record.number', (string) $call->parameters['report'])
+                    ->missing('text')
+                    ->etc());
+            });
     }
 
     protected static function bootedDomains(): array

@@ -1,4 +1,4 @@
-import { NumberGroupResource, ProjectResource, ListPageLayoutData, ReaderPage } from '../core';
+import { NumberGroupResource, ProjectResource, ListResultsData, ListFrameData, ListFiltersData, ReaderPage } from '../core';
 export type RuleResource = {
 readonly projectId: string | null,
 readonly text: string,
@@ -17,7 +17,10 @@ updatedAt: string | null,
 };
 export type RuleShowPage = {
 target?: RuleView,
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type RuleStatus = 'proposed' | 'active' | 'denied' | 'removed';
@@ -30,10 +33,16 @@ readonly status: RuleStatus,
 readonly canReview: boolean,
 };
 export type RulesIndexPage = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };
 export type RulesPageLayout = {
-layout: ListPageLayoutData,
+results: ListResultsData,
+frame: ListFrameData,
+filters: ListFiltersData,
+selectedKey: string | null,
 title?: string | null,
 };

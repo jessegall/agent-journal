@@ -7,7 +7,7 @@ import Reader from "@components/reader/Reader.vue";
 import Button from "@components/button/Button.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import { approve, deny, remove } from "@generated/routes/rules";
-import type { ListPageLayoutData } from "@shared/CoreTypes";
+import type { ListFrameData } from "@shared/CoreTypes";
 import type { RuleView } from "@generated/types/rules";
 import { RULE_STATUS } from "./ruleStatus";
 
@@ -16,7 +16,7 @@ import { RULE_STATUS } from "./ruleStatus";
  * decides at write time whether it may still be reviewed. A rule that is gone shows the page's start notice.
  */
 defineOptions({ inheritAttrs: false });
-defineProps<{ target?: RuleView; layout: ListPageLayoutData }>();
+defineProps<{ target?: RuleView; frame: ListFrameData }>();
 
 const removal = useForm({});
 
@@ -27,7 +27,7 @@ function removeRule(number: number): void {
 
 <template>
     <template v-if="!target">
-        <template v-if="layout.start"><EmptyState :icon="layout.start.icon" :title="layout.start.title" :text="layout.start.text" /></template>
+        <template v-if="frame.start"><EmptyState :icon="frame.start.icon" :title="frame.start.title" :text="frame.start.text" /></template>
     </template>
     <template v-else>
         <Reader :page="target.reader" compact data-rule-reader>

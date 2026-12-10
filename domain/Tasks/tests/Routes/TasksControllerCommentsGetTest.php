@@ -29,7 +29,7 @@ final class TasksControllerCommentsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.comments', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('target.number', (string) $task->number)
+                ->where('task.number', (string) $task->number)
                 ->where('tab', 'comments')
                 ->has('comments.items')
                 ->missing('logs')

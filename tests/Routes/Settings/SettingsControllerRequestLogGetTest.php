@@ -37,7 +37,7 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
         $this->actingAs($journal->ownerUser())->get(route('settings.request-log'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'request-log')
-                ->where('layout.selectedKey', 'request-log')
+                ->where('selectedKey', 'request-log')
                 ->etc(),
         );
     }
@@ -76,7 +76,7 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
         $this->actingAs($journal->ownerUser());
         $newest = $this->get(route('settings.request-log'))->inertiaProps('requestLog.items.0.id');
         $address = route('settings.request-log', ['beforeId' => $newest]);
-        $connection = DB::connection((new RequestLogEntry())->getConnectionName());
+        $connection = DB::connection(new RequestLogEntry()->getConnectionName());
         $connection->enableQueryLog();
 
         $this->get($address)->assertInertia(
@@ -96,7 +96,7 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
         $journal = $this->journal->owner()->installProfiles();
         $this->get('/login');
         $this->actingAs($journal->ownerUser());
-        $connection = DB::connection((new RequestLogEntry())->getConnectionName());
+        $connection = DB::connection(new RequestLogEntry()->getConnectionName());
         $connection->enableQueryLog();
 
         $this->get(route('settings.request-log'))->assertInertia(
