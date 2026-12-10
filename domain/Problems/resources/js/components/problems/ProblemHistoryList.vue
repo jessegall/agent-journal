@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { InfiniteScroll } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
+import ScopedScroll from "./ScopedScroll.vue";
 import type { ProblemAction, ProblemConsoleData, ProblemListItemData } from "@generated/types/problems";
 import ProblemItem from "./ProblemItem.vue";
 import type { ProblemHistory } from "./problemTypes";
@@ -13,7 +13,7 @@ defineProps<{
     history: ProblemConsoleData;
     view: ProblemHistory;
     busy: boolean;
-    scrollRequest: { data: Record<string, string | number | boolean>; preserveErrors: boolean };
+    params: Record<string, string | boolean>;
 }>();
 
 const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemListItemData]; read: [view: ProblemHistory] }>();
@@ -23,7 +23,7 @@ const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemListIte
     <template v-if="view.section === 'fixed'">
         <p class="m-0 text-meta text-text-3">{{ view.older ? "Earlier" : "Today" }}</p>
     </template>
-    <InfiniteScroll data="problemHistory" manual only-next preserve-url :params="scrollRequest">
+    <ScopedScroll data="problemHistory" manual :params="params">
         <template v-for="problem in history.items" :key="problem.id">
             <div :data-problem-id="problem.id">
                 <ProblemItem
@@ -41,7 +41,7 @@ const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemListIte
                 </div>
             </template>
         </template>
-    </InfiniteScroll>
+    </ScopedScroll>
     <div class="flex gap-2 pb-3">
         <template v-if="view.section === 'fixed' && !view.older">
             <Button size="sm" @click="emit('read', { section: 'fixed', older: true })">Earlier fixes</Button>

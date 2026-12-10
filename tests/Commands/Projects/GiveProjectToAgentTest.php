@@ -76,6 +76,23 @@ final class GiveProjectToAgentTest extends TestCase
         $this->assertSame($this->projectId, $reader->refresh()->project_id);
     }
 
+    public function test_the_projects_changed_fact_carries_the_projects_before_and_after(): void
+    {
+        $plain = $this->journal->readyFolder('plain', 'Plain');
+        $reader = $this->journal->agentCalled('Reader');
+        $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Direct));
+
+        $this->journal->observeEvents(AgentProjectsChanged::class)
+            ->asOwner(new GiveProjectToAgentCommand($plain->project_id, $reader->id, WorkspaceMode::Direct));
+
+        $this->journal->assertEvent(
+            AgentProjectsChanged::class,
+            fn (AgentProjectsChanged $changed) => $changed->agentId === $reader->id
+                && $changed->previousProjectIds === [$this->projectId]
+                && $changed->projectIds === [$this->projectId, $plain->project_id],
+        );
+    }
+
     public function test_the_same_project_and_mode_again_changes_nothing_even_while_a_session_runs(): void
     {
         $reader = $this->journal->agentCalled('Reader');

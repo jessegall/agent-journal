@@ -11,7 +11,6 @@ use App\Drivers\DriverService;
 use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -61,10 +60,10 @@ final class AccountsPage extends SetupStepPageLayout
     /**
      * @var list<ListPageItemData>
      */
-    #[DataCollectionOf(ListPageItemData::class), DataResolver(AccountItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataCollectionOf(ListPageItemData::class), DataResolver(AccountItemsDataResolver::class, invalidatedBy: [PageData::Accounts])]
     public LiveProp|array $accountItems;
 
-    #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: [PageData::Accounts])]
     public LiveProp|AccountListData $addForm;
 
     #[DataResolver(

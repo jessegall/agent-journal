@@ -19,12 +19,13 @@ final class AgentRecordListData extends Data
         public readonly string $label,
         public readonly string $emptyNotice,
         public readonly int $count,
+        public readonly string $changeEvent,
     ) {}
 
     public static function ofAgent(AgentRecordList $list, string $agentId): self
     {
         $count = $list->countOf($agentId);
 
-        return new self($list->key(), $list->label(), $list->emptyNotice(), $count);
+        return new self($list->key(), $list->label(), $list->emptyNotice(), $count, $list->changeEvent());
     }
 }

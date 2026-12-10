@@ -118,6 +118,26 @@ final class ProblemConsoleReadTest extends TestCase
         $this->assertSame(['earlier'], array_map(fn ($record) => $record->closedReason, $older->items));
     }
 
+    public function test_the_pinned_local_day_partitions_the_fixes_and_a_cursor_of_another_day_starts_over(): void
+    {
+        $now = CarbonImmutable::parse('2026-11-28 23:30:00');
+        $this->journal->travelTo($now);
+
+        foreach (range(1, 26) as $number) {
+            $this->problem("fixed-{$number}", ProblemSeverity::Error)->close(ProblemStatus::Fixed, 'today', $now->subMinutes($number));
+        }
+
+        $query = ['historySection' => 'fixed', 'historyZone' => 'UTC', 'historyDay' => '2026-11-28'];
+        $first = $this->read()->history($this->owner, $this->history($query));
+        $nextDay = $this->history([...$query, 'historyDay' => '2026-11-29', 'historyCursor' => $first->next]);
+        $unknown = $this->history([...$query, 'historyDay' => '2026-02-30']);
+
+        $this->assertSame('2026-11-29', $nextDay->day->format('Y-m-d'));
+        $this->assertSame(0, $nextDay->page->offset);
+        $this->assertSame('2026-11-28', $unknown->day->format('Y-m-d'));
+        $this->assertCount(25, $first->items);
+    }
+
     public function test_changes_after_the_cursor_and_a_gap_when_older_ones_were_pruned(): void
     {
         foreach ([5, 6, 7] as $sequence) {

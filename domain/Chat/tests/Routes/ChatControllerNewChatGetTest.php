@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\Events\PageChanged;
+use App\Http\Enums\PageData;
 use App\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
 use App\Sessions\Data\ProfileBase;
@@ -78,11 +78,8 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                 ),
         )->assertViewHas(
             'page',
-            fn (array $page) => in_array(
-                PageChanged::NAME,
-                $page['liveProps']['addAccountForm']['listeners'][0]['events'],
-                true,
-            ),
+            fn (array $page) => $page['liveProps']['addAccountForm']['listeners'][0]['events']
+                === [PageData::Accounts->eventName()],
         );
 
         $this->assertSame($inboxes, Inbox::query()->count());

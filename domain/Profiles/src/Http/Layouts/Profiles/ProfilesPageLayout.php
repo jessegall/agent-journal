@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Layouts\Profiles;
 
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -36,6 +38,11 @@ abstract class ProfilesPageLayout extends ListPageLayout
     protected function query(): Builder
     {
         return Profile::query()->listed()->inKeyOrder();
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Profiles)];
     }
 
     protected function emptyNotice(): PageNoticeData

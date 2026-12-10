@@ -444,21 +444,21 @@ final class AppContextData extends Data
 
     private function liveNavigation(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListenerList::pageChanges($signedIn->id);
+        $listeners = LiveListenerList::navigationChanges($signedIn->id);
 
         return ContextLazy::live(fn () => $this->navigationRecords->tree($this->request), $listeners);
     }
 
     private function liveNavigationCounts(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListenerList::pageChanges($signedIn->id);
+        $listeners = LiveListenerList::navigationChanges($signedIn->id);
 
         return ContextLazy::live($this->navigationRecords->counts(...), $listeners);
     }
 
     private function liveStartAccounts(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListenerList::pageChanges($signedIn->id);
+        $listeners = LiveListenerList::forData($signedIn->id, PageData::Accounts);
 
         return ContextLazy::live($this->startAccounts(...), $listeners);
     }

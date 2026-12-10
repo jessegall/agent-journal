@@ -7,7 +7,8 @@ namespace Domain\Rules\Tests\Commands;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Http\Events\PageChanged;
+use App\Http\Enums\PageData;
+use App\Http\Events\LiveValueInvalidated;
 use App\Http\UserChannel;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
@@ -97,7 +98,7 @@ final class ApproveRuleTest extends TestCase
 
     public function test_an_approved_rule_notifies_the_owner_once_on_their_private_channel(): void
     {
-        Event::fake([PageChanged::class]);
+        Event::fake([LiveValueInvalidated::class]);
 
         $rule = Rule::create(
             'Every phase ends with its tests.',
@@ -109,13 +110,15 @@ final class ApproveRuleTest extends TestCase
 
         $this->app->make(CommandBus::class)->run($this->approval($rule, TestProjectFactory::localOwner()));
 
-        Event::assertDispatchedTimes(PageChanged::class, 1);
+        Event::assertDispatchedTimes(LiveValueInvalidated::class, 1);
 
-        Event::assertDispatched(PageChanged::class, fn (PageChanged $change) => $change->userIds === [
-            $this->journal->ownerUser()->id,
-        ]
-            && $change->broadcastOn()[0]->name === 'private-'.UserChannel::nameFor($this->journal->ownerUser()->id)
-            && $change->broadcastWith() === []);
+        Event::assertDispatched(
+            LiveValueInvalidated::class,
+            fn (LiveValueInvalidated $change) => $change->broadcastAs() === PageData::Rules->eventName()
+                && count($change->broadcastOn()) === 1
+                && $change->broadcastOn()[0]->name === 'private-'.UserChannel::nameFor($this->journal->ownerUser()->id)
+                && $change->broadcastWith() === [],
+        );
     }
 
     public function test_the_owner_approves_an_agents_proposal_as_global(): void

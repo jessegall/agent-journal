@@ -7,7 +7,9 @@ namespace Tests\Routes\Agents;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Enums\AgentListFilter;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Http\Middleware\Web\SelectProject;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -23,6 +25,27 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'agents.list')]
 final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_without_a_selected_project_the_list_follows_the_global_agents_event(): void
+    {
+        $this->journal->owner()->installProfiles()->setupsSetAside();
+
+        $this->actingAs($this->journal->ownerUser())->get(route('agents.list'))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+                === [PageData::AgentsList->eventName()]);
+    }
+
+    public function test_a_selected_project_narrows_the_event_to_the_list_of_that_project(): void
+    {
+        $this->journal->owner()->installProfiles()->setupsSetAside()->project('Library');
+        $projectId = $this->journal->projectCalled('Library')->id;
+
+        $this->actingAs($this->journal->ownerUser())
+            ->withHeader(SelectProject::HEADER, $projectId)
+            ->get(route('agents.list'))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+                === [PageData::AgentsList->eventNameFor($projectId)]);
+    }
+
     public function test_the_list_leaves_out_subagents_deleted_and_by_default_stopped_agents(): void
     {
         $this->seedAgents();

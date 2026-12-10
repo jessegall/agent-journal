@@ -7,7 +7,10 @@ namespace Domain\Problems\Http;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Dtos\LiveListenerList;
+use App\Http\Enums\PageData;
 use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
+use App\Http\Responses\ScrolledList;
+use Closure;
 use Domain\Problems\Data\ProblemConsoleData;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemSummaryData;
@@ -19,13 +22,11 @@ use Domain\Problems\Dtos\ProblemView;
 use Domain\Problems\Support\ProblemAccess;
 use Domain\Problems\Support\ProblemHelp;
 use Illuminate\Http\Request;
-use Inertia\LiveProp;
+use Inertia\Inertia;
 use Inertia\OptionalProp;
-use Inertia\ScrollMetadata;
-use Inertia\ScrollProp;
 
 /**
- * The owner's problems on every page: the pill's summary, read again on every page change, and the console, its
+ * The owner's problems on every page: the pill's summary, read again when a problem changes, and the console, its
  * history, the help picker and the changes, read only when a partial reload asks; anyone else gets none.
  */
 final readonly class ProblemPillReader implements SharedPageDataProvider
@@ -45,39 +46,28 @@ final readonly class ProblemPillReader implements SharedPageDataProvider
         }
 
         $owner = $this->actors->actor();
-        $listeners = LiveListenerList::pageChanges($owner->actorId());
+        $listeners = LiveListenerList::forData($owner->actorId(), PageData::Problems);
 
         return [
-            'problemSummary' => new LiveProp(fn () => $this->summary($owner), $listeners->events, $listeners->channel),
-            'problemConsole' => new OptionalProp(fn () => $this->scrolled($this->console($owner), 'problemCursor')),
-            'problemHelp' => new OptionalProp(fn () => $this->helpPage($owner)),
-            'problemHistory' => new OptionalProp(fn () => $this->scrolled($this->history($owner), 'historyCursor')),
-            'problemTransitions' => new OptionalProp($this->transitions(...)),
+            'problemSummary' => Inertia::live(fn () => $this->summary($owner), $listeners->events, $listeners->channel),
+            'problemConsole' => $this->selectedConsole(fn () => $this->console($owner), 'problemCursor'),
+            'problemHistory' => $this->selectedConsole(fn () => $this->history($owner), 'historyCursor'),
+            'problemTransitions' => Inertia::optional($this->transitions(...)),
+            'problemHelp' => Inertia::optional(fn () => $this->helpPage($owner)),
         ];
     }
 
     /**
-     * A console list as Inertia's infinite scroll: each further page is added below the items shown, and its cursor
-     * travels under the page name.
+     * A console list as Inertia's infinite scroll, read only when asked: each further page is added below the items
+     * shown, and its cursor travels under the cursor name.
      *
-     * @return ScrollProp<ProblemConsoleData>
+     * @param  Closure(): ProblemConsoleData  $read
      */
-    private function scrolled(ProblemConsoleData $page, string $pageName): ScrollProp
+    private function selectedConsole(Closure $read, string $cursor): OptionalProp
     {
-        $metadata = $this->scrollMetadata($page, $pageName);
+        $reader = new ProblemConsoleReader($read, $cursor, $this->request);
 
-        return new ScrollProp($page, 'items', $metadata);
-    }
-
-    private function scrollMetadata(ProblemConsoleData $page, string $pageName): ScrollMetadata
-    {
-        $current = 1;
-
-        if ($this->request->filled($pageName)) {
-            $current = $this->request->string($pageName)->toString();
-        }
-
-        return new ScrollMetadata($pageName, $page->previous, $page->next, $current);
+        return Inertia::optional(fn () => ScrolledList::selected($reader));
     }
 
     private function summary(ActorReference $owner): ProblemSummaryData

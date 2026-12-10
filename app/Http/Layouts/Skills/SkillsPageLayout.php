@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Skills;
 
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
 use App\Http\Navigation\Enums\Icon;
@@ -56,6 +58,11 @@ abstract class SkillsPageLayout extends ListPageLayout
     protected function query(): ItemQuery
     {
         return ItemQuery::of($this->skills->all());
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Skills)];
     }
 
     protected function emptyNotice(): PageNoticeData

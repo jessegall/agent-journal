@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Layouts\ListPage;
 
 use App\Http\Contracts\LiveValueMarker;
+use App\Http\Dtos\ListSubject;
 use App\Http\ListPage\ItemQuery;
-use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
 use App\Http\Pages\ListPage\Contracts\ItemSearch;
@@ -87,6 +87,13 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      * The notice the page shows while its list holds nothing.
      */
     abstract protected function emptyNotice(): PageNoticeData;
+
+    /**
+     * The queries the list shows, as the subjects whose change reads it again; an empty list is a static list.
+     *
+     * @return list<ListSubject>
+     */
+    abstract protected function listSubjects(): array;
 
     /**
      * What the reader shows while no row is chosen; null for a page with no reader.
@@ -211,11 +218,17 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     }
 
     /**
-     * The layout, read again whenever what the pages show changes.
+     * The layout, read again when one of the list's subjects changes; a static list follows none.
      */
     private function liveLayout(): mixed
     {
-        return $this->layoutLive->on($this->layoutOf(...), LiveEventList::PAGE_CHANGES);
+        $events = array_map(static fn (ListSubject $subject): string => $subject->eventName(), $this->listSubjects());
+
+        if ($events === []) {
+            return $this->layoutOf();
+        }
+
+        return $this->layoutLive->on($this->layoutOf(...), $events);
     }
 
     private function layoutOf(): ListPageLayoutData

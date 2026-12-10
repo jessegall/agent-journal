@@ -7,7 +7,6 @@ namespace App\Http;
 use App\Http\Enums\PageData;
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\InboxAccessEnded;
-use App\Http\Events\PageChanged;
 use App\Http\Events\RunOutputChanged;
 
 /**
@@ -15,19 +14,18 @@ use App\Http\Events\RunOutputChanged;
  */
 final readonly class LiveEventList
 {
-    /**
-     * A change to what the journal's pages show, which most live props follow.
-     */
-    public const array PAGE_CHANGES = [PageChanged::class];
-
     public const array RUN_OUTPUT = [RunOutputChanged::class];
 
     /**
-     * The changes a window of agents' activity shows: the activity, what the pages show, and an inbox the viewer lost.
+     * The event name a client listens to for the agents' activity, for a list that follows it.
+     */
+    public const string AGENT_ACTIVITY_NAME = AgentActivityChanged::NAME;
+
+    /**
+     * The changes a window of agents' activity shows: the activity, its inbox and dock, and an inbox the viewer lost.
      */
     public const array AGENT_ACTIVITY = [
         AgentActivityChanged::class,
-        PageChanged::class,
         InboxAccessEnded::class,
     ];
 

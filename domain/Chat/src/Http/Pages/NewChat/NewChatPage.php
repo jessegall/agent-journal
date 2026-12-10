@@ -9,10 +9,10 @@ use App\Accounts\Data\SignInReceiptData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
+use App\Http\PagePropertySet;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\PageObject;
-use App\Http\PagePropertySet;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Projects\Data\ProjectChoiceData;
@@ -55,7 +55,7 @@ final class NewChatPage extends PageObject
         public readonly ClosureLazy|Collection $profiles,
         #[DataResolver(DefaultProfileKeyDataResolver::class)]
         public readonly ClosureLazy|StartProfileKey $defaultProfileKey,
-        #[DataCollectionOf(ProjectChoiceData::class), DataResolver(ProjectChoicesDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectChoiceData::class), DataResolver(ProjectChoicesDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|array $projectChoices,
         #[Ulid, DataResolver(StartProjectIdDataResolver::class)]
         public readonly string|null $startProjectId,
@@ -65,7 +65,7 @@ final class NewChatPage extends PageObject
         public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]
         public readonly ProjectDialogProvider $dialog,
-        #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: [PageData::Accounts])]
         public readonly OptionalProp|AccountListData $addAccountForm,
         #[DataResolver(
             SignInReceiptDataResolver::class,

@@ -6,6 +6,7 @@ namespace Domain\Problems\Dtos;
 
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use DateTimeZone;
 use Domain\Problems\Enums\ProblemSection;
 use Illuminate\Http\Request;
@@ -13,16 +14,19 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What the console asks of one collapsed group: Cleared, Fixed for you split into Today and Earlier fixes by the
- * browser's time zone, or Ignored, with the page; an unknown zone counts as UTC.
+ * browser's time zone and the local day it pinned, or Ignored, with the page; an unknown zone counts as UTC.
  */
 final class ProblemHistoryView extends Dto
 {
     private const int ZONE_MAXIMUM = 64;
 
+    private const string DAY_FORMAT = 'Y-m-d';
+
     public function __construct(
         public readonly ProblemSection $section,
         public readonly bool $isOlder,
         public readonly DateTimeZone $zone,
+        public readonly CarbonImmutable $day,
         public readonly ProblemPage $page,
     ) {}
 
@@ -31,7 +35,8 @@ final class ProblemHistoryView extends Dto
         $section = self::sectionOf($request);
         $isOlder = $section === ProblemSection::Fixed && $request->boolean('historyOlder');
         $zone = self::zoneOf($request);
-        $list = $section->value.($isOlder ? ':older' : ':today');
+        $day = self::dayOf($request, $zone);
+        $list = $section->value.($isOlder ? ':older:' : ':today:').$day->format(self::DAY_FORMAT);
 
         $page = ProblemPage::fromCursor($list, $request->string('historyCursor')->toString(), $viewer);
 
@@ -39,16 +44,17 @@ final class ProblemHistoryView extends Dto
             $section,
             $isOlder,
             $zone,
+            $day,
             $page,
         );
     }
 
     /**
-     * The start of today in the browser's zone, the line between Today and Earlier fixes.
+     * The start of the pinned day in the browser's zone, the line between Today and Earlier fixes.
      */
-    public function startOfToday(CarbonImmutable $now): CarbonImmutable
+    public function startOfDay(): CarbonImmutable
     {
-        return $now->setTimezone($this->zone)->startOfDay()->utc();
+        return $this->day->startOfDay()->utc();
     }
 
     private static function sectionOf(Request $request): ProblemSection
@@ -60,6 +66,34 @@ final class ProblemHistoryView extends Dto
         }
 
         return $section;
+    }
+
+    /**
+     * The local day the browser pinned when it opened the group: today in its zone unless it named yesterday or
+     * tomorrow, so a group read across midnight keeps one partition and anything else counts as today.
+     */
+    private static function dayOf(Request $request, DateTimeZone $zone): CarbonImmutable
+    {
+        $today = CarbonImmutable::now($zone)->startOfDay();
+        $named = $request->string('historyDay')->toString();
+
+        if (! self::isCalendarDay($named)) {
+            return $today;
+        }
+
+        $day = CarbonImmutable::parse($named, $zone)->startOfDay();
+
+        return abs($day->diffInDays($today)) <= 1 ? $day : $today;
+    }
+
+    /**
+     * Whether the text is a real day written as year-month-day, so a day like 2026-02-31 is refused.
+     */
+    private static function isCalendarDay(string $named): bool
+    {
+        $parsed = DateTimeImmutable::createFromFormat('!'.self::DAY_FORMAT, $named);
+
+        return $parsed !== false && $parsed->format(self::DAY_FORMAT) === $named;
     }
 
     private static function zoneOf(Request $request): DateTimeZone

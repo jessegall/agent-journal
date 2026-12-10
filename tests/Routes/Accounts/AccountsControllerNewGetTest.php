@@ -6,7 +6,6 @@ namespace Tests\Routes\Accounts;
 
 use App\Accounts\Enums\SignInReceiptStatus;
 use App\Http\Enums\PageData;
-use App\Http\Events\PageChanged;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -30,14 +29,12 @@ final class AccountsControllerNewGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
-    public function test_the_wizard_and_the_listed_accounts_reload_when_a_page_change_arrives(): void
+    public function test_the_wizard_and_the_listed_accounts_follow_the_accounts_event(): void
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.new'))
-            ->assertViewHas('page', fn (array $page) => in_array(
-                PageChanged::NAME,
-                $page['liveProps']['addForm']['listeners'][0]['events'],
-                true,
-            ) && in_array(PageChanged::NAME, $page['liveProps']['layout']['listeners'][0]['events'], true));
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['addForm']['listeners'][0]['events']
+                === [PageData::Accounts->eventName()]
+                && $page['liveProps']['layout']['listeners'][0]['events'] === [PageData::Accounts->eventName()]);
     }
 
     public function test_a_followed_start_is_read_and_listened_to_by_its_key_alone(): void

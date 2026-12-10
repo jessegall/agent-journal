@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Projects;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
-use App\Http\LiveEventList;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -69,17 +70,17 @@ abstract class ProjectsPageLayout extends ListPageLayout
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
-        #[DataCollectionOf(ProjectData::class), DataResolver(ProjectsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectData::class), DataResolver(ProjectsDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|array $projects,
-        #[DataCollectionOf(ProjectExportListItemData::class), DataResolver(ProjectExportItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectExportListItemData::class), DataResolver(ProjectExportItemsDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|array $exportItems,
-        #[DataResolver(ProjectExportRefusalDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(ProjectExportRefusalDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|string|null $exportRefusal,
-        #[DataResolver(ProjectExportAttemptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(ProjectExportAttemptDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|ProjectExportAttemptData|null $exportAttempt,
-        #[DataResolver(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(GithubAccountDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|RepositoryAccountData $githubAccount,
-        #[DataCollectionOf(HostMachineFolderResource::class), DataResolver(MachineFoldersDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(HostMachineFolderResource::class), DataResolver(MachineFoldersDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|array $machineFolders,
     ) {}
 
@@ -110,6 +111,11 @@ abstract class ProjectsPageLayout extends ListPageLayout
     protected function itemsOf(Collection $items): array
     {
         return array_values($items->all());
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Projects)];
     }
 
     protected function emptyNotice(): PageNoticeData

@@ -29,6 +29,11 @@ interface AgentRecordList
     public function emptyNotice(): string;
 
     /**
+     * The broadcast name of the event that changes the list's records.
+     */
+    public function changeEvent(): string;
+
+    /**
      * How many records the agent has in the list.
      */
     public function countOf(string $agentId): int;

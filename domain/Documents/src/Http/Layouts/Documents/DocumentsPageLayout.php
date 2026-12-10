@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Layouts\Documents;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\Navigation\Enums\Icon;
@@ -103,6 +105,11 @@ abstract class DocumentsPageLayout extends ListPageLayout
         }
 
         return $pageItems;
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Documents), ListSubject::of(PageData::Reports)];
     }
 
     protected function emptyNotice(): PageNoticeData

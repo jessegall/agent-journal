@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Declarations\SetupPageCatalogue;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
@@ -65,6 +67,11 @@ final class SetupsPage extends ListPageLayout
     protected function itemsOf(Collection $items): array
     {
         return array_values(array_map($this->itemOf(...), $items->all()));
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::SetupRun)];
     }
 
     protected function emptyNotice(): PageNoticeData

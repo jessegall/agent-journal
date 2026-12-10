@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages\Sequences;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
@@ -70,6 +72,11 @@ final class SequencesPage extends ListPageLayout
     protected function query(): Builder
     {
         return Sequence::query()->newestCreatedFirst();
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Sequences)];
     }
 
     protected function emptyNotice(): PageNoticeData

@@ -10,6 +10,7 @@ use App\Console\Commands\GenerateClientManifest;
 use App\CorePageCatalogue;
 use App\Domains\DomainRegistry;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
+use App\Http\Contracts\ListAudience as ListAudienceContract;
 use App\Http\Contracts\LiveValueMarker as LivePagePropsContract;
 use App\Http\InstallationChangePublisher;
 use App\Http\InstallationFaultReader;
@@ -30,6 +31,8 @@ use App\Http\Navigation\Support\RecordMenuBuilder;
 use App\Http\Responses\PageActionResponder;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Http\Sharing\WebPanelReader;
+use App\Http\Support\ListAudience;
+use App\Http\Support\ListReadRegistry;
 use App\Http\UserChannel;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
@@ -273,6 +276,8 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->alias(DraftBuilderRegistry::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
         $this->app->bind(LivePagePropsContract::class, LiveValueMarker::class);
+        $this->app->singleton(ListReadRegistry::class);
+        $this->app->bind(ListAudienceContract::class, ListAudience::class);
     }
 
     private function bindPageAccess(): void

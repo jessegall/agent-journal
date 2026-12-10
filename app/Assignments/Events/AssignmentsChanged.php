@@ -7,6 +7,9 @@ namespace App\Assignments\Events;
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentChange;
 use App\Assignments\Enums\AssignmentReason;
+use App\Http\Contracts\ListSubjectFact;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\AssignmentResult;
 use Carbon\CarbonImmutable;
@@ -18,7 +21,7 @@ use Illuminate\Support\Str;
  * record whose holder changed. A command that changed nothing raises none. Delivery is not guaranteed and nothing is
  * kept to replay it.
  */
-final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate
+final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate, ListSubjectFact
 {
     /**
      * @param  list<AssignmentChange>  $changes
@@ -37,5 +40,12 @@ final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate
     public static function forChange(ActorReference $actor, AssignmentReason $reason, AssignmentResult $change): self
     {
         return new self((string) Str::uuid(), $actor, $reason, $change->changes, CarbonImmutable::now());
+    }
+
+    /** The tasks list and the agent lists, which show who holds each record. */
+    public function listSubjects(): iterable
+    {
+        yield ListSubject::of(PageData::TasksList);
+        yield ListSubject::of(PageData::AgentsList);
     }
 }

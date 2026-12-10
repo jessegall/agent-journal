@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Events;
 
+use Domain\Problems\Concerns\ChangesProblemList;
 use Domain\Problems\Contracts\ProblemTransitionEvent;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -14,6 +15,8 @@ use Domain\Problems\Enums\ProblemTransitionType;
  */
 final readonly class ProblemChanged implements ProblemTransitionEvent
 {
+    use ChangesProblemList;
+
     public function __construct(
         public string $problemId,
         public ProblemTransitionType $type,

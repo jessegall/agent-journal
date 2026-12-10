@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Http\Enums\PageData;
+use App\Http\Events\LiveValueInvalidated;
 use App\Resolvers\Skills\DisabledSkillKeysResolver;
 use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use App\Skills\Enums\SkillSwitch;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\DisabledSkill;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -36,6 +39,23 @@ final class SwitchSkillTest extends TestCase
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
 
         $this->assertSame(['journal-shell'], DisabledSkillKeysResolver::all()->resolve());
+    }
+
+    public function test_switching_a_skill_on_again_refreshes_the_skills_list(): void
+    {
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
+        Event::fake([LiveValueInvalidated::class]);
+
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::On));
+
+        Event::assertDispatched(
+            LiveValueInvalidated::class,
+            fn (LiveValueInvalidated $change) => $change->broadcastAs() === PageData::Skills->eventName(),
+        );
+        Event::assertNotDispatched(
+            LiveValueInvalidated::class,
+            fn (LiveValueInvalidated $change) => $change->broadcastAs() === PageData::TasksList->eventName(),
+        );
     }
 
     public function test_the_journal_skill_cannot_be_switched_off(): void

@@ -18,27 +18,9 @@ use PhpOption\Option;
 interface LiveValueMarker
 {
     /**
-     * A prop read on every visit that does not leave it out.
-     */
-    public function value(Closure $read): LiveProp|Closure;
-
-    /**
      * Marks the props live on the viewer's channel, read again when it reports a change.
      */
     public function readOn(PageData $data, Closure $read): LiveProp|Closure;
-
-    /**
-     * The version of the live props the page was rendered with.
-     */
-    public function version(PageData $data): LiveProp|Closure;
-
-    /**
-     * @template T of SupportsLiveUpdates
-     *
-     * @param  T  $value
-     * @return T
-     */
-    public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates;
 
     /**
      * A prop Inertia reads again on exactly these events of the viewer's channel; a guest gets the value read at once.

@@ -2,8 +2,8 @@ import type { NotificationChangeItem, NotificationHistoryResetData, Notification
 import type { NotificationChangePage, NotificationPage } from "@/generated/types/all";
 import { computed, ref, shallowRef } from "vue";
 import type { ComputedRef, Ref } from "vue";
-import { drain, endRun, replayRun } from "./replayDrain";
-import type { ReplayBatch, ReplayOps, ReplayRun } from "./replayDrain";
+import { drain, endRun, replayRun } from "@shared/replayDrain";
+import type { ReplayBatch, ReplayOps, ReplayRun } from "@shared/replayDrain";
 
 /**
  * How long a snapshot may show after its last successful authorization; after it the bell hides what it shows

@@ -59,7 +59,7 @@ function rebase(): void {
 
 watch(() => props.records.search, (search) => (words.value = search));
 onReconnected(rebase);
-const stopChanges = listenOnUserChannel("page.changed", rebase);
+const stopChanges = listenOnUserChannel(props.list.changeEvent, rebase);
 onScopeDispose(() => {
     stopChanges();
     cancel?.();

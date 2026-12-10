@@ -10,4 +10,5 @@ readonly key: string,
 readonly label: string,
 readonly emptyNotice: string,
 readonly count: number,
+readonly changeEvent: string,
 };

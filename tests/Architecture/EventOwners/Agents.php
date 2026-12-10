@@ -113,7 +113,7 @@ return [
         'owner' => 'Agent::workIn',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AgentProjectsChanged('agent', 'project', ['project'], 'global'),
+        'sample' => fn () => new AgentProjectsChanged('agent', 'project', ['project'], 'global', ['earlier']),
     ],
     ActivityRecorded::class => [
         'role' => EventRole::Projection,
@@ -169,7 +169,7 @@ return [
         'owner' => 'Agent::rename',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AgentRenamed('subject'),
+        'sample' => fn () => new AgentRenamed('subject', ['project']),
     ],
     AgentRetired::class => [
         'role' => EventRole::RecordFact,

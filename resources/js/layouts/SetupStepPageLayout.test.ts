@@ -81,6 +81,15 @@ describe("a setup step", () => {
 
         await view.setProps({ cursor: { ...cursor, stepKey: "projects-connected", revision: 4 } });
 
-        expect(visit).toHaveBeenCalledWith(expect.stringContaining(cursor.runId));
+        expect(visit).toHaveBeenCalledWith(expect.stringContaining(cursor.runId), { replace: true, preserveErrors: true });
+    });
+
+    it("stays on the step when only the revision of the run moved", async () => {
+        visit.mockClear();
+        const view = mount(SetupStepPageLayout, { props: step });
+
+        await view.setProps({ cursor: { ...cursor, revision: 4 } });
+
+        expect(visit).not.toHaveBeenCalled();
     });
 });

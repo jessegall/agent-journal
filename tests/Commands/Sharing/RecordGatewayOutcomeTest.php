@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Http\Events\PageChanged;
+use App\Http\Enums\PageData;
+use App\Http\Events\LiveValueInvalidated;
+use App\Http\UserChannel;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\RecordGatewayHealth\RecordGatewayHealthCommand;
 use App\Sharing\Commands\RecordGatewayOutcome\RecordGatewayOutcomeCommand;
@@ -199,11 +201,11 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         );
     }
 
-    public function test_activating_a_share_sends_the_owner_a_page_change_with_nothing_in_it(): void
+    public function test_activating_a_share_refreshes_the_owners_shares_list_with_nothing_in_it(): void
     {
         $claim = $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))->get();
         $this->assertInstanceOf(ClaimedGatewayOperation::class, $claim);
-        Event::fake([PageChanged::class]);
+        Event::fake([LiveValueInvalidated::class]);
 
         $this->journal->asSystem(new RecordGatewayOutcomeCommand(
             self::RUN,
@@ -214,10 +216,10 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         ));
 
         Event::assertDispatched(
-            PageChanged::class,
-            fn (PageChanged $change) => $change->userIds === [
-                $this->journal->ownerUser()->id,
-            ] && $change->broadcastWith() === [],
+            LiveValueInvalidated::class,
+            fn (LiveValueInvalidated $change) => $change->broadcastAs() === PageData::Shares->eventName()
+                && $change->broadcastOn()[0]->name === 'private-'.UserChannel::nameFor($this->journal->ownerUser()->id)
+                && $change->broadcastWith() === [],
         );
     }
 

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
+use App\Http\Enums\PageData;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Support\Assign\AssigneeIdentity;
@@ -30,6 +31,11 @@ final readonly class AgentTasksList implements AgentRecordList
     public function key(): string
     {
         return self::KEY;
+    }
+
+    public function changeEvent(): string
+    {
+        return PageData::TasksList->eventName();
     }
 
     public function label(): string

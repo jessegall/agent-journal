@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
@@ -80,6 +82,11 @@ final class SequenceRunsPage extends ListPageLayout
         }
 
         return FollowerRunQueryResolver::of($follower)->resolve();
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::SequenceRuns)];
     }
 
     protected function emptyNotice(): PageNoticeData

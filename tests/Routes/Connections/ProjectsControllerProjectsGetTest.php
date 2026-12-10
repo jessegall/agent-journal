@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Http\Events\PageChanged;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Inertia\Testing\AssertableInertia;
@@ -64,11 +64,8 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
                 ->etc(),
         )->assertViewHas(
             'page',
-            fn (array $page) => in_array(
-                PageChanged::NAME,
-                $page['liveProps']['exportAttempt']['listeners'][0]['events'],
-                true,
-            ),
+            fn (array $page) => $page['liveProps']['exportAttempt']['listeners'][0]['events']
+                === [PageData::Projects->eventName()],
         );
     }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
+use App\Http\Enums\PageData;
+use App\Http\Middleware\Web\SelectProject;
 use Domain\Tasks\Http\Layouts\Tasks\TasksPageLayout;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
@@ -61,6 +63,27 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
             fn (AssertableInertia $page) => $page->where('layout.total', 0)->where('layout.filters.1.isCurrent', true)->etc(),
         );
+    }
+
+    public function test_without_a_selected_project_the_list_follows_the_global_tasks_event(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list'))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+                === [PageData::TasksList->eventName()]);
+    }
+
+    public function test_a_selected_project_keeps_the_global_tasks_event_as_task_facts_name_no_project(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->project('Library');
+        $projectId = $journal->projectCalled('Library')->id;
+
+        $this->actingAs($journal->ownerUser())
+            ->withHeader(SelectProject::HEADER, $projectId)
+            ->get(route('tasks.list'))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['layout']['listeners'][0]['events']
+                === [PageData::TasksList->eventName()]);
     }
 
     protected static function bootedDomains(): array

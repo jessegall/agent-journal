@@ -36,7 +36,7 @@ final class NotificationPanelReadTest extends TestCase
         $this->assertFalse($wasRead);
     }
 
-    public function test_an_inbox_member_gets_the_head_of_its_own_scope(): void
+    public function test_an_inbox_member_gets_the_head_of_its_scope(): void
     {
         $this->journal->owner()->user('Member')->admitInboxMember('Member');
         $this->journal->notifyRunOutcomes('Owner', 1, 2)->actAsInboxMember('Member');

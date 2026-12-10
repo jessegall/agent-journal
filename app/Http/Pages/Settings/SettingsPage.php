@@ -272,6 +272,14 @@ final class SettingsPage extends ListPageLayout
         return $section;
     }
 
+    /**
+     * The settings list is static links: nothing changes it.
+     */
+    protected function listSubjects(): array
+    {
+        return [];
+    }
+
     protected function emptyNotice(): PageNoticeData
     {
         if ($this->isSetupRequired()) {

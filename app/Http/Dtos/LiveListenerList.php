@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Dtos;
 
 use App\Http\Contracts\LivePageData;
+use App\Http\Enums\PageData;
 use App\Http\Events\InboxAccessEnded;
-use App\Http\Events\PageChanged;
 use App\Http\Events\ProtectedViewInvalidated;
 use App\Http\UserChannel;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -24,12 +24,12 @@ final class LiveListenerList extends Dto
     private function __construct(public readonly array $events, public readonly PrivateChannel $channel) {}
 
     /**
-     * What changes a viewer's page: a page change, an inbox it lost, or a protected view it must drop, on its own
-     * journal.user channel.
+     * What changes the shell's navigation and counts: a change of any list, an inbox the viewer lost, or a protected
+     * view it must drop, on its own journal.user channel.
      */
-    public static function pageChanges(string $userId): self
+    public static function navigationChanges(string $userId): self
     {
-        return self::of($userId, [PageChanged::class, InboxAccessEnded::class, ProtectedViewInvalidated::class]);
+        return self::of($userId, [...PageData::LISTS, InboxAccessEnded::class, ProtectedViewInvalidated::class]);
     }
 
     /**

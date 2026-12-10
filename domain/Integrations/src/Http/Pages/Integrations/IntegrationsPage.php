@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Integrations;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
-use App\Http\LiveEventList;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -41,7 +42,7 @@ final class IntegrationsPage extends ListPageLayout
      * @param  DeferProp|ScrollProp<RepositoryPageData>|RepositoryPageData  $repositories
      */
     public function __construct(
-        #[DataResolver(GithubDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(GithubDataResolver::class, invalidatedBy: [PageData::Integrations])]
         public readonly LiveProp|GithubConnectionData|null $github,
         #[DataResolver(RepositoriesDataResolver::class, deferGroup: 'repositories')]
         public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,
@@ -69,6 +70,11 @@ final class IntegrationsPage extends ListPageLayout
     protected function itemsOf(Collection $items): array
     {
         return array_values(array_map($this->itemOf(...), $items->all()));
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Integrations)];
     }
 
     protected function emptyNotice(): PageNoticeData

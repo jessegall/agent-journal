@@ -70,6 +70,16 @@ final class AgentProjectSetData extends Data
     }
 
     /**
+     * The ids of the projects in this set, in its order.
+     *
+     * @return list<string>
+     */
+    public function projectIds(): array
+    {
+        return array_map(fn (AgentProjectChoiceData $choice): string => $choice->projectId, $this->projects);
+    }
+
+    /**
      * The choice of the project in this set, if it holds one.
      *
      * @return Option<AgentProjectChoiceData>

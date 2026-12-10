@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Events;
 
+use App\Http\Contracts\ListSubjectFact;
+use App\Http\Navigation\Contracts\ClientUpdate;
+use Domain\Reminders\Concerns\ChangesReminderList;
+
 /**
  * A reminder finished.
  */
-final readonly class ReminderFinished implements ReminderEvent
+final readonly class ReminderFinished implements ClientUpdate, ListSubjectFact, ReminderEvent
 {
+    use ChangesReminderList;
+
     public function __construct(
         public string $reminderId,
     ) {}

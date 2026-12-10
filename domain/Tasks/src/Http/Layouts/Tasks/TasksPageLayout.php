@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Layouts\Tasks;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\ListPage\Search\TitleSearch;
@@ -78,6 +80,11 @@ abstract class TasksPageLayout extends ListPageLayout
         $tasks = new EloquentCollection($items->all());
 
         return array_map($this->itemOf(...), $this->tasks->cardsOfTasks($tasks));
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::TasksList)];
     }
 
     protected function emptyNotice(): PageNoticeData

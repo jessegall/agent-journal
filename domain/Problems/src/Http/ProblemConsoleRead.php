@@ -13,7 +13,6 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\ActorNameRegistry;
-use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemConsoleData;
 use Domain\Problems\Data\ProblemListItemData;
 use Domain\Problems\Data\ProblemSummaryData;
@@ -315,7 +314,7 @@ final readonly class ProblemConsoleRead
     private function closedHistory(JournalBuilder $items, ActorReference $owner, ProblemHistoryView $view): ProblemConsoleData
     {
         if ($view->section === ProblemSection::Fixed) {
-            $items->closedSince($view->startOfToday(CarbonImmutable::now()), $view->isOlder);
+            $items->closedSince($view->startOfDay(), $view->isOlder);
         }
 
         return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);

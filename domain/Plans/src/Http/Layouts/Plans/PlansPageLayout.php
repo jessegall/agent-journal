@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Layouts\Plans;
 
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\ListPage\Search\TitleSearch;
@@ -76,6 +78,11 @@ abstract class PlansPageLayout extends ListPageLayout
         $plans = new EloquentCollection($items->all());
 
         return array_map($this->itemOf(...), $this->cards->cardsOfPlans($plans));
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Plans)];
     }
 
     protected function emptyNotice(): PageNoticeData

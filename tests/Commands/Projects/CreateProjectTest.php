@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Commands\Projects;
 
 use App\Bus\JournalCommandDispatcher;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Projects\Commands\CreateProject\CreateProjectCommand;
+use App\Projects\Events\ProjectCreated;
 use App\Projects\Models\Project;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -25,6 +28,21 @@ final class CreateProjectTest extends TestCase
         $this->create('orchard-one', 'Orchard');
 
         $this->assertSame('orchard', Project::query()->withKey('orchard-one')->sole()->folder_name);
+    }
+
+    public function test_a_new_project_refreshes_the_projects_and_agent_lists(): void
+    {
+        $this->journal->observeEvents(ProjectCreated::class);
+
+        $this->create('orchard-one', 'Orchard');
+
+        $this->journal->assertEvent(
+            ProjectCreated::class,
+            fn (ProjectCreated $created) => array_map(
+                fn (ListSubject $subject) => $subject->eventName(),
+                iterator_to_array($created->listSubjects(), false),
+            ) === [PageData::Projects->eventName(), PageData::AgentsList->eventName()],
+        );
     }
 
     public function test_creating_a_key_again_finds_its_project_and_makes_nothing_twice(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Machinery;
 
+use App\Http\Enums\PageData;
 use Domain\Problems\Commands\RecordBrowserErrors\RecordBrowserErrorsCommand;
 use Domain\Problems\Dtos\BrowserError;
 use Domain\Problems\Http\ProblemPillReader;
@@ -33,6 +34,27 @@ final class ProblemPillReaderTest extends TestCase
                 ->missing('problemConsole')
                 ->reloadOnly('problemConsole', fn (AssertableInertia $reload) => $reload->has('problemConsole.items', 1)),
         );
+    }
+
+    public function test_the_history_reads_alone_and_the_summary_follows_the_problems_event(): void
+    {
+        $owner = $this->journal->owner()->installProfiles()->ownerUser();
+
+        $this->actingAs($owner)->get(route('settings.settings'))->assertInertia(
+            fn (AssertableInertia $page) => $page->missing('problemHistory')
+                ->missing('problemTransitions')
+                ->reloadOnly('problemHistory', fn (AssertableInertia $reload) => $reload->has('problemHistory.items')
+                    ->missing('problemConsole')
+                    ->missing('problemHelp')),
+        )->assertViewHas('page', fn (array $page) => $page['liveProps']['problemSummary']['listeners'][0]['events']
+            === [PageData::Problems->eventName()]);
+    }
+
+    public function test_anyone_but_the_owner_gets_none_of_the_problem_props(): void
+    {
+        $this->journal->owner()->user('Member')->admitInboxMember('Member')->actAsInboxMember('Member');
+
+        $this->assertSame([], $this->app->make(ProblemPillReader::class)->props());
     }
 
     protected static function bootedDomains(): array

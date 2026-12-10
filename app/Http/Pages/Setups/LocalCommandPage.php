@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\LiveEventList;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\AwaitedAttemptDataResolver;
 use App\Installation\Contracts\AppContext;
@@ -46,7 +46,7 @@ final class LocalCommandPage extends SetupStepPageLayout
      */
     public ClosureLazy|array $notes;
 
-    #[DataResolver(AwaitedAttemptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataResolver(AwaitedAttemptDataResolver::class, invalidatedBy: [PageData::Projects])]
     public LiveProp|ProjectExportAttemptData|null $awaitedAttempt;
 
     public function __construct(

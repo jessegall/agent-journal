@@ -25,7 +25,8 @@ const state = {
     closePicker: vi.fn(),
     readPicker: vi.fn(),
     act: vi.fn(),
-    scrollRequest: () => ({ data: {}, preserveErrors: true }),
+    consoleParameters: () => ({ problemSeverity: "", problemSection: "open" }),
+    historyParameters: () => ({ historySection: "fixed", historyOlder: false, historyZone: "UTC", historyDay: "2026-12-10" }),
     setAuto: vi.fn(),
     ask: vi.fn(),
 };

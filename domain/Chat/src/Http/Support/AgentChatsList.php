@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
+use App\Http\LiveEventList;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Inboxes\Models\Inbox;
@@ -29,6 +30,11 @@ final readonly class AgentChatsList implements AgentRecordList
     public function key(): string
     {
         return self::KEY;
+    }
+
+    public function changeEvent(): string
+    {
+        return LiveEventList::AGENT_ACTIVITY_NAME;
     }
 
     public function label(): string

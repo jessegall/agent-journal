@@ -16,27 +16,12 @@ use Inertia\SupportsLiveUpdates;
 use PhpOption\Option;
 
 /**
- * Inertia props that refresh when the viewer's page changes: each is marked live on the viewer's own channel, and a
+ * Inertia props that refresh on the events named for them: each is marked live on the viewer's own channel, and a
  * guest, who has no channel, gets the same prop unmarked.
  */
 final readonly class LiveValueMarker implements LivePagePropsContract
 {
     public function __construct(private UserDataResolver $users, private ResponseFactory $inertia) {}
-
-    /**
-     * A prop read on every visit that does not leave it out.
-     */
-    public function value(Closure $read): LiveProp|Closure
-    {
-        return $this->listeners()
-            ->map(fn (LiveListenerList $listeners) => $this->inertia->live($read, $listeners->events, $listeners->channel))
-            ->getOrElse($read);
-    }
-
-    public function version(LivePageData $data): LiveProp|Closure
-    {
-        return $this->readOn($data, $this->readVersion(...));
-    }
 
     /**
      * A prop Inertia reads again on exactly these events of the viewer's channel; a guest, who has no channel, gets
@@ -49,19 +34,6 @@ final readonly class LiveValueMarker implements LivePagePropsContract
         return $this->users->resolve()
             ->map(fn (CurrentUser $user) => $this->liveFor($user, $read, $events))
             ->getOrCall($read);
-    }
-
-    /**
-     * @template T of SupportsLiveUpdates
-     *
-     * @param  T  $value
-     * @return T
-     */
-    public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates
-    {
-        $marked = $this->listeners()->map(fn (LiveListenerList $listeners) => $listeners->mark($value));
-
-        return $marked->getOrElse($value);
     }
 
     public function readOn(LivePageData $data, Closure $read): LiveProp|Closure
@@ -111,18 +83,5 @@ final readonly class LiveValueMarker implements LivePagePropsContract
         $listeners = LiveListenerList::forData($user->id, $data);
 
         return $this->inertia->live($read, $listeners->events, $listeners->channel);
-    }
-
-    private function readVersion(): string
-    {
-        return (string) hrtime(true);
-    }
-
-    /**
-     * @return Option<LiveListenerList>
-     */
-    private function listeners(): Option
-    {
-        return $this->users->resolve()->map(fn (CurrentUser $user) => LiveListenerList::pageChanges($user->id));
     }
 }

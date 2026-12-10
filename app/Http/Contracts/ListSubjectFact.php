@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Contracts;
+
+use App\Http\Dtos\ListSubject;
+
+/**
+ * A committed fact that changes which records lists show: it names every list query it changed, before and after.
+ */
+interface ListSubjectFact
+{
+    /**
+     * @return iterable<ListSubject>
+     */
+    public function listSubjects(): iterable;
+}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Layouts\Rules;
 
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
@@ -58,6 +60,11 @@ abstract class RulesPageLayout extends ListPageLayout
         $href = $this->keepingListQuery($address);
 
         return ListPageItemData::link($rule->id, $rule->text, $line, $href);
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Rules)];
     }
 
     protected function emptyNotice(): PageNoticeData

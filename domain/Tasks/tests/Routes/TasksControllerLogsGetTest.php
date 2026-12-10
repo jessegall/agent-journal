@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
+use App\Http\Enums\PageData;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
@@ -38,6 +39,17 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
                 ->missing('waitActions')
                 ->missing('comments')
                 ->etc());
+    }
+
+    public function test_the_logs_follow_the_tasks_event(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.logs', ['task' => $task->number]))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['logs']['listeners'][0]['events']
+                === [PageData::TasksList->eventName()]);
     }
 
     public function test_an_older_cursor_only_reads_the_older_logs(): void

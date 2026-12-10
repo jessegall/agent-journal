@@ -13,8 +13,10 @@ import type {
     ProblemHelpData,
     ProblemListItemData,
     ProblemSummaryData,
+    ProblemTransitionData,
     ProblemTransitionsData,
 } from "@generated/types/problems";
+import { drain, endRun, replayRun, type ReplayBatch, type ReplayOps, type ReplayRun } from "@shared/replayDrain";
 import type { ViewerData } from "@shared/CoreTypes";
 import type { ProblemHelpChoice, ProblemHistory, ProblemPicker, ProblemView } from "./problemTypes";
 
@@ -22,8 +24,11 @@ type Replies = {
     problemConsole?: ProblemConsoleData;
     problemHistory?: ProblemConsoleData;
     problemHelp?: ProblemHelpData;
-    problemTransitions?: ProblemTransitionsData;
 };
+
+type TransitionRun = ReplayRun<ProblemTransitionData, ProblemTransitionData[]>;
+
+type TransitionOps = ReplayOps<ProblemTransitionData, ProblemTransitionData[], ProblemTransitionData[]>;
 
 /**
  * How long Fixed or All clear replaces the pill's words.
@@ -34,6 +39,26 @@ const PULSE_MS = 4000;
  * How long a new problem's mark pings.
  */
 const PING_MS = 900;
+
+/**
+ * The local day of the browser's zone, the partition the Today and Earlier groups are read under.
+ */
+function localDay(zone: string, now: Date = new Date()): string {
+    const dayFormat = { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" } as const;
+    const format = new Intl.DateTimeFormat("en-CA", dayFormat);
+
+    return format.format(now);
+}
+
+/**
+ * How long until the next local midnight, when the pinned day of an open group moves on.
+ */
+function untilMidnight(now: Date = new Date()): number {
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+
+    return midnight.getTime() - now.getTime();
+}
 
 /**
  * Whether a read is a list Inertia's infinite scroll keeps in the page's props.
@@ -77,7 +102,10 @@ export function useProblems() {
     const handoffUrl = ref("");
     const keys = new Map<string, string>();
     let generation = protectedViewGeneration.value;
-    let transitionSequence: number | undefined;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const historyDay = ref(localDay(zone));
+    let transitionRun: TransitionRun | undefined;
+    let midnightTimer: ReturnType<typeof setTimeout> | undefined;
     let cancel: (() => void) | undefined;
     // The newest read this console started; an answer to an older one is dropped.
     let latestRead = 0;
@@ -119,22 +147,18 @@ export function useProblems() {
     }
 
     /**
-     * Applies one page of changes in the order they were made: their labels are announced once, the last fix or the
-     * last clear that leaves nothing open wins the pulse, a new problem pings, and a further page is read at once.
+     * Announces one drain's changes in the order they were made: each label once, so two changes that leave the
+     * count as it was still give two announcements; the last fix or the last clear that leaves nothing open wins the
+     * pulse, and a new problem pings.
      */
-    function recordTransitions(caught: ProblemTransitionsData): void {
-        transitionSequence = caught.nextSequence;
-        const labels = caught.entries.map((entry) => entry.label).filter((label) => label !== null);
-
-        if (caught.hasRetentionGap) {
-            labels.unshift("problems changed while you were away.");
-        }
+    function announce(entries: ProblemTransitionData[]): void {
+        const labels = entries.map((entry) => entry.label).filter((label) => label !== null);
 
         if (labels.length) {
             notice.value = labels.join(". ");
         }
 
-        const settled = caught.entries.findLast((entry) => entry.type === "fixed" || entry.type === "cleared");
+        const settled = entries.findLast((entry) => entry.type === "fixed" || entry.type === "cleared");
         const remainsOpen = !!summary.value?.errors || !!summary.value?.warnings;
         const isAllClear = settled?.type === "cleared" && !remainsOpen;
 
@@ -144,31 +168,163 @@ export function useProblems() {
             startPulse("All clear");
         }
 
-        if (caught.entries.some((entry) => entry.type === "new")) {
+        if (entries.some((entry) => entry.type === "new")) {
             startPing();
         }
+    }
 
-        if (caught.hasMore) {
-            queueMicrotask(refresh);
+    /**
+     * One batch of the owner's changes after the cursor, kept to the bound the drain pinned from the summary when it
+     * began; a retention gap asks for a reseed.
+     */
+    function readTransitions(cursor: string, upper: string): Promise<ReplayBatch<ProblemTransitionData>> {
+        let readFinished: (() => void) | undefined;
+
+        return new Promise((resolve, refuse) => {
+            router.reload({
+                only: ["problemTransitions"],
+                async: true,
+                preserveUrl: true,
+                preserveErrors: true,
+                data: { transitionsAfter: Number(cursor) },
+                onCancelToken: (token) => (readFinished = trackProtectedRead(token)),
+                onSuccess: (visit) => {
+                    const caught = (visit.props as Replies & { problemTransitions?: ProblemTransitionsData })
+                        .problemTransitions;
+
+                    if (!caught) {
+                        refuse(new Error("The problem changes were not answered."));
+
+                        return;
+                    }
+
+                    resolve(transitionBatch(caught, upper));
+                },
+                onError: () => refuse(new Error("The problem changes could not be read.")),
+                onCancel: () => refuse(new Error("The problem changes read was cancelled.")),
+                onFinish: () => readFinished?.(),
+            });
+        });
+    }
+
+    function transitionBatch(caught: ProblemTransitionsData, upper: string): ReplayBatch<ProblemTransitionData> {
+        if (caught.hasRetentionGap) {
+            return { reset: true };
         }
+
+        const bound = Number(upper);
+        const next = Math.min(caught.nextSequence, bound);
+        const changes = caught.entries.filter((entry) => entry.sequence <= bound);
+
+        return { reset: false, changes, next: String(next), more: caught.hasMore && next < bound, upper };
+    }
+
+    function transitionOps(owner: string): TransitionOps {
+        return {
+            readBatch: (cursor, upper) => {
+                const pinned = upper ?? String(summary.value?.transitionSequence ?? cursor);
+
+                return readTransitions(cursor, pinned);
+            },
+            reseed: async () => {
+                transitionRun = undefined;
+                notice.value = "problems changed while you were away.";
+            },
+            reduce: (staged, changes) => {
+                const known = new Set(staged.map((entry) => entry.sequence));
+                staged.push(...changes.filter((entry) => !known.has(entry.sequence)));
+            },
+            commit: (staged) => staged.splice(0, staged.length),
+            present: (entries) => {
+                if (summary.value?.ownerId === owner) announce(entries);
+            },
+        };
+    }
+
+    /**
+     * Drains the changes the summary says were made since the last drain, open or closed; a drain already running
+     * reads the rest when it ends, and a failed read keeps its staged changes for the next summary.
+     */
+    async function drainTransitions(): Promise<void> {
+        const allowed = summary.value;
+
+        if (!allowed) {
+            return;
+        }
+
+        transitionRun ??= replayRun(String(allowed.transitionSequence), []);
+        const run = transitionRun;
+
+        if (run.busy || Number(run.committed) >= allowed.transitionSequence) {
+            return;
+        }
+
+        try {
+            await drain(run, transitionOps(allowed.ownerId));
+        } catch {
+            return;
+        }
+
+        if (transitionRun === run && Number(run.committed) < (summary.value?.transitionSequence ?? 0)) {
+            await drainTransitions();
+        }
+    }
+
+    /**
+     * Ends the drain in hand: what it staged is dropped, and the next drain starts from the summary it then sees.
+     */
+    function endTransitions(): void {
+        if (transitionRun) endRun(transitionRun);
+        transitionRun = undefined;
+    }
+
+    /**
+     * The parameters a further page of the open problems is read under.
+     */
+    function consoleParameters(): Record<string, string> {
+        return { problemSeverity: view.value.severity ?? "", problemSection: "open" };
+    }
+
+    /**
+     * The parameters a further page of the open group is read under: its section, Today or Earlier, the zone and the
+     * pinned local day.
+     */
+    function historyParameters(): Record<string, string | boolean> {
+        return {
+            historySection: historyView.value?.section ?? "",
+            historyOlder: historyView.value?.older ?? false,
+            historyZone: zone,
+            historyDay: historyDay.value,
+        };
     }
 
     /**
      * The query the shown reads ask with.
      */
-    function query(after: number): Record<string, string | number | boolean> {
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
+    function query(): Record<string, string | number | boolean> {
         return {
-            problemSeverity: view.value.severity ?? "",
-            historySection: historyView.value?.section ?? "",
-            historyOlder: historyView.value?.older ?? false,
-            historyZone: zone,
+            ...consoleParameters(),
+            ...historyParameters(),
             helpQuery: pickerView.value.query ?? "",
             helpCursor: pickerView.value.cursor ?? "",
-            transitionsAfter: after,
         };
     }
+
+    /**
+     * At local midnight the Today and Earlier groups move on a day: the pinned day moves, and the day's watcher
+     * reads only an open history again under the new partition, so its old cursor cannot add to it.
+     */
+    function watchMidnight(): void {
+        clearTimeout(midnightTimer);
+        midnightTimer = setTimeout(() => {
+            historyDay.value = localDay(zone);
+            watchMidnight();
+        }, untilMidnight());
+    }
+
+    watch(historyDay, () => {
+        if (historyView.value) readAgain("problemHistory");
+    });
 
     function refresh(): void {
         const allowed = summary.value;
@@ -177,14 +333,11 @@ export function useProblems() {
             return;
         }
 
-        transitionSequence ??= allowed.transitionSequence;
-        const after = transitionSequence;
         const only: (keyof Replies)[] = [];
 
         if (opened.value) only.push("problemConsole");
         if (opened.value && historyView.value) only.push("problemHistory");
         if (picking.value) only.push("problemHelp");
-        if (after < allowed.transitionSequence) only.push("problemTransitions");
 
         if (!only.length) {
             return;
@@ -203,7 +356,7 @@ export function useProblems() {
             async: true,
             preserveUrl: true,
             preserveErrors: true,
-            data: query(after),
+            data: query(),
             onCancelToken: (token) => {
                 cancel = token.cancel;
                 untrack = trackProtectedRead(token);
@@ -224,10 +377,6 @@ export function useProblems() {
                     ...replies.value,
                     ...Object.fromEntries(only.map((name) => [name, reply[name]])),
                 };
-
-                if (reply.problemTransitions && only.includes("problemTransitions")) {
-                    recordTransitions(reply.problemTransitions);
-                }
             },
             onFinish: () => untrack?.(),
         });
@@ -350,6 +499,7 @@ export function useProblems() {
         (next) => {
             generation = next;
             cancel?.();
+            endTransitions();
             latestRead += 1;
             replies.value = {};
             forget("problemConsole");
@@ -364,30 +514,28 @@ export function useProblems() {
     const removePurger = onPurge(() => {
         clearBrowserProblems();
         hide();
-        transitionSequence = undefined;
+        endTransitions();
         handoffUrl.value = "";
         keys.clear();
     });
 
     watch([summary, opened, liveGeneration], () => refresh(), { immediate: true });
+    watch(summary, () => void drainTransitions(), { immediate: true });
+    watchMidnight();
 
     onBeforeUnmount(() => {
         cancel?.();
         removePurger();
         clearTimeout(pulseTimer);
         clearTimeout(pingTimer);
+        clearTimeout(midnightTimer);
+        endTransitions();
     });
-
-    /**
-     * The filters a further page of a scrolled list is read under, so it continues the list on screen.
-     */
-    function scrollRequest(): { data: Record<string, string | number | boolean>; preserveErrors: boolean } {
-        return { data: query(transitionSequence ?? 0), preserveErrors: true };
-    }
 
     return {
         summary,
-        scrollRequest,
+        consoleParameters,
+        historyParameters,
         console,
         history,
         candidates,

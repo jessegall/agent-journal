@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Events;
 
+use App\Accounts\Concerns\ChangesAccountChoices;
 use Domain\Integrations\Contracts\IntegrationAccountEvent;
 
 /**
@@ -11,5 +12,7 @@ use Domain\Integrations\Contracts\IntegrationAccountEvent;
  */
 final readonly class IntegrationAccountConnected implements IntegrationAccountEvent
 {
+    use ChangesAccountChoices;
+
     public function __construct(public string $accountId) {}
 }

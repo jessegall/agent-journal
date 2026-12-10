@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Projects;
 
 use App\Agents\Enums\AccessType;
+use App\Http\Enums\PageData;
 use App\Http\LiveValueMarker;
 use App\Http\Pages\Projects\Resolvers\GithubAccountDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
@@ -36,10 +37,15 @@ final readonly class ProjectDialogProvider
             return [];
         }
 
+        $projects = [PageData::Projects];
+        $exports = $this->inertia->optional($this->exports->resolve(...));
+        $attempt = $this->inertia->optional($this->attempt->resolve(...));
+        $github = $this->inertia->optional($this->github->resolve(...));
+
         return [
-            'exportItems' => $this->live->mark($this->inertia->optional($this->exports->resolve(...))),
-            'exportAttempt' => $this->live->mark($this->inertia->optional($this->attempt->resolve(...))),
-            'githubAccount' => $this->live->mark($this->inertia->optional($this->github->resolve(...))),
+            'exportItems' => $this->live->markOn($exports, $projects),
+            'exportAttempt' => $this->live->markOn($attempt, $projects),
+            'githubAccount' => $this->live->markOn($github, [PageData::Accounts]),
         ];
     }
 }

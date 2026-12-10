@@ -26,7 +26,7 @@ const header = computed<SetupHeaderData>(() => ({
 watch(
     () => props.cursor.stepKey,
     (stepKey, shownStepKey) => {
-        if (stepKey !== shownStepKey) router.visit(show(props.cursor.runId).url);
+        if (stepKey !== shownStepKey) router.visit(show(props.cursor.runId).url, { replace: true, preserveErrors: true });
     },
 );
 

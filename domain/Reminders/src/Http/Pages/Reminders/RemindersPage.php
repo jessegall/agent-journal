@@ -7,11 +7,12 @@ namespace Domain\Reminders\Http\Pages\Reminders;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use Domain\Reminders\Http\View\ReminderListItemData;
 use Domain\Reminders\Models\Reminder;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,6 +64,11 @@ final class RemindersPage extends ListPageLayout
         return Reminder::query()->ownedBy($this->actors->actor())->inDueOrder();
     }
 
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Reminders)];
+    }
+
     protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(
@@ -75,14 +81,5 @@ final class RemindersPage extends ListPageLayout
     protected function itemComponent(): string
     {
         return 'pages/reminders/partials/ReminderItem';
-    }
-
-    private function itemOf(Reminder $reminder): ReminderListItemData
-    {
-        $resource = $reminder->asResource();
-
-        $state = ucfirst($resource->status->value);
-
-        return new ReminderListItemData($resource->id, $resource->title, $resource->dueAt, $state);
     }
 }

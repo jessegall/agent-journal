@@ -13,6 +13,7 @@ use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
+use Domain\Reminders\Events\ReminderChanged;
 use Domain\Reminders\Events\ReminderFinished;
 use Domain\Reminders\Exceptions\ReminderEnded;
 use Domain\Reminders\Policies\ReminderPolicy;
@@ -70,6 +71,7 @@ final class Reminder extends JournalModel implements RootModel
         $reminder->status = ReminderStatus::Open;
         $reminder->belongTo($owner);
         $reminder->save();
+        $reminder->raise(new ReminderChanged($reminder->id));
 
         return $reminder;
     }

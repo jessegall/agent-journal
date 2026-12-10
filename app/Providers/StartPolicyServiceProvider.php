@@ -23,8 +23,10 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
+use App\Http\Enums\PageData;
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Profiles\UnreadProfileRuleSource;
+use App\Http\Support\ListReadRegistry;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Sessions\DefaultAgentProfile;
@@ -55,7 +57,9 @@ final class StartPolicyServiceProvider extends ServiceProvider
         Dispatcher $events,
         ReadEntitlementRegistry $reads,
         GrantRegistry $systemEntries,
+        ListReadRegistry $lists,
     ): void {
+        $lists->register(PageData::Accounts, AccountPolicy::model());
         $this->declareOrientationReads($reads);
 
         $this->registerProfilePolicies($policies, $systemEntries);

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Sequences\Events;
 
 use App\Actors\ActorReference;
+use App\Http\Contracts\ListSubjectFact;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\Data\RecordIdentity;
+use Domain\Sequences\Concerns\ChangesSequenceRunList;
 use Domain\Sequences\Contracts\ChatLineSource;
 use Domain\Sequences\Contracts\SequenceStepEvent;
 use Domain\Sequences\Models\SequenceRun;
@@ -13,8 +16,15 @@ use Domain\Sequences\Models\SequenceRun;
 /**
  * A sequence run came to a step, numbered from one, which its agent now follows.
  */
-final readonly class SequenceStepReached implements ChatLineSource, SequenceEvent, SequenceStepEvent
+final readonly class SequenceStepReached implements
+    ChatLineSource,
+    ClientUpdate,
+    ListSubjectFact,
+    SequenceEvent,
+    SequenceStepEvent
 {
+    use ChangesSequenceRunList;
+
     public function __construct(
         public string $runId,
         public ActorReference $follower,

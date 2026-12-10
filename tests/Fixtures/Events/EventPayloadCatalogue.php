@@ -9,7 +9,6 @@ use App\Agents\Events\ContextStarted;
 use App\Agents\Events\StateTypesRequested;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Drivers\Events\ToolCallFinished;
-use App\Http\Events\PageChanged;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageSent;
@@ -241,7 +240,6 @@ final class EventPayloadCatalogue
             StateTypesRequested::class => 'request',
             ToolCallFinished::class => 'request',
             RunChanged::class => 'projection',
-            PageChanged::class => 'projection',
         ];
     }
 }

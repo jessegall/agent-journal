@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Setups;
 
+use App\Http\Enums\PageData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Setups\AccountsPage;
 use App\Http\Pages\Setups\ConnectPage;
@@ -42,6 +43,17 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('cursor.isLast', false)
                 ->etc(),
         );
+    }
+
+    public function test_the_step_follows_the_event_of_its_run(): void
+    {
+        $this->journal->owner()->asOwner(new EnterSetupsCommand());
+        $run = SetupRun::query()->acrossActors()->firstOrFail();
+        $runEvent = [PageData::SetupRun->eventNameFor($run->id)];
+
+        $this->actingAs($this->journal->ownerUser())->get(route('setups.show', ['run' => $run->id]))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['cursor']['listeners'][0]['events'] === $runEvent
+                && $page['liveProps']['layout']['listeners'][0]['events'] === $runEvent);
     }
 
     public function test_the_accounts_step_lists_the_owners_accounts_with_their_sign_in(): void

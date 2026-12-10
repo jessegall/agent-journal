@@ -6,7 +6,9 @@ namespace Domain\Problems\Tests\Machinery;
 
 use App\Access\AccessConfiguration;
 use App\Actors\ActorReference;
-use App\Http\Events\PageChanged;
+use App\Http\Enums\PageData;
+use App\Http\Events\LiveValueInvalidated;
+use App\Http\UserChannel;
 use App\Messages\Events\MessageRead;
 use App\Messages\Models\Message;
 use App\Records\Models\Link;
@@ -44,7 +46,7 @@ final class NotifyProblemHandoffReadTest extends TestCase
 
         $this->journal->owner();
         $this->owner = $this->app->make(AccessConfiguration::class)->owner();
-        Event::fake([PageChanged::class, ProblemHandoffRead::class]);
+        Event::fake([LiveValueInvalidated::class, ProblemHandoffRead::class]);
     }
 
     public function test_problem_and_preference_changes_reach_the_owners_pages_with_an_empty_signal(): void
@@ -52,10 +54,13 @@ final class NotifyProblemHandoffReadTest extends TestCase
         Event::dispatch(new ProblemChanged('01JPROBLEM0000000000000001', ProblemTransitionType::New, 'secret words'));
         Event::dispatch(new ProblemPreferencesChanged($this->owner));
 
-        Event::assertDispatchedTimes(PageChanged::class, 2);
-        Event::assertDispatched(PageChanged::class, fn (PageChanged $signal) => $signal->userIds === [
-            $this->owner->actorId(),
-        ] && ! str_contains((string) json_encode($signal->broadcastWith()), 'secret'));
+        Event::assertDispatchedTimes(LiveValueInvalidated::class, 2);
+        Event::assertDispatched(
+            LiveValueInvalidated::class,
+            fn (LiveValueInvalidated $signal) => $signal->broadcastAs() === PageData::Problems->eventName()
+                && $signal->broadcastOn()[0]->name === 'private-'.UserChannel::nameFor($this->owner->actorId())
+                && ! str_contains((string) json_encode($signal->broadcastWith()), 'secret'),
+        );
     }
 
     public function test_only_the_recipients_read_of_the_handoff_is_a_handoff_read(): void

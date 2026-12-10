@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Layouts\ScriptTemplates;
 
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
 use App\Http\Navigation\Enums\Icon;
@@ -104,6 +106,18 @@ abstract class ScriptTemplatesPageLayout extends ListPageLayout
         $form = FormData::forRecord('new-script', 'Save template', $save, $fields, 'Save template', 'Template saved.');
 
         return [$form->outsideProjects()];
+    }
+
+    /**
+     * The saved templates follow their changes; the shipped examples never change.
+     */
+    protected function listSubjects(): array
+    {
+        if ($this->request->showsExamples()) {
+            return [];
+        }
+
+        return [ListSubject::of(PageData::Templates)];
     }
 
     protected function emptyNotice(): PageNoticeData

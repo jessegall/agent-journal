@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\Commands;
 use App\Access\AccessConfiguration;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Http\Events\PageChanged;
+use App\Http\Events\LiveValueInvalidated;
 use Domain\Rules\Commands\RemoveRule\RemoveRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleRemoved;
@@ -81,18 +81,18 @@ final class RemoveRuleTest extends TestCase
 
     public function test_a_removed_rule_changes_the_page_too(): void
     {
-        Event::fake([PageChanged::class]);
+        Event::fake([LiveValueInvalidated::class]);
 
         $this->app->make(CommandBus::class)->run(
             new RemoveRuleCommand($this->oldRule()->id),
         );
 
-        Event::assertDispatchedTimes(PageChanged::class, 1);
+        Event::assertDispatchedTimes(LiveValueInvalidated::class, 1);
     }
 
     public function test_with_no_owner_nobody_is_notified(): void
     {
-        Event::fake([PageChanged::class]);
+        Event::fake([LiveValueInvalidated::class]);
 
         $this->app->instance(AccessConfiguration::class, new AccessConfiguration());
 
@@ -100,7 +100,7 @@ final class RemoveRuleTest extends TestCase
             new RemoveRuleCommand($this->oldRule()->id),
         );
 
-        Event::assertNotDispatched(PageChanged::class);
+        Event::assertNotDispatched(LiveValueInvalidated::class);
     }
 
     private function oldRule(): Rule

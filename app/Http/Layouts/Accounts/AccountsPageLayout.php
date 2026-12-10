@@ -9,6 +9,7 @@ use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Models\Account;
 use App\Http\Attributes\DataResolver;
+use App\Http\Dtos\ListSubject;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
@@ -80,6 +81,11 @@ abstract class AccountsPageLayout extends ListPageLayout
         $records = $this->accounts->recordsOf($accounts, $sessions);
 
         return array_map($this->itemOf(...), $records);
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::of(PageData::Accounts)];
     }
 
     protected function emptyNotice(): PageNoticeData

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Reminders\Events\ReminderChanged;
 use Domain\Reminders\Events\ReminderFinished;
 use Tests\Architecture\Support\EventRole;
 
@@ -11,6 +12,13 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    ReminderChanged::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'Reminder::create',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ReminderChanged('reminder'),
+    ],
     ReminderFinished::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'Reminder::finish',

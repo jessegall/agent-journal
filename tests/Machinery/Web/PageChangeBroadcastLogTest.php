@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Events\PageChanged;
+use App\Http\Events\LiveValueInvalidated;
 use App\Support\PageChangeBroadcastLog;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Log\Events\MessageLogged;
@@ -40,7 +40,7 @@ final class PageChangeBroadcastLogTest extends MessagingTestCase
         $this->freezeSecond();
 
         $this->app->make(PageChangeBroadcastLog::class)->record(
-            new JobProcessing('redis', $this->queuedJob(PageChanged::class, now()->getTimestamp() - 3)),
+            new JobProcessing('redis', $this->queuedJob(LiveValueInvalidated::class, now()->getTimestamp() - 3)),
         );
         $this->app->make(PageChangeBroadcastLog::class)->record(
             new JobProcessing('redis', $this->queuedJob('App\\Jobs\\Other', now()->getTimestamp())),

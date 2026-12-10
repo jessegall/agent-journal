@@ -33,6 +33,8 @@ use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
+use App\Http\Enums\PageData;
+use App\Http\Support\ListReadRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -85,7 +87,9 @@ final class AgentsServiceProvider extends ServiceProvider
         ActorProviderRegistration $actors,
         PolicyCatalogue $policies,
         Dispatcher $events,
+        ListReadRegistry $lists,
     ): void {
+        $lists->register(PageData::AgentsList, Agent::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
 
         $this->registerAgentPolicies($policies);

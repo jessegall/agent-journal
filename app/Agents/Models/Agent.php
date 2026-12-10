@@ -229,14 +229,25 @@ class Agent extends JournalModel implements
     /**
      * Works in this set of projects from its next start, as the assignment decided, its records owned by the main one;
      * an empty set leaves it in scratch.
+     *
+     * @param  string|list<string>  ...$previousProjectIds
      */
-    public function workIn(AgentProjectSetData $projects, string $previousOwnerKey): void
-    {
+    public function workIn(
+        AgentProjectSetData $projects,
+        string $previousOwnerKey,
+        array|string ...$previousProjectIds,
+    ): void {
+        $flatIds = IdList::flatten($previousProjectIds);
         $this->project_id = $projects->mainProjectId;
         $this->saveProjectRevision();
 
-        $projectIds = array_map(fn (AgentProjectChoiceData $choice) => $choice->projectId, $projects->projects);
-        $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $previousOwnerKey));
+        $this->raise(new AgentProjectsChanged(
+            $this->id,
+            $projects->mainProjectId,
+            $projects->projectIds(),
+            $previousOwnerKey,
+            $flatIds,
+        ));
     }
 
     /**
@@ -246,6 +257,18 @@ class Agent extends JournalModel implements
     public function setProjects(AgentProjectSetData $projects): void
     {
         $previousOwnerKey = $this->projectOwner()->key();
+        $this->load('projectRecords');
+        $previousProjectIds = $this->project_set->projectIds();
+
+        $this->writeProjectRecords($projects);
+        $this->workIn($projects, $previousOwnerKey, ...$previousProjectIds);
+    }
+
+    /**
+     * Writes one project record per project of the set over the loaded records, keeping those it still names.
+     */
+    private function writeProjectRecords(AgentProjectSetData $projects): void
+    {
         $kept = $this->keepProjectRecordsOf($projects);
 
         foreach ($projects->projects as $choice) {
@@ -254,7 +277,6 @@ class Agent extends JournalModel implements
         }
 
         $this->unsetRelation('projectRecords');
-        $this->workIn($projects, $previousOwnerKey);
     }
 
     /**
@@ -277,7 +299,8 @@ class Agent extends JournalModel implements
     {
         $this->name = $name;
         $this->saveAndAssert();
-        $this->raise(new AgentRenamed($this->id));
+        $this->loadMissing('projectRecords');
+        $this->raise(new AgentRenamed($this->id, $this->project_set->projectIds()));
     }
 
     /**
@@ -785,7 +808,6 @@ class Agent extends JournalModel implements
     private function keepProjectRecordsOf(AgentProjectSetData $projects): array
     {
         $kept = [];
-        $this->load('projectRecords');
 
         foreach ($this->projectRecords->values() as $record) {
             $choice = $projects->choiceOf($record->project_id);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Http\Events\PageChanged;
+use App\Http\Enums\PageData;
+use App\Http\Events\LiveValueInvalidated;
+use App\Http\UserChannel;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Enums\CredentialSource;
@@ -43,18 +45,22 @@ final class HandOverGithubLoginTest extends TestCase
         $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
     }
 
-    public function test_the_connection_notifies_the_owners_open_pages_to_read_the_account_again(): void
+    public function test_the_connection_refreshes_the_owners_integrations_and_account_choices(): void
     {
         $this->journal->asOwner(new IssueGithubHandoverCommand('digest-1'));
-        Event::fake([PageChanged::class]);
+        Event::fake([LiveValueInvalidated::class]);
 
         $this->handOver('digest-1');
 
-        $ownerId = $this->journal->ownerUser()->id;
-        Event::assertDispatched(
-            PageChanged::class,
-            fn (PageChanged $change) => in_array($ownerId, $change->userIds, true),
-        );
+        $ownerChannel = 'private-'.UserChannel::nameFor($this->journal->ownerUser()->id);
+
+        foreach ([PageData::Integrations, PageData::Accounts, PageData::Projects] as $list) {
+            Event::assertDispatched(
+                LiveValueInvalidated::class,
+                fn (LiveValueInvalidated $change) => $change->broadcastAs() === $list->eventName()
+                    && $change->broadcastOn()[0]->name === $ownerChannel,
+            );
+        }
     }
 
     public function test_a_spent_code_is_refused(): void

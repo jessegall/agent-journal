@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Http\Events\AgentActivityChanged;
-use App\Http\Events\PageChanged;
+use App\Http\Events\LiveValueInvalidated;
 use Carbon\CarbonImmutable;
 use Illuminate\Queue\Events\JobProcessing;
 use Psr\Log\LoggerInterface;
@@ -37,6 +37,6 @@ final readonly class PageChangeBroadcastLog
 
     private function isPageBroadcast(JobProcessing $reading): bool
     {
-        return in_array($reading->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true);
+        return in_array($reading->job->resolveName(), [LiveValueInvalidated::class, AgentActivityChanged::class], true);
     }
 }

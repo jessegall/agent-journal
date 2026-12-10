@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
+use App\Http\Enums\PageData;
+use App\Http\Events\LiveValueInvalidated;
+use App\Http\UserChannel;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Dtos\TaskLogLine;
@@ -12,6 +15,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -74,6 +78,23 @@ final class LogTaskRunTest extends TestCase
             fn (TaskLogLine $line) => $line->runNumber,
             $newest->lines,
         ))));
+    }
+
+    public function test_a_logged_line_refreshes_the_tasks_list_and_views_for_the_owner(): void
+    {
+        $task = $this->tasks()->createTask('task');
+        $ownerId = $this->journal->ownerUser()->id;
+        $this->journal->actAsUserId($ownerId);
+        $this->runCommand(new StartTaskCommand($task->id));
+        Event::fake([LiveValueInvalidated::class]);
+
+        $this->runCommand(new LogTaskRunCommand($task->id, 1, self::lineText(1)));
+
+        Event::assertDispatched(
+            LiveValueInvalidated::class,
+            fn (LiveValueInvalidated $change) => $change->broadcastAs() === PageData::TasksList->eventName()
+                && $change->broadcastOn()[0]->name === 'private-'.UserChannel::nameFor($ownerId),
+        );
     }
 
     public function test_a_caller_without_the_current_run_cannot_log(): void

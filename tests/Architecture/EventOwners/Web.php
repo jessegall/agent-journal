@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\InboxAccessEnded;
 use App\Http\Events\LiveValueInvalidated;
-use App\Http\Events\PageChanged;
 use App\Http\Events\PageDataChanged;
 use App\Http\Events\ProtectedViewInvalidated;
 use App\Http\Events\RunningCommandChanged;
@@ -45,13 +44,6 @@ return [
         ],
     ],
     RunOutputChanged::class => [
-        'role' => EventRole::Projection,
-        'migrated' => false,
-        'builders' => [
-            'app/Http/Listeners/BroadcastPageChange.php',
-        ],
-    ],
-    PageChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [

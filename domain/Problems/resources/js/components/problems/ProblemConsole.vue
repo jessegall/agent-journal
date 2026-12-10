@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ProblemSkeleton from "./ProblemSkeleton.vue";
-import { InfiniteScroll, Link } from "@inertiajs/vue3";
+import { Link } from "@inertiajs/vue3";
+import ScopedScroll from "./ScopedScroll.vue";
 import { computed, nextTick, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -164,13 +165,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                 attention.
                             </p>
                         </template>
-                        <InfiniteScroll
-                            data="problemConsole"
-                            manual
-                            only-next
-                            preserve-url
-                            :params="problems.scrollRequest()"
-                        >
+                        <ScopedScroll data="problemConsole" manual :params="problems.consoleParameters()">
                             <template v-for="problem in open.items" :key="problem.id">
                                 <div :data-problem-id="problem.id">
                                     <ProblemItem
@@ -187,7 +182,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                     <Button size="sm" :disabled="loading" @click="fetch">More</Button>
                                 </template>
                             </template>
-                        </InfiniteScroll>
+                        </ScopedScroll>
                         <template v-for="group in groups" :key="group.value">
                             <section>
                                 <template v-if="group.count">
@@ -209,7 +204,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                                 :history="history"
                                                 :view="openHistory"
                                                 :busy="busy"
-                                                :scroll-request="problems.scrollRequest()"
+                                                :params="problems.historyParameters()"
                                                 @act="problems.act"
                                                 @read="problems.readHistory"
                                             />

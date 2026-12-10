@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\LiveEventList;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Projects\Data\ProjectChoiceData;
@@ -31,7 +31,7 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
     /**
      * @var list<ProjectChoiceData>
      */
-    #[DataCollectionOf(ProjectChoiceData::class), DataResolver(ProjectChoicesDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataCollectionOf(ProjectChoiceData::class), DataResolver(ProjectChoicesDataResolver::class, invalidatedBy: [PageData::Projects])]
     public LiveProp|array $projectChoices;
 
     public function __construct()

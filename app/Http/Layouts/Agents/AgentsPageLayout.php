@@ -8,10 +8,13 @@ use App\Agents\Enums\AgentListFilter;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverService;
 use App\Http\Agents\AgentListSearch;
+use App\Http\Dtos\ListSubject;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\View\Agents\AgentListItemData;
+use App\Projects\Contracts\CurrentProject;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -33,6 +36,9 @@ abstract class AgentsPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(AgentListSearch::class)]
     public AgentListSearch $search;
+
+    #[Hidden, FromContainer(CurrentProject::class)]
+    public CurrentProject $project;
 
     /**
      * The agents page, with what it reads the agents from.
@@ -69,6 +75,11 @@ abstract class AgentsPageLayout extends ListPageLayout
     protected function filterType(): string
     {
         return AgentListFilter::class;
+    }
+
+    protected function listSubjects(): array
+    {
+        return [ListSubject::inSelection(PageData::AgentsList, $this->project->selection())];
     }
 
     protected function emptyNotice(): PageNoticeData

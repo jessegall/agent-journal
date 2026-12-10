@@ -9,7 +9,9 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommandDispatcher;
+use App\Http\Enums\PageData;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
+use App\Http\Support\ListReadRegistry;
 use App\Projects\Commands\QueueWorktreeRemovals\QueueWorktreeRemovalsCommand;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
@@ -51,8 +53,9 @@ final class ConnectionsServiceProvider extends ServiceProvider
             ->withoutOverlapping();
     }
 
-    public function boot(PolicyCatalogue $policies, GrantRegistry $entries): void
+    public function boot(PolicyCatalogue $policies, GrantRegistry $entries, ListReadRegistry $lists): void
     {
+        $lists->register(PageData::Projects, ConnectionsPolicy::model());
         $entries->allow(ConnectFoundFolder::ENTRY, ConnectionsPolicy::class);
 
         $policies->register('Core', new PolicyDefinition(
