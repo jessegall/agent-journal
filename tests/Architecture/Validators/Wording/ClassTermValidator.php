@@ -4,24 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandHandler;
+use App\Support\Reflection\Reflector;
+use Illuminate\Console\Command as ConsoleCommand;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\ServiceProvider;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The engine and every rebuilt domain name a class for what it is in plain programming terms: never a List, Map,
- * Catalogue or the like, which hide what kind of class it is (a registry is a Registry). A rebuilt domain is the folder
- * of a class that implements the engine's Domain contract. Each finding is "path<TAB>class".
+ * Every class outside the old code is named for what it is in plain programming terms (owner 69314, 69322): a Data
+ * class is named Data, or Resource for a model's; a Dto never Data; a command Command and a handler Handler of the
+ * engine's bus; a service provider ServiceProvider; a model, a Data or a Dto never a Service; and no class hides its
+ * kind behind List, Map, Catalogue or the like. Files marked @deprecated are not judged. Each finding is
+ * "path<TAB>class<TAB>why".
  *
- * @phpstan-type Declared array{fact: 'class', path: string, class: string}
- * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
+ * @phpstan-type Declared array{fact: 'class', path: string, class: string, kinds: list<string>}
  *
- * @extends ArchitectureValidator<Declared|RebuiltDomain>
+ * @extends ArchitectureValidator<Declared>
  */
 final readonly class ClassTermValidator extends ArchitectureValidator
 {
@@ -30,9 +35,18 @@ final readonly class ClassTermValidator extends ArchitectureValidator
      */
     private const string HIDDEN_KIND = '/(List|Map|Catalogue|Catalog|Directory|Book|Lookup)$/';
 
-    private const string DOMAIN_CONTRACT = 'App\\Engine\\Domains\\Contracts\\Domain';
-
-    private const string ENGINE_FOLDER = 'app/Engine/';
+    /**
+     * The kinds a class may be, by the class or contract that makes it so.
+     */
+    private const array KINDS = [
+        'data' => Data::class,
+        'dto' => Dto::class,
+        'command' => Command::class,
+        'console' => ConsoleCommand::class,
+        'handler' => CommandHandler::class,
+        'provider' => ServiceProvider::class,
+        'model' => Model::class,
+    ];
 
     // ----------[ Rule ]----------
 
@@ -46,45 +60,26 @@ final readonly class ClassTermValidator extends ArchitectureValidator
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
         $facts = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
-            if ($type->name === null) {
-                continue;
-            }
-
-            $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => $type->name->toString()];
-
-            if (self::isDomainClass($type)) {
-                $facts[] = ['fact' => 'domain', 'folder' => dirname($relative).'/'];
-            }
+        foreach ($file->reflectors() as $reflector) {
+            $class = $reflector->name();
+            $kinds = array_keys(array_filter(self::KINDS, static fn (string $base) => Reflector::matchesType($class, $base)));
+            $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $kinds];
         }
 
         return $facts;
     }
 
     /**
-     * @param  array<string, list<Declared|RebuiltDomain>>  $facts
+     * @param  array<string, list<Declared>>  $facts
      * @return list<string>
      */
     public function validate(array $facts): array
     {
-        $all = array_merge([], ...array_values($facts));
-        $folders = [self::ENGINE_FOLDER];
-
-        foreach ($all as $fact) {
-            if ($fact['fact'] === 'domain') {
-                $folders[] = $fact['folder'];
-            }
-        }
-
         $findings = [];
 
-        foreach ($all as $fact) {
-            if ($fact['fact'] !== 'class' || preg_match(self::HIDDEN_KIND, $fact['class']) !== 1) {
-                continue;
-            }
-
-            if (array_any($folders, static fn (string $folder) => str_starts_with($fact['path'], $folder))) {
-                $findings[] = "{$fact['path']}\t{$fact['class']}";
+        foreach (array_merge([], ...array_values($facts)) as $fact) {
+            foreach (self::faultsOf($fact['class'], $fact['kinds']) as $why) {
+                $findings[] = "{$fact['path']}\t{$fact['class']}\t{$why}";
             }
         }
 
@@ -93,24 +88,63 @@ final readonly class ClassTermValidator extends ArchitectureValidator
         return $findings;
     }
 
+    /**
+     * What is wrong with the name for the kinds of class it is.
+     *
+     * @param  list<string>  $kinds
+     * @return list<string>
+     */
+    private static function faultsOf(string $name, array $kinds): array
+    {
+        $is = static fn (string $kind): bool => in_array($kind, $kinds, true);
+        $endsIn = static fn (string $ending): bool => str_ends_with($name, $ending);
+        $faults = [];
+
+        if (preg_match(self::HIDDEN_KIND, $name) === 1) {
+            $faults[] = 'hides its kind';
+        }
+
+        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Resource')) {
+            $faults[] = 'a Data class is named Data, or Resource for a model';
+        }
+
+        if (($endsIn('Data') || $endsIn('Resource')) && ! ($is('data') && ! $is('dto'))) {
+            $faults[] = 'only a Data class is named Data or Resource';
+        }
+
+        if ($is('command') && ! $endsIn('Command')) {
+            $faults[] = 'a command is named Command';
+        }
+
+        if ($endsIn('Command') && ! $is('command') && ! $is('console')) {
+            $faults[] = 'only a command is named Command';
+        }
+
+        if ($is('handler') && ! $endsIn('Handler')) {
+            $faults[] = 'a handler is named Handler';
+        }
+
+        if ($is('provider') && ! $endsIn('ServiceProvider')) {
+            $faults[] = 'a service provider is named ServiceProvider';
+        }
+
+        if ($endsIn('Service') && ($is('model') || $is('data') || $is('dto'))) {
+            $faults[] = 'a model or a value is never a Service';
+        }
+
+        return $faults;
+    }
+
     public function message(): string
     {
         return 'Name the class for what it is in programming terms, such as a Registry, a Resolver or a Collector.';
     }
 
-    private static function isDomainClass(ClassLike $type): bool
-    {
-        if (! $type instanceof Class_) {
-            return false;
-        }
-
-        return array_any($type->implements, static fn (Name $contract) => $contract->toString() === self::DOMAIN_CONTRACT);
-    }
-
     // ----------[ Tests ]----------
 
     /**
-     * A rebuilt domain's class named a Map is found; a registry is not, and an old folder is not judged.
+     * A Map and a Data class named Service are found; a registry and a Data named Data are not, and a deprecated file is
+     * not judged.
      */
     public function tests(): ArchitectureValidatorTestCase
     {
@@ -123,9 +157,13 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             {
                 return [
                     new FixtureCase(
-                        'a class named for a hidden kind in a rebuilt domain is found',
+                        'a class whose name hides or misnames its kind is found',
                         ['tests/Fixtures/ClassTerm'],
-                        ["tests/Fixtures/ClassTerm/Rebuilt/HandlerMap.php\tHandlerMap"],
+                        [
+                            "tests/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
+                            "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",
+                            "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data, or Resource for a model",
+                        ],
                     ),
                 ];
             }
