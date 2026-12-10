@@ -15,7 +15,6 @@ use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Shell\Dtos\PermitLimit;
 use App\Shell\Models\EvidencePermit;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 

@@ -18,7 +18,6 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalValidator;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]

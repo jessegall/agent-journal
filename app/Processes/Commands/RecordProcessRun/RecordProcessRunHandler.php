@@ -28,7 +28,6 @@ use App\Shell\ShellRuleRegistry;
 use App\States\StackAccess;
 use App\States\WorkInbox;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use Closure;
