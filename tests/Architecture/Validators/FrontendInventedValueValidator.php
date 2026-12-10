@@ -371,7 +371,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
     {
         $before = substr($text, max(0, $place - 40), min(40, $place));
 
-        return self::regexMatch('~[-+*/%^<>~!&|.](?<!=>)\s*$~', $before) === 1;
+        return self::regexMatch('~[-+*/%^<>\~!&|.](?<!=>)\s*$~', $before) === 1;
     }
 
     /**
