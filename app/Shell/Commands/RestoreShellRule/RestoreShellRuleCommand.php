@@ -16,7 +16,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class RestoreShellRuleCommand extends ShellCommand
 {
     public function __construct(

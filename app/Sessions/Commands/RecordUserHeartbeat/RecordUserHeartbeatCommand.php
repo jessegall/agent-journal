@@ -14,5 +14,5 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[Authorize(UserAccountPolicy::class, AccessType::RecordPresence)]
+#[Authorize(UserAccountPolicy::class, AccessType::Admin)]
 final readonly class RecordUserHeartbeatCommand extends SessionCommand {}

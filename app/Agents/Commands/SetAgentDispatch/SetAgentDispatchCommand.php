@@ -15,7 +15,7 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::ConfigureAgentDispatch)]
+#[Authorize(AgentPolicy::class, AccessType::Admin)]
 final readonly class SetAgentDispatchCommand extends AgentCommand
 {
     public function __construct(

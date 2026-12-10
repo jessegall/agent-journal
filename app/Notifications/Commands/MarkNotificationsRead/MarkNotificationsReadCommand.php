@@ -18,7 +18,7 @@ use App\Notifications\NotificationCommand;
  *
  * @extends NotificationCommand<bool>
  */
-#[Authorize(InboxPolicy::class, AccessType::MarkMessagesRead)]
+#[Authorize(InboxPolicy::class, AccessType::Edit)]
 final readonly class MarkNotificationsReadCommand extends NotificationCommand
 {
     public function __construct(

@@ -20,8 +20,8 @@ final readonly class ProfilePolicy implements ScriptEditorPolicy
     ];
 
     public const array OWNER_ACCESSES = [
-        AccessType::ConfigureAgentStart,
-        AccessType::AdministerProfiles,
+        AccessType::Admin,
+        AccessType::Admin,
     ];
 
     public static function editorAccesses(): array

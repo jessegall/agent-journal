@@ -16,7 +16,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<bool>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class InstallShippedReaderCommand extends ShellCommand
 {
     public function __construct(public ShippedReader $reader, public string $folder, public string $projectSelectionKey) {}

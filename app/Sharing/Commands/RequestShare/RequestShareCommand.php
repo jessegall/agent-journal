@@ -20,7 +20,7 @@ use App\Support\Data\RecordIdentity;
  * @extends SharingCommand<ShareProposalStatus>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(SharingPolicy::class, AccessType::RequestShare)]
+#[Authorize(SharingPolicy::class, AccessType::Create)]
 final readonly class RequestShareCommand extends SharingCommand
 {
     public RecordIdentity $root;

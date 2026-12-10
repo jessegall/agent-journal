@@ -19,7 +19,7 @@ use Domain\Questions\QuestionCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(QuestionPolicy::class, AccessType::AnswerQuestion)]
+#[Authorize(QuestionPolicy::class, AccessType::Create)]
 final readonly class AnswerQuestionCommand extends QuestionCommand
 {
     public function __construct(

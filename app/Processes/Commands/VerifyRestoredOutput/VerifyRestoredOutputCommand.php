@@ -16,7 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<RestoredCaptureState>
  */
-#[Authorize(ProcessPolicy::class, AccessType::VerifyRestoredOutput)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class VerifyRestoredOutputCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

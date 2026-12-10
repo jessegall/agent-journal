@@ -15,7 +15,7 @@ use App\Messages\ShownMessageList;
  *
  * @extends MessageCommand<ShownMessageList>
  */
-#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
+#[Authorize(InboxPolicy::class, AccessType::Read)]
 final readonly class ReadUnreadMessagesCommand extends MessageCommand
 {
     public const int LIMIT = 50;

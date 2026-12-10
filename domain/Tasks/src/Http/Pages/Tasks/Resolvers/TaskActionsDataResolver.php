@@ -35,8 +35,8 @@ final class TaskActionsDataResolver extends PageDataResolver
     {
         $task = $this->visibility->visibleTask($this->request->targetId());
 
-        $canCreate = $this->gate->allows(AccessType::StartRun->ability(), $task);
-        $canEditRun = $this->gate->allows(AccessType::ChangeRun->ability(), $task);
+        $canCreate = $this->gate->allows(AccessType::Create->ability(), $task);
+        $canEditRun = $this->gate->allows(AccessType::Edit->ability(), $task);
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;
 
         $startReason = match (true) {

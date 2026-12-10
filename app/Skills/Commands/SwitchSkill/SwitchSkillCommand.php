@@ -15,7 +15,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<null>
  */
-#[Authorize(SkillPolicy::class, AccessType::EditSkills)]
+#[Authorize(SkillPolicy::class, AccessType::Admin)]
 final readonly class SwitchSkillCommand extends SkillCommand
 {
     public function __construct(public SkillSwitch $switch, public string $skill) {}

@@ -16,7 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<CleanPreview>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class CleanProcessOutputCommand extends ProcessCommand
 {
     /**

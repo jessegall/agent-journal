@@ -42,7 +42,7 @@ final readonly class RulePolicy implements RestrictedPolicy
     public static function additionalAudience(AccessType $access): ProfileAudience
     {
         return match ($access) {
-            AccessType::Edit, AccessType::Delete, AccessType::ApproveRule => ProfileAudience::Owner,
+            AccessType::Edit, AccessType::Delete, AccessType::Edit => ProfileAudience::Owner,
             default => ProfileAudience::Anyone,
         };
     }

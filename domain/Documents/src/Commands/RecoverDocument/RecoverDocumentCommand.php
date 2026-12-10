@@ -17,7 +17,7 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<CloseResult>
  */
-#[Authorize(DocumentPolicy::class, AccessType::AdministerDocuments)]
+#[Authorize(DocumentPolicy::class, AccessType::Admin)]
 final readonly class RecoverDocumentCommand extends DocumentCommand
 {
     public function __construct(

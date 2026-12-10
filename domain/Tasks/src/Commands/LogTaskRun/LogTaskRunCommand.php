@@ -15,7 +15,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<RecordIdentity>
  */
-#[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
+#[Authorize(TaskPolicy::class, AccessType::Edit)]
 final readonly class LogTaskRunCommand extends TaskCommand
 {
     public function __construct(

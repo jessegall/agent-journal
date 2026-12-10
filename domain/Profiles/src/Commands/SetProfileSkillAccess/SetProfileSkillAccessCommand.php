@@ -17,7 +17,7 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<null>
  */
-#[Authorize(SkillPolicy::class, AccessType::EditSkills)]
+#[Authorize(SkillPolicy::class, AccessType::Admin)]
 final readonly class SetProfileSkillAccessCommand extends ProfileCommand
 {
     public function __construct(

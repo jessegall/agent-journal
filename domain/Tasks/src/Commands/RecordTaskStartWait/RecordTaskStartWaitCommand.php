@@ -15,7 +15,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[Authorize(TaskPolicy::class, AccessType::StartRun)]
+#[Authorize(TaskPolicy::class, AccessType::Create)]
 final readonly class RecordTaskStartWaitCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}

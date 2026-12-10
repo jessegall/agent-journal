@@ -24,7 +24,7 @@ use Domain\Questions\QuestionCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
+#[Authorize(InboxPolicy::class, AccessType::Create)]
 final readonly class SubmitQuestionCommand extends QuestionCommand implements ProjectTarget
 {
     /**

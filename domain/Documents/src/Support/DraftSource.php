@@ -66,7 +66,7 @@ final readonly class DraftSource implements DraftSourceContract
             'holder' => $draft->holder_label,
         ];
 
-        $canAdminister = $this->gate->allows(AccessType::AdministerDocuments->ability(), Document::class);
+        $canAdminister = $this->gate->allows(AccessType::Admin->ability(), Document::class);
 
         return DraftState::from($this->stateFields($canAdminister, $held, $draft, $document));
     }

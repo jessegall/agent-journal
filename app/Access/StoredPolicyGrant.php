@@ -34,52 +34,52 @@ final readonly class StoredPolicyGrant
 
     private const array ACCESSES = [
         'AgentCleanupPolicy' => [
-            AccessType::Read->value => AccessType::InspectAgentCleanup->value,
-            AccessType::Create->value => AccessType::CreateAgentCleanup->value,
-            AccessType::Edit->value => AccessType::ChangeAgentCleanup->value,
-            AccessType::Execute->value => AccessType::RunAgentCleanup->value,
+            AccessType::Read->value => AccessType::Admin->value,
+            AccessType::Create->value => AccessType::Admin->value,
+            AccessType::Edit->value => AccessType::Admin->value,
+            AccessType::Execute->value => AccessType::Admin->value,
         ],
         'AgentTerminalControlPolicy' => [
-            AccessType::Edit->value => AccessType::ControlAgentTerminal->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'AgentDispatchSettingsPolicy' => [
-            AccessType::Edit->value => AccessType::ConfigureAgentDispatch->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'AssignmentRecipientPolicy' => [
-            AccessType::Create->value => AccessType::TakeAssignment->value,
+            AccessType::Create->value => AccessType::Create->value,
             AccessType::Delegate->value => AccessType::Delegate->value,
             AccessType::Delete->value => AccessType::Delete->value,
         ],
         'DocumentAdministrationPolicy' => [
-            AccessType::Edit->value => AccessType::AdministerDocuments->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'SegmentRunPolicy' => [
             AccessType::Test->value => AccessType::Test->value,
         ],
         'RetainedDraftPolicy' => [
-            AccessType::Read->value => AccessType::RecoverDrafts->value,
-            AccessType::Edit->value => AccessType::RecoverDrafts->value,
+            AccessType::Read->value => AccessType::Edit->value,
+            AccessType::Edit->value => AccessType::Edit->value,
         ],
         'MessageAdministrationPolicy' => [
-            AccessType::Read->value => AccessType::ReadAllMessages->value,
-            AccessType::Edit->value => AccessType::AdministerMessages->value,
+            AccessType::Read->value => AccessType::Admin->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'MessagePolicy' => [
-            AccessType::Read->value => AccessType::ReadMessages->value,
-            AccessType::Create->value => AccessType::SendMessages->value,
-            AccessType::Edit->value => AccessType::MarkMessagesRead->value,
+            AccessType::Read->value => AccessType::Read->value,
+            AccessType::Create->value => AccessType::Create->value,
+            AccessType::Edit->value => AccessType::Edit->value,
         ],
         'MessagePinPolicy' => [
-            AccessType::Edit->value => AccessType::PinMessages->value,
+            AccessType::Edit->value => AccessType::Edit->value,
         ],
         'DockEntryPolicy' => [
-            AccessType::Edit->value => AccessType::ChangeDock->value,
+            AccessType::Edit->value => AccessType::Edit->value,
         ],
         'PresencePolicy' => [
-            AccessType::Edit->value => AccessType::RecordPresence->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'TaskStartWaitPolicy' => [
-            AccessType::Edit->value => AccessType::ChangeStartWaits->value,
+            AccessType::Edit->value => AccessType::Edit->value,
         ],
         'ProfileDraftPolicy' => [
             AccessType::Read->value => AccessType::Read->value,
@@ -91,28 +91,28 @@ final readonly class StoredPolicyGrant
             AccessType::Test->value => AccessType::Test->value,
         ],
         'ProfileAdministrationPolicy' => [
-            AccessType::Create->value => AccessType::ConfigureAgentStart->value,
-            AccessType::Edit->value => AccessType::AdministerProfiles->value,
+            AccessType::Create->value => AccessType::Admin->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'ShareRequestPolicy' => [
-            AccessType::Create->value => AccessType::RequestShare->value,
+            AccessType::Create->value => AccessType::Create->value,
         ],
         'SharingPolicy' => [
-            AccessType::Create->value => AccessType::CreateShares->value,
-            AccessType::Edit->value => AccessType::EditShares->value,
+            AccessType::Create->value => AccessType::Admin->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'ProcessAdministrationPolicy' => [
-            AccessType::Create->value => AccessType::ConfigureProcesses->value,
-            AccessType::Edit->value => AccessType::AdministerProcesses->value,
-            AccessType::Test->value => AccessType::VerifyRestoredOutput->value,
+            AccessType::Create->value => AccessType::Admin->value,
+            AccessType::Edit->value => AccessType::Admin->value,
+            AccessType::Test->value => AccessType::Admin->value,
         ],
         'SkillAuthoringPolicy' => [
-            AccessType::Create->value => AccessType::CreateSkills->value,
-            AccessType::Edit->value => AccessType::EditSkills->value,
+            AccessType::Create->value => AccessType::Admin->value,
+            AccessType::Edit->value => AccessType::Admin->value,
         ],
         'TaskRunPolicy' => [
-            AccessType::Create->value => AccessType::StartRun->value,
-            AccessType::Edit->value => AccessType::ChangeRun->value,
+            AccessType::Create->value => AccessType::Create->value,
+            AccessType::Edit->value => AccessType::Edit->value,
         ],
     ];
 

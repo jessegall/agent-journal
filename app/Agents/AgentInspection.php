@@ -20,7 +20,7 @@ final readonly class AgentInspection
 
     public function seesEveryAgent(): bool
     {
-        return $this->gate->allows(AccessType::InspectAgentCleanup->ability(), Agent::class);
+        return $this->gate->allows(AccessType::Admin->ability(), Agent::class);
     }
 
     /**

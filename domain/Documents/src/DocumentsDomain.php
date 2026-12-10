@@ -140,7 +140,7 @@ final class DocumentsDomain extends Domain implements
         return [
             new PolicyDefinition(
                 DocumentPolicy::class,
-                [AccessType::Create, AccessType::Edit, AccessType::AdministerDocuments, AccessType::RecoverDrafts],
+                [AccessType::Create, AccessType::Edit, AccessType::Admin, AccessType::Edit],
             ),
             new PolicyDefinition(
                 ReportPolicy::class,

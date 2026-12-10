@@ -24,9 +24,9 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class InboxPolicy implements Policy
 {
     public const array MESSAGE_ACCESSES = [
-        AccessType::ReadMessages,
-        AccessType::SendMessages,
-        AccessType::MarkMessagesRead,
+        AccessType::Read,
+        AccessType::Create,
+        AccessType::Edit,
     ];
 
     public const array MEMBER_ACCESSES = [
@@ -40,10 +40,10 @@ final readonly class InboxPolicy implements Policy
         AccessType::Edit,
         AccessType::Delete,
         ...self::MESSAGE_ACCESSES,
-        AccessType::PinMessages,
-        AccessType::ChangeDock,
-        AccessType::ReadAllMessages,
-        AccessType::AdministerMessages,
+        AccessType::Edit,
+        AccessType::Edit,
+        AccessType::Admin,
+        AccessType::Admin,
     ];
 
     public function __construct(private Gate $gate) {}

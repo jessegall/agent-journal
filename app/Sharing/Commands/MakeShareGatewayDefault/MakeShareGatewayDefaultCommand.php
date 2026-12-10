@@ -16,7 +16,7 @@ use App\Sharing\SharingCommand;
  * @extends SharingCommand<null>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
+#[Authorize(SharingPolicy::class, AccessType::Admin)]
 final readonly class MakeShareGatewayDefaultCommand extends SharingCommand
 {
     public function __construct(

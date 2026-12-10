@@ -15,7 +15,7 @@ use Domain\Questions\Support\ShownQuestion;
  *
  * @extends QuestionCommand<ShownQuestion>
  */
-#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
+#[Authorize(InboxPolicy::class, AccessType::Read)]
 final readonly class ReadQuestionCommand extends QuestionCommand
 {
     public function __construct(public string $questionId) {}

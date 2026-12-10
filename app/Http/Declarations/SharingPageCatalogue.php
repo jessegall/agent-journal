@@ -48,7 +48,7 @@ final class SharingPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('shares', 'Sharing', 'sharing.shares', Icon::Connections)
-                ->visibleWhen(AccessType::EditShares, Share::class)
+                ->visibleWhen(AccessType::Admin, Share::class)
                 ->offSidebar(),
         ];
     }

@@ -14,7 +14,7 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
+#[Authorize(InboxPolicy::class, AccessType::Read)]
 final readonly class ReadShownMessagesCommand extends ChatCommand
 {
     /**

@@ -19,7 +19,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
-#[Authorize(SkillPolicy::class, AccessType::CreateSkills)]
+#[Authorize(SkillPolicy::class, AccessType::Admin)]
 final readonly class CreateSkillCommand extends SkillCommand
 {
     public function __construct(

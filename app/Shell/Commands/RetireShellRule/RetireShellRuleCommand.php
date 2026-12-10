@@ -15,7 +15,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class RetireShellRuleCommand extends ShellCommand
 {
     public function __construct(

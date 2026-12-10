@@ -20,7 +20,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  * @extends ChatCommand<DockResult>
  */
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::ChangeDock)]
+#[Authorize(InboxPolicy::class, AccessType::Edit)]
 final readonly class UndockSourceCommand extends ChatCommand
 {
     public DockIdentity $source;

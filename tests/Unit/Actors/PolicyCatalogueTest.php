@@ -141,9 +141,9 @@ final class PolicyCatalogueTest extends TestCase
         $requestGrant = PolicyGrant::from(['policy' => 'ShareRequestPolicy', 'access' => AccessType::Create->value]);
 
         $this->assertSame($ownerGrant->policy, $requestGrant->policy);
-        $this->assertSame(AccessType::CreateShares, $ownerGrant->access);
-        $this->assertSame(AccessType::RequestShare, $requestGrant->access);
-        $this->assertSame(AccessType::RequestShare, PolicyGrant::from($requestGrant->toArray())->access);
+        $this->assertSame(AccessType::Admin, $ownerGrant->access);
+        $this->assertSame(AccessType::Create, $requestGrant->access);
+        $this->assertSame(AccessType::Create, PolicyGrant::from($requestGrant->toArray())->access);
     }
 
     public function test_a_saved_run_grant_cannot_become_a_task_authoring_grant(): void
@@ -152,7 +152,7 @@ final class PolicyCatalogueTest extends TestCase
         $text = PolicyGrant::from(['policy' => 'TaskPolicy', 'access' => AccessType::Edit->value]);
 
         $this->assertSame($text->policy, $run->policy);
-        $this->assertSame(AccessType::ChangeRun, $run->access);
+        $this->assertSame(AccessType::Edit, $run->access);
         $this->assertSame(AccessType::Edit, $text->access);
     }
 

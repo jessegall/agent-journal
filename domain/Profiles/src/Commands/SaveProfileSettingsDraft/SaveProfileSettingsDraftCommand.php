@@ -16,7 +16,7 @@ use Domain\Profiles\ProfileCommand;
  * @extends ProfileCommand<int>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
+#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class SaveProfileSettingsDraftCommand extends ProfileCommand
 {
     public function __construct(

@@ -16,7 +16,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class StopLeftoverProcessesCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

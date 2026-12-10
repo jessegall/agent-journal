@@ -119,10 +119,10 @@ final class ProcessesServiceProvider extends ServiceProvider
             ProcessPolicy::class,
             [
                 ...ProcessPolicy::RUN_ACCESSES,
-                AccessType::ConfigureProcesses,
-                AccessType::AdministerProcesses,
-                AccessType::VerifyRestoredOutput,
-                AccessType::ChangeShellRequest,
+                AccessType::Admin,
+                AccessType::Admin,
+                AccessType::Admin,
+                AccessType::Edit,
             ],
         ));
 
@@ -137,7 +137,7 @@ final class ProcessesServiceProvider extends ServiceProvider
 
         // An approved reader activates its rules, which marks the project's unfinished runs stale.
         $approval = [
-            AccessType::AdministerProcesses,
+            AccessType::Admin,
             AccessType::Edit,
         ];
 

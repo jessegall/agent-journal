@@ -17,7 +17,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ApprovalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class SaveShellRuleCommand extends ShellCommand
 {
     public function __construct(

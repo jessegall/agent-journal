@@ -15,7 +15,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<int>
  */
-#[Authorize(TaskPolicy::class, AccessType::StartRun)]
+#[Authorize(TaskPolicy::class, AccessType::Create)]
 final readonly class StartTaskCommand extends TaskCommand
 {
     public function __construct(

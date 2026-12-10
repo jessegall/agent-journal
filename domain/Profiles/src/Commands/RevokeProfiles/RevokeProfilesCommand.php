@@ -16,7 +16,7 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<int>
  */
-#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
+#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class RevokeProfilesCommand extends ProfileCommand
 {
     /**

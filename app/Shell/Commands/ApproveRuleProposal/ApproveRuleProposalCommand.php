@@ -16,7 +16,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ApprovalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class ApproveRuleProposalCommand extends ShellCommand
 {
     public function __construct(public string $proposalId, public OwnerApproval $approval) {}

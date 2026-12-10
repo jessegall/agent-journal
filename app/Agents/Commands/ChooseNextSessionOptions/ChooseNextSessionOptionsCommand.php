@@ -17,7 +17,7 @@ use App\Drivers\DriverKey;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::ConfigureAgentStart)]
+#[Authorize(AgentPolicy::class, AccessType::Admin)]
 final readonly class ChooseNextSessionOptionsCommand extends AgentCommand
 {
     public function __construct(

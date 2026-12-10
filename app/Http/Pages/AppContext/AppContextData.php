@@ -321,7 +321,7 @@ final class AppContextData extends Data
     {
         $user = ActorReference::forUser($signedIn->id);
 
-        return $this->gate->forUser($user)->allows(AccessType::EditShares->ability(), Share::class);
+        return $this->gate->forUser($user)->allows(AccessType::Admin->ability(), Share::class);
     }
 
     private function resolveViewer(): ViewerData

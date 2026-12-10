@@ -57,7 +57,7 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
 
     private function canEditProfiles(): bool
     {
-        return $this->gate->allows(AccessType::AdministerProfiles->ability(), Profile::class);
+        return $this->gate->allows(AccessType::Admin->ability(), Profile::class);
     }
 
     private function editorFor(Profile $profile): ProfileSettingsEditorData

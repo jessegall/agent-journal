@@ -16,7 +16,7 @@ use Domain\Rules\RuleCommand;
  *
  * @extends RuleCommand<null>
  */
-#[Authorize(RulePolicy::class, AccessType::ApproveRule)]
+#[Authorize(RulePolicy::class, AccessType::Edit)]
 final readonly class ApproveRuleCommand extends RuleCommand implements ProjectTarget
 {
     /**

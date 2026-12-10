@@ -18,7 +18,7 @@ use Domain\Profiles\Support\ProfileProposal;
  *
  * @extends ProfileCommand<ProfileActivation>
  */
-#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
+#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class ActivateProfilesCommand extends ProfileCommand
 {
     public function __construct(

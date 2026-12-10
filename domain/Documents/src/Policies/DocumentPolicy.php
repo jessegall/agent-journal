@@ -44,7 +44,7 @@ final readonly class DocumentPolicy implements WorkspacePolicy
 
     private function canRecover(Actor $caller, RetainedDraft $draft): bool
     {
-        $administers = $this->gate->forUser($caller)->allows(AccessType::AdministerDocuments->ability(), Document::class);
+        $administers = $this->gate->forUser($caller)->allows(AccessType::Admin->ability(), Document::class);
         $isKeepingSession = $this->origin->isFromCurrentSession($draft);
         $isChildSession = $this->origin->isFromEndedChildSession($draft, ActorReference::of($caller));
 

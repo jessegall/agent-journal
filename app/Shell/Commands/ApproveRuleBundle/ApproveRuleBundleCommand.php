@@ -15,7 +15,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class ApproveRuleBundleCommand extends ShellCommand
 {
     public function __construct(public string $module, public string $version, public string $digest, public string $projectSelectionKey) {}

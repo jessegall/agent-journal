@@ -15,7 +15,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
-#[Authorize(SkillPolicy::class, AccessType::RetireSkills, record: 'skill')]
+#[Authorize(SkillPolicy::class, AccessType::Edit, record: 'skill')]
 final readonly class RetireSkillCommand extends SkillCommand
 {
     public function __construct(

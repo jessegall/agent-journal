@@ -75,7 +75,7 @@ final class ReadRetainedDraftTool extends PublicationReadTool
      */
     private function readable(RetainedDraftAddress $address): Option
     {
-        $ability = AccessType::RecoverDrafts->ability();
+        $ability = AccessType::Edit->ability();
 
         if (! $this->gate->allows($ability, [Document::class, $address])) {
             return None::create();

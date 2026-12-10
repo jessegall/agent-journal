@@ -200,9 +200,9 @@ final class AgentsServiceProvider extends ServiceProvider
             [
                 ...AgentPolicy::AGENT_ACCESSES,
                 ...AgentPolicy::CLEANUP_ACCESSES,
-                AccessType::ConfigureAgentStart,
-                AccessType::ControlAgentTerminal,
-                AccessType::ConfigureAgentDispatch,
+                AccessType::Admin,
+                AccessType::Admin,
+                AccessType::Admin,
             ],
         ));
 
@@ -214,7 +214,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $entries->allowAccesses('driver switch', AgentPolicy::class, [
             ...AgentPolicy::AGENT_ACCESSES,
-            AccessType::ConfigureAgentStart,
+            AccessType::Admin,
         ]);
 
         $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);

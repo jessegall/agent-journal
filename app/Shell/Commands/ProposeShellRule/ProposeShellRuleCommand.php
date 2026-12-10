@@ -17,7 +17,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::ChangeShellRequest)]
+#[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class ProposeShellRuleCommand extends ShellCommand
 {
     public function __construct(

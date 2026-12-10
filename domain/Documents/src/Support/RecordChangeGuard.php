@@ -29,14 +29,14 @@ final readonly class RecordChangeGuard
     public function assertChangeOf(Model $record): void
     {
         if (! $this->canChange($record)) {
-            throw ActorNotAllowed::to(AccessType::AdministerDocuments, 'document');
+            throw ActorNotAllowed::to(AccessType::Admin, 'document');
         }
     }
 
     public function canChange(Model $record): bool
     {
         return $this->isCreatedByActor($record)
-            || $this->gate->allows(AccessType::AdministerDocuments->ability(), Document::class);
+            || $this->gate->allows(AccessType::Admin->ability(), Document::class);
     }
 
     private function isCreatedByActor(Model $record): bool

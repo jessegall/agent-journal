@@ -15,7 +15,7 @@ use Domain\Profiles\ProfileCommand;
  * @extends ProfileCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
+#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class CancelScriptTestCommand extends ProfileCommand
 {
     public function __construct(public string $runId, public StartProfileKey $profile) {}

@@ -22,7 +22,7 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
+#[Authorize(InboxPolicy::class, AccessType::Create)]
 final readonly class SendMessageCommand extends MessageCommand
 {
     public function __construct(

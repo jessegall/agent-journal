@@ -15,7 +15,7 @@ use Domain\Profiles\ProfileCommand;
  * @extends ProfileCommand<int>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
+#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class ApplyProfileSettingsCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile, public int $settingsVersion, public int $activeRevision) {}

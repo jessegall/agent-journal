@@ -18,7 +18,7 @@ use App\Sharing\Support\ShareSummary;
  * @extends SharingCommand<ShareSummary>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(SharingPolicy::class, AccessType::EditShares)]
+#[Authorize(SharingPolicy::class, AccessType::Admin)]
 final readonly class RevokeShareCommand extends SharingCommand
 {
     public function __construct(

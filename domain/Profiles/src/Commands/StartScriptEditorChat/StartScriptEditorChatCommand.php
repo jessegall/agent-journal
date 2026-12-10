@@ -18,7 +18,7 @@ use Domain\Profiles\ProfileCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
+#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class StartScriptEditorChatCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile) {}

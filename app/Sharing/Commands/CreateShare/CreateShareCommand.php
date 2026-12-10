@@ -24,7 +24,7 @@ use PhpOption\Some;
  * @extends SharingCommand<ShareSummary>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
+#[Authorize(SharingPolicy::class, AccessType::Admin)]
 final readonly class CreateShareCommand extends SharingCommand implements ShareScopeCommand
 {
     public function __construct(

@@ -22,7 +22,7 @@ use PhpOption\Some;
  *
  * @extends SharingCommand<SavedSharePreview>
  */
-#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
+#[Authorize(SharingPolicy::class, AccessType::Admin)]
 final readonly class SaveSharePreviewCommand extends SharingCommand implements ShareScopeCommand
 {
     public RecordIdentity $root;

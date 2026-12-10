@@ -56,7 +56,7 @@ final readonly class ProcessPolicy implements Policy
     private function isRequesterOrAdministrator(Actor $caller, ShellRequest $request): bool
     {
         $isRequester = $request->isByActor(ActorReference::of($caller));
-        $administration = AccessType::AdministerProcesses->ability();
+        $administration = AccessType::Admin->ability();
         $administers = $this->gate->forUser($caller)->allows($administration, ShellRequest::class);
 
         return $this->canReadProcess($isRequester, $administers);

@@ -25,10 +25,10 @@ final readonly class AgentPolicy implements Policy
     ];
 
     public const array CLEANUP_ACCESSES = [
-        AccessType::InspectAgentCleanup,
-        AccessType::CreateAgentCleanup,
-        AccessType::ChangeAgentCleanup,
-        AccessType::RunAgentCleanup,
+        AccessType::Admin,
+        AccessType::Admin,
+        AccessType::Admin,
+        AccessType::Admin,
     ];
 
     public static function model(): string

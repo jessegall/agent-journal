@@ -17,7 +17,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
+#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class IssueEvidencePermitCommand extends ShellCommand
 {
     public ActorReference $runner;

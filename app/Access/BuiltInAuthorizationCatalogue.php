@@ -89,8 +89,8 @@ final class BuiltInAuthorizationCatalogue
     {
         $grants = [
             new PolicyGrant(AgentPolicy::class, AccessType::Edit),
-            new PolicyGrant(InboxPolicy::class, AccessType::ReadMessages),
-            new PolicyGrant(InboxPolicy::class, AccessType::SendMessages),
+            new PolicyGrant(InboxPolicy::class, AccessType::Read),
+            new PolicyGrant(InboxPolicy::class, AccessType::Create),
         ];
 
         foreach ($definitions as $definition) {

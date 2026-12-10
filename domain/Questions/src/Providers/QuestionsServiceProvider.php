@@ -16,6 +16,6 @@ final class QuestionsServiceProvider extends ServiceProvider
     public function boot(ScriptClassRegistry $scriptClasses, GrantRegistry $members): void
     {
         $scriptClasses->register(QuestionAnswered::class);
-        $members->allowAccesses(GrantRegistry::INBOX_MEMBER, QuestionPolicy::class, [AccessType::AnswerQuestion]);
+        $members->allowAccesses(GrantRegistry::INBOX_MEMBER, QuestionPolicy::class, [AccessType::Create]);
     }
 }
