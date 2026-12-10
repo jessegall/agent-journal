@@ -20,5 +20,10 @@ interface ProgramConnection
      */
     public function readLine(): Option;
 
+    /**
+     * Ends what the program reads, as a closed standard input, while its answer is still read.
+     */
+    public function endInput(): void;
+
     public function close(): void;
 }

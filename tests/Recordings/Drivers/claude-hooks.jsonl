@@ -1,0 +1,6 @@
+{"direction":"argv","generation":"first","line":"[\"--print\",\"--model\",\"haiku\",\"--setting-sources\",\"project\",\"--session-id\",\"00000000-0000-4000-8000-000000000001\"]"}
+{"direction":"in","generation":"first","line":"Reply with exactly the word: apple"}
+{"direction":"out","generation":"first","line":"apple"}
+{"direction":"argv","generation":"second","line":"[\"--print\",\"--model\",\"haiku\",\"--setting-sources\",\"project\",\"--resume\",\"00000000-0000-4000-8000-000000000001\"]"}
+{"direction":"in","generation":"second","line":"Now reply with exactly the word: banana"}
+{"direction":"out","generation":"second","line":"banana"}

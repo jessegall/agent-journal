@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers\Codex;
+
+use App\Drivers\Codex\ExecDriver;
+use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\Enums\DriverExitReason;
+use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedProgram;
+use PhpOption\None;
+use Tests\Drivers\HeardEvents;
+
+#[Tests(ExecDriver::class)]
+final class ExecDriverTest extends EngineTestCase
+{
+    public function test_the_first_prompt_opens_a_thread_and_the_next_resumes_it(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
+        $events = new HeardEvents();
+        $driver = new ExecDriver($program);
+
+        $run = $driver->start(new DriverStart('', 'gpt-6-luna', '/work', None::create(), 'unused'), $events);
+        $run->send('Reply with exactly the word: apple');
+        $run->send('Now reply with exactly the word: banana');
+        $run->stop();
+        $run->stop();
+
+        $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
+        $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
+        $this->assertSame([DriverExitReason::Stopped], $events->exits);
+        $this->assertSame('resume', $program->launches[1]->arguments[1]);
+        $this->assertNotSame('', $run->sessionId());
+    }
+}

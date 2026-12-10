@@ -48,6 +48,11 @@ final class SocketConnection implements ProgramConnection
         return new Some(rtrim($line, "\n"));
     }
 
+    public function endInput(): void
+    {
+        stream_socket_shutdown($this->stream(), STREAM_SHUT_WR);
+    }
+
     public function close(): void
     {
         if (is_resource($this->stream)) {

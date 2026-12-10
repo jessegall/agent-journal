@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Claude\HooksDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
+use App\Drivers\Codex\ExecDriver;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -21,6 +23,8 @@ final class DriverServiceProvider extends ServiceProvider
     private const array DRIVERS = [
         StreamJsonDriver::KEY => StreamJsonDriver::class,
         AppServerDriver::KEY => AppServerDriver::class,
+        ExecDriver::KEY => ExecDriver::class,
+        HooksDriver::KEY => HooksDriver::class,
     ];
 
     public function register(): void

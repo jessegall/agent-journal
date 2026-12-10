@@ -42,12 +42,24 @@ final class RecordedConnection implements ProgramConnection
     public function write(string $line): void
     {
         $expected = array_shift($this->inputs) ?? Assert::fail("The recording expects no more input, but got {$line}.");
+
+        if (! json_validate($expected)) {
+            Assert::assertSame($expected, $line, 'A line was written that the recording does not hold.');
+
+            return;
+        }
+
         $expectedValue = json_decode($expected, true, flags: JSON_THROW_ON_ERROR);
         $writtenValue = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
 
         $comparable = self::withFakesFilled($expectedValue, $writtenValue);
 
         Assert::assertEquals($comparable, $writtenValue, 'A line was written that the recording does not hold.');
+    }
+
+    public function endInput(): void
+    {
+        Assert::assertSame([], $this->inputs, 'The input ended before the recording\'s did.');
     }
 
     public function readLine(): Option
@@ -62,10 +74,6 @@ final class RecordedConnection implements ProgramConnection
         $this->isClosed = true;
     }
 
-    /**
-     * The recorded value with each sanitized value (a string starting fake-) taken from the written one, as a real run
-     * writes its own values where the recording holds fakes.
-     */
     /**
      * Whether a recorded value stands for whatever the real run wrote: a fake- value or a zero UUID.
      */

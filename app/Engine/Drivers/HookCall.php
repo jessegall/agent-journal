@@ -16,5 +16,10 @@ final readonly class HookCall
      * @param  Option<ShellCall>  $shell
      * @param  array<string, mixed>  $payload
      */
-    public function __construct(public string $event, public string $toolName, public Option $shell, public array $payload) {}
+    public function __construct(
+        public string $event,
+        public string $toolName,
+        public Option $shell,
+        public array $payload,
+    ) {}
 }

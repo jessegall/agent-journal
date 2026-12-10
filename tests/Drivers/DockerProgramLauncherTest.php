@@ -27,7 +27,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());
         $this->assertStringContainsString('@anthropic-ai/claude-code', (string) file_get_contents($docker->builtImages[0]->dockerfile()));
         $container = $docker->startedContainers[0];
-        $this->assertSame(['socat', 'UNIX-LISTEN:/run/journal-driver/stdio.sock,unlink-early,mode=0666', 'EXEC:/usr/local/bin/journal-provider'], $container->command);
+        $this->assertSame(['socat', '-t', '3600', 'UNIX-LISTEN:/run/journal-driver/stdio.sock,unlink-early,mode=0666', 'EXEC:/usr/local/bin/journal-provider'], $container->command);
         $this->assertSame('/projects/scratch', $container->workingFolder);
         $this->assertSame(Mount::DRIVER_STDIO_FOLDER, $container->mounts[0]->target);
         $argv = json_decode((string) file_get_contents($container->mounts[0]->source.'/argv.json'), true);

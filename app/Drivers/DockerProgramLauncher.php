@@ -24,8 +24,14 @@ use Illuminate\Support\Str;
  */
 final readonly class DockerProgramLauncher implements ProgramLauncher
 {
+    /**
+     * socat serves the program's input and output on the shared socket; once the journal ends the program's input, it
+     * keeps reading the answer for up to an hour instead of its default half second.
+     */
     private const array COMMAND = [
         'socat',
+        '-t',
+        '3600',
         'UNIX-LISTEN:'.Mount::DRIVER_STDIO_FOLDER.'/stdio.sock,unlink-early,mode=0666',
         'EXEC:/usr/local/bin/journal-provider',
     ];
