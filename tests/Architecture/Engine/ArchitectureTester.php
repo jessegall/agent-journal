@@ -156,7 +156,6 @@ use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
-use Tests\Architecture\Validators\Domains\NamesOutsideSitesValidator;
 use Tests\Architecture\Validators\Domains\ProjectScopeUseValidator;
 use Tests\Architecture\Validators\Domains\StateTypeKeyValidator;
 use Tests\Architecture\Validators\Domains\TableUseValidator;
@@ -201,6 +200,7 @@ use Tests\Architecture\Validators\Pages\CodedRefusalValidator;
 use Tests\Architecture\Validators\Pages\ListPageLayoutValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
+use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
 use Tests\Architecture\Validators\Rebuild\MethodDescriptionValidator;
@@ -286,7 +286,6 @@ final class ArchitectureTester
         DockerImportValidator::class,
         CallScan::class,
         BindingRulesValidator::class,
-        NamesOutsideSitesValidator::class,
         ChildPageScan::class,
         ClosedHookPointScan::class,
         CodedRefusalValidator::class,
@@ -369,6 +368,7 @@ final class ArchitectureTester
         PageLayoutBaseValidator::class,
         PageLayoutNameValidator::class,
         PageReadScan::class,
+        PageSelectionValidator::class,
         PageTextValidator::class,
         FrontendDeliveryValidator::class,
         ParameterCommentScan::class,
