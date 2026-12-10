@@ -17,7 +17,7 @@ use EngineTests\Fixtures\StockShelfCommand;
 use PhpOption\None;
 
 #[EngineTest(StackWalk::class)]
-final class StatesTest extends TestDomainTestCase
+final class StackWalkTest extends TestDomainTestCase
 {
     private Actor $someone;
 

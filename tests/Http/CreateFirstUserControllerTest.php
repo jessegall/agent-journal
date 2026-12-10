@@ -11,7 +11,7 @@ use App\Http\Exceptions\SetupClosed;
 use App\Models\User;
 
 #[Tests(CreateFirstUserController::class)]
-final class SetupTest extends EngineTestCase
+final class CreateFirstUserControllerTest extends EngineTestCase
 {
     private const array FIRST_USER = [
         'name' => 'Ada',

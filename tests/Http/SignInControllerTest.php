@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(SignInController::class)]
-final class SignInTest extends EngineTestCase
+final class SignInControllerTest extends EngineTestCase
 {
     public function test_the_sign_in_page_shows_an_empty_form(): void
     {

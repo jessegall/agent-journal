@@ -13,7 +13,7 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(WriteChatMessageController::class)]
-final class WriteChatMessageTest extends EngineTestCase
+final class WriteChatMessageControllerTest extends EngineTestCase
 {
     public function test_the_message_lands_in_the_chat_as_the_actor(): void
     {

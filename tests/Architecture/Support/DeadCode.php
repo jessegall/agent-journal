@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Validators\Domains\DeadCodeValidator;
+use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\ScanCache;
 
@@ -85,8 +86,9 @@ final class DeadCode
     {
         $files = self::codeFiles($root);
         $testFolders = array_map(static fn (string $folder) => "{$root}/{$folder}", self::testFolders($root));
-        $testFiles = DomainFileReader::in(array_values(array_filter($testFolders, is_dir(...))));
-        $rootFiles = self::rootFiles($root);
+        $allTestFiles = DomainFileReader::in(array_values(array_filter($testFolders, is_dir(...))));
+        $testFiles = array_values(array_filter($allTestFiles, self::isCurrentCode(...)));
+        $rootFiles = array_values(array_filter(self::rootFiles($root), self::isCurrentCode(...)));
         $phpFiles = [...$files, ...$rootFiles, ...$testFiles];
         $scanned = ArchitectureTester::findingsByFile(new DeadCodeValidator(), $phpFiles);
         $frontendWords = self::frontendWordsIn($root);
@@ -371,7 +373,17 @@ final class DeadCode
      */
     private static function codeFiles(string $root): array
     {
-        return self::phpFilesUnder(["{$root}/app", ...DomainFileReader::foldersMatching("{$root}/domain/*/src")]);
+        $files = self::phpFilesUnder(["{$root}/app", ...DomainFileReader::foldersMatching("{$root}/domain/*/src")]);
+
+        return array_values(array_filter($files, self::isCurrentCode(...)));
+    }
+
+    /**
+     * Whether the file is code the walk judges: no old code marked deprecated, which it leaves out.
+     */
+    private static function isCurrentCode(string $file): bool
+    {
+        return ! DeprecatedFile::is($file);
     }
 
     /**

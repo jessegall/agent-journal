@@ -15,7 +15,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\Some;
 
 #[EngineTest(Processes::class)]
-final class ShellTest extends TestDomainTestCase
+final class ProcessesTest extends TestDomainTestCase
 {
     private const string RUN_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 

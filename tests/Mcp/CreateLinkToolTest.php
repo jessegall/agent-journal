@@ -12,7 +12,7 @@ use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 
 #[Tests(CreateLinkTool::class)]
-final class LinkToolsTest extends EngineTestCase
+final class CreateLinkToolTest extends EngineTestCase
 {
     public function test_two_records_are_linked_and_unlinked(): void
     {

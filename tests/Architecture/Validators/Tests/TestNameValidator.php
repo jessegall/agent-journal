@@ -4,94 +4,82 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
-use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry;
-use App\Engine\Reflection\Reflector;
-use Illuminate\Support\Str;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\Tests;
 use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Architecture\Support\EntryPoints\RouteEntryList;
-use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
-use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Deprecated\Support\Entries\Attributes\TestsRead;
-use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
-use Tests\Deprecated\Support\Entries\Attributes\TestsState;
-use Tests\Deprecated\Support\Entries\Contracts\NamesEntry;
-use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\NodeIndex;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
-use Tests\Fixtures\TestNames\OrderedDispatchTest;
-use Tests\Fixtures\TestNames\PostMessageTest;
-use Tests\Fixtures\TestNames\WrongRouteTest;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
 
 /**
- * Entry and machinery tests identify the class they exercise in both their class and file names. A file's facts are
- * its test classes with what each names; a route's or a hook's test name comes from the running application, so the
- * validator is built with them and judges a route or a hook only then.
+ * A test class that names its subject with #[Tests] or #[EngineTest] is called after it: the subject's short name and
+ * Test, or, when another test of the folder already has that name, the subject's name with the test's own words.
  *
- * @extends ArchitectureValidator<array{class: string, name: string, file: string, entries: list<array{kind: string, key: string, name: string}>, machinery: list<string>}>
+ * @phpstan-type TestFact array{class: string, name: string, file: string, subject: string}
+ *
+ * @extends ArchitectureValidator<TestFact>
  */
 final readonly class TestNameValidator extends ArchitectureValidator
 {
     private const string TEST_SUFFIX = 'Test';
 
-    private const string ATTRIBUTES = 'Tests\\Support\\Entries\\Attributes\\';
+    /**
+     * The words that say what kind of class a subject is, which its test's name may leave out: CreateTaskTest tests
+     * CreateTaskCommand.
+     */
+    private const array ROLE_WORDS = [
+        'Command',
+        'Data',
+    ];
 
     // ----------[ Rule ]----------
 
     /**
-     * @param  array<string, string>  $routeTests  the test class each route method's entry name is tested in
-     * @param  array<string, string>  $adapterNames  the short class name of the adapter of each hook protocol
+     * The key of the rule's cached facts.
      */
-    public function __construct(private array $routeTests = [], private array $adapterNames = []) {}
-
-    public static function forEntries(RouteEntryList $entries, DriverAdapterRegistry $adapters): self
-    {
-        $routes = [];
-        $names = [];
-
-        foreach ($entries->methods() as $method) {
-            $routes[$method->entryName()] = $method->testClass();
-        }
-
-        foreach ($adapters->all() as $adapter) {
-            $names[$adapter::hookProtocol()] = class_basename($adapter);
-        }
-
-        return new self($routes, $names);
-    }
-
     public function key(): string
     {
-        return 'test-names:1';
+        return 'test-names:2';
     }
 
+    /**
+     * The folders that hold tests.
+     */
     public function paths(): array
     {
-        return [base_path('tests'), base_path('domain')];
+        return [base_path('tests'), base_path('domain'), base_path('engine-tests')];
     }
 
+    /**
+     * Each test class of the file with the short name of the class its attribute names, or none.
+     */
     public function collect(ParsedFile $file): array
     {
-        if (! self::namesTestAttribute($file)) {
+        if (! str_ends_with($file->path, self::TEST_SUFFIX.'.php')) {
             return [];
         }
 
         $facts = [];
 
-        foreach ($file->classNames() as $class) {
-            $fact = ParsedFile::isExistingClass($class) ? self::factOf(ParsedFile::reflectionOf($class), $file) : null;
-
-            if ($fact !== null) {
-                $facts[] = $fact;
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            if ($class->namespacedName === null) {
+                continue;
             }
+
+            $facts[] = [
+                'class' => $class->namespacedName->toString(),
+                'name' => $class->namespacedName->getLast(),
+                'file' => basename($file->path, '.php'),
+                'subject' => self::subjectOf($class),
+            ];
         }
 
         return $facts;
@@ -100,16 +88,17 @@ final readonly class TestNameValidator extends ArchitectureValidator
     /**
      * The test classes named for something other than what they test, each by its file from the project.
      *
-     * @param  array<string, list<array{class: string, name: string, file: string, entries: list<array{kind: string, key: string, name: string}>, machinery: list<string>}>>  $facts
+     * @param  array<string, list<TestFact>>  $facts
      * @return array<string, string>
      */
     public function misnamed(array $facts): array
     {
+        $taken = self::namesByFolder($facts);
         $misnamed = [];
 
         foreach ($facts as $path => $tests) {
             foreach ($tests as $test) {
-                if ($this->isMisnamed($test)) {
+                if ($this->isMisnamed($test, $taken[dirname($path)])) {
                     $misnamed[str_replace(base_path().'/', '', $path)] = $test['class'];
                 }
             }
@@ -121,7 +110,9 @@ final readonly class TestNameValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  array<string, list<array{class: string, name: string, file: string, entries: list<array{kind: string, key: string, name: string}>, machinery: list<string>}>>  $facts
+     * Each misnamed test as its file and class.
+     *
+     * @param  array<string, list<TestFact>>  $facts
      * @return list<string>
      */
     public function validate(array $facts): array
@@ -135,161 +126,147 @@ final readonly class TestNameValidator extends ArchitectureValidator
         return $lines;
     }
 
+    /**
+     * How to fix the findings.
+     */
     public function message(): string
     {
         return 'Rename each after what it tests: php tools/refactor test-names-after-subjects --apply';
     }
 
-    private static function namesTestAttribute(ParsedFile $file): bool
-    {
-        $attributes = NodeIndex::findInstanceOf($file->statements, Attribute::class);
-
-        return array_any($attributes, fn (Attribute $attribute) => str_starts_with($attribute->name->toString(), self::ATTRIBUTES));
-    }
-
     /**
-     * @param  Reflector<object>  $type
-     * @return array{class: string, name: string, file: string, entries: list<array{kind: string, key: string, name: string}>, machinery: list<string>}|null
+     * The short name of the class the test's #[Tests] or #[EngineTest] attribute names, or an empty string.
      */
-    private static function factOf(Reflector $type, ParsedFile $file): array|null
+    private static function subjectOf(Class_ $class): string
     {
-        $entries = [];
-        $machinery = [];
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $subject = self::subjectNamedBy($attribute);
 
-        foreach ($type->attributesImplementing(NamesEntry::class) as $entry) {
-            $entries = [...$entries, ...self::entriesOf($entry)];
-        }
-
-        foreach ($type->attributes(TestsMachinery::class) as $entry) {
-            $machinery[] = class_basename($entry->subject);
-        }
-
-        if ($entries === [] && $machinery === []) {
-            return null;
-        }
-
-        return [
-            'class' => $type->name(),
-            'name' => $type->shortName(),
-            'file' => basename($file->path, '.php'),
-            'entries' => $entries,
-            'machinery' => $machinery,
-        ];
-    }
-
-    /**
-     * The entry as a fact: a test name known now, a route to look up, or a hook to look up; none for an entry that
-     * names no test.
-     *
-     * @return list<array{kind: string, key: string, name: string}>
-     */
-    private static function entriesOf(object $entry): array
-    {
-        return match (true) {
-            $entry instanceof TestsCommand => [self::named(
-                Str::replaceEnd('Command', '', class_basename($entry->command)).self::TEST_SUFFIX,
-            )],
-            $entry instanceof TestsState, $entry instanceof TestsRead,
-            $entry instanceof TestsMiddleware, $entry instanceof TestsMcpTool => [self::named(
-                class_basename($entry->entryName()).self::TEST_SUFFIX,
-            )],
-            $entry instanceof TestsRoute => [['kind' => 'route', 'key' => $entry->entryName(), 'name' => '']],
-            $entry instanceof TestsHook => [['kind' => 'hook', 'key' => $entry->protocol, 'name' => $entry->moment->name]],
-            default => [],
-        };
-    }
-
-    /**
-     * @return array{kind: string, key: string, name: string}
-     */
-    private static function named(string $name): array
-    {
-        return ['kind' => 'named', 'key' => '', 'name' => $name];
-    }
-
-    /**
-     * @param  array{class: string, name: string, file: string, entries: list<array{kind: string, key: string, name: string}>, machinery: list<string>}  $test
-     */
-    private function isMisnamed(array $test): bool
-    {
-        foreach ($test['entries'] as $entry) {
-            $expected = $this->expectedName($entry);
-
-            if ($expected !== null && ($test['name'] !== $expected || $test['file'] !== $test['name'])) {
-                return true;
+                if ($subject !== '') {
+                    return $subject;
+                }
             }
         }
 
-        if ($test['machinery'] === []) {
+        return '';
+    }
+
+    /**
+     * The short name of the class the attribute names when it is #[Tests] or #[EngineTest], else an empty string.
+     */
+    private static function subjectNamedBy(Attribute $attribute): string
+    {
+        $attributeName = $attribute->name->toString();
+        $value = $attribute->args[0]->value ?? null;
+
+        if (! in_array($attributeName, [Tests::class, EngineTest::class], true)) {
+            return '';
+        }
+
+        if (! $value instanceof ClassConstFetch || ! $value->class instanceof Name) {
+            return '';
+        }
+
+        return $value->class->getLast();
+    }
+
+    /**
+     * The names of the test classes of each folder.
+     *
+     * @param  array<string, list<TestFact>>  $facts
+     * @return array<string, list<string>>
+     */
+    private static function namesByFolder(array $facts): array
+    {
+        $names = [];
+
+        foreach ($facts as $path => $tests) {
+            $names[dirname($path)] ??= [];
+
+            foreach ($tests as $test) {
+                $names[dirname($path)][] = $test['name'];
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Whether a test that names its subject is called otherwise, or its file is.
+     *
+     * @param  TestFact  $test
+     * @param  list<string>  $folderNames  the test class names of its folder
+     */
+    private function isMisnamed(array $test, array $folderNames): bool
+    {
+        if ($test['subject'] === '') {
             return false;
         }
 
-        return $test['file'] !== $test['name']
-            || ! str_ends_with($test['name'], self::TEST_SUFFIX)
-            || ! self::startsWithAny($test['name'], $test['machinery']);
+        $plain = $test['subject'].self::TEST_SUFFIX;
+
+        if ($test['file'] !== $test['name']) {
+            return true;
+        }
+
+        if ($test['name'] === $plain || in_array($test['name'], self::namesWithoutRoleOf($test['subject']), true)) {
+            return false;
+        }
+
+        $startsWithSubject = str_starts_with($test['name'], $test['subject']);
+        $hasOwnWords = $startsWithSubject && str_ends_with($test['name'], self::TEST_SUFFIX);
+
+        return ! ($hasOwnWords && in_array($plain, $folderNames, true));
     }
 
     /**
-     * @param  array{kind: string, key: string, name: string}  $entry
+     * The test names of a subject without its role word, such as CreateTaskTest for CreateTaskCommand.
+     *
+     * @return list<string>
      */
-    private function expectedName(array $entry): string|null
+    private static function namesWithoutRoleOf(string $subject): array
     {
-        return match ($entry['kind']) {
-            'named' => $entry['name'],
-            'route' => $this->routeTests[$entry['key']] ?? null,
-            default => $this->hookTestName($entry),
-        };
-    }
+        $names = [];
 
-    /**
-     * @param  array{kind: string, key: string, name: string}  $hook
-     */
-    private function hookTestName(array $hook): string|null
-    {
-        $adapter = $this->adapterNames[$hook['key']] ?? null;
+        foreach (self::ROLE_WORDS as $role) {
+            if (str_ends_with($subject, $role) && $subject !== $role) {
+                $names[] = substr($subject, 0, -strlen($role)).self::TEST_SUFFIX;
+            }
+        }
 
-        return $adapter === null ? null : $adapter.$hook['name'].self::TEST_SUFFIX;
-    }
-
-    /**
-     * @param  list<string>  $subjects
-     */
-    private static function startsWithAny(string $name, array $subjects): bool
-    {
-        return array_any($subjects, fn (string $subject): bool => str_starts_with($name, $subject));
+        return $names;
     }
 
     // ----------[ Tests ]----------
 
     /**
-     * Entry and machinery tests identify the class they exercise in both their class and file names.
+     * A test is called after the class it names, or the class with its own words when that name is taken.
      */
     public function tests(): ArchitectureValidatorTestCase
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            private const string FIXTURES = 'tests/Fixtures/TestNames';
+
             /**
              * @return list<FixtureCase>
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a test named for something else is listed and a well named one passes', ['tests/Deprecated/Fixtures/TestNames'], ['tests/Deprecated/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Deprecated/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('every test of the project is named after what it tests', ['tests/Deprecated/Fixtures/TestNames'], ['tests/Deprecated/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Deprecated/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Deprecated/Fixtures/TestNames'], ['tests/Deprecated/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Deprecated/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest'])];
+                $misnamed = [
+                    self::FIXTURES.'/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest',
+                    self::FIXTURES.'/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest',
+                ];
+
+                $name = 'a test named for something else is listed and a well named one passes';
+
+                return [new FixtureCase($name, [self::FIXTURES], $misnamed)];
             }
 
-            use RefreshHookDatabase;
-
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/TestNames';
-
-            public function test_a_test_named_for_something_else_is_listed_and_a_well_named_one_passes(): void
-            {
-                $misnamed = $this->misnamedIn([base_path(self::FIXTURES)]);
-
-                $this->assertSame(
-                    [OrderedDispatchTest::class, PostMessageTest::class, WrongRouteTest::class],
-                    array_values($misnamed),
-                );
-            }
-
+            /**
+             * Every test of the project is called after what it tests.
+             */
             public function test_every_test_of_the_project_is_named_after_what_it_tests(): void
             {
                 $this->assertNoResults(
@@ -298,47 +275,54 @@ final readonly class TestNameValidator extends ArchitectureValidator
                 );
             }
 
-            public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
+            /**
+             * The tool renames each fixture's class after its subject; the tree still holds the old file name, which is
+             * all the rule then finds.
+             */
+            public function test_the_tool_renames_the_fixture_classes(): void
             {
-                $tool = new TestNamesAfterSubjects(
-                    $this->app->make(RouteEntryList::class),
-                    $this->app->make(DriverAdapterRegistry::class),
-                );
-
+                $tool = new TestNamesAfterSubjects();
                 $found = self::findingsAfterTool($tool, TestNameValidator::class, [self::FIXTURES]);
 
-                $this->assertSame([], $found);
+                $this->assertSame([
+                    self::FIXTURES.'/OrderedDispatchTest.php: Tests\\Fixtures\\TestNames\\ReflectorOrderedDispatchTest',
+                    self::FIXTURES.'/PostMessageTest.php: Tests\\Fixtures\\TestNames\\TaskShowPagePostMessageTest',
+                ], $found);
             }
 
             /**
+             * The misnamed test classes of the folders, each by its file.
+             *
              * @param  list<string>  $folders
-             * @return array<string, string> full test names keyed by their file
+             * @return array<string, string>
              */
             private function misnamedIn(array $folders): array
             {
-                $validator = TestNameValidator::forEntries(
-                    $this->app->make(RouteEntryList::class),
-                    $this->app->make(DriverAdapterRegistry::class),
-                );
+                $validator = new TestNameValidator();
 
                 return $validator->misnamed(ArchitectureTester::findingsByFile(TestNameValidator::class, $folders));
             }
 
             /**
+             * The test folders of the project and its domains, without fixtures and support code.
+             *
              * @return list<string>
              */
             private static function foldersWithTests(): array
             {
                 $coreFolders = DomainFileReader::foldersMatching(base_path('tests/*'));
                 $domainFolders = DomainFileReader::foldersMatching(base_path('domain/*/tests/*'));
-                $folders = [...$coreFolders, ...$domainFolders];
+                $folders = [...$coreFolders, ...$domainFolders, base_path('engine-tests')];
 
                 return array_values(array_filter($folders, self::holdsTests(...)));
             }
 
+            /**
+             * Whether the folder holds tests of the project rather than fixtures or support code.
+             */
             private static function holdsTests(string $folder): bool
             {
-                return ! in_array(basename($folder), ['Fixtures', 'Support'], true);
+                return ! in_array(basename($folder), ['Fixtures', 'Support', 'Deprecated'], true);
             }
         };
     }

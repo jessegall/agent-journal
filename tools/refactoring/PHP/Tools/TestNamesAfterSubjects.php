@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
-use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\Tests;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Support\EntryPoints\RouteEntryList;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
-use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -19,9 +19,10 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * Fixes what TestNameValidator finds: a test that names what it tests in its attribute but is called otherwise is renamed
- * to that subject with Test (TaskWatchDeliveryTest testing StateEventDelivery becomes StateEventDeliveryTest), or,
- * when that name is taken, to the subject followed by its own words (StateEventDeliveryTaskWatchTest).
+ * Fixes what TestNameValidator finds: a test that names what it tests in #[Tests] or #[EngineTest] but is called
+ * otherwise is renamed to that subject with Test (TaskWatchDeliveryTest testing StateEventDelivery becomes
+ * StateEventDeliveryTest), or, when that name is taken, to the subject followed by its own words
+ * (StateEventDeliveryTaskWatchTest).
  */
 final class TestNamesAfterSubjects extends RefactorTool
 {
@@ -29,19 +30,28 @@ final class TestNamesAfterSubjects extends RefactorTool
 
     // ----------[ Steps ]----------
 
-    public function __construct(private readonly RouteEntryList $entries, private readonly DriverAdapterRegistry $adapters)
+    /**
+     * Reads the project's root folder, where the renamed classes are moved.
+     */
+    public function __construct()
     {
         $this->root = dirname(__DIR__, 4);
     }
 
+    /**
+     * The one step: rename the misnamed tests.
+     */
     protected function steps(): array
     {
         return [$this->renameTests(...)];
     }
 
+    /**
+     * Renames each misnamed test after the class its attribute names.
+     */
     private function renameTests(CodebaseTree $tree): void
     {
-        $validator = TestNameValidator::forEntries($this->entries, $this->adapters);
+        $validator = new TestNameValidator();
         $moves = [];
 
         foreach ($validator->misnamed($this->factsOf($tree, $validator)) as $test) {
@@ -60,13 +70,17 @@ final class TestNamesAfterSubjects extends RefactorTool
     /**
      * What the validator keeps from each test file of the tree, as the steps left it.
      *
-     * @return array<string, list<array{class: string, name: string, file: string, entries: list<array{kind: string, key: string, name: string}>, machinery: list<string>}>>
+     * @return array<string, list<array{class: string, name: string, file: string, subject: string}>>
      */
     private function factsOf(CodebaseTree $tree, TestNameValidator $validator): array
     {
         $facts = [];
 
-        foreach ($tree->files('Entries\\Attributes') as $file) {
+        foreach ($tree->files('Test') as $file) {
+            if (! str_ends_with($file->path, 'Test.php')) {
+                continue;
+            }
+
             $facts[$file->path] = $validator->collect(ParsedFile::fromCode($file->path, $file->committedCode()));
         }
 
@@ -79,14 +93,35 @@ final class TestNamesAfterSubjects extends RefactorTool
     private static function subjectOf(CodebaseTree $tree, string $test): string|null
     {
         foreach ($tree->classDeclaration($test)?->attrGroups ?? [] as $group) {
-            $subject = $group->attrs[0]->args[0]->value ?? null;
+            foreach ($group->attrs as $attribute) {
+                $subject = self::subjectNamedBy($attribute);
 
-            if ($subject instanceof ClassConstFetch && $subject->class instanceof Name) {
-                return ClassNameText::shortName(CodebaseTree::resolvedNameOf($subject->class));
+                if ($subject !== null) {
+                    return $subject;
+                }
             }
         }
 
         return null;
+    }
+
+    /**
+     * The short name of the class a #[Tests] or #[EngineTest] attribute names, or null for any other attribute.
+     */
+    private static function subjectNamedBy(Attribute $attribute): string|null
+    {
+        $attributeName = CodebaseTree::resolvedNameOf($attribute->name);
+        $subject = $attribute->args[0]->value ?? null;
+
+        if (! in_array($attributeName, [Tests::class, EngineTest::class], true)) {
+            return null;
+        }
+
+        if (! $subject instanceof ClassConstFetch || ! $subject->class instanceof Name) {
+            return null;
+        }
+
+        return ClassNameText::shortName(CodebaseTree::resolvedNameOf($subject->class));
     }
 
     /**
@@ -109,14 +144,14 @@ final class TestNamesAfterSubjects extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * Its own tests, on the test names fixtures: a machinery test named for its topic takes its engine class's name, and
+     * Its own tests, on the test names fixtures: a test named for its topic takes the name of the class it names, and
      * a well named test is left alone.
      */
     public static function tests(): RefactorToolTestCase
     {
         return new class extends RefactorToolTestCase
         {
-            use RefreshHookDatabase;
+            private const string FIXTURES = 'tests/Fixtures/RefactorTools/TestNamesAfterSubjects';
 
             /**
              * @return list<ToolFixtureCase>
@@ -125,24 +160,16 @@ final class TestNamesAfterSubjects extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'a machinery test named for its topic is renamed after its engine class',
-                        $this->tool(),
-                        ['tests/Deprecated/Fixtures/RefactorTools/TestNamesAfterSubjects/OrderedDispatchTest.php'],
+                        'a test named for its topic is renamed after the class it names',
+                        new TestNamesAfterSubjects(),
+                        [self::FIXTURES.'/OrderedDispatchTest.php'],
                     ),
                     new ToolFixtureCase(
                         'a well named test is left alone',
-                        $this->tool(),
-                        ['tests/Deprecated/Fixtures/RefactorTools/TestNamesAfterSubjects/CommandBusOrderTest.php'],
+                        new TestNamesAfterSubjects(),
+                        [self::FIXTURES.'/ReflectorTest.php'],
                     ),
                 ];
-            }
-
-            private function tool(): TestNamesAfterSubjects
-            {
-                return new TestNamesAfterSubjects(
-                    $this->app->make(RouteEntryList::class),
-                    $this->app->make(DriverAdapterRegistry::class),
-                );
             }
         };
     }
