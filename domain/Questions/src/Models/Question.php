@@ -35,6 +35,16 @@ final class Question extends RootModel
 {
     private const int TITLE_MAX_LENGTH = 60;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'answer' => '',
+        'status' => QuestionStatus::Open->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => QuestionStatus::class];
@@ -55,8 +65,6 @@ final class Question extends RootModel
         $question->number = self::nextNumber();
         $question->title = $label;
         $question->context = $data->context;
-        $question->answer = '';
-        $question->status = QuestionStatus::Open;
         $question->save();
         $question->raise(new QuestionCreated($question->id, $question->number));
 

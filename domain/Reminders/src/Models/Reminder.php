@@ -35,6 +35,15 @@ final class Reminder extends RootModel
 {
     private const int TITLE_MAX_LENGTH = 400;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => ReminderStatus::Waiting->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => ReminderStatus::class, 'due_at' => 'immutable_datetime'];
@@ -55,7 +64,6 @@ final class Reminder extends RootModel
         $reminder->number = self::nextNumber();
         $reminder->title = $label;
         $reminder->due_at = $data->dueAt;
-        $reminder->status = ReminderStatus::Waiting;
         $reminder->save();
         $reminder->raise(new ReminderCreated($reminder->id, $reminder->number));
 

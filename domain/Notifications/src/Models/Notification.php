@@ -35,6 +35,15 @@ final class Notification extends RootModel
 {
     private const int TITLE_MAX_LENGTH = 200;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => NotificationStatus::Unread->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => NotificationStatus::class];
@@ -56,7 +65,6 @@ final class Notification extends RootModel
         $notification->title = $label;
         $notification->text = $data->text;
         $notification->recipient = $data->recipient;
-        $notification->status = NotificationStatus::Unread;
         $notification->save();
         $notification->raise(new NotificationCreated($notification->id, $notification->number));
 

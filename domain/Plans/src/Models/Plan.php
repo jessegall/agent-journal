@@ -36,6 +36,15 @@ final class Plan extends RootModel
 {
     private const int TITLE_MAX_LENGTH = 200;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => PlanStatus::Draft->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => PlanStatus::class];
@@ -56,7 +65,6 @@ final class Plan extends RootModel
         $plan->number = self::nextNumber();
         $plan->title = $title;
         $plan->brief = $data->brief;
-        $plan->status = PlanStatus::Draft;
         $plan->save();
         $plan->raise(new PlanCreated($plan->id, $plan->number));
 

@@ -33,6 +33,15 @@ final class Rule extends RootModel
 {
     private const int TEXT_MAX_LENGTH = 2000;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => RuleStatus::Proposed->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => RuleStatus::class];
@@ -52,7 +61,6 @@ final class Rule extends RootModel
         $rule->actor_id = $actor->getKey();
         $rule->number = self::nextNumber();
         $rule->text = $label;
-        $rule->status = RuleStatus::Proposed;
         $rule->save();
         $rule->raise(new RuleCreated($rule->id, $rule->number));
 

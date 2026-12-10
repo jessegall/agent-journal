@@ -300,7 +300,7 @@ setup.form = setupForm
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:47
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{provider}'
 */
 export const hooks = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -315,7 +315,7 @@ hooks.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:47
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{provider}'
 */
 hooks.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -342,7 +342,7 @@ hooks.url = (args: { provider: string | number } | [provider: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:47
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{provider}'
 */
 hooks.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -352,7 +352,7 @@ hooks.post = (args: { provider: string | number } | [provider: string | number ]
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:47
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{provider}'
 */
 const hooksForm = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -362,7 +362,7 @@ const hooksForm = (args: { provider: string | number } | [provider: string | num
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:47
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{provider}'
 */
 hooksForm.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

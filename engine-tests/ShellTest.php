@@ -27,7 +27,7 @@ final class ShellTest extends TestDomainTestCase
         $process = $this->app->make(Processes::class)->findByToolCall(self::RUN_ID, 'call-1')->get();
 
         $this->assertSame('echo hello', $process->command);
-        $this->assertSame("hello\n", $process->output);
+        $this->assertSame("hello\n", $process->output->get());
         $this->assertSame(ProcessState::Finished, $process->state);
     }
 

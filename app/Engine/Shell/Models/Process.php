@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\ShellCall;
@@ -15,6 +16,9 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
  * One shell command an agent ran in a driver run: its command line, what it printed and whether it still runs.
@@ -24,18 +28,27 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $run_id
  * @property string $tool_call_id
  * @property string $command
- * @property string $output
+ * @property Option<string> $output
  * @property ProcessState $state
  */
 #[Table('processes')]
 final class Process extends RootModel
 {
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'state' => ProcessState::Running->value,
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['state' => ProcessState::class];
+        return ['state' => ProcessState::class, 'output' => OptionCast::class];
     }
 
     public static function create(Actor $actor, string $runId, ShellCall $call): self
@@ -45,8 +58,6 @@ final class Process extends RootModel
         $process->run_id = $runId;
         $process->tool_call_id = $call->toolCallId;
         $process->command = $call->command;
-        $process->output = '';
-        $process->state = ProcessState::Running;
         $process->save();
         $process->raise(new ProcessCreated($process->id, $process->actor_id));
 
@@ -56,7 +67,7 @@ final class Process extends RootModel
     public function finish(ShellCall $call): void
     {
         $this->assertRunning();
-        $this->output = $call->output;
+        $this->output = new Some($call->output);
         $this->state = ProcessState::Finished;
         $this->save();
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
@@ -64,7 +75,9 @@ final class Process extends RootModel
 
     public function asResource(): ProcessResource
     {
-        return new ProcessResource($this->id, $this->actor_id, $this->command, $this->output, $this->state);
+        $output = $this->output->getOrCall(Optional::create(...));
+
+        return new ProcessResource($this->id, $this->actor_id, $this->command, $output, $this->state);
     }
 
     /**

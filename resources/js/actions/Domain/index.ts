@@ -13,6 +13,7 @@ import Profiles from './Profiles'
 import Documents from './Documents'
 import Questions from './Questions'
 import Memory from './Memory'
+import Scripts from './Scripts'
 
 const Domain = {
     Agents: Object.assign(Agents, Agents),
@@ -30,6 +31,7 @@ const Domain = {
     Documents: Object.assign(Documents, Documents),
     Questions: Object.assign(Questions, Questions),
     Memory: Object.assign(Memory, Memory),
+    Scripts: Object.assign(Scripts, Scripts),
 }
 
 export default Domain

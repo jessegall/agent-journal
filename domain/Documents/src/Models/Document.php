@@ -35,6 +35,15 @@ final class Document extends RootModel
 {
     private const int TITLE_MAX_LENGTH = 200;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => DocumentStatus::Open->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => DocumentStatus::class];
@@ -56,7 +65,6 @@ final class Document extends RootModel
         $document->title = $label;
         $document->abstract = $data->abstract;
         $document->body = $data->body;
-        $document->status = DocumentStatus::Open;
         $document->save();
         $document->raise(new DocumentCreated($document->id, $document->number));
 

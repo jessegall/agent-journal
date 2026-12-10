@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
+use Tools\Refactoring\PHP\Tools\ModelAttributeDefaults;
 use Tools\Refactoring\PHP\Tools\MoveClasses;
 use Tools\Refactoring\PHP\Tools\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\NameClosures;
@@ -81,6 +82,7 @@ final class RefactorTools
         'remove-attribute' => RemoveAttribute::class,
         'add-doc-tag' => AddDocTag::class,
         'remove-doc-tag' => RemoveDocTag::class,
+        'model-attribute-defaults' => ModelAttributeDefaults::class,
         'replace-path' => ReplacePath::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => ReplaceEnumCases::class,

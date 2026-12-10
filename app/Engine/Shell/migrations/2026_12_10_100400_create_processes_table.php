@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Every shell command an agent ran: its command line and what it printed.
+ * Every shell command an agent ran: its command line and what it printed, nothing until it finished.
  */
 return new class extends Migration
 {
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('run_id', 26);
             $table->string('tool_call_id', 120);
             $table->text('command');
-            $table->longText('output');
+            $table->longText('output')->nullable();
             $table->string('state', 20);
             $table->timestampsTz();
             $table->unique(['run_id', 'tool_call_id']);

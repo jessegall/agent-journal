@@ -36,6 +36,16 @@ final class Task extends RootModel
 {
     private const int TITLE_MAX_LENGTH = 200;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => TaskStatus::Open->value,
+        'outcome' => '',
+    ];
+
     protected function casts(): array
     {
         return ['status' => TaskStatus::class];
@@ -56,8 +66,6 @@ final class Task extends RootModel
         $task->number = self::nextNumber();
         $task->title = $title;
         $task->brief = $data->brief;
-        $task->status = TaskStatus::Open;
-        $task->outcome = '';
         $task->save();
         $task->raise(new TaskCreated($task->id, $task->number));
 

@@ -34,6 +34,15 @@ final class Memory extends RootModel
 {
     private const int TEXT_MAX_LENGTH = 400;
 
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => MemoryStatus::Active->value,
+    ];
+
     protected function casts(): array
     {
         return ['status' => MemoryStatus::class];
@@ -54,7 +63,6 @@ final class Memory extends RootModel
         $memory->number = self::nextNumber();
         $memory->text = $label;
         $memory->weight = $data->weight;
-        $memory->status = MemoryStatus::Active;
         $memory->save();
         $memory->raise(new MemoryCreated($memory->id, $memory->number));
 
