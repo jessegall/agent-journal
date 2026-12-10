@@ -20,7 +20,7 @@ use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\StateBehaviours\InboxBehaviour;
 use Tests\Fixtures\StateBehaviours\InheritedInboxBehaviourState;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class BehaviourEventSelectionTest extends TestCase
 {

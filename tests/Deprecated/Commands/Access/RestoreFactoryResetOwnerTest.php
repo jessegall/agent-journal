@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * After a factory reset the owner's kept account comes back under its own id and password, with its default inbox.

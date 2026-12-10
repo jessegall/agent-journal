@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\StateStack;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stack holds at most its depth limit of frames: the push past it is refused, whatever state it pushes.

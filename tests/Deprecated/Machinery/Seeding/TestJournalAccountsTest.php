@@ -13,7 +13,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An account the journal adds is found by its label on the driver it names; a label is added once and an unknown one is

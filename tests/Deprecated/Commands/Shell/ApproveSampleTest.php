@@ -18,7 +18,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner approves a sample run of a proposed declaration; an agent cannot, and a declaration without effects

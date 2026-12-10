@@ -15,7 +15,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\ProgramFixture;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Claude Code's hook after a tool, played from its recorded payloads, is replied to whatever shape the tool's response

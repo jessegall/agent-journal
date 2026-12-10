@@ -19,7 +19,7 @@ use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\ProgramFixture;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Codex's hook after a tool, played from its recorded payload, is replied to with the tool's response as the text the

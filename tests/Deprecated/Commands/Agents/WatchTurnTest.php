@@ -10,7 +10,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The queue worker watches only a turn whose container runs; a turn still reserved, or one never reserved, needs no

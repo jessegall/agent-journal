@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Seeding;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every test case holds one journal for its application: the same one on each read, kept through a request reset

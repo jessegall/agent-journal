@@ -10,7 +10,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(TakeProjectFromAgentCommand::class)]
 final class TakeProjectFromAgentTest extends TestCase

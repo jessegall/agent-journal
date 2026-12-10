@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A preview lists what goes and a clean marks the output removed; a run that has not ended keeps its output.

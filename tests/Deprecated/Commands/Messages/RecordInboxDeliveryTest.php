@@ -9,7 +9,7 @@ use App\Messages\Commands\RecordInboxDelivery\RecordInboxDeliveryCommand;
 use App\Messages\Events\MessageDeliveryChanged;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(RecordInboxDeliveryCommand::class)]
 final class RecordInboxDeliveryTest extends TestCase

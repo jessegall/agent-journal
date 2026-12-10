@@ -11,7 +11,7 @@ use App\Notifications\Dtos\NotificationWatermark;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(ContinueMarkingNotificationsReadCommand::class)]
 final class ContinueMarkingNotificationsReadTest extends TestCase

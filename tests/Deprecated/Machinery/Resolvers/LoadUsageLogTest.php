@@ -16,7 +16,7 @@ use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each run writes whether a relationship a class loads through #[Load] was read once its record was read; a record

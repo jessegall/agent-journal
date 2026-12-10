@@ -10,7 +10,7 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A run keeps the first result recorded for it: a signed result corrects a provisional one without a second outcome, loss evidence

@@ -12,7 +12,7 @@ use App\Sessions\Data\TurnRequest;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The schedule queues a watch again for each running turn in a container whose watch stopped a minute or more ago;

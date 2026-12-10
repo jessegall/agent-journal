@@ -13,7 +13,7 @@ use App\Projects\Models\ProjectFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner connects an exported folder: it becomes a project with its default environment and a folder being

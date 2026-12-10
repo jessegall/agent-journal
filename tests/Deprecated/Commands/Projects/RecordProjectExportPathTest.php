@@ -12,7 +12,7 @@ use App\Projects\Models\ProjectExportAttempt;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A folder's command reports its real path with its code: the waiting request keeps the path and its code is spent,

@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A start_process command runs as one exec in its session's work container, beside the agent's turn, so it outlives

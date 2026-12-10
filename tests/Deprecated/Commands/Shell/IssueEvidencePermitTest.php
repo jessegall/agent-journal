@@ -14,7 +14,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner issues an evidence permit for a known line, made out to its runner; an unknown line gets no permit.

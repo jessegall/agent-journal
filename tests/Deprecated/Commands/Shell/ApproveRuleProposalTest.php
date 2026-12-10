@@ -33,7 +33,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner approves a proven pair of declaration and reader and the rule is active; an agent cannot approve, and an

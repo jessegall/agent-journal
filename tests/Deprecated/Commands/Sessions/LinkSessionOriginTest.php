@@ -10,7 +10,7 @@ use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A record is linked to the session it came from once; linking it again changes nothing.

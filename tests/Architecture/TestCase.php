@@ -8,7 +8,7 @@ use App\Domains\DomainRegistry;
 use Tests\Architecture\Engine\ArchitectureAssertions;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Deprecated\Support\TimeLimits\TestAlarm;
-use Tests\TestCase as BaseTestCase;
+use Tests\Deprecated\TestCase as BaseTestCase;
 
 /**
  * The base of an architecture test that checks the whole project, so it boots every installed domain: their commands,

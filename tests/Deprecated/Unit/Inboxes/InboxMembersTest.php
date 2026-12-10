@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Inboxes;
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use Illuminate\Validation\ValidationException;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A member set's key does not depend on the order of its members; one member is a valid set, and an empty set or

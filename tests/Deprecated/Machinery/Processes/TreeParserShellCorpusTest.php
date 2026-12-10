@@ -15,7 +15,7 @@ use Tests\Deprecated\Support\Processes\ShellCorpusCase;
 use Tests\Deprecated\Support\Processes\ShellCorpusManifest;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every case of the portable shell corpus goes through the container's TreeParser and must read as its frozen

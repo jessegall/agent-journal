@@ -9,7 +9,7 @@ use App\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 final class ComposeBudgetTest extends TestCase

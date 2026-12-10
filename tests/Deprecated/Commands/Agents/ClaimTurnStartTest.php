@@ -19,7 +19,7 @@ use App\Sessions\Support\StartProfileKey;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The queue worker runs an admitted turn; a session started from a profile revision that was retired takes no new

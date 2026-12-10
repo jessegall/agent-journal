@@ -22,7 +22,7 @@ use App\Shell\Enums\FramingType;
 use App\Shell\Enums\OutputEncoding;
 use App\Shell\Enums\StreamUse;
 use App\Shell\Enums\SummaryRule;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A declarative reader accounts for every line of a check's committed output and reports every problem together

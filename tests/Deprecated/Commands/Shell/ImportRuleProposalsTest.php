@@ -17,7 +17,7 @@ use App\Shell\Models\RuleRevision;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Importing a declaration file makes proposals only; an invalid file is refused naming its fields.

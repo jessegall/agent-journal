@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Mockery;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each request and artisan command is measured on its own and its counts are logged with its label.

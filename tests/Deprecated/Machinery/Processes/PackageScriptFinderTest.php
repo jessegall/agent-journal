@@ -14,7 +14,7 @@ use App\Shell\PackageScriptFinder;
 use App\Support\Syntax\TreeParser;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A composer or npm script is classified by what its body runs, never by its name.

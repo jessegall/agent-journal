@@ -20,7 +20,7 @@ use App\Sessions\Models\SessionDriver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The provider ending a turn leaves the generation ready for the next one and settles the turn: exited when it

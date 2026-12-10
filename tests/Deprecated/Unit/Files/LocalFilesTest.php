@@ -16,7 +16,7 @@ use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * FileService reads a project file once while it is unchanged, reads a private file fresh every time, refuses a

@@ -9,7 +9,7 @@ use App\Http\Enums\PageData;
 use App\Http\Support\ListAudience;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A list's refresh reaches only the users the read policy of its model admits; a list no module registered keeps

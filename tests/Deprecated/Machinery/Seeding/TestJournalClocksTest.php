@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The server clock, what commands read, and Carbon, what now() gives, move apart: moving one leaves the other.

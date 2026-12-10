@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every setting type is stored and read back exactly, a stored value of another type or outside the declaration is

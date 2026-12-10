@@ -11,7 +11,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use Inertia\ScrollMetadata;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A scrolled list wraps its reader's items field, takes its metadata from the reader's pagesAround, matches items on

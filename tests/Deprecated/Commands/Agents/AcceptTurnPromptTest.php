@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Sessions\Data\TurnRequest;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A turn counts as delivered only when the driver hands in exactly the prompt the turn was decided with; another

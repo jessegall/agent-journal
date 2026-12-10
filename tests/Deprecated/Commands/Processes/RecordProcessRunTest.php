@@ -15,7 +15,7 @@ use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(RecordProcessRunCommand::class)]
 final class RecordProcessRunTest extends TestCase

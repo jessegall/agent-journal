@@ -16,7 +16,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\DeclaredCommandReader;

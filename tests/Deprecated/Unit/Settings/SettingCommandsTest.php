@@ -25,7 +25,7 @@ use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The factory addresses each command by the registered owner and key of the declaration it is given, carries native

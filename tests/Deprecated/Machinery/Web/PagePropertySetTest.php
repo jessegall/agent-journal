@@ -11,7 +11,7 @@ use Tests\Fixtures\PageProperties\NotesPage;
 use Tests\Fixtures\PageProperties\NotesPanel;
 use Tests\Fixtures\PageProperties\TagsPanel;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A page's props are gathered once: each producer's names are claimed as they come, and a name chosen twice fails

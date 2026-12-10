@@ -9,7 +9,7 @@ use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Models\StopVerification;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stop of a session whose profile sets no stop conditions opens its check passed and certified at once, and opening

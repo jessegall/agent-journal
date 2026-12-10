@@ -10,7 +10,7 @@ use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner starts a new provider session after its provider refused the last one: the driver forgets the session it

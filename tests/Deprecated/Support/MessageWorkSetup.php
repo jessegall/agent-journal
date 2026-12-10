@@ -8,7 +8,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The scene of a message handling test: the owner posts into an inbox it shares with two agents, and the reader

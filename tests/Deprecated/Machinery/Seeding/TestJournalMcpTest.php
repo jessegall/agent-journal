@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Seeding;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal sends MCP frames signed by an agent's start: the transport answer, a tool's failure and the frame's own

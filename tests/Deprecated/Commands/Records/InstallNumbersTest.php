@@ -8,7 +8,7 @@ use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use App\Records\Models\GlobalGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Installing the journal's numbers makes its one number group, and installing again keeps that one.

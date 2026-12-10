@@ -17,7 +17,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent dispatches a child agent: the child starts like any agent, under the agent as its parent, the two share a

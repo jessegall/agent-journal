@@ -21,7 +21,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\Deprecated\Support\TestProjectFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Who the journal acts and runs a command as: a user or agent known only by its ids, the agent of a stack target, the

@@ -15,7 +15,7 @@ use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner starts an agent of the profile a new chat picked, or of none; a terminal driver is refused before anything

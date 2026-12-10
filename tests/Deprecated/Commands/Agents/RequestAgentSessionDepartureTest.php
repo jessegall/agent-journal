@@ -8,7 +8,7 @@ use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartur
 use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Asking a session to leave records when, and asking again keeps the first time.

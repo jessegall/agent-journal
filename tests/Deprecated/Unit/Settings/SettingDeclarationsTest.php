@@ -10,7 +10,7 @@ use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingKey;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A text setting and a group check their own declaration and refuse a wrong one naming the key, never the value.

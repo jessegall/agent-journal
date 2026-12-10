@@ -17,7 +17,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent proposes a declaration file through its tool, which moves the request on; the request reads it back.

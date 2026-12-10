@@ -11,7 +11,7 @@ use App\Sessions\Contracts\AgentProfileReader;
 use App\States\Contracts\ScriptMomentRunner;
 use Illuminate\Support\Facades\Route;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(ScriptCatalogue::class)]
 final class ScriptCatalogueTest extends TestCase

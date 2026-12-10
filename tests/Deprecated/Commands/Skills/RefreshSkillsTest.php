@@ -25,7 +25,7 @@ use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A refresh renders the catalogue as one immutable generation, reuses it when nothing changed, keeps the last good one

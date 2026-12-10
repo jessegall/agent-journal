@@ -25,7 +25,7 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Command rules are matched by their declared words, never by order or priority, and conflicting declarations stop

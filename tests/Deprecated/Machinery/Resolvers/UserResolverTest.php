@@ -12,7 +12,7 @@ use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The signed-in user's resolver answers that user, or none for a guest; the user target reads any user by id, and

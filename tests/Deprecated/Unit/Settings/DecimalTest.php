@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Settings;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Exceptions\DecimalInvalid;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A decimal keeps its exact text and compares through brick/math, never through a float.

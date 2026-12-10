@@ -17,7 +17,7 @@ use App\Projects\Dtos\ProjectSelection;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A retry admits the same line as a new run, and the lost one stays lost.

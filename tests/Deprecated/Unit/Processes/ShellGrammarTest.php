@@ -11,7 +11,7 @@ use App\Shell\Enums\NodeType;
 use App\Shell\Enums\ParseOutcome;
 use Tests\Deprecated\Support\Processes\ParsesBashLines;
 use Tests\Deprecated\Support\TestText;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The shell grammar builds the lossless tree and stops at its limits with a diagnostic only.

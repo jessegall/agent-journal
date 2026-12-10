@@ -15,7 +15,7 @@ use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\Files\FileService;
 use App\Support\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * FileService lists one level unless more is asked, matches a pattern one name per '*', refuses a closed folder named

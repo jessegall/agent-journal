@@ -10,7 +10,7 @@ use Tests\Deprecated\Support\Assertions\Assert;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal's facts are asserted as Inertia asserts a page: where, has, count and missing pass on the truth and fail

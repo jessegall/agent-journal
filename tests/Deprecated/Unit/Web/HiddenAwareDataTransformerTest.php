@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptObject;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 use Tests\Fixtures\Web\Types\BookData;
 use Tests\Fixtures\Web\Types\CollectionProperties\CollectionData;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class HiddenAwareDataTransformerTest extends TestCase
 {

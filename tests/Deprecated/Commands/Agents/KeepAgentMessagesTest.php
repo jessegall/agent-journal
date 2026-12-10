@@ -12,7 +12,7 @@ use App\Agents\Models\PendingAgentMessage;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The messages a hook left for an agent that went idle wait for its next turn, and the agent is asked for that turn.

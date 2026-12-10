@@ -10,7 +10,7 @@ use App\Sessions\Enums\TurnStage;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stage the driver reports keeps the moment the turn first reached it; reporting it again changes nothing, and a

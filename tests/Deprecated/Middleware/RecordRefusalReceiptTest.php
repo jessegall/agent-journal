@@ -19,7 +19,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Deprecated\Support\Bus\RunsModuleCommands;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An outermost keyed write of an agent session that is refused keeps its refusal once its transaction rolled back, so

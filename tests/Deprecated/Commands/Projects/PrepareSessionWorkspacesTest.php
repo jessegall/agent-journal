@@ -10,7 +10,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session's workspaces are got ready before its container starts: a session in no project needs nothing, and a

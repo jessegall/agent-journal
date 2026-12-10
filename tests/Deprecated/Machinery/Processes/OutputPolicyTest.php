@@ -12,7 +12,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A check or build whose output would be hidden starts nothing, and the refusal names what is lost and the command to

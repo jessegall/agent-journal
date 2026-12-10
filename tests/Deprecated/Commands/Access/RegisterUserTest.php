@@ -11,7 +11,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An administrator registers a user account from the command line, with its name, email, password and default inbox.

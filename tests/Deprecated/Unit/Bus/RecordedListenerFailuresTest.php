@@ -11,7 +11,7 @@ use RuntimeException;
 use Tests\Fixtures\Communication\FailingMessageListener;
 use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Deprecated\Support\Bus\RecordedListenerFailureSink;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The test recorder matches an expected listener failure by the listener's identity and counts each occurrence: an

@@ -10,7 +10,7 @@ use App\States\Concerns\ResolvesTargetStacks;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(CloseSessionStackCommand::class)]
 final class CloseSessionStackTest extends TestCase

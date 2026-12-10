@@ -8,7 +8,7 @@ use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(SettleWorktreeRemovalCommand::class)]
 final class SettleWorktreeRemovalTest extends TestCase

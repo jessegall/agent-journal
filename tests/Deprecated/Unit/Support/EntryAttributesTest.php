@@ -10,7 +10,7 @@ use App\Support\Reflection\Reflector;
 use Error;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A test class names several route methods with one repeated attribute each, while a command is named once: PHP refuses

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Testing;
 
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 require_once __DIR__.'/../../bin/test-runs.php';
 

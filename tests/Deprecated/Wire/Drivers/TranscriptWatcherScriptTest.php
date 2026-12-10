@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Installation\MockDocker;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The launcher's transcript watcher, played on a sanitized Claude Code transcript: each piece of text the agent wrote

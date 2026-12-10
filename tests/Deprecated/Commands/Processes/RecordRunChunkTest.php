@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\File;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The runner sends a segment's output in chunks at their offset, and the journal answers how far it has kept; a chunk

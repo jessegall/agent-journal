@@ -11,7 +11,7 @@ use Tests\Deprecated\Support\CountsQueries;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Settings\UsesReviewsSettings;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner inspects one owner's settings from one record read: every group and setting in declaration order with

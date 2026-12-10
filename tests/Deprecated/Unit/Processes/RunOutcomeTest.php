@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Processes;
 
 use App\Processes\Enums\RunLogicalResult;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A run attempt keeps one logical result: the root status decides it, a lost attempt is provisionally unknown until

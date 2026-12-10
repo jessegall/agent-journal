@@ -15,7 +15,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestRunAdmissionFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An entitled user reads only a run's safe summary, and nothing more once the entitlement is revoked.

@@ -12,7 +12,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FolderTooDeep;
 use RuntimeException;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The funnel removes files and bounded folder trees without following links, links and moves within a root folder, holds a

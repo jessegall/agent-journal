@@ -15,7 +15,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Deprecated\Support\Bus\RunsModuleCommands;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A guarded command asks its origin inside its transaction, before authorization and its handler: an origin still

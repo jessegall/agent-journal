@@ -15,7 +15,7 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The dispatcher's child admits the turn it holds: the first turn of a session is reserved to start, a turn meeting the

@@ -9,7 +9,7 @@ use Illuminate\Testing\ParallelTesting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Exceptions\HookDatabaseRefused;
 use Tests\Deprecated\Support\HookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class HookDatabaseTest extends TestCase
 {

@@ -14,7 +14,7 @@ use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The project state on the real engine: it notifies the agent its folder at its next prompt until a saved

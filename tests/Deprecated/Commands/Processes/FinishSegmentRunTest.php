@@ -12,7 +12,7 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A started segment ends, drains and marks what it captured; one whose output did not drain is incomplete.

@@ -9,7 +9,7 @@ use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use App\Setups\Exceptions\SetupRefused;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(ChooseSetupRepositoryCommand::class)]
 final class ChooseSetupRepositoryTest extends TestCase

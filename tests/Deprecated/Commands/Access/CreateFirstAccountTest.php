@@ -13,7 +13,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Setup makes the journal's first account with its name, email, password and default inbox, and refuses to make

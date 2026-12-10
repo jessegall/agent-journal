@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
 use Tests\Fixtures\ClientDeclarations\PageSelection\PageSelectionDomain;
 use Tests\Deprecated\Support\UsesTemporaryFolder;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use Throwable;
 
 /**

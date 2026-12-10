@@ -23,7 +23,7 @@ use Tests\Deprecated\Support\Exceptions\SimulatedFailure;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestActorFactory;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(StateEventScope::class)]
 final class StateEventScopeTest extends TestCase

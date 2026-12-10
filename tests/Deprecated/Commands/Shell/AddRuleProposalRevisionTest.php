@@ -12,7 +12,7 @@ use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestProjectFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A revision is saved as its own row by its author and the proposal makes it current.

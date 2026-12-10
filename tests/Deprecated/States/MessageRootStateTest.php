@@ -25,7 +25,7 @@ use Tests\Deprecated\Support\RegistersTestStates;
 use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\Deprecated\Support\Seeding\StateStack;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsState(MessageRootState::class)]
 final class MessageRootStateTest extends TestCase

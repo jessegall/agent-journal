@@ -8,7 +8,7 @@ use App\Http\Projects\MachineMark;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A folder's command first reads the updater's mark on the journal's machine: unmarked, it names no other machine;

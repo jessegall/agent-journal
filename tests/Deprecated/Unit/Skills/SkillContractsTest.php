@@ -17,7 +17,7 @@ use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Tests\Deprecated\Support\TestActorFactory;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The public seams of skills: domains and modules declare skills and condition types through exported contracts,

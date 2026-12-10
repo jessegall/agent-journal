@@ -8,7 +8,7 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\NamedTwiceScan;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * No test makes a record under a name and at once reads it back by that name: the fixture's create verb makes it and

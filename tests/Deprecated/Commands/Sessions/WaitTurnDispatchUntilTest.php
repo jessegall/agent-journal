@@ -12,7 +12,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A claimed turn dispatch let go of has no claim and is due at once.

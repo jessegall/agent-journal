@@ -11,7 +11,7 @@ use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal refuses a name it never arranged and a name already given to another actor, before it writes a row.

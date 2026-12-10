@@ -20,7 +20,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Once the agent classified a program it ran, the classify state hands it to the reader reminder: every ten tools the

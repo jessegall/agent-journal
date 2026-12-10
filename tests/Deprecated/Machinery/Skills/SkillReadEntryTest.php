@@ -11,7 +11,7 @@ use App\Skills\Models\SkillReadEntry;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every proven read is a row that raises one fact; a second read is a second row; forgetting one agent's reads leaves

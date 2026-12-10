@@ -19,7 +19,7 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Deprecated\Support\Bus\RunsModuleCommands;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Commands of one agent session pass its stack one at a time: AdmitStack takes the session's advisory lock before

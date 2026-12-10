@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\Deprecated\Support\Exceptions\BusUsedInUnitTest;
 use Tests\Deprecated\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
 use Tests\Deprecated\Support\Exceptions\HttpUsedInUnitTest;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A unit test stays isolated: a query, a request into the application, a command on the bus and a call out to the

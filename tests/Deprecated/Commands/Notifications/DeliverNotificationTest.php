@@ -12,7 +12,7 @@ use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An occurrence gives each distinct recipient one unread receipt; delivering the same occurrence again changes nothing.

@@ -12,7 +12,7 @@ use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Asking before a project changes: a project nobody holds is allowed to change, and one an agent's project state holds is

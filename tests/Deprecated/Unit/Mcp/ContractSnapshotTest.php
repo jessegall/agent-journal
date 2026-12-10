@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Mcp;
 use App\Domains\DomainRegistry;
 use App\Mcp\Support\ContractSnapshot;
 use Illuminate\Filesystem\Filesystem;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class ContractSnapshotTest extends TestCase
 {

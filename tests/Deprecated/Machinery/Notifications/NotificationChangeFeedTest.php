@@ -13,7 +13,7 @@ use App\Resolvers\Notifications\RecipientScopeResolver;
 use Tests\Fixtures\Notifications\EveryRunTargetVisible;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The changes of an admitted scope after its own cursor read in the scope; a cursor of another scope is invalid.

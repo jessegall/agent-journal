@@ -29,7 +29,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Commands the journal records end in the recorder instead of their handlers: a route's command is recorded with the

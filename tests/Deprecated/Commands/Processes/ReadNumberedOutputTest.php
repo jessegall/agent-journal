@@ -16,7 +16,7 @@ use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent reads an output by the number it was given: the command of the run that started last, with no segment to

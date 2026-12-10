@@ -10,7 +10,7 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 final class DockerResourceReadTest extends TestCase

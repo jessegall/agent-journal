@@ -15,7 +15,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Tests\Fixtures\Web\Lists\FixedAudience;
 use Tests\Fixtures\Web\Lists\ListReadersByEvent;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent moved between projects refreshes the agent list of every project it left or joined, each only for the

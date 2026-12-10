@@ -12,7 +12,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\PathConfinement;
 use Illuminate\Filesystem\Filesystem;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A path resolves inside its root folder: a link out, a link loop, a closed folder and a file swapped after its check are

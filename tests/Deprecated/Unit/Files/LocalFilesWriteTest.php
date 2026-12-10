@@ -14,7 +14,7 @@ use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The funnel writes whole files atomically with their mode from the start, creates only where nothing is, appends

@@ -9,7 +9,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(RetryDeliveryCommand::class)]
 final class RetryDeliveryTest extends TestCase

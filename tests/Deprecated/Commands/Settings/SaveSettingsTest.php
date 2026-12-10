@@ -12,7 +12,7 @@ use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\SettingValuePresentation;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner saves the settings page as one action: a changed value is set at the revision the page read and the new

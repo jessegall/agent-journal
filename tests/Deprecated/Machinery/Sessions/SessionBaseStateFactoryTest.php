@@ -11,7 +11,7 @@ use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stack stored before the root was its bottom gains the root under it and the base states its enabled domains

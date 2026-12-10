@@ -15,7 +15,7 @@ use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A skill read written for a later delivery reads back as the same read, its origin and conversation included.

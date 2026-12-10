@@ -8,7 +8,7 @@ use App\Http\Palette\Data\SearchSourcesInput;
 use App\Http\Palette\PaletteSourcePage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The sources the palette's scope picker offers the owner, before any word is typed and by a prefix.

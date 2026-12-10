@@ -8,7 +8,7 @@ use App\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An empty inbox is made under its label.

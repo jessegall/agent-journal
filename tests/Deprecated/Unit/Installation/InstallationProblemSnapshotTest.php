@@ -10,7 +10,7 @@ use App\Installation\Enums\InstallationServiceType;
 use App\Installation\Exceptions\InvalidInstallationSnapshot;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The updater's snapshot is trusted whole or not at all: a valid version-1 file gives every configured service, an

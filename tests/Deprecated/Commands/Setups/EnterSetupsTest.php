@@ -10,7 +10,7 @@ use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(EnterSetupsCommand::class)]
 final class EnterSetupsTest extends TestCase

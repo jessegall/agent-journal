@@ -15,7 +15,7 @@ use App\Sessions\Support\StartProfileKey;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session starts pinned to its profile's current revision with that revision's policy frozen before its stack opens,

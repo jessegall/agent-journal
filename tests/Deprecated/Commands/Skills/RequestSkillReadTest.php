@@ -13,7 +13,7 @@ use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\Models\SkillGeneration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session's agent is asked to read skills its start handed it, and answered the keys asked; a skill it was not

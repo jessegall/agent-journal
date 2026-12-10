@@ -16,7 +16,7 @@ use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;
 use App\Shell\Enums\WordSegmentType;
 use App\Support\Reflection\CatalogueReflectorFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The shell lexer keeps quoting, comments and here-documents, and never runs anything.

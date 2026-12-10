@@ -13,7 +13,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Deprecated\Support\Bus\RunsModuleCommands;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each command logs one line: its name, owner, actor and how it ended, with the queries it ran and the models it

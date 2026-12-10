@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Docker\AgentContainerRecording;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A new driver owner stops every driver a previous owner left running and fails the turn it ran; its removal pass then

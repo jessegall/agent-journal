@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Notifications;
 use App\Notifications\Dtos\NotificationWatermark;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A receipt boundary is read as a canonical nonnegative decimal within PHP_INT_MAX before it becomes a number.

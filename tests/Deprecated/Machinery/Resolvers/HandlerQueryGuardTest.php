@@ -10,7 +10,7 @@ use App\Models\Support\JournalBuilder;
 use Tests\Fixtures\HandlerQueries\QueryingHandler;
 use Tests\Fixtures\HandlerQueries\QueryingReader;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(HandlerQueryGuard::class)]
 final class HandlerQueryGuardTest extends TestCase

@@ -11,7 +11,7 @@ use Tests\Deprecated\Support\Installation\MockHostEnrollment;
 use Tests\Deprecated\Support\Installation\MockHostSupervisor;
 use Tests\Deprecated\Support\Installation\MockInstallation;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 #[TimeLimit(seconds: 30, reason: 'The installer runs several subprocesses and syncs each durable checkpoint.')]

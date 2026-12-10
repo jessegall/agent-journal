@@ -9,7 +9,7 @@ use App\Setups\Models\SetupRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalSetupsTest extends TestCase

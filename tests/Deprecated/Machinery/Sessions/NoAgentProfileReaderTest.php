@@ -14,7 +14,7 @@ use App\Sessions\NoAgentProfileReader;
 use App\Sessions\Support\StartProfileKey;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(NoAgentProfileReader::class)]
 final class NoAgentProfileReaderTest extends TestCase

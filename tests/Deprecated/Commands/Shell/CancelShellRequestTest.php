@@ -14,7 +14,7 @@ use App\Shell\Models\ShellRequest;
 use App\Support\PlainValue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent cancels its request, which stays readable while a new attempt opens a new one; no state is

@@ -10,7 +10,7 @@ use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Installation\MockDocker;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 #[TimeLimit(seconds: 25, reason: 'It waits for a model edit to go quiet and runs the relation traits tool in a child process.')]

@@ -14,7 +14,7 @@ use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestProjectFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A new request id opens a proposal with its first revision; the same request id finds it again, and another payload

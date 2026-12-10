@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Http;
 use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The one adapter from Laravel's paginator to a list's pager: the wire keeps the paginator's own addresses, the page

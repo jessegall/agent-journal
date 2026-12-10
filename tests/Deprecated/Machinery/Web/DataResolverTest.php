@@ -21,7 +21,7 @@ use Tests\Fixtures\ResolverProps\NotePage;
 use Tests\Fixtures\ResolverProps\ResolverCallCounter;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The DataResolver attribute wraps a property's value in the prop type its type names, and makes the resolver only when

@@ -10,7 +10,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A claimed turn is queued: the journal runs it when its driver runs in containers, and holds it for a terminal

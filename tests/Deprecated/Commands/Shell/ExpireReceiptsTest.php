@@ -11,7 +11,7 @@ use App\Shell\Models\ShellReceipt;
 use App\Support\ReceiptRetention;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A receipt past its retention expires and keeps only its key; a receipt still in its retention keeps its answer, and a

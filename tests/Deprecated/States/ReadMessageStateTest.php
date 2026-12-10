@@ -19,7 +19,7 @@ use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsState(ReadMessageState::class)]
 final class ReadMessageStateTest extends TestCase

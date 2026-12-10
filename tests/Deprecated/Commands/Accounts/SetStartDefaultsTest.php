@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Commands\Accounts;
 use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner sets the model and effort an account's new agents start at and which account of its driver starts them

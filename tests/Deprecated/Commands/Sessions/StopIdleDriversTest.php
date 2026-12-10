@@ -11,7 +11,7 @@ use App\Sessions\Enums\DriverLifecycle;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The sweep stops each kept driver that idled to its deadline, even when its delayed stop never ran, and leaves the

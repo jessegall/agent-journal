@@ -15,7 +15,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A segment is read live into a provisional position, a slice at a time to its end, a read with nothing new changes

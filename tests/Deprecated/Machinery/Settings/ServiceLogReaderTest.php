@@ -10,7 +10,7 @@ use App\Http\Requests\Services\ServiceLogReader;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A service's last log lines are read only for a service the page lists: an engine service's from what the updater

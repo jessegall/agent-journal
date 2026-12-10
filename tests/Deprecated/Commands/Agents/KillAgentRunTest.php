@@ -15,7 +15,7 @@ use App\Sessions\Data\TurnRequest;
 use Tests\Deprecated\Support\Docker\AgentContainerRecording;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Ending the run of a restart's turn that did not stop in time: the restart is stopping from then on, and a restart no

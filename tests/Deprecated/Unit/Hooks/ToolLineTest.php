@@ -13,7 +13,7 @@ use App\Agents\Inputs\Dtos\FileChangeList;
 use App\Shell\Enums\ShellAccess;
 use App\Support\Files\Enums\FileOperation;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each tool call the chat line names reads as version 5 wrote it: the tool and its subject, secrets masked, long paths

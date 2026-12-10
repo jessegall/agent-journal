@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Support;
 
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A test's cleanup runs whole after its own time: the alarm stops before tearDown, so the rows it committed are still

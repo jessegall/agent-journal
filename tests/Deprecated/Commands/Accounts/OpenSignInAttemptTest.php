@@ -13,7 +13,7 @@ use App\Resolvers\Accounts\SignInAttemptResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * One sign-in of a driver and method runs at a time: a second open joins it and is not watched again, a pasted one

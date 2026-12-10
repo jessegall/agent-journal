@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent container whose session does not run here, such as one a test journal's session left on the shared engine,

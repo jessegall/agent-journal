@@ -8,7 +8,7 @@ use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Enums\MountType;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Dtos\ProjectMountConfiguration;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A project worked in directly is its export at its folder under /projects, read-only when asked, with an empty

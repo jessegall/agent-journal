@@ -10,7 +10,7 @@ use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\RequestLogPageReader;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The request log reads newest first and keeps only what its filters ask for, counting the whole log beside the

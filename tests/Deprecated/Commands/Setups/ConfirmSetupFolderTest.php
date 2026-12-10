@@ -15,7 +15,7 @@ use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The folder the owner's machine reported for the setup's command becomes a project, and the run moves on to the

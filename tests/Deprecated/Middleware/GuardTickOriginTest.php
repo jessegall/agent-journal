@@ -33,7 +33,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\FakeMonotonicClock;
 use Tests\Deprecated\Support\FakeServerClock;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A tick's commands run one by one inside the locks of the work the tick came from: work still live lets them

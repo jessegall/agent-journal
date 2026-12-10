@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Dev;
 
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * In development every long-lived PHP process runs under .docker/dev/restart-on-change.sh, which reloads it or starts it

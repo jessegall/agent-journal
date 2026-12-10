@@ -12,7 +12,7 @@ use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner revokes command classes from a permission source, which narrows its next admission while the classes

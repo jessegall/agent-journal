@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Projects;
 
 use App\Projects\Enums\ProjectFolderDiagnostic;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A folder manager's code reaches the owner as a sentence that says what to do; a code the list does not know is

@@ -14,7 +14,7 @@ use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispa
 use Tests\Fixtures\Modules\DispatchFixture\Commands\RunChildDispatch\RunChildDispatchCommand;
 use Tests\Deprecated\Support\Bus\UsesRecordWrites;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMiddleware(LinkCreatedRecord::class)]
 final class LinkCreatedRecordTest extends TestCase

@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The output state on the real engine: it waits on nothing while its run goes on, notifies its agent of each

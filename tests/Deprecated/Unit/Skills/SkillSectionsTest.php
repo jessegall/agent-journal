@@ -10,7 +10,7 @@ use App\Skills\Dtos\SkillSectionList;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\FileMarkdownExcerptReader;
 use Illuminate\Support\Facades\File;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Sections are listed by hand or read from a file's headings, and resolve to the same list of sections either way.

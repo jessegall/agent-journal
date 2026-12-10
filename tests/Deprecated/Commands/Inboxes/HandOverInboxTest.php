@@ -9,7 +9,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A member hands its place in an inbox over to another actor, who joins as it leaves.

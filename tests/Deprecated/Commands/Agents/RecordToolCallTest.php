@@ -11,7 +11,7 @@ use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Agents\TestAgent;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An MCP tool call of an agent is kept in its tool call log with what it sent, the text it got back, its outcome and

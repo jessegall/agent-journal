@@ -11,7 +11,7 @@ use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The links named are removed; a link already gone is passed over.

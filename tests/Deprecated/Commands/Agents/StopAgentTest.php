@@ -9,7 +9,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner stops a running agent: its live session is asked to depart; an agent with no session is refused.

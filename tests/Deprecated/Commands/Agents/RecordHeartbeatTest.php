@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\Assertions\Assert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A heartbeat of a running session records the database server's time and makes a silent session active again; an

@@ -9,7 +9,7 @@ use App\Records\Exceptions\UnknownLinkType;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Core reads and links records of every domain through the providers their owners register, and never lets a

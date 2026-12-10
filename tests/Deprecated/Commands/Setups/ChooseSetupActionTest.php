@@ -15,7 +15,7 @@ use App\Setups\WelcomeSetup;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner's choice moves the run to the step it leads to; a choice the step does not offer is refused.

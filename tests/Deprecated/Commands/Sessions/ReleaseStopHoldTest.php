@@ -14,7 +14,7 @@ use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner releases an exact hold of an agent's running session; an agent with no running session is refused.

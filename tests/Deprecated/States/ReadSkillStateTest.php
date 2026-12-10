@@ -29,7 +29,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsState;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The read skill state on the real engine: pushed empty it asks nothing; an ask puts skills on its list, a read takes

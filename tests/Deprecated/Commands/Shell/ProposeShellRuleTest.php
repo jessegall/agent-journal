@@ -29,7 +29,7 @@ use App\Shell\ShellRuleRegistry;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent proposes a command rule: a complete proposal waits for review and moves the request on without activating;

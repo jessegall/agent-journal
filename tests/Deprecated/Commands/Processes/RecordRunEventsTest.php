@@ -16,7 +16,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The runner sends a batch of a run's events; a heartbeat in it keeps the run alive.

@@ -9,7 +9,7 @@ use App\Setups\Commands\RestartSetup\RestartSetupCommand;
 use App\Setups\Enums\SetupStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner starts a setup over from its first step, keeping when it last finished.

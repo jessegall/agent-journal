@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Inertia\ResponseFactory;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A Back visit's header is flashed as the side its page slides in from; a visit without it flashes nothing.

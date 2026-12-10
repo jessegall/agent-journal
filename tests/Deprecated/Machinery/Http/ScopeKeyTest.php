@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Machinery\Http;
 
 use App\Http\ScopeKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A field's once key holds while its scope and revision hold, and changes when the viewer, its authority, the build,

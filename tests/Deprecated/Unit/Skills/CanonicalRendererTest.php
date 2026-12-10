@@ -13,7 +13,7 @@ use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A skill renders to one canonical text: front matter once, its title, then its sections in order, with a heading

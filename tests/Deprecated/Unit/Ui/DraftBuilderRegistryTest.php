@@ -8,7 +8,7 @@ use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Support\Exceptions\DraftBuilderMissing;
 use App\Support\Exceptions\DraftBuilderRepeated;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Guided creation is offered only for a noun with a registered draft producer, and a producer runs only on the answers.

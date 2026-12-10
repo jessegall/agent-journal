@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner removes an account: its row and its folder with the login go; an agent may not, and a missing account is

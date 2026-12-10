@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Mcp;
 use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
 use App\Support\Reflection\Reflector;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Runtime ownership of controllers and MCP discovery: while packages move from src/Mcp to src/Mcp/Tools and

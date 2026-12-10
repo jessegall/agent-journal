@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Fixtures\Grants\KeptGrantFixture;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A grant kept on its own record holds once approved, until it is revoked or its expiry passes, and ends only once.

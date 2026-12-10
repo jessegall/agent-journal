@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Commands\Setups;
 use App\Setups\Commands\EnterSetupRun\EnterSetupRunCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Entering a step of a setup run moves the run to that step as its next revision.

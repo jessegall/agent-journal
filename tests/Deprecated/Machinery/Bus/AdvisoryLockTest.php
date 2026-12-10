@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Database\PostgresLock;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An advisory lock is held by the open transaction from the work until the transaction ends, and with no transaction

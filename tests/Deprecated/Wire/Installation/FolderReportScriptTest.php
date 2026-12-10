@@ -34,7 +34,7 @@ use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Installation\MockDocker;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 final class FolderReportScriptTest extends TestCase

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Installation;
 
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use Tests\Deprecated\Support\Installation\MockInstallation;
 use Tests\Deprecated\Support\Installation\MockHostSupervisor;
 

@@ -8,7 +8,7 @@ use App\Sessions\Data\ExecutionPolicy;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A scratch start is an agent with no project started in a container: the runs it is admitted work in its scratch

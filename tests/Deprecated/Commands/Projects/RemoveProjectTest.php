@@ -18,7 +18,7 @@ use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner removes an exported project: its folder is removed with its record kept, every agent in it leaves, every

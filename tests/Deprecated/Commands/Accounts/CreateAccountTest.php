@@ -10,7 +10,7 @@ use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\AccountResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A driver's account is made under its label, signed in by its method.

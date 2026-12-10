@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Validation\LinePage;
 use Tests\Fixtures\Validation\ShortLine;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A value built from values that were already built validates only its own fields; a nested value or list item given

@@ -12,7 +12,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\StoredOutput;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A range of a stored stream is read from the chunks that meet it, across chunk edges, at absolute offsets.

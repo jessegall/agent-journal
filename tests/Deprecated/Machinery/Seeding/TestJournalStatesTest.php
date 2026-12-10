@@ -30,7 +30,7 @@ use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use Throwable;
 
 /**

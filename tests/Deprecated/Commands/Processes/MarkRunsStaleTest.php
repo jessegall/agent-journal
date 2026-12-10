@@ -9,7 +9,7 @@ use App\Processes\Commands\MarkRunsStale\MarkRunsStaleCommand;
 use App\Processes\Dtos\SegmentKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every unfinished run of a project, and none of another project, is marked stale with the reason and counted.

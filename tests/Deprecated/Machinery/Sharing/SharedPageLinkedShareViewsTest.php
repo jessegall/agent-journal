@@ -28,7 +28,7 @@ use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
 use Tests\Deprecated\Support\Sharing\SelectsShareTargets;
 use Tests\Deprecated\Support\TestActorFactory;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A shared root's linked records read only once approved for the share, and a linked record its owner no longer

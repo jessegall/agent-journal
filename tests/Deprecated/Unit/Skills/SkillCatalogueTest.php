@@ -13,7 +13,7 @@ use App\Skills\FileMarkdownExcerptReader;
 use App\Skills\SkillRegistry;
 use App\Skills\Support\SkillCatalogue;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The catalogue builds every declared skill per request, checks its key against its owner and every other key, and

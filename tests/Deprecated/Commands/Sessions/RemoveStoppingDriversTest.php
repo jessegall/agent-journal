@@ -11,7 +11,7 @@ use App\Sessions\Enums\DriverLifecycle;
 use Tests\Deprecated\Support\Docker\AgentContainerRecording;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A driver told to stop completes its stop once Docker confirms its container gone; while Docker cannot be reached the

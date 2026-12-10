@@ -10,7 +10,7 @@ use App\Accounts\Models\Account;
 use App\Drivers\DriverKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A host's first terminal session makes the driver's terminal account labelled with the host; every later one finds

@@ -17,7 +17,7 @@ use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * After a start the dispatch settles: a turn still reserved is tried again shortly, and a turn past its reservation

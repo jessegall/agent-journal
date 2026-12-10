@@ -16,7 +16,7 @@ use App\Records\Models\Link;
 use App\States\Data\StackTarget;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A hook's answer consumes the waiting messages its reply delivered and records the call linked to its stack.

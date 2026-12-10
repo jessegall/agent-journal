@@ -14,7 +14,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A listener that fails on a committed fact is one incident: reported once, naming the fact and the listener, with

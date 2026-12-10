@@ -13,7 +13,7 @@ use App\Support\Files\Enums\EntryType;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\FolderWalker;
 use Illuminate\Filesystem\Filesystem;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A list gives one level unless more is asked, never more than asked; links are listed and not entered, closed

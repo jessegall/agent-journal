@@ -11,7 +11,7 @@ use App\Search\Exceptions\SearchHandleRefused;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;
 use App\Search\SearchStateStore;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Search handles open only for their owner, a retained position replays its page, a set-aside search answers

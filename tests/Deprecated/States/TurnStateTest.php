@@ -36,7 +36,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The turn state keeps the work waiting for its session and runs one turn at a time: new work while a turn runs waits

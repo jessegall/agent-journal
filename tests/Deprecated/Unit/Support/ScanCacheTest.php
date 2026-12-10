@@ -12,7 +12,7 @@ use Tests\Deprecated\Support\ScanCache\FactCache;
 use Tests\Deprecated\Support\ScanCache\FileScan;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tests\Deprecated\Support\ScanCache\ScanCache;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The scan cache reads a file again whenever its content changed, also when it was rewritten within the same second

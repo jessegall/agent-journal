@@ -18,7 +18,7 @@ use Tests\Fixtures\Modules\Notes\Middleware\UppercasesText;
 use Tests\Deprecated\Support\Bus\RunsModuleCommands;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The bus binds the request's actor to every command it runs: middleware and handler read it from the

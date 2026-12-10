@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Processes;
 
 use App\Processes\Enums\SegmentEndType;
 use App\Processes\Execution\SpawnedProcess;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The supervisor runs control flow, builtins and argv spawns, each segment with its own record and its own end.

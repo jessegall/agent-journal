@@ -8,7 +8,7 @@ use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Exceptions\ActorProviderRepeated;
 use App\Actors\SystemActor;
 use App\Actors\SystemActorProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Users, agents and the system are found through one reader, each type by the provider its owner registered; a

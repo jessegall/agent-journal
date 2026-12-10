@@ -8,7 +8,7 @@ use App\Notifications\Commands\OpenNotificationScope\OpenNotificationScopeComman
 use App\Notifications\Models\NotificationScope;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A recipient's first notification makes its scope of the key; every later one finds that scope, and another key or

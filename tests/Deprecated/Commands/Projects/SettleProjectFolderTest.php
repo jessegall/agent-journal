@@ -10,7 +10,7 @@ use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\ProjectFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The queue worker settles a folder with the project manager's receipt: a verified, readable folder is ready, a

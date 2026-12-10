@@ -8,7 +8,7 @@ use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellRule;
 use App\Shell\Rules\BuiltIn\BuiltInShellRuleSet;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The JSON a rule is stored as is pinned by the digests approvals and the frozen corpus classifications bind: a check

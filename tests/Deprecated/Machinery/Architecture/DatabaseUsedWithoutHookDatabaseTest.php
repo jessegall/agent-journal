@@ -9,7 +9,7 @@ use Illuminate\Database\DatabaseManager;
 use PDO;
 use Tests\Fixtures\Database\RefusedWriteMarker;
 use Tests\Deprecated\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A test class without RefreshHookDatabase is stopped by name before its query reaches the database.

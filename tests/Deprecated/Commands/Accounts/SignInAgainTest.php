@@ -10,7 +10,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner signs a saved account in again by the method it was added with; an account that is gone is refused.

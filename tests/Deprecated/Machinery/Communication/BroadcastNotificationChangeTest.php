@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A committed change of a user's notifications reaches only that user's channel, under the event its notification

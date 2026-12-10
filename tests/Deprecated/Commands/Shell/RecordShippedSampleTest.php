@@ -14,7 +14,7 @@ use App\Shell\Rules\ShippedReaderCatalogue;
 use App\Shell\ShellRuleRegistry;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stored sample of a shipped reader becomes a sample run of its request holding the stored bytes as its one part.

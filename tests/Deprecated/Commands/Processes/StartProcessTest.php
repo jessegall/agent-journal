@@ -20,7 +20,7 @@ use App\States\StartPayloads\OutputStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent starts a watched command in its own container: the run is bound to its session and container, its output

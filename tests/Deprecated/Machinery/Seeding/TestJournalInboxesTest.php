@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An inbox two actors share holds both and is found from either side; one with a name no actor holds, with oneself or

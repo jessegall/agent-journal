@@ -9,7 +9,7 @@ use App\Http\Sharing\NotificationSnapshot;
 use App\Notifications\Models\NotificationScope;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An inbox member gets the head of its own scope and never history or replay: both selected reads come back null

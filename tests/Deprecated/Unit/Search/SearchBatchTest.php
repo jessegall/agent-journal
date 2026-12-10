@@ -25,7 +25,7 @@ use App\Search\Exceptions\SearchBatchInvalid;
 use App\Search\WorkAllowance;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Validation\ValidationException;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A batch has exactly one outcome: exhausted and more carry ordered hits, more at least one; scanning and failed

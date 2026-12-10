@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Wire\Projects;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The project manager's clone script (.docker/project-manager/clone.php) run for real against a local repository: it

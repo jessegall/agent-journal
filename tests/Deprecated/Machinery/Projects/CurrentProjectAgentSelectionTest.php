@@ -18,7 +18,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\NoProject;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent's selection is the project its own row names, read once per request: an agent acting, a target pinned

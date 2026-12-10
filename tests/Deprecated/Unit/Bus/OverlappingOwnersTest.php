@@ -8,7 +8,7 @@ use App\Bus\EventUnit;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\Exceptions\OverlappingTransactionOwner;
 use Illuminate\Database\DatabaseManager;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Only one connection's owner holds an event unit at a time on the shared transaction manager, and an execution's

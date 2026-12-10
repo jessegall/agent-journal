@@ -11,7 +11,7 @@ use App\Sessions\Support\Exceptions\StopVerificationMissing;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A stop whose check passed has its work certified once: certifying it again keeps the first time, and a stop with

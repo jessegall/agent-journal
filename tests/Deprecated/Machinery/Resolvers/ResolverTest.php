@@ -13,7 +13,7 @@ use Tests\Fixtures\Resolvers\LockedUserReader;
 use Tests\Fixtures\Resolvers\SignedInUserGreeting;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A constructor parameter marked #[Resolver] and typed as a target and a shape gets that target's maker: the

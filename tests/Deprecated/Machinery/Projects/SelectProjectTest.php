@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The eight inputs of a browser's project choice: the header, the query, both agreeing, both disagreeing, a malformed

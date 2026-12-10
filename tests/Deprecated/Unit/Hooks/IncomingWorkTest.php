@@ -10,7 +10,7 @@ use App\States\IncomingWorkRegistry;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Domains\Reviews\Work\ReviewInbox;
 use Tests\Fixtures\Hooks\FailingIncomingWork;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every hook accepts each registered piece of incoming work, built fresh; a piece registered twice is refused at

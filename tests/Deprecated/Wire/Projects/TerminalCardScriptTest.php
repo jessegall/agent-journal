@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Wire\Projects;
 
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The card the folder line draws (resources/host-scripts/lib/terminal-ui.sh), run for real: on a terminal it clears

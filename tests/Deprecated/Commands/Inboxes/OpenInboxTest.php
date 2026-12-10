@@ -13,7 +13,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An inbox opens for exactly its members: one actor alone is a valid set, the order of the members never matters, and

@@ -11,7 +11,7 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Rules\ShippedReaderCatalogue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner installs a reader Core ships: its rule is approved with the reader proven on the stored samples, and a

@@ -12,7 +12,7 @@ use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner finishes a setup from its last step; finishing from an earlier step is refused.

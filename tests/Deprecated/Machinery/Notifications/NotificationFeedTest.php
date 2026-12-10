@@ -11,7 +11,7 @@ use App\Resolvers\Notifications\RecipientScopeResolver;
 use Tests\Fixtures\Notifications\EveryRunTargetVisible;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The page of an already admitted scope carries the scope's exact unread count, version and replay cursor beside its

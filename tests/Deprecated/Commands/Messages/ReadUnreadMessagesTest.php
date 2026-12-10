@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A member reads every message it has not read yet, oldest first, and a second read finds none; a read past the page

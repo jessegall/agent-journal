@@ -10,7 +10,7 @@ use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\Deprecated\Support\Sharing\FakeShareGateway;
 use Tests\Deprecated\Support\TestActorFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal grants shares that belong to its owner, name the root and configuration version they were given,

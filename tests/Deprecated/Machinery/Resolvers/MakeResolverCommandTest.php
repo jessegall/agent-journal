@@ -12,7 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Fixtures\ModelReads\Models\NoteLine;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * make:resolver writes a root model's resolver where its area keeps resolvers, once; it refuses what is no model, a

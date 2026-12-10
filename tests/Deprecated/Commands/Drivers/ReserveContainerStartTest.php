@@ -13,7 +13,7 @@ use App\Sessions\Models\SessionTurn;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(ReserveContainerStartCommand::class)]
 final class ReserveContainerStartTest extends TestCase

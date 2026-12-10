@@ -10,7 +10,7 @@ use App\Domains\Exceptions\TraitInterfaceMissing;
 use Tests\Fixtures\Domains\Stateless\StatelessDomain;
 use Tests\Fixtures\TraitRequirements\PoliteGreeter;
 use Tests\Fixtures\TraitRequirements\RudeGreeter;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A trait marked with RequiresInterface refuses a class that uses it without the interface, wherever the container

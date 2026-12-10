@@ -10,7 +10,7 @@ use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Models\ProjectExportAttempt;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner gives up a request to add a folder: its code is forgotten and it ends cancelled; cancelling again changes

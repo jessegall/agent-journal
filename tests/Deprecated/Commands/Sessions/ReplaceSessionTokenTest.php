@@ -13,7 +13,7 @@ use App\Sessions\Models\SessionToken;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(ReplaceSessionTokenCommand::class)]
 final class ReplaceSessionTokenTest extends TestCase

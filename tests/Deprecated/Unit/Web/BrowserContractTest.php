@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Web;
 
 use Illuminate\Filesystem\Filesystem;
 use Tests\Fixtures\Web\Types\BookcasePage;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The generated TypeScript and the JSON a page sends agree: computed values and nested types are there, hidden seeds

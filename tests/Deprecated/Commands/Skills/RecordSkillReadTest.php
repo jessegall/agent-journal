@@ -15,7 +15,7 @@ use App\Skills\Models\SkillReadEntry;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A read of a skill the session was handed is recorded; a read of one it was not handed is not.

@@ -9,7 +9,7 @@ use App\Actors\ActorStore;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Actors\SystemActor;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The skill supervisor's console runs act as the journal itself only through the actor store's trusted entry; text from

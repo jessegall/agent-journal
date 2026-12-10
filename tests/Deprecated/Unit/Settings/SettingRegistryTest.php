@@ -13,7 +13,7 @@ use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\SettingDeclaration\GreetingDefinition;
 use Tests\Fixtures\Settings\SettingsList;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The settings registry checks every owner's declarations together and knows a setting only as the exact object its

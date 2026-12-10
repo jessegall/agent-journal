@@ -14,7 +14,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\FileService;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A message carries the sender's uploads no message carries yet; another actor's upload, or one already sent, is

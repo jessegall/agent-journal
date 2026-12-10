@@ -9,7 +9,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A failed turn keeps the driver's reason on its session, so the start screen can say why, and the next clean turn

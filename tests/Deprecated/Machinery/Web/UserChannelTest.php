@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Web;
 use App\Http\UserChannel;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Only the signed-in owner joins their own private channel; a guessed id or another account gets nothing.

@@ -10,7 +10,7 @@ use App\Drivers\Exceptions\LineTooLong;
 use App\Drivers\Support\LineSocket;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal's connection to a kept provider writes each input as one whole line, reads only whole lines back with a

@@ -17,7 +17,7 @@ use App\Sessions\Events\TurnWorkArrived;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Applying a restart once its turn ended: the agent is woken on its new settings and the restart is done; a restart

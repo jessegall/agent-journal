@@ -9,7 +9,7 @@ use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A member leaves an inbox and loses its access; an actor that is not a member leaves nothing behind. The inbox's

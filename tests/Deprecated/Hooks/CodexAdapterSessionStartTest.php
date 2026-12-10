@@ -11,7 +11,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\ProgramFixture;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Codex's session start, played from its recorded payload, reaches the journal through the hook route, is replied to and is

@@ -11,7 +11,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A dispatcher that starts after one was killed takes back the turns the killed one held, due at once.

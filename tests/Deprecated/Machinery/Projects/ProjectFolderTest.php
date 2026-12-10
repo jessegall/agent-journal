@@ -9,7 +9,7 @@ use App\Projects\Models\ProjectFolder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A project's folder is reserved once per export, becomes ready when its current preparation verifies

@@ -14,7 +14,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileMissing;
 use RuntimeException;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Nothing of a private root folder leaks: a project listing never names an account file or a sealed integration credential,

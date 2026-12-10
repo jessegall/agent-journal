@@ -8,7 +8,7 @@ use App\Projects\Dtos\ProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectExportCatalogue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal reads the installation's export list as the updater wrote its binds: each id with its machine folder,

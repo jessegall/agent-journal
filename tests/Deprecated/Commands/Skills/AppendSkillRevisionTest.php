@@ -11,7 +11,7 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A skill's next revision is written after its last and becomes current.

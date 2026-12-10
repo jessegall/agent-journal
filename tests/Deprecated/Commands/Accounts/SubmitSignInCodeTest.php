@@ -20,7 +20,7 @@ use App\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A pasted secret signs the account in at once and writes its login into the account's folder; an answer to a

@@ -10,7 +10,7 @@ use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent puts a program no rule knows into a group in its project, or in none when it works in scratch;

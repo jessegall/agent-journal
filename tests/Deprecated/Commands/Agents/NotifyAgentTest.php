@@ -8,7 +8,7 @@ use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Sessions\Events\TurnWorkArrived;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A journal notice goes to the agent's live session as work it reads at once; an agent with no live session gets none.

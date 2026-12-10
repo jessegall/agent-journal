@@ -15,7 +15,7 @@ use App\Shell\Exceptions\ShellCommandUnclassified;
 use App\Shell\Models\ShellCommandClassification;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent writes the reader of a program its project classified; a program nobody classified gets none.

@@ -9,7 +9,7 @@ use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Routing\Router;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every navigation item of the installed domains opens a route that exists, and its values fill that route's

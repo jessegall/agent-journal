@@ -8,7 +8,7 @@ use App\Http\ListPage\ProjectItemLabel;
 use App\Projects\Dtos\ProjectOwner;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A list row's line names its project only where the list may show more than one: never the project chosen, always

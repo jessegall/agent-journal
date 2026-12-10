@@ -12,7 +12,7 @@ use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * What an actor did is written as an entry of its activity: an agent's under the agent's project, a user's under none.

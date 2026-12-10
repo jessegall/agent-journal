@@ -13,7 +13,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The installation ensures its owner: a new owner is made with its default inbox, an owner left without one by an

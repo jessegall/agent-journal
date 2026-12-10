@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A check's run gets a result receipt only through the evidence validator, from a valid assessment by its approved

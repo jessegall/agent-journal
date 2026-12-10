@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A test seeds rows outside a command, while every way into the app refuses such a write as the running app does:

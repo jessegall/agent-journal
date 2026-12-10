@@ -12,7 +12,7 @@ use App\Shell\Enums\ReceiptStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal reads the receipt a keyed command left for the actor in place, and another actor sees none of it.

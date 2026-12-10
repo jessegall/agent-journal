@@ -12,7 +12,7 @@ use App\Drivers\DriverKey;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A live sign-in no one has seen for a minute is watched again; one seen within the minute is left to its watch.

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session is handed its skills at every run start: the newest generation's selected skills, recorded and written

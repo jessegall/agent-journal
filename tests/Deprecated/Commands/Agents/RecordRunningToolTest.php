@@ -10,7 +10,7 @@ use App\Agents\Dtos\ToolLine;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A tool call the agent's hooks let run names the agent's activity line; it finishes, and a new turn clears it.

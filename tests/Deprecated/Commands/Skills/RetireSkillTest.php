@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Artisan;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\TestActorFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Retiring a skill removes it from the list and keeps its revisions.

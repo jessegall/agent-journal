@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\ScenarioRequirement;
 use Tests\Deprecated\Support\Seeding\StartScenario;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A shared start position runs on the journal only once what it needs is there and its names are free, gives back

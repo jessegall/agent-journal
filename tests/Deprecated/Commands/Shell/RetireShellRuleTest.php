@@ -21,7 +21,7 @@ use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestRunAdmissionFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Retiring a rule makes an admission queued under it refuse on its start.

@@ -11,7 +11,7 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\StopRefused;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The agent that started a run stops it with a reason: a claimed run is asked to stop and waits for its supervisor's

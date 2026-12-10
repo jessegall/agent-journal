@@ -12,7 +12,7 @@ use App\Messages\Models\Message;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal notifies a parent in its own inbox that its child stopped, in the journal's words and never the child's.

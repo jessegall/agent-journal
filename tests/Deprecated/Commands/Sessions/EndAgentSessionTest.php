@@ -10,7 +10,7 @@ use App\Sessions\Jobs\StopDepartingSession;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(EndAgentSessionCommand::class)]
 final class EndAgentSessionTest extends TestCase

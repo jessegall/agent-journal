@@ -11,7 +11,7 @@ use App\Support\Files\FileContentCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use JsonException;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An unchanged settled file is read once and kept; a changed, replaced or freshly written file is read again, and the

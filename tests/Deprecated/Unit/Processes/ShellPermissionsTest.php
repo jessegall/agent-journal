@@ -10,7 +10,7 @@ use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
 use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each role runs only what its permissions and ceiling allow; denies heartbeat allows and revocations limit the next

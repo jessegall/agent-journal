@@ -20,7 +20,7 @@ use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A numbered output of an agent's run puts its state on that agent's stack, so the agent is notified of its result;

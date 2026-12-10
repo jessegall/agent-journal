@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Support;
 
 use Tests\Deprecated\Support\AffectedTestPicker;
 use Tests\Deprecated\Support\AffectedTestSelection;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Picking the tests a change can break from the code's syntax trees, on a small tree of classes and tests.

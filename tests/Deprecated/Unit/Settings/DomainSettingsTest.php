@@ -14,7 +14,7 @@ use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Fixtures\Domains\SettingDeclaration\GreetingDefinition;
 use Tests\Fixtures\Domains\SettingDeclaration\SettingDeclarationDomain;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A domain's settings are collected once from its Domain class, registered under the domain's name beside Core's,

@@ -14,7 +14,7 @@ use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A run goes on under a number once: asked again, the move answers the same number; a run admitted to wait in the

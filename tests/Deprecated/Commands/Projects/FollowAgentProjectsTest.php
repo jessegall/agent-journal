@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(FollowAgentProjectsCommand::class)]
 final class FollowAgentProjectsTest extends TestCase

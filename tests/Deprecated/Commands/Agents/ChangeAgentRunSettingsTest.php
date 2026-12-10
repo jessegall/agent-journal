@@ -10,7 +10,7 @@ use App\Drivers\Exceptions\TerminalDriverFixed;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner picks another model, effort or both for the session the agent runs now; a value its driver lacks, a

@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\DataForms\ReleaseFormRequest;
 use Tests\Fixtures\DataForms\ReleaseStep;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A data form request checks the form against its value's rules and reads the value from it: a field whose property

@@ -13,7 +13,7 @@ use App\Processes\StoredOutput;
 use App\Shell\Models\EvidenceRead;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent reads the last lines of a segment's output, and the bytes it was shown are recorded as its read of the run.

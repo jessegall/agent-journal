@@ -12,7 +12,7 @@ use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Agents\TestAgent;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner's choice for an agent's next start is kept for it, the first one made and each later one in its place.

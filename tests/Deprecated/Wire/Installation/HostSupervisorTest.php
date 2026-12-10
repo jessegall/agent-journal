@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Installation\MockHostSupervisor;
 use Tests\Deprecated\Support\Installation\MockInstallation;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 final class HostSupervisorTest extends TestCase

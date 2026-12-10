@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Installation\MockDocker;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The hook relay every agent image runs: it sends the hook to the journal's address from its origin file with the

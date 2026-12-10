@@ -9,7 +9,7 @@ use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverInput;
 use App\Drivers\Enums\DriverFrameType;
 use Tests\Deprecated\Support\Drivers\DriverRecording;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A kept Codex, played from real recordings of its app server: the opened thread makes it ready, each started turn is

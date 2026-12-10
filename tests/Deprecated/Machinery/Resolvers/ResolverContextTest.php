@@ -11,7 +11,7 @@ use Tests\Fixtures\ScopeSourceValidator\FolderMove;
 use Tests\Fixtures\ScopeSourceValidator\FolderVersion;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(ResolverContext::class)]
 final class ResolverContextTest extends TestCase

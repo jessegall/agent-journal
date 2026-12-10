@@ -14,7 +14,7 @@ use App\Resolvers\Accounts\SignInAttemptResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner starts a sign-in for a new account: a pasted one waits for its secret, a browser one is watched while its

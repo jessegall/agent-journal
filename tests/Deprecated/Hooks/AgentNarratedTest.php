@@ -11,7 +11,7 @@ use App\Messages\Models\Message;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\Entries\JournalHook;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsHook(NarrationController::PROTOCOL, JournalHook::AgentNarrated)]
 final class AgentNarratedTest extends TestCase

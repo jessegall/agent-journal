@@ -12,7 +12,7 @@ use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner sets an open run aside, keeping its step; a run that is not open is refused.

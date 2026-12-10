@@ -9,7 +9,7 @@ use App\Access\Commands\EnableUser\EnableUserCommand;
 use App\Records\Exceptions\RecordUnavailable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner enables a disabled account again by its address; an address no account has is refused.

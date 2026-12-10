@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The producer of a noun drafts a record from the caller's three answers, each up to 2000 characters of any script;

@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Bus;
 use App\Data\Attributes\Rules\OneLine;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Bus\OneLineTitle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A text marked OneLine passes with blanks and line breaks around it and fails with a line break between two words.

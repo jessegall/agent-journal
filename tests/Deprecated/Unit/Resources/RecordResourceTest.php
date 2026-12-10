@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Resources;
 use App\Messages\Models\Upload;
 use App\Skills\Models\Skill;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class RecordResourceTest extends TestCase
 {

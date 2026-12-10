@@ -13,7 +13,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * One receipt, the receipt of one target, or every receipt up to the last one seen is marked read; a receipt of

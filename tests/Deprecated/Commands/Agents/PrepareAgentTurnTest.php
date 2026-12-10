@@ -11,7 +11,7 @@ use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A turn request is bound to the agent's running session and admitted in one step: the first reserves the turn, the

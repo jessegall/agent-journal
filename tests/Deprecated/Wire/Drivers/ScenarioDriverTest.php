@@ -19,7 +19,7 @@ use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\Deprecated\Support\Wire\ScenarioWire;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[OverTheWire]
 #[TimeLimit(seconds: 45, reason: 'Two replay turns send native hooks and MCP calls through the application.')]

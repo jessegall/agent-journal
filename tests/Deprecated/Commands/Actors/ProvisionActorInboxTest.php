@@ -12,7 +12,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A new actor gets an ordinary inbox of its own with itself as its member, which the actor names as its default:

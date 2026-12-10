@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace Tests\Deprecated;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;

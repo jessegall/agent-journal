@@ -9,7 +9,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An actor joins an inbox and is attached to it; the inbox's address follows its new member set unless another inbox

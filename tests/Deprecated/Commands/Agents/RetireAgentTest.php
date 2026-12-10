@@ -8,7 +8,7 @@ use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Retiring an agent ends it for good: a parent's open delegated jobs end as failed and their children stop.

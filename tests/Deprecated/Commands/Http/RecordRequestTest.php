@@ -13,7 +13,7 @@ use App\Support\Reads\Dtos\ReadCount;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A finished request is kept in the request log, and the open request log page is told unless it was that page's own

@@ -13,7 +13,7 @@ use Tests\Fixtures\Resolvers\ContainerBuiltAgentReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use Tests\Machinery\Resolvers\TestsMachinery;
 
 #[TestsMachinery(ResolverFactory::class)]

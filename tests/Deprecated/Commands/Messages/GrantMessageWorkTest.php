@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\MessageWorkSetup;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every participating reader of a message gets its own grant, once; a reader whose policy answers another action, or

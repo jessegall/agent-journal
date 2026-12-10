@@ -10,7 +10,7 @@ use App\Processes\Queries\RunNotificationTargetQuery;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The recipient's receipts of the named targets are hidden, at most the limit, and its open views are notified; a

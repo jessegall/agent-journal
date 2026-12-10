@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Commands\Processes;
 use App\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A run marked stale keeps the reason it went stale for.

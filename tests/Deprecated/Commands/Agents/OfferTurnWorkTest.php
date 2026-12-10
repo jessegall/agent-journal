@@ -10,7 +10,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnOriginReceipt;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Work offered at a terminal turn's stop is taken by that turn: its origins are kept once on the turn.

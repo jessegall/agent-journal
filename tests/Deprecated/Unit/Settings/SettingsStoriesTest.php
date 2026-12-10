@@ -24,7 +24,7 @@ use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Deprecated\Support\Settings\ChangesReviewsSettings;
 use Tests\Deprecated\Support\TestId;
 use Tests\Deprecated\Support\UsesSecondConnection;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The settings stories the phase tests left partly shown: local keys per owner, an owner without settings, races

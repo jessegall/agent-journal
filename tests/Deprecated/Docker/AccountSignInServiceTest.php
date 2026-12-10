@@ -30,7 +30,7 @@ use Tests\Deprecated\Docker\Fixtures\TestBrowserSignIn;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A browser sign-in runs the driver's login in a container on the agent daemon: its page and code show, the code the

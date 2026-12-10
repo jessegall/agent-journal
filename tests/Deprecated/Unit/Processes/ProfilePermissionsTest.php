@@ -10,7 +10,7 @@ use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
 use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * What an agent may run comes from the profile its session was pinned to: the owner asking for another agent gets that

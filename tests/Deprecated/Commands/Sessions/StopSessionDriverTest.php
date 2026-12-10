@@ -11,7 +11,7 @@ use App\Sessions\Enums\DriverLifecycle;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Only the session's current generation is stopped; a stop of an older one changes nothing.

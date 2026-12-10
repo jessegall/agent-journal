@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Support;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Architecture\TestCase as ArchitectureTestCase;
 use Tests\Fixtures\Architecture\ResultsJudge;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The architecture tests' one assertion: every finding fails a whole run, and an affected run fails only on findings

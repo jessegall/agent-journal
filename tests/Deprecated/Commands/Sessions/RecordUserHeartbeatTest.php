@@ -8,7 +8,7 @@ use App\Sessions\Commands\RecordUserHeartbeat\RecordUserHeartbeatCommand;
 use App\Sessions\Models\UserPresence;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A signed-in user's page beats, and however often it beats the user keeps one presence with the time of the last.

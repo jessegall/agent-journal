@@ -11,7 +11,7 @@ use App\Skills\FileMarkdownExcerptReader;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\UsesTemporaryFolder;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A skill file becomes sections: its text under the # title is the purpose, each ## heading is one section, and a

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\States;
 
 use App\States\Dtos\ContextReceipt;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A context line counts as held only when the reply the driver received carries its words whole, as plain text or as

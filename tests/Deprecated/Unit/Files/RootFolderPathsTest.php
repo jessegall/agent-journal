@@ -10,7 +10,7 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\Files\RootFolderPathReader;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each root folder resolves to one real folder when it is used, and an absolute path is placed in the open root folder holding

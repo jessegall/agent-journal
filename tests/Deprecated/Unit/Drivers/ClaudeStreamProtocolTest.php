@@ -8,7 +8,7 @@ use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Enums\DriverFrameType;
 use Tests\Deprecated\Support\Drivers\DriverRecording;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A kept Claude Code, played from a real recording of Claude Code 2.1.336 on Haiku: its handshake makes it ready, each

@@ -14,7 +14,7 @@ use App\Agents\Models\AgentRestart;
 use App\Sessions\Data\TurnRequest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Failing a restart keeps its reason, and a restart that was applied already stays applied.

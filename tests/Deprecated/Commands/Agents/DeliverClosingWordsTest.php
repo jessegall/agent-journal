@@ -18,7 +18,7 @@ use App\States\Data\StackTarget;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A subagent's closing words go, in its own name, into the inbox it shares with its parent; an agent no other agent

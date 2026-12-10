@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Bus;
 
 use App\Bus\Contracts\Refusals\RefusalMapper;
 use RuntimeException;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A failure nothing names is shown with its correlation id; where a developer reads (local and testing) its details

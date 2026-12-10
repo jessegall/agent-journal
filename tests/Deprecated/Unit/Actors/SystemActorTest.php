@@ -11,7 +11,7 @@ use App\Actors\ActorStore;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Actors\SystemActor;
 use Tests\Deprecated\Support\Exceptions\SimulatedFailure;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal itself is an actor that only sends, that text from outside can never name, and that only trusted Core

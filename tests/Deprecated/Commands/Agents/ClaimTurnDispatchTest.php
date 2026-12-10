@@ -12,7 +12,7 @@ use App\Sessions\Models\TurnDispatch;
 use PhpOption\Option;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The dispatcher takes the turn due longest under a claim of its own, which holds it until the claim runs out.

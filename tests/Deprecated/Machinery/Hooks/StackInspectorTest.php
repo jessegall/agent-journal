@@ -10,7 +10,7 @@ use Tests\Fixtures\Hooks\SubjectId;
 use Tests\Deprecated\Support\CommittedHookStack;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(StackInspector::class)]
 final class StackInspectorTest extends TestCase

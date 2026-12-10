@@ -10,7 +10,7 @@ use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\SkillRequest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A request id is kept against the revision it wrote, with the digest of its input.

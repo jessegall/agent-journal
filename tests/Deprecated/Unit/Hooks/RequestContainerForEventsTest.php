@@ -8,7 +8,7 @@ use App\Bus\CurrentTransaction;
 use App\Support\Octane\RequestEventContainer;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Fixtures\Hooks\Octane\ContainerRecordingListener;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Under Octane each request runs in a sandbox of the application; a class listener the long-lived event dispatcher

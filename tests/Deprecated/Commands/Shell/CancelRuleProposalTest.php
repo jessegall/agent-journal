@@ -18,7 +18,7 @@ use App\Shell\Models\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The author cancels a proposal, and a cancelled proposal takes no new revision.

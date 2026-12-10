@@ -8,7 +8,7 @@ use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A file the user names on the command line is read through its root folder, read as named outside every root folder, and

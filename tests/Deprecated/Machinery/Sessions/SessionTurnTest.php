@@ -13,7 +13,7 @@ use App\Sessions\Models\TurnOriginReceipt;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session takes one live turn at a time: the same request reserved twice keeps one row and answers the second

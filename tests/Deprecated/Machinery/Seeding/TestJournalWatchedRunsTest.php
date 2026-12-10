@@ -13,7 +13,7 @@ use App\States\StackTransaction;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A watched run's supervisor start is held and recorded, its run is found by its output number, supervising a run another

@@ -15,7 +15,7 @@ use App\Support\Inputs\Data\HookIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\ProgramFixture;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Claude Code's Skill tool loads a skill the journal handed the session: the call runs unjudged, and once it finished

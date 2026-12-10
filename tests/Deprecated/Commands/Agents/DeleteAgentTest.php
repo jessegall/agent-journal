@@ -9,7 +9,7 @@ use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Deleting an agent retires it and takes it out of every list, while its row and sessions stay.

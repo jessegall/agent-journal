@@ -9,7 +9,7 @@ use App\Processes\Enums\OutputStream;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The test journal lets an agent's run go on past a quick command's wait, as a heartbeat after that wait records it.

@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Routes\Hooks;
 
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsRoute('POST', 'hooks.journal.terminal-wake')]
 final class TerminalWakeControllerJournalTerminalWakePostTest extends TestCase

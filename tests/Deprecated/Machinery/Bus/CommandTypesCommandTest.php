@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Machinery\Bus;
 
 use App\Console\Commands\CommandTypesCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMachinery(CommandTypesCommand::class)]
 final class CommandTypesCommandTest extends TestCase

@@ -9,7 +9,7 @@ use App\Projects\Jobs\RemoveProjectCheckout;
 use Illuminate\Support\Facades\Bus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Each worktree waiting to be removed gets its removal queued; a worktree that is not being removed gets none.

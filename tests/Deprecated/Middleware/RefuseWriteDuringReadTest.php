@@ -13,7 +13,7 @@ use App\Settings\Setting\SettingRegistry;
 use App\Support\Reads\ReadOnlyRange;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Before anything else checks it, every command run while something only reads is refused and writes nothing; once the

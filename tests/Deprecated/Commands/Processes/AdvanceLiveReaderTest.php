@@ -8,7 +8,7 @@ use App\Processes\Commands\AdvanceLiveReader\AdvanceLiveReaderCommand;
 use App\Processes\Dtos\SegmentKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A segment's live reader reads on from its position; a segment with no approved reader reads nothing.

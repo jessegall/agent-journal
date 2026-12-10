@@ -12,7 +12,7 @@ use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Exceptions\DriverNotReady;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A ready generation takes one turn and is busy with it; a second turn while it runs one is refused, so no prompt is

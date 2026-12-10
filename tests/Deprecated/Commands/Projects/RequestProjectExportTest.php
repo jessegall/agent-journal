@@ -10,7 +10,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectExportCatalogue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner asks for a folder of the machine under a name: it waits for the updater to bind it, and a name already

@@ -14,7 +14,7 @@ use App\Sessions\Data\TurnRequest;
 use PhpOption\Option;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A running agent whose settings changed restarts: while a turn runs the restart waits for it, a second change joins

@@ -18,7 +18,7 @@ use App\Sessions\Models\SessionToken;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A linked folder's launcher registers a new terminal chat: an agent in the folder's project with its own session on

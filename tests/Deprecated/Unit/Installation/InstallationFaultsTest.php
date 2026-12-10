@@ -12,7 +12,7 @@ use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Mockery;
 use Psr\Log\LoggerInterface;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal reads the updater's snapshot through its files: a valid file is the installation as observed, and a

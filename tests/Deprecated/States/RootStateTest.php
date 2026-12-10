@@ -25,7 +25,7 @@ use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\Seeding\SessionHook;
 use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\Deprecated\Support\TestText;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The root state on the real engine: at the bottom of every stack, it gives the agent the journal's guide at each

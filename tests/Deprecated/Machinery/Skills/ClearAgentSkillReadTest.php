@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session start leaves its agent with no skill read on record, a clear or a compaction keeps them, and another

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Engine\RunsEnginePasses;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The engine settles the timing checkpoints of a batch of frames in one statement, moves them on the next settlement,

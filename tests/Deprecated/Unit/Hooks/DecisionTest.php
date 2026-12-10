@@ -10,7 +10,7 @@ use App\States\Decisions\Exceptions\NoReplacementLine;
 use App\States\Decisions\Refused;
 use App\States\Decisions\StateReplyDecision;
 use Tests\Deprecated\Support\TestText;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class DecisionTest extends TestCase
 {

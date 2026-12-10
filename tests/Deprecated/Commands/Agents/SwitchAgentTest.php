@@ -14,7 +14,7 @@ use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner moves an agent to another driver, account or model: another model on the same account keeps the session,

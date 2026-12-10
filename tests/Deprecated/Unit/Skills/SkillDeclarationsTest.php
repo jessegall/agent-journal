@@ -15,7 +15,7 @@ use Tests\Fixtures\Domains\StraySkills\StraySkillsDomain;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Skills are declared like commands: Core first, then each domain or registered module through SkillProvider, with

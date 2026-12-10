@@ -14,7 +14,7 @@ use App\Shell\Models\RuleProposal;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A proof of the request's own reader approves the request's proposal; a proof that is not of that reader is refused

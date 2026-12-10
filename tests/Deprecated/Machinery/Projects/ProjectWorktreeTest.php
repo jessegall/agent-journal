@@ -9,7 +9,7 @@ use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectWorktree;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent's worktree is reserved on its own branch and path, becomes ready only on

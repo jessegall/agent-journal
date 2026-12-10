@@ -15,7 +15,7 @@ use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Deprecated\Support\RegistersNoteStates;
 use Tests\Deprecated\Support\SetsEventCachePath;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class StateEventRegistrationTest extends TestCase
 {

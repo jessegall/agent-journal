@@ -12,7 +12,7 @@ use App\Shell\Enums\StepType;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Processes\ClassifiesLines;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The planner lowers the tree admission judged: each child shell's segments take numbers of their own, and a form the

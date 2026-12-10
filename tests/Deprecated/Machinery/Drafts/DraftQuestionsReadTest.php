@@ -12,7 +12,7 @@ use App\Support\Exceptions\DraftBuilderMissing;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The questions of the draft producer of a noun; a noun with none is unavailable.

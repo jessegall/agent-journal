@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use TypeError;
 use Tests\Unit\Settings\SettingTypeUnit;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Files;
 
 use App\Support\ProjectCode;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Foundation permissions and discovery roots: the process's code reads cover the application's base path as

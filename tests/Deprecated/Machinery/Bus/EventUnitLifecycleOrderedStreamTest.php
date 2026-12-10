@@ -22,7 +22,7 @@ use Tests\Fixtures\Contracts\StagesProgress;
 use Tests\Fixtures\Contracts\StreamedRenameNoticed;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A handler's sends and the models' facts share one stream in the order they were made: L1, M, L2 and M1, L, M2 release

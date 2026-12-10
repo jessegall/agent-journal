@@ -17,7 +17,7 @@ use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner confirms the folder a command reported: it is asked for under an id its name gives, a number added when

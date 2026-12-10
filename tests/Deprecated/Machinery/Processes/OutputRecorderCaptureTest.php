@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every byte a segment writes is stored from byte zero on the private process-output disk, and the manifest notifies a

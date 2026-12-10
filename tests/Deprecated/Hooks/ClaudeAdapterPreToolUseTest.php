@@ -12,7 +12,7 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\ProgramFixture;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Claude Code's own subagents stay refused, played from recorded payloads: the parent's call of its Agent tool and a

@@ -11,7 +11,7 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent opens a request for an unknown command: opening twice gives the same request with its propose step, another

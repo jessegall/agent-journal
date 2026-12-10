@@ -9,7 +9,7 @@ use App\Http\Requests\Web\Exceptions\RouteValueMissing;
 use App\Http\Requests\Web\RouteValueReader;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A request reads a value of its route, and a request used on a route without that value throws instead of reading

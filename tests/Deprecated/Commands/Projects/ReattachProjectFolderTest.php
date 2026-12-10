@@ -13,7 +13,7 @@ use App\Projects\Jobs\PrepareProjectFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner brings a removed project's folder back: it is prepared again under a new operation and generation, while

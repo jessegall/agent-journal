@@ -11,7 +11,7 @@ use App\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A transaction runs with the options it is opened with, and they end with it.

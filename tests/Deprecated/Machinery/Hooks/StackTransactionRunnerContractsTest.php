@@ -11,7 +11,7 @@ use App\States\UserStack;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestId;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Domains reach the stack through three small contracts; each names the private Core class that does the work.

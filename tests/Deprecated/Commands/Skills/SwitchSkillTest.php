@@ -15,7 +15,7 @@ use App\Skills\Models\DisabledSkill;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner switches a skill off for the whole journal once and on again; the journal's own skill cannot be switched

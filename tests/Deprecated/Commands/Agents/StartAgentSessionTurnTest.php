@@ -9,7 +9,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Starting a session's turn marks the turn as starting.

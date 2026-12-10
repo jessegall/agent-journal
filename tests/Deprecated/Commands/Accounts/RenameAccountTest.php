@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Commands\Accounts;
 use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner gives an account another label, and each rename counts up its name revision; an agent may not.

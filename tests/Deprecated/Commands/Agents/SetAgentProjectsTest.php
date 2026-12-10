@@ -10,7 +10,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent is given a set of projects: it works in each from then on, its main one first; the same set again changes

@@ -17,7 +17,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(ChangeAgentProjectsCommand::class)]
 final class ChangeAgentProjectsTest extends TestCase

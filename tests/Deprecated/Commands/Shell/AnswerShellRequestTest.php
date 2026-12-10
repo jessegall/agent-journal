@@ -9,7 +9,7 @@ use App\Shell\Models\RuleProposal;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A proposal answers the shell request it was made for again; the request stays where its complete proposal moved it.

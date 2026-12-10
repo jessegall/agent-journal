@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\Agents\TestSession;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal makes a skill and builds it into a generation, checks a session's handed skills, and admits a process

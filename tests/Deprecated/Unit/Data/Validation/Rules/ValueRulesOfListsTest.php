@@ -11,7 +11,7 @@ use App\Data\Validation\Rules\SelectedFromRule;
 use App\Data\Validation\Rules\StrictlyOrderedRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Tests\Fixtures\Validation\RankedItem;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The rules a value class checks its lists with: items once each, a choice among a sibling list, a number at least a

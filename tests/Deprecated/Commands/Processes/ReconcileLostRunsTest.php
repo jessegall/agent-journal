@@ -18,7 +18,7 @@ use App\Projects\Dtos\ProjectSelection;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A silent run is lost with no status and incomplete capture, and a run that still beats is left alone.

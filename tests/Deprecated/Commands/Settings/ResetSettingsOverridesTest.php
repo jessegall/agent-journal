@@ -11,7 +11,7 @@ use App\Settings\Dtos\SubmittedSetting;
 use App\Settings\Enums\SettingSource;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner resets one group as one action: each changed setting takes its default again and the new revision is

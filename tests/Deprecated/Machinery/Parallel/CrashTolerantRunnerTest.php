@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Parallel;
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Parallel\CrashTolerantRunner;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A worker that dies on a fatal error fails its tests, and the run still runs and reports every other test.

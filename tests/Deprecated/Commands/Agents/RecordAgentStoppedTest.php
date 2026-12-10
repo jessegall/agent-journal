@@ -15,7 +15,7 @@ use App\States\Data\StackTarget;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * An agent's stop after a turn is recorded once: the journal notifies a child's parent in its own inbox once however

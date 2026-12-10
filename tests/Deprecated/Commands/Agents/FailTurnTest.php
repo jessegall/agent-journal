@@ -16,7 +16,7 @@ use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The queue worker fails a reserved turn whose container could not start, keeping why, and frees the session for its

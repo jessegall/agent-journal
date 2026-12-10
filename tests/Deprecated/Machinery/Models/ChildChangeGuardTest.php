@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Tests\Fixtures\ChildChanges\TurnMadeByHand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A child row is made, written and deleted only through its parent: its parent's generated create passes, and its own

@@ -12,7 +12,7 @@ use App\Sessions\Enums\SessionTurnStatus;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(ConfirmTurnStartCommand::class)]
 final class ConfirmTurnStartTest extends TestCase

@@ -20,7 +20,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\FakeMonotonicClock;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\StoppingSleeper;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The dispatcher starts each due turn in a child process of its own, and once stopped takes no more.

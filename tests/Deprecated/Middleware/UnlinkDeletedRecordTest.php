@@ -9,7 +9,7 @@ use App\Records\Models\Link;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 use Tests\Deprecated\Support\Bus\UsesRecordWrites;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsMiddleware(UnlinkDeletedRecord::class)]
 final class UnlinkDeletedRecordTest extends TestCase

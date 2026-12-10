@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Support;
 
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A test's application takes its configuration from what the process read once, not from the files again, and a

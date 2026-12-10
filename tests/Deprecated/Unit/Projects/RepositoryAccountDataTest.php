@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Projects;
 
 use App\Projects\Data\RepositoryAccountData;
 use Spatie\LaravelData\Optional;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A setup step shows the GitHub account with no page to manage it on, and keeps everything else the account holds.

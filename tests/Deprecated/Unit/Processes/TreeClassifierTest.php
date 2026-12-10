@@ -30,7 +30,7 @@ use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Tests\Deprecated\Support\TestText;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The tree classifier gives every segment its declared classes, every redirect and background job its own fact, and

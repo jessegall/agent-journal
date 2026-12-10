@@ -11,7 +11,7 @@ use App\Sessions\Jobs\StopIdleDriver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The starting generation becomes ready with the id of the session its provider resumes; a generation that is no

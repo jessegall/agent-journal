@@ -10,7 +10,7 @@ use App\Sessions\Jobs\StopDepartingSession;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The schedule queues the driver stop of a departing session again, and leaves a session that is not departing.

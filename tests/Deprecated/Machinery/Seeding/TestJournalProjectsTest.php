@@ -12,7 +12,7 @@ use App\Resolvers\Projects\ProjectResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The test journal makes a project and gives it back, exports folders as the installation's list names them, and

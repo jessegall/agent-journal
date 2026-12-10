@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The journal sends a named route as the user in place or as a guest, and a signed call as an agent's start or a host,

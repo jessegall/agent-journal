@@ -9,7 +9,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\LifecycleStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A segment nothing more will come from is lost.

@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Support;
 
 use App\Support\Reflection\Reflector;
 use Tests\Deprecated\Support\Exceptions\DomainNotBooted;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A core test boots no domain, so a class of a domain it reaches by a name built at run time refuses to load, while

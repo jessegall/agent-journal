@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Agents;
 
 use App\Agents\Dtos\TaggedReply;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A final reply command is recognised only at byte zero in its exact grammar: its two parameters in either order,

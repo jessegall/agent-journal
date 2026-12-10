@@ -14,7 +14,7 @@ use App\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A sign-in ends without signing in, with the status and reason the user is shown.

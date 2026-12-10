@@ -9,7 +9,7 @@ use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
 use App\Processes\Dtos\SegmentKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A user stops what a lost run left running, which marks the run stale; a run that is not lost has nothing to stop

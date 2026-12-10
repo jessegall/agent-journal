@@ -19,7 +19,7 @@ use App\States\StateLoading\RegisteredStateType;
 use App\States\Support\StateLoading\StateBuilder;
 use Carbon\CarbonImmutable;
 use Generator;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 final class FrameMomentReceiversTest extends TestCase
 {

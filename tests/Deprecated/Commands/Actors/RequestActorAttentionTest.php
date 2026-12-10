@@ -17,7 +17,7 @@ use App\States\StateBuilder;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Seeding\StateHandle;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A message sent to an inbox readies every other agent attached to it: the inbox's reading state goes on the agent's

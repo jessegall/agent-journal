@@ -13,7 +13,7 @@ use App\Shell\Dtos\ShippedReader;
 use App\Shell\Dtos\ToolVersionReader;
 use App\Shell\Enums\Outcome;
 use App\Shell\Rules\ShippedReaderCatalogue;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every shipped reader reads the samples it was proven on: a clean run passes, a run with findings is findings, and

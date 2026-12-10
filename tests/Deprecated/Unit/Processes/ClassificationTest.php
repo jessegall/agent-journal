@@ -17,7 +17,7 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 use Tests\Deprecated\Support\Processes\ParsesBashLines;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A classification unions the facts of its segments and redirects, keeps where each came from, and stays unknown while

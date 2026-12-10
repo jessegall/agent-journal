@@ -11,7 +11,7 @@ use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Models\MessageHandling;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(RecordReplyDeliveryCommand::class)]
 final class RecordReplyDeliveryTest extends TestCase

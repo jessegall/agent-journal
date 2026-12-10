@@ -15,7 +15,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A watched run stopped before its supervisor claims it is left alone, and one asked to stop at its claim never starts

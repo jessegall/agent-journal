@@ -16,7 +16,7 @@ use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Deprecated\Support\CountsQueries;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The reader gives each setting its stored override or its default without an actor, reads each owner's record once

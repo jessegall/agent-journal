@@ -16,7 +16,7 @@ use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Models\TurnOriginReceipt;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The queue worker admits a turn request once: it reserves the turn with its origins and shows the session starting;

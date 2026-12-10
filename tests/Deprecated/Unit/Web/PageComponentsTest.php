@@ -9,7 +9,7 @@ use App\Http\Pages\Login\LoginPage;
 use App\Support\ClientDeclarationSet;
 use InvalidArgumentException;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Inertia's page check reads the declared components by their domain name and today's pages by their file, and

@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Processes;
 use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Processes\Watched\WatchedHandshake;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A watched exec's real attached output, recorded from the agent daemon, is read back the same whatever pieces it

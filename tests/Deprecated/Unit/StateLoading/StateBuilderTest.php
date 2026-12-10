@@ -11,7 +11,7 @@ use App\States\Support\StateLoading\StateBuilder;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
 use Tests\Fixtures\Hooks\States\FinishedSubjectList;
 use Tests\Fixtures\Web\Types\BookcaseStatus;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * One builder makes every state from its saved values: what a state keeps comes back as it was saved, and what it is

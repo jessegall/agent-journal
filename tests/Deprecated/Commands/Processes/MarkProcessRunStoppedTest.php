@@ -8,7 +8,7 @@ use App\Processes\Commands\MarkProcessRunStopped\MarkProcessRunStoppedCommand;
 use App\Processes\Enums\LifecycleStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A run stops with its reason.

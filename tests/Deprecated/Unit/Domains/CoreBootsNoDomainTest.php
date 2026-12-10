@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Domains;
 
 use App\Domains\DomainRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A core test boots no domain: the registry holds none, no domain's provider is registered, and no domain listens to

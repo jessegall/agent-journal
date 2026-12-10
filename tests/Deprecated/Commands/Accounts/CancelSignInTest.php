@@ -15,7 +15,7 @@ use App\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner gives a running sign-in up; a sign-in that already ended stays as it ended.

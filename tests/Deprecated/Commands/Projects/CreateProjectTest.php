@@ -12,7 +12,7 @@ use App\Projects\Events\ProjectCreated;
 use App\Projects\Models\Project;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A project of a new key is made with its folder named after its label, and a second project of the same label gets

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The owner sets an agent's dispatch rights one at a time: journal dispatch off also turns native off, native needs

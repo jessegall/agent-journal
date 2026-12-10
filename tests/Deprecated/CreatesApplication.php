@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace Tests\Deprecated;
 
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;

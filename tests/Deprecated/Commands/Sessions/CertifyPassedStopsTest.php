@@ -11,7 +11,7 @@ use App\States\Engine\Engine\EngineAccess;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Engine\RunsEnginePasses;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The engine's sweep certifies the stops whose checks passed after their stop was answered, and leaves a failed or

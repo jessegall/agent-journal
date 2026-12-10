@@ -11,7 +11,7 @@ use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\Files\FileService;
 use App\Support\ProjectCode;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The application holds one FileService, shared by every class that asks for it; a test points a root folder at

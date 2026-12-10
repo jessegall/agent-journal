@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandTestRequestScan;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A command test runs its command; a request to a route, an MCP tool or a host belongs to the route or tool test.

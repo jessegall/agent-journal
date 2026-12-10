@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Domains;
 use App\Bus\Exceptions\InvalidListener;
 use App\Providers\DomainEventServiceProvider;
 use Tests\Deprecated\Support\SetsEventCachePath;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A cached boot reads the listeners from the events cache: a cache that holds no entry for the domain event provider

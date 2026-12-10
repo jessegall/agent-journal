@@ -11,7 +11,7 @@ use App\Processes\Models\SegmentRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A segment whose live read was missed, its last chunk too, is read to its end by the next catch-up scan, and a segment

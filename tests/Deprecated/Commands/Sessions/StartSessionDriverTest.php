@@ -11,7 +11,7 @@ use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Exceptions\DriverNotReady;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A session's first kept driver starts its first generation; a later start makes a new generation of the same driver

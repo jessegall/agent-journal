@@ -8,7 +8,7 @@ use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExpor
 use Illuminate\Support\Facades\File;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(RequestManagedProjectExportCommand::class)]
 final class RequestManagedProjectExportTest extends TestCase

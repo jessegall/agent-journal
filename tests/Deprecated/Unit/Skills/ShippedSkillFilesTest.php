@@ -14,7 +14,7 @@ use App\Skills\Shipped\ShellSkill;
 use App\Skills\Shipped\SkillsSkill;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Every skill core ships names its Markdown file and renders from it: its purpose and every ## heading of the file are

@@ -14,7 +14,7 @@ use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\Deprecated\Support\Wire\ScenarioWire;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 use Tests\Deprecated\Support\Entries\ToolCall;
 use Tests\Deprecated\Support\Entries\DeclaredCommandReader;
 

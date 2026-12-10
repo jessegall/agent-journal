@@ -16,7 +16,7 @@ use Closure;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A batch of thinking joins the turn the generation runs, once per sequence and up to the display limit on a whole

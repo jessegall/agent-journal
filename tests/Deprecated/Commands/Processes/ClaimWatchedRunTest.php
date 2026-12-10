@@ -8,7 +8,7 @@ use App\Processes\Commands\ClaimWatchedRun\ClaimWatchedRunCommand;
 use App\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A supervisor claims its run and gets the run's event key; a stale run is left unclaimed.

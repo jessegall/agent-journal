@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Files;
 use App\Support\Files\Dtos\Depth;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A list or walk descends one level by default and at most sixteen; any other depth is refused before a read.

@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Routes\Hooks;
 
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsRoute('POST', 'hooks.journal.agent-narrated')]
 final class NarrationControllerJournalAgentNarratedPostTest extends TestCase

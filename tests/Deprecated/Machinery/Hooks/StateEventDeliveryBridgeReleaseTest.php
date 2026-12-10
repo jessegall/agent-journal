@@ -27,7 +27,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RegistersNoteStates;
 use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\Deprecated\Support\TestActorFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A bridged fact raised inside a stack sibling's admission keeps that sibling's audience until it is released after

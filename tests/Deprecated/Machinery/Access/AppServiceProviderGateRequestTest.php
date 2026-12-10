@@ -13,7 +13,7 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * Under Octane each request runs in a copy of the worker's container with its own scoped actor; the Gate the worker

@@ -25,7 +25,7 @@ use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The catalogue's Data keep honest types on the wire: booleans stay booleans, decimals are text, whole-number choices

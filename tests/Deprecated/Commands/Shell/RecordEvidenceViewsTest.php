@@ -26,7 +26,7 @@ use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestRunAdmissionFactory;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A sample's evidence counts as read only after its envelope and every written stream were read; stream reads without

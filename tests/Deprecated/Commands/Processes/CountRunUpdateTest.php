@@ -9,7 +9,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Models\ProcessRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * A captured chunk counts its run's next live update, and a run that is gone counts nothing.

@@ -8,7 +8,7 @@ use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 #[TestsCommand(AdmitSessionProjectsCommand::class)]
 final class AdmitSessionProjectsTest extends TestCase

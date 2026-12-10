@@ -10,7 +10,7 @@ use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Tests\Fixtures\ChildPages\RequestPathActionSource;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
+use Tests\Deprecated\TestCase;
 
 /**
  * The registry lives across requests, so it makes each action source from the container of the request in hand, as a
