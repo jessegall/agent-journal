@@ -24,22 +24,6 @@ class ProcessRunResolver extends ModelResolver
     use ProcessRunResolverScopes;
 
     /**
-     * The runs whoever started them and whichever project is selected, for the journal's own work on a run.
-     */
-    public function acrossOwners(): static
-    {
-        return $this->within(self::scopeAcrossActors())->within(self::scopeAcrossProjects());
-    }
-
-    /**
-     * The runs with every segment of their output loaded.
-     */
-    public function withAllSegments(): static
-    {
-        return $this->within(self::scopeWithAllSegments());
-    }
-
-    /**
      * Whether the actor-and-project policy lets the reader read the whole run.
      *
      * @return ProcessRunResolver<bool>

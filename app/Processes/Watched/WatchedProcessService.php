@@ -97,7 +97,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = ProcessRunResolver::one($runId)->acrossOwners()->resolve();
+        $run = ProcessRunResolver::one($runId)->acrossActors()->acrossProjects()->resolve();
 
         $this->superviseClaimedRun($run);
     }

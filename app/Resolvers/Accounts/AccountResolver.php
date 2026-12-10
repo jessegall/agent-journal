@@ -26,14 +26,6 @@ class AccountResolver extends ModelResolver
     use AccountResolverScopes;
 
     /**
-     * The accounts an agent starts on by default.
-     */
-    public function startDefault(): static
-    {
-        return $this->within(self::scopeStartDefault());
-    }
-
-    /**
      * One page of the accounts, by label.
      *
      * @return AccountResolver<LengthAwarePaginator<int, Account>>

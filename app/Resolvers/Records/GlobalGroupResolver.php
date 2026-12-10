@@ -21,12 +21,4 @@ class GlobalGroupResolver extends ModelResolver
 {
     use GlobalGroupResolverIdeSupport;
     use GlobalGroupResolverScopes;
-
-    /**
-     * The journal's own group.
-     */
-    public function journal(): static
-    {
-        return $this->within(self::scopeJournal());
-    }
 }

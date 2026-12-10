@@ -24,14 +24,6 @@ class AgentSessionResolver extends ModelResolver
     use AgentSessionResolverScopes;
 
     /**
-     * The sessions that may still act.
-     */
-    public function running(): static
-    {
-        return $this->within(self::scopeRunning());
-    }
-
-    /**
      * Each account's newest sessions, newest first, by account id; at most the limit per account.
      *
      * @param  string|list<string>  ...$ids

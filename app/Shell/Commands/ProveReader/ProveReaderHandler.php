@@ -173,7 +173,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     {
         $flatRunIds = IdList::flatten($runIds);
 
-        $runs = ProcessRunResolver::collection($flatRunIds)->acrossOwners()->ignoringMissing()->resolve()->keyBy('id');
+        $runs = ProcessRunResolver::collection($flatRunIds)->acrossActors()->acrossProjects()->ignoringMissing()->resolve()->keyBy('id');
         $samples = [];
 
         foreach ($flatRunIds as $runId) {

@@ -21,12 +21,4 @@ class AgentStackRecordResolver extends ModelResolver
 {
     use AgentStackRecordResolverIdeSupport;
     use AgentStackRecordResolverScopes;
-
-    /**
-     * The stacks of every agent and session, for the engine, which works on all of them.
-     */
-    public function acrossEveryAgent(): static
-    {
-        return $this->within(self::scopeAcrossEveryAgent());
-    }
 }

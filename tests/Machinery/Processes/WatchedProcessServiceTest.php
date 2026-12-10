@@ -69,7 +69,7 @@ final class WatchedProcessServiceTest extends TestCase
 
         $this->app->make(WatchedProcessService::class)->supervise($runId);
 
-        $actual = ProcessRunResolver::one($runId)->acrossOwners()->resolve()->lifecycle;
+        $actual = ProcessRunResolver::one($runId)->acrossActors()->acrossProjects()->resolve()->lifecycle;
         $this->assertSame(
             LifecycleStatus::Stopped,
             $actual,

@@ -90,7 +90,7 @@ trait IssuesEvidenceRuns
         $permit->assertUsable($requestId, $this->classificationDigestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
-            return ProcessRunResolver::one($permit->process_run_id)->acrossOwners()->resolve();
+            return ProcessRunResolver::one($permit->process_run_id)->acrossActors()->acrossProjects()->resolve();
         }
 
         $this->checkedClassification(
