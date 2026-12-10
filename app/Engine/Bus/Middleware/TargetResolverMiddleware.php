@@ -52,7 +52,13 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
         $values = $this->valuesOf($command);
         $parameters = Reflector::of($handler)->method('handle')->parameters();
 
-        return array_map(fn (ReflectedParameter $parameter) => $this->argumentFor($parameter, $command, $values, $handler), $parameters);
+        $arguments = [];
+
+        foreach ($parameters as $parameter) {
+            $arguments[] = $this->argumentFor($parameter, $command, $values, $handler);
+        }
+
+        return $arguments;
     }
 
     /**
@@ -70,21 +76,19 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
             $value = $property->readFrom($command);
             $name = $property->name();
 
-            if ($property->hasAttribute(AuthenticatedActor::class)) {
-                $kind = $property->attribute(AuthenticatedActor::class)->kind;
-                $values['actor'] = $this->actorOf($command, $value, $kind);
+            foreach ($property->attributes(AuthenticatedActor::class)->first() as $authenticated) {
+                $values['actor'] = $this->actorOf($command, $value, $authenticated->type);
             }
 
-            if ($property->hasAttribute(Target::class)) {
-                $class = $property->attribute(Target::class)->class;
-                $resolved = $this->targetOf($command, $name, $class, $value);
+            foreach ($property->attributes(Target::class)->first() as $target) {
+                $resolved = $this->targetOf($command, $name, $target->class, $value);
                 $values[self::parameterName($name)] = $resolved;
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
 
-            if ($property->hasAttribute(Child::class)) {
+            foreach ($property->attributes(Child::class)->first() as $child) {
                 $children[$name] = [
-                    $property->attribute(Child::class)->class,
+                    $child->class,
                     $value,
                 ];
             }
@@ -95,7 +99,9 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
                 throw TargetUnresolved::childWithoutRoot($command::class, $name);
             }
 
-            /** @var class-string<ChildModel> $class */
+            /**
+             * @var class-string<ChildModel> $class
+             */
             $values[self::parameterName($name)] = $class::lockedUnder($root, $id);
         }
 
@@ -103,14 +109,14 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
     }
 
     /**
-     * The actor with the id, refused when it is not of the kind.
+     * The actor with the id, refused when it is not of the type.
      */
-    private function actorOf(Command $command, string $id, string $kind): Actor
+    private function actorOf(Command $command, string $id, string $type): Actor
     {
         $actor = new KeyedActor($id);
 
-        if (! $actor instanceof $kind) {
-            throw ActorRefused::notOfKind($command::class, $kind);
+        if (! $actor instanceof $type) {
+            throw ActorRefused::notOfType($command::class, $type);
         }
 
         return $actor;
@@ -122,7 +128,13 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
     private function targetOf(Command $command, string $property, string $class, mixed $value): mixed
     {
         if (is_array($value)) {
-            return array_map(fn (string $each) => $this->targetOf($command, $property, $class, $each), array_values($value));
+            $targets = [];
+
+            foreach ($value as $each) {
+                $targets[] = $this->targetOf($command, $property, $class, $each);
+            }
+
+            return $targets;
         }
 
         if (is_a($class, Actor::class, true)) {
@@ -133,7 +145,7 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
             return $class::lockedFind((string) $value);
         }
 
-        throw TargetUnresolved::unknownKind($command::class, $property, $class);
+        throw TargetUnresolved::unknownType($command::class, $property, $class);
     }
 
     /**

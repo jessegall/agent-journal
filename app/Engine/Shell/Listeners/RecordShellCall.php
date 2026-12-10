@@ -10,6 +10,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Processes;
+use App\Engine\States\Enums\HookMoment;
 
 /**
  * Records each shell command a run's hooks report: the hook before it creates the process, the one after finishes it.
@@ -23,10 +24,12 @@ final readonly class RecordShellCall
      */
     public function handle(HookCalled $call): void
     {
+        $moment = HookMoment::tryFrom($call->event);
+
         foreach ($call->shell as $shell) {
-            match ($call->event) {
-                'PreToolUse' => $this->create($call, $shell),
-                'PostToolUse' => $this->finish($call, $shell),
+            match ($moment) {
+                HookMoment::ToolRequested => $this->create($call, $shell),
+                HookMoment::ToolFinished => $this->finish($call, $shell),
                 default => null,
             };
         }

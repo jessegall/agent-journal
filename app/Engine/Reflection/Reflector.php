@@ -277,7 +277,9 @@ final class Reflector implements ReflectorContract
                 continue;
             }
 
-            if (! self::hasMatchingPropertyValues($property, $secondClass, $first, $second, $leftOut, $name)) {
+            $secondProperty = $secondClass->property($name);
+
+            if (! self::hasMatchingPropertyValues($property, $secondProperty, $first, $second, $leftOut)) {
                 return false;
             }
         }
@@ -1106,20 +1108,18 @@ final class Reflector implements ReflectorContract
     /**
      * Whether the property holds equal values in both objects, leaving out the paths given.
      *
-     * @param  self<object>  $secondClass
      * @param  list<string>  $leftOut
      */
     private static function hasMatchingPropertyValues(
         ReflectedProperty $property,
-        self $secondClass,
+        ReflectedProperty $secondProperty,
         object $first,
         object $second,
         array $leftOut,
-        string $name,
     ): bool {
         $firstValue = $property->readFrom($first);
-        $secondValue = $secondClass->property($name)->readFrom($second);
-        $leftOutBelow = self::leftOutBelow($leftOut, $name);
+        $secondValue = $secondProperty->readFrom($second);
+        $leftOutBelow = self::leftOutBelow($leftOut, $property->name());
 
         return self::valuesMatch($firstValue, $secondValue, $leftOutBelow);
     }
@@ -1201,7 +1201,9 @@ final class Reflector implements ReflectorContract
      */
     private function isDeclaredInstanceMethod(ReflectionMethod $method, string $class): bool
     {
-        return ! $method->isStatic() && ! $method->isConstructor() && $method->getDeclaringClass()->getName() === $class;
+        $isDeclaredHere = $method->getDeclaringClass()->getName() === $class;
+
+        return ! $method->isStatic() && ! $method->isConstructor() && $isDeclaredHere;
     }
 
     /**

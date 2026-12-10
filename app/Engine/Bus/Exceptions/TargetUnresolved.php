@@ -7,7 +7,7 @@ namespace App\Engine\Bus\Exceptions;
 use LogicException;
 
 /**
- * A command's target cannot be bound: a child without a root target, a target of an unknown kind, or a handle()
+ * A command's target cannot be bound: a child without a root target, a target of an unknown type, or a handle()
  * parameter the bus does not know how to fill.
  */
 final class TargetUnresolved extends LogicException
@@ -23,7 +23,7 @@ final class TargetUnresolved extends LogicException
     /**
      * Fails for a target that is neither a root model nor an actor.
      */
-    public static function unknownKind(string $command, string $property, string $class): self
+    public static function unknownType(string $command, string $property, string $class): self
     {
         return new self("{$command}::\${$property} targets {$class}, which is neither a root model nor an actor.");
     }
