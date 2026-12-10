@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 const PlanShowPage = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ PlanShowPage.definition = {
 
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 PlanShowPage.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ PlanShowPage.url = (args: { plan: string | number } | [plan: string | number ] |
 
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 PlanShowPage.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ PlanShowPage.get = (args: { plan: string | number } | [plan: string | number ] |
 
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 PlanShowPage.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ PlanShowPage.head = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 const PlanShowPageForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const PlanShowPageForm = (args: { plan: string | number } | [plan: string | numb
 
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 PlanShowPageForm.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ PlanShowPageForm.get = (args: { plan: string | number } | [plan: string | number
 
 /**
 * @see \Domain\Plans\Http\Pages\PlanShowPage::__invoke
-* @see domain/Plans/src/Http/Pages/PlanShowPage.php:30
+* @see domain/Plans/src/Http/Pages/PlanShowPage.php:38
 * @route '/plans/{plan}'
 */
 PlanShowPageForm.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

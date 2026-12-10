@@ -12,7 +12,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Core never names a domain, read as text in any file it is handed: a Domain\<Name> namespace, a domain/<Name> path or
- * a @domain/<name> frontend import, in code, strings, comments and docblocks alike. Each fault is "line<TAB>why". The
+ * a @domain/<name> frontend import, in code, strings, comments and docblocks alike. Each fault is "path:line<TAB>why". The
  * domains are the folders of the root's domain folder.
  *
  * @extends ArchitectureValidator<string>
@@ -39,13 +39,14 @@ final readonly class CoreNamesDomainValidator extends ArchitectureValidator
     public function collect(ParsedFile $file): array
     {
         $domains = $this->domains();
+        $relative = ltrim(substr($file->path, strlen(base_path())), '/');
         $faults = [];
 
         foreach (explode("\n", $file->code) as $index => $line) {
             $named = CoreDomainText::mentionedDomain($line, $domains);
 
             if ($named !== null) {
-                $faults[] = ($index + 1)."\tcore names the {$named} domain: reach it only through what it exports, and "
+                $faults[] = $relative.':'.($index + 1)."\tcore names the {$named} domain: reach it only through what it exports, and "
                     .'name it only in the composition files';
             }
         }
@@ -85,7 +86,7 @@ final readonly class CoreNamesDomainValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('core names no domain', ['tests/Deprecated/Fixtures/CoreDomainText', 'tests/Deprecated/Fixtures/CoreDomainModelNames'], ['7	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '10	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '12	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files']), new FixtureCase('a domain name is reported in core and its relation api and skipped in composition and generated caches', ['tests/Deprecated/Fixtures/CoreDomainText', 'tests/Deprecated/Fixtures/CoreDomainModelNames'], ['7	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '10	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '12	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files'])];
+                return [new FixtureCase('core names no domain', ['tests/Deprecated/Fixtures/CoreDomainText', 'tests/Deprecated/Fixtures/CoreDomainModelNames'], ['tests/Deprecated/Fixtures/CoreDomainTextSupport/DomainReference.php:8	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Deprecated/Fixtures/CoreDomainText/bootstrap/domains.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Deprecated/Fixtures/CoreDomainText/config/external.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Deprecated/Fixtures/CoreDomainText/tests/Support/DomainFixtureCall.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files']), new FixtureCase('a domain name is reported in core and its relation api and skipped in composition and generated caches', ['tests/Deprecated/Fixtures/CoreDomainText', 'tests/Deprecated/Fixtures/CoreDomainModelNames'], ['tests/Deprecated/Fixtures/CoreDomainTextSupport/DomainReference.php:8	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Deprecated/Fixtures/CoreDomainText/bootstrap/domains.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Deprecated/Fixtures/CoreDomainText/config/external.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files', 'tests/Deprecated/Fixtures/CoreDomainText/tests/Support/DomainFixtureCall.php:6	core names the External domain: reach it only through what it exports, and name it only in the composition files'])];
             }
         };
     }

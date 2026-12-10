@@ -7,7 +7,10 @@ namespace Domain\Plans;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskHandler;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
@@ -117,6 +120,16 @@ final readonly class PlansDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('plans.index', 'Plans', Icon::Plan),
+        );
     }
 
     // ----------[ Reads ]----------

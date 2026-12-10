@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 const TasksIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ TasksIndexPage.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 TasksIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TasksIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 TasksIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ TasksIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 TasksIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ TasksIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 const TasksIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const TasksIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 TasksIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ TasksIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get
 
 /**
 * @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
 * @route '/tasks'
 */
 TasksIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

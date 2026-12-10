@@ -7,7 +7,10 @@ namespace Domain\Memory;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryHandler;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
@@ -89,6 +92,16 @@ final readonly class MemoryDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('memories.index', 'Memories', Icon::Memory),
+        );
     }
 
     // ----------[ Reads ]----------

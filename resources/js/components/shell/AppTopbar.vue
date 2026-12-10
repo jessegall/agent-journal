@@ -9,13 +9,11 @@ import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
 import type { ShellData } from "@/generated/types/all";
 import { projectLabel, useProject } from "@/composables/useProject";
-import NotificationBell from "./NotificationBell.vue";
 import ProjectMenu from "./ProjectMenu.vue";
-import TopbarSearch from "./TopbarSearch.vue";
 
 defineProps<{ title: string; shell: ShellData }>();
 
-const { installation, viewer } = useAppContext();
+const { installation } = useAppContext();
 const appName = computed(() => installation.value.name);
 const { selected, projects } = useProject();
 const projectName = computed(() => selected.value === null ? null : projectLabel(selected.value, projects.value));
@@ -42,11 +40,9 @@ const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocus
         <span class="flex-1"></span>
         <div class="flex min-w-0 items-center gap-2" role="group" :aria-label="shell.actionsLabel">
             <ProjectMenu :shell="shell" />
-            <TopbarSearch :shell="shell" />
             <Button variant="icon" :aria-label="shell.commandsLabel" @click="isPaletteOpen = true"
                 ><Icon name="command" :size="13"
             /></Button>
-            <NotificationBell v-if="viewer.type !== 'guest'" />
             <IconButton
                 v-if="canFocus"
                 dense

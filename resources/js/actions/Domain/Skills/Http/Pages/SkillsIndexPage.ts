@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 const SkillsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SkillsIndexPage.definition = {
 
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 SkillsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SkillsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 SkillsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SkillsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 SkillsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SkillsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 const SkillsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SkillsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 SkillsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SkillsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \Domain\Skills\Http\Pages\SkillsIndexPage::__invoke
-* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:30
+* @see domain/Skills/src/Http/Pages/SkillsIndexPage.php:38
 * @route '/skills'
 */
 SkillsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Http\Controllers\Setup\SetupPageController;
@@ -20,4 +21,4 @@ Route::get('/settings', SettingsPage::class)->middleware('auth')->name('settings
 Route::get('/setup', SetupPageController::class)->middleware('guest')->name('setup');
 Route::post('/setup', CreateFirstUserController::class)->middleware('guest')->name('setup.store');
 Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
-Route::redirect('/', '/chats')->name('home');
+Route::get('/', HomeController::class)->middleware('auth')->name('home');

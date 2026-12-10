@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 const ChatsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ChatsIndexPage.definition = {
 
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 ChatsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ChatsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 ChatsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ChatsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 ChatsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ChatsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 const ChatsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ChatsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 ChatsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ChatsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get
 
 /**
 * @see \Domain\Chat\Http\Pages\ChatsIndexPage::__invoke
-* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:30
+* @see domain/Chat/src/Http/Pages/ChatsIndexPage.php:38
 * @route '/chats'
 */
 ChatsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

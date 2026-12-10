@@ -8,7 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use Illuminate\Container\Container;
 
 /**
- * The domains built on the engine, as bootstrap/engine-domains.php lists them by hand.
+ * The domains the journal runs, as config/journal.php lists them by their class.
  */
 final readonly class DomainRegistry
 {
@@ -18,27 +18,42 @@ final readonly class DomainRegistry
     public function __construct(private array $classes) {}
 
     /**
-     * The registry of the domains the bootstrap file lists.
-     */
-    public static function fromBootstrap(string $basePath): self
-    {
-        /**
-         * @var list<class-string<Domain>> $classes
-         */
-        $classes = require $basePath.'/bootstrap/engine-domains.php';
-
-        return new self($classes);
-    }
-
-    /**
-     * Each domain, made by the container.
+     * Each enabled domain whose required domains are enabled too, made by the container; a domain missing one is left
+     * out, and so is every domain that requires a domain left out.
      *
      * @return list<Domain>
      */
     public function domains(): array
     {
         $container = Container::getInstance();
+        $domains = array_map(static fn (string $class) => $container->make($class), $this->classes);
+        $isRemoving = true;
 
-        return array_map(static fn (string $class) => $container->make($class), $this->classes);
+        while ($isRemoving) {
+            $kept = [];
+
+            foreach ($domains as $domain) {
+                if (self::hasRequirementsAmong($domain, $domains)) {
+                    $kept[] = $domain;
+                }
+            }
+
+            $isRemoving = count($kept) < count($domains);
+            $domains = $kept;
+        }
+
+        return $domains;
+    }
+
+    /**
+     * Whether every domain the domain requires is among the domains kept so far.
+     *
+     * @param  list<Domain>  $domains
+     */
+    private static function hasRequirementsAmong(Domain $domain, array $domains): bool
+    {
+        $classes = array_map(static fn (Domain $kept): string => $kept::class, $domains);
+
+        return array_diff($domain->requires(), $classes) === [];
     }
 }

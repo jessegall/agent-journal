@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 const AgentsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AgentsIndexPage.definition = {
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 AgentsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AgentsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 AgentsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ AgentsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 AgentsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ AgentsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 const AgentsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const AgentsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 AgentsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ AgentsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentsIndexPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentsIndexPage.php:38
 * @route '/agents'
 */
 AgentsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

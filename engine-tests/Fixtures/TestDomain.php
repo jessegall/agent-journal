@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EngineTests\Fixtures;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Settings\Enums\SettingType;
@@ -72,5 +73,13 @@ final readonly class TestDomain implements Domain
     public function states(): array
     {
         return [ShelfRootState::class, ShelfCheckState::class, ShelfNoteState::class];
+    }
+
+    /**
+     * The test domain puts no page in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::none();
     }
 }

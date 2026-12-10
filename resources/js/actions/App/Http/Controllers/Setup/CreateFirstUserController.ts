@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:21
+* @see Http/Controllers/Setup/CreateFirstUserController.php:24
 * @route '/setup'
 */
 const CreateFirstUserController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateFirstUserController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:21
+* @see Http/Controllers/Setup/CreateFirstUserController.php:24
 * @route '/setup'
 */
 CreateFirstUserController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateFirstUserController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:21
+* @see Http/Controllers/Setup/CreateFirstUserController.php:24
 * @route '/setup'
 */
 CreateFirstUserController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateFirstUserController.post = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:21
+* @see Http/Controllers/Setup/CreateFirstUserController.php:24
 * @route '/setup'
 */
 const CreateFirstUserControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateFirstUserControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:21
+* @see Http/Controllers/Setup/CreateFirstUserController.php:24
 * @route '/setup'
 */
 CreateFirstUserControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

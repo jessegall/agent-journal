@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 const RuleShowPage = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RuleShowPage.definition = {
 
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 RuleShowPage.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RuleShowPage.url = (args: { rule: string | number } | [rule: string | number ] |
 
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 RuleShowPage.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ RuleShowPage.get = (args: { rule: string | number } | [rule: string | number ] |
 
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 RuleShowPage.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ RuleShowPage.head = (args: { rule: string | number } | [rule: string | number ] 
 
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 const RuleShowPageForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const RuleShowPageForm = (args: { rule: string | number } | [rule: string | numb
 
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 RuleShowPageForm.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ RuleShowPageForm.get = (args: { rule: string | number } | [rule: string | number
 
 /**
 * @see \Domain\Rules\Http\Pages\RuleShowPage::__invoke
-* @see domain/Rules/src/Http/Pages/RuleShowPage.php:30
+* @see domain/Rules/src/Http/Pages/RuleShowPage.php:38
 * @route '/rules/{rule}'
 */
 RuleShowPageForm.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

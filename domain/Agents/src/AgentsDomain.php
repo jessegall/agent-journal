@@ -7,7 +7,10 @@ namespace Domain\Agents;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Agents\Commands\CreateAgent\CreateAgentHandler;
@@ -97,6 +100,16 @@ final readonly class AgentsDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('agents.index', 'Agents', Icon::Agents),
+        );
     }
 
     // ----------[ Reads ]----------

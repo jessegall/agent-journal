@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 const ProjectsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ProjectsIndexPage.definition = {
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 ProjectsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ProjectsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 ProjectsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ProjectsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =>
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 ProjectsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ProjectsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> 
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 const ProjectsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ProjectsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 ProjectsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ProjectsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectsIndexPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectsIndexPage.php:38
 * @route '/projects'
 */
 ProjectsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

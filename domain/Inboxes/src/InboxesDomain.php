@@ -7,7 +7,10 @@ namespace Domain\Inboxes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberHandler;
 use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -134,6 +137,16 @@ final readonly class InboxesDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('inboxes.index', 'Inboxes', Icon::Speech),
+        );
     }
 
     // ----------[ Reads ]----------

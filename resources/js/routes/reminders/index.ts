@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 export const show = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.definition = {
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 show.url = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ show.url = (args: { reminder: string | number } | [reminder: string | number ] |
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 show.get = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ show.get = (args: { reminder: string | number } | [reminder: string | number ] |
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 show.head = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ show.head = (args: { reminder: string | number } | [reminder: string | number ] 
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 const showForm = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const showForm = (args: { reminder: string | number } | [reminder: string | numb
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 showForm.get = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ showForm.get = (args: { reminder: string | number } | [reminder: string | number
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 showForm.head = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

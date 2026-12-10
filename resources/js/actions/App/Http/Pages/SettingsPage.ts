@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 const SettingsPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SettingsPage.definition = {
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 SettingsPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SettingsPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 SettingsPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SettingsPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 SettingsPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SettingsPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 const SettingsPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SettingsPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 SettingsPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SettingsPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'>
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 SettingsPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

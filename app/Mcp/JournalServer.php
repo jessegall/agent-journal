@@ -11,6 +11,7 @@ use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\UpdateSettingTool;
+use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 
@@ -55,7 +56,7 @@ final class JournalServer extends Server
      */
     private static function domainTools(): array
     {
-        $domains = DomainRegistry::fromBootstrap(base_path())->domains();
+        $domains = Container::getInstance()->make(DomainRegistry::class)->domains();
         $tools = array_map(static fn (Domain $domain): array => $domain->mcpTools(), $domains);
 
         return array_values(array_merge(self::ENGINE_TOOLS, ...$tools));

@@ -4,7 +4,7 @@ import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@/echo";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
-import JournalLayout from "@layouts/JournalLayout.vue";
+import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
 // Signing in and the first-run setup come before anyone has signed in: they draw no frame.
 const PAGE_PREFIXES_WITHOUT_FRAME = ["login/", "setups/"];
@@ -33,7 +33,7 @@ if (!import.meta.env.SSR) {
 function layoutOf(name: string): DefineComponent | null {
     if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;
 
-    return JournalLayout as DefineComponent;
+    return AppSidebarLayout as DefineComponent;
 }
 
 void createInertiaApp({

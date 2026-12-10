@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Drivers\HookPayload;
 use App\Drivers\JsonHooks;
 
 /**
@@ -13,12 +14,8 @@ final readonly class Hooks extends JsonHooks
 {
     public const string PROVIDER = 'codex';
 
-    protected function outputOf(mixed $response): string
+    protected function outputOf(HookPayload $hook): string
     {
-        if (is_string($response)) {
-            return $response;
-        }
-
-        return '';
+        return $hook->responseText();
     }
 }

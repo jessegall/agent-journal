@@ -7,7 +7,10 @@ namespace Domain\Comments;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentHandler;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -89,6 +92,16 @@ final readonly class CommentsDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('comments.index', 'Comments', Icon::Records),
+        );
     }
 
     // ----------[ Reads ]----------

@@ -7,7 +7,10 @@ namespace Domain\Projects;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectHandler;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -89,6 +92,16 @@ final readonly class ProjectsDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('projects.index', 'Projects', Icon::Project),
+        );
     }
 
     // ----------[ Reads ]----------

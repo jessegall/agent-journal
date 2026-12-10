@@ -7,7 +7,10 @@ namespace Domain\Tasks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskHandler;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -98,6 +101,16 @@ final readonly class TasksDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('tasks.index', 'Tasks', Icon::Tasks),
+        );
     }
 
     // ----------[ Reads ]----------

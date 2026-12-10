@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Codex;
+
+use App\Drivers\JsonLine;
+
+/**
+ * One event `codex exec` printed as a JSON line, read by the questions the run asks of it.
+ */
+final readonly class ExecEvent
+{
+    private const string TYPE = 'type';
+
+    private const string THREAD_STARTED = 'thread.started';
+
+    private const string THREAD_ID = 'thread_id';
+
+    private const string ITEM_COMPLETED = 'item.completed';
+
+    private const string ITEM = 'item';
+
+    private const string AGENT_MESSAGE = 'agent_message';
+
+    private const string TEXT = 'text';
+
+    private const string TURN_COMPLETED = 'turn.completed';
+
+    private const string TURN_FAILED = 'turn.failed';
+
+    private const string ERROR = 'error';
+
+    private const string MESSAGE = 'message';
+
+    public function __construct(private JsonLine $line) {}
+
+    /**
+     * Makes an event from one line.
+     */
+    public static function fromText(string $text): self
+    {
+        return new self(JsonLine::fromText($text));
+    }
+
+    /**
+     * Whether the event says the thread started.
+     */
+    public function isThreadStarted(): bool
+    {
+        return $this->line->text(self::TYPE) === self::THREAD_STARTED;
+    }
+
+    /**
+     * The id of the thread the call runs in.
+     */
+    public function threadId(): string
+    {
+        return $this->line->text(self::THREAD_ID);
+    }
+
+    /**
+     * Whether the event is a finished agent message.
+     */
+    public function isAgentMessage(): bool
+    {
+        $isItem = $this->line->text(self::TYPE) === self::ITEM_COMPLETED;
+
+        return $isItem && $this->line->text(self::ITEM, self::TYPE) === self::AGENT_MESSAGE;
+    }
+
+    /**
+     * The text of a finished agent message.
+     */
+    public function agentText(): string
+    {
+        return $this->line->text(self::ITEM, self::TEXT);
+    }
+
+    /**
+     * Whether the event says the turn completed.
+     */
+    public function isTurnCompleted(): bool
+    {
+        return $this->line->text(self::TYPE) === self::TURN_COMPLETED;
+    }
+
+    /**
+     * Whether the event says the turn failed.
+     */
+    public function isTurnFailed(): bool
+    {
+        return $this->line->text(self::TYPE) === self::TURN_FAILED;
+    }
+
+    /**
+     * Whether the event ends the turn, completed or failed.
+     */
+    public function isTurnEnd(): bool
+    {
+        return $this->isTurnCompleted() || $this->isTurnFailed();
+    }
+
+    /**
+     * The message of a failed turn's error.
+     */
+    public function failureMessage(): string
+    {
+        return $this->line->text(self::ERROR, self::MESSAGE);
+    }
+}

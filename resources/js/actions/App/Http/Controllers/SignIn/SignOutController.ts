@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 const SignOutController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SignOutController.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 SignOutController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SignOutController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 SignOutController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SignOutController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 const SignOutControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SignOutControllerForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 SignOutControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

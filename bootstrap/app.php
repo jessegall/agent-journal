@@ -10,7 +10,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
 /*
- * The app as the engine runs it: each domain listed in bootstrap/engine-domains.php brings its own routes, listeners and
+ * The app as the engine runs it: each domain listed in config/journal.php brings its own routes, listeners and
  * migrations through the engine's service provider.
  */
 return Application::configure(basePath: dirname(__DIR__))

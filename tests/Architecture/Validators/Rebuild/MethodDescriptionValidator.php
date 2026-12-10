@@ -16,8 +16,9 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Every method of the rebuilt code says in a line of its doc comment what it does or gives back: the engine, the app's
- * pages, tools and drivers, and each rebuilt domain. A test method and a constructor need none, and a method that
- * overrides or implements a described one inherits its description. Each finding is "path:line<TAB>Class::method".
+ * pages, tools and drivers, and each rebuilt domain. A test method and a constructor need none, a method that
+ * overrides or implements a described one inherits its description, and one that implements a vendor's method needs
+ * only a doc comment, its tags enough. Each finding is "path:line<TAB>Class::method<TAB>what it needs".
  *
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
  * @phpstan-type Undescribed array{fact: 'undescribed', path: string, line: int, method: string}
@@ -59,11 +60,11 @@ final readonly class MethodDescriptionValidator extends ArchitectureValidator
             $class = $type->namespacedName?->toString() ?? '';
 
             foreach ($type->getMethods() as $method) {
-                $isUndescribed = ! self::isExempt($method) && ! self::isDescribed($method);
+                $need = self::needOf($file, $class, $method);
 
-                if ($isUndescribed && ! self::inheritsDescription($file, $class, $method->name->toString())) {
+                if ($need !== '') {
                     $name = ($type->name?->toString() ?? 'class@anonymous').'::'.$method->name->toString();
-                    $facts[] = ['fact' => 'undescribed', 'path' => $relative, 'line' => $method->getStartLine(), 'method' => $name];
+                    $facts[] = ['fact' => 'undescribed', 'path' => $relative, 'line' => $method->getStartLine(), 'method' => "{$name}\t{$need}"];
                 }
             }
         }
@@ -107,6 +108,55 @@ final readonly class MethodDescriptionValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Every method says in one line of its doc comment what it does or gives back: short, to the point.';
+    }
+
+    /**
+     * What the method still needs: "description" for one of the project's own, "doc comment" for one that implements a
+     * vendor's method, which its tags alone may document; nothing when it has what it needs.
+     */
+    private static function needOf(ParsedFile $file, string $class, ClassMethod $method): string
+    {
+        if (self::isExempt($method) || self::isDescribed($method)) {
+            return '';
+        }
+
+        $name = $method->name->toString();
+
+        if (self::inheritsDescription($file, $class, $name)) {
+            return '';
+        }
+
+        if (! self::implementsVendorMethod($file, $class, $name)) {
+            return 'description';
+        }
+
+        return $method->getDocComment() === null ? 'doc comment' : '';
+    }
+
+    /**
+     * Whether the method overrides or implements a method the project does not declare, such as Laravel's or PHP's.
+     */
+    private static function implementsVendorMethod(ParsedFile $file, string $class, string $method): bool
+    {
+        $reflector = $file->reflectorOf($class);
+
+        if ($reflector->isEmpty() || ! $reflector->get()->hasMethod($method)) {
+            return false;
+        }
+
+        $prototype = $reflector->get()->method($method)->prototype();
+
+        while ($prototype->isDefined()) {
+            $path = $prototype->get()->fileName()->getOrElse('');
+
+            if ($path === '' || str_contains($path, '/vendor/')) {
+                return true;
+            }
+
+            $prototype = $prototype->get()->prototype();
+        }
+
+        return false;
     }
 
     /**
@@ -211,12 +261,12 @@ final readonly class MethodDescriptionValidator extends ArchitectureValidator
             {
                 return [
                     new FixtureCase(
-                        'an undescribed method of a rebuilt domain is found, and a tag-only doc comment is no description',
+                        'a rebuilt domain\'s own method needs a description, a vendor\'s only a doc comment, and a contract\'s is inherited',
                         ['tests/Fixtures/MethodDescriptions'],
                         [
-                            "tests/Fixtures/MethodDescriptions/src/Shelf.php:28\tShelf::label",
-                            "tests/Fixtures/MethodDescriptions/src/Shelf.php:36\tShelf::books",
-                            "tests/Fixtures/MethodDescriptions/src/ShelvesDomain.php:11\tShelvesDomain::requires",
+                            "tests/Fixtures/MethodDescriptions/Shelf.php:30\tShelf::label\tdescription",
+                            "tests/Fixtures/MethodDescriptions/Shelf.php:38\tShelf::books\tdescription",
+                            "tests/Fixtures/MethodDescriptions/Shelf.php:45\tShelf::jsonSerialize\tdoc comment",
                         ],
                     ),
                 ];

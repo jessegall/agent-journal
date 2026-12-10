@@ -9,17 +9,17 @@ use App\Http\Data\ListFrameData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
+use App\Http\Data\PageActionSetData;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Inertia\Response;
 use Inertia\ResponseFactory;
-use Spatie\LaravelData\Optional;
-use PhpOption\Option;
 use PhpOption\None;
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageActionSetData;
+use PhpOption\Option;
+use Spatie\LaravelData\Optional;
 
 /**
  * A list page of a rebuilt domain, drawn by the Vue ListPageLayout. A page names its component, its title, the query

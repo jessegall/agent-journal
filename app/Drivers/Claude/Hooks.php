@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\HookPayload;
 use App\Drivers\JsonHooks;
 
 /**
@@ -13,11 +14,8 @@ final readonly class Hooks extends JsonHooks
 {
     public const string PROVIDER = 'claude';
 
-    protected function outputOf(mixed $response): string
+    protected function outputOf(HookPayload $hook): string
     {
-        $stdout = is_array($response) && is_string($response['stdout'] ?? null) ? $response['stdout'] : '';
-        $stderr = is_array($response) && is_string($response['stderr'] ?? null) ? $response['stderr'] : '';
-
-        return $stdout.$stderr;
+        return $hook->responseStdout().$hook->responseStderr();
     }
 }

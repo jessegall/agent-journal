@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 const DocumentsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ DocumentsIndexPage.definition = {
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 DocumentsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ DocumentsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 DocumentsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ DocumentsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 DocumentsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ DocumentsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 const DocumentsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const DocumentsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 DocumentsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ DocumentsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentsIndexPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentsIndexPage.php:38
 * @route '/documents'
 */
 DocumentsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

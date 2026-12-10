@@ -25,6 +25,16 @@ final readonly class JsonLine
     }
 
     /**
+     * Makes a line from an already decoded value.
+     *
+     * @param  array<array-key, mixed>  $value
+     */
+    public static function fromArray(array $value): self
+    {
+        return new self($value);
+    }
+
+    /**
      * The text at this path; empty when there is none.
      */
     public function text(string ...$path): string

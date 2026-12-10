@@ -7,7 +7,10 @@ namespace Domain\Scripts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Actors\ActorsDomain;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptHandler;
@@ -91,6 +94,16 @@ final readonly class ScriptsDomain implements Domain
     public function states(): array
     {
         return [ScriptsRootState::class];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('scripts.index', 'Scripts', Icon::Command),
+        );
     }
 
     // ----------[ Reads ]----------

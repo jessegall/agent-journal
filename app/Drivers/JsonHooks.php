@@ -19,8 +19,6 @@ use PhpOption\Some;
  */
 abstract readonly class JsonHooks implements ProviderHooks
 {
-    private const string SHELL_TOOL = 'Bash';
-
     private const int DENIED_EXIT_CODE = 2;
 
     /**
@@ -28,11 +26,9 @@ abstract readonly class JsonHooks implements ProviderHooks
      */
     public function callOf(array $payload): HookCall
     {
-        $event = self::textAt($payload, 'hook_event_name');
-        $toolName = self::textAt($payload, 'tool_name');
-        $shell = $this->shellCallOf($payload, $toolName);
+        $hook = HookPayload::fromArray($payload);
 
-        return new HookCall($event, $toolName, $shell, $payload);
+        return new HookCall($hook->eventName(), $hook->toolName(), $this->shellCallOf($hook), $payload);
     }
 
     /**
@@ -58,39 +54,19 @@ abstract readonly class JsonHooks implements ProviderHooks
     /**
      * What the shell tool printed, as this provider reports its tool response.
      */
-    abstract protected function outputOf(mixed $response): string;
+    abstract protected function outputOf(HookPayload $hook): string;
 
     /**
      * Gives the shell call the payload holds, or none when the tool is not the shell.
      *
-     * @param  array<string, mixed>  $payload
      * @return Option<ShellCall>
      */
-    private function shellCallOf(array $payload, string $toolName): Option
+    private function shellCallOf(HookPayload $hook): Option
     {
-        if ($toolName !== self::SHELL_TOOL) {
+        if (! $hook->isShellTool()) {
             return None::create();
         }
 
-        $input = is_array($payload['tool_input'] ?? null) ? $payload['tool_input'] : [];
-        $command = self::textAt($input, 'command');
-        $toolCallId = self::textAt($payload, 'tool_use_id');
-        $output = $this->outputOf($payload['tool_response'] ?? '');
-
-        return new Some(new ShellCall($toolCallId, $command, $output));
-    }
-
-    /**
-     * Gives the text at the key, or an empty text when there is none.
-     *
-     * @param  array<array-key, mixed>  $values
-     */
-    private static function textAt(array $values, string $key): string
-    {
-        if (is_string($values[$key] ?? null)) {
-            return $values[$key];
-        }
-
-        return '';
+        return new Some(new ShellCall($hook->toolCallId(), $hook->shellCommand(), $this->outputOf($hook)));
     }
 }

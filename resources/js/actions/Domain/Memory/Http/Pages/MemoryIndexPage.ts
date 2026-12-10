@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 const MemoryIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ MemoryIndexPage.definition = {
 
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 MemoryIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ MemoryIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 MemoryIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ MemoryIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 MemoryIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ MemoryIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 const MemoryIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const MemoryIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 MemoryIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ MemoryIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:30
+* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
 * @route '/memories'
 */
 MemoryIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

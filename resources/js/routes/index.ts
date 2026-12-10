@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 export const logout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ logout.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 logout.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ logout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 const logoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const logoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see Http/Controllers/SignIn/SignOutController.php:19
+* @see Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 logoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ logout.form = logoutForm
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -72,7 +72,7 @@ login.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 login.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -91,7 +91,7 @@ login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -101,7 +101,7 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -111,7 +111,7 @@ const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -121,7 +121,7 @@ loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 loginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -138,7 +138,7 @@ login.form = loginForm
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 export const settings = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -153,7 +153,7 @@ settings.definition = {
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 settings.url = (options?: RouteQueryOptions) => {
@@ -162,7 +162,7 @@ settings.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +172,7 @@ settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -182,7 +182,7 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -192,7 +192,7 @@ const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -202,7 +202,7 @@ settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Pages\SettingsPage::__invoke
-* @see Http/Pages/SettingsPage.php:18
+* @see Http/Pages/SettingsPage.php:21
 * @route '/settings'
 */
 settingsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -219,7 +219,7 @@ settings.form = settingsForm
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 export const setup = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -234,7 +234,7 @@ setup.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 setup.url = (options?: RouteQueryOptions) => {
@@ -243,7 +243,7 @@ setup.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 setup.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -253,7 +253,7 @@ setup.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 setup.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -263,7 +263,7 @@ setup.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 const setupForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -273,7 +273,7 @@ const setupForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 setupForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -283,7 +283,7 @@ setupForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:18
+* @see Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 setupForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -300,7 +300,7 @@ setup.form = setupForm
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:49
 * @route '/hooks/{provider}'
 */
 export const hooks = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -315,7 +315,7 @@ hooks.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:49
 * @route '/hooks/{provider}'
 */
 hooks.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -342,7 +342,7 @@ hooks.url = (args: { provider: string | number } | [provider: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:49
 * @route '/hooks/{provider}'
 */
 hooks.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -352,7 +352,7 @@ hooks.post = (args: { provider: string | number } | [provider: string | number ]
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:49
 * @route '/hooks/{provider}'
 */
 const hooksForm = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -362,7 +362,7 @@ const hooksForm = (args: { provider: string | number } | [provider: string | num
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:49
 * @route '/hooks/{provider}'
 */
 hooksForm.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -373,8 +373,8 @@ hooksForm.post = (args: { provider: string | number } | [provider: string | numb
 hooks.form = hooksForm
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 export const home = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -383,13 +383,13 @@ export const home = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 home.definition = {
-    methods: ["get","head","post","put","patch","delete","options","query"],
+    methods: ["get","head"],
     url: '/',
-} satisfies RouteDefinition<["get","head","post","put","patch","delete","options","query"]>
+} satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 home.url = (options?: RouteQueryOptions) => {
@@ -397,8 +397,8 @@ home.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -407,8 +407,8 @@ home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -417,68 +417,8 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-home.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: home.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-home.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
-    url: home.url(options),
-    method: 'put',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-home.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
-    url: home.url(options),
-    method: 'patch',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-home.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
-    url: home.url(options),
-    method: 'delete',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-home.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
-    url: home.url(options),
-    method: 'options',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-home.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({
-    url: home.url(options),
-    method: 'query',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 const homeForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -487,8 +427,8 @@ const homeForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 homeForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -497,8 +437,8 @@ homeForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\HomeController::__invoke
+* @see Http/Controllers/HomeController.php:25
 * @route '/'
 */
 homeForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -509,91 +449,6 @@ homeForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         }
     }),
     method: 'get',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-homeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: home.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-homeForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: home.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'PUT',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'post',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-homeForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: home.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'PATCH',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'post',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-homeForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: home.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'DELETE',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'post',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-homeForm.options = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: home.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'OPTIONS',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/'
-*/
-homeForm.query = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: home.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'QUERY',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'post',
 })
 
 home.form = homeForm

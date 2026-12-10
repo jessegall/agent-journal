@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 const ScriptsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ScriptsIndexPage.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 ScriptsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ScriptsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 ScriptsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ScriptsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => 
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 ScriptsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ScriptsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 const ScriptsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ScriptsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 ScriptsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ScriptsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
 * @route '/scripts'
 */
 ScriptsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

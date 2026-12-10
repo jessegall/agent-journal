@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 const ReminderShowPage = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ReminderShowPage.definition = {
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 ReminderShowPage.url = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReminderShowPage.url = (args: { reminder: string | number } | [reminder: string 
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 ReminderShowPage.get = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ReminderShowPage.get = (args: { reminder: string | number } | [reminder: string 
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 ReminderShowPage.head = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ReminderShowPage.head = (args: { reminder: string | number } | [reminder: string
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 const ReminderShowPageForm = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ReminderShowPageForm = (args: { reminder: string | number } | [reminder: s
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 ReminderShowPageForm.get = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ReminderShowPageForm.get = (args: { reminder: string | number } | [reminder: str
 
 /**
 * @see \Domain\Reminders\Http\Pages\ReminderShowPage::__invoke
-* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:30
+* @see domain/Reminders/src/Http/Pages/ReminderShowPage.php:38
 * @route '/reminders/{reminder}'
 */
 ReminderShowPageForm.head = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

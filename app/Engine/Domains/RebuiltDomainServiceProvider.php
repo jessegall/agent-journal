@@ -51,7 +51,8 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(DomainRegistry::class, fn () => DomainRegistry::fromBootstrap($this->app->basePath()));
+        $this->app->singleton(DomainRegistry::class);
+        $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ReflectorCache::class);
         $this->app->singleton(ReflectorFactory::class, CachedReflectorFactory::class);

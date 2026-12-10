@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 const DocumentShowPage = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ DocumentShowPage.definition = {
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 DocumentShowPage.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ DocumentShowPage.url = (args: { document: string | number } | [document: string 
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 DocumentShowPage.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ DocumentShowPage.get = (args: { document: string | number } | [document: string 
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 DocumentShowPage.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ DocumentShowPage.head = (args: { document: string | number } | [document: string
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 const DocumentShowPageForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const DocumentShowPageForm = (args: { document: string | number } | [document: s
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 DocumentShowPageForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ DocumentShowPageForm.get = (args: { document: string | number } | [document: str
 
 /**
 * @see \Domain\Documents\Http\Pages\DocumentShowPage::__invoke
-* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:30
+* @see domain/Documents/src/Http/Pages/DocumentShowPage.php:38
 * @route '/documents/{document}'
 */
 DocumentShowPageForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

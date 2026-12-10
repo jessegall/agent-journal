@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 const QuestionShowPage = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ QuestionShowPage.definition = {
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 QuestionShowPage.url = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ QuestionShowPage.url = (args: { question: string | number } | [question: string 
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 QuestionShowPage.get = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ QuestionShowPage.get = (args: { question: string | number } | [question: string 
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 QuestionShowPage.head = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ QuestionShowPage.head = (args: { question: string | number } | [question: string
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 const QuestionShowPageForm = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const QuestionShowPageForm = (args: { question: string | number } | [question: s
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 QuestionShowPageForm.get = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ QuestionShowPageForm.get = (args: { question: string | number } | [question: str
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionShowPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionShowPage.php:38
 * @route '/questions/{question}'
 */
 QuestionShowPageForm.head = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -24,6 +24,7 @@ final class CoreDomainText
      */
     private const array COMPOSITION = [
         'bootstrap/domains.php',
+        'config/journal.php',
         'bootstrap/providers.php',
         'bootstrap/app.php',
         'config/auth.php',
@@ -79,21 +80,16 @@ final class CoreDomainText
      */
     public static function mentionedDomain(string $line, array $domains): string|null
     {
-        $hasChatWord = self::namesChatWord($line);
         $hasDomainPath = str_contains($line, 'Domain\\') || str_contains($line, 'domain/');
 
-        if (! $hasChatWord && ! $hasDomainPath) {
+        if (! $hasDomainPath) {
             return null;
         }
 
         foreach ($domains as $domain) {
             $lower = strtolower($domain);
 
-            if ($domain === 'Chat' && $hasChatWord) {
-                return $domain;
-            }
-
-            if ($hasDomainPath && preg_match('#Domain\\\\+'.$domain.'\b|domain/'.$domain.'\b|@domain/'.$lower.'\b#', $line) === 1) {
+            if (preg_match('#Domain\\\\+'.$domain.'\b|domain/'.$domain.'\b|@domain/'.$lower.'\b#', $line) === 1) {
                 return $domain;
             }
         }

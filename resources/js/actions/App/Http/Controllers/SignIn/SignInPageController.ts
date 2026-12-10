@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 const SignInPageController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SignInPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 SignInPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SignInPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 SignInPageController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SignInPageController.get = (options?: RouteQueryOptions): RouteDefinition<'get'>
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 SignInPageController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SignInPageController.head = (options?: RouteQueryOptions): RouteDefinition<'head
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 const SignInPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SignInPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 SignInPageControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SignInPageControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\SignIn\SignInPageController::__invoke
-* @see Http/Controllers/SignIn/SignInPageController.php:15
+* @see Http/Controllers/SignIn/SignInPageController.php:18
 * @route '/login'
 */
 SignInPageControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

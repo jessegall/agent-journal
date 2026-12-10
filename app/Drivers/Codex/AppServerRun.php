@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Drivers\JsonLine;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStart;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -15,15 +14,6 @@ use App\Engine\Drivers\Enums\DriverOutputType;
  */
 final class AppServerRun extends JsonLinesRun
 {
-    private const string CLIENT_NAME = 'agent-journal';
-
-    private const string CLIENT_VERSION = '6';
-
-    private const array POLICY = [
-        'approvalPolicy' => 'never',
-        'sandbox' => 'danger-full-access',
-    ];
-
     private string $threadId = '';
 
     /**
@@ -31,29 +21,17 @@ final class AppServerRun extends JsonLinesRun
      */
     public function initialize(DriverStart $start): void
     {
-        $client = ['clientInfo' => [
-            'name' => self::CLIENT_NAME,
-            'version' => self::CLIENT_VERSION,
-        ]];
+        $this->writeJson(AppServerRequest::initialize());
+        $this->answerTo(AppServerRequest::INITIALIZE_ID);
+        $this->writeJson(AppServerRequest::initialized());
 
-        $this->request('initialize', 'initialize', $client);
-        $this->answerTo('initialize');
-        $this->writeJson(['method' => 'initialized']);
-
-        $resumed = $start->resumedSessionId->map(self::resumeOf(...));
-        [$method, $params] = $resumed->getOrElse(['thread/start', self::newThreadOf($start)]);
-        $this->request('thread', $method, $params);
-        $this->threadId = $this->answerTo('thread')->text('result', 'thread', 'id');
+        $this->writeJson($this->threadRequestOf($start));
+        $this->threadId = $this->answerTo(AppServerRequest::THREAD_ID)->threadId();
     }
 
     public function send(string $prompt): void
     {
-        $input = [[
-            'type' => 'text',
-            'text' => $prompt,
-        ]];
-
-        $this->request('turn', 'turn/start', ['threadId' => $this->threadId, 'input' => $input]);
+        $this->writeJson(AppServerRequest::startTurn($this->threadId, $prompt));
         $this->readTurn();
     }
 
@@ -63,21 +41,39 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
-     * The answer to the request with this id; an empty line once the program has ended.
+     * Gives the request that resumes the start's thread, or opens a new one.
+     *
+     * @return array<string, mixed>
      */
-    private function answerTo(string $id): JsonLine
+    private function threadRequestOf(DriverStart $start): array
+    {
+        $resumed = $start->resumedSessionId->map(AppServerRequest::resumeThread(...));
+
+        return $resumed->getOrCall(static fn (): array => AppServerRequest::startThread($start));
+    }
+
+    /**
+     * The answer to the request with this id; an empty message once the program has ended.
+     */
+    private function answerTo(string $id): AppServerMessage
     {
         while (true) {
             $line = $this->readJson();
 
-            if ($line->isEmpty() || $line->get()->text('id') === $id) {
-                return $line->getOrElse(JsonLine::fromText('{}'));
+            if ($line->isEmpty()) {
+                return AppServerMessage::empty();
+            }
+
+            $message = AppServerMessage::of($line->get());
+
+            if ($message->isAnswerTo($id)) {
+                return $message;
             }
         }
     }
 
     /**
-     * Reads a turn's lines, delivering each finished agent message, until the turn completes or the program ends.
+     * Reads a turn's messages, delivering each finished agent message, until the turn completes or the program ends.
      */
     private function readTurn(): void
     {
@@ -90,16 +86,15 @@ final class AppServerRun extends JsonLinesRun
                 return;
             }
 
-            $line = $read->get();
-            $method = $line->text('method');
+            $message = AppServerMessage::of($read->get());
 
-            if ($method === 'item/completed' && $line->text('params', 'item', 'type') === 'agentMessage') {
-                $lastText = $line->text('params', 'item', 'text');
+            if ($message->isAgentMessage()) {
+                $lastText = $message->agentText();
                 $this->deliver(DriverOutputType::Text, $lastText);
             }
 
-            if ($method === 'turn/completed') {
-                $this->endTurn($line, $lastText);
+            if ($message->isTurnCompleted()) {
+                $this->endTurn($message, $lastText);
 
                 return;
             }
@@ -109,51 +104,10 @@ final class AppServerRun extends JsonLinesRun
     /**
      * Delivers the turn's end as completed or failed, with the last text.
      */
-    private function endTurn(JsonLine $line, string $lastText): void
+    private function endTurn(AppServerMessage $message, string $lastText): void
     {
-        $isCompleted = $line->text('params', 'turn', 'status') === 'completed';
-        $type = $isCompleted ? DriverOutputType::TurnCompleted : DriverOutputType::TurnFailed;
+        $type = $message->isTurnSuccessful() ? DriverOutputType::TurnCompleted : DriverOutputType::TurnFailed;
 
         $this->deliver($type, $lastText);
-    }
-
-    /**
-     * Writes a request with its id, method and parameters to the program.
-     *
-     * @param  array<string, mixed>  $params
-     */
-    private function request(string $id, string $method, array $params): void
-    {
-        $this->writeJson(['id' => $id, 'method' => $method, 'params' => $params]);
-    }
-
-    /**
-     * Gives the method and parameters that resume a thread.
-     *
-     * @return array{string, array<string, mixed>}
-     */
-    private static function resumeOf(string $threadId): array
-    {
-        return [
-            'thread/resume',
-            [
-                'threadId' => $threadId,
-                ...self::POLICY,
-            ],
-        ];
-    }
-
-    /**
-     * Gives the parameters that open a new thread for the start.
-     *
-     * @return array<string, mixed>
-     */
-    private static function newThreadOf(DriverStart $start): array
-    {
-        return [
-            'model' => $start->model,
-            'cwd' => $start->workingDirectory,
-            ...self::POLICY,
-        ];
     }
 }

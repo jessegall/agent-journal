@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 const RemindersIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RemindersIndexPage.definition = {
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 RemindersIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RemindersIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 RemindersIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ RemindersIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 RemindersIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ RemindersIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 const RemindersIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const RemindersIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 RemindersIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ RemindersIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \Domain\Reminders\Http\Pages\RemindersIndexPage::__invoke
-* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:30
+* @see domain/Reminders/src/Http/Pages/RemindersIndexPage.php:38
 * @route '/reminders'
 */
 RemindersIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

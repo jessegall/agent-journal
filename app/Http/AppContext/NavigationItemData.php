@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\AppContext;
+
+use App\Http\Enums\Icon;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+
+/**
+ * One entry of the side navigation: its label and icon, the address it opens, and the group it stands in.
+ */
+final class NavigationItemData extends Data
+{
+    /**
+     * @param  list<NavigationItemData>  $children
+     */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        #[DataCollectionOf(NavigationItemData::class)]
+        public readonly array $children,
+        public readonly bool $isAtBottom,
+        public readonly bool $isCounted,
+        public readonly bool $isInSidebar,
+        public readonly Icon $icon,
+        public readonly string $url,
+        public readonly string $group,
+    ) {}
+}

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 const NotificationShowPage = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ NotificationShowPage.definition = {
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 NotificationShowPage.url = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ NotificationShowPage.url = (args: { notification: string | number } | [notificat
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 NotificationShowPage.get = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ NotificationShowPage.get = (args: { notification: string | number } | [notificat
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 NotificationShowPage.head = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ NotificationShowPage.head = (args: { notification: string | number } | [notifica
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 const NotificationShowPageForm = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const NotificationShowPageForm = (args: { notification: string | number } | [not
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 NotificationShowPageForm.get = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ NotificationShowPageForm.get = (args: { notification: string | number } | [notif
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationShowPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationShowPage.php:38
 * @route '/notifications/{notification}'
 */
 NotificationShowPageForm.head = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

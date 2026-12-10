@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 const RulesIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RulesIndexPage.definition = {
 
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 RulesIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RulesIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 RulesIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ RulesIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 RulesIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ RulesIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 const RulesIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const RulesIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 RulesIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ RulesIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get
 
 /**
 * @see \Domain\Rules\Http\Pages\RulesIndexPage::__invoke
-* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:30
+* @see domain/Rules/src/Http/Pages/RulesIndexPage.php:38
 * @route '/rules'
 */
 RulesIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

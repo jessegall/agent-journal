@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 const InboxesIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ InboxesIndexPage.definition = {
 
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 InboxesIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ InboxesIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 InboxesIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ InboxesIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => 
 
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 InboxesIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ InboxesIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =
 
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 const InboxesIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const InboxesIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 InboxesIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ InboxesIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:30
+* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
 * @route '/inboxes'
 */
 InboxesIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

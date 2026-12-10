@@ -7,6 +7,7 @@ namespace Domain\Actors;
 use App\Engine\Actors\Contracts\Actor as ActorContract;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Actors\Commands\CreateActor\CreateActorCommand;
@@ -102,5 +103,13 @@ final readonly class ActorsDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::none();
     }
 }

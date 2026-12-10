@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 const ProfileShowPage = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ProfileShowPage.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 ProfileShowPage.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ProfileShowPage.url = (args: { profile: string | number } | [profile: string | n
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 ProfileShowPage.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ProfileShowPage.get = (args: { profile: string | number } | [profile: string | n
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 ProfileShowPage.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ProfileShowPage.head = (args: { profile: string | number } | [profile: string | 
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 const ProfileShowPageForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ProfileShowPageForm = (args: { profile: string | number } | [profile: stri
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 ProfileShowPageForm.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ProfileShowPageForm.get = (args: { profile: string | number } | [profile: string
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfileShowPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfileShowPage.php:38
 * @route '/profiles/{profile}'
 */
 ProfileShowPageForm.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

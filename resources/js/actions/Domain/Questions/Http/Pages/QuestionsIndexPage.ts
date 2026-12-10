@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 const QuestionsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ QuestionsIndexPage.definition = {
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 QuestionsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ QuestionsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 QuestionsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ QuestionsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 QuestionsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ QuestionsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 const QuestionsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const QuestionsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 QuestionsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ QuestionsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \Domain\Questions\Http\Pages\QuestionsIndexPage::__invoke
-* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:30
+* @see domain/Questions/src/Http/Pages/QuestionsIndexPage.php:38
 * @route '/questions'
 */
 QuestionsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

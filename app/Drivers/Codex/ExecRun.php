@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Drivers\JsonLine;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -25,11 +24,6 @@ final class ExecRun extends OneShotRun
     ];
 
     private const string PROMPT_FROM_INPUT = '-';
-
-    private const array TURN_ENDS = [
-        'turn.completed',
-        'turn.failed',
-    ];
 
     private string $lastText = '';
 
@@ -72,18 +66,25 @@ final class ExecRun extends OneShotRun
         $this->lastText = '';
 
         foreach (self::linesOf($connection) as $text) {
-            $line = JsonLine::fromText($text);
-            $type = $line->text('type');
+            $event = ExecEvent::fromText($text);
 
-            match ($type) {
-                'thread.started' => $this->sessionId = $line->text('thread_id'),
-                'item.completed' => $this->deliverMessage($line),
-                'turn.completed' => $this->deliver(DriverOutputType::TurnCompleted, $this->lastText),
-                'turn.failed' => $this->deliver(DriverOutputType::TurnFailed, $line->text('error', 'message')),
-                default => null,
-            };
+            if ($event->isThreadStarted()) {
+                $this->sessionId = $event->threadId();
+            }
 
-            if (in_array($type, self::TURN_ENDS, true)) {
+            if ($event->isAgentMessage()) {
+                $this->deliverMessage($event);
+            }
+
+            if ($event->isTurnCompleted()) {
+                $this->deliver(DriverOutputType::TurnCompleted, $this->lastText);
+            }
+
+            if ($event->isTurnFailed()) {
+                $this->deliver(DriverOutputType::TurnFailed, $event->failureMessage());
+            }
+
+            if ($event->isTurnEnd()) {
                 return;
             }
         }
@@ -92,13 +93,11 @@ final class ExecRun extends OneShotRun
     }
 
     /**
-     * Delivers an agent message line as output and keeps its text.
+     * Delivers an agent message as output and keeps its text.
      */
-    private function deliverMessage(JsonLine $line): void
+    private function deliverMessage(ExecEvent $event): void
     {
-        if ($line->text('item', 'type') === 'agent_message') {
-            $this->lastText = $line->text('item', 'text');
-            $this->deliver(DriverOutputType::Text, $this->lastText);
-        }
+        $this->lastText = $event->agentText();
+        $this->deliver(DriverOutputType::Text, $this->lastText);
     }
 }

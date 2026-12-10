@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Drivers\JsonLine;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
 
@@ -22,19 +21,14 @@ final class StreamJsonRun extends JsonLinesRun
     public function initialize(string $sessionId): void
     {
         $this->sessionId = $sessionId;
-        $this->writeJson(self::controlRequest('initialize'));
-        $this->readUntil('control_response');
+        $this->writeJson(StreamJsonRequest::initialize());
+        $this->readUntil(StreamJsonEventType::ControlResponse);
     }
 
     public function send(string $prompt): void
     {
-        $message = [
-            'role' => 'user',
-            'content' => $prompt,
-        ];
-
-        $this->writeJson(['type' => 'user', 'session_id' => '', 'parent_tool_use_id' => null, 'message' => $message]);
-        $this->readUntil('result');
+        $this->writeJson(StreamJsonRequest::prompt($prompt));
+        $this->readUntil(StreamJsonEventType::Result);
     }
 
     public function sessionId(): string
@@ -43,25 +37,27 @@ final class StreamJsonRun extends JsonLinesRun
     }
 
     /**
-     * Reads lines, delivering the assistant's text and the turn's result, until a line of this type or the end.
+     * Reads events, delivering the assistant's text and the turn's result, until one of this type or the end.
      */
-    private function readUntil(string $type): void
+    private function readUntil(StreamJsonEventType $type): void
     {
-        foreach ($this->linesUntil($type) as $line) {
-            match ($line->text('type')) {
-                'assistant' => $this->deliverText($line),
-                'result' => $this->deliverResult($line),
-                default => null,
-            };
+        foreach ($this->eventsUntil($type) as $event) {
+            if ($event->isAssistant()) {
+                $this->deliverTexts($event);
+            }
+
+            if ($event->isResult()) {
+                $this->deliverResult($event);
+            }
         }
     }
 
     /**
-     * Reads the program's JSON lines until one of the given type comes, then stops.
+     * Reads the program's events until one of the given type comes, then stops.
      *
-     * @return iterable<JsonLine>
+     * @return iterable<StreamJsonEvent>
      */
-    private function linesUntil(string $type): iterable
+    private function eventsUntil(StreamJsonEventType $type): iterable
     {
         while (true) {
             $line = $this->readJson();
@@ -70,47 +66,33 @@ final class StreamJsonRun extends JsonLinesRun
                 return;
             }
 
-            yield $line->get();
+            $event = StreamJsonEvent::of($line->get());
 
-            if ($line->get()->text('type') === $type) {
+            yield $event;
+
+            if ($event->is($type)) {
                 return;
             }
         }
     }
 
     /**
-     * Delivers the text blocks of an assistant line as output.
+     * Delivers the text blocks of an assistant event as output.
      */
-    private function deliverText(JsonLine $line): void
+    private function deliverTexts(StreamJsonEvent $event): void
     {
-        foreach ($line->lines('message', 'content') as $block) {
-            if ($block->text('type') === 'text') {
-                $this->deliver(DriverOutputType::Text, $block->text('text'));
-            }
+        foreach ($event->assistantTexts() as $text) {
+            $this->deliver(DriverOutputType::Text, $text);
         }
     }
 
     /**
-     * Delivers the result line as the turn's completed or failed output.
+     * Delivers the result event as the turn's completed or failed output.
      */
-    private function deliverResult(JsonLine $line): void
+    private function deliverResult(StreamJsonEvent $event): void
     {
-        $type = $line->isTrue('is_error') ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
+        $type = $event->isError() ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
 
-        $this->deliver($type, $line->text('result'));
-    }
-
-    /**
-     * Gives a control request of the given subtype.
-     *
-     * @return array<string, mixed>
-     */
-    private static function controlRequest(string $subtype): array
-    {
-        return [
-            'type' => 'control_request',
-            'request_id' => $subtype,
-            'request' => ['subtype' => $subtype],
-        ];
+        $this->deliver($type, $event->resultText());
     }
 }

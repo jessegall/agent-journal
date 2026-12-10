@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 const ProjectShowPage = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ProjectShowPage.definition = {
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 ProjectShowPage.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ProjectShowPage.url = (args: { project: string | number } | [project: string | n
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 ProjectShowPage.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ProjectShowPage.get = (args: { project: string | number } | [project: string | n
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 ProjectShowPage.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ProjectShowPage.head = (args: { project: string | number } | [project: string | 
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 const ProjectShowPageForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ProjectShowPageForm = (args: { project: string | number } | [project: stri
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 ProjectShowPageForm.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ProjectShowPageForm.get = (args: { project: string | number } | [project: string
 
 /**
 * @see \Domain\Projects\Http\Pages\ProjectShowPage::__invoke
-* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:30
+* @see domain/Projects/src/Http/Pages/ProjectShowPage.php:38
 * @route '/projects/{project}'
 */
 ProjectShowPageForm.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

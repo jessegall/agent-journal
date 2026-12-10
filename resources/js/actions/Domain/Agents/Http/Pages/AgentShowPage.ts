@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 const AgentShowPage = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AgentShowPage.definition = {
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 AgentShowPage.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ AgentShowPage.url = (args: { agent: string | number } | [agent: string | number 
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 AgentShowPage.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ AgentShowPage.get = (args: { agent: string | number } | [agent: string | number 
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 AgentShowPage.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ AgentShowPage.head = (args: { agent: string | number } | [agent: string | number
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 const AgentShowPageForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const AgentShowPageForm = (args: { agent: string | number } | [agent: string | n
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 AgentShowPageForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ AgentShowPageForm.get = (args: { agent: string | number } | [agent: string | num
 
 /**
 * @see \Domain\Agents\Http\Pages\AgentShowPage::__invoke
-* @see domain/Agents/src/Http/Pages/AgentShowPage.php:30
+* @see domain/Agents/src/Http/Pages/AgentShowPage.php:38
 * @route '/agents/{agent}'
 */
 AgentShowPageForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

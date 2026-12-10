@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 const ScriptShowPage = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ScriptShowPage.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 ScriptShowPage.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ScriptShowPage.url = (args: { script: string | number } | [script: string | numb
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 ScriptShowPage.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ScriptShowPage.get = (args: { script: string | number } | [script: string | numb
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 ScriptShowPage.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ScriptShowPage.head = (args: { script: string | number } | [script: string | num
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 const ScriptShowPageForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ScriptShowPageForm = (args: { script: string | number } | [script: string 
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 ScriptShowPageForm.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ScriptShowPageForm.get = (args: { script: string | number } | [script: string | 
 
 /**
 * @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:30
+* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
 * @route '/scripts/{script}'
 */
 ScriptShowPageForm.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

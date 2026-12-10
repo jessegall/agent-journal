@@ -7,7 +7,10 @@ namespace Domain\Notifications;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationHandler;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
@@ -89,6 +92,16 @@ final readonly class NotificationsDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('notifications.index', 'Notifications', Icon::Records),
+        );
     }
 
     // ----------[ Reads ]----------

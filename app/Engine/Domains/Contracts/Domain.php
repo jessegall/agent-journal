@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Contracts;
 
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\Navigation;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\SettingDeclaration;
@@ -81,4 +82,9 @@ interface Domain
      * @return list<class-string<ActorState>>
      */
     public function states(): array;
+
+    /**
+     * The pages the domain puts in the side navigation.
+     */
+    public function navigation(): Navigation;
 }

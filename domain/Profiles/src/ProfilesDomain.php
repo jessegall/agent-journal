@@ -7,7 +7,10 @@ namespace Domain\Profiles;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileHandler;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
@@ -89,6 +92,16 @@ final readonly class ProfilesDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('profiles.index', 'Profiles', Icon::Profiles),
+        );
     }
 
     // ----------[ Reads ]----------

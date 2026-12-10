@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 const NotificationsIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ NotificationsIndexPage.definition = {
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 NotificationsIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ NotificationsIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 NotificationsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ NotificationsIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 NotificationsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ NotificationsIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'he
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 const NotificationsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const NotificationsIndexPageForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 NotificationsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ NotificationsIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \Domain\Notifications\Http\Pages\NotificationsIndexPage::__invoke
-* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:30
+* @see domain/Notifications/src/Http/Pages/NotificationsIndexPage.php:38
 * @route '/notifications'
 */
 NotificationsIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

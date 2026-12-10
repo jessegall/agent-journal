@@ -7,7 +7,10 @@ namespace Domain\Skills;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\CreateSkill\CreateSkillHandler;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
@@ -89,6 +92,16 @@ final readonly class SkillsDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('skills.index', 'Skills', Icon::Skills),
+        );
     }
 
     // ----------[ Reads ]----------

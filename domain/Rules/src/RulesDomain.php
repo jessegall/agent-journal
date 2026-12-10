@@ -7,7 +7,10 @@ namespace Domain\Rules;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\CreateRule\CreateRuleHandler;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
@@ -89,6 +92,16 @@ final readonly class RulesDomain implements Domain
     public function states(): array
     {
         return [];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem('rules.index', 'Rules', Icon::Rules),
+        );
     }
 
     // ----------[ Reads ]----------

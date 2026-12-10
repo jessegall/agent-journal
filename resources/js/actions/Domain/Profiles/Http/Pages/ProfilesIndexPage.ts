@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 const ProfilesIndexPage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ProfilesIndexPage.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 ProfilesIndexPage.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ProfilesIndexPage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 ProfilesIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ProfilesIndexPage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =>
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 ProfilesIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ProfilesIndexPage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> 
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 const ProfilesIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ProfilesIndexPageForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 ProfilesIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ProfilesIndexPageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \Domain\Profiles\Http\Pages\ProfilesIndexPage::__invoke
-* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:30
+* @see domain/Profiles/src/Http/Pages/ProfilesIndexPage.php:38
 * @route '/profiles'
 */
 ProfilesIndexPageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
