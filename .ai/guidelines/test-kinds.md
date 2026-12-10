@@ -1,6 +1,6 @@
 # What a test is and how it asserts
 
-- A domain built by the blueprint (doc 281) tests its commands only: one test file per command under
+- A domain built by the Domain blueprint tests its commands only: one test file per command under
   `domain/<Name>/tests/Commands`, that seeds what it needs, runs the command and checks its rows, its event and its
   refusals. It writes no unit, machinery, route, MCP or architecture test of its own. The rules below hold for the old
   code that is not rebuilt yet.
