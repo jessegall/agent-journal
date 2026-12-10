@@ -6,7 +6,6 @@ namespace App\Sessions\Data;
 
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\HostAccess;
-use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Enums\ModelTier;
 use App\Processes\Data\ExecutionBudget;
@@ -24,7 +23,6 @@ use Spatie\LaravelData\Data;
 final class ProfileBase extends Data
 {
     /**
-     * @param  list<AccessType>  $grants  the accesses its built-in profile may be granted on any policy that accepts them
      * @param  list<HostAccess>  $paths  the roots its profiles work in on the host, with the accesses each permits
      * @param  list<StopCondition>  $stopConditions
      * @param  ExecutionBudget  $containedBudgets  What its sessions may use in a container on a server; locally every
@@ -39,7 +37,6 @@ final class ProfileBase extends Data
         public readonly string $label,
         public readonly string $description,
         public readonly ModelTier $tier,
-        public readonly array $grants,
         public readonly array $paths,
         public readonly ExecutionModeType $executionMode,
         public readonly bool $isContainerRequired,
@@ -62,7 +59,6 @@ final class ProfileBase extends Data
             'Main agent',
             'Reads, changes and runs anything in its project, and talks with you.',
             ModelTier::Inventive,
-            self::agentAccess(),
             [self::workspaceHostAccess()],
             ExecutionModeType::ProtectedHost,
             false,
@@ -84,7 +80,6 @@ final class ProfileBase extends Data
             'Read-only subagent',
             'Reads, searches and runs commands in a container, and changes no file of the project.',
             ModelTier::General,
-            self::journalWork(),
             [HostAccess::root('.', [...self::looking(), ShellAccess::Execute])],
             ExecutionModeType::RequiredContainer,
             false,
@@ -106,7 +101,6 @@ final class ProfileBase extends Data
             'Writing subagent',
             'Changes the project\'s files for one bounded job, in a container of its own.',
             ModelTier::General,
-            self::workerAccess(),
             [self::workspaceHostAccess()],
             ExecutionModeType::RequiredContainer,
             true,
@@ -139,7 +133,6 @@ final class ProfileBase extends Data
             'Script editor',
             'Edits and rehearses the working script of the profile you opened.',
             ModelTier::General,
-            [AccessType::View, AccessType::Update, AccessType::Create],
             [],
             ExecutionModeType::RequiredContainer,
             true,
@@ -163,7 +156,6 @@ final class ProfileBase extends Data
             'Reporter',
             'Reads what changed in the journal and files an update report on a schedule.',
             ModelTier::General,
-            self::journalWork(),
             [],
             ExecutionModeType::RequiredContainer,
             true,
@@ -284,17 +276,11 @@ final class ProfileBase extends Data
     }
 
     /**
-     * Whether profiles from this base change nothing in the workspace, so a policy's not-for-read-only accesses
-     * stay out of their built-in grants.
+     * Whether profiles from this base change nothing in the workspace.
      */
     public function isReadOnly(): bool
     {
         return ! $this->canChangeWorkspaceFiles();
-    }
-
-    public function allows(AccessType $access): bool
-    {
-        return in_array($access, $this->grants, true);
     }
 
     /**
@@ -306,38 +292,6 @@ final class ProfileBase extends Data
             ShellAccess::Read,
             ShellAccess::Search,
         ];
-    }
-
-    /**
-     * @return list<AccessType>
-     */
-    private static function journalWork(): array
-    {
-        return [
-            AccessType::View,
-            AccessType::ViewAny,
-            AccessType::Create,
-            AccessType::Update,
-        ];
-    }
-
-    /**
-     * @return list<AccessType>
-     */
-    private static function agentAccess(): array
-    {
-        return [
-            ...self::journalWork(),
-            AccessType::Delete,
-        ];
-    }
-
-    /**
-     * @return list<AccessType>
-     */
-    private static function workerAccess(): array
-    {
-        return self::journalWork();
     }
 
     private static function workspaceHostAccess(): HostAccess
