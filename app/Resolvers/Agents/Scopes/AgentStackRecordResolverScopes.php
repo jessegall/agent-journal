@@ -23,6 +23,9 @@ trait AgentStackRecordResolverScopes
         ]]), $stackId, $limit));
     }
 
+    /**
+     * @param  list<string>  $typeKeys
+     */
     public function runningHoldingAnyOf(array $typeKeys): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $typeKeys) => $query->scopes(['runningHoldingAnyOf' => [$typeKeys]]), $typeKeys));

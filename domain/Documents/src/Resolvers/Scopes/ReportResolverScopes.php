@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 trait ReportResolverScopes
 {
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function filedShareCards(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['filedShareCards' => [$ids]]), $ids));
@@ -27,6 +30,9 @@ trait ReportResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['openForCaller' => []])));
     }
 
+    /**
+     * @param  array<array-key, int>|Builder<covariant Model>|Closure  $numbers
+     */
     public function withAnyNumber(array|Builder|Closure $numbers): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|Builder|Closure $numbers) => $query->scopes(['withAnyNumber' => [$numbers]]), $numbers));

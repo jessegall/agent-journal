@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\RecoverDocument;
 
-use App\Support\RecordReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
+use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\CloseDraft\CloseDraftCommand;

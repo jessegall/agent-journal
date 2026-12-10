@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
-use App\Support\RecordReference;
 use App\Bus\Attributes\Atomic;
 use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
+use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;

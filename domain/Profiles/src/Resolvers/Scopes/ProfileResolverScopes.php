@@ -30,6 +30,9 @@ trait ProfileResolverScopes
         ]]), $key, $actor));
     }
 
+    /**
+     * @param  list<string>  $keys
+     */
     public function withKeys(array $keys): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->scopes(['withKeys' => [$keys]]), $keys));

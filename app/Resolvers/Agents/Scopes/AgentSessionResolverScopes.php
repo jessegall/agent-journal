@@ -41,11 +41,17 @@ trait AgentSessionResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['stoppingDriverBatch' => []])));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function ofAccounts(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['ofAccounts' => [$ids]]), $ids));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function recentOfEachAccount(int $limit, array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $limit, array|string ...$ids) => $query->scopes(['recentOfEachAccount' => [
@@ -104,6 +110,9 @@ trait AgentSessionResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['failedRecentFirst' => []])));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function ofInboxMembers(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['ofInboxMembers' => [$ids]]), $ids));

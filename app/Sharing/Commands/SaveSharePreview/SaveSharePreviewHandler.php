@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\SaveSharePreview;
 
-use App\Sharing\Exceptions\ShareGatewayUnavailable;
-use PhpOption\Option;
-use App\Support\Resolver\Attributes\Optional;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\DiscoversShareScope;
+use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Resolver\Attributes\Optional;
+use PhpOption\Option;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
@@ -43,7 +43,6 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
         $root = $command->root;
 
         $configuration = $this->configurationFor($command->selectedGatewayId());
-
         $candidates = $this->discoverShareScope($root, ShareBudget::forPreview($this->meter));
         $selection = $candidates->selection($command->selectedIds);
         $preview = $configuration->createSharePreview($owner->actorId(), $root, $selection);

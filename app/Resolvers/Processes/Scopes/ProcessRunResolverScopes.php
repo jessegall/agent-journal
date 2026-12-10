@@ -26,11 +26,17 @@ trait ProcessRunResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->scopes(['holdingOutputNumbered' => [$number]]), $number));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function cleaningBatch(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['cleaningBatch' => [$ids]]), $ids));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function anyActorAmong(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['anyActorAmong' => [$ids]]), $ids));

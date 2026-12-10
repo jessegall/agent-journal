@@ -21,6 +21,9 @@ trait ProfileDraftResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $profile) => $query->scopes(['ofProfile' => [$profile]]), $profile));
     }
 
+    /**
+     * @param  list<string>  $profiles
+     */
     public function ofProfiles(array $profiles): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $profiles) => $query->scopes(['ofProfiles' => [$profiles]]), $profiles));

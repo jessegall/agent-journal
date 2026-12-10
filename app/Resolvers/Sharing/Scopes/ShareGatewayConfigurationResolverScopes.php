@@ -50,6 +50,11 @@ trait ShareGatewayConfigurationResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestVersion' => []])));
     }
 
+    public function markedDefault(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['markedDefault' => []])));
+    }
+
     public function oldestFirst(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));

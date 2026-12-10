@@ -18,6 +18,9 @@ use Domain\Problems\Data\ProblemSubject;
  */
 trait ProblemResolverScopes
 {
+    /**
+     * @param  list<string>  $keys
+     */
     public function ofActiveKeys(array $keys): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->scopes(['ofActiveKeys' => [$keys]]), $keys));

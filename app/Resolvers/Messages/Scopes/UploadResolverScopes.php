@@ -16,6 +16,9 @@ use Carbon\CarbonImmutable;
  */
 trait UploadResolverScopes
 {
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function unsentAmong(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['unsentAmong' => [$ids]]), $ids));

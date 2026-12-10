@@ -19,6 +19,9 @@ use Carbon\CarbonImmutable;
  */
 trait ChatResolverScopes
 {
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function withQuestionEntries(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['withQuestionEntries' => [$ids]]), $ids));

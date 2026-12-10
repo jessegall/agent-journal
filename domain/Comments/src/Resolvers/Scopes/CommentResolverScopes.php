@@ -27,6 +27,9 @@ trait CommentResolverScopes
         ]]), $target, $page));
     }
 
+    /**
+     * @param  Option<CommentCursor>  $cursor
+     */
     public function publicExcerpts(RecordIdentity $parent, Option $cursor, int $characters, int $count): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $parent, Option $cursor, int $characters, int $count) => $query->scopes(['publicExcerpts' => [

@@ -27,6 +27,9 @@ trait AssignmentRecordResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder) => $query->scopes(['heldForRetirement' => [$holder]]), $holder));
     }
 
+    /**
+     * @param  array<string, Builder<*>>  $shared
+     */
     public function heldOrSharedOnPage(AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page) => $query->scopes(['heldOrSharedOnPage' => [
@@ -37,6 +40,9 @@ trait AssignmentRecordResolverScopes
         ]]), $holder, $shared, $recordType, $page));
     }
 
+    /**
+     * @param  array<string, list<string>>  $idsByType
+     */
     public function ofAnyRecordsOldest(array $idsByType, int $limit): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $idsByType, int $limit) => $query->scopes(['ofAnyRecordsOldest' => [

@@ -26,6 +26,9 @@ trait GithubImportResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $repositoryId) => $query->scopes(['ofRepository' => [$repositoryId]]), $repositoryId));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function pendingExports(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['pendingExports' => [$ids]]), $ids));

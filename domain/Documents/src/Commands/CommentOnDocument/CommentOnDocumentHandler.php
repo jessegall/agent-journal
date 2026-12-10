@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CommentOnDocument;
 
-use App\Support\RecordReference;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
+use App\Support\RecordReference;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;

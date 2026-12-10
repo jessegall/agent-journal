@@ -20,6 +20,9 @@ trait PhaseResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $taskId) => $query->scopes(['holdingTask' => [$taskId]]), $taskId));
     }
 
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function holdingAnyTask(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['holdingAnyTask' => [$ids]]), $ids));

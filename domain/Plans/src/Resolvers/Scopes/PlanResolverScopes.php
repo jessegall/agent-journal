@@ -16,6 +16,9 @@ use Domain\Plans\Dtos\Support\PlanListQuery;
  */
 trait PlanResolverScopes
 {
+    /**
+     * @param  string|list<string>  ...$ids
+     */
     public function shareCardsAmong(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['shareCardsAmong' => [$ids]]), $ids));

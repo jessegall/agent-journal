@@ -20,6 +20,9 @@ trait SettingsRecordResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $owner) => $query->scopes(['ownedBy' => [$owner]]), $owner));
     }
 
+    /**
+     * @param  list<string>  $owners
+     */
     public function ofOwners(array $owners): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $owners) => $query->scopes(['ofOwners' => [$owners]]), $owners));
