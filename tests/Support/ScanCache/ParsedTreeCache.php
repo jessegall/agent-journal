@@ -79,7 +79,9 @@ final class ParsedTreeCache
         }
 
         $key = self::KEY_PREFIX.$digest;
+        $treeRead = microtime(true);
         $cached = FactCache::repository()->get($key);
+        WalkTimings::add('cached tree reads', $treeRead);
 
         if (is_array($cached)) {
             /** @var list<Node> $cached */
@@ -92,8 +94,12 @@ final class ParsedTreeCache
 
         self::$parsed[$digest] = true;
         self::$parseCount++;
+        $parsed = microtime(true);
         $statements = self::parse($path, $code);
+        WalkTimings::add('tree parses', $parsed);
+        $treeWrite = microtime(true);
         FactCache::repository()->put($key, $statements, self::TREE_SECONDS);
+        WalkTimings::add('cached tree writes', $treeWrite);
 
         return $statements;
     }

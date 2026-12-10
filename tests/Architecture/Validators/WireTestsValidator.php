@@ -29,7 +29,7 @@ final readonly class WireTestsValidator extends ArchitectureValidator
 
     private const array NOT_JUDGED = [
         'tests/Fixtures/',
-        'tests/Architecture/WireTestsTest.php',
+        'tests/Machinery/Architecture/WireTestsTest.php',
         'tests/Architecture/Validators/WireTestsValidator.php',
     ];
 

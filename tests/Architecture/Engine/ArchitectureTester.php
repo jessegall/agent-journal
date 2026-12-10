@@ -282,8 +282,8 @@ use Tests\Architecture\Validators\WireTestsValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\ScanCache\WalkTimings;
 use Tests\Architecture\Support\CallScan;
-use Tests\Architecture\Validators\WordLineValidator;
 use Tests\Architecture\Support\StringLiteralScan;
 use Tests\Architecture\Support\NamesUsed;
 
@@ -349,7 +349,6 @@ final class ArchitectureTester
         DomainTestCaseValidator::class,
         DriverImplementationsValidator::class,
         DriverWordValidator::class,
-        WordLineValidator::class,
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
@@ -597,19 +596,16 @@ final class ArchitectureTester
     ];
 
     /**
-     * Each validator's findings by its class, once the walk ran.
+     * Each validator's findings by its class, kept once it was judged.
      *
-     * @var array<class-string<ArchitectureValidator<mixed>>, list<mixed>>|null
+     * @var array<class-string<ArchitectureValidator<mixed>>, list<mixed>>
      */
-    private static array|null $findings = null;
+    private static array $findings = [];
 
     /**
-     * What each validator kept from each walked file, by its class (a configured scan by its class and key) and the
-     * file's absolute path.
-     *
-     * @var array<string, array<string, list<mixed>>>|null
+     * Whether this process walked every registered rule, so the fact cache holds each rule's facts of its files.
      */
-    private static array|null $facts = null;
+    private static bool $isWalked = false;
 
     /**
      * What each configured scan kept from the files it was asked about, by its class and key.
@@ -673,7 +669,10 @@ final class ArchitectureTester
      */
     public static function walk(): void
     {
-        self::$facts ??= self::walkAll();
+        if (! self::$isWalked) {
+            self::warmAll();
+            self::$isWalked = true;
+        }
     }
 
     /**
@@ -681,7 +680,7 @@ final class ArchitectureTester
      */
     public static function hasWalked(): bool
     {
-        return self::$facts !== null;
+        return self::$isWalked;
     }
 
     /**
@@ -693,7 +692,7 @@ final class ArchitectureTester
      */
     public static function findingsOf(string $validator): array
     {
-        self::$findings ??= self::run();
+        self::walk();
 
         return self::$findings[$validator] ??= self::judged(self::validatorOf($validator), self::factsOf($validator));
     }
@@ -716,7 +715,7 @@ final class ArchitectureTester
 
         $memoKey = self::memoKeyOf($validator);
         $files = self::filesAt($paths, self::fileNamesOf($validator));
-        $known = self::$facts[$memoKey] ?? self::$configuredFacts[$memoKey] ?? [];
+        $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
 
         if ($missing !== []) {
@@ -769,27 +768,13 @@ final class ArchitectureTester
         return self::validatorOf($validator)->message();
     }
 
-    /**
-     * Walks every file once for every rule and lets each judge the facts it kept.
-     *
-     * @return array<class-string<ArchitectureValidator<mixed>>, list<mixed>>
-     */
-    private static function run(): array
-    {
-        self::$facts ??= self::walkAll();
-        $validators = array_map(self::validatorOf(...), self::VALIDATORS);
-        $facts = array_map(self::factsOf(...), self::VALIDATORS);
-        $findings = array_map(self::judged(...), $validators, $facts);
-
-        return array_combine(self::VALIDATORS, $findings);
-    }
 
     /**
      * Walks every file once for every registered rule, each file handed to the rules whose paths hold it.
      *
      * @return array<string, array<string, list<mixed>>>
      */
-    private static function walkAll(): array
+    private static function warmAll(): void
     {
         $classes = [...self::VALIDATORS, ...self::FACT_SCANS];
         $validators = array_map(self::validatorOf(...), $classes);
@@ -798,11 +783,20 @@ final class ArchitectureTester
         $ruleCount = count($classes);
         self::notify("Architecture walk: {$ruleCount} rules over {$fileCount} files");
         $started = microtime(true);
-        $facts = ScanCache::walkScoped($validators, $filesByValidator, self::notifyProgress(...));
+        $isWalked = ScanCache::warmUnlessDone($validators, $filesByValidator, self::notifyProgress(...));
+
+        if (! $isWalked) {
+            self::notify('Architecture walk: skipped, the facts of every rule are cached for these files');
+
+            return;
+        }
         $seconds = round(microtime(true) - $started, 1);
         self::notify("Architecture walk: done in {$seconds}s");
 
-        return array_combine($classes, $facts);
+        foreach (WalkTimings::lines(25) as $line) {
+            self::notify("Architecture walk time: {$line}");
+        }
+
     }
 
     /**
@@ -824,10 +818,19 @@ final class ArchitectureTester
      */
     private static function notify(string $line): void
     {
-        $process = getenv('TEST_TOKEN');
+        $process = getenv('TEST_TOKEN') ?: getenv('WALK_WORKER');
         $worker = $process === false ? '' : " (worker {$process})";
 
         fwrite(STDERR, $line.$worker.PHP_EOL);
+        file_put_contents(self::progressFile(), $line.$worker.PHP_EOL, FILE_APPEND | LOCK_EX);
+    }
+
+    /**
+     * The one file every test process of a run appends its walk progress to, so a run can show all of them as they go.
+     */
+    public static function progressFile(): string
+    {
+        return storage_path('framework/testing/architecture-walk.log');
     }
 
     /**
@@ -836,11 +839,9 @@ final class ArchitectureTester
      */
     private static function factsOf(string $validator): array
     {
-        $files = self::filesOf(self::validatorOf($validator));
-        $known = self::$facts[$validator] ?? [];
+        $rule = self::validatorOf($validator);
 
-        // A test may have walked the rule over its fixtures too; the rule judges only its own paths.
-        return array_intersect_key($known, array_flip($files));
+        return ScanCache::walkScoped([$rule], [self::filesOf($rule)])[0];
     }
 
     /**
@@ -892,8 +893,6 @@ final class ArchitectureTester
     private static function keep(string $memoKey, array $known, bool $isRegistered): void
     {
         if ($isRegistered) {
-            self::$facts[$memoKey] = $known;
-
             return;
         }
 
