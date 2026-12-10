@@ -31,7 +31,7 @@ final readonly class OldCodeWordsValidator extends ArchitectureValidator
         .'|(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)'.self::NAME_END.')'
         .'|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|'.self::NAME_END.')~';
 
-    private const string OLD_COMMENT = '/\b(?:legacy|deprecated|the old (?:parser|code|way|version)'
+    private const string OLD_COMMENT = '/(?<!@)\b(?:legacy|deprecated|the old (?:parser|code|way|version)'
         .'|kept for now|until the cutover|stays until a cutover)\b/i';
 
     /**

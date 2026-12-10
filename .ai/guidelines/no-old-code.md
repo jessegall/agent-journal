@@ -1,7 +1,11 @@
-# Version 6 never holds old code
+# Old code is marked and replaced whole
 
-- Version 6 is the new version, so nothing in it is old: no old or legacy parser, class, method, enum case, column, route, fallback or compatibility path kept beside its replacement.
-- No comment says a thing is old, legacy, deprecated, kept for now or stays until a cutover.
-- When something is replaced, what it replaces is removed in the same change, with every caller moved. A replacement is never written beside what it replaces.
-- Old code found while working is removed at its source at once, or filed as a task when the removal is large.
-- An architecture test fails on a name or comment that marks old code.
+- Version 6 holds old code only where a replacement is being built beside it on purpose: the old bus (`app/Bus`) and
+  each old subject a domain is rebuilt from scratch for, such as the inboxes and messages. Every type of such old code
+  carries the `@deprecated` tag in its doc comment.
+- Nothing new uses `@deprecated` code. Callers move to the replacement one at a time, and the old code is deleted, with
+  its tables, once nothing uses it.
+- Outside that, nothing is kept beside its replacement: no old parser, class, method, enum case, column, route,
+  fallback or compatibility path. When something is replaced, what it replaces goes in the same change.
+- No name or comment calls code old, legacy, kept for now or waiting for a cutover; the `@deprecated` tag is the one
+  mark. An architecture test fails on any other.
