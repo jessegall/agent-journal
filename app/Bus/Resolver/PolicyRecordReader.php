@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus\Resolver;
 
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
+use App\Models\Support\JournalBuilder;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
@@ -25,9 +27,9 @@ final class PolicyRecordReader
      * @param  class-string  $command
      * @param  class-string<Model>  $model
      */
-    public static function canRead(string $command, string $model): bool
+    public static function canRead(string $command, string $model, Authorize $authorize): bool
     {
-        $namesRecord = Reflector::of($command)->hasProperty(self::idNameOf($model));
+        $namesRecord = Reflector::of($command)->hasProperty(self::idNameOf($model, $authorize));
 
         return $namesRecord && self::resolverOf($model)->isDefined();
     }
@@ -38,20 +40,25 @@ final class PolicyRecordReader
      * @param  Command<mixed>  $command
      * @param  class-string<Model>  $model
      */
-    public static function recordOf(Command $command, string $model): Model
+    public static function recordOf(Command $command, string $model, Authorize $authorize): Model
     {
         $resolver = self::resolverOf($model)->get();
-        $id = (string) $command->{self::idNameOf($model)};
+        $id = (string) $command->{self::idNameOf($model, $authorize)};
+        $through = $authorize->through;
 
-        return $resolver::one($id)->resolve();
+        if ($through === null) {
+            return $resolver::one($id)->resolve();
+        }
+
+        return $resolver::oneInScope(static fn (JournalBuilder $query) => $query->{$through}($id))->resolve();
     }
 
     /**
      * @param  class-string<Model>  $model
      */
-    private static function idNameOf(string $model): string
+    private static function idNameOf(string $model, Authorize $authorize): string
     {
-        return lcfirst(class_basename($model)).'Id';
+        return $authorize->record ?? lcfirst(class_basename($model)).'Id';
     }
 
     /**

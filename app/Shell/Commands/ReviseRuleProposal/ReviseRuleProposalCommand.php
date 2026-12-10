@@ -18,7 +18,7 @@ use App\Shell\ShellCommand;
  * @extends ShellCommand<ProposalReceipt>
  */
 #[HandledBy(ReviseRuleProposalHandler::class)]
-#[Authorize(RuleProposalPolicy::class, AccessType::Edit)]
+#[Authorize(RuleProposalPolicy::class, AccessType::Edit, record: 'proposalId')]
 final readonly class ReviseRuleProposalCommand extends ShellCommand
 {
     public function __construct(

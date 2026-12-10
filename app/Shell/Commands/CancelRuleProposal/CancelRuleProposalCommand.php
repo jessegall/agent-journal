@@ -17,7 +17,7 @@ use App\Support\Data\RecordIdentity;
  * @extends ShellCommand<RecordIdentity>
  */
 #[HandledBy(CancelRuleProposalHandler::class)]
-#[Authorize(RuleProposalPolicy::class, AccessType::Edit)]
+#[Authorize(RuleProposalPolicy::class, AccessType::Edit, record: 'proposalId')]
 final readonly class CancelRuleProposalCommand extends ShellCommand
 {
     public function __construct(public string $proposalId) {}

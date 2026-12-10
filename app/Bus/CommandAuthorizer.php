@@ -12,7 +12,6 @@ use App\Bus\Resolver\PolicyRecordReader;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\ResolverFactory;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
@@ -102,9 +101,7 @@ final readonly class CommandAuthorizer
 
         $model = $authorize->policy::model();
 
-        $record = ResolverFactory::recordReaderOf($handler, $model)
-            ->map(static fn (string $reader) => $readers[$reader]->resolve())
-            ->getOrCall(static fn () => PolicyRecordReader::recordOf($command, $model));
+        $record = PolicyRecordReader::recordOf($command, $model, $authorize);
 
         $decision = $this->decisionOn($command->actor(), $authorize, $record);
         self::enforce($decision, $authorize);
