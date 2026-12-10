@@ -11,7 +11,6 @@ use App\Bus\Contracts\Command;
 use App\Bus\Resolver\PolicyRecordReader;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\Resolver;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
@@ -83,15 +82,13 @@ final readonly class CommandAuthorizer
     }
 
     /**
-     * Asks a record policy on the one record of its model the handler reads; a command of any other policy is done.
+     * Asks a record policy on the record of its model the command names by id; a command of any other policy is done.
      *
      * @param  Command<mixed>  $command
-     * @param  class-string  $handler
-     * @param  array<string, Resolver<mixed>>  $readers
      *
      * @throws ActorNotAllowed
      */
-    public function authorizeRecord(Command $command, string $handler, array $readers): void
+    public function authorizeRecord(Command $command): void
     {
         $authorize = $this->registry->authorizeOf($command::class);
 

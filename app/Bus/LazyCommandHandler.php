@@ -9,7 +9,6 @@ use App\Bus\Attributes\HoldsFacts;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandFactCollector;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\ContinuesGracefully;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Pipes\ValidateCommandHandler;
 use App\Bus\Resolver\LoadUsageLog;
@@ -31,7 +30,6 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
 use PhpOption\Option;
-use Psr\Log\LoggerInterface;
 
 /**
  * Builds a command's handler only when the command reaches it, after every middleware let it through, so a refused
@@ -85,24 +83,7 @@ final readonly class LazyCommandHandler
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
 
-        $missing = $this->missingRecordOf($handler, $readers);
-
-        // A handler that continues gracefully is not run without a record it must find: it answers nothing.
-        if ($missing->isDefined()) {
-            $skipped = [
-                'handler' => $handlerClass,
-                'record' => $missing->get(),
-            ];
-
-            $this->container->make(LoggerInterface::class)->info(
-                'A handler was skipped: its record is missing.',
-                $skipped,
-            );
-
-            return HandlerResult::drive($frame, null);
-        }
-
-        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $handlerClass, $readers);
+        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command);
         $type = $this->reflectors->make($handler);
         $result = $this->driven($type, $frame, $handler, $command);
         $this->container->make(LoadUsageLog::class)->record($handlerClass, $readers);
@@ -216,31 +197,10 @@ final readonly class LazyCommandHandler
         return $result;
     }
 
-    /**
-     * The model of a record the handler may skip on that is missing; none for a handler that skips on nothing.
-     *
-     * @param  array<string, Resolver<mixed>>  $readers
-     * @return Option<class-string<Model>>
-     */
-    private function missingRecordOf(object $handler, array $readers): Option
-    {
-        if (! $this->isContinuesGracefully($handler)) {
-            return None::create();
-        }
-
-        return ResolverFactory::missingRecordOf($handler::class, $readers);
-    }
-
     /** @phpstan-assert-if-true Option<*> $result */
     private static function isOption(mixed $result): bool
     {
         return $result instanceof Option;
-    }
-
-    /** @phpstan-assert-if-true ContinuesGracefully $handler */
-    private function isContinuesGracefully(object $handler): bool
-    {
-        return $handler instanceof ContinuesGracefully;
     }
 
     /** @phpstan-assert-if-true Model&Identifiable $result */

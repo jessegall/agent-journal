@@ -15,7 +15,6 @@ use App\Bus\Pipes\ReadCommandHandler;
 use App\Bus\Pipes\RegisterCommand;
 use App\Bus\Pipes\ValidateCommandHandler;
 use App\Bus\Pipes\ValidateCommandMiddleware;
-use App\Bus\Pipes\ValidateHandlerScope;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
 use App\States\Engine\Enums\CommandAdmissionStage;
@@ -45,7 +44,6 @@ final readonly class CommandRegistry
             [
                 ReadCommandHandler::class,
                 ValidateCommandHandler::class,
-                ValidateHandlerScope::class,
                 ValidateCommandMiddleware::class,
                 RegisterCommand::class,
             ],
