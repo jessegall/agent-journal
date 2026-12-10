@@ -31,6 +31,7 @@ use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
+use ReflectionClass;
 use ReflectionFunction;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -84,6 +85,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         return [
             $this->moveScopesIntoReads(...),
             $this->dropInheritedScopes(...),
+            $this->findNarrowingCalls(...),
             $this->markCalledScopes(...),
             DropUnusedImports::class,
         ];
@@ -885,6 +887,69 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         }
 
         return false;
+    }
+
+    /**
+     * Finds the model scopes read as narrowings anywhere, by name in a file that names the model's resolver, so the
+     * scopes callers already narrow by are marked too.
+     */
+    private function findNarrowingCalls(CodebaseTree $tree): void
+    {
+        foreach (self::modelResolversIn($tree) as $resolver) {
+            $model = $resolver::modelClass();
+            $scopes = self::scopeNamesOf($model);
+            $short = class_basename($resolver);
+
+            foreach ($tree->files($short) as $file) {
+                foreach ($file->nodesOf(Expr\MethodCall::class) as $call) {
+                    $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+
+                    if (in_array($name, $scopes, true)) {
+                        $this->calledScopes["{$model}::{$name}"] = [$model, $name];
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The concrete model resolvers of the codebase.
+     *
+     * @return list<class-string<ModelResolver<mixed, \Illuminate\Database\Eloquent\Model>>>
+     */
+    private static function modelResolversIn(CodebaseTree $tree): array
+    {
+        $resolvers = [];
+
+        foreach ($tree->files('extends ModelResolver') as $file) {
+            foreach ($file->nodesOf(Stmt\Class_::class) as $class) {
+                $name = $class->namespacedName?->toString() ?? '';
+
+                if (! $class->isAbstract() && class_exists($name) && is_subclass_of($name, ModelResolver::class)) {
+                    $resolvers[] = $name;
+                }
+            }
+        }
+
+        return $resolvers;
+    }
+
+    /**
+     * The names of the model's #[Scope] methods, its traits' and parents' included.
+     *
+     * @return list<string>
+     */
+    private static function scopeNamesOf(string $model): array
+    {
+        $names = [];
+
+        foreach (new ReflectionClass($model)->getMethods() as $method) {
+            if ($method->getAttributes(ScopeAttribute::class) !== []) {
+                $names[] = $method->getName();
+            }
+        }
+
+        return $names;
     }
 
     /**
