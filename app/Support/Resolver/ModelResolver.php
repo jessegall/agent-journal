@@ -134,7 +134,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This reader narrowed to the record with the id, which the command names: $this->inbox->byId($command->inboxId).
 
      */
-    final protected function narrowedToId(string $id): static
+    final public function byId(string $id): static
     {
         // Ids are kept in lower case; a command may carry one as a caller wrote it.
         $key = strtolower($id);
@@ -166,7 +166,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      *
      * @param  list<string>  $ids
      */
-    final protected function narrowedToIds(array $ids): static
+    final public function byIds(array $ids): static
     {
         $keys = array_map(strtolower(...), $ids);
 
@@ -195,7 +195,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * InboxResolver::one($id)->locked().
 
      */
-    final protected function lockedCopy(ReadLock $mode): static
+    public function locked(ReadLock $mode = ReadLock::Update): static
     {
         $lock = Some::create($mode);
         $options = new ModelResolverConfiguration($lock, $this->options->scopes, $this->options->context);
@@ -208,7 +208,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * among these ids that still exist: TaskResolver::collection($ids)->ignoringMissing().
 
      */
-    final protected function copyIgnoringMissing(): static
+    public function ignoringMissing(): static
     {
         $delegate = $this->delegate->map(static fn (ModelResolverDelegate $found) => $found->ignoringMissing());
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
@@ -18,6 +19,11 @@ use Exception;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Task>
+ *
+ * @method TaskResolver<T> byId(string $id)
+ * @method TaskResolver<T> byIds(list<string> $ids)
+ * @method TaskResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method TaskResolver<T> ignoringMissing()
  */
 class TaskResolver extends ModelResolver
 {
