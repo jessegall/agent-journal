@@ -51,7 +51,6 @@ final class PlansDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
-    PolicyProvider,
     ShareRecordContributor,
     SkillProvider,
     StateProvider

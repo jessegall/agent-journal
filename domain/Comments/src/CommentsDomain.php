@@ -20,7 +20,6 @@ use Domain\Comments\Support\CommentShareProvider;
 
 final class CommentsDomain extends Domain implements
     LinkRecordProvider,
-    PolicyProvider,
     ShareRecordContributor
 {
     use HasLinkRecords;

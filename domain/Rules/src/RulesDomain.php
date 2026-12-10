@@ -39,7 +39,6 @@ final class RulesDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
-    PolicyProvider,
     SkillProvider,
     StateProvider
 {

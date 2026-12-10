@@ -61,7 +61,6 @@ final class DocumentsDomain extends Domain implements
     McpToolProvider,
     MenuProvider,
     NavigationProvider,
-    PolicyProvider,
     ShareRecordContributor,
     StateProvider
 {

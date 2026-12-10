@@ -16,7 +16,7 @@ use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskC
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskFinished\RecordTaskFinishedCommand;
 use Tests\Fixtures\Domains\Tasks\States\Policies\TaskWatchPolicy;
 
-final class TaskWatchDomain extends Domain implements CommandProvider, PolicyProvider, StateProvider
+final class TaskWatchDomain extends Domain implements CommandProvider, StateProvider
 {
     use HasStates;
 

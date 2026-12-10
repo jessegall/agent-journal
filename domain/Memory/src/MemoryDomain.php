@@ -27,7 +27,6 @@ use Domain\Memory\Support\States\MemoryState;
 final class MemoryDomain extends Domain implements
     BaseStateProvider,
     McpToolProvider,
-    PolicyProvider,
     SkillProvider,
     StateProvider
 {

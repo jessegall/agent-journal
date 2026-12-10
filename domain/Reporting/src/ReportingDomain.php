@@ -14,7 +14,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\Settings\ReporterConfiguration;
 
-final class ReportingDomain extends Domain implements McpToolProvider, PolicyProvider, SettingsProvider
+final class ReportingDomain extends Domain implements McpToolProvider, SettingsProvider
 {
     /**
      * The name the journal acts under when it ends a reporter's run.

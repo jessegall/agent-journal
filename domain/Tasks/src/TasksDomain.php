@@ -54,7 +54,6 @@ final class TasksDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
-    PolicyProvider,
     SkillProvider,
     StateProvider
 {

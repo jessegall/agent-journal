@@ -34,7 +34,6 @@ final class ChatDomain extends Domain implements
     McpToolProvider,
     MenuProvider,
     NavigationProvider,
-    PolicyProvider,
     SkillProvider
 {
     /**

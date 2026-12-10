@@ -25,7 +25,7 @@ use Tests\Fixtures\Modules\DispatchFixture\Policies\DispatchFixturePolicy;
 /**
  * A second test module standing in for another owner of commands: one exported, one private.
  */
-final class DispatchFixtureDomain extends Domain implements CommandMiddlewareProvider, CommandProvider, PolicyProvider
+final class DispatchFixtureDomain extends Domain implements CommandMiddlewareProvider, CommandProvider
 {
     public function description(): string
     {

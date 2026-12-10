@@ -29,7 +29,7 @@ use Domain\Scripts\Enums\SyntaxForm;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
 
 /** The script language, its editor, and the execution and rehearsal of scripts. */
-final class ScriptsDomain extends Domain implements NavigationProvider, PolicyProvider, TypeProvider
+final class ScriptsDomain extends Domain implements NavigationProvider, TypeProvider
 {
     public function description(): string
     {

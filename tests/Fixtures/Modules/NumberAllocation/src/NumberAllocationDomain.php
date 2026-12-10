@@ -16,7 +16,7 @@ use Tests\Fixtures\Modules\NumberAllocation\Policies\NumberAllocationPolicy;
 /**
  * A test module of numbered records: groups numbered across the journal, and entries numbered within their group.
  */
-final class NumberAllocationDomain extends Domain implements CommandProvider, PolicyProvider
+final class NumberAllocationDomain extends Domain implements CommandProvider
 {
     public function description(): string
     {

@@ -30,7 +30,6 @@ final class SequencesDomain extends Domain implements
     DraftBuilderProvider,
     McpToolProvider,
     NavigationProvider,
-    PolicyProvider,
     SkillProvider,
     StateProvider
 {

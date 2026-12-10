@@ -19,7 +19,6 @@ use Domain\Reminders\Support\Skills\RemindersSkill;
 final class RemindersDomain extends Domain implements
     McpToolProvider,
     NavigationProvider,
-    PolicyProvider,
     SkillProvider
 {
     public function description(): string

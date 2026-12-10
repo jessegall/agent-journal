@@ -82,7 +82,6 @@ final class NotesDomain extends Domain implements
     CommandRuleProvider,
     LinkRecordProvider,
     NavigationProvider,
-    PolicyProvider,
     SkillConditionProvider,
     SkillProvider,
     StateProvider

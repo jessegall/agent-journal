@@ -38,7 +38,7 @@ use Domain\Profiles\Support\Skills\ScriptEditorSkill;
 use Domain\Scripts\ScriptsDomain;
 
 /** The reviewed profiles an owner can use to configure agents. */
-final class ProfilesDomain extends Domain implements McpToolProvider, NavigationProvider, PolicyProvider, SkillProvider, TypeProvider
+final class ProfilesDomain extends Domain implements McpToolProvider, NavigationProvider, SkillProvider, TypeProvider
 {
     public function description(): string
     {
