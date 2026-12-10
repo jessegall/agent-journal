@@ -50,8 +50,6 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
-            "Domain\\Plans\\Database\\Factories\\": "domain/Plans/database/factories/",
-            "Domain\\Plans\\Database\\Seeders\\": "domain/Plans/database/seeders/",
             "Domain\\Chat\\": "domain/Chat/src/",
             "Domain\\Documents\\": "domain/Documents/src/",
             "Domain\\Documents\\Database\\Factories\\": "domain/Documents/database/factories/",

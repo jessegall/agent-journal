@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
 use Domain\Inboxes\InboxesDomain;
+use Domain\Plans\PlansDomain;
 use Domain\Tasks\TasksDomain;
 
 /*
@@ -15,4 +16,5 @@ return [
     AgentsDomain::class,
     InboxesDomain::class,
     TasksDomain::class,
+    PlansDomain::class,
 ];
