@@ -179,9 +179,109 @@ showForm.head = (args: { task: string | number } | [task: string | number ] | st
 
 show.form = showForm
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+export const actor = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: actor.url(args, options),
+    method: 'get',
+})
+
+actor.definition = {
+    methods: ["get","head"],
+    url: '/tasks/actors/{actor}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+actor.url = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { actor: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            actor: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        actor: args.actor,
+    }
+
+    return actor.definition.url
+            .replace('{actor}', parsedArgs.actor.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+actor.get = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: actor.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+actor.head = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: actor.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+const actorForm = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: actor.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+actorForm.get = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: actor.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+actorForm.head = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: actor.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+actor.form = actorForm
+
 const tasks = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    actor: Object.assign(actor, actor),
 }
 
 export default tasks

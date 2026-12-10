@@ -228,4 +228,15 @@ final class Task extends RootModel implements ShowsAsListItem, ShowsAsRecordRead
     {
         $query->orderByDesc('number');
     }
+
+    /**
+     * Keeps the tasks the actor owns.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ownedBy(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
 }

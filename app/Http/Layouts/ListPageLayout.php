@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
+use App\Engine\Reflection\Reflector;
+use App\Http\Attributes\Scoped;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListPageItemData;
@@ -168,12 +170,36 @@ abstract class ListPageLayout extends PageObject
      */
     private function resultsOf(): ListResultsData
     {
-        $paginator = $this->query()->paginate(self::PAGE_SIZE)->withQueryString();
+        $query = $this->query();
+
+        foreach ($this->scopes() as $scoped) {
+            $scoped->applyTo($query, $this->layoutRequest);
+        }
+
+        $paginator = $query->paginate(self::PAGE_SIZE)->withQueryString();
         $items = array_map($this->itemOf(...), $paginator->items());
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
         return new ListResultsData($items, $pager, $total, $total === 0);
+    }
+
+    /**
+     * The scopes the page and the pages it extends declare.
+     *
+     * @return list<Scoped>
+     */
+    private function scopes(): array
+    {
+        $scopes = [];
+        $page = Some::create(Reflector::of(static::class));
+
+        while ($page->isDefined()) {
+            array_push($scopes, ...$page->get()->attributes(Scoped::class));
+            $page = $page->get()->parent();
+        }
+
+        return $scopes;
     }
 
     /**

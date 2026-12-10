@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Pages;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Http\Pages\ActorTasksPage;
+use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\TasksStore;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(ActorTasksPage::class)]
+final class ActorTasksPageTest extends EngineTestCase
+{
+    public function test_the_page_lists_only_the_tasks_of_the_actor_its_route_names(): void
+    {
+        $owner = $this->actor();
+        $ownTask = $this->taskOf($owner);
+        $this->taskOf($this->actor());
+
+        $this->get("/tasks/actors/{$owner->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('tasks/Index')
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $ownTask->id));
+    }
+
+    private function taskOf(Actor $actor): TaskResource
+    {
+        return $this->domain(TasksStore::class)->create($actor, new CreateTaskData('Fix the socket', 'It drops.'));
+    }
+}

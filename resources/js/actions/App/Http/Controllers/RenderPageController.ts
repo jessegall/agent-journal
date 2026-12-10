@@ -714,6 +714,104 @@ RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.form = RenderPageController
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+const RenderPageController68b5ec8ec5f522e3420ee277c189a25a = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url(args, options),
+    method: 'get',
+})
+
+RenderPageController68b5ec8ec5f522e3420ee277c189a25a.definition = {
+    methods: ["get","head"],
+    url: '/tasks/actors/{actor}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { actor: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            actor: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        actor: args.actor,
+    }
+
+    return RenderPageController68b5ec8ec5f522e3420ee277c189a25a.definition.url
+            .replace('{actor}', parsedArgs.actor.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+RenderPageController68b5ec8ec5f522e3420ee277c189a25a.get = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+RenderPageController68b5ec8ec5f522e3420ee277c189a25a.head = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+const RenderPageController68b5ec8ec5f522e3420ee277c189a25aForm = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+RenderPageController68b5ec8ec5f522e3420ee277c189a25aForm.get = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/tasks/actors/{actor}'
+*/
+RenderPageController68b5ec8ec5f522e3420ee277c189a25aForm.head = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+RenderPageController68b5ec8ec5f522e3420ee277c189a25a.form = RenderPageController68b5ec8ec5f522e3420ee277c189a25aForm
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/plans'
 */
 const RenderPageController83d848119eb8adb7b24b034fc479d558 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3201,6 +3299,7 @@ const RenderPageController = {
     '/chats/{inbox}': RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc,
     '/tasks': RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610,
     '/tasks/{task}': RenderPageControllera9210b42b2fb5ac9933186a51e3242ee,
+    '/tasks/actors/{actor}': RenderPageController68b5ec8ec5f522e3420ee277c189a25a,
     '/plans': RenderPageController83d848119eb8adb7b24b034fc479d558,
     '/plans/{plan}': RenderPageControllera4c970029289c363c5033645c6099fac,
     '/rules': RenderPageController20e331f1c1a0df463f86305a40b59f54,

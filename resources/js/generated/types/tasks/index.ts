@@ -1,4 +1,10 @@
-import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
+export type ActorTasksPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
 export type CreateTaskData = {
 readonly title: string,
 readonly brief: string,
