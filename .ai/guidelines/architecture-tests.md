@@ -3,6 +3,12 @@
 A check of the project's own code is one architecture rule. It is written once, in one shape, so that every file is
 walked once and every rule's facts are kept per file and shared by every worker and worktree.
 
+## The walk
+
+- One process walks every file once, each read, fingerprinted (its path and its content) and parsed once anywhere: its
+  tree is kept per file on Redis, and a second parse of an unchanged file fails as `ParsedTwice`.
+- A file that carries the `@deprecated` tag, or sits in a folder named `Deprecated`, is never walked.
+
 ## A rule is an ArchitectureValidator
 
 - Every rule extends `Tests\Architecture\Engine\ArchitectureValidator`. `collect(ParsedFile $file)` gives the facts of

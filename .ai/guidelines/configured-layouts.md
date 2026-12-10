@@ -124,9 +124,23 @@ values. `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `
 - The record a page is about comes from `<Page>PageTargetDataResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),
   sent as the prop `target`, with its tabs from `ChildPageTabData::tabsOf(XShowPage::childPages(), ...)`. A tab's own
   content is one more prop with its own resolver, read only on that tab's page.
-- The request is a `TargetFormRequest`: `targetParameter()` names the route value, `targetId()` is the one id read,
-  `targetNumber()` reads a numbered record, and a subclass changes only `protected idOf(string $value)`. A request reads
-  optional input only through `ParsesOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
+- Each record a page addresses has its own named form request on the `RecordRequest` base: `ProjectRequest` names its
+  route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`project()`), read through
+  the domain's store and answered as not found when it does not exist. A page and its resolvers take the request with
+  `#[Hidden, FromContainer(ProjectRequest::class)]` and never read the route themselves. A request reads optional input
+  only through `ParsesOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
+
+```php
+final class ProjectRequest extends RecordRequest
+{
+    protected const string PARAMETER = 'project';
+
+    public function project(): Project
+    {
+        return $this->stores(ProjectsStore::class)->findOrFail($this->recordId());
+    }
+}
+```
 - The page names the component for its slot with `slotComponent()` and the one below its tabs with `tabComponent`,
   as `relativeComponent('<path>')` from its owner's `resources/js` folder.
 

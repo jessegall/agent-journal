@@ -9,7 +9,7 @@ example. Read both whole before writing or changing a domain. These are its rule
   open, start, make, join, leave, assign, mark or hand over.
 - A command is `<Verb><Model>`, its handler `<Verb><Model>Handler`, its Data `<Verb><Model>Data`, its event
   `<Model><Past tense>`.
-- A read is never a command, only an entry of the domain class; a `Read<Model>` action exists only where opening a
+- A read is never a command, only an entry of the domain's store; a `Read<Model>` action exists only where opening a
   record changes something (`ReadMessage` records its reader).
 
 - A class is named for what it is in plain programming terms (owner 69314): a registry, a resolver, a collector, a
@@ -28,7 +28,16 @@ example. Read both whole before writing or changing a domain. These are its rule
   `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey` (owner 69358).
 - A condition on a model's rows is a scope the model declares; outside the model a query only chains scopes and ends
   in a read or an aggregate. No `where`, `orderBy`, `join` or raw clause anywhere else.
-- A numbered model takes its number from its own allocator in `create`; no numbering trait.
+- A numbered model takes its number in `create` from the engine's `NumberAllocator::of(self::class)->next()`, which
+  reads the model's own sequence (`<table>_number_seq`); no numbering trait.
+- What every model shares comes from the engine, so a model declares only what differs: `RequiredText::assertFits()`
+  refuses an empty or too long text with the model's own refusal, the `MatchesWords` scope finds rows by the column its
+  `WORDS_COLUMN` names, and a status enum that `use EndsOnce` refuses a move once it has ended.
+- A column with a constant default declares it in the model's `$attributes`, never in a migration alone.
+- A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
+  the model's Resource keeps the same `Option` property through the same cast.
+- A model makes its Resource with `asResource()`, which is `XResource::from($this)`; every Resource extends Spatie's
+  `Resource` and maps its input from snake case.
 - A root's `delete()` removes its children in the same transaction, through cascading foreign keys.
 
 ## Commands and handlers
@@ -43,19 +52,25 @@ example. Read both whole before writing or changing a domain. These are its rule
   dispatches that domain's own command.
 - No permissions: every signed-in actor may run every command.
 
-## The domain class
+## The domain class and the store
 
-- Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`: the only part another
-  domain, a page, a listener or a tool touches.
-- It lists by hand its commands, MCP tools, listeners and migrations: nothing is discovered.
-- Its reads return models or an `Option`, never null; its writes dispatch commands and give back their result.
+- Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
+  domain: the domains it `requires()`, its commands, MCP tools, listeners, migrations, routes, record types, search
+  provider, settings, states and its `navigation()` (a `Navigation` of `NavigationItem`s and `NavigationGroup`s).
+  Nothing is discovered.
+- Each domain has one `<Name>Store` (`TasksStore`): the only part another domain, a page, a listener, a state or a tool
+  touches. Its reads return models or an `Option`, never null; its writes dispatch commands and give back their result.
+- The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
+  (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain
+  that requires it in turn.
 - A handler never calls another domain's writes: work in another domain starts from a listener of an event, a page, a
   tool or a controller.
 
 ## Pages, tools and tests
 
-- A page is a small class extending a layout (mostly the list layout), reading through the domain class; it changes
-  things only through the domain class's writes.
+- A page is a small class extending a layout (mostly the list layout), reading through the domain's store; it changes
+  things only through the store's writes. Each record a page addresses has its own form request on `RecordRequest`
+  (see "Pages are configured by the backend").
 - MCP tools are named `<subject>_<verb>`, each running one command.
 - Commands, pages and MCP tools are always tested, and nothing else of a domain: one test file each, in
   `domain/<Name>/tests/Commands`, `tests/Pages` (asserted with Inertia's `assertInertia`) and `tests/Mcp`. A test class
