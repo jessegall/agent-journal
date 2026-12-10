@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
-use App\Engine\Mcp\JournalServer;
+use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;

@@ -6,7 +6,7 @@ namespace Domain\Memory\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;

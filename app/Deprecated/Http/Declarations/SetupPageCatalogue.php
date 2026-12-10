@@ -8,7 +8,7 @@ use App\Deprecated\Http\Navigation\Contracts\MenuProvider;
 use App\Deprecated\Http\Navigation\Declarations\DomainClient;
 use App\Deprecated\Http\Navigation\Declarations\Menu;
 use App\Deprecated\Http\Navigation\Declarations\MenuItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\Setups\AccountsPage;
 use App\Deprecated\Http\Pages\Setups\ConnectPage;
 use App\Deprecated\Http\Pages\Setups\Data\SetupCursorData;

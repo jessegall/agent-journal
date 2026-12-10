@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Data\Casts\StringValueCast;
-use App\Data\Normalizers\PublicPropertiesNormalizer;
-use App\Data\Transformers\RelatedResourceTransformer;
-use App\Data\Transformers\StringValueTransformer;
-use App\Data\Validation\DefaultValueRuleBuilder;
-use App\Data\Validation\TextOrArrayRuleBuilder;
-use App\Models\Support\RelatedResource;
-use App\Support\Values\Contracts\StringValue;
+use App\Deprecated\Data\Casts\StringValueCast;
+use App\Deprecated\Data\Normalizers\PublicPropertiesNormalizer;
+use App\Deprecated\Data\Transformers\RelatedResourceTransformer;
+use App\Deprecated\Data\Transformers\StringValueTransformer;
+use App\Deprecated\Data\Validation\DefaultValueRuleBuilder;
+use App\Deprecated\Data\Validation\TextOrArrayRuleBuilder;
+use App\Deprecated\Models\Support\RelatedResource;
+use App\Deprecated\Support\Values\Contracts\StringValue;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;

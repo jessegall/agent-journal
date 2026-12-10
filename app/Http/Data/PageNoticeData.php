@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Pages\Data;
+namespace App\Http\Data;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use Spatie\LaravelData\Data;
 
 /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Pages\Data;
+namespace App\Http\Data;
 
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Data;

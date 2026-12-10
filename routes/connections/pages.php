@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
-use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
-use App\Http\Controllers\Connections\ConnectProjectFolderController;
-use App\Http\Controllers\Connections\FolderReportScriptController;
-use App\Http\Controllers\Connections\FolderReportStatusController;
-use App\Http\Controllers\Connections\GithubRepositoriesController;
-use App\Http\Controllers\Connections\GiveProjectToAgentController;
-use App\Http\Controllers\Connections\IssueProjectExportAttemptController;
-use App\Http\Controllers\Connections\ProjectsController;
-use App\Http\Controllers\Connections\ReattachProjectFolderController;
-use App\Http\Controllers\Connections\RecordProjectExportPathController;
-use App\Http\Controllers\Connections\RemoveProjectController;
-use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
-use App\Http\Controllers\Connections\TakeProjectFromAgentController;
-use App\Http\Controllers\Terminal\RegisterTerminalSessionController;
-use App\Http\Controllers\Terminal\TerminalBundleController;
-use App\Http\Controllers\Terminal\TerminalBundleVersionController;
-use App\Http\Handover\OneTimeCode;
-use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
-use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Projects\Models\Project;
+use App\Deprecated\Http\Controllers\Connections\CancelProjectExportAttemptController;
+use App\Deprecated\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
+use App\Deprecated\Http\Controllers\Connections\ConnectProjectFolderController;
+use App\Deprecated\Http\Controllers\Connections\FolderReportScriptController;
+use App\Deprecated\Http\Controllers\Connections\FolderReportStatusController;
+use App\Deprecated\Http\Controllers\Connections\GithubRepositoriesController;
+use App\Deprecated\Http\Controllers\Connections\GiveProjectToAgentController;
+use App\Deprecated\Http\Controllers\Connections\IssueProjectExportAttemptController;
+use App\Deprecated\Http\Controllers\Connections\ProjectsController;
+use App\Deprecated\Http\Controllers\Connections\ReattachProjectFolderController;
+use App\Deprecated\Http\Controllers\Connections\RecordProjectExportPathController;
+use App\Deprecated\Http\Controllers\Connections\RemoveProjectController;
+use App\Deprecated\Http\Controllers\Connections\RemoveProjectWorktreeController;
+use App\Deprecated\Http\Controllers\Connections\TakeProjectFromAgentController;
+use App\Deprecated\Http\Controllers\Terminal\RegisterTerminalSessionController;
+use App\Deprecated\Http\Controllers\Terminal\TerminalBundleController;
+use App\Deprecated\Http\Controllers\Terminal\TerminalBundleVersionController;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Projects\Models\Project;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

@@ -9,7 +9,7 @@ use App\Deprecated\Domains\Domain;
 use App\Deprecated\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Mcp\Contracts\McpToolProvider;
 use App\Deprecated\Records\Contracts\BaseStateProvider;
 use App\Deprecated\Records\Contracts\StateProvider;

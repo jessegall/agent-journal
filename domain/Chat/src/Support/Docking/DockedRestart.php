@@ -8,7 +8,7 @@ use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentRestart;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\Tone;
 use App\Deprecated\Resolvers\Agents\AgentResolver;
 use App\Deprecated\Resolvers\Agents\AgentSessionResolver;

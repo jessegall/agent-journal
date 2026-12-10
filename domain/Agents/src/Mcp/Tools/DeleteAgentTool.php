@@ -6,7 +6,7 @@ namespace Domain\Agents\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;

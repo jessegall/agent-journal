@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

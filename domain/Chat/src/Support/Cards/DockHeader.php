@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Exceptions\DockCardInvalid;

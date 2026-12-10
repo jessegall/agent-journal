@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-use App\Accounts\Models\Account;
-use App\Http\Controllers\AccountsController;
-use App\Http\Controllers\CancelSignInController;
-use App\Http\Controllers\RemoveAccountController;
-use App\Http\Controllers\RenameAccountController;
-use App\Http\Controllers\SetStartDefaultsController;
-use App\Http\Controllers\SignInAgainController;
-use App\Http\Controllers\SignInChallengeController;
-use App\Http\Controllers\Skills\SkillsController;
-use App\Http\Controllers\Skills\TurnSkillOffController;
-use App\Http\Controllers\Skills\TurnSkillOnController;
-use App\Http\Controllers\StartSignInController;
-use App\Http\Controllers\SubmitSignInCodeController;
-use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Support\Text\StableKey;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Http\Controllers\AccountsController;
+use App\Deprecated\Http\Controllers\CancelSignInController;
+use App\Deprecated\Http\Controllers\RemoveAccountController;
+use App\Deprecated\Http\Controllers\RenameAccountController;
+use App\Deprecated\Http\Controllers\SetStartDefaultsController;
+use App\Deprecated\Http\Controllers\SignInAgainController;
+use App\Deprecated\Http\Controllers\SignInChallengeController;
+use App\Deprecated\Http\Controllers\Skills\SkillsController;
+use App\Deprecated\Http\Controllers\Skills\TurnSkillOffController;
+use App\Deprecated\Http\Controllers\Skills\TurnSkillOnController;
+use App\Deprecated\Http\Controllers\StartSignInController;
+use App\Deprecated\Http\Controllers\SubmitSignInCodeController;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Support\Text\StableKey;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

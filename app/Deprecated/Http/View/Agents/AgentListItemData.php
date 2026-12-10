@@ -6,7 +6,7 @@ namespace App\Deprecated\Http\View\Agents;
 
 use App\Agents\Models\Agent;
 use App\Deprecated\Drivers\DriverService;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\Agents\AgentGeneralPage;
 use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Deprecated\Http\Navigation\Support;
 
 use App\Deprecated\Http\Navigation\Declarations\RecordMenuChoice;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Support\Declarations\RegisteredMenuItem;
 use Spatie\LaravelData\Optional;
 

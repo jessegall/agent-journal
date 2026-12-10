@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures\Docking;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Dtos\DockDefinition;

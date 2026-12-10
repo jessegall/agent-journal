@@ -10,7 +10,7 @@ use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Declarations\Menu;
 use App\Deprecated\Http\Navigation\Declarations\MenuItem;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Messages\Models\Message;

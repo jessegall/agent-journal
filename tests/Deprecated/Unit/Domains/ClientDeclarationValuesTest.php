@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Domains;
 
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\AddFixtureRecord;

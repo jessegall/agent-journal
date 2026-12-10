@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

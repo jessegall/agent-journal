@@ -6,7 +6,7 @@ namespace Domain\Rules\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

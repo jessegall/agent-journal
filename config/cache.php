@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Search\Stored\StoredSearch;
-use App\Search\Stored\StoredSearchPosition;
+use App\Deprecated\Search\Stored\StoredSearch;
+use App\Deprecated\Search\Stored\StoredSearchPosition;
 use Illuminate\Support\Str;
 
 return [

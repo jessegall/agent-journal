@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Deprecated\Records\Contracts;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Records\Dtos\RecordSummary;
 use App\Deprecated\Records\Exceptions\RecordUnavailable;
 

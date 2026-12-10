@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

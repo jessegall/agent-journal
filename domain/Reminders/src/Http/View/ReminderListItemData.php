@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\View;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
 use Carbon\CarbonImmutable;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

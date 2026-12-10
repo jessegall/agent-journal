@@ -6,7 +6,7 @@ namespace Domain\Inboxes\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
-use App\Engine\Mcp\CommandTool;
+use App\Mcp\CommandTool;
 use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

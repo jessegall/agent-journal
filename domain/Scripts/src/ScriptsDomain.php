@@ -9,7 +9,7 @@ use Domain\Scripts\Enums\ScriptRunStatus;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Records\Contracts\TypeProvider;
 use App\Deprecated\States\Engine\Enums\StepStatus;
 use Domain\Scripts\Data\Flows\FlowEdgeData;

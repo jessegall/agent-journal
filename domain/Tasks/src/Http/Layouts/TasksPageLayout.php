@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts;
 
-use App\Engine\Pages\Data\ListPageItemData;
-use App\Engine\Pages\Data\PageNoticeData;
-use App\Engine\Pages\Enums\Icon;
-use App\Engine\Pages\ListPageLayout;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Database\Eloquent\Builder;

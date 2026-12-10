@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\Tone;
 use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Exceptions\ElementMapInvalid;

@@ -9,7 +9,7 @@ use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
 use App\Deprecated\Http\LiveEventList;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Inboxes\Models\Inbox;
 use App\Deprecated\Support\NumberedPage;

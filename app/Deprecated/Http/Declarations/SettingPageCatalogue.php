@@ -7,7 +7,7 @@ namespace App\Deprecated\Http\Declarations;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Declarations\DomainClient;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Requests\Log\Data\RequestHeaderData;
 use App\Deprecated\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Deprecated\Http\Requests\Log\Data\RequestLogListItemData;

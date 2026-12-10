@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\AccountSetup\CreateFirstAccountController;
-use App\Http\Controllers\AccountSetup\SaveAccountEmailController;
-use App\Http\Controllers\AccountSetup\SaveAccountNameController;
-use App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController;
-use App\Http\Controllers\AccountSetup\ShowAccountDoneController;
-use App\Http\Controllers\AccountSetup\ShowAccountEmailController;
-use App\Http\Controllers\AccountSetup\ShowAccountNameController;
-use App\Http\Controllers\AccountSetup\ShowAccountPasswordController;
-use App\Http\Controllers\AccountSetup\ShowAccountScanController;
-use App\Http\Controllers\AccountSetup\ShowAccountTwoStepController;
-use App\Http\Controllers\AccountSetup\ShowAccountWelcomeController;
-use App\Http\Controllers\Web\AppCodeChallengeController;
-use App\Http\Controllers\Web\BackupCodeChallengeController;
-use App\Http\Controllers\Web\LoginController;
-use App\Http\Controllers\Web\OpeningJournalController;
-use App\Http\Middleware\Web\ExistingAccountRedirect;
-use App\Http\Middleware\Web\IncompleteDraftRedirect;
-use App\Http\Middleware\Web\MissingChallengeRedirect;
-use App\Http\Middleware\Web\MissingTwoFactorKeyRedirect;
-use App\Http\Middleware\Web\SendToSetupWithoutAccount;
+use App\Deprecated\Http\Controllers\AccountSetup\CreateFirstAccountController;
+use App\Deprecated\Http\Controllers\AccountSetup\SaveAccountEmailController;
+use App\Deprecated\Http\Controllers\AccountSetup\SaveAccountNameController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountBackupCodesController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountDoneController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountEmailController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountNameController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountPasswordController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountScanController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountTwoStepController;
+use App\Deprecated\Http\Controllers\AccountSetup\ShowAccountWelcomeController;
+use App\Deprecated\Http\Controllers\Web\AppCodeChallengeController;
+use App\Deprecated\Http\Controllers\Web\BackupCodeChallengeController;
+use App\Deprecated\Http\Controllers\Web\LoginController;
+use App\Deprecated\Http\Controllers\Web\OpeningJournalController;
+use App\Deprecated\Http\Middleware\Web\ExistingAccountRedirect;
+use App\Deprecated\Http\Middleware\Web\IncompleteDraftRedirect;
+use App\Deprecated\Http\Middleware\Web\MissingChallengeRedirect;
+use App\Deprecated\Http\Middleware\Web\MissingTwoFactorKeyRedirect;
+use App\Deprecated\Http\Middleware\Web\SendToSetupWithoutAccount;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'guest'])->group(function (): void {

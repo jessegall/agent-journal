@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners\Marks;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\Tone;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\Marks\ChatMark;

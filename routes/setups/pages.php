@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Setups\ChooseSetupActionController;
-use App\Http\Controllers\Setups\ChooseSetupRepositoryController;
-use App\Http\Controllers\Setups\CompleteSetupController;
-use App\Http\Controllers\Setups\ConfirmSetupFolderController;
-use App\Http\Controllers\Setups\DismissSetupController;
-use App\Http\Controllers\Setups\IssueSetupCommandLineController;
-use App\Http\Controllers\Setups\OpenSetupController;
-use App\Http\Controllers\Setups\RestartSetupController;
-use App\Http\Controllers\Setups\SetupsController;
-use App\Http\Controllers\Setups\ShowSetupController;
-use App\Records\Models\SettingsRecord;
+use App\Deprecated\Http\Controllers\Setups\ChooseSetupActionController;
+use App\Deprecated\Http\Controllers\Setups\ChooseSetupRepositoryController;
+use App\Deprecated\Http\Controllers\Setups\CompleteSetupController;
+use App\Deprecated\Http\Controllers\Setups\ConfirmSetupFolderController;
+use App\Deprecated\Http\Controllers\Setups\DismissSetupController;
+use App\Deprecated\Http\Controllers\Setups\IssueSetupCommandLineController;
+use App\Deprecated\Http\Controllers\Setups\OpenSetupController;
+use App\Deprecated\Http\Controllers\Setups\RestartSetupController;
+use App\Deprecated\Http\Controllers\Setups\SetupsController;
+use App\Deprecated\Http\Controllers\Setups\ShowSetupController;
+use App\Deprecated\Records\Models\SettingsRecord;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'can:edit,'.SettingsRecord::class])->group(function (): void {

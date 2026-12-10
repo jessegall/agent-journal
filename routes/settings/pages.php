@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\FactoryResetController;
-use App\Http\Controllers\RequestLogEntryPageController;
-use App\Http\Controllers\ResetSettingsPageController;
-use App\Http\Controllers\SaveSettingsPageController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\SwitchSettingsGroupPageController;
-use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Records\Models\SettingsRecord;
+use App\Deprecated\Http\Controllers\FactoryResetController;
+use App\Deprecated\Http\Controllers\RequestLogEntryPageController;
+use App\Deprecated\Http\Controllers\ResetSettingsPageController;
+use App\Deprecated\Http\Controllers\SaveSettingsPageController;
+use App\Deprecated\Http\Controllers\SettingsController;
+use App\Deprecated\Http\Controllers\SwitchSettingsGroupPageController;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Records\Models\SettingsRecord;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Sharing\ProbeChallengeController;
-use App\Http\Controllers\Sharing\ReadShareController;
-use App\Http\Controllers\Sharing\SharingAssetController;
-use App\Http\Middleware\Sharing\ClearReadPermit;
+use App\Deprecated\Http\Controllers\Sharing\ProbeChallengeController;
+use App\Deprecated\Http\Controllers\Sharing\ReadShareController;
+use App\Deprecated\Http\Controllers\Sharing\SharingAssetController;
+use App\Deprecated\Http\Middleware\Sharing\ClearReadPermit;
 use Illuminate\Support\Facades\Route;
 
 Route::match(['GET', 'HEAD'], '/s/{token}/{path?}', ReadShareController::class)

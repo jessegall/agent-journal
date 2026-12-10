@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Actors\RecordUserHeartbeatController;
+use App\Deprecated\Http\Controllers\Actors\RecordUserHeartbeatController;
 use Illuminate\Support\Facades\Route;
 
 Route::post(

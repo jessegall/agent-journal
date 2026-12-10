@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Sharing\ApproveShareRequestController;
-use App\Http\Controllers\Sharing\ConfigureShareGatewayController;
-use App\Http\Controllers\Sharing\CreateShareController;
-use App\Http\Controllers\Sharing\DisableShareGatewayController;
-use App\Http\Controllers\Sharing\MakeShareGatewayDefaultController;
-use App\Http\Controllers\Sharing\RefreshShareScopeController;
-use App\Http\Controllers\Sharing\RetryShareController;
-use App\Http\Controllers\Sharing\RevealShareLinkController;
-use App\Http\Controllers\Sharing\RevokeShareController;
-use App\Http\Controllers\Sharing\SharePreviewController;
-use App\Http\Controllers\Sharing\SharingPagesController;
-use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Sharing\Models\Share;
+use App\Deprecated\Http\Controllers\Sharing\ApproveShareRequestController;
+use App\Deprecated\Http\Controllers\Sharing\ConfigureShareGatewayController;
+use App\Deprecated\Http\Controllers\Sharing\CreateShareController;
+use App\Deprecated\Http\Controllers\Sharing\DisableShareGatewayController;
+use App\Deprecated\Http\Controllers\Sharing\MakeShareGatewayDefaultController;
+use App\Deprecated\Http\Controllers\Sharing\RefreshShareScopeController;
+use App\Deprecated\Http\Controllers\Sharing\RetryShareController;
+use App\Deprecated\Http\Controllers\Sharing\RevealShareLinkController;
+use App\Deprecated\Http\Controllers\Sharing\RevokeShareController;
+use App\Deprecated\Http\Controllers\Sharing\SharePreviewController;
+use App\Deprecated\Http\Controllers\Sharing\SharingPagesController;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Sharing\Models\Share;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

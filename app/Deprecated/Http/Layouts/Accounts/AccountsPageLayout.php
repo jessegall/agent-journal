@@ -12,7 +12,7 @@ use App\Deprecated\Http\Attributes\DataResolver;
 use App\Deprecated\Http\Dtos\ListSubject;
 use App\Deprecated\Http\Enums\PageData;
 use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\Accounts\AccountShowPage;
 use App\Deprecated\Http\Pages\Accounts\Resolvers\AccountsBackDataResolver;
 use App\Deprecated\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;

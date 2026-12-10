@@ -7,7 +7,7 @@ namespace Domain\Integrations;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 
 /**
  * Accounts of other services the owner connects, starting with GitHub, so the journal can read their repositories.

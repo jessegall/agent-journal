@@ -7,7 +7,7 @@ namespace App\Deprecated\Http\Pages\Setups\Resolvers;
 use App\Deprecated\Accounts\Data\AccountSummaryData;
 use App\Deprecated\Accounts\Enums\AccountStatus;
 use App\Deprecated\Drivers\DriverService;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Deprecated\Http\Pages\ListPage\Enums\ItemMark;
 use App\Deprecated\Http\Pages\PageDataResolver;

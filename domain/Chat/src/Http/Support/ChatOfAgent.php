@@ -8,7 +8,7 @@ use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Deprecated\Http\ChildPages\ChildPagePropertyReader;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
 use App\Inboxes\Dtos\InboxMemberGroup;

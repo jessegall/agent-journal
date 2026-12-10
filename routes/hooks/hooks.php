@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Hooks\HookController;
-use App\Http\Controllers\Hooks\NarrationController;
-use App\Http\Controllers\Hooks\StackInspectionController;
-use App\Http\Controllers\Hooks\TerminalWakeController;
-use App\Http\Middleware\Agents\AuthenticateAgent;
+use App\Deprecated\Http\Controllers\Hooks\HookController;
+use App\Deprecated\Http\Controllers\Hooks\NarrationController;
+use App\Deprecated\Http\Controllers\Hooks\StackInspectionController;
+use App\Deprecated\Http\Controllers\Hooks\TerminalWakeController;
+use App\Deprecated\Http\Middleware\Agents\AuthenticateAgent;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/hooks/journal/agent-narrated', NarrationController::class)

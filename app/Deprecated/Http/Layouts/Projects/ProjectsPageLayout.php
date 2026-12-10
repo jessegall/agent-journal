@@ -9,7 +9,7 @@ use App\Deprecated\Http\Dtos\ListSubject;
 use App\Deprecated\Http\Enums\PageData;
 use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
 use App\Deprecated\Http\ListPage\ItemQuery;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
 use App\Deprecated\Http\Pages\ListPage\Data\PageActionSetData;

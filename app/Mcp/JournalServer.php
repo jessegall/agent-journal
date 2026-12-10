@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Mcp;
+namespace App\Mcp;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;

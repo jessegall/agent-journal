@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use App\Drivers\Claude\ClaudeDriver;
-use App\Drivers\Codex\CodexDriver;
-use App\Drivers\Scenario\ScenarioDriver;
-use App\Drivers\Terminal\TerminalClaudeDriver;
-use App\Drivers\Terminal\TerminalCodexDriver;
-use App\Sessions\States\ProfileState;
-use App\States\MessageRootState;
-use App\States\ProjectRootState;
-use App\States\RootState;
-use App\States\ToolWorkRootState;
-use App\States\TurnState;
+use App\Deprecated\Drivers\Claude\ClaudeDriver;
+use App\Deprecated\Drivers\Codex\CodexDriver;
+use App\Deprecated\Drivers\Scenario\ScenarioDriver;
+use App\Deprecated\Drivers\Terminal\TerminalClaudeDriver;
+use App\Deprecated\Drivers\Terminal\TerminalCodexDriver;
+use App\Deprecated\Sessions\States\ProfileState;
+use App\Deprecated\States\MessageRootState;
+use App\Deprecated\States\ProjectRootState;
+use App\Deprecated\States\RootState;
+use App\Deprecated\States\ToolWorkRootState;
+use App\Deprecated\States\TurnState;
 
 $tunnels = env('SHARING_TUNNELS_DIR', storage_path('sharing'));
 

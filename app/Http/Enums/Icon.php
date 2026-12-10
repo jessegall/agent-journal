@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Pages\Enums;
+namespace App\Http\Enums;
 
 /**
  * The host's icons a page or a navigation item may name; each value is a shape the browser's Icon component draws.

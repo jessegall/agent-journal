@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\ApproveBundlePageController;
-use App\Http\Controllers\ApproveProposalPageController;
-use App\Http\Controllers\ApproveSamplePageController;
-use App\Http\Controllers\CancelRuleProposalPageController;
-use App\Http\Controllers\CancelShellRequestPageController;
-use App\Http\Controllers\CleanRunPageController;
-use App\Http\Controllers\ImportRuleProposalsPageController;
-use App\Http\Controllers\IssueEvidencePermitPageController;
-use App\Http\Controllers\Pages\ProcessRunsController;
-use App\Http\Controllers\Pages\ShellRequestsController;
-use App\Http\Controllers\ReassessSegmentOutputPageController;
-use App\Http\Controllers\RefuseProposalPageController;
-use App\Http\Controllers\RestoreRulePageController;
-use App\Http\Controllers\RetireRulePageController;
-use App\Http\Controllers\ReviseRuleProposalPageController;
-use App\Http\Controllers\RevokeRunOutcomeAccessPageController;
-use App\Http\Controllers\RevokeShellPermissionsPageController;
-use App\Http\Controllers\SaveShellRulePageController;
-use App\Http\Controllers\StopLeftoverProcessesPageController;
-use App\Http\Controllers\StopRunPageController;
-use App\Http\Controllers\VerifyRestoredOutputPageController;
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Http\Controllers\ApproveBundlePageController;
+use App\Deprecated\Http\Controllers\ApproveProposalPageController;
+use App\Deprecated\Http\Controllers\ApproveSamplePageController;
+use App\Deprecated\Http\Controllers\CancelRuleProposalPageController;
+use App\Deprecated\Http\Controllers\CancelShellRequestPageController;
+use App\Deprecated\Http\Controllers\CleanRunPageController;
+use App\Deprecated\Http\Controllers\ImportRuleProposalsPageController;
+use App\Deprecated\Http\Controllers\IssueEvidencePermitPageController;
+use App\Deprecated\Http\Controllers\Pages\ProcessRunsController;
+use App\Deprecated\Http\Controllers\Pages\ShellRequestsController;
+use App\Deprecated\Http\Controllers\ReassessSegmentOutputPageController;
+use App\Deprecated\Http\Controllers\RefuseProposalPageController;
+use App\Deprecated\Http\Controllers\RestoreRulePageController;
+use App\Deprecated\Http\Controllers\RetireRulePageController;
+use App\Deprecated\Http\Controllers\ReviseRuleProposalPageController;
+use App\Deprecated\Http\Controllers\RevokeRunOutcomeAccessPageController;
+use App\Deprecated\Http\Controllers\RevokeShellPermissionsPageController;
+use App\Deprecated\Http\Controllers\SaveShellRulePageController;
+use App\Deprecated\Http\Controllers\StopLeftoverProcessesPageController;
+use App\Deprecated\Http\Controllers\StopRunPageController;
+use App\Deprecated\Http\Controllers\VerifyRestoredOutputPageController;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

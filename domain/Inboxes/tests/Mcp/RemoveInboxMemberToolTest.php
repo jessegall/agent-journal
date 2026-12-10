@@ -6,7 +6,7 @@ namespace Domain\Inboxes\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
-use App\Engine\Mcp\JournalServer;
+use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Inboxes\Data\CreateInboxData;

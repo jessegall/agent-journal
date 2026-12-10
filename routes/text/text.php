@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Text\ReadTextController;
-use App\Http\Controllers\Text\TextSectionsController;
-use App\Http\Controllers\Text\TextVersionController;
+use App\Deprecated\Http\Controllers\Text\ReadTextController;
+use App\Deprecated\Http\Controllers\Text\TextSectionsController;
+use App\Deprecated\Http\Controllers\Text\TextVersionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->prefix('text')->name('text.')->group(function (): void {

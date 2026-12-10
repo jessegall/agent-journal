@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Pages;
+namespace App\Http\Layouts;
 
-use App\Engine\Pages\Data\ListFiltersData;
-use App\Engine\Pages\Data\ListFrameData;
-use App\Engine\Pages\Data\ListPageItemData;
-use App\Engine\Pages\Data\ListPagePagerData;
-use App\Engine\Pages\Data\ListResultsData;
-use App\Engine\Pages\Data\PageNoticeData;
+use App\Http\Data\ListFiltersData;
+use App\Http\Data\ListFrameData;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\ListPagePagerData;
+use App\Http\Data\ListResultsData;
+use App\Http\Data\PageNoticeData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;

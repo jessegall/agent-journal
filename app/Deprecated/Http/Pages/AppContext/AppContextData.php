@@ -23,7 +23,7 @@ use App\Deprecated\Http\InstallationUpdateReader;
 use App\Deprecated\Http\Navigation\Contracts\NavigationBuilder;
 use App\Deprecated\Http\Navigation\Data\NavigationCountsData;
 use App\Deprecated\Http\Navigation\Data\NavigationData;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
 use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Deprecated\Http\Pages\Resolvers\UserDataResolver;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Assignments\AssignRecordController;
-use App\Http\Controllers\Assignments\ReassignRecordController;
-use App\Http\Controllers\Assignments\ShowAssignmentController;
-use App\Http\Controllers\Assignments\UnassignRecordController;
+use App\Deprecated\Http\Controllers\Assignments\AssignRecordController;
+use App\Deprecated\Http\Controllers\Assignments\ReassignRecordController;
+use App\Deprecated\Http\Controllers\Assignments\ShowAssignmentController;
+use App\Deprecated\Http\Controllers\Assignments\UnassignRecordController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])

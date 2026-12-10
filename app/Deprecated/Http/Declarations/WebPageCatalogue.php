@@ -26,7 +26,7 @@ use App\Deprecated\Http\Navigation\Data\NavigationGroupData;
 use App\Deprecated\Http\Navigation\Data\NavigationItemData;
 use App\Deprecated\Http\Navigation\Declarations\DomainClient;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\AppContext\AppContextData;
 use App\Deprecated\Http\Pages\AppContext\ShellData;
 use App\Deprecated\Http\Pages\Data\DraftedRecordData;

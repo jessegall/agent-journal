@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Deprecated\Http\Navigation\Declarations;
 
 use App\Deprecated\Http\Navigation\Contracts\NavigationChildren;
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Deprecated\Records\Contracts\CountQuery;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;

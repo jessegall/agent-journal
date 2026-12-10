@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Communication\MarkAllNotificationsReadController;
-use App\Http\Controllers\Communication\MarkNotificationReadController;
-use App\Http\Controllers\Communication\MarkTargetNotificationReadController;
-use App\Http\Controllers\Communication\SendMessageController;
+use App\Deprecated\Http\Controllers\Communication\MarkAllNotificationsReadController;
+use App\Deprecated\Http\Controllers\Communication\MarkNotificationReadController;
+use App\Deprecated\Http\Controllers\Communication\MarkTargetNotificationReadController;
+use App\Deprecated\Http\Controllers\Communication\SendMessageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])

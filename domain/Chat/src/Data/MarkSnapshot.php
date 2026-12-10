@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Pages\Enums\Icon;
+use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\Tone;
 use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Enums\CardWidth;

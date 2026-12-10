@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\Sharing\GuardShareRequest;
-use App\Http\Middleware\Sharing\SecureShareResponse;
-use App\Http\Responses\Sharing\SharedPageResponder;
+use App\Deprecated\Http\Middleware\Sharing\GuardShareRequest;
+use App\Deprecated\Http\Middleware\Sharing\SecureShareResponse;
+use App\Deprecated\Http\Responses\Sharing\SharedPageResponder;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
