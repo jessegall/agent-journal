@@ -384,7 +384,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      * Each read of the parameter, $this->name for a constructor parameter or $name for a method's own, with the
      * variable of what the method that reads it is handed.
      *
-     * @param  array{string, string, Expr\StaticCall, Expr\Variable}|null  $built
+     * @param  array{string, string, Expr\StaticCall, Expr}|null  $built
      * @return list<array{Expr, Expr|null}>
      */
     private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter, array|null $built): array
@@ -415,7 +415,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      * ResolverContext::of(['page' => $selection]) after $selection = new AgentSelection($agentId), as [entry name,
      * its class, the ResolverFactory::build call, the variable]; none when the class has no such maker.
      *
-     * @return array{string, string, Expr\StaticCall, Expr\Variable}|null
+     * @return array{string, string, Expr\StaticCall, Expr}|null
      */
     private static function builtInputOf(Stmt\Class_ $class): array|null
     {
@@ -430,7 +430,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
             $item = $context->getArgs()[0]->value->items[0];
             $variable = $item->value;
-            $type = self::constructedTypeOf($method, $variable->name);
+            $isNew = $variable instanceof Expr\New_ && $variable->class instanceof Node\Name;
+            $type = $isNew ? CodebaseTree::resolvedNameOf($variable->class) : self::constructedTypeOf($method, $variable->name);
 
             if ($type !== '') {
                 return [
@@ -452,7 +453,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             ? ($node->getArgs()[0]->value ?? null) : null;
         $item = $array instanceof Expr\Array_ && count($array->items) === 1 ? $array->items[0] : null;
 
-        return $item?->key instanceof Node\Scalar\String_ && $item->value instanceof Expr\Variable && is_string($item->value->name);
+        $isVariable = $item?->value instanceof Expr\Variable && is_string($item->value->name);
+        $isNew = $item?->value instanceof Expr\New_;
+
+        return $item?->key instanceof Node\Scalar\String_ && ($isVariable || $isNew);
     }
 
     private static function isFactoryBuild(Node $node): bool
@@ -487,7 +491,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     /**
      * $this-><entry>, the property the built input is kept in, read with its class; none without a built input.
      *
-     * @param  array{string, string, Expr\StaticCall, Expr\Variable}|null  $built
+     * @param  array{string, string, Expr\StaticCall, Expr}|null  $built
      */
     private static function builtInputFetch(array|null $built): Expr|null
     {
@@ -498,6 +502,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         return new Expr\PropertyFetch(new Expr\Variable('this'), $built[0], [
             'holderClass' => $built[1],
             'isBuiltInput' => true,
+            'entry' => $built[0],
         ]);
     }
 
@@ -602,7 +607,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      * Keeps the built input in a constructor property of its entry's name, and hands it from the maker:
      * ResolverFactory::build(self::class, $context, ['page' => $selection]).
      *
-     * @param  array{string, string, Expr\StaticCall, Expr\Variable}  $built
+     * @param  array{string, string, Expr\StaticCall, Expr}  $built
      */
     private static function takeBuiltInput(TreeFile $file, Stmt\Class_ $class, array $built): void
     {
@@ -673,6 +678,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         // A value of another entry, such as the window's from, is the reading method's own parameter of that name.
         $isOtherEntry = is_array($value) && ($value['entry'] ?? '') !== '';
         $parameter = $isOtherEntry ? end($value['path']) : '';
+
+        // A value of the entry a resolver's own maker builds is read from where the resolver keeps it.
+        if ($isOtherEntry && $input?->getAttribute('entry') === $value['entry']) {
+            return self::fetchOf($input, $value['path']);
+        }
 
         if ($isOtherEntry && in_array($parameter, $input?->getAttribute('parameters', []) ?? [], true)) {
             return new Expr\Variable($parameter);
