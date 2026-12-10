@@ -14,5 +14,6 @@ final readonly class SessionSettings
         public string $accountId,
         public string $model,
         public string $workingDirectory,
+        public string $subject = '',
     ) {}
 }

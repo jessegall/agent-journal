@@ -14,6 +14,7 @@ final readonly class DriverStart
 {
     /**
      * @param  Option<string>  $resumedSessionId
+     * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
      */
     public function __construct(
         public string $accountId,
@@ -21,5 +22,16 @@ final readonly class DriverStart
         public string $workingDirectory,
         public Option $resumedSessionId,
         public string $newSessionId,
+        public array $environment = [],
     ) {}
+
+    /**
+     * The same start with more in the program's environment.
+     *
+     * @param  array<string, string>  $environment
+     */
+    public function withEnvironment(array $environment): self
+    {
+        return clone ($this, ['environment' => [...$this->environment, ...$environment]]);
+    }
 }

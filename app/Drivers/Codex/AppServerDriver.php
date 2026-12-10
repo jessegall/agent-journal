@@ -27,7 +27,13 @@ final readonly class AppServerDriver implements Driver
 
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
-        $program = new ProgramStart(self::PROGRAM, self::ARGUMENTS, $start->workingDirectory, $start->accountId);
+        $program = new ProgramStart(
+            self::PROGRAM,
+            self::ARGUMENTS,
+            $start->workingDirectory,
+            $start->accountId,
+            $start->environment,
+        );
         $connection = $this->launcher->launch($program);
         $run = new AppServerRun($connection, $events);
         $run->initialize($start);

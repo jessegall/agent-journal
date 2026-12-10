@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Http\Controllers\Setup\SetupPageController;
 use App\Http\Controllers\SignIn\SignInController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\SignIn\SignInPageController;
 use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Middleware\SendToSetupWithoutUser;
 use App\Http\Pages\SettingsPage;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', SignInPageController::class)->middleware(['guest', SendToSetupWithoutUser::class])->name('login');
@@ -17,3 +19,4 @@ Route::post('/logout', SignOutController::class)->middleware('auth')->name('logo
 Route::get('/settings', SettingsPage::class)->middleware('auth')->name('settings');
 Route::get('/setup', SetupPageController::class)->middleware('guest')->name('setup');
 Route::post('/setup', CreateFirstUserController::class)->middleware('guest')->name('setup.store');
+Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([ValidateCsrfToken::class])->name('hooks');

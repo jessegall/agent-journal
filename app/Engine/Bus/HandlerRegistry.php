@@ -12,7 +12,10 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountHandler;
 use App\Engine\Records\Commands\CreateLink\CreateLinkHandler;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkHandler;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunHandler;
+use App\Engine\Sessions\Commands\DeleteDriverRun\DeleteDriverRunHandler;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionHandler;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallHandler;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingHandler;
 
@@ -34,6 +37,9 @@ final class HandlerRegistry
         DeleteAccountHandler::class,
         UpdateSettingHandler::class,
         ResetSettingHandler::class,
+        CreateDriverRunHandler::class,
+        DeleteDriverRunHandler::class,
+        RecordHookCallHandler::class,
     ];
 
     /**

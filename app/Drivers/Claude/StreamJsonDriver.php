@@ -46,7 +46,13 @@ final readonly class StreamJsonDriver implements Driver
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         $arguments = self::argumentsFor($start);
-        $program = new ProgramStart(self::PROGRAM, $arguments, $start->workingDirectory, $start->accountId);
+        $program = new ProgramStart(
+            self::PROGRAM,
+            $arguments,
+            $start->workingDirectory,
+            $start->accountId,
+            $start->environment,
+        );
         $connection = $this->launcher->launch($program);
         $run = new StreamJsonRun($connection, $events);
         $sessionId = $start->resumedSessionId->getOrElse($start->newSessionId);

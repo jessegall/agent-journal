@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
@@ -16,6 +17,7 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Chat\Listeners\MarkHookCall;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Models\ChatMark;
@@ -56,7 +58,7 @@ final readonly class ChatDomain implements Domain
 
     public function listeners(): array
     {
-        return [];
+        return [HookCalled::class => [MarkHookCall::class]];
     }
 
     public function migrations(): string

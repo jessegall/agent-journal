@@ -11,11 +11,13 @@ final readonly class ProgramStart
 {
     /**
      * @param  list<string>  $arguments
+     * @param  array<string, string>  $environment
      */
     public function __construct(
         public string $program,
         public array $arguments,
         public string $workingDirectory,
         public string $accountId,
+        public array $environment = [],
     ) {}
 }

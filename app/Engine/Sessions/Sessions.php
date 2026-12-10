@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStart;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\DeleteDriverRun\DeleteDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use Illuminate\Support\Str;
@@ -19,6 +21,8 @@ use PhpOption\Option;
  */
 final readonly class Sessions
 {
+    private const int TOKEN_LENGTH = 40;
+
     public function __construct(private DriverRegistry $drivers, private CommandBus $commands) {}
 
     public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionAnswer
@@ -33,12 +37,15 @@ final readonly class Sessions
             $newSessionId,
         );
         $collector = new TurnCollector();
+        $token = Str::random(self::TOKEN_LENGTH);
+        $agentId = $agent->getKey();
+        $driverRun = $this->commands->dispatch(new CreateDriverRunCommand($agentId, $settings->subject, $token));
 
-        $run = $this->drivers->driverFor($settings->driver)->start($start, $collector);
+        $run = $this->drivers->driverFor($settings->driver)->start($start->withEnvironment(['JOURNAL_TOKEN' => $token]), $collector);
         $run->send($prompt);
         $run->stop();
+        $this->commands->dispatch(new DeleteDriverRunCommand($agentId, $driverRun->id));
 
-        $agentId = $agent->getKey();
         $command = new RecordAgentSessionCommand($agentId, $agentId, $settings->driver, $run->sessionId());
         $this->commands->dispatch($command);
 
