@@ -169,6 +169,28 @@ final readonly class InboxesDomain implements Domain
         return $inbox->messages()->newestFirst()->get();
     }
 
+    /**
+     * The ids of the actors in the inbox.
+     *
+     * @return list<string>
+     */
+    public function memberIdsOf(string $inboxId): array
+    {
+        $inbox = $this->findOrFail($inboxId);
+
+        return array_values($inbox->members()->pluck('actor_id')->all());
+    }
+
+    /**
+     * One message of the inbox, read through its inbox.
+     */
+    public function messageOf(string $inboxId, string $messageId): Message
+    {
+        $inbox = $this->findOrFail($inboxId);
+
+        return $inbox->messages()->whereKey($messageId)->firstOrFail();
+    }
+
     // ----------[ Writes ]----------
 
     /**

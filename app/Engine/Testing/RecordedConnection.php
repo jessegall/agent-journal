@@ -16,6 +16,8 @@ final class RecordedConnection implements ProgramConnection
 {
     private const string FAKE_PREFIX = 'fake-';
 
+    private const string ZERO_UUID = '/^00000000-0000-4000-8000-\d{12}$/';
+
     public bool $isClosed = false;
 
     /**
@@ -64,9 +66,20 @@ final class RecordedConnection implements ProgramConnection
      * The recorded value with each sanitized value (a string starting fake-) taken from the written one, as a real run
      * writes its own values where the recording holds fakes.
      */
-    private static function withFakesFilled(mixed $expected, mixed $written): mixed
+    /**
+     * Whether a recorded value stands for whatever the real run wrote: a fake- value or a zero UUID.
+     */
+    public static function isFake(string $value): bool
     {
-        if (is_string($expected) && str_starts_with($expected, self::FAKE_PREFIX)) {
+        return str_starts_with($value, self::FAKE_PREFIX) || preg_match(self::ZERO_UUID, $value) === 1;
+    }
+
+    /**
+     * The recorded value with each sanitized value taken from the written one.
+     */
+    public static function withFakesFilled(mixed $expected, mixed $written): mixed
+    {
+        if (is_string($expected) && self::isFake($expected)) {
             return $written;
         }
 

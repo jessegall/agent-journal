@@ -34,17 +34,9 @@ abstract class JsonLinesRun implements RunningDriver
             return;
         }
 
-        $this->writeJson($this->stopRequest());
         $this->connection->close();
         $this->end(DriverExitReason::Stopped);
     }
-
-    /**
-     * The line that asks the program to stop what it is doing.
-     *
-     * @return array<string, mixed>
-     */
-    abstract protected function stopRequest(): array;
 
     /**
      * The next line the program wrote; none, and the run's end, once it has ended.

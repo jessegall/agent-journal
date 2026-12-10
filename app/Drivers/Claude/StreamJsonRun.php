@@ -14,11 +14,14 @@ use App\Engine\Drivers\Enums\DriverOutputType;
  */
 final class StreamJsonRun extends JsonLinesRun
 {
+    private string $sessionId = '';
+
     /**
      * Asks the program to initialize and reads until it answers.
      */
-    public function initialize(): void
+    public function initialize(string $sessionId): void
     {
+        $this->sessionId = $sessionId;
         $this->writeJson(self::controlRequest('initialize'));
         $this->readUntil('control_response');
     }
@@ -30,9 +33,9 @@ final class StreamJsonRun extends JsonLinesRun
         $this->readUntil('result');
     }
 
-    protected function stopRequest(): array
+    public function sessionId(): string
     {
-        return self::controlRequest('interrupt');
+        return $this->sessionId;
     }
 
     /**

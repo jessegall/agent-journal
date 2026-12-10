@@ -22,6 +22,8 @@ return new class extends Migration
             $table->foreignUlid('actor_id')->unique()->constrained('actors')->restrictOnDelete();
             $table->unsignedBigInteger('number')->unique();
             $table->string('name', 120);
+            $table->string('driver', 64);
+            $table->string('model', 64);
             $table->timestampsTz();
         });
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Agents\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_id
  * @property int $number
  * @property string $name
+ * @property string $driver
+ * @property string $model
  */
 #[Table('agents')]
 final class Agent extends RootModel
@@ -45,6 +48,8 @@ final class Agent extends RootModel
         $agent->actor_id = $actor->getKey();
         $agent->number = self::nextNumber();
         $agent->name = $name;
+        $agent->driver = $data->driver;
+        $agent->model = $data->model;
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -80,9 +85,17 @@ final class Agent extends RootModel
 
     // ----------[ Answers ]----------
 
+    /**
+     * The actor this agent is the profile of.
+     */
+    public function actor(): Actor
+    {
+        return new KeyedActor($this->actor_id);
+    }
+
     public function asResource(): AgentResource
     {
-        return new AgentResource($this->id, $this->actor_id, $this->number, $this->name);
+        return new AgentResource($this->id, $this->actor_id, $this->number, $this->name, $this->driver, $this->model);
     }
 
     // ----------[ Numbers ]----------
@@ -122,6 +135,15 @@ final class Agent extends RootModel
     protected function withActor(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
     }
 
     /**

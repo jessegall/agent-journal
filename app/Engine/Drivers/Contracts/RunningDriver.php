@@ -18,4 +18,9 @@ interface RunningDriver
      * Stops the program; a second stop does nothing.
      */
     public function stop(): void;
+
+    /**
+     * The provider's own session or thread the program is in, which a later start resumes.
+     */
+    public function sessionId(): string;
 }

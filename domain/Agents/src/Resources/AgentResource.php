@@ -16,5 +16,7 @@ final class AgentResource extends Data
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $name,
+        public readonly string $driver,
+        public readonly string $model,
     ) {}
 }

@@ -16,5 +16,9 @@ final class CreateAgentData extends Data
     public function __construct(
         #[Required, Max(120)]
         public readonly string $name,
+        #[Max(64)]
+        public readonly string $driver = 'claude.stream-json',
+        #[Max(64)]
+        public readonly string $model = 'haiku',
     ) {}
 }

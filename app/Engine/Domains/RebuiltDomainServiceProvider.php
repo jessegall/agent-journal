@@ -55,6 +55,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     public function boot(DomainRegistry $domains, Dispatcher $events): void
     {
         $this->loadMigrationsFrom(dirname(__DIR__).'/Records/migrations');
+        $this->loadMigrationsFrom(dirname(__DIR__).'/Sessions/migrations');
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {

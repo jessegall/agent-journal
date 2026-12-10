@@ -23,8 +23,6 @@ final class AppServerRun extends JsonLinesRun
 
     private string $threadId = '';
 
-    private string $turnId = '';
-
     /**
      * Introduces the journal, then opens a new thread or resumes the start's one.
      */
@@ -48,11 +46,9 @@ final class AppServerRun extends JsonLinesRun
         $this->readTurn();
     }
 
-    protected function stopRequest(): array
+    public function sessionId(): string
     {
-        $params = ['threadId' => $this->threadId, 'turnId' => $this->turnId];
-
-        return ['id' => 'interrupt', 'method' => 'turn/interrupt', 'params' => $params];
+        return $this->threadId;
     }
 
     /**
@@ -101,7 +97,6 @@ final class AppServerRun extends JsonLinesRun
 
     private function endTurn(JsonLine $line, string $lastText): void
     {
-        $this->turnId = $line->text('params', 'turn', 'id');
         $isCompleted = $line->text('params', 'turn', 'status') === 'completed';
         $type = $isCompleted ? DriverOutputType::TurnCompleted : DriverOutputType::TurnFailed;
 

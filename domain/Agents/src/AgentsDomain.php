@@ -17,12 +17,16 @@ use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Agents\Commands\UpdateAgent\UpdateAgentHandler;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
+use Domain\Agents\Listeners\AnswerNewMessage;
 use Domain\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Agents\Models\Agent;
 use Domain\Agents\Resources\AgentResource;
+use Domain\Inboxes\Events\MessageCreated;
+use Domain\Inboxes\InboxesDomain;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -36,7 +40,7 @@ final readonly class AgentsDomain implements Domain
 
     public function requires(): array
     {
-        return [ActorsDomain::class];
+        return [ActorsDomain::class, InboxesDomain::class];
     }
 
     public function handlers(): array
@@ -59,7 +63,7 @@ final readonly class AgentsDomain implements Domain
 
     public function listeners(): array
     {
-        return [];
+        return [MessageCreated::class => [AnswerNewMessage::class]];
     }
 
     public function migrations(): string
@@ -105,6 +109,17 @@ final readonly class AgentsDomain implements Domain
         $agent = Agent::query()->withActor($actor)->first();
 
         return Option::fromValue($agent);
+    }
+
+    /**
+     * The agents that are the profiles of these actors.
+     *
+     * @param  list<string>  $actorIds
+     * @return Collection<int, Agent>
+     */
+    public function forActorIds(array $actorIds): Collection
+    {
+        return Agent::query()->withActorIds($actorIds)->get();
     }
 
     /**

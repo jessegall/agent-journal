@@ -48,7 +48,9 @@ final class RecordedProgram implements ProgramLauncher
         $this->launches[] = $start;
         $generation = array_shift($this->generations) ?? Assert::fail('The recording holds no more launches.');
         $arguments = json_decode($generation[0]['line'], true, flags: JSON_THROW_ON_ERROR);
-        Assert::assertSame($arguments, $start->arguments, 'The program was started with other arguments than recorded.');
+        $comparable = RecordedConnection::withFakesFilled($arguments, $start->arguments);
+
+        Assert::assertSame($comparable, $start->arguments, 'The program was started with other arguments than recorded.');
 
         return new RecordedConnection(array_slice($generation, 1));
     }
