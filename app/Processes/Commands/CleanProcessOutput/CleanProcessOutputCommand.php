@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\CleanProcessOutput;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Processes\Data\CleanPreview;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<CleanPreview>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class CleanProcessOutputCommand extends ProcessCommand
 {
     /**

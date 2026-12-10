@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\ApprovePlanReview;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\PlanCommand;
-use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Approves the edition of a plan's review the decider read, once it is certified as the plan's current content; the
@@ -18,7 +15,6 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<RecordIdentity>
  */
-#[Authorize(PlanPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApprovePlanReviewCommand extends PlanCommand
 {

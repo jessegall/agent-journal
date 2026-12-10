@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StartProcess;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\StartedProcess;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
@@ -22,7 +19,6 @@ use App\Shell\Enums\ShellCommandGroup;
  * @extends ProcessCommand<StartedProcess|ProcessRefusalData>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProcessPolicy::class, AccessType::Execute)]
 final readonly class StartProcessCommand extends ProcessCommand
 {
     /**

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RevokeProfiles;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
 
 /**
@@ -16,7 +13,6 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<int>
  */
-#[Authorize(ProfilePolicy::class, AccessType::Admin)]
 final readonly class RevokeProfilesCommand extends ProfileCommand
 {
     /**

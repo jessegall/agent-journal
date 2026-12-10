@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\SaveShellRule;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\ShellCommand;
@@ -17,7 +14,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ApprovalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class SaveShellRuleCommand extends ShellCommand
 {
     public function __construct(

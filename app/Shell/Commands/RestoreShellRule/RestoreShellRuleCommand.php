@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RestoreShellRule;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\ShellCommand;
 
@@ -16,7 +13,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class RestoreShellRuleCommand extends ShellCommand
 {
     public function __construct(

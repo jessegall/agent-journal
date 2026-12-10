@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StopLeftoverProcesses;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -16,7 +13,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class StopLeftoverProcessesCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

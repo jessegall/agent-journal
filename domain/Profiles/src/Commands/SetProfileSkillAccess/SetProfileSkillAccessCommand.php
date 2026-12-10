@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SetProfileSkillAccess;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Policies\SkillPolicy;
 use Domain\Profiles\ProfileCommand;
 
 /**
@@ -17,7 +14,6 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<null>
  */
-#[Authorize(SkillPolicy::class, AccessType::Admin)]
 final readonly class SetProfileSkillAccessCommand extends ProfileCommand
 {
     public function __construct(

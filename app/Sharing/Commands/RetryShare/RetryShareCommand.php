@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RetryShare;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\ShareSummary;
 
@@ -17,7 +14,6 @@ use App\Sharing\Support\ShareSummary;
  * @extends SharingCommand<ShareSummary>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(SharingPolicy::class, AccessType::Admin)]
 final readonly class RetryShareCommand extends SharingCommand
 {
     public function __construct(

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\VerifyRestoredOutput;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Processes\Data\RestoredCaptureState;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<RestoredCaptureState>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class VerifyRestoredOutputCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

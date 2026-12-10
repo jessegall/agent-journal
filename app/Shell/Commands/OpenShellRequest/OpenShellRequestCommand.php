@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\OpenShellRequest;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\ShellCommand;
 use App\Support\Data\RecordIdentity;
@@ -17,7 +14,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Execute)]
 final readonly class OpenShellRequestCommand extends ShellCommand
 {
     public function __construct(

@@ -6,9 +6,6 @@ namespace App\Agents\Commands\ChooseNextSessionOptions;
 
 use App\Agents\AgentCommand;
 use App\Agents\Dtos\SelectedAccount;
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Drivers\DriverKey;
 
 /**
@@ -17,7 +14,6 @@ use App\Drivers\DriverKey;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Admin)]
 final readonly class ChooseNextSessionOptionsCommand extends AgentCommand
 {
     public function __construct(

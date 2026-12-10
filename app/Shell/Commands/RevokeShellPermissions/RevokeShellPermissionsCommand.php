@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RevokeShellPermissions;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Enums\ShellClass;
 use App\Shell\ShellCommand;
@@ -18,7 +15,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Admin)]
 final readonly class RevokeShellPermissionsCommand extends ShellCommand
 {
     /**

@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\SaveSharePreview;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Models\Support\Contracts\Identifiable;
 use App\Sharing\Contracts\ShareScopeCommand;
-use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\SavedSharePreview;
 use App\Support\Data\RecordIdentity;
@@ -22,7 +19,6 @@ use PhpOption\Some;
  *
  * @extends SharingCommand<SavedSharePreview>
  */
-#[Authorize(SharingPolicy::class, AccessType::Admin)]
 final readonly class SaveSharePreviewCommand extends SharingCommand implements ShareScopeCommand
 {
     public RecordIdentity $root;
