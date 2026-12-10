@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
-use App\Deprecated\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,7 +12,6 @@ use Spatie\LaravelData\Dto;
 final class Container extends Dto
 {
     public function __construct(
-        #[ExternalId('Docker')]
         public readonly string $id,
         public readonly string $name,
     ) {}

@@ -23,7 +23,7 @@ final class ContainerState extends Dto
         #[MapInputName('Status')]
         public readonly string $status,
         #[MapInputName('StartedAt')]
-        public readonly string $startedAt = '',
+        public readonly string $startedAt,
     ) {}
 
     /**
@@ -36,8 +36,7 @@ final class ContainerState extends Dto
 
     public function hasExited(): bool
     {
-        return $this->status === 'exited' && $this->startedAt !== ''
-            && ! str_starts_with($this->startedAt, '0001-01-01');
+        return $this->status === 'exited' && ! str_starts_with($this->startedAt, '0001-01-01');
     }
 
     /**

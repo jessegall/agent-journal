@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker;
 
-use App\Deprecated\Support\Files\Contracts\FileService;
-use App\Deprecated\Support\Files\Dtos\FilePath;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Data\ContainerUsageData;
@@ -22,6 +20,8 @@ use App\Engine\Docker\Support\DockerLogText;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -45,7 +45,7 @@ final readonly class DockerClient
 
     public function __construct(
         private Factory $http,
-        private FileService $files,
+        private Filesystem $files,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}
@@ -296,12 +296,14 @@ final readonly class DockerClient
      */
     private function contextOf(string $folder): string
     {
-        return $this->files->scratchFolder(function (FilePath $scratch) use ($folder): string {
-            $archive = $scratch->child('context.tar');
-            new PharData($this->files->realPath($scratch).'/context.tar')->buildFromDirectory($folder);
+        $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
+        $this->files->ensureDirectoryExists($scratch);
+        $archive = "{$scratch}/context.tar";
+        new PharData($archive)->buildFromDirectory($folder);
+        $context = $this->files->get($archive);
+        $this->files->deleteDirectory($scratch);
 
-            return $this->files->read($archive);
-        });
+        return $context;
     }
 
     /**

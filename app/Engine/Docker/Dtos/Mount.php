@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
-use App\Deprecated\Drivers\Contracts\ContainerDriver;
-use App\Deprecated\Drivers\Dtos\AgentRun;
-use App\Deprecated\Sessions\Data\ExecutionPolicy;
 use App\Engine\Docker\Enums\MountType;
 use Spatie\LaravelData\Dto;
 
@@ -74,48 +71,10 @@ final class Mount extends Dto
         return new self("{$root}/{$sessionId}/{$generation}", self::DRIVER_STDIO_FOLDER, false);
     }
 
-    /**
-     * The scratch folder a session in no project works in, a volume of its own session that outlives each run.
-     */
-    public static function scratchOf(string $sessionId): self
-    {
-        return new self("journal-scratch-{$sessionId}", ExecutionPolicy::SCRATCH_FOLDER, false);
-    }
 
-    /**
-     * The account's login file, named as the driver names it, mounted read-only where the driver reads it.
-     */
-    public static function credentialsOf(ContainerDriver $driver, AgentRun $run, string $accounts): self
-    {
-        $file = basename($driver->credentialsFile());
 
-        return new self("{$accounts}/{$run->account}/{$file}", $driver->credentialsFile(), true);
-    }
 
-    /**
-     * The account's whole folder, read-only, for a login the driver reads beside its credentials, such as an API key.
-     */
-    public static function accountOf(AgentRun $run, string $accounts): self
-    {
-        return new self("{$accounts}/{$run->account}", ContainerDriver::ACCOUNT_FOLDER, true);
-    }
 
-    /**
-     * The skills the session was handed, mounted read-only where the driver reads skills.
-     */
-    public static function skillsOf(ContainerDriver $driver, AgentRun $run, string $sessionSkills): self
-    {
-        return new self("{$sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
-    }
-
-    /**
-     * The agent's home folder under its driver, a volume that outlives each run, so the next run continues its
-     * native session; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
-     */
-    public static function homeOf(ContainerDriver $driver, string $agentId): self
-    {
-        return new self("journal-agent-home-{$agentId}-{$driver->key()}", self::HOME, false);
-    }
 
     /**
      * The session's temporary folder, one volume shared by its turns and its work container, so a file a turn writes

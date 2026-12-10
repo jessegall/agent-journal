@@ -78,7 +78,11 @@ final readonly class ExecOutput
         return $this->received->getSize() === 0 && ! $this->isClosed();
     }
 
-    /** @phpstan-assert-if-true Throwable $reply */
+    /**
+
+     * @phpstan-assert-if-true Throwable $reply
+
+     */
     private static function isTransferFailure(mixed $reply): bool
     {
         return $reply instanceof Throwable;

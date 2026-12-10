@@ -32,6 +32,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
     private const string CONTAINER_PREFIX = 'journal-run-';
 
+    private const int SHARED_FOLDER_MODE = 0777;
+
     public function __construct(
         private DockerService $docker,
         private AgentImages $images,
@@ -50,6 +52,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $folder = "{$this->stdioRoot}/{$launchId}";
         $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $this->files->ensureDirectoryExists($folder);
+        // The program runs as the agent image's own user, which must be able to make its socket in the folder.
+        $this->files->chmod($folder, self::SHARED_FOLDER_MODE);
         $this->files->put("{$folder}/argv.json", $argv);
 
         $stdio = new Mount($folder, Mount::DRIVER_STDIO_FOLDER, false);

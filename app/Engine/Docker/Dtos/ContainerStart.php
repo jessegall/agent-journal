@@ -63,7 +63,11 @@ final class ContainerStart extends Dto
         return clone ($this, ['environment' => $environment]);
     }
 
-    /** @param array<string, string> $labels */
+    /**
+
+     * @param array<string, string> $labels
+
+     */
     public function withLabels(array $labels): self
     {
         return clone ($this, ['labels' => [...$this->labels, ...$labels]]);

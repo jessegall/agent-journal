@@ -32,12 +32,13 @@ final readonly class StreamJsonDriver implements Driver
         '--replay-user-messages',
     ];
 
+    /**
+     * The agent image holds the journal's own MCP servers and settings as Claude's managed configuration, which Claude
+     * refuses to combine with a strict MCP configuration of its own.
+     */
     private const array SETTINGS = [
         '--setting-sources',
         'project',
-        '--strict-mcp-config',
-        '--mcp-config',
-        '{"mcpServers":{}}',
     ];
 
     public function __construct(private ProgramLauncher $launcher) {}
