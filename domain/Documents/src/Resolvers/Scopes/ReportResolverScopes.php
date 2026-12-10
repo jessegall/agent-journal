@@ -30,9 +30,6 @@ trait ReportResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['openForCaller' => []])));
     }
 
-    /**
-     * @param  array<array-key, int>|Builder<covariant Model>|Closure  $numbers
-     */
     public function withAnyNumber(array|Builder|Closure $numbers): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|Builder|Closure $numbers) => $query->scopes(['withAnyNumber' => [$numbers]]), $numbers));

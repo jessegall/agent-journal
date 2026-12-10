@@ -45,17 +45,11 @@ trait LinkResolverScopes
         ]]), $first, $second));
     }
 
-    /**
-     * @param  array<string, Model>  $records
-     */
     public function betweenRecords(array $records): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->scopes(['betweenRecords' => [$records]]), $records));
     }
 
-    /**
-     * @param  array<string, Model>  $records
-     */
     public function touchingRecords(array $records): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->scopes(['touchingRecords' => [$records]]), $records));

@@ -27,9 +27,6 @@ trait AssignmentRecordResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder) => $query->scopes(['heldForRetirement' => [$holder]]), $holder));
     }
 
-    /**
-     * @param  array<string, Builder<*>>  $shared
-     */
     public function heldOrSharedOnPage(AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page) => $query->scopes(['heldOrSharedOnPage' => [
