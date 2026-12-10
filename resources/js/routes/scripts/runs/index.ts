@@ -1,8 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileRunController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileRunController.php:16
-* @route '/profiles/runs/show'
+* @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @route '/scripts/runs/show'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(options),
@@ -11,22 +11,22 @@ export const show = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 show.definition = {
     methods: ["post"],
-    url: '/profiles/runs/show',
+    url: '/scripts/runs/show',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileRunController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileRunController.php:16
-* @route '/profiles/runs/show'
+* @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @route '/scripts/runs/show'
 */
 show.url = (options?: RouteQueryOptions) => {
     return show.definition.url + queryParams(options)
 }
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileRunController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileRunController.php:16
-* @route '/profiles/runs/show'
+* @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @route '/scripts/runs/show'
 */
 show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: show.url(options),
@@ -34,9 +34,9 @@ show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileRunController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileRunController.php:16
-* @route '/profiles/runs/show'
+* @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @route '/scripts/runs/show'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(options),
@@ -44,9 +44,9 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileRunController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileRunController.php:16
-* @route '/profiles/runs/show'
+* @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @route '/scripts/runs/show'
 */
 showForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: show.url(options),

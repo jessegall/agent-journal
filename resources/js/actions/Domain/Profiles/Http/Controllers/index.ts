@@ -7,7 +7,6 @@ import ReplaceScriptEditorChatController from './ReplaceScriptEditorChatControll
 import RemoveScriptEditorController from './RemoveScriptEditorController'
 import ShowProfileDraftController from './ShowProfileDraftController'
 import ReadProfileLanguageController from './ReadProfileLanguageController'
-import ShowProfileRunController from './ShowProfileRunController'
 
 const Controllers = {
     ProfilesController: Object.assign(ProfilesController, ProfilesController),
@@ -19,7 +18,6 @@ const Controllers = {
     RemoveScriptEditorController: Object.assign(RemoveScriptEditorController, RemoveScriptEditorController),
     ShowProfileDraftController: Object.assign(ShowProfileDraftController, ShowProfileDraftController),
     ReadProfileLanguageController: Object.assign(ReadProfileLanguageController, ReadProfileLanguageController),
-    ShowProfileRunController: Object.assign(ShowProfileRunController, ShowProfileRunController),
 }
 
 export default Controllers

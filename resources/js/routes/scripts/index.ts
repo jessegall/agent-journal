@@ -1,6 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
-import draft from './draft'
 import runs from './runs'
+import draft from './draft'
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
 * @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
@@ -1255,6 +1255,7 @@ const scripts = {
     saveTemplate: Object.assign(saveTemplate, saveTemplate),
     renameTemplate: Object.assign(renameTemplate, renameTemplate),
     removeTemplate: Object.assign(removeTemplate, removeTemplate),
+    runs: Object.assign(runs, runs),
     loadTemplate: Object.assign(loadTemplate, loadTemplate),
     profileScript: Object.assign(profileScript, profileScript),
     validateDraft: Object.assign(validateDraft, validateDraft),
@@ -1265,7 +1266,6 @@ const scripts = {
     saveDraft: Object.assign(saveDraft, saveDraft),
     draft: Object.assign(draft, draft),
     language: Object.assign(language, language),
-    runs: Object.assign(runs, runs),
 }
 
 export default scripts

@@ -129,6 +129,34 @@ readonly members: Record<string, string>,
 readonly isAvailable: boolean,
 };
 export type ScriptOperandType = 'command' | 'condition' | 'logic' | 'dispatch' | 'text';
+export type ScriptRunData = {
+readonly id: string,
+readonly profile: string,
+readonly revision: number,
+readonly status: ScriptRunStatus,
+readonly line: number,
+readonly message: string | null,
+readonly steps: ScriptStepData[],
+};
+export type ScriptRunResource = {
+readonly work: string,
+readonly profileKey: string,
+readonly profileRevision: number,
+readonly triggerReference: string,
+readonly status: ScriptRunStatus,
+readonly cursor: number,
+readonly generation: number | null,
+readonly unchangedReturns: number,
+readonly message: string | null,
+readonly sequence: number,
+readonly results: ScriptStepResource[],
+actorType: string,
+actorId: string,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
+};
+export type ScriptRunStatus = 'running' | 'suspended' | 'final_checks' | 'returned' | 'held';
 export type ScriptScenario = {
 readonly protocol: string,
 readonly steps: ScriptScenarioStep[],
@@ -156,6 +184,23 @@ export type ScriptStageEffect = {
 readonly type: ScriptEffectType,
 readonly text: string,
 readonly inbox: string | null,
+};
+export type ScriptStepData = {
+readonly step: string,
+readonly status: StepStatus,
+readonly port: string | null,
+readonly evidence: string | null,
+};
+export type ScriptStepResource = {
+readonly id: string,
+readonly scriptRunId: string,
+readonly stepReference: string,
+readonly status: StepStatus,
+readonly port: string | null,
+readonly evidence: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+readonly scriptRun?: ScriptRunResource,
 };
 export type ScriptTemplateChoice = {
 readonly key: string,

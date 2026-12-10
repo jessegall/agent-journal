@@ -1,5 +1,5 @@
 import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListResultsData, ListFrameData, ListFiltersData, FormData, PagePanelData, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet } from '../core';
-import { StepStatus, SavedTemplatesData, ScriptTestSummaryData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
+import { SavedTemplatesData, ScriptTestSummaryData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
 export type GivenSkill = {
 readonly skill: SkillItem,
 readonly access: SkillAccess,
@@ -100,34 +100,6 @@ id: string,
 createdAt: string | null,
 updatedAt: string | null,
 };
-export type ProfileRunData = {
-readonly id: string,
-readonly profile: string,
-readonly revision: number,
-readonly status: ProfileRunStatus,
-readonly line: number,
-readonly message: string | null,
-readonly steps: ProfileStepData[],
-};
-export type ProfileRunResource = {
-readonly work: string,
-readonly profileKey: string,
-readonly profileRevision: number,
-readonly triggerReference: string,
-readonly status: ProfileRunStatus,
-readonly cursor: number,
-readonly generation: number | null,
-readonly unchangedReturns: number,
-readonly message: string | null,
-readonly sequence: number,
-readonly results: ProfileStepResultResource[],
-actorType: string,
-actorId: string,
-id: string,
-createdAt: string | null,
-updatedAt: string | null,
-};
-export type ProfileRunStatus = 'running' | 'suspended' | 'final_checks' | 'returned' | 'held';
 export type ProfileScriptData = {
 readonly draft: ProfileDraftData,
 };
@@ -203,23 +175,6 @@ actorId: string,
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
-};
-export type ProfileStepData = {
-readonly step: string,
-readonly status: StepStatus,
-readonly port: string | null,
-readonly evidence: string | null,
-};
-export type ProfileStepResultResource = {
-readonly id: string,
-readonly profileRunId: string,
-readonly stepReference: string,
-readonly status: StepStatus,
-readonly port: string | null,
-readonly evidence: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-readonly profileRun?: ProfileRunResource,
 };
 export type ProfilesIndexPage = {
 results: ListResultsData,
