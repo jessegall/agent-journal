@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Tests\Mcp;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Mcp\JournalServer;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\Mcp\Tools\CreateMessageTool;
+use Domain\Inboxes\Resources\InboxResource;
+
+#[Tests(CreateMessageTool::class)]
+final class CreateMessageToolTest extends EngineTestCase
+{
+    public function test_a_member_writes_a_message(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+
+        JournalServer::tool(CreateMessageTool::class, ['inbox' => $inbox->id, 'body' => 'Hello'])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => 'Hello', 'number' => 1]);
+    }
+
+    private function inboxWith(Actor $creator, Actor ...$others): InboxResource
+    {
+        return $this->domain(InboxesDomain::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+    }
+}

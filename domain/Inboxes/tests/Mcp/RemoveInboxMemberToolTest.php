@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Tests\Mcp;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\KeyedActor;
+use App\Engine\Mcp\JournalServer;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\Mcp\Tools\RemoveInboxMemberTool;
+use Domain\Inboxes\Resources\InboxResource;
+
+#[Tests(RemoveInboxMemberTool::class)]
+final class RemoveInboxMemberToolTest extends EngineTestCase
+{
+    public function test_a_member_is_removed(): void
+    {
+        $member = KeyedActor::fresh();
+        $inbox = $this->inboxWith($this->actor(), $member);
+
+        JournalServer::tool(RemoveInboxMemberTool::class, ['inbox' => $inbox->id, 'member' => $member->getKey()])->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->getKey()]);
+    }
+
+    private function inboxWith(Actor $creator, Actor ...$others): InboxResource
+    {
+        return $this->domain(InboxesDomain::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+    }
+}

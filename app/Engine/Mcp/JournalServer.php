@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Mcp;
+
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainRegistry;
+use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\ServerContext;
+
+/**
+ * The journal's MCP server: every tool the listed domains name.
+ */
+final class JournalServer extends Server
+{
+    protected string $name = 'Agent Journal';
+
+    protected string $version = '6.0.0';
+
+    protected string $instructions = 'The tools of the agent journal.';
+
+    public function createContext(): ServerContext
+    {
+        $this->tools = self::domainTools();
+
+        return parent::createContext();
+    }
+
+    /**
+     * @return list<class-string>
+     */
+    private static function domainTools(): array
+    {
+        $domains = DomainRegistry::fromBootstrap(base_path())->domains();
+        $tools = array_map(static fn (Domain $domain): array => $domain->mcpTools(), $domains);
+
+        return array_values(array_merge(...$tools));
+    }
+}

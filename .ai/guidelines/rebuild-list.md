@@ -9,14 +9,13 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
   new domain in `domain/<Name>` from scratch. Nothing is copied or adapted from the old; what used it stays broken
   until it is rebuilt in turn.
 - Work only on the part under Doing, unless the owner names another.
-- Write a part's own document first, the way doc 282 is written, and build nothing before the owner says to start.
+- Write a part's own document first, the way doc 282 is written, then build it: the owner said to build every part
+  one after another, each whole and at its bare minimum (owner 69347, 69349).
 - When a part is done, move it to Done and the next one the owner picks to Doing, in the same change.
 
 ## Doing
 
-- **Actors**, the root the inboxes stand on: the engine's `Actor` interface (`getKey()`), a stand-in that gives an
-  actor a random UUID for now, and a very small Actors domain that only creates an actor (doc 281).
-- **Inboxes** (with messages, members, readers and uploads), replacing `app/Inboxes` and `app/Messages`: doc 282.
+- **Tasks**: the next domain, by the owner's order of work (69349: one by one, each whole, bare minimum).
 
 ## To do
 
@@ -29,7 +28,7 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- **Access** (users, sign-in), **Accounts**, **Agents**, **Assignments**, **Drivers**,
+- **Access** (users, sign-in), **Accounts**, **Assignments**, **Drivers**,
   **Installation**, **Mcp**, **Notifications**, **Processes**, **Projects**, **Records**, **Search**, **Sessions**,
   **Settings**, **Setups**, **Sharing**, **Shell**, **Skills**, **States**.
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
@@ -38,7 +37,7 @@ Core subjects, each becoming a domain or an engine part when it is rebuilt:
 Domains:
 
 - **Chat**, **Comments**, **Documents**, **Integrations**, **Memory**, **Plans**, **Profiles**,
-  **Questions**, **Reminders**, **Rules**, **Scripts**, **Sequences**, **Tasks**.
+  **Questions**, **Reminders**, **Rules**, **Scripts**, **Sequences**.
 
 ## Not rebuilt
 
@@ -46,5 +45,11 @@ Domains:
 
 ## Done
 
+- **Actors**: the engine's `Actor` contract and stand-in, and the Actors domain (create).
+- **Inboxes** (doc 282): inboxes, members, messages, readers and uploads, with their pages and MCP tools.
+- **Agents** (doc 283): the named, numbered profile of an actor, with its pages and MCP tools.
+- **Engine pages and MCP**: `app/Engine/Pages` (a list page layout drawn by the Vue `ListPageLayout`) and
+  `app/Engine/Mcp` (`CommandTool`, `JournalServer`), built new because the old machinery reaches the old app whole.
+- **Reflection**: moved whole to `app/Engine/Reflection` as an engine part (owner 69365).
 - **Docker**: moved whole to `app/Engine/Docker` as an engine part (owner 69321).
 - **Blueprint**: doc 281 (Domain blueprint) and doc 282 (Inboxes), written and agreed with the owner.

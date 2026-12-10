@@ -16,6 +16,9 @@ use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Agents\Commands\UpdateAgent\UpdateAgentHandler;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
+use Domain\Agents\Mcp\Tools\CreateAgentTool;
+use Domain\Agents\Mcp\Tools\DeleteAgentTool;
+use Domain\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Agents\Models\Agent;
 use Domain\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,7 +49,11 @@ final readonly class AgentsDomain implements Domain
 
     public function mcpTools(): array
     {
-        return [];
+        return [
+            CreateAgentTool::class,
+            UpdateAgentTool::class,
+            DeleteAgentTool::class,
+        ];
     }
 
     public function listeners(): array
@@ -61,7 +68,7 @@ final readonly class AgentsDomain implements Domain
 
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     // ----------[ Reads ]----------

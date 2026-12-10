@@ -34,6 +34,16 @@ use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Data\UpdateMessageData;
+use Domain\Inboxes\Mcp\Tools\AddInboxMemberTool;
+use Domain\Inboxes\Mcp\Tools\CreateInboxTool;
+use Domain\Inboxes\Mcp\Tools\CreateMessageTool;
+use Domain\Inboxes\Mcp\Tools\DeleteInboxTool;
+use Domain\Inboxes\Mcp\Tools\DeleteMessageTool;
+use Domain\Inboxes\Mcp\Tools\ReadMessageTool;
+use Domain\Inboxes\Mcp\Tools\RemoveInboxMemberTool;
+use Domain\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
+use Domain\Inboxes\Mcp\Tools\UpdateInboxTool;
+use Domain\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
 use Domain\Inboxes\Resources\InboxResource;
@@ -76,7 +86,18 @@ final readonly class InboxesDomain implements Domain
 
     public function mcpTools(): array
     {
-        return [];
+        return [
+            CreateInboxTool::class,
+            UpdateInboxTool::class,
+            DeleteInboxTool::class,
+            AddInboxMemberTool::class,
+            RemoveInboxMemberTool::class,
+            CreateMessageTool::class,
+            ReadMessageTool::class,
+            UpdateMessageTool::class,
+            DeleteMessageTool::class,
+            RemoveMessageReaderTool::class,
+        ];
     }
 
     public function listeners(): array
