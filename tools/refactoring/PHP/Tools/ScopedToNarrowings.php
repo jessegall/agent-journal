@@ -18,6 +18,8 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ClosureScope;
 use App\Support\Resolver\Scopes\IdListScope;
 use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Scopes\LoadScope;
+use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
 use PhpParser\BuilderFactory;
 use PhpParser\Node;
@@ -212,7 +214,17 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     {
         $model = $resolver::modelClass();
 
-        return array_map(fn (Scope|string $scope): array => $this->narrowingOf($scope, $model), $scopes);
+        $narrowed = array_filter($scopes, self::isNarrowing(...));
+
+        return array_values(array_map(fn (Scope|string $scope): array => $this->narrowingOf($scope, $model), $narrowed));
+    }
+
+    /**
+     * Whether the scope narrows which records are read: #[Load] and the page of #[Paged] stay on the parameter.
+     */
+    private static function isNarrowing(Scope|string $scope): bool
+    {
+        return ! $scope instanceof LoadScope && ! $scope instanceof PageScope;
     }
 
     /**
