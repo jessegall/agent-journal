@@ -182,6 +182,20 @@ final class ReflectedMethod
     }
 
     /**
+     * The method this one overrides or implements, of a parent class or an interface; none for a method of its own.
+     *
+     * @return Option<ReflectedMethod>
+     */
+    public function prototype(): Option
+    {
+        if (! $this->method->hasPrototype()) {
+            return None::create();
+        }
+
+        return new Some(new self($this->method->getPrototype(), $this->reflectorOf));
+    }
+
+    /**
      * The class that declares the method, which may be a parent of the class it was read from.
      *
      * @return Reflector<object>

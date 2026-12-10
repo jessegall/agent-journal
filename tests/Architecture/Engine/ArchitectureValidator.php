@@ -114,15 +114,6 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
     }
 
     /**
-     * Whether the rule reads the files marked @deprecated, which every other rule skips: only a rule that must know the
-     * old code says so.
-     */
-    public function readsDeprecatedFiles(): bool
-    {
-        return false;
-    }
-
-    /**
      * The files whose code this rule's facts rest on beside its own class; the walker folds them into its version.
      *
      * @return list<string>

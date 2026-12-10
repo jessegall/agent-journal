@@ -203,6 +203,7 @@ use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
+use Tests\Architecture\Validators\Rebuild\MethodDescriptionValidator;
 use Tests\Architecture\Validators\Rebuild\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\ArchitectureTestValidator;
 use Tests\Architecture\Validators\Tests\PureValidatorValidator;
@@ -243,6 +244,11 @@ use Tests\Deprecated\Support\ScanCache\WalkTimings;
 final class ArchitectureTester
 {
     /**
+     * How much of a file's head is read to find its @deprecated tag.
+     */
+    private const int DEPRECATED_HEAD_BYTES = 16384;
+
+    /**
      * Every architecture rule that judges the project itself, each run by ArchitectureTest from the one walk.
      *
      * @var list<class-string<ArchitectureValidator<mixed>>>
@@ -251,11 +257,6 @@ final class ArchitectureTester
      * The seconds between two progress lines of the walk.
      */
     private const float NOTIFY_SECONDS = 2.0;
-
-    /**
-     * The environment value a run sets in its test processes once it walked every rule they read.
-     */
-    public const string WALKED_RUN = 'ARCHITECTURE_WALKED';
 
     /**
      * The environment value that names a run's test filter, so a walk covers only the rules the run reads.
@@ -359,6 +360,7 @@ final class ArchitectureTester
         OldCodeWordsValidator::class,
         DeprecatedUseValidator::class,
         TestedSubjectsValidator::class,
+        MethodDescriptionValidator::class,
         ClassTermValidator::class,
         OptionalInputReadScan::class,
         OptionalInterfaceScan::class,
@@ -605,7 +607,7 @@ final class ArchitectureTester
     public static function hasWalked(): bool
     {
         // A test process of a run that walked before it started needs no walk of its own: a rule reads its facts.
-        return self::$isWalked || getenv(self::WALKED_RUN) === '1';
+        return self::$isWalked;
     }
 
     /**
@@ -892,20 +894,36 @@ final class ArchitectureTester
      */
     private static function withoutDeprecated(array $files, FileScan $scan): array
     {
-        if ($scan instanceof ArchitectureValidator && $scan->readsDeprecatedFiles()) {
-            return $files;
-        }
-
         return array_values(array_filter($files, static fn (string $file) => ! self::isDeprecatedFile($file)));
     }
 
+    /**
+     * Whether a file is old code no rule judges: it lies in a folder named Deprecated, a fixture aside, or its head
+     * carries the @deprecated tag.
+     */
     private static function isDeprecatedFile(string $file): bool
     {
         if (! str_ends_with($file, '.php')) {
             return false;
         }
 
-        return self::$deprecatedFiles[$file] ??= str_contains((string) file_get_contents($file), "\n * @deprecated");
+        return self::$deprecatedFiles[$file] ??= self::isInDeprecatedFolder($file) || self::headIsDeprecated($file);
+    }
+
+    private static function isInDeprecatedFolder(string $file): bool
+    {
+        return str_contains($file, '/Deprecated/') && ! str_contains($file, '/Fixtures/');
+    }
+
+    /**
+     * Whether the file's first part, where its type's doc comment stands, carries the @deprecated tag: only that part
+     * is read.
+     */
+    private static function headIsDeprecated(string $file): bool
+    {
+        $head = (string) file_get_contents($file, length: self::DEPRECATED_HEAD_BYTES);
+
+        return str_contains($head, "\n * @deprecated");
     }
 
     /**

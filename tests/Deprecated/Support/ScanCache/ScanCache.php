@@ -65,11 +65,35 @@ final class ScanCache
     private static array $identities = [];
 
     /**
-     * Lets go of what this process remembers of the scans' code; the facts stay in the fact cache.
+     * Each file this process read, by its path: a file is read once, however many scans judge it.
+     *
+     * @var array<string, string>
+     */
+    private static array $codes = [];
+
+    /**
+     * Each file's fingerprint of its content alone, by its path, made once.
+     *
+     * @var array<string, string>
+     */
+    private static array $fingerprints = [];
+
+    /**
+     * The files whose lock this process holds while it makes their facts, by their fingerprint.
+     *
+     * @var array<string, true>
+     */
+    private static array $heldFiles = [];
+
+    /**
+     * Lets go of what this process remembers of the scans' code and the files it read; the facts stay in the fact
+     * cache.
      */
     public static function forget(): void
     {
         self::$identities = [];
+        self::$codes = [];
+        self::$fingerprints = [];
     }
 
     /**
@@ -307,7 +331,7 @@ final class ScanCache
 
         foreach ($batch as $path => $indexes) {
             $read = microtime(true);
-            $code = (string) file_get_contents($path);
+            $code = self::contentsOf($path);
             WalkTimings::add('file reads', $read);
             $codes[$path] = $code;
             $checkoutPaths[$path] = FactCache::checkoutPathOf($path);
@@ -329,38 +353,142 @@ final class ScanCache
             return true;
         }
 
-        $lockName = 'scan-batch:'.FileFingerprint::combined($missing);
-        $lock = FactCache::lock($lockName, self::BATCH_LOCK_SECONDS);
-
-        if (! $lock->get()) {
-            if (! $isWaiting) {
-                return false;
-            }
-
-            $lock->block(self::BATCH_LOCK_SECONDS);
-            $cached = FactCache::many($fingerprints);
-        }
-
-        $made = [];
+        $waiting = [];
 
         foreach ($batch as $path => $indexes) {
-            $file = null;
-            $checkoutPath = $checkoutPaths[$path];
+            $isMissing = self::isMissingIn($cached, $identities, $indexes, $checkoutPaths[$path]);
 
-            foreach ($indexes as $index) {
-                $identity = $identities[$index];
-                $facts = $cached[$identity][$checkoutPath] ?? null;
+            if (! $isMissing) {
+                self::fillFile($byScan, $identities, $indexes, $path, $checkoutPaths[$path], $cached);
 
-                if (! is_array($facts)) {
-                    $file ??= self::parsedFile($path, $codes[$path]);
-                    $collected = microtime(true);
-                    $facts = $scans[$index]->collect($file);
-                    WalkTimings::add('collect '.$scans[$index]::class, $collected);
-                    $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
-                }
-
-                $byScan[$index][$path] = $facts;
+                continue;
             }
+
+            $fileFingerprint = FileFingerprint::ofFileCode($path, $codes[$path]);
+
+            // A rule reading facts of the file this process already makes them for goes on under the lock it holds.
+            if (isset(self::$heldFiles[$fileFingerprint])) {
+                self::makeFile($byScan, $scans, $identities, $indexes, $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $cached);
+
+                continue;
+            }
+
+            // One worker makes a file's facts at a time: the first takes the file's lock, the others wait for its result.
+            $lock = FactCache::lock('scan-file:'.$fileFingerprint, self::BATCH_LOCK_SECONDS);
+
+            if (! $lock->get()) {
+                $waiting[$path] = $lock;
+
+                continue;
+            }
+
+            self::$heldFiles[$fileFingerprint] = true;
+
+            try {
+                self::makeFile($byScan, $scans, $identities, $indexes, $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $cached);
+            } finally {
+                unset(self::$heldFiles[$fileFingerprint]);
+                $lock->release();
+            }
+        }
+
+        if ($waiting !== [] && ! $isWaiting) {
+            return false;
+        }
+
+        foreach ($waiting as $path => $lock) {
+            $lock->block(self::BATCH_LOCK_SECONDS);
+            $stored = FactCache::many($fingerprints);
+            self::makeFile($byScan, $scans, $identities, $batch[$path], $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $stored);
+            $lock->release();
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether any of the file's scans has no stored facts of it.
+     *
+     * @param  array<string, array<string, list<mixed>|null>>  $cached
+     * @param  list<string>  $identities
+     * @param  list<int>  $indexes
+     */
+    private static function isMissingIn(array $cached, array $identities, array $indexes, string $checkoutPath): bool
+    {
+        foreach ($indexes as $index) {
+            if (! is_array($cached[$identities[$index]][$checkoutPath] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Fills one file's facts from those read, every one of them found.
+     *
+     * @param  list<array<string, list<mixed>>>  $byScan
+     * @param  list<string>  $identities
+     * @param  list<int>  $indexes
+     * @param  array<string, array<string, list<mixed>|null>>  $cached
+     *
+     * @param-out list<array<string, list<mixed>>> $byScan
+     */
+    private static function fillFile(
+        array &$byScan,
+        array $identities,
+        array $indexes,
+        string $path,
+        string $checkoutPath,
+        array $cached,
+    ): void {
+        foreach ($indexes as $index) {
+            /** @var list<mixed> $facts */
+            $facts = $cached[$identities[$index]][$checkoutPath];
+            $byScan[$index][$path] = $facts;
+        }
+    }
+
+    /**
+     * Makes and stores the facts one file is missing, parsing it only when a scan has none stored, and fills the rest
+     * from what is stored.
+     *
+     * @param  list<array<string, list<mixed>>>  $byScan
+     * @param  list<FileScan<mixed>>  $scans
+     * @param  list<string>  $identities
+     * @param  list<int>  $indexes
+     * @param  array<string, array<string, string>>  $fingerprints
+     * @param  array<string, array<string, list<mixed>|null>>  $cached
+     *
+     * @param-out list<array<string, list<mixed>>> $byScan
+     */
+    private static function makeFile(
+        array &$byScan,
+        array $scans,
+        array $identities,
+        array $indexes,
+        string $path,
+        string $code,
+        string $checkoutPath,
+        array $fingerprints,
+        array $cached,
+    ): void {
+        $file = null;
+        $made = [];
+
+        foreach ($indexes as $index) {
+            $identity = $identities[$index];
+            $facts = $cached[$identity][$checkoutPath] ?? null;
+
+            if (! is_array($facts)) {
+                $file ??= self::parsedFile($path, $code);
+                $collected = microtime(true);
+                $facts = $scans[$index]->collect($file);
+                WalkTimings::add('collect '.$scans[$index]::class, $collected);
+                $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
+            }
+
+            $byScan[$index][$path] = $facts;
         }
 
         if ($made !== []) {
@@ -368,10 +496,6 @@ final class ScanCache
             FactCache::putMany($made);
             WalkTimings::add('fact cache writes', $factWrite);
         }
-
-        $lock->release();
-
-        return true;
     }
 
     /**
@@ -431,7 +555,7 @@ final class ScanCache
     private static function fingerprintOf(FileScan $scan, string $path, string $code): string
     {
         if (! $scan instanceof DependentFileScan) {
-            return FileFingerprint::of($code);
+            return self::$fingerprints[$path] ??= FileFingerprint::of($code);
         }
 
         $dependencies = array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
@@ -512,9 +636,12 @@ final class ScanCache
         return array_fill_keys($files, []);
     }
 
+    /**
+     * The file's content, read from disk the first time this process asks for it.
+     */
     private static function contentsOf(string $file): string
     {
-        return (string) file_get_contents($file);
+        return self::$codes[$file] ??= (string) file_get_contents($file);
     }
 
     /**

@@ -18,15 +18,21 @@ use Tests\Deprecated\Support\ScanCache\WalkTimings;
 
 /**
  * The one place a PHP file of this project is parsed: each file's tree is kept on Redis, in the store the scan facts
- * share, keyed by its code alone, so every scan, test, refactor tool, parallel worker, checkout and container reads the
- * tree made once; a file this process already parsed throws ParsedTwice.
+ * share, keyed by its path in its checkout and its code, so every scan, test, refactor tool, parallel worker, checkout and container reads the
+ * tree made once; parsing code any process parsed before, while its tree is kept, throws ParsedTwice.
  */
 final class ParsedTreeCache
 {
     /**
-     * The start of a tree's key; the rest is the sha1 of the file's code.
+     * The start of a tree's key; the rest is the file's path in its checkout, so a changed file overwrites its old tree.
      */
     private const string KEY_PREFIX = 'tree:';
+
+    /**
+     * The start of the mark a parse leaves in the shared store, by the file's path, holding the fingerprint it parsed, so
+     * no process parses the same version of the file again.
+     */
+    private const string PARSED_PREFIX = 'parsed:';
 
     /**
      * How long a tree is kept: a tree of code that no longer exists drops out by itself.
@@ -74,34 +80,41 @@ final class ParsedTreeCache
      */
     public static function raw(string $path, string $code): array
     {
-        $digest = FileFingerprint::of($code);
+        $digest = FileFingerprint::ofFileCode($path, $code);
+        $checkoutPath = FactCache::checkoutPathOf($path);
 
         // Without Redis a process keeps no trees: it parses what it reads, as nothing else would share them.
         if (! FactCache::isShared()) {
             return self::parse($path, $code);
         }
 
-        $key = self::KEY_PREFIX.$digest;
+        $key = self::KEY_PREFIX.$checkoutPath;
         $treeRead = microtime(true);
         $cached = FactCache::repository()->get($key);
         WalkTimings::add('cached tree reads', $treeRead);
 
-        if (is_array($cached)) {
-            /** @var list<Node> $cached */
-            return $cached;
+        if (is_array($cached) && ($cached['fingerprint'] ?? null) === $digest) {
+            /** @var list<Node> $tree */
+            $tree = $cached['tree'];
+
+            return $tree;
         }
 
-        if (isset(self::$parsed[$digest])) {
+        $parsedMark = self::PARSED_PREFIX.$checkoutPath;
+        $isParsedBefore = isset(self::$parsed[$digest]) || FactCache::repository()->get($parsedMark) === $digest;
+
+        if ($isParsedBefore) {
             throw ParsedTwice::for($path);
         }
 
         self::$parsed[$digest] = true;
+        FactCache::repository()->put($parsedMark, $digest, self::TREE_SECONDS);
         self::$parseCount++;
         $parsed = microtime(true);
         $statements = self::parse($path, $code);
         WalkTimings::add('tree parses', $parsed);
         $treeWrite = microtime(true);
-        FactCache::repository()->put($key, $statements, self::TREE_SECONDS);
+        FactCache::repository()->put($key, ['fingerprint' => $digest, 'tree' => $statements], self::TREE_SECONDS);
         WalkTimings::add('cached tree writes', $treeWrite);
 
         return $statements;

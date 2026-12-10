@@ -17,6 +17,17 @@ final class FileFingerprint
     }
 
     /**
+     * The fingerprint of one file: its path relative to its checkout and its content, so two files with the same code
+     * keep their own.
+     */
+    public static function ofFileCode(string $path, string $code): string
+    {
+        $relative = FactCache::checkoutPathOf($path);
+
+        return self::of($relative."\n".$code);
+    }
+
+    /**
      * The fingerprint of a file's content as it is on disk.
      */
     public static function ofFile(string $path): string
