@@ -15,7 +15,9 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## Doing
 
-- **Projects**, **Settings** and **Notifications**: the next parts, one by one.
+- **States** (task 5394): actor states, any actor in a stack of frames walked per hook until a deny (owner 69452,
+  69506). Then **Scripts**, keeping its syntax (owner 69394), and the frontend wired back onto the component library
+  (owner 69494, 69498).
 
 ## To do
 
@@ -28,16 +30,14 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- Engine parts (owner 69414): **Shell** with its processes (`app/Engine/Shell`),
-  **Drivers** (the contract in `app/Engine/Drivers`, with **Accounts** in `app/Engine/Drivers/Accounts`; the
-  implementations in `app/Drivers/Claude` and `app/Drivers/Codex`, installation included).
-- **Notifications**, **Projects**, **Search**, **Sessions**, **Settings**, **Setups**, **States**.
+- **Drivers**, what is left: the Claude and Codex terminal modes, with the terminal installation on a user's machine.
+- **States** (Doing).
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
   helpers of the parts above, rebuilt with the part they serve.
 
 Domains:
 
-- **Chat**, **Integrations**, **Scripts** (keeping its syntax, owner 69394).
+- **Integrations**, **Scripts** (keeping its syntax, owner 69394).
 
 ## Not rebuilt
 
@@ -48,6 +48,12 @@ Domains:
 
 - **Profiles** (doc 290), **Skills** (doc 291), **Reminders** (doc 292) and **Comments** (doc 294).
 - **Records** (doc 293): an engine part, `app/Engine/Records`.
+- **Projects** (doc 295), **Notifications** (doc 296) and **Chat** (doc 302): domains.
+- **Drivers** (doc 297, report 951): the engine contract and registry, the Docker launcher (doc 300) and **Accounts**
+  (doc 301); Claude stream-json and hooks, Codex app-server and exec, proven live in the dev stack.
+- **Search** (doc 298), **Sessions** (doc 299), **Settings** (doc 303), **Hooks** (doc 305) and **Shell** with its
+  processes (doc 306): engine parts.
+- **Setups** (doc 304): plain app pages that make the first user.
 - **Sign-in**: a plain HTTP route on Laravel's default login, the signed-in user as the current actor (owner 69414).
 - **Mcp**: `app/Mcp`, the server and the `CommandTool` base.
 
