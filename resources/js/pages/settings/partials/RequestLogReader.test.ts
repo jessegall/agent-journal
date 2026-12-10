@@ -20,6 +20,7 @@ vi.mock("@inertiajs/vue3", () => ({
         reload: (options: Reload) => reloads.push(options),
         visit: (url: string) => openedUrls.push(url),
         on: () => () => undefined,
+        replaceProp: () => undefined,
     },
     InfiniteScroll: {
         template: '<div :data-scroll="data"><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /></div>',
