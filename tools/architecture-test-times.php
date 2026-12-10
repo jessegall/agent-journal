@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Prints the slowest tests of a JUnit timing log, slowest first: php tools/architecture-test-times.php <log> [count]
+ */
+
+$log = $argv[1] ?? '';
+$count = (int) ($argv[2] ?? 10);
+$cases = [];
+
+foreach (simplexml_load_file($log)->xpath('//testcase') ?: [] as $case) {
+    $cases[(string) $case['class'].'::'.(string) $case['name']] = (float) $case['time'];
+}
+
+arsort($cases);
+
+foreach (array_slice($cases, 0, $count, true) as $name => $seconds) {
+    printf("%7.2fs  %s\n", $seconds, $name);
+}

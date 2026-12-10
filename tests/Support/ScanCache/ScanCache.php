@@ -30,7 +30,19 @@ final class ScanCache
     /**
      * The most seconds a worker holds, or waits for, the judging of one batch.
      */
-    private const int BATCH_LOCK_SECONDS = 600;
+    private const int BATCH_LOCK_SECONDS = 120;
+
+    /**
+     * The fact cache key of the stamp a completed walk leaves, and how long it is kept.
+     */
+    private const string WALK_STAMP_KEY = 'walk-stamp';
+
+    private const int WALK_STAMP_SECONDS = 7 * 24 * 3600;
+
+    /**
+     * The fact cache key of a walk run's shared batch counter, followed by the run's id.
+     */
+    private const string WALK_QUEUE_KEY = 'walk-queue:';
 
     /**
      * How many files the scans of this process had to parse, for the test that proves unchanged files are skipped.
@@ -155,6 +167,106 @@ final class ScanCache
         return $byScan;
     }
 
+    /**
+     * Fills the fact cache like warmScoped(), unless a walk of the same scans over the same files, by each file's path,
+     * size and change time and each scan's version, already completed: then nothing is read at all.
+     *
+     * @param  list<FileScan<mixed>>  $scans
+     * @param  list<list<string>>  $filesByScan
+     * @param  (Closure(int, int): void)|null  $onBatch
+     * @return bool whether it walked; false when the stamp of a completed walk matched
+     */
+    public static function warmUnlessDone(array $scans, array $filesByScan, Closure|null $onBatch = null): bool
+    {
+        $stamp = self::walkStampOf($scans, $filesByScan);
+
+        if (FactCache::isShared() && FactCache::repository()->get(self::walkStampKey()) === $stamp) {
+            return false;
+        }
+
+        self::warmScoped($scans, $filesByScan, $onBatch);
+
+        if (FactCache::isShared()) {
+            FactCache::repository()->put(self::walkStampKey(), $stamp, self::WALK_STAMP_SECONDS);
+        }
+
+        return true;
+    }
+
+    /**
+     * The stamp's key of this checkout: the main checkout and each worktree keep their own.
+     */
+    private static function walkStampKey(): string
+    {
+        return self::WALK_STAMP_KEY.':'.FileFingerprint::of(base_path());
+    }
+
+    /**
+     * @param  list<FileScan<mixed>>  $scans
+     * @param  list<list<string>>  $filesByScan
+     */
+    private static function walkStampOf(array $scans, array $filesByScan): string
+    {
+        $parts = array_map(self::identityOf(...), $scans);
+        $files = array_unique(array_merge(...$filesByScan));
+        sort($files);
+
+        foreach ($files as $file) {
+            $stat = @stat($file);
+            $parts[] = $stat === false ? $file : "{$file}:{$stat['size']}:{$stat['mtime']}";
+        }
+
+        return FileFingerprint::combined($parts);
+    }
+
+    /**
+     * Makes sure every scan has its facts of every file of its own in the fact cache, keeping none of them in memory:
+     * each rule reads its own facts back when it is judged, so a walk of every rule costs the memory of one batch.
+     *
+     * The batches form a queue: a walker takes the next one, judges it and takes the next, until none is left. The
+     * walkers of one walk run (WALK_RUN names it) share the queue through one atomic counter in the fact cache, so
+     * each batch is judged once by whichever walker is free; a walk outside such a run takes every batch itself.
+     *
+     * @param  list<FileScan<mixed>>  $scans
+     * @param  list<list<string>>  $filesByScan  each scan's files, in the order of the scans
+     * @param  (Closure(int, int): void)|null  $onBatch  told how far the batches taken reach, and the files in all
+     */
+    public static function warmScoped(array $scans, array $filesByScan, Closure|null $onBatch = null): void
+    {
+        $identities = array_map(self::identityOf(...), $scans);
+        $scansByFile = self::scansByFile($filesByScan);
+        $batches = array_chunk($scansByFile, self::FILES_PER_BATCH, true);
+        $total = count($scansByFile);
+        $taken = 0;
+
+        while (($index = self::nextBatch($taken)) < count($batches)) {
+            $taken++;
+            $discarded = [];
+            self::walkBatch($discarded, $scans, $identities, $batches[$index], true);
+
+            if ($onBatch !== null) {
+                $onBatch(min(($index + 1) * self::FILES_PER_BATCH, $total), $total);
+            }
+        }
+    }
+
+    /**
+     * The place of the next batch to judge: the next of the walk run's shared counter, or, outside a walk run, the
+     * next of this process's own.
+     */
+    private static function nextBatch(int $taken): int
+    {
+        $run = getenv('WALK_RUN');
+
+        if ($run === false || $run === '' || ! FactCache::isShared()) {
+            return $taken;
+        }
+
+        $next = (int) FactCache::repository()->increment(self::WALK_QUEUE_KEY.$run);
+
+        return $next - 1;
+    }
+
     public static function parsedFiles(): int
     {
         return self::$parsedFiles;
@@ -182,30 +294,34 @@ final class ScanCache
         bool $isWaiting,
     ): bool {
         $codes = [];
-        $keys = [];
+        $fingerprints = [];
+        $checkoutPaths = [];
 
         foreach ($batch as $path => $indexes) {
+            $read = microtime(true);
             $code = (string) file_get_contents($path);
+            WalkTimings::add('file reads', $read);
             $codes[$path] = $code;
+            $checkoutPaths[$path] = FactCache::checkoutPathOf($path);
 
             foreach ($indexes as $index) {
                 $fingerprint = self::fingerprintOf($scans[$index], $path, $code);
-                $checkoutPath = FactCache::checkoutPathOf($path);
-                $keys[$path][$index] = FileFingerprint::combined([$identities[$index], $checkoutPath, $fingerprint]);
+                $fingerprints[$identities[$index]][$checkoutPaths[$path]] = $fingerprint;
             }
         }
 
-        $allKeys = array_merge([], ...array_map(array_values(...), array_values($keys)));
-        $cached = FactCache::many($allKeys);
-        $missing = array_filter($cached, self::isMissing(...));
+        $factRead = microtime(true);
+        $cached = FactCache::many($fingerprints);
+        WalkTimings::add('fact cache reads', $factRead);
+        $missing = self::missingOf($cached);
 
         if ($missing === []) {
-            self::fillFrom($byScan, $keys, $cached);
+            self::fillFrom($byScan, $identities, $batch, $checkoutPaths, $cached);
 
             return true;
         }
 
-        $lockName = 'scan-batch:'.FileFingerprint::combined(array_keys($missing));
+        $lockName = 'scan-batch:'.FileFingerprint::combined($missing);
         $lock = FactCache::lock($lockName, self::BATCH_LOCK_SECONDS);
 
         if (! $lock->get()) {
@@ -214,22 +330,25 @@ final class ScanCache
             }
 
             $lock->block(self::BATCH_LOCK_SECONDS);
-            $cached = FactCache::many($allKeys);
+            $cached = FactCache::many($fingerprints);
         }
 
         $made = [];
 
-        foreach ($keys as $path => $keysOfScans) {
+        foreach ($batch as $path => $indexes) {
             $file = null;
+            $checkoutPath = $checkoutPaths[$path];
 
-            foreach ($keysOfScans as $index => $key) {
-                /** @var list<mixed>|null $facts */
-                $facts = $cached[$key] ?? null;
+            foreach ($indexes as $index) {
+                $identity = $identities[$index];
+                $facts = $cached[$identity][$checkoutPath] ?? null;
 
                 if (! is_array($facts)) {
                     $file ??= self::parsedFile($path, $codes[$path]);
+                    $collected = microtime(true);
                     $facts = $scans[$index]->collect($file);
-                    $made[$key] = $facts;
+                    WalkTimings::add('collect '.$scans[$index]::class, $collected);
+                    $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
                 }
 
                 $byScan[$index][$path] = $facts;
@@ -237,7 +356,9 @@ final class ScanCache
         }
 
         if ($made !== []) {
+            $factWrite = microtime(true);
             FactCache::putMany($made);
+            WalkTimings::add('fact cache writes', $factWrite);
         }
 
         $lock->release();
@@ -245,26 +366,49 @@ final class ScanCache
         return true;
     }
 
-    private static function isMissing(mixed $facts): bool
+    /**
+     * Each scan's file whose facts are not stored, as "identity path" lines.
+     *
+     * @param  array<string, array<string, list<mixed>|null>>  $cached
+     * @return list<string>
+     */
+    private static function missingOf(array $cached): array
     {
-        return ! is_array($facts);
+        $missing = [];
+
+        foreach ($cached as $identity => $factsOfFiles) {
+            foreach ($factsOfFiles as $path => $facts) {
+                if ($facts === null) {
+                    $missing[] = "{$identity} {$path}";
+                }
+            }
+        }
+
+        return $missing;
     }
 
     /**
      * Fills each scan's findings of a batch from the facts read, every one of them found.
      *
      * @param  list<array<string, list<mixed>>>  $byScan
-     * @param  array<string, array<int, string>>  $keys
-     * @param  array<string, mixed>  $cached
+     * @param  list<string>  $identities
+     * @param  array<string, list<int>>  $batch
+     * @param  array<string, string>  $checkoutPaths
+     * @param  array<string, array<string, list<mixed>|null>>  $cached
      *
      * @param-out list<array<string, list<mixed>>> $byScan
      */
-    private static function fillFrom(array &$byScan, array $keys, array $cached): void
-    {
-        foreach ($keys as $path => $keysOfScans) {
-            foreach ($keysOfScans as $index => $key) {
+    private static function fillFrom(
+        array &$byScan,
+        array $identities,
+        array $batch,
+        array $checkoutPaths,
+        array $cached,
+    ): void {
+        foreach ($batch as $path => $indexes) {
+            foreach ($indexes as $index) {
                 /** @var list<mixed> $facts */
-                $facts = $cached[$key];
+                $facts = $cached[$identities[$index]][$checkoutPaths[$path]];
                 $byScan[$index][$path] = $facts;
             }
         }

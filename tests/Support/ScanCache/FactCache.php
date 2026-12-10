@@ -6,6 +6,8 @@ namespace Tests\Support\ScanCache;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RedisStore;
+use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\RedisManager;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
@@ -46,31 +48,82 @@ final class FactCache
      */
     private const string CHECKOUT_MARK = '@checkout@';
 
+    /**
+     * The start of each scan's hash of facts: one Redis hash per scan, one field per file, named by the file's path
+     * from the checkout and holding the file's fingerprint with its facts.
+     */
+    private const string HASH_PREFIX = 'scan-facts:by-file:';
+
+    /**
+     * What parts a field's fingerprint from its facts.
+     */
+    private const string FINGERPRINT_END = "\n";
+
     private static Repository|null $repository = null;
 
     /**
-     * The facts stored under each key, or null for a key with none.
+     * The fields of each scan's hash when the cache lives in memory.
      *
-     * @param  list<string>  $keys
-     * @return array<string, list<mixed>|null>
+     * @var array<string, array<string, string>>
      */
-    public static function many(array $keys): array
-    {
-        $stored = self::repository()->many($keys);
+    private static array $memory = [];
 
-        return array_map(self::factsOf(...), $stored);
+    /**
+     * The facts of each file for each scan, or null for a file whose stored facts are missing or of another
+     * fingerprint; one HMGET per scan, all sent in one pipeline.
+     *
+     * @param  array<string, array<string, string>>  $fingerprints  by scan identity, then by the file's checkout path
+     * @return array<string, array<string, list<mixed>|null>> by scan identity, then by the file's checkout path
+     */
+    public static function many(array $fingerprints): array
+    {
+        $fieldsByScan = self::fieldsOf($fingerprints);
+        $facts = [];
+
+        foreach ($fingerprints as $identity => $fingerprintsOfFiles) {
+            $paths = array_keys($fingerprintsOfFiles);
+            $fields = array_combine($paths, $fieldsByScan[$identity]);
+
+            foreach ($fingerprintsOfFiles as $path => $fingerprint) {
+                $facts[$identity][$path] = self::factsOf($fields[$path], $fingerprint);
+            }
+        }
+
+        return $facts;
     }
 
     /**
-     * Stores each key's facts, with every path in them written from the checkout's folder.
+     * Stores each file's facts for each scan under its fingerprint, with every path in them written from the
+     * checkout's folder; one HSET per scan, all sent in one pipeline.
      *
-     * @param  array<string, list<mixed>>  $factsByKey
+     * @param  array<string, array<string, array{string, list<mixed>}>>  $entries  by scan identity, then by the file's
+     *     checkout path: its fingerprint and its facts
      */
-    public static function putMany(array $factsByKey): void
+    public static function putMany(array $entries): void
     {
-        $stored = array_map(self::storedFormOf(...), $factsByKey);
+        $values = [];
 
-        self::repository()->putMany($stored, self::KEEP_SECONDS);
+        foreach ($entries as $identity => $entriesOfFiles) {
+            foreach ($entriesOfFiles as $path => [$fingerprint, $facts]) {
+                $stored = self::storedFormOf($facts);
+                $values[self::HASH_PREFIX.$identity][$path] = $fingerprint.self::FINGERPRINT_END.$stored;
+            }
+        }
+
+        if (! self::isShared()) {
+            foreach ($values as $hash => $fields) {
+                self::$memory[$hash] = [...self::$memory[$hash] ?? [], ...$fields];
+            }
+
+            return;
+        }
+
+        self::redis()->pipeline(static function ($pipe) use ($values): void {
+            foreach ($values as $hash => $fields) {
+                $pipe->hMSet($hash, $fields);
+                $pipe->expire($hash, self::KEEP_SECONDS);
+            }
+        });
     }
 
     /**
@@ -119,16 +172,68 @@ final class FactCache
      *
      * @return list<mixed>|null
      */
-    private static function factsOf(mixed $stored): array|null
+    private static function factsOf(mixed $field, string $fingerprint): array|null
     {
-        if (! is_string($stored)) {
+        $start = $fingerprint.self::FINGERPRINT_END;
+
+        if (! is_string($field) || ! str_starts_with($field, $start)) {
             return null;
         }
 
+        $stored = substr($field, strlen($start));
         $serialized = self::withFolderOf($stored, self::CHECKOUT_MARK, self::checkoutFolder());
         $facts = unserialize($serialized);
 
         return is_array($facts) ? array_values($facts) : null;
+    }
+
+    /**
+     * Each scan's stored fields of the files asked for, in the order they were asked for; false for a missing field.
+     *
+     * @param  array<string, array<string, string>>  $fingerprints  by scan identity, then by the file's checkout path
+     * @return array<string, list<string|false>>
+     */
+    private static function fieldsOf(array $fingerprints): array
+    {
+        $identities = array_keys($fingerprints);
+        $pathsByScan = array_map(array_keys(...), array_values($fingerprints));
+
+        if (! self::isShared()) {
+            return array_combine($identities, array_map(self::memoryFieldsOf(...), $identities, $pathsByScan));
+        }
+
+        $answers = self::redis()->pipeline(static function ($pipe) use ($identities, $pathsByScan): void {
+            foreach ($identities as $place => $identity) {
+                $pipe->hMGet(self::HASH_PREFIX.$identity, $pathsByScan[$place]);
+            }
+        });
+
+        return array_combine($identities, array_map(array_values(...), $answers));
+    }
+
+    /**
+     * @param  list<string>  $paths
+     * @return list<string|false>
+     */
+    private static function memoryFieldsOf(string $identity, array $paths): array
+    {
+        $fields = self::$memory[self::HASH_PREFIX.$identity] ?? [];
+
+        return array_map(static fn (string $path): string|false => $fields[$path] ?? false, $paths);
+    }
+
+    /**
+     * The Redis connection the facts live on.
+     */
+    private static function redis(): Connection
+    {
+        $store = self::repository()->getStore();
+
+        if (! $store instanceof RedisStore) {
+            throw new LogicException('The fact cache is not on Redis.');
+        }
+
+        return $store->connection();
     }
 
     /**
@@ -170,10 +275,15 @@ final class FactCache
 
         try {
             $connection = config('database.redis.cache');
-            config(['database.redis.'.self::CONNECTION => [...$connection, 'database' => self::DATABASE]]);
+            $connections = [
+                self::CONNECTION => [...$connection, 'database' => self::DATABASE],
+                'options' => config('database.redis.options', []),
+            ];
+            // A manager of its own: one the app resolved before this would never learn a connection added to config.
+            $redis = new RedisManager(app(), config('database.redis.client', 'phpredis'), $connections);
             // A fixed prefix, as parallel testing gives each worker a cache prefix of its own, which would keep the
             // workers from sharing any fact; and every class may come back, as a scan's facts hold its value objects.
-            $store = new RedisStore(app('redis'), self::PREFIX, self::CONNECTION, true);
+            $store = new RedisStore($redis, self::PREFIX, self::CONNECTION, true);
             $store->setLockConnection(self::CONNECTION);
             $repository = Cache::repository($store);
             $repository->get('reachable');

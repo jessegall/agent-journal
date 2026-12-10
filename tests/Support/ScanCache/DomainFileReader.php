@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -175,14 +176,19 @@ final class DomainFileReader
 
     /**
      * The files the project's folder walker lists under a folder of a root folder: links are never entered or listed,
-     * and closed folders such as .git, vendor and node_modules are left out.
+     * and closed folders such as .git, vendor and node_modules are left out, a closed folder asked for itself too.
      *
      * @return list<SplFileInfo>
      */
     private static function walked(RootFolder $rootFolder, string $root, string $relative): array
     {
         $folder = FilePath::in($rootFolder, $relative);
-        $entries = app(FolderWalker::class)->walk($folder, Depth::levels(Depth::LEVEL_LIMIT), '*');
+
+        try {
+            $entries = app(FolderWalker::class)->walk($folder, Depth::levels(Depth::LEVEL_LIMIT), '*');
+        } catch (FolderClosed) {
+            return [];
+        }
         $files = [];
 
         foreach ($entries->entries as $entry) {
