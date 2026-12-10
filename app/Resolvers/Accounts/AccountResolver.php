@@ -10,8 +10,6 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Accounts\Concerns\AccountResolverIdeSupport;
 use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -89,15 +87,5 @@ class AccountResolver extends ModelResolver
     private static function readIsKept(JournalBuilder $query, string $accountId): bool
     {
         return $query->withoutGlobalScope(AccountOwnerScope::class)->whereKey($accountId)->exists();
-    }
-
-    /**
-     * Every account, by label.
-     *
-     * @return ScopedRecordSelection<Account>
-     */
-    public static function listed(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
     }
 }

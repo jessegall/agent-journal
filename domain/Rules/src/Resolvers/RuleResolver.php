@@ -6,7 +6,6 @@ namespace Domain\Rules\Resolvers;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\Concerns\RuleResolverIdeSupport;
@@ -67,15 +66,5 @@ class RuleResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return RuleMissing::withId($id);
-    }
-
-    /**
-     * Every rule, newest first.
-     *
-     * @return ScopedRecordSelection<Rule>
-     */
-    public static function newestFirst(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
 }

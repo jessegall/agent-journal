@@ -22,7 +22,7 @@ trait ResolvesUploads
         /**
          * @var TextUpload $upload
          */
-        $upload = TextUploadResolver::unexpiredWithId($uploadId)->locked()->one()->resolve();
+        $upload = TextUploadResolver::one($uploadId)->unexpired()->locked()->resolve();
 
         return $upload;
     }

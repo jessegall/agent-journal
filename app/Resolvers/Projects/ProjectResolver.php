@@ -9,7 +9,6 @@ use App\Projects\Models\Project;
 use App\Resolvers\Projects\Concerns\ProjectResolverIdeSupport;
 use App\Resolvers\Projects\Scopes\ProjectResolverScopes;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use PhpOption\Option;
 
 /**
@@ -42,15 +41,5 @@ class ProjectResolver extends ModelResolver
     private static function readLocalWhenMade(JournalBuilder $query): Option
     {
         return Option::fromValue($query->withKey(Project::localKey())->first());
-    }
-
-    /**
-     * Every connected project, by label, without those whose folder the owner removed; an installation connects a handful.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function listed(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder()->inLabelOrder());
     }
 }
