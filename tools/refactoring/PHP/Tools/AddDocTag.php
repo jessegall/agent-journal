@@ -21,7 +21,7 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
  *
  *   php tools/refactor add-doc-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
  *
- * --skip leaves out every file whose path matches the expression, such as '#/Http/.*/Resolvers/#'.
+ * --skip leaves out every file whose path matches the expression, such as '~/Http/.+/Resolvers/~'.
  */
 final class AddDocTag extends RefactorTool implements TakesArguments
 {
