@@ -28,7 +28,7 @@ final readonly class ClosureScope implements Scope
     private array $values;
 
     /**
-     * @param  Closure(JournalBuilder<*>, mixed...): mixed  $narrowing
+     * @param  Closure  $narrowing  the model's own narrowing, called with the query and the values
      */
     public function __construct(private Closure $narrowing, mixed ...$values)
     {

@@ -83,7 +83,7 @@ trait BelongsToOneActor
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function acrossActors(Builder $query): void
     {
         $query->withoutGlobalScope(static::ownerScope());
@@ -95,7 +95,7 @@ trait BelongsToOneActor
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function ownedBy(Builder $query, ActorReference $actor): void
     {
         $query->withoutGlobalScope(static::ownerScope())

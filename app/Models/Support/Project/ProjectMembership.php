@@ -54,7 +54,7 @@ trait ProjectMembership
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function acrossProjects(Builder $query): void
     {
         $query->withoutGlobalScope(ProjectScope::class);

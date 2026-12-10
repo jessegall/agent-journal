@@ -1011,6 +1011,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      */
     private function markCalledScopes(CodebaseTree $tree): void
     {
+        $marked = [];
+
         foreach ($this->calledScopes as [$model, $scope]) {
             $owners = [
                 $model,
@@ -1023,7 +1025,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 $file = $tree->declaringFileOf($owner);
                 $isTimeScope = in_array($owner, [HasCreatedScopes::class, HasUpdatedScopes::class], true);
 
-                if ($method !== null && $file !== null && ! $isTimeScope) {
+                // A scope of a trait or parent many models share is marked once.
+                $isMarked = $file !== null && isset($marked["{$file->path}::{$scope}"]);
+
+                if ($method !== null && $file !== null && ! $isTimeScope && ! $isMarked) {
+                    $marked["{$file->path}::{$scope}"] = true;
                     $this->mark($file, $method);
 
                     break;

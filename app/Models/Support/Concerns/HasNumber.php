@@ -48,7 +48,7 @@ trait HasNumber
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function numberedInJournal(Builder $query, int $number): void
     {
         $groupIds = NumberGroup::query()->ofJournal($query->getModel()->getMorphClass())->select('id');
@@ -62,7 +62,7 @@ trait HasNumber
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function withReference(Builder $query, int|string $reference): void
     {
         if ($this->isReferenceInteger($reference)) {

@@ -377,7 +377,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function addressedTo(Builder $query, InboxMemberGroup $members): void
     {
         $query->addressedBy($members->key());
@@ -516,7 +516,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function attachedTo(Builder $query, ActorReference $actor): void
     {
         $query->whereIn('id', InboxMember::query()->active()->ownedBy($actor)->inboxIds());
