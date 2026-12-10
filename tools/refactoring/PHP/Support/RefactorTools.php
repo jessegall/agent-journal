@@ -30,7 +30,7 @@ use Tools\Refactoring\PHP\Tools\PlaceClasses;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
-use Tools\Refactoring\PHP\Tools\AddAttribute;
+use Tools\Refactoring\PHP\Tools\AddDocTag;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
@@ -81,7 +81,7 @@ final class RefactorTools
         'record-tool-fixtures' => RecordToolFixtures::class,
         'remove-methods' => RemoveMethods::class,
         'remove-attribute' => RemoveAttribute::class,
-        'add-attribute' => AddAttribute::class,
+        'add-doc-tag' => AddDocTag::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => ReplaceEnumCases::class,
         'inverse-relations' => InverseRelations::class,
