@@ -15,7 +15,7 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## Doing
 
-- **Reminders**, **Comments**, **Profiles** and **Skills**: the next simple domains, one by one.
+- **Projects**, **Settings** and **Notifications**: the next parts, one by one.
 
 ## To do
 
@@ -28,11 +28,10 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- Engine parts (owner 69414): **Records** (`app/Engine/Records`), **Shell** with its processes (`app/Engine/Shell`),
+- Engine parts (owner 69414): **Shell** with its processes (`app/Engine/Shell`),
   **Drivers** (the contract in `app/Engine/Drivers`, with **Accounts** in `app/Engine/Drivers/Accounts`; the
   implementations in `app/Drivers/Claude` and `app/Drivers/Codex`, installation included).
-- **Access**: no domain; a plain HTTP sign-in route in the app on Laravel's default login (owner 69414).
-- **Mcp**, **Notifications**, **Projects**, **Search**, **Sessions**, **Settings**, **Setups**, **Skills**, **States**.
+- **Notifications**, **Projects**, **Search**, **Sessions**, **Settings**, **Setups**, **States**.
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
   helpers of the parts above, rebuilt with the part they serve.
 
@@ -46,6 +45,11 @@ Domains:
 - **Sequences**, **Sharing** and **Assignments** (owner 69414): not ported for now; handled later.
 
 ## Done
+
+- **Profiles** (doc 290), **Skills** (doc 291), **Reminders** (doc 292) and **Comments** (doc 294).
+- **Records** (doc 293): an engine part, `app/Engine/Records`.
+- **Sign-in**: a plain HTTP route on Laravel's default login, the signed-in user as the current actor (owner 69414).
+- **Mcp**: `app/Mcp`, the server and the `CommandTool` base.
 
 - **Tasks** (doc 284), **Plans** (doc 285, with the listener that drops a deleted task), **Rules** (doc 286),
   **Memory** (doc 287), **Questions** (doc 288) and **Documents** (doc 289).
