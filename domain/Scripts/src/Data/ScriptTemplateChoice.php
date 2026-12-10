@@ -22,4 +22,10 @@ final class ScriptTemplateChoice extends Data
     {
         return new self($example->key, $example->title, $example->group);
     }
+
+    public function matches(string $needle): bool
+    {
+        return str_contains(mb_strtolower($this->name), $needle)
+            || str_contains(mb_strtolower($this->description), $needle);
+    }
 }

@@ -42,7 +42,9 @@ final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate
         return new self((string) Str::uuid(), $actor, $reason, $change->changes, CarbonImmutable::now());
     }
 
-    /** The tasks list and the agent lists, which show who holds each record. */
+    /**
+     * The tasks list and the agent lists, which show who holds each record.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::TasksList);

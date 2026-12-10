@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { service as serviceRoute } from "@generated/routes/settings";
+import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "./Index.vue";
 import { listPageLayout } from "@layouts/listPage.fixture";
 import type { SettingsGroupView } from "@shared/CoreTypes";
-import type { ServicesPageData } from "@generated/types/settings";
+import type { ServiceGroup, ServicesPageData, ServiceSummaryData } from "@generated/types/settings";
 
 const posts: { url: string; body: Record<string, unknown> }[] = [];
 const reloads: { only?: string[] }[] = [];
@@ -64,7 +64,9 @@ type MountedProps = {
     section: string;
     groups: SettingsGroupView[];
     isSetupRequired: boolean;
-    serviceReports?: ServicesPageData[] | null;
+    serviceSummary?: ServiceSummaryData | null;
+    serviceItems?: ServicesPageData | null;
+    serviceGroup?: ServiceGroup;
 };
 
 function mountSettings(input: { props: MountedProps }) {
@@ -91,12 +93,13 @@ function mountSettings(input: { props: MountedProps }) {
 
     return mount(Settings, {
         props: {
-            serviceReports: null,
+            serviceSummary: null,
+            serviceItems: null,
+            serviceGroup: "engine",
             requestLog: null,
             openedRequest: null,
             requestLogFilters: null,
             ...input.props,
-            serviceGroup: "engine",
             service: "",
             unavailableLabel: "Not shown",
             saveForm: form("save", "Save setting"),
@@ -194,12 +197,18 @@ describe("the Settings page", () => {
     });
 
     it("marks a stopped service and opens only the log the owner chooses", async () => {
-        const serviceReports: ServicesPageData[] = [
-            { group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", machine: null, items: [queue] },
-            { group: "agents", isAvailable: true, observedAt: null, machine: null, items: [] },
-        ];
+        const serviceSummary: ServiceSummaryData = {
+            engine: { isAvailable: true, count: 1 },
+            agents: { isAvailable: true, count: 0 },
+            engineDown: 1,
+            observedAt: "2026-12-03T12:00:00Z",
+            machine: null,
+        };
+        const serviceItems: ServicesPageData = {
+            group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", items: [queue],
+        };
         const view = mountSettings({
-            props: { section: "services", groups: [general], isSetupRequired: false, serviceReports },
+            props: { section: "services", groups: [general], isSetupRequired: false, serviceSummary, serviceItems },
         });
         await flushPromises();
 
@@ -219,9 +228,40 @@ describe("the Settings page", () => {
         await view.setProps({ service: "queue", serviceLog: { text: "queue failed", lineLimit: 1000 } });
         expect(view.get('[aria-label="Log for queue"] code').text()).toBe("queue failed");
 
-        await view.get('[role="tablist"]').findAll('[role="tab"]')[1].trigger("click");
+        const agentsTab = view.get('[role="tablist"]').findAll('[role="tab"]')[1];
+        expect(agentsTab.attributes("href")).toBe(serviceGroup.url("agents"));
+        expect(agentsTab.attributes("only")).toBe("service,serviceGroup,serviceItems");
+
+        await view.setProps({
+            service: "",
+            serviceGroup: "agents",
+            serviceItems: { group: "agents", isAvailable: true, observedAt: null, items: [] },
+        });
         expect(view.find('[aria-label="Log for queue"]').exists()).toBe(false);
+        expect(view.find('[data-service-name="queue"]').exists()).toBe(false);
         expect(view.get('[role="tabpanel"]:not([style*="display: none"])').text()).toContain("No agent containers");
+        view.unmount();
+    });
+
+    it("shows no items while the chosen group's own are on their way", async () => {
+        const serviceSummary: ServiceSummaryData = {
+            engine: { isAvailable: true, count: 1 },
+            agents: { isAvailable: true, count: 0 },
+            engineDown: 1,
+            observedAt: "2026-12-03T12:00:00Z",
+            machine: null,
+        };
+        const engineItems: ServicesPageData = {
+            group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", items: [queue],
+        };
+        const view = mountSettings({
+            props: { section: "services", groups: [general], isSetupRequired: false, serviceSummary, serviceItems: engineItems },
+        });
+
+        await view.setProps({ serviceGroup: "agents" });
+
+        expect(view.find('[data-service-name="queue"]').exists()).toBe(false);
+        expect(view.text()).not.toContain("No agent containers");
         view.unmount();
     });
 

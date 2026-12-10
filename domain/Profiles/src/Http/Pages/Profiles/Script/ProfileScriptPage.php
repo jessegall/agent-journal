@@ -19,13 +19,15 @@ use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ProfileScriptDataResolv
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptPlaySetupDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptProfileDataResolver;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\SavedTemplatesDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestInputsDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestRunsDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\TemplateExamplesDataResolver;
 use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Scripts\Data\ScriptExample;
-use Domain\Scripts\Data\ScriptTemplateChoiceList;
+use Domain\Scripts\Data\SavedTemplatesData;
+use Domain\Scripts\Data\ScriptTemplateChoice;
 use Domain\Scripts\Data\ScriptTestRunData;
 use Domain\Scripts\Data\ScriptTestSummaryData;
 use Inertia\DeferProp;
@@ -37,7 +39,6 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
-use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -114,6 +115,7 @@ final class ProfileScriptPage extends PageObject
 
     /**
      * @param  OptionalProp|list<ScriptExample>  $examples
+     * @param  OptionalProp|list<ScriptTemplateChoice>  $templateExamples
      * @param  OptionalProp|list<ScriptTestRunData>  $testRuns
      * @param  OptionalProp|array<string, array<string, string>>  $testInputs
      * @param  OptionalProp|array<string, list<string>>  $playSetup
@@ -132,8 +134,11 @@ final class ProfileScriptPage extends PageObject
         #[TypeScriptOptional, DataResolver(ScriptExamplesDataResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptExample[]')]
         public readonly OptionalProp|array $examples,
-        #[DataResolver(ScriptTemplateChoiceListDataResolver::class)]
-        public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
+        #[TypeScriptOptional, DataResolver(SavedTemplatesDataResolver::class)]
+        public readonly OptionalProp|SavedTemplatesData $savedTemplates,
+        #[TypeScriptOptional, DataResolver(TemplateExamplesDataResolver::class)]
+        #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptTemplateChoice[]')]
+        public readonly OptionalProp|array $templateExamples,
         #[DataResolver(
             LatestTestDataResolver::class,
             invalidatedBy: [PageData::ScriptTests],

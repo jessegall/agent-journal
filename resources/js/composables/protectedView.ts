@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@/framework/appContext";
+import { forgetScopedHistory } from "@/shared/scopedHistoryKey";
 import type { ActiveVisit, PendingVisit } from "@inertiajs/core";
 import { computed, onBeforeUnmount, onMounted, readonly, ref, watchEffect } from "vue";
 
@@ -179,6 +180,7 @@ export function purge(): void {
     revealed.value = new Map();
     latestVisit.clear();
     cleanups.forEach((cleanup) => cleanup());
+    forgetScopedHistory();
 }
 
 /**
@@ -266,6 +268,7 @@ export function revoke(): void {
     closeProtectedView();
     router.cancelAll({ prefetch: true, async: true, sync: true });
     router.flushAll();
+    forgetScopedHistory();
     router.clearHistory();
 }
 

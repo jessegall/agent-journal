@@ -7,7 +7,6 @@ namespace App\Http\Pages\Settings\Resolvers;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogPageData;
-use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
@@ -51,17 +50,9 @@ final class RequestLogDataResolver extends PageDataResolver
         return $this->page(RequestLogFilter::of($filter));
     }
 
-    /**
-     * The page of requests older than the one the input names, under its filters.
-     */
-    public function olderPage(RequestLogPageInput $input): RequestLogPageData
+    private function page(RequestLogFilter $filter): RequestLogPageData
     {
-        return $this->page(RequestLogFilter::of($input), $input->beforeId);
-    }
-
-    private function page(RequestLogFilter $filter, string|null $beforeId = null): RequestLogPageData
-    {
-        $read = RequestLogEntryResolver::page($filter, $beforeId, self::PAGE_LIMIT + 1)->many();
+        $read = RequestLogEntryResolver::page($filter, null, self::PAGE_LIMIT + 1)->many();
         $entries = $read->resolve()->values();
         $page = [...$entries->take(self::PAGE_LIMIT)->values()];
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];

@@ -115,23 +115,6 @@ final class WebServiceProvider extends ServiceProvider
     }
 
     /**
-     * Back to the page with the refusal's code; a refusal of the whole command is also shown as a notice.
-     *
-     * @param  array<string, string>  $errors
-     */
-    private static function refusedRedirect(
-        PageActionResponder $responses,
-        string $code,
-        array $errors,
-    ): RedirectResponse {
-        if (! self::hasCommandError($errors)) {
-            return $responses->backWith(CommandRefusal::CODE_FLASH_KEY, $code);
-        }
-
-        return $responses->backWithAndNotice(CommandRefusal::CODE_FLASH_KEY, $code, $errors['command']);
-    }
-
-    /**
      * @return array<string, string>
      */
     private static function fieldErrorOf(CommandRefusal $refusal): array
@@ -195,9 +178,9 @@ final class WebServiceProvider extends ServiceProvider
             }
 
             $errors = self::fieldErrorOf($failure);
-            $redirect = self::refusedRedirect($responses, $reason->code, $errors);
 
-            return $redirect->withErrors($errors);
+            // One answer: the refusal's code as the native flash, and its message as the form's error.
+            return $responses->backWith(CommandRefusal::CODE_FLASH_KEY, $reason->code)->withErrors($errors);
         });
 
         // A coded refusal of a read, such as a page cursor that no longer fits, answers with its own status, so a
@@ -342,12 +325,6 @@ final class WebServiceProvider extends ServiceProvider
     private function isHandler(ExceptionHandler $exceptions): bool
     {
         return $exceptions instanceof Handler;
-    }
-
-    /** @param  array<array-key, mixed>  $errors */
-    private static function hasCommandError(array $errors): bool
-    {
-        return array_key_exists('command', $errors);
     }
 
     /** @phpstan-assert-if-false =\App\Bus\Contracts\CommandRefusal $failure */

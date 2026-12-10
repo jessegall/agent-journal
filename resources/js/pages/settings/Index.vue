@@ -12,8 +12,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
 import type { ListPageItemData, SettingItemView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
 import { useAppContext } from "@shared/appContext";
-import type { ServiceGroup, ServicesPageData } from "@generated/types/settings";
-import { SERVICES_SECTION, serviceState, updateProgress } from "../../settings/services";
+import { SERVICES_SECTION, updateProgress } from "../../settings/services";
 import ServicesReader from "./partials/ServicesReader.vue";
 import RequestLogReader from "./partials/RequestLogReader.vue";
 import SystemSection from "./partials/SystemSection.vue";
@@ -39,7 +38,8 @@ const props = defineProps<{
     machineCapacity?: SettingsPage["machineCapacity"];
     factoryResetPending?: SettingsPage["factoryResetPending"];
     serviceLabels: SettingsPage["serviceLabels"];
-    serviceReports: SettingsPage["serviceReports"];
+    serviceSummary: SettingsPage["serviceSummary"];
+    serviceItems: SettingsPage["serviceItems"];
     requestLog: SettingsPage["requestLog"];
     olderRequests?: SettingsPage["olderRequests"];
     openedRequest?: SettingsPage["openedRequest"];
@@ -64,29 +64,20 @@ const isDiagnostic = computed(() => isRequestLog.value || isServices.value);
 const { update } = useAppContext();
 const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
 const requestedService = computed(() => props.service || undefined);
-/** Each group's report, by its group. */
-function reportsByGroup(serviceReports: ServicesPageData[]): Partial<Record<ServiceGroup, ServicesPageData>> {
-    const byGroup: Partial<Record<ServiceGroup, ServicesPageData>> = {};
-    for (const report of serviceReports) byGroup[report.group] = report;
-
-    return byGroup;
-}
-
-const reports = computed(() => (props.serviceReports === null ? {} : reportsByGroup(props.serviceReports)));
-const engineItems = computed(() => reports.value.engine?.isAvailable ? reports.value.engine.items : []);
-const lastObserved = computed(() => reports.value.engine?.isAvailable ? reports.value.engine.observedAt : null);
+const lastObserved = computed(() => props.serviceSummary === null ? null : props.serviceSummary.observedAt);
 const diagnosticItem = computed(() => props.layout.items.find(item => item.key === SERVICES_SECTION));
-const serviceSummary = computed(() => {
+const serviceLine = computed(() => {
     const counts: string[] = [];
-    if (reports.value.engine?.isAvailable) counts.push(`${engineItems.value.length} ${props.serviceLabels.engine}`);
-    if (reports.value.agents?.isAvailable) counts.push(`${reports.value.agents.items.length} ${props.serviceLabels.agents}`);
+    const summary = props.serviceSummary;
+    if (summary?.engine.isAvailable) counts.push(`${summary.engine.count} ${props.serviceLabels.engine}`);
+    if (summary?.agents.isAvailable) counts.push(`${summary.agents.count} ${props.serviceLabels.agents}`);
 
     return counts.length ? counts.join(", ") : diagnosticItem.value?.line;
 });
 const serviceStatus = computed(() => {
     if (isUpdating.value) return { label: props.serviceLabels.updating, tone: "busy" } as const;
-    if (!reports.value.engine?.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
-    const down = engineItems.value.filter((item) => serviceState(item, true, false).tone === "danger").length;
+    if (!props.serviceSummary?.engine.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
+    const down = props.serviceSummary.engineDown;
     const downLabel = `${down} ${props.serviceLabels.down}`;
 
     return down > 0
@@ -95,7 +86,7 @@ const serviceStatus = computed(() => {
 });
 /** The services come with their section and Inertia keeps them current; Refresh reads them again at once. */
 function readServices(): void {
-    router.reload({ only: ["serviceReports"] });
+    router.reload({ only: ["serviceSummary", "serviceItems"] });
 }
 const selected = computed(() =>
     isDiagnostic.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
@@ -125,7 +116,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
             <ListItem :variant="item.line === null ? 'single' : 'two'" opens :selected="selected" :data-setting-group="item.key"
                 @click="open(item)">
                 <template #title>{{ item.label }}</template>
-                <template #subline>{{ item.key === SERVICES_SECTION ? serviceSummary : item.line }}</template>
+                <template #subline>{{ item.key === SERVICES_SECTION ? serviceLine : item.line }}</template>
                 <template v-if="item.key === SERVICES_SECTION || item.markLabel" #trail>
                     <template v-if="item.key === SERVICES_SECTION"><StateBadge v-bind="serviceStatus" /></template>
                     <template v-else><StateBadge :label="item.markLabel!" tone="quiet" /></template>
@@ -134,7 +125,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
         </template>
         <template #reader>
             <template v-if="isServices">
-                <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
+                <ServicesReader :summary="serviceSummary" :report="serviceItems" :is-updating="isUpdating"
                     :requested-group="serviceGroup" :requested-service="requestedService" :service-log="serviceLog" :last-observed="lastObserved" @refresh="readServices" />
             </template>
             <template v-else-if="isSystem && factoryReset"><SystemSection :labels="factoryReset" :pending-reset="factoryResetPending === true"

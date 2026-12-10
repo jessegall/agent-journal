@@ -20,7 +20,7 @@ type Outcome = {
     onFinish: () => void;
 };
 
-const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
+const posts: Array<{ url: string; body: Record<string, unknown>; outcome: Outcome }> = [];
 let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
@@ -117,9 +117,9 @@ vi.mock("@shared/keyedPost", () => ({
             form,
             uncertain,
             checkingReceipt: shallowRef(false),
-            send: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) => {
+            send: (url: string, body: Record<string, unknown>, outcome: Outcome) => {
                 const post = {
-                    url, body, key, outcome: {
+                    url, body, outcome: {
                         ...outcome,
                         onUncertain: () => {
                             uncertain.value = post;
@@ -202,7 +202,7 @@ describe("the New chat form", () => {
         expect(view.get("[data-agent-settings]").text()).toBe("sonnet · medium");
         expect(view.find("[data-agent-default]").exists()).toBe(true);
         expect(view.get("[data-new-chat-title] input, input[data-new-chat-title]").attributes("placeholder")).toBe(
-            "Agent 4",
+            "Chat 4",
         );
     });
 
@@ -337,7 +337,7 @@ describe("the New chat form", () => {
         expect(view.get("[data-new-chat-start]").text()).toBe("Start again");
     });
 
-    it("keeps the same request key and body after a lost answer, so starting again finds the start", async () => {
+    it("keeps the same body after a lost answer, so starting again finds the start", async () => {
         const view = form();
         await flushPromises();
         await view.get("form").trigger("submit");
@@ -347,7 +347,6 @@ describe("the New chat form", () => {
 
         await view.get("form").trigger("submit");
 
-        expect(posts[1].key).toBe(posts[0].key);
         expect(posts[1].body).toEqual(posts[0].body);
     });
 

@@ -10,9 +10,9 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A live page prop is a property typed Inertia's LiveProp whose #[Resolver] names its events in `live`: no page lists
- * its live props, no extraProps() builds one by hand, and no class makes a LiveProp outside the one place that marks
- * props live.
+ * A live page prop is a property typed Inertia's LiveProp whose #[DataResolver] names its events in `invalidatedBy`: no
+ * page lists its live props, no extraProps() builds one by hand, no class makes a LiveProp outside the one place that
+ * marks props live, no page or resolver reads a clock or hash token, and no resolver invokes a sibling prop's resolver.
  */
 final class LivePagePropsTest extends TestCase
 {
@@ -21,7 +21,7 @@ final class LivePagePropsTest extends TestCase
     {
         $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
-        $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., invalidatedBy: [...])]: ');
+        $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[DataResolver(..., invalidatedBy: [...])]: ');
     }
 
     public function test_a_list_a_hand_built_value_a_made_live_value_and_a_live_property_without_events_are_listed(): void
@@ -36,6 +36,20 @@ final class LivePagePropsTest extends TestCase
             'tests/Fixtures/LivePageProps/NoteWindowPage.php:14',
             'tests/Fixtures/LivePageProps/UnnamedEventsPage.php:14',
         ], $locations);
+    }
+
+    public function test_a_live_field_made_from_a_clock_or_a_hash_is_found_and_a_deferred_script_passes(): void
+    {
+        $folder = base_path('tests/Fixtures/NativeDelivery');
+        $clock = "{$folder}/ClockPage.php";
+        $script = "{$folder}/DeferredScript.php";
+
+        $found = ArchitectureTester::findingsByFile(LiveValueScan::class, [$clock, $script]);
+
+        $this->assertArrayHasKey($clock, $found);
+        $this->assertSame([19, 24], array_column($found[$clock], 'line'));
+        $this->assertArrayHasKey($script, $found);
+        $this->assertSame([], $found[$script]);
     }
 
     /**

@@ -32,7 +32,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
-                ->where('target.id', $writer->id)
+                ->where('agent.id', $writer->id)
                 ->where('sessionItems.0.id', $session?->id)
                 ->where('layout.selectedKey', $writer->id)
                 ->where('tab', 'sessions')
@@ -53,7 +53,9 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->reload(
                 fn (AssertableInertia $child) => $child->has('sessionItems')
                     ->where('tab', 'sessions')
-                    ->missing('target')
+                    ->missing('agent')
+                    ->missing('liveSessionId')
+                    ->missing('actions')
                     ->missing('layout')
                     ->etc(),
                 only: $only,

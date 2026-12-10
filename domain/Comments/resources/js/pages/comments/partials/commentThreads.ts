@@ -1,4 +1,4 @@
-import { reactive } from "vue";
+import { scopedHistoryKey, useHistoryScope, useRememberedReference } from "@shared/scopedHistoryKey";
 
 /**
  * The exact comment request that got no answer, kept as it was sent so a check replays it under the same key.
@@ -20,29 +20,24 @@ export type CommentThread = {
     generation: number;
 };
 
-const threads = new Map<string, CommentThread>();
-
 /**
- * The thread of a record in a pane, kept outside the components so it lasts while a tab or the pane's window is drawn
- * anew; the same record in two panes has two threads.
+ * The thread of a record in a pane, remembered in the history entry under the viewer's scope so it lasts while a tab or
+ * the pane's window is drawn anew, and is not read by another viewer, authority or project. It holds the draft text,
+ * its submission key and the pending attempt, never a secret.
  */
-export function commentThreadOf(pane: string, record: string): CommentThread {
-    const key = `${pane}\u0000${record}`;
-    const existing = threads.get(key);
+export function useCommentThread(pane: string, record: string): CommentThread {
+    const scope = useHistoryScope();
+    const remembered = useRememberedReference<CommentThread>(
+        {
+            draft: { body: "", key: crypto.randomUUID() },
+            attempt: null,
+            isChecked: false,
+            generation: 0,
+        },
+        scopedHistoryKey(scope.value, "comment-draft", pane, record),
+    );
 
-    if (existing !== undefined) {
-        return existing;
-    }
-
-    const thread = reactive<CommentThread>({
-        draft: { body: "", key: crypto.randomUUID() },
-        attempt: null,
-        isChecked: false,
-        generation: 0,
-    });
-    threads.set(key, thread);
-
-    return thread;
+    return remembered.value;
 }
 
 /**

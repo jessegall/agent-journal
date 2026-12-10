@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/poll'
 */
 const PollGithubDeviceLoginController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ PollGithubDeviceLoginController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/poll'
 */
 PollGithubDeviceLoginController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ PollGithubDeviceLoginController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/poll'
 */
 PollGithubDeviceLoginController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ PollGithubDeviceLoginController.post = (options?: RouteQueryOptions): RouteDefin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/poll'
 */
 const PollGithubDeviceLoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const PollGithubDeviceLoginControllerForm = (options?: RouteQueryOptions): Route
 
 /**
 * @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/poll'
 */
 PollGithubDeviceLoginControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:13
 * @route '/integrations/github/sign-in'
 */
 const StartGithubDeviceLoginController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartGithubDeviceLoginController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:13
 * @route '/integrations/github/sign-in'
 */
 StartGithubDeviceLoginController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StartGithubDeviceLoginController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:13
 * @route '/integrations/github/sign-in'
 */
 StartGithubDeviceLoginController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ StartGithubDeviceLoginController.post = (options?: RouteQueryOptions): RouteDefi
 
 /**
 * @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:13
 * @route '/integrations/github/sign-in'
 */
 const StartGithubDeviceLoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const StartGithubDeviceLoginControllerForm = (options?: RouteQueryOptions): Rout
 
 /**
 * @see \Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:12
+* @see domain/Integrations/src/Http/Controllers/StartGithubDeviceLoginController.php:13
 * @route '/integrations/github/sign-in'
 */
 StartGithubDeviceLoginControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

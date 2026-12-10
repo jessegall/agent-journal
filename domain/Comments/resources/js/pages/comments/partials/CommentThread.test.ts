@@ -10,6 +10,8 @@ type PostOptions = {
 };
 
 const posts: { fields: Record<string, unknown>; options: PostOptions }[] = [];
+const remembered = vi.hoisted(() => new Map<string, unknown>());
+const page = vi.hoisted(() => ({ props: { viewer: { id: "one", type: "owner" }, selectedProject: "alpha" as string | null } }));
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (fields: Record<string, unknown>) => {
@@ -36,6 +38,12 @@ vi.mock("@inertiajs/vue3", () => ({
 
         return form;
     },
+    usePage: () => page,
+    useRemember: (initial: object, key: string) => {
+        if (!remembered.has(key)) remembered.set(key, initial);
+
+        return remembered.get(key);
+    },
     router: {
         post: (_url: string, fields: Record<string, unknown>, options: PostOptions) => posts.push({ fields, options }),
         reload: vi.fn(),
@@ -45,10 +53,10 @@ vi.mock("@generated/routes/comments", () => ({ post: { url: () => "/comments" } 
 vi.mock("./SourcePane.vue", () => ({ default: { template: "<div />" } }));
 
 const { default: CommentComposer } = await import("./CommentComposer.vue");
-const { commentThreadOf } = await import("./commentThreads");
+const { useCommentThread } = await import("./commentThreads");
 
 function composer(pane: string) {
-    return mount(CommentComposer, { props: { target: "task 31", thread: commentThreadOf(pane, "task 31") } });
+    return mount(CommentComposer, { props: { target: "task 31", thread: useCommentThread(pane, "task 31") } });
 }
 
 beforeEach(() => {
@@ -64,7 +72,7 @@ describe("CommentComposer with a pane thread", () => {
         expect(posts[0].options.onNetworkError?.()).toBe(false);
         await view.vm.$nextTick();
 
-        const thread = commentThreadOf("pane-lost", "task 31");
+        const thread = useCommentThread("pane-lost", "task 31");
         expect(thread.attempt?.fields).toMatchObject({ body: "Is the schema settled?" });
         expect(view.text()).toContain("Outcome unknown");
         expect((view.get("textarea").element as HTMLTextAreaElement).value).toBe("Is the schema settled?");
@@ -89,7 +97,7 @@ describe("CommentComposer with a pane thread", () => {
         posts[1].options.onSuccess?.();
         await view.vm.$nextTick();
 
-        const thread = commentThreadOf("pane-check", "task 31");
+        const thread = useCommentThread("pane-check", "task 31");
         expect(thread.attempt).toBeNull();
         expect(thread.draft.key).not.toBe(key);
         expect(view.get('button[type="submit"]').text()).toBe("Send as new comment");
@@ -107,16 +115,35 @@ describe("CommentComposer with a pane thread", () => {
         expect((other.get("textarea").element as HTMLTextAreaElement).value).toBe("");
     });
 
+    it("does not show a draft to another viewer or project", async () => {
+        const first = composer("pane-scope");
+        await first.get("textarea").setValue("Mine alone.");
+        first.unmount();
+
+        page.props.viewer = { id: "two", type: "owner" };
+        const another = composer("pane-scope");
+        expect((another.get("textarea").element as HTMLTextAreaElement).value).toBe("");
+        another.unmount();
+
+        page.props.viewer = { id: "one", type: "owner" };
+        page.props.selectedProject = "beta";
+        const elsewhere = composer("pane-scope");
+        expect((elsewhere.get("textarea").element as HTMLTextAreaElement).value).toBe("");
+        elsewhere.unmount();
+
+        page.props.selectedProject = "alpha";
+    });
+
     it("clears the draft, the attempt and the key on a 403", async () => {
         const view = composer("pane-denied");
         await view.get("textarea").setValue("Sneaking in.");
         await view.get("form").trigger("submit");
-        const key = commentThreadOf("pane-denied", "task 31").draft.key;
+        const key = useCommentThread("pane-denied", "task 31").draft.key;
 
         posts[0].options.onHttpException?.({ status: 403 });
         await view.vm.$nextTick();
 
-        const thread = commentThreadOf("pane-denied", "task 31");
+        const thread = useCommentThread("pane-denied", "task 31");
         expect([thread.draft.body, thread.attempt]).toEqual(["", null]);
         expect(thread.draft.key).not.toBe(key);
         expect((view.get("textarea").element as HTMLTextAreaElement).value).toBe("");

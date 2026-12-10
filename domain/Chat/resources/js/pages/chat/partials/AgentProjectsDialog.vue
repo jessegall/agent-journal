@@ -11,7 +11,6 @@ import ListSkeleton from "@components/list/ListSkeleton.vue";
 import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { changeProjects } from "@generated/routes/chat";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { computed, ref, watch } from "vue";
 import { useProjectChoices } from "../../../composables/useProjectChoices";
 import ProjectChoices from "./ProjectChoices.vue";
@@ -55,7 +54,6 @@ function save(): void {
     send(
         changeProjects.url(props.agent.id),
         { ...choices.body.value, readAtRevision: projects.revision },
-        newRequestId(),
         {
             onAccepted: () => emit("close"),
             onRefused: (reason, field) => {

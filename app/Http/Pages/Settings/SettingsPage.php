@@ -21,7 +21,8 @@ use App\Http\Pages\Settings\Resolvers\OpenedRequestDataResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogDataResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogFiltersDataResolver;
 use App\Http\Pages\Settings\Resolvers\ServiceLogDataResolver;
-use App\Http\Pages\Settings\Resolvers\ServiceReportsDataResolver;
+use App\Http\Pages\Settings\Resolvers\ServiceItemsDataResolver;
+use App\Http\Pages\Settings\Resolvers\ServiceSummaryDataResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsDataResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionDataResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceDataResolver;
@@ -33,6 +34,7 @@ use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServicesPageData;
+use App\Http\Requests\Services\Data\ServiceSummaryData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Settings\SettingsRequest;
 use App\Http\View\Settings\ServiceListLabel;
@@ -129,8 +131,6 @@ final class SettingsPage extends ListPageLayout
     /**
      * @param  ClosureLazy|list<SettingsGroupView>  $groups
      * @param  ScrollProp<OlderRequestsData|null>|OlderRequestsData|null  $olderRequests
-     * @param  LiveProp|list<ServicesPageData>|null  $serviceReports  every group of services while their section is
-     *                                                                open
      */
     public function __construct(
         #[DataResolver(SettingsSectionDataResolver::class)]
@@ -145,8 +145,10 @@ final class SettingsPage extends ListPageLayout
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), DataResolver(SettingsGroupsDataResolver::class)]
         public readonly ClosureLazy|array $groups,
-        #[DataCollectionOf(ServicesPageData::class), DataResolver(ServiceReportsDataResolver::class, invalidatedBy: [PageData::Services])]
-        public readonly LiveProp|array|null $serviceReports,
+        #[DataResolver(ServiceSummaryDataResolver::class, invalidatedBy: [PageData::Services])]
+        public readonly LiveProp|ServiceSummaryData|null $serviceSummary,
+        #[DataResolver(ServiceItemsDataResolver::class, invalidatedBy: [PageData::Services])]
+        public readonly LiveProp|ServicesPageData|null $serviceItems,
         #[DataResolver(RequestLogDataResolver::class, invalidatedBy: [PageData::RequestLog])]
         public readonly LiveProp|RequestLogPageData|null $requestLog,
         #[DataResolver(RequestLogFiltersDataResolver::class)]

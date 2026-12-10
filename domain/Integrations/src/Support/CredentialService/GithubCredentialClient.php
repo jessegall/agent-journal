@@ -60,11 +60,10 @@ final readonly class GithubCredentialClient implements GithubCredentialClientCon
 
     public function repositories(HeldCredentialData $credential, int $page, int $perPage): GithubRepositoryPage
     {
-        $sent = [
-            ...$credential->toArray(),
+        $sent = (clone $credential)->additional([
             'page' => $page,
             'perPage' => $perPage,
-        ];
+        ])->toArray();
 
         $operation = CredentialServiceOperation::Repositories;
         $reference = $credential->reference;
@@ -75,10 +74,9 @@ final readonly class GithubCredentialClient implements GithubCredentialClientCon
 
     public function verifyRepository(HeldCredentialData $credential, string $fullName): GithubRepository
     {
-        $sent = [
-            ...$credential->toArray(),
+        $sent = (clone $credential)->additional([
             'fullName' => $fullName,
-        ];
+        ])->toArray();
 
         $operation = CredentialServiceOperation::VerifyRepository;
         $reference = $credential->reference;
@@ -89,10 +87,9 @@ final readonly class GithubCredentialClient implements GithubCredentialClientCon
 
     public function advertisement(HeldCredentialData $credential, string $fullName): Response
     {
-        $sent = [
-            ...$credential->toArray(),
+        $sent = (clone $credential)->additional([
             'fullName' => $fullName,
-        ];
+        ])->toArray();
 
         $operation = CredentialServiceOperation::Advertisement;
 
@@ -105,13 +102,11 @@ final readonly class GithubCredentialClient implements GithubCredentialClientCon
         string $body,
         GitBodyEncoding $encoding,
     ): Response {
-        $sent = [
-            ...$credential->toArray(),
+        $sent = (clone $credential)->additional([
             'fullName' => $fullName,
             'body' => base64_encode($body),
-        ];
-
-        $sent['encoding'] = $encoding->value;
+            'encoding' => $encoding->value,
+        ])->toArray();
 
         $operation = CredentialServiceOperation::UploadPack;
 

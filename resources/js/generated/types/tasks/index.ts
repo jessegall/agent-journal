@@ -1,10 +1,12 @@
-import { AgentFocusResource, NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData, AgentSheetData } from '../core';
+import { AgentFocusResource, NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentHeaderData, PageActionSetData, AgentSheetData } from '../core';
 import { CommentList } from '../comments';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 export type AgentTasksPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -123,7 +125,6 @@ readonly planId: string,
 readonly version: string,
 readonly nodes: TaskGraphNode[],
 readonly edges: TaskGraphEdge[],
-readonly returnAddress: string,
 readonly selectedId?: string,
 readonly suggestion?: TaskGraphSuggestion,
 readonly destinations?: TaskGraphDestination,

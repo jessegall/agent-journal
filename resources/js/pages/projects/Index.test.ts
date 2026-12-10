@@ -26,7 +26,7 @@ const repositoryReads = vi.hoisted(() => ({
             transform: () => http,
             get: (_url: string, options: { onSuccess: (page: unknown) => void }) => {
                 const shop = { id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: null, updatedAt: null };
-                options.onSuccess({ repositories: [shop], words: "", page: 1, hasNextPage: false });
+                options.onSuccess({ repositories: [shop], words: "", page: 1, hasNextPage: false, nextPage: null });
 
                 return Promise.resolve();
             },

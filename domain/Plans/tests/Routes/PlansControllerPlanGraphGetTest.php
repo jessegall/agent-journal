@@ -30,7 +30,6 @@ final class PlansControllerPlanGraphGetTest extends GuardedRouteEntryTestCase
             ->get(route('plans.plan-graph', ['plan' => $plan->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('tab', 'graph')
-                ->where('graph.returnAddress', route('plans.plan-graph', ['plan' => $plan->number], false))
                 ->has('graph.nodes')
                 ->missing('outline')
                 ->etc());

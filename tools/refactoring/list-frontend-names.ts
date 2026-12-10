@@ -4,14 +4,11 @@
  *
  *   node --experimental-strip-types tools/refactoring/list-frontend-names.ts resources/js domain
  */
-import { lstatSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { readFrontendSources } from './frontendSources.ts';
+import { readFileSync } from 'node:fs';
+import { readFrontendSources, sourceFiles } from './frontendSources.ts';
 import { frontendNamesOf, nameLine, type DeclaredName } from './frontendNames.ts';
 
 type Placed = DeclaredName & { file: string };
-
-const SKIPPED_FOLDERS = new Set(['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata']);
 
 if (process.argv[2] === '--stdin') {
     await readFrontendSources((file, code) => frontendNamesOf(file, code).map((declared) =>
@@ -30,19 +27,3 @@ function namesUnder(folder: string): Placed[] {
     );
 }
 
-function sourceFiles(folder: string): string[] {
-    // a file named on its own, as the staged files of a commit are
-    if (!lstatSync(folder).isDirectory()) {
-        return /\.(ts|vue)$/.test(folder) && !/\.(test|d)\.ts$/.test(folder) ? [folder] : [];
-    }
-
-    return readdirSync(folder).flatMap((entry) => {
-        const path = join(folder, entry);
-
-        if (lstatSync(path).isDirectory()) {
-            return SKIPPED_FOLDERS.has(entry) ? [] : sourceFiles(path);
-        }
-
-        return /\.(ts|vue)$/.test(entry) && !/\.(test|d)\.ts$/.test(entry) ? [path] : [];
-    });
-}

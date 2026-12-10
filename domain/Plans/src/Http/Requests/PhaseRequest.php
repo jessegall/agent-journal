@@ -54,6 +54,14 @@ final class PhaseRequest extends TargetFormRequest
         return $this->routeNumber('plan');
     }
 
+    /**
+     * The number of the phase the address names, read without a query.
+     */
+    public function phaseNumber(): int
+    {
+        return $this->routeNumber('phase');
+    }
+
     public function phase(): Phase
     {
         $found = NumberedPlanResolver::withNumber($this->routeNumber('plan'))->resolve();
@@ -68,7 +76,7 @@ final class PhaseRequest extends TargetFormRequest
 
     protected function outlinePhase(): int
     {
-        return $this->routeNumber('phase');
+        return $this->phaseNumber();
     }
 
     protected function targetParameter(): string

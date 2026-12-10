@@ -54,7 +54,7 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('layout.items', $this->labelsAre(['Writer']))
                 ->missing('layout.slotComponent')
-                ->missing('target'),
+                ->missing('agent'),
         );
     }
 

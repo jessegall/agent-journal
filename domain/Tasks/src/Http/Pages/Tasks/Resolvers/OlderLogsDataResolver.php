@@ -22,20 +22,18 @@ final class OlderLogsDataResolver extends PageDataResolver implements ScrollPage
 {
     public function __construct(
         private readonly TaskRequest $request,
-        private readonly TaskLogsDataResolver $newest,
         private readonly TaskLogStream $stream,
     ) {}
 
+    /**
+     * Older entries start only from the cursor the head installed; without one nothing is read.
+     */
     protected function resolveValue(): TaskStreamPageData
     {
         $before = $this->request->logsBefore();
 
-        if (! $this->hasCursor($before)) {
-            return TaskStreamPageData::from([
-                'before' => '',
-                'entries' => [],
-                'olderBefore' => $this->newest->resolve()->newest->olderBefore,
-            ]);
+        if ($before === '') {
+            return TaskStreamPageData::from(['before' => '', 'entries' => []]);
         }
 
         return $this->stream->page($this->request->targetId(), $before);
@@ -52,13 +50,5 @@ final class OlderLogsDataResolver extends PageDataResolver implements ScrollPage
         $currentPage = $page->before === '' ? 1 : $page->before;
 
         return new ScrollMetadata(TaskRequest::LOGS_BEFORE, previousPage: $previousPage, currentPage: $currentPage);
-    }
-
-    /**
-     * @phpstan-assert-if-true !'' $before
-     */
-    private function hasCursor(string $before): bool
-    {
-        return $before !== '';
     }
 }

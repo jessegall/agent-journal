@@ -858,9 +858,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Agents\\Data\\AgentPageTargetData",
+        "class": "App\\Http\\Pages\\Agents\\Data\\AgentHeaderData",
         "owner": "core",
-        "symbol": "AgentPageTargetData",
+        "symbol": "AgentHeaderData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1329,6 +1329,18 @@
         "class": "App\\Http\\Requests\\Services\\Data\\ServiceLogInput",
         "owner": "settings",
         "symbol": "ServiceLogInput",
+        "module": "generated/types/settings/index.ts"
+    },
+    {
+        "class": "App\\Http\\Requests\\Services\\Data\\ServiceCountData",
+        "owner": "settings",
+        "symbol": "ServiceCountData",
+        "module": "generated/types/settings/index.ts"
+    },
+    {
+        "class": "App\\Http\\Requests\\Services\\Data\\ServiceSummaryData",
+        "owner": "settings",
+        "symbol": "ServiceSummaryData",
         "module": "generated/types/settings/index.ts"
     },
     {
@@ -5028,9 +5040,9 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoiceList",
+        "class": "Domain\\Scripts\\Data\\SavedTemplatesData",
         "owner": "scripts",
-        "symbol": "ScriptTemplateChoiceList",
+        "symbol": "SavedTemplatesData",
         "module": "generated/types/scripts/index.ts"
     },
     {

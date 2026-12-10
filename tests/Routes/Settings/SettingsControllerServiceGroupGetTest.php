@@ -33,6 +33,25 @@ final class SettingsControllerServiceGroupGetTest extends GuardedRouteEntryTestC
         );
     }
 
+    public function test_switching_to_the_agents_shows_only_their_items(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        Http::fake(['*' => Http::response($listed)]);
+
+        $this->actingAs($journal->ownerUser())->get(route('settings.service-group', ['group' => 'agents']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('serviceItems.group', 'agents')
+                ->where('serviceItems.items.0.isRunning', true)
+                ->reloadOnly(['serviceGroup', 'serviceItems'], fn (AssertableInertia $partial) => $partial
+                    ->where('serviceGroup', 'agents')
+                    ->where('serviceItems.group', 'agents')
+                    ->missing('serviceSummary')
+                    ->missing('serviceLog')
+                    ->etc())
+                ->etc());
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles();

@@ -19,7 +19,9 @@ final readonly class AgentRenamed implements AgentEvent, ClientUpdate, ListSubje
      */
     public function __construct(public string $agentId, public array $projectIds) {}
 
-    /** The global agent list, each project's agent list, and the projects that show their agents. */
+    /**
+     * The global agent list, each project's agent list, and the projects that show their agents.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::AgentsList);

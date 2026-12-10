@@ -11,20 +11,18 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class ScriptTemplateChoiceList extends Data
+final class SavedTemplatesData extends Data
 {
     /**
      * @param  Paginator<int, ScriptTemplateChoice>  $saved
-     * @param  list<ScriptTemplateChoice>  $examples
      */
     public function __construct(
+        public readonly string $search,
         #[DataCollectionOf(ScriptTemplateChoice::class)]
         #[LiteralTypeScriptType(
-            '{ data: %Choice%[]; meta: { prev_page_url: string | null; next_page_url: string | null }; links: unknown[] }',
+            '{ data: %Choice%[]; meta: { current_page: number; prev_page_url: string | null; next_page_url: string | null }; links: unknown[] }',
             references: ['Choice' => ScriptTemplateChoice::class],
         )]
         public readonly Paginator $saved,
-        #[DataCollectionOf(ScriptTemplateChoice::class)]
-        public readonly array $examples,
     ) {}
 }

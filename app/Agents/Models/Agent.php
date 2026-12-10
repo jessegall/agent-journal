@@ -25,6 +25,7 @@ use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Concerns\Api\AgentRelationApi;
 use App\Agents\Policies\AgentPolicy;
+use App\Agents\Resources\AgentProjectResource;
 use App\Agents\Resources\AgentResource;
 use App\Agents\Support\EditorInbox;
 use App\Assignments\Contracts\Assignee;
@@ -430,7 +431,7 @@ class Agent extends JournalModel implements
     {
         $ids = $this->runningSessions()->firstRunningBatch()->pluck('id');
 
-        return $ids->map(strval(...))->values()->all();
+        return array_values($ids->map(strval(...))->all());
     }
 
     /**
@@ -548,7 +549,9 @@ class Agent extends JournalModel implements
      */
     protected function projectSet(): Attribute
     {
-        return Accessor::get(fn () => AgentProjectSetData::fromAgent($this));
+        return Accessor::get(fn () => AgentProjectSetData::fromRecords(
+            $this->projectRecords->values()->map(self::resourceOf(...)),
+        ));
     }
 
     /**
@@ -842,6 +845,11 @@ class Agent extends JournalModel implements
     private static function workspaceOf(AgentProject $record): ProjectWorkspace
     {
         return $record->workspace();
+    }
+
+    private static function resourceOf(AgentProject $record): AgentProjectResource
+    {
+        return $record->asResource();
     }
 
     /**

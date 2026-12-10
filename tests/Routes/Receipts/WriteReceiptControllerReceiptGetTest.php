@@ -7,6 +7,8 @@ namespace Tests\Routes\Receipts;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
+use App\Http\Responses\PrivateResponseHeaderSet;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -17,7 +19,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'writes.receipt')]
 final class WriteReceiptControllerReceiptGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_viewer_can_validation_its_receipt_before_retrying(): void
+    public function test_the_viewer_can_read_its_receipt_before_retrying(): void
     {
         $key = strtolower((string) Str::ulid());
         $this->journal->owner();
@@ -30,6 +32,32 @@ final class WriteReceiptControllerReceiptGetTest extends GuardedRouteEntryTestCa
             ->getJson(route('writes.receipt', ['key' => $key]))
             ->assertOk()
             ->assertContent('"completed"');
+    }
+
+    public function test_a_key_never_seen_replies_with_no_content(): void
+    {
+        $this->journal->owner();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->getJson(route('writes.receipt', ['key' => strtolower((string) Str::ulid())]))
+            ->assertNoContent()
+            ->assertHeader('Cache-Control', PrivateResponseHeaderSet::NOT_STORED);
+    }
+
+    public function test_an_expired_receipt_replies_with_its_status(): void
+    {
+        $key = strtolower((string) Str::ulid());
+        $this->journal->owner();
+        $this->journal->asOwnerReading(fn () => $this->journal->run(
+            new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken),
+            $key,
+        ));
+        ShellReceiptResolver::withRequestKey($key)->one()->resolve()->expire();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->getJson(route('writes.receipt', ['key' => $key]))
+            ->assertOk()
+            ->assertContent('"expired"');
     }
 
     protected function arrange(TestJournal $journal): RouteCall

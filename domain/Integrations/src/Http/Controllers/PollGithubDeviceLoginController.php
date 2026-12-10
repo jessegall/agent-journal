@@ -9,16 +9,22 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
+use Domain\Integrations\Http\Requests\GithubDevicePollRequest;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Illuminate\Http\JsonResponse;
 
 final readonly class PollGithubDeviceLoginController
 {
     #[DispatchesCommand(ConnectGithubAccountCommand::class)]
-    public function __invoke(GithubDeviceLogin $login, CurrentActor $actors, CommandBus $commands): JsonResponse
-    {
+    public function __invoke(
+        GithubDevicePollRequest $request,
+        GithubDeviceLogin $login,
+        CurrentActor $actors,
+        CommandBus $commands,
+    ): JsonResponse {
         $result = $login->validate(
             $actors->actor(),
+            $request->attemptId(),
             fn (VerifiedCredential $credential) => $commands->run(new ConnectGithubAccountCommand($credential)),
         );
 

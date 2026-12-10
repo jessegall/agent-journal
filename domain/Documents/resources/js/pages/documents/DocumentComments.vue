@@ -2,7 +2,7 @@
 import RetryNotice from "@components/feedback/RetryNotice.vue";
 import { useRecordProps } from "@shared/useRecordQuery";
 import { router } from "@inertiajs/vue3";
-import { computed, nextTick, ref, useTemplateRef } from "vue";
+import { computed, nextTick, reactive, ref, useTemplateRef } from "vue";
 import Block from "./partials/Block.vue";
 import CommentBar from "./partials/CommentBar.vue";
 import CommentThread from "./partials/CommentThread.vue";
@@ -11,7 +11,8 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import MenuTrigger from "@components/menu/MenuTrigger.vue";
 import Button from "@components/button/Button.vue";
 import type { DocumentCommentsSectionData } from "@generated/types/documents";
-import { draftFor, sendLineComment } from "@domain/documents/components/display/lineComments";
+import { lineDraftId, newLineDraft, sendLineComment } from "@domain/documents/components/display/lineComments";
+import type { LineDraft } from "@domain/documents/components/display/lineComments";
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a
@@ -22,6 +23,7 @@ const props = defineProps<DocumentCommentsSectionData>();
 const recordProps = useRecordProps();
 
 const state = ref<"idle" | "sending" | "failed">("idle");
+const drafts = reactive(new Map<string, LineDraft>());
 const feedback = useTemplateRef<HTMLElement>("feedback");
 const hasFeedback = computed(() => props.feedbackAddress !== null && props.recipients.length > 0);
 
@@ -52,12 +54,29 @@ function rangeWords(first: number, last: number): string {
     return first === last ? `line ${first}` : `lines ${first}–${last}`;
 }
 
+/** The draft for the lines of these blocks of this revision, made the first time it is asked for. */
+function draftFor(from: number, to: number): LineDraft {
+    const { first, last } = linesOf(from, to);
+    const id = lineDraftId(props.target, props.revision, first, last);
+    const existing = drafts.get(id);
+
+    if (existing !== undefined) {
+        return existing;
+    }
+
+    const made = newLineDraft();
+    drafts.set(id, made);
+
+    return made;
+}
+
 function send(from: number, to: number, close: () => void): void {
     const { first, last } = linesOf(from, to);
     state.value = "sending";
-    sendLineComment(props.commentAddress, props.target, props.revision, first, last, {
+    sendLineComment(props.commentAddress, props.target, props.revision, first, last, draftFor(from, to), {
         only: recordProps,
         onSent: () => {
+            drafts.delete(lineDraftId(props.target, props.revision, first, last));
             state.value = "idle";
             close();
         },
@@ -121,7 +140,7 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
             <template #bar="{ from, to, close }">
                 <div class="flex flex-col gap-1 max-[760px]:order-last">
                     <CommentBar
-                        v-model="draftFor(target, revision, linesOf(from, to).first, linesOf(from, to).last).text"
+                        v-model="draftFor(from, to).text"
                         :from="linesOf(from, to).first"
                         :to="linesOf(from, to).last"
                         :quote="textOf(from, to)"

@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 
 /**
  * A page's data: it names its Inertia component, which JournalController::renderPage renders it with, and a property
- * typed LiveProp is read again on the events its Resolver attribute names in `live`.
+ * typed LiveProp is read again on the events its DataResolver attribute names in `invalidatedBy`.
  */
 abstract class PageObject extends Data
 {

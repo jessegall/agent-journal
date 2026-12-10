@@ -3,8 +3,9 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { isRevealed, onPurge, protectedViewGeneration, trackProtectedRead } from "@shared/protectedView";
 import { liveGeneration } from "@shared/liveConnection";
 import { useShellOverlays } from "@shared/shellOverlays";
-import { sendPageAction, type PageActionOptions } from "@shared/pageActions";
-import { newRequestId } from "@shared/requestId";
+import type { PageActionRoute } from "@shared/pageActions";
+import { useKeyedForm } from "@shared/keyedPost";
+import type { RequestPayload } from "@inertiajs/core";
 import { clearBrowserProblems } from "@shared/browserProblems";
 import { change, help } from "@generated/routes/problems";
 import type {
@@ -97,10 +98,11 @@ export function useProblems() {
     const notice = ref("");
     const pulse = ref("");
     const ping = ref(false);
-    const error = ref("");
-    const busy = ref(false);
+    const writer = useKeyedForm();
+    const refusal = ref("");
+    const error = computed(() => writer.form.errors.command ?? refusal.value);
+    const busy = writer.busy;
     const handoffUrl = ref("");
-    const keys = new Map<string, string>();
     let generation = protectedViewGeneration.value;
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const historyDay = ref(localDay(zone));
@@ -329,7 +331,7 @@ export function useProblems() {
     function refresh(): void {
         const allowed = summary.value;
 
-        if (!allowed || busy.value) {
+        if (!allowed || writer.form.processing) {
             return;
         }
 
@@ -432,49 +434,52 @@ export function useProblems() {
 
     function closePicker(): void {
         picking.value = undefined;
-        error.value = "";
+        refusal.value = "";
     }
 
     function pick(item: ProblemListItemData): void {
         picking.value = item;
-        error.value = "";
+        refusal.value = "";
         readPicker({});
     }
 
     /**
-     * The options of one write: one request key per distinct write, kept until it is answered, so a retry after a
-     * lost answer replays the same request.
+     * Sends one write through the keyed form; a write whose answer was lost is checked through its receipt first.
      */
-    function request(name: string, after: (flash: Record<string, unknown>) => void = ignoreFlash): PageActionOptions {
-        const key = keys.get(name) ?? newRequestId();
-        keys.set(name, key);
-        busy.value = true;
-        error.value = "";
+    function write(
+        route: PageActionRoute,
+        body: RequestPayload,
+        after: (flash: Record<string, unknown>) => void = ignoreFlash,
+    ): void {
+        if (writer.uncertain.value !== undefined) {
+            refusal.value = "";
+            void writer.retry();
 
-        return {
-            headers: { "Idempotency-Key": key },
-            only: ["problemSummary"],
-            // The controller's flash rides on the answered page, as keyedPost reads it, not among the page's props.
-            onSuccess: (page) => {
-                keys.delete(name);
-                after(page.flash);
+            return;
+        }
+
+        if (writer.busy.value) {
+            return;
+        }
+
+        refusal.value = "";
+        writer.send(
+            route,
+            body,
+            {
+                onAccepted: after,
+                onRefused: (reason) => (refusal.value = reason ?? ""),
+                onUncertain: () => (refusal.value = "The journal did not confirm the change."),
+                onFinish: refresh,
             },
-            onError: (errors) => {
-                keys.delete(name);
-                error.value = Object.values(errors).join(" ");
-            },
-            onFinish: () => {
-                busy.value = false;
-                refresh();
-            },
-        };
+            ["problemSummary"],
+        );
     }
 
     function act(action: ProblemAction, problem?: ProblemListItemData): void {
         const target = problem && { id: problem.id, version: problem.version };
-        sendPageAction(change(), { action, ...target }, request(JSON.stringify([action, target])));
+        write(change(), { action, ...target });
     }
-
 
     function requestHelp(choice: ProblemHelpChoice, note: string): void {
         if (!picking.value) {
@@ -482,16 +487,10 @@ export function useProblems() {
         }
 
         const { id, version } = picking.value;
-        const input = { id, version, note, ...choice };
-        sendPageAction(
-            help(),
-            input,
-            request(JSON.stringify(input), (flash) => {
-                handoffUrl.value =
-                    typeof flash.problemHandoffUrl === "string" ? flash.problemHandoffUrl : "";
-                closePicker();
-            }),
-        );
+        write(help(), { id, version, note, ...choice }, (flash) => {
+            handoffUrl.value = typeof flash.problemHandoffUrl === "string" ? flash.problemHandoffUrl : "";
+            closePicker();
+        });
     }
 
     watch(
@@ -516,7 +515,6 @@ export function useProblems() {
         hide();
         endTransitions();
         handoffUrl.value = "";
-        keys.clear();
     });
 
     watch([summary, opened, liveGeneration], () => refresh(), { immediate: true });

@@ -5,8 +5,8 @@ import Textarea from "@components/form/Textarea.vue";
 import { newRequestId } from "@shared/requestId";
 import { restoreRule, retireRule } from "@generated/routes/processes";
 import type { RequestWindowData } from "@generated/types/processes";
-import type { RequestPayload } from "@inertiajs/core";
-import { router } from "@inertiajs/vue3";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
+import { useKeyedForm } from "@shared/keyedPost";
 import { computed, ref } from "vue";
 
 /**
@@ -18,26 +18,42 @@ const props = defineProps<{ data: RequestWindowData; ruleId: string }>();
 const reason = ref("");
 const previousRevisions = computed(() => Array.from({ length: props.data.activeRevision - 1 }, (_, index) => index + 1));
 
-function post(path: string, body: RequestPayload): void {
-    router.post(path, body, {
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-        preserveScroll: true,
-    });
-}
+const retirement = useKeyedForm();
+const restoration = useKeyedForm();
 
 function retire(): void {
-    post(retireRule.url({ rule: props.ruleId }), {
+    if (retirement.uncertain.value !== undefined) {
+        void retirement.retry();
+
+        return;
+    }
+
+    if (retirement.busy.value) {
+        return;
+    }
+
+    retirement.send(retireRule({ rule: props.ruleId }), {
         expected_revision: props.data.activeRevision,
         reason: reason.value,
-    });
+    }, {});
 }
 
 function restore(revision: number): void {
-    post(restoreRule.url({ rule: props.ruleId }), {
+    if (restoration.uncertain.value !== undefined) {
+        void restoration.retry();
+
+        return;
+    }
+
+    if (restoration.busy.value) {
+        return;
+    }
+
+    restoration.send(restoreRule({ rule: props.ruleId }), {
         from_revision: revision,
         expected_revision: props.data.activeRevision,
         request_id: newRequestId(),
-    });
+    }, {});
 }
 </script>
 
@@ -48,12 +64,16 @@ function restore(revision: number): void {
             <Textarea v-model="reason" :rows="2" />
         </label>
         <div class="flex flex-wrap gap-2">
-            <Button variant="bordered" type="submit" :disabled="reason === ''">
+            <Button variant="bordered" type="submit" :disabled="reason === '' || retirement.busy.value">
                 Retire revision {{ data.activeRevision }}
             </Button>
+            <ReceiptRecovery :action="retirement" />
             <template v-for="revision in previousRevisions" :key="revision">
-                <Button variant="bordered" @click="restore(revision)"> Restore revision {{ revision }} </Button>
+                <Button variant="bordered" :disabled="restoration.busy.value" @click="restore(revision)">
+                    Restore revision {{ revision }}
+                </Button>
             </template>
+            <ReceiptRecovery :action="restoration" />
         </div>
     </Stack>
 </template>

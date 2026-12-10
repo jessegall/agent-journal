@@ -2,7 +2,7 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, RecordRole, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, SegmentEndType, LifecycleStatus, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData } from '../accounts';
-import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
+import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, ServiceSummaryData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { LoginInput } from '../web';
@@ -167,7 +167,9 @@ readonly updatedAt: string | null,
 };
 export type AgentGeneralPage = {
 facts: AgentRunFactList,
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -175,12 +177,10 @@ layout: ListPageLayoutData,
 title?: string | null,
 };
 export type AgentListFilter = '' | 'all';
-export type AgentPageTargetData = {
+export type AgentHeaderData = {
 readonly id: string,
 readonly name: string,
 readonly isRetired: boolean,
-readonly liveSessionId: string | null,
-readonly actions: PageActionSetData,
 readonly tabs: ChildPageTabData[],
 };
 export type AgentPresence = 'working' | 'idle' | 'retired';
@@ -321,7 +321,9 @@ updatedAt: string | null,
 };
 export type AgentSessionsPage = {
 sessionItems: AgentSessionListItemData[],
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -369,7 +371,9 @@ readonly session?: AgentSessionResource,
 };
 export type AgentSubagentsPage = {
 subagentItems: ListPageItemData[],
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -1459,6 +1463,7 @@ readonly importAddress?: string,
 readonly latestImport?: RepositoryImportData,
 readonly signInAddress?: string,
 readonly signInPollAddress?: string,
+readonly signInCancelAddress?: string,
 readonly localCliAddress?: string,
 };
 export type RequestLogEntryResource = {
@@ -1766,7 +1771,8 @@ readonly service: string,
 readonly serviceLog?: ServiceLogData | null,
 readonly isSetupRequired: boolean,
 readonly groups: SettingsGroupView[],
-readonly serviceReports: ServicesPageData[] | null,
+readonly serviceSummary: ServiceSummaryData | null,
+readonly serviceItems: ServicesPageData | null,
 readonly requestLog: RequestLogPageData | null,
 readonly requestLogFilters: RequestLogPageInput | null,
 readonly olderRequests: OlderRequestsData | null,

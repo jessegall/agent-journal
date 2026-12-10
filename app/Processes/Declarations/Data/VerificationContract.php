@@ -38,7 +38,7 @@ final class VerificationContract extends Data
      */
     public function digest(): string
     {
-        $promised = array_diff_key($this->toArray(), ['reader' => true]);
+        $promised = $this->except('reader')->toArray();
 
         return hash('sha256', json_encode($promised, JSON_THROW_ON_ERROR));
     }

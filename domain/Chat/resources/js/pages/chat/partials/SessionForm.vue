@@ -4,8 +4,7 @@ import Avatar from "./Avatar.vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
-import { nextStart } from "@generated/routes/agents";
+import { nextStart } from "@shared/sessionStarts";
 import { switchAgent } from "@shared/sessionStarts";
 import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
@@ -81,7 +80,6 @@ function submit(): void {
     send(
         switchAgent.url(props.agent.id),
         { driver: choice.family, accountId: choice.accountId, model: choice.model },
-        newRequestId(),
         {
             onAccepted: () => {
                 if (hasSession.value) {
@@ -116,7 +114,6 @@ function saveNextStart(): void {
             accountRevision: choice.accountRevision,
             model: choice.model,
         },
-        newRequestId(),
         {
             onAccepted: () => (noteAfterChoice.value = "Saved for the next start"),
             onRefused: (reason) => (refusal.value = reason),

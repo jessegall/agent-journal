@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resources;
 
+use App\Actors\ActorReference;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
@@ -50,4 +51,25 @@ final class ProblemResource extends Resource
         #[DataCollectionOf(ProblemIgnoreResource::class)]
         public readonly Collection $ignores = new Collection(),
     ) {}
+
+    /**
+     * The agent the problem was handed to; none before a handoff.
+     */
+    public function recipient(): ActorReference|null
+    {
+        if (! $this->hasRecipient()) {
+            return null;
+        }
+
+        return ActorReference::fromStored($this->recipientType, $this->recipientId);
+    }
+
+    /**
+     * @phpstan-assert-if-true !null $this->recipientType
+     * @phpstan-assert-if-true !null $this->recipientId
+     */
+    private function hasRecipient(): bool
+    {
+        return $this->recipientType !== null && $this->recipientId !== null;
+    }
 }

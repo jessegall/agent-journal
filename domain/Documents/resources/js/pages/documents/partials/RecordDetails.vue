@@ -5,7 +5,6 @@ import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import Input from "@components/form/Input.vue";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import type { AttentionStatus, SettlementCard } from "@generated/types/documents";
 import RecordShare from "../RecordShare.vue";
 
@@ -35,7 +34,7 @@ function settle(): void {
     }
 
     refusal.value = null;
-    send(props.settleUrl, { revision: props.revision, reason: reason.value }, newRequestId(), {
+    send(props.settleUrl, { revision: props.revision, reason: reason.value }, {
         onAccepted: () => {
             reason.value = "";
             refusal.value = null;

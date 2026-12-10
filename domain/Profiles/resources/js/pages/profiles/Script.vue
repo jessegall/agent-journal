@@ -40,7 +40,6 @@ function readScript(): void {
                 :test-inputs="testInputs"
                 :play-setup="playSetup"
                 :examples="examples"
-                :templates="templates"
                 :save-template-form="saveTemplateForm"
                 :load-template-form="loadTemplateForm"
                 :test-form="testForm"

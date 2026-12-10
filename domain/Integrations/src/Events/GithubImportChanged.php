@@ -17,7 +17,9 @@ final readonly class GithubImportChanged implements ClientUpdate, IntegrationEve
 {
     public function __construct(public string $importId, public GithubImportStatus $status) {}
 
-    /** The integrations page that follows the import, and the projects list a finished import adds to. */
+    /**
+     * The integrations page that follows the import, and the projects list a finished import adds to.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::Integrations);

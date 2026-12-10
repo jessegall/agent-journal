@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\DelayedResolver;
+use App\Http\Pages\PageDataResolver;
+use App\Http\Pages\PageObject;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
@@ -19,9 +24,10 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * What makes a live page prop any other way than a property typed LiveProp whose #[Resolver] names its events in
- * `live`: a liveProps() list, an extraProps() that builds a live or resolved prop by hand, a property typed LiveProp
- * whose resolver names no events, and a page object that makes a LiveProp by hand.
+ * What makes a live page prop any other way than a property typed LiveProp whose #[DataResolver] names its events in
+ * `invalidatedBy`: a liveProps() list, an extraProps() that builds a live or resolved prop by hand, a property typed
+ * LiveProp whose resolver names no events, a page object that makes a LiveProp by hand, a clock or hash token read in a
+ * page or its resolver, and a resolver that invokes another resolver for a sibling prop.
  *
  * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
@@ -29,9 +35,13 @@ final readonly class LiveValueScan extends ArchitectureValidator
 {
     private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
 
+    private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
+
+    private const array SIBLING_TYPES = [PageDataResolver::class, DataResolver::class, DelayedResolver::class];
+
     public function key(): string
     {
-        return 'live-values-6';
+        return 'live-values-7';
     }
 
     public function collect(ParsedFile $file): array
@@ -70,13 +80,70 @@ final readonly class LiveValueScan extends ArchitectureValidator
             $results[] = ['line' => $value->getStartLine(), 'fault' => 'makes a LiveProp by hand: type the property LiveProp'];
         }
 
+        $isPageCode = self::isPageObject($class) || self::isPageResolver($class);
+        $tokens = $isPageCode ? NodeIndex::find($class->stmts, self::isTokenCall(...)) : [];
+
+        foreach ($tokens as $call) {
+            $results[] = ['line' => $call->getStartLine(), 'fault' => 'a clock or hash token: read a domain revision'];
+        }
+
+        $siblings = self::isPageResolver($class) ? NodeIndex::find($class->stmts, self::invokesResolver(...)) : [];
+
+        foreach ($siblings as $call) {
+            $fault = 'invokes a resolver of a sibling prop: declare it';
+            $results[] = ['line' => $call->getStartLine(), 'fault' => $fault];
+        }
+
         foreach ([...self::promotedParameters($class), ...$class->getProperties()] as $property) {
             if (self::isLiveTyped($property) && ! self::namesLiveEvents($property)) {
-                $results[] = ['line' => $property->getStartLine(), 'fault' => 'typed LiveProp, but its #[Resolver] names no live events'];
+                $fault = 'typed LiveProp, but its #[DataResolver] names no live events';
+                $results[] = ['line' => $property->getStartLine(), 'fault' => $fault];
             }
         }
 
         return $results;
+    }
+
+    /**
+     * A page object by what it extends, as far as the autoloader knows it.
+     */
+    private static function isPageObject(Class_ $class): bool
+    {
+        return $class->extends !== null && ParsedFile::matchesType($class->extends->toString(), PageObject::class);
+    }
+
+    private static function isPageResolver(Class_ $class): bool
+    {
+        return $class->extends !== null
+            && ParsedFile::matchesType($class->extends->toString(), PageDataResolver::class);
+    }
+
+    /**
+     * A call that makes a value from the clock or from a hash of other values.
+     */
+    private static function isTokenCall(Node $node): bool
+    {
+        return $node instanceof FuncCall
+            && $node->name instanceof Node\Name
+            && in_array($node->name->getLast(), self::TOKEN_FUNCTIONS, true);
+    }
+
+    /**
+     * A page resolver or the prop wrapper built or called inside a resolver: the prop it belongs to reads it alone.
+     */
+    private static function invokesResolver(Node $node): bool
+    {
+        if (! $node instanceof New_ && ! $node instanceof StaticCall) {
+            return false;
+        }
+
+        $name = $node->class;
+
+        return $name instanceof Node\Name
+            && array_any(
+                self::SIBLING_TYPES,
+                fn (string $type): bool => ParsedFile::matchesType($name->toString(), $type),
+            );
     }
 
     private static function isHandBuiltCall(Node $node): bool
@@ -113,8 +180,8 @@ final readonly class LiveValueScan extends ArchitectureValidator
     }
 
     /**
-     * Whether the property's #[Resolver] names the events it is read again on, or it is a computed property that marks
-     * itself live.
+     * Whether the property's #[DataResolver] names the events it is read again on, or it is a computed property
+     * that marks itself live.
      */
     private static function namesLiveEvents(Param|Property $property): bool
     {

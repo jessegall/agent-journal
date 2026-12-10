@@ -19,6 +19,7 @@ const page: RepositoryPageData = {
     words: "",
     page: 1,
     hasNextPage: true,
+    nextPage: 2,
 };
 
 describe("the repository list", () => {

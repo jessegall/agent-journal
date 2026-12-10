@@ -1,5 +1,5 @@
 import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListPageLayoutData, FormData, PagePanelData, ProfileDriverChoice, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet, ProfileDriverPreference } from '../core';
-import { StepStatus, ScriptTemplateChoiceList, ScriptTestSummaryData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
+import { StepStatus, SavedTemplatesData, ScriptTestSummaryData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
 export type GivenSkill = {
 readonly skill: SkillItem,
 readonly access: SkillAccess,
@@ -135,7 +135,8 @@ editorPanels: PagePanelData[],
 readonly profile: string,
 readonly script?: ProfileScriptData,
 readonly examples?: import("@generated/types/scripts").ScriptExample[],
-readonly templates?: ScriptTemplateChoiceList,
+readonly savedTemplates?: SavedTemplatesData,
+readonly templateExamples?: import("@generated/types/scripts").ScriptTemplateChoice[],
 readonly latestTest: ScriptTestSummaryData | null,
 readonly testRuns?: import("@generated/types/scripts").ScriptTestRunData[],
 readonly testInputs?: Record<string, Record<string, string>>,

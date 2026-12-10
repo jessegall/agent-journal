@@ -8,7 +8,9 @@ use App\Docker\Contracts\DockerService;
 use App\Docker\Data\ContainerUsage;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
+use App\Http\Requests\Services\Data\ServiceCountData;
 use App\Http\Requests\Services\Data\ServiceListItemData;
+use App\Http\Requests\Services\Data\ServiceSummaryData;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Installation\Contracts\AppContext;
@@ -52,15 +54,37 @@ final readonly class ServiceReport
             $snapshot->services(),
         );
 
-        $machine = $this->installation->isHosted() ? $usage->machine : null;
+        return ServicesPageData::page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $items);
+    }
 
-        return ServicesPageData::page(
-            ServiceGroup::Engine,
-            $snapshot->isAvailable,
-            $snapshot->observedAt,
-            $items,
-            $machine,
-        );
+    /**
+     * The counts and the machine's usage alone: no service is mapped to an item and no container's usage is read.
+     */
+    public function summary(): ServiceSummaryData
+    {
+        $snapshot = $this->faults->read(CarbonImmutable::now());
+        $services = $snapshot->services();
+        $failed = array_filter($services, static fn (InstallationService $service) => $service->failure !== null);
+        $machine = $this->installation->isHosted() ? $this->usage->read()->machine : null;
+
+        return ServiceSummaryData::from([
+            'engine' => ['isAvailable' => $snapshot->isAvailable, 'count' => count($services)],
+            'agents' => $this->agentCount(),
+            'engineDown' => count($failed),
+            'observedAt' => $snapshot->observedAt,
+            'machine' => $machine,
+        ]);
+    }
+
+    private function agentCount(): ServiceCountData
+    {
+        try {
+            $containers = $this->docker->containers();
+        } catch (ConnectionException|RequestException) {
+            return ServiceCountData::from(['isAvailable' => false, 'count' => 0]);
+        }
+
+        return ServiceCountData::from(['isAvailable' => true, 'count' => count($containers)]);
     }
 
     private function agents(): ServicesPageData

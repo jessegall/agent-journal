@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Agents;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Pages\Agents\Data\AgentPageTargetData;
+use App\Http\Pages\Agents\Data\AgentHeaderData;
 use App\Http\Pages\Agents\Data\AgentSheetData;
-use App\Http\Pages\Agents\Resolvers\AgentPageTargetDataResolver;
+use App\Http\Pages\Agents\Resolvers\AgentActionsDataResolver;
+use App\Http\Pages\Agents\Resolvers\AgentHeaderDataResolver;
+use App\Http\Pages\Agents\Resolvers\AgentLiveSessionIdDataResolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Requests\Agents\AgentsRequest;
 use Spatie\LaravelData\Attributes\Computed;
@@ -25,10 +28,22 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage, TabPageProvider
 {
     /**
-     * The agent the page is about: its header, actions and tabs, loaded once and kept while its pages change.
+     * The agent the page is about: its header and tabs, loaded once and kept while its pages change.
      */
-    #[DataResolver(AgentPageTargetDataResolver::class)]
-    public ClosureLazy|AgentPageTargetData $target;
+    #[DataResolver(AgentHeaderDataResolver::class)]
+    public ClosureLazy|AgentHeaderData $agent;
+
+    /**
+     * The id of the agent's newest running session; none when it runs none.
+     */
+    #[DataResolver(AgentLiveSessionIdDataResolver::class)]
+    public ClosureLazy|string|null $liveSessionId;
+
+    /**
+     * The actions the agent's page offers beside its header.
+     */
+    #[DataResolver(AgentActionsDataResolver::class)]
+    public ClosureLazy|PageActionSetData $actions;
 
     #[Hidden, FromContainer(AgentsRequest::class)]
     public AgentsRequest $request;

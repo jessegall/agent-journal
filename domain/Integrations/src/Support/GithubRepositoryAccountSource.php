@@ -17,6 +17,7 @@ use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCo
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Domain\Integrations\Http\Support\LocalGithubLogin;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
 use Domain\Integrations\Resolvers\LatestGithubImportResolver;
 use Domain\Integrations\Resolvers\ReservedExportResolver;
@@ -49,7 +50,14 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
             return $this->connectionChoices($href);
         }
 
-        $account = $found->get();
+        return $this->connectedAs($owner, $found->get(), $href);
+    }
+
+    private function connectedAs(
+        ActorReference $owner,
+        IntegrationAccount $account,
+        string $href,
+    ): RepositoryAccountData {
         $importAddress = route('integrations.github-imports', absolute: false);
         $import = LatestGithubImportResolver::of($owner)->resolve();
         $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
@@ -63,6 +71,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         $handoverAddress = Optional::create();
         $signInAddress = Optional::create();
         $pollAddress = Optional::create();
+        $cancelAddress = Optional::create();
         $localAddress = Optional::create();
 
         if ($this->installation->isHosted()) {
@@ -72,6 +81,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         if ($this->device->isAvailable()) {
             $signInAddress = route('integrations.github-sign-in', absolute: false);
             $pollAddress = route('integrations.github-sign-in-poll', absolute: false);
+            $cancelAddress = route('integrations.github-sign-in-cancel', absolute: false);
         }
 
         if ($this->local->isAvailable()) {
@@ -84,6 +94,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
             $handoverAddress,
             $signInAddress,
             $pollAddress,
+            $cancelAddress,
             $localAddress,
         );
     }

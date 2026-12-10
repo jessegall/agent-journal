@@ -28,7 +28,9 @@ final readonly class AgentProjectsChanged implements AgentProjectEvent, ClientUp
         public array $previousProjectIds,
     ) {}
 
-    /** The global agent list, the projects that show their agents and the list of every project left or joined. */
+    /**
+     * The global agent list, the projects that show their agents and the list of every project left or joined.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::AgentsList);

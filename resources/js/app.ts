@@ -2,7 +2,6 @@ import { createInertiaApp } from "@inertiajs/vue3";
 import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@/echo";
-import { pressedButtons } from "@/framework/pressedButtons";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
@@ -35,8 +34,6 @@ if (browserErrors !== null) import.meta.hot?.dispose(browserErrors.stop);
 
 // The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
 if (!import.meta.env.SSR) {
-    pressedButtons.watch();
-
     if (import.meta.env.DEV) {
         watchRequestBursts();
     }

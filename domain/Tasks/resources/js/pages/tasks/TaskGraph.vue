@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
@@ -16,21 +16,25 @@ import TaskGraphCanvas from "./partials/TaskGraphCanvas.vue";
 import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from "../../taskGraph";
 import { taskStateLook } from "../../taskStyles";
 import HintText from "@components/Text/HintText.vue";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
+import { useKeyedForm } from "@shared/keyedPost";
 
 /**
  * A plan's tasks as a graph with an inspector: selecting a node lights its whole chain, Show bottlenecks marks the most
- * waited-for tasks, and a suggestion draws Now beside Suggested with its changed waits.
+ * waited-for tasks, and a suggestion draws Now beside Suggested with its changed waits. A plan host passes the graph's
+ * own addresses; a graph without them keeps the chosen task to itself.
  */
-const props = defineProps<TaskGraph>();
+const props = defineProps<TaskGraph & { graphAddress?: string; nodeAddress?: (id: string) => string }>();
 
 const recordProps = useRecordProps();
 const selectedId = ref<string | null>(props.selectedId ?? null);
 const showsBottlenecks = ref(false);
 const root = useTemplateRef<HTMLElement>("root");
-const step = ref<"plain" | "asking" | "failed" | "comparing" | "conflict" | "applying" | "failedApply">(
+const step = ref<"plain" | "asking" | "failed" | "comparing" | "conflict" | "applying" | "failedApply" | "uncertain">(
     props.suggestion === undefined ? "plain" : "comparing",
 );
 const isApplied = ref(false);
+const applying = useKeyedForm();
 
 const lit = computed(() => (selectedId.value === null ? new Set<string>() : chainOf(selectedId.value, props.edges)));
 const bottlenecks = computed(() =>
@@ -38,11 +42,10 @@ const bottlenecks = computed(() =>
 );
 const selected = computed(() => props.nodes.find((node) => node.id === selectedId.value));
 const hasWaits = computed(() => props.edges.length > 0);
-const page = usePage<{ refusalCode?: string }>();
 const canSuggest = computed(() => props.destinations?.suggest !== undefined);
 const canApply = computed(() => props.destinations?.apply !== undefined && props.suggestion?.baseVersion !== undefined);
 const isComparing = computed(
-    () => props.suggestion !== undefined && ["comparing", "conflict", "applying", "failedApply"].includes(step.value),
+    () => props.suggestion !== undefined && ["comparing", "conflict", "applying", "failedApply", "uncertain"].includes(step.value),
 );
 const diff = computed(() => diffOf(props.edges, props.suggestion?.edges ?? []));
 const figures = computed(() => ({
@@ -81,8 +84,8 @@ const holdsUp = computed(() =>
 function select(id: string): void {
     selectedId.value = id;
 
-    if (props.returnAddress !== "") {
-        router.replace({ url: `${props.returnAddress}/${id}`, preserveState: true, preserveScroll: true });
+    if (props.nodeAddress !== undefined) {
+        router.replace({ url: props.nodeAddress(id), preserveState: true, preserveScroll: true });
     }
 }
 
@@ -94,8 +97,8 @@ async function clear(): Promise<void> {
         return;
     }
 
-    if (props.returnAddress !== "") {
-        router.replace({ url: props.returnAddress, preserveState: true, preserveScroll: true });
+    if (props.graphAddress !== undefined) {
+        router.replace({ url: props.graphAddress, preserveState: true, preserveScroll: true });
     }
 
     await nextTick();
@@ -133,42 +136,35 @@ function suggest(): void {
     );
 }
 
+/**
+ * Applies the suggestion once under its own key: a changed graph is the conflict, a lost reply waits for Check result,
+ * and the suggestion stays shown until its version is accepted.
+ */
 function apply(): void {
     const address = props.destinations?.apply;
 
-    if (address === undefined || props.suggestion === undefined) {
+    if (address === undefined || props.suggestion === undefined || applying.busy.value) {
         return;
     }
 
     step.value = "applying";
-    router.post(
-        address,
-        { planId: props.planId, baseVersion: props.suggestion.baseVersion },
-        {
-            only: [...recordProps, "refusalCode"],
-            preserveState: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                step.value = "plain";
-                isApplied.value = true;
-            },
-            // A refused apply comes back as a form error with its refusal's code: a changed graph is the conflict.
-            onError: () => {
-                step.value = page.props.refusalCode === "task-graph-changed" ? "conflict" : "failedApply";
-            },
-            onNetworkError: () => {
-                step.value = "failedApply";
-
-                return false;
-            },
-            onHttpException: (response) => {
-                step.value = response.status === 409 ? "conflict" : "failedApply";
-
-                return false;
-            },
+    applying.send(address, { planId: props.planId, baseVersion: props.suggestion.baseVersion }, {
+        onAccepted: () => {
+            step.value = "plain";
+            isApplied.value = true;
         },
-    );
+        onRefused: (_reason, _field, code) => {
+            step.value = code === "task-graph-changed" ? "conflict" : "failedApply";
+        },
+        onConflict: () => {
+            step.value = "conflict";
+        },
+        onUncertain: () => {
+            step.value = "uncertain";
+        },
+    }, recordProps);
 }
+
 
 function recompute(): void {
     router.reload({
@@ -278,12 +274,18 @@ function undo(): void {
                 <template v-if="step === 'failedApply'">
                     <p role="alert" class="text-text">The suggestion could not be applied. Nothing changed.</p>
                 </template>
+                <template v-if="step === 'uncertain'">
+                    <p role="alert" class="text-text">The journal did not confirm the apply. Check its result before applying again.</p>
+                </template>
                 <div
                     class="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-line bg-bg py-2"
                     data-action-bar
                 >
                     <template v-if="canApply">
-                        <Button variant="primary" :pending="step === 'applying'" @click="apply">Apply</Button>
+                        <Button variant="primary" :pending="step === 'applying'" :disabled="applying.busy.value" @click="apply">
+                            Apply
+                        </Button>
+                        <ReceiptRecovery :action="applying" />
                     </template>
                     <Button variant="ghost" @click="step = 'plain'">Discard</Button>
                 </div>

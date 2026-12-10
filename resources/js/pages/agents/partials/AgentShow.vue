@@ -13,9 +13,8 @@ import { router } from "@inertiajs/vue3";
 import { agent as agentPage } from "@/routes/agents";
 import DeleteAgentController from "@/actions/App/Http/Controllers/Agents/DeleteAgentController";
 import StopAgentController from "@/actions/App/Http/Controllers/Agents/StopAgentController";
-import type { AgentPageTargetData, AgentSheetData, PageComponentData } from "@/generated/types/core";
+import type { AgentHeaderData, AgentSheetData, PageActionSetData, PageComponentData } from "@/generated/types/core";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 
 /**
  * One agent beside the Agents list: its header and its tabs. Each tab is a page of its own at its own address, and the
@@ -24,7 +23,9 @@ import { newRequestId } from "@shared/requestId";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
-    target: AgentPageTargetData;
+    agent: AgentHeaderData;
+    liveSessionId: string | null;
+    actions: PageActionSetData;
     tab: string;
     tabComponent: PageComponentData;
     sheet: AgentSheetData | null;
@@ -51,9 +52,9 @@ function closeSheet(): void {
     if (!isSheetOpen.value) return;
 
     closeRequested.value = true;
-    const route = agentPage(props.target.id);
+    const route = agentPage(props.agent.id);
     // The agent's own tab is a page of the same record: the visit selects only what that tab sends, and the sheet.
-    const sheetTab = props.target.tabs.find((tab) => tab.href === route.url);
+    const sheetTab = props.agent.tabs.find((tab) => tab.href === route.url);
     router.visit(route.url, {
         only: sheetTab === undefined ? undefined : [...sheetTab.only, "sheet"],
         preserveScroll: true,
@@ -70,37 +71,37 @@ function stopAgent(): void {
     if (stopping.form.processing || unconfirmed.value) return;
 
     refusal.value = "";
-    stopping.send(StopAgentController(props.target.id), {}, newRequestId(), {
+    stopping.send(StopAgentController(props.agent.id), {}, {
         onAccepted: () => (refusal.value = ""),
         onRefused: (reason) => (refusal.value = reason ?? ""),
         onUncertain: () => (refusal.value = "Could not confirm the change to the agent."),
-    }, ["layout", "target"]);
+    }, ["layout", "agent", "liveSessionId", "actions"]);
 }
 
 function deleteAgent(): void {
     if (deleting.form.processing || unconfirmed.value) return;
 
     refusal.value = "";
-    deleting.send(DeleteAgentController(props.target.id), {}, newRequestId(), {
+    deleting.send(DeleteAgentController(props.agent.id), {}, {
         onAccepted: () => (refusal.value = ""),
         onRefused: (reason) => (refusal.value = reason ?? ""),
         onUncertain: () => (refusal.value = "Could not confirm the change to the agent."),
-    }, ["layout", "target"]);
+    }, ["layout", "agent", "liveSessionId", "actions"]);
 }
 </script>
 
 <template>
-    <Reader compact :title="target.name" data-agent-reader>
+    <Reader compact :title="agent.name" data-agent-reader>
         <template #actions>
-            <HeaderActions :actions="target.actions" />
+            <HeaderActions :actions="actions" />
             <Button size="small" variant="bordered" @click="renaming = true">Rename</Button>
-            <template v-if="target.liveSessionId !== null">
+            <template v-if="liveSessionId !== null">
                 <Button size="small" variant="bordered" :disabled="stopping.form.processing" data-stop-agent @click="stopAgent">Stop</Button>
             </template>
             <span data-delete-agent>
                 <ConfirmAction
                     label="Delete agent"
-                    :question="`Delete ${target.name}? It stops and leaves the list; its history stays.`"
+                    :question="`Delete ${agent.name}? It stops and leaves the list; its history stays.`"
                     confirm-label="Delete"
                     :pending="deleting.form.processing"
                     @confirm="deleteAgent"
@@ -111,22 +112,22 @@ function deleteAgent(): void {
         <Button v-if="unconfirmed" size="small" variant="bordered" :pending="unconfirmed.checkingReceipt.value" @click="unconfirmed.retry">
             Check agent change
         </Button>
-        <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
+        <Tabs :model-value="tab" :tabs="agent.tabs" label="Agent">
             <template #[tab]>
-                <component :is="tabView" v-bind="{ ...$attrs, target }" />
+                <component :is="tabView" v-bind="{ ...$attrs, agent }" />
             </template>
         </Tabs>
     </Reader>
-    <RenameDialog v-if="renaming" :open="true" title="Rename agent" :name="target.name"
-        :url="rename.url(target.id)" :maximum="80" @close="renaming = false" />
+    <RenameDialog v-if="renaming" :open="true" title="Rename agent" :name="agent.name"
+        :url="rename.url(agent.id)" :maximum="80" @close="renaming = false" />
     <template v-if="lastSheet && sheetView">
         <AgentSheet
-            :label="`${lastSheet.label} of ${target.name}`"
+            :label="`${lastSheet.label} of ${agent.name}`"
             :is-open="isSheetOpen"
             @close="closeSheet"
             @closed="clearSheet"
         >
-            <component :is="sheetView" v-bind="{ ...$attrs, agentId: target.id }" @close="closeSheet" />
+            <component :is="sheetView" v-bind="{ ...$attrs, agentId: agent.id }" @close="closeSheet" />
         </AgentSheet>
     </template>
 </template>

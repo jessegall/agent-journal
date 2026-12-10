@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -29,9 +30,48 @@ final class SettingsControllerServicesGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'services')
                 ->where('layout.selectedKey', 'services')
-                ->has('serviceReports', 2)
+                ->has('serviceSummary.engine')
+                ->has('serviceSummary.agents')
+                ->where('serviceItems.group', 'engine')
+                ->missing('serviceLog')
                 ->etc(),
         );
+    }
+
+    public function test_each_root_reloads_alone(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        Http::fake(['*' => Http::failedConnection()]);
+
+        $this->actingAs($journal->ownerUser())->get(route('settings.services'))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->reloadOnly('serviceSummary', fn (AssertableInertia $partial) => $partial
+                    ->has('serviceSummary.engineDown')
+                    ->missing('serviceItems')
+                    ->missing('serviceLog')
+                    ->etc())
+                ->reloadOnly('serviceItems', fn (AssertableInertia $partial) => $partial
+                    ->has('serviceItems.items')
+                    ->missing('serviceSummary')
+                    ->missing('serviceLog')
+                    ->etc()),
+        );
+    }
+
+    public function test_the_summary_reads_no_container_usage(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        Http::fake(['*' => Http::response($listed)]);
+
+        $this->actingAs($journal->ownerUser())->get(route('settings.services'))->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly('serviceSummary', fn (AssertableInertia $partial) => $partial
+                ->where('serviceSummary.agents.isAvailable', true)
+                ->where('serviceSummary.agents.count', 2)
+                ->etc()),
+        );
+
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/stats'));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

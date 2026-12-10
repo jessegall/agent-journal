@@ -42,7 +42,7 @@ function post(url: string, data: Record<string, string>): void {
     if (form.processing || uncertain.value !== undefined) return;
 
     refusal.value = "";
-    send(url, data, crypto.randomUUID(), {
+    send(url, data, {
         onAccepted: () => (reason.value = ""),
         onRefused: (message) => (refusal.value = message ?? "This was refused."),
         onUncertain: () => undefined,

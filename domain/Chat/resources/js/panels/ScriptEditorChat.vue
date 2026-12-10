@@ -91,7 +91,6 @@ function change(address: string): void {
     edit.send(
         address,
         {},
-        crypto.randomUUID(),
         {
             onRefused: (reason) => (notice.value = reason ?? words.refused),
             onUncertain: () => (notice.value = props.texts?.noAnswer ?? words.noAnswer),

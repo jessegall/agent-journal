@@ -17,6 +17,14 @@ final class GithubDeviceAttempt extends Data
         public readonly int $waitSeconds,
     ) {}
 
+    /**
+     * The seconds until GitHub's code expires, counted from the server clock's now.
+     */
+    public function secondsLeft(int $now): int
+    {
+        return $this->expiresAt - $now;
+    }
+
     public function withPollAt(int $now, int $waitSeconds): self
     {
         return self::from([

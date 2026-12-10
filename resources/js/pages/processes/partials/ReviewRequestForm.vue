@@ -35,7 +35,7 @@ const canApprove = computed(
 function post(path: string, body: RequestPayload): void {
     if (form.processing || uncertain.value !== undefined) return;
 
-    send(path, body, crypto.randomUUID(), {
+    send(path, body, {
         onRefused: () => void nextTick(() => alert.value?.focus()),
         onUncertain: () => undefined,
     }, [host]);

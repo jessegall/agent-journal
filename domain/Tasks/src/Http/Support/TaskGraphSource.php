@@ -14,6 +14,7 @@ use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -31,11 +32,11 @@ final readonly class TaskGraphSource
     ) {}
 
     /**
-     * The graph of the plan's tasks, with the chosen task and the graph's own address to return to.
+     * The graph of the plan's tasks, with the chosen task.
      *
      * @param  string|list<string>  ...$ids  the tasks of the plan
      */
-    public function graphOf(string $planId, string $selectedId, string $returnAddress, array|string ...$ids): TaskGraph
+    public function graphOf(string $planId, string $selectedId, array|string ...$ids): TaskGraph
     {
         $flatIds = IdList::flatten($ids);
 
@@ -45,11 +46,8 @@ final readonly class TaskGraphSource
         $tasks = $found->keyBy('id')->all();
 
         $waits = TaskGraphVersion::waitsBetween($tasks, $flatIds);
-
         $edges = array_map(static fn (TaskDependency $wait) => $wait->graphEdgeAmong($tasks), $waits);
-
-        $taskNodes = $found->map(fn (Task $task) => $this->nodeOf($task));
-        $nodes = [...$taskNodes->values()];
+        $nodes = $this->nodesOf($found);
 
         return TaskGraph::from(
             [
@@ -57,10 +55,18 @@ final readonly class TaskGraphSource
                 'version' => $this->version->of($tasks, $waits),
                 'nodes' => $nodes,
                 'edges' => $edges,
-                'returnAddress' => $returnAddress,
                 'selectedId' => $selectedId,
             ],
         );
+    }
+
+    /**
+     * @param  Collection<int, Task>  $found
+     * @return list<TaskGraphNode>
+     */
+    private function nodesOf(Collection $found): array
+    {
+        return [...$found->map(fn (Task $task) => $this->nodeOf($task))];
     }
 
     private function nodeOf(Task $task): TaskGraphNode

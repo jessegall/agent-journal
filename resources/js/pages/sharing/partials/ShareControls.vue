@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { retryShare, revokeShare } from "@generated/routes/sharing";
 import type { ShareControlsSectionData } from "@generated/types/sharing";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import { revealShareLink } from "@generated/routes/sharing";
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import Button from "@components/button/Button.vue";
 import { ref, watch } from "vue";
@@ -19,6 +20,9 @@ const props = defineProps<ShareControlsSectionData>();
 const revealed = ref<string | null>(null);
 const revealFailed = ref(false);
 const page = usePage<{ errors: Record<string, string> }>();
+const revealing = useKeyedForm();
+const retrying = useKeyedForm();
+const revoking = useKeyedForm();
 
 watch(
     () => [props.id, props.canReveal],
@@ -33,7 +37,13 @@ watch(
  */
 function reveal(): void {
     revealFailed.value = false;
-    keyedPost(revealShareLink(props.id).url, {}, crypto.randomUUID(), {
+    if (revealing.busy.value) {
+        if (revealing.uncertain.value !== undefined) void revealing.retry();
+
+        return;
+    }
+
+    revealing.send(revealShareLink(props.id), {}, {
         onAccepted: (flash) => {
             const url = flash.revealedLink;
             revealed.value = typeof url === "string" ? url : null;
@@ -45,28 +55,32 @@ function reveal(): void {
 }
 
 function retry(): void {
-    router.post(
-        retryShare.url({ share: props.id }),
-        {},
-        {
-            headers: { "Idempotency-Key": crypto.randomUUID() },
-            preserveScroll: true,
-        },
-    );
+    if (retrying.busy.value) {
+        if (retrying.uncertain.value !== undefined) void retrying.retry();
+
+        return;
+    }
+
+    retrying.send(retryShare({ share: props.id }), {}, {});
 }
 
 function revoke(): void {
+    if (revoking.busy.value) {
+        if (revoking.uncertain.value !== undefined) void revoking.retry();
+
+        return;
+    }
+
     revealed.value = null;
-    router.delete(revokeShare.url({ share: props.id }), {
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-        preserveScroll: true,
-    });
+    revoking.send(revokeShare({ share: props.id }), {}, {});
 }
 </script>
 
 <template>
     <div class="flex flex-col gap-2">
         <FormErrors :errors="page.props.errors" />
+        <FormErrors :errors="retrying.form.errors" />
+        <FormErrors :errors="revoking.form.errors" />
         <template v-if="canReveal">
             <section class="flex flex-col gap-2" aria-label="Public address">
                 <template v-if="revealed">
@@ -83,6 +97,9 @@ function revoke(): void {
                 </template>
             </section>
         </template>
+        <ReceiptRecovery :action="revealing" />
+        <ReceiptRecovery :action="retrying" />
+        <ReceiptRecovery :action="revoking" />
         <div class="flex gap-2">
             <template v-if="canRetry">
                 <Button type="button" @click="retry">Retry</Button>

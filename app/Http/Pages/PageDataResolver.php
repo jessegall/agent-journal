@@ -7,7 +7,7 @@ namespace App\Http\Pages;
 use App\Support\Resolver\AbstractResolver;
 
 /**
- * A resolver of what a page sends: named on a page object's property with the Resolver attribute, it resolves that
+ * A resolver of what a page sends: named on a page object's property with the DataResolver attribute, it resolves that
  * property's value when the page reads it.
  *
  * @template-covariant T

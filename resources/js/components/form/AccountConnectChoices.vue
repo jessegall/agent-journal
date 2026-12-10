@@ -20,6 +20,7 @@ const props = defineProps<{
     handoverAddress?: string;
     signInAddress?: string;
     signInPollAddress?: string;
+    signInCancelAddress?: string;
     localCliAddress?: string;
     tokenHelpAddress?: string;
 }>();
@@ -47,7 +48,7 @@ const options = computed(() => [
         title: `Sign in with ${props.service}`,
         description: `Authorize the journal on ${props.service}.`,
         icon: "github" as const,
-        isOffered: Boolean(props.signInAddress && props.signInPollAddress),
+        isOffered: Boolean(props.signInAddress && props.signInPollAddress && props.signInCancelAddress),
     },
     {
         value: "token" as const,
@@ -130,8 +131,9 @@ function goBack(): void {
                 <Button size="small" variant="bare" @click="goBack">Other ways to connect</Button>
             </template>
             <template #sign-in>
-                <template v-if="signInAddress && signInPollAddress">
+                <template v-if="signInAddress && signInPollAddress && signInCancelAddress">
                     <DeviceLoginForm :service="service" :address="signInAddress" :poll-address="signInPollAddress"
+                        :cancel-address="signInCancelAddress"
                         @back="goBack" @connected="connected" />
                 </template>
             </template>

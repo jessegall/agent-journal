@@ -116,7 +116,6 @@ readonly tabs: ChildPageTabData[],
 };
 export type PlanPhasePage = {
 target: PlanPhasePageTargetData,
-phaseTasks: Record<string, PhaseTaskPageData>,
 layout: ListPageLayoutData,
 title?: string | null,
 };

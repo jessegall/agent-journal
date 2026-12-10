@@ -30,10 +30,25 @@ final class TaskGraph extends Data
         public readonly array $nodes,
         #[DataCollectionOf(TaskGraphEdge::class)]
         public readonly array $edges,
-        public readonly string $returnAddress,
         #[Ulid]
         public readonly string|Optional $selectedId = new Optional(),
         public readonly TaskGraphSuggestion|Optional $suggestion = new Optional(),
         public readonly TaskGraphDestination|Optional $destinations = new Optional(),
     ) {}
+
+    /**
+     * This graph with the steps its reader may take on it, and the suggestion those steps act on when there is one.
+     */
+    public function withEditing(TaskGraphDestination $destinations, TaskGraphSuggestion|Optional $suggestion): self
+    {
+        return new self(
+            $this->planId,
+            $this->version,
+            $this->nodes,
+            $this->edges,
+            $this->selectedId,
+            $suggestion,
+            $destinations,
+        );
+    }
 }

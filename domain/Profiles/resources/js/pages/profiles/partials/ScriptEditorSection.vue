@@ -8,7 +8,6 @@ import { EditorView, basicSetup } from "codemirror";
 import type { ProfileDraftData, ProfileLanguageData, ProfileScriptData } from "@generated/types/profiles";
 import type {
     ScriptExample,
-    ScriptTemplateChoiceList,
     ScriptTestRunData,
     ScriptTestSummaryData,
     TemplateInsertion,
@@ -49,7 +48,6 @@ const props = defineProps<{
     testInputs?: Record<string, Record<string, string>>;
     playSetup?: Record<string, string[]>;
     examples?: ScriptExample[];
-    templates?: ScriptTemplateChoiceList;
     loadTemplateForm: FormData;
     saveTemplateForm: FormData;
     saveForm: FormData;
@@ -74,12 +72,10 @@ let editTimer: ReturnType<typeof setTimeout> | undefined;
 let isApplying = false;
 let pendingEdit:
     | {
-          key: string;
           source: string;
           body: { working_version: number; start: number; before: string; after: string };
       }
     | undefined;
-let pendingSave: { key: string; workingVersion: number; savedRevision: number } | undefined;
 const notice = ref("");
 const saved = ref<number>();
 const isSaving = computed(() => saving.form.processing);
@@ -402,7 +398,6 @@ function persist(onSaved: () => void = afterNothing): void {
 
     const change = replacement(current.source, source);
     const intent = pendingEdit ?? {
-        key: crypto.randomUUID(),
         source,
         body: { working_version: current.workingVersion, start: change.byteStart, before: change.before, after: change.after },
     };
@@ -411,7 +406,6 @@ function persist(onSaved: () => void = afterNothing): void {
     editing.send(
         props.editForm.url,
         intent.body,
-        intent.key,
         {
             onAccepted: (flash) => {
                 const edited = flash.editedDraft as ProfileDraftData | undefined;
@@ -530,7 +524,6 @@ function requestTemplate(template: string, insertion: TemplateInsertion): void {
             insertion,
             version: working.value.workingVersion,
         },
-        crypto.randomUUID(),
         {
             onAccepted: (flash) => {
                 const edited = flash.editedDraft as ProfileDraftData | undefined;
@@ -573,24 +566,18 @@ function save(): void {
             notice.value = "";
         const workingVersion = working.value.workingVersion;
         const savedRevision = revision.value;
-        if (pendingSave?.workingVersion !== workingVersion || pendingSave.savedRevision !== savedRevision) {
-            pendingSave = { key: crypto.randomUUID(), workingVersion, savedRevision };
-        }
         saving.send(
             props.saveForm.url,
             { workingVersion, savedRevision },
-            pendingSave.key,
             {
                 onAccepted: (flash) => {
                     const savedRevision = flash.savedRevision;
                     if (typeof savedRevision === "number") {
-                        pendingSave = undefined;
                         working.value = { ...working.value, revision: savedRevision };
                         saved.value = savedRevision;
                     }
                 },
                 onRefused: (reason) => {
-                    pendingSave = undefined;
                     hasConflict.value = props.script.draft.revision > savedRevision;
                     notice.value = reason ?? say("saveRefused");
                     if (editor.value !== null) forceLinting(editor.value);
@@ -862,7 +849,6 @@ onBeforeUnmount(() => {
 
     <template v-if="pickingTemplate">
         <ScriptTemplatePicker
-            :choices="templates"
             :busy="isWriting || isStale || hasConflict || languageChanged"
             :texts="texts"
             :error="templateError"

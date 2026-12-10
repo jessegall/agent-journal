@@ -8,6 +8,7 @@ type Reload = {
     only?: string[];
     data?: Record<string, unknown>;
     preserveErrors?: boolean;
+    preserveUrl?: boolean;
 };
 
 const reloads: Reload[] = [];
@@ -95,15 +96,31 @@ describe("the request log", () => {
 
         const olderButton = view.findAll("button").find((button) => button.text() === "Older requests");
         await olderButton?.trigger("click");
-        expect(fetchOlder).toHaveBeenCalledOnce();
-        expect(view.get("[data-scroll]").attributes("data-scroll")).toBe("olderRequests");
-        expect(reloads).toEqual([]);
+        expect(reloads).toEqual([
+            { only: ["olderRequests"], data: expect.objectContaining({ beforeId: newest.id }), preserveUrl: true, preserveErrors: true },
+        ]);
+        expect(fetchOlder).not.toHaveBeenCalled();
 
-        await view.setProps({ olderRequests: pageBefore([earlier], null) });
+        await view.setProps({ olderRequests: pageBefore([earlier], "01k000000000000000000000a1") });
+        expect(view.get("[data-scroll]").attributes("data-scroll")).toBe("olderRequests");
+        await view.get("[data-scroll] button").trigger("click");
+        expect(fetchOlder).toHaveBeenCalledOnce();
         expect(view.findAll("tbody tr").map((row) => row.text())).toEqual([
             expect.stringContaining("/plans"),
             expect.stringContaining("/tasks"),
         ]);
+        view.unmount();
+    });
+
+    it("disables the older requests button when the newest page has no older cursor", () => {
+        const only = request("01k000000000000000000000b3", "/plans");
+        const view = mount(RequestLogReader, {
+            props: { requestLog: logOf([only]), olderRequests: pageBefore([], null), openedRequest: null },
+        });
+
+        const olderButton = view.findAll("button").find((button) => button.text() === "Older requests");
+
+        expect(olderButton?.attributes("disabled")).toBeDefined();
         view.unmount();
     });
 });

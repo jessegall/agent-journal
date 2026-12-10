@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { useHttp } from "@inertiajs/vue3";
-import ListEndLoader from "@components/list/ListEndLoader.vue";
+import { useIntersectionObserver } from "@vueuse/core";
 import ListBox from "@components/list/ListBox.vue";
 import ListItem from "@components/list/ListItem.vue";
 import SearchField from "@components/form/SearchField.vue";
@@ -17,8 +17,8 @@ import type { RepositoryData, RepositoryPageData } from "@generated/types/connec
 
 /**
  * The repositories of the connected GitHub account to pick one from: searched by name across all of them, private
- * ones marked, the next page read at the list's own bottom. Add project opens from several pages, so it reads them
- * from their own route rather than a page's props; a new search cancels the read still running.
+ * ones marked. It follows GitHub's own continuation (a next page or none, no count): a new search cancels, clears and
+ * starts again, a failed page is read again from the same page, and a reply of an older search never appends.
  */
 defineProps<{ connectHref?: string }>();
 const selected = defineModel<RepositoryData | null>({ required: true });
@@ -31,11 +31,19 @@ const repositories = ref<RepositoryData[]>([]);
 const words = ref("");
 const page = ref<RepositoryPageData | null>(null);
 const isUnreadable = ref(false);
+const listEnd = useTemplateRef<HTMLElement>("listEnd");
+let searchGeneration = 0;
 
-onMounted(() => read(1, ""));
+useIntersectionObserver(listEnd, (entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) readMore();
+});
+
+onMounted(() => search(""));
 onBeforeUnmount(() => reading.cancel());
 
 function search(searched: string): void {
+    searchGeneration++;
+    words.value = searched;
     repositories.value = [];
     page.value = null;
     selected.value = null;
@@ -43,25 +51,37 @@ function search(searched: string): void {
 }
 
 function readMore(): void {
-    if (!reading.processing && page.value !== null) read(page.value.page + 1, words.value);
+    const current = page.value;
+    if (reading.processing || isUnreadable.value || !current?.nextPage) return;
+    read(current.nextPage, current.words);
 }
 
 function readAgain(): void {
-    read(reading.page, words.value);
+    read(reading.page, reading.words);
 }
 
 function read(pageNumber: number, searched: string): void {
     reading.cancel();
-    words.value = searched;
+    const generation = searchGeneration;
     reading.page = pageNumber;
     reading.words = searched;
     isUnreadable.value = false;
-    void reading.get(githubRepositories().url, { onSuccess: take, onError: refuse, onHttpException: refuse, onNetworkError: refuse });
+    void reading.get(githubRepositories().url, {
+        onSuccess: (response) => take(response, generation),
+        onError: refuse,
+        onHttpException: refuse,
+        onNetworkError: refuse,
+    });
 }
 
-function take(response: RepositoryPageData): void {
+/** Adds a page of the current search; a repository already listed is replaced in place, never listed twice. */
+function take(response: RepositoryPageData, generation: number): void {
+    if (generation !== searchGeneration) return;
     page.value = response;
-    repositories.value = response.page === 1 ? response.repositories : [...repositories.value, ...response.repositories];
+    const arrived = new Map(response.repositories.map((repository) => [repository.id, repository]));
+    const kept = repositories.value.map((repository) => arrived.get(repository.id) ?? repository);
+    const listed = new Set(kept.map((repository) => repository.id));
+    repositories.value = [...kept, ...response.repositories.filter((repository) => !listed.has(repository.id))];
 }
 
 function refuse(): void {
@@ -104,11 +124,14 @@ function refuse(): void {
                 </EmptyState>
             </template>
             <template v-else-if="page?.hasNextPage && repositories.length > 0">
-                <ListEndLoader :key="page.page" :is-loading="reading.processing" automatic @load="readMore">
-                    <template #loading>
+                <div ref="listEnd" :key="page.page" class="flex justify-center p-2" data-list-end-loader>
+                    <template v-if="reading.processing">
                         <ListSkeleton :count="2" variant="two" lead label="Loading more repositories" class="w-full" />
                     </template>
-                </ListEndLoader>
+                    <template v-else>
+                        <Button size="small" variant="bare" data-list-end-load @click="readMore">Load more</Button>
+                    </template>
+                </div>
             </template>
             <template v-else-if="reading.processing">
                 <ListSkeleton :count="3" variant="two" lead label="Reading your repositories" />

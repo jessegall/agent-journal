@@ -9,8 +9,10 @@ use App\Sessions\Support\StartProfileKey;
 use ArrayObject;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
+use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
+use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Models\ScriptTestStep;
 use Illuminate\Contracts\Config\Repository;
@@ -110,6 +112,57 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                     ->has('testInputs')
                     ->has('playSetup')
                     ->missing('script')));
+    }
+
+    public function test_paging_the_saved_templates_selects_them_alone_and_leaves_the_examples_out(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $saved = $journal->run(new SaveScriptTemplateCommand(
+            name: 'Branch review',
+            description: 'Ask for the diff.',
+            source: new ScriptSource('# Review the branch'),
+        ))->get();
+
+        $journal->get('scripts.profile-script', ['profile' => self::PROFILE], ['template_page' => 1])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('savedTemplates')
+                ->missing('templateExamples')
+                ->reloadOnly('savedTemplates', fn (AssertableInertia $paged) => $paged
+                    ->where('savedTemplates.search', '')
+                    ->where('savedTemplates.saved.data.0.key', $saved->id)
+                    ->missing('savedTemplates.saved.data.0.source')
+                    ->where('savedTemplates.saved.meta.current_page', 1)
+                    ->where('savedTemplates.saved.meta.next_page_url', null)
+                    ->missing('templateExamples')
+                    ->missing('script')));
+    }
+
+    public function test_searching_the_templates_narrows_the_saved_choices_and_the_examples(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->run(new SaveScriptTemplateCommand(
+            name: 'Branch review',
+            description: 'Ask for the diff.',
+            source: new ScriptSource('# Review the branch'),
+        ));
+        $journal->run(new SaveScriptTemplateCommand(
+            name: 'Deploy notes',
+            description: 'Write the notes.',
+            source: new ScriptSource('# Deploy'),
+        ));
+
+        $journal->get('scripts.profile-script', ['profile' => self::PROFILE], ['template_search' => 'review'])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->reloadOnly(['savedTemplates', 'templateExamples'], fn (AssertableInertia $found) => $found
+                    ->where('savedTemplates.search', 'review')
+                    ->has('savedTemplates.saved.data', 1)
+                    ->where('savedTemplates.saved.data.0.name', 'Branch review')
+                    ->where('templateExamples.0.key', 'review-a-working-tree')
+                    ->where('templateExamples', fn ($examples): bool => collect($examples)
+                        ->every(fn (array $choice): bool => str_contains(
+                            mb_strtolower($choice['name'].' '.$choice['description']),
+                            'review',
+                        )))));
     }
 
     public function test_twelve_runs_read_their_steps_in_one_query_as_one_run_does(): void

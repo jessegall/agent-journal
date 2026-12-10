@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ServiceGroup, ServiceLogData, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
+import type { ServiceGroup, ServiceLogData, ServicesPageData, ServiceSummaryData } from "@generated/types/settings";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
@@ -17,8 +17,8 @@ import ReaderHeader from "./ReaderHeader.vue";
 import MachineUsageSummary from "./MachineUsageSummary.vue";
 
 const props = defineProps<{
-    reports: Partial<Record<ServiceGroup, ServicesPageData>>;
-    engineItems: ServiceListItemData[];
+    summary: ServiceSummaryData | null;
+    report: ServicesPageData | null;
     isUpdating: boolean;
     lastObserved: string | null;
     requestedGroup: ServiceGroup;
@@ -30,33 +30,28 @@ const groups = [
     { key: "engine", label: "Engine" },
     { key: "agents", label: "Agent containers" },
 ] as const;
-const selectedGroup = ref<ServiceGroup>(props.requestedGroup);
+const groupVisit = ["service", "serviceGroup", "serviceItems"];
 const opened = ref(props.requestedService);
 const failed = ref(false);
 let cancelRead: (() => void) | undefined;
 
 const log = computed(() => {
-    if (opened.value !== props.requestedService || selectedGroup.value !== props.requestedGroup) return null;
+    if (opened.value !== props.requestedService) return null;
 
     return props.serviceLog ?? null;
 });
 
-const report = computed(() => props.reports[selectedGroup.value]);
-const machine = computed(() => props.reports.engine?.machine);
-const items = computed(() => selectedGroup.value === "engine" ? props.engineItems : report.value?.items ?? []);
-const isReported = computed(() => report.value?.isAvailable === true);
+/** The report of the group the address opens: another group's report is none while its own is on its way. */
+const current = computed(() => (props.report?.group === props.requestedGroup ? props.report : undefined));
+const items = computed(() => (current.value === undefined ? [] : current.value.items));
+const isReported = computed(() => current.value?.isAvailable === true);
 const logItem = computed(() => items.value.find((item) => item.name === opened.value));
-
-function chooseGroup(group: string): void {
-    selectedGroup.value = group === "agents" ? "agents" : "engine";
-    close();
-}
 
 function close(): void {
     cancelRead?.();
     opened.value = undefined;
     failed.value = false;
-    router.visit(serviceGroup.url(selectedGroup.value), {
+    router.visit(serviceGroup.url(props.requestedGroup), {
         only: ["service", "serviceGroup"],
         preserveState: true,
         preserveScroll: true,
@@ -74,7 +69,7 @@ function open(name: string): void {
     cancelRead?.();
     opened.value = name;
     failed.value = false;
-    router.visit(serviceRoute.url({ group: selectedGroup.value, service: name }), {
+    router.visit(serviceRoute.url({ group: props.requestedGroup, service: name }), {
         only: ["service", "serviceGroup", "serviceLog"],
         preserveErrors: true,
         preserveState: true,
@@ -87,9 +82,10 @@ function open(name: string): void {
     });
 }
 
-watch(() => [props.requestedGroup, props.requestedService] as const, ([group, name]) => {
-    selectedGroup.value = group;
+watch(() => [props.requestedGroup, props.requestedService] as const, ([, name]) => {
+    cancelRead?.();
     opened.value = name;
+    failed.value = false;
 });
 onMounted(() => {
     if (opened.value && props.serviceLog === undefined) open(opened.value);
@@ -108,23 +104,21 @@ onScopeDispose(() => cancelRead?.());
                 </template>
             </template>
         </ReaderHeader>
-        <MachineUsageSummary v-if="machine" :machine="machine" />
-        <Tabs
-            :model-value="selectedGroup" label="Services" variant="filters" fill
-            @update:model-value="chooseGroup"
-        >
+        <MachineUsageSummary v-if="summary?.machine" :machine="summary.machine" />
+        <Tabs :model-value="requestedGroup" label="Services" variant="filters" fill keeps-page-state>
             <template #tabs>
                 <template v-for="group in groups" :key="group.key">
-                    <Tab :value="group.key" :label="group.label" :count="reports[group.key]?.items.length" />
+                    <Tab :value="group.key" :label="group.label" :count="summary?.[group.key].count"
+                        :href="serviceGroup.url(group.key)" :only="groupVisit" />
                 </template>
             </template>
             <template #panels>
                 <template v-for="group in groups" :key="group.key">
                     <TabPanel :value="group.key" class="flex min-h-0 flex-1">
-                        <template v-if="group.key === selectedGroup">
+                        <template v-if="group.key === requestedGroup">
                             <div class="min-h-0 min-w-0 flex-1 overflow-y-auto"
                                 :class="{ 'hidden md:block': opened !== undefined }">
-                                <template v-if="report === undefined">
+                                <template v-if="current === undefined">
                                     <TableSkeleton
                                         :count="6"
                                         label="Reading services"

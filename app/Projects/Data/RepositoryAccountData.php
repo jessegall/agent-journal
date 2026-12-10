@@ -26,6 +26,7 @@ final class RepositoryAccountData extends Data
         public readonly RepositoryImportData|Optional $latestImport = new Optional(),
         public readonly string|Optional $signInAddress = new Optional(),
         public readonly string|Optional $signInPollAddress = new Optional(),
+        public readonly string|Optional $signInCancelAddress = new Optional(),
         public readonly string|Optional $localCliAddress = new Optional(),
     ) {}
 
@@ -58,6 +59,7 @@ final class RepositoryAccountData extends Data
         string|Optional $handoverAddress,
         string|Optional $signInAddress = new Optional(),
         string|Optional $signInPollAddress = new Optional(),
+        string|Optional $signInCancelAddress = new Optional(),
         string|Optional $localCliAddress = new Optional(),
     ): self {
         return new self(
@@ -67,6 +69,7 @@ final class RepositoryAccountData extends Data
             handoverAddress: $handoverAddress,
             signInAddress: $signInAddress,
             signInPollAddress: $signInPollAddress,
+            signInCancelAddress: $signInCancelAddress,
             localCliAddress: $localCliAddress,
         );
     }
@@ -85,6 +88,7 @@ final class RepositoryAccountData extends Data
             latestImport: $this->latestImport,
             signInAddress: $this->signInAddress,
             signInPollAddress: $this->signInPollAddress,
+            signInCancelAddress: $this->signInCancelAddress,
             localCliAddress: $this->localCliAddress,
         );
     }

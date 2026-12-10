@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Reader from "@components/reader/Reader.vue";
-import { router } from "@inertiajs/vue3";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
@@ -12,8 +12,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
 import UsageMeterItem from "./UsageMeterItem.vue";
 import { useAppContext } from "@shared/appContext";
-import { keyedPost } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
+import { useKeyedForm } from "@shared/keyedPost";
 import { remove, renewal, startDefaults } from "@generated/routes/accounts";
 import type { AccountPageTargetData } from "@shared/CoreTypes";
 import { accountTypeOf, dayOf, hasExpired, resetTimeOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
@@ -35,6 +34,9 @@ const choices = computed(() => {
 });
 const name = ref(account.value.label);
 const refusal = ref<string | null>(null);
+const changing = useKeyedForm();
+const renaming = useKeyedForm();
+const removing = useKeyedForm();
 
 watch(account, (current) => (name.value = current.label));
 
@@ -72,9 +74,14 @@ const signInHelp = computed(() => {
 });
 
 function send(url: string, body: Record<string, string | number>): void {
+    if (changing.busy.value) {
+        if (changing.uncertain.value !== undefined) void changing.retry();
+
+        return;
+    }
+
     refusal.value = null;
-    keyedPost(url, body, newRequestId(), {
-        onAccepted: () => undefined,
+    changing.send(url, body, {
         onRefused: (reason) => (refusal.value = reason),
         onUncertain: () => (refusal.value = "The change may not have been saved; read the page again."),
     });
@@ -82,10 +89,17 @@ function send(url: string, body: Record<string, string | number>): void {
 
 function saveName(): void {
     if (name.value.trim() === "" || name.value === account.value.label) return;
-    router.patch(
-        props.target.rename.url,
+
+    if (renaming.busy.value) {
+        if (renaming.uncertain.value !== undefined) void renaming.retry();
+
+        return;
+    }
+
+    renaming.send(
+        { url: props.target.rename.url, method: "patch" },
         { label: name.value, seenRevision: account.value.nameRevision },
-        { preserveScroll: true, preserveState: true, headers: { "Idempotency-Key": newRequestId() } },
+        { onRefused: (reason) => (refusal.value = reason) },
     );
 }
 
@@ -99,11 +113,13 @@ function saveStartDefaults(change: { isDefault?: boolean; model?: string | null;
 }
 
 function removeAccount(): void {
-    router.delete(remove.url(account.value.id), {
-        preserveScroll: true,
-        headers: { "Idempotency-Key": newRequestId() },
-        onError: (errors) => (refusal.value = Object.values(errors)[0] ?? null),
-    });
+    if (removing.busy.value) {
+        if (removing.uncertain.value !== undefined) void removing.retry();
+
+        return;
+    }
+
+    removing.send(remove(account.value.id), {}, { onRefused: (reason) => (refusal.value = reason) });
 }
 
 const modelOptions = computed(() => [
@@ -169,6 +185,9 @@ const effortOptions = computed(() => [
         <template v-if="refusal">
             <p role="alert" class="text-small text-danger">{{ refusal }}</p>
         </template>
+        <ReceiptRecovery :action="changing" />
+        <ReceiptRecovery :action="renaming" />
+        <ReceiptRecovery :action="removing" />
         <template v-if="account.usage">
             <SettingGroup label="Usage">
                 <template v-for="window in account.usage.windows" :key="`${window.limitId}${window.slot}`">

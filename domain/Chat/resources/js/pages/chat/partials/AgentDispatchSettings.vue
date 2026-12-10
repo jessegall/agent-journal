@@ -7,7 +7,6 @@ import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import { agentDispatch } from "@generated/routes/chat";
 import type { AgentOptionData } from "@generated/types/chat";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { computed, ref } from "vue";
 
 /**
@@ -29,7 +28,7 @@ function toggle(setting: DispatchSetting, isEnabled: boolean): void {
     if (journal.form.processing || native.form.processing || unconfirmed.value) return;
 
     notice.value = "";
-    change.send(agentDispatch(), { agentId: props.agent.id, setting, isEnabled }, newRequestId(), {
+    change.send(agentDispatch(), { agentId: props.agent.id, setting, isEnabled }, {
         onAccepted: () => (notice.value = ""),
         onUncertain: () => (notice.value = "Could not confirm the change to dispatch."),
     });

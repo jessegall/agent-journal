@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { DocumentCommentsSectionData } from "@generated/types/documents";
 import DocumentComments from "./DocumentComments.vue";
-import { draftFor } from "@domain/documents/components/display/lineComments";
+import { lineDraftId } from "@domain/documents/components/display/lineComments";
 
 function part(overrides: Partial<DocumentCommentsSectionData> = {}): DocumentCommentsSectionData {
     return {
@@ -51,13 +51,10 @@ describe("the document comments", () => {
         view.unmount();
     });
 
-    it("keeps a draft for its revision and range apart from every other", () => {
-        const first = draftFor("doc 7", "3", 2, 3);
-        first.text = "kept";
-
-        expect(draftFor("doc 7", "3", 2, 3).text).toBe("kept");
-        expect(draftFor("doc 7", "4", 2, 3).text).toBe("");
-        expect(draftFor("doc 7", "3", 2, 4).text).toBe("");
+    it("names a draft by its revision and range apart from every other", () => {
+        expect(lineDraftId("doc 7", "3", 2, 3)).toBe(lineDraftId("doc 7", "3", 2, 3));
+        expect(lineDraftId("doc 7", "3", 2, 3)).not.toBe(lineDraftId("doc 7", "4", 2, 3));
+        expect(lineDraftId("doc 7", "3", 2, 3)).not.toBe(lineDraftId("doc 7", "3", 2, 4));
     });
 
     it("keeps the text of a failed send and offers Retry for the same revision and range", async () => {

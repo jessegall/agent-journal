@@ -14,7 +14,8 @@ import { useChatSplit } from "../../composables/useChatSplit";
 import { useHandOver } from "../../composables/useHandOver";
 import { draftKey } from "../../composables/useMessageDrafts";
 import type { AgentOptionData, ChatData, ChatEntryData, TurnThinkingData } from "@generated/types/chat";
-import type { DockCardEnvelope } from "@generated/types/chat";
+import type { ChatScrollScopeData, DockCardEnvelope } from "@generated/types/chat";
+import { scopedHistoryKey, useHistoryScope } from "@shared/scopedHistoryKey";
 import type { ReplyTarget } from "../../composables/useConversationIntents";
 import Button from "@components/button/Button.vue";
 import TurnThinking from "./partials/TurnThinking.vue";
@@ -118,6 +119,13 @@ const key = computed(() => {
         ? undefined
         : draftKey(userId, conversation.value.inboxId);
 });
+const historyScope = useHistoryScope();
+
+// The dock remembers its folds per viewer, authority, project, inbox and slot, and is drawn anew when any of them moves.
+function dockKeyOf(scope: ChatScrollScopeData): string {
+    return scopedHistoryKey(historyScope.value, "dock", scope.inboxId, scope.slot);
+}
+
 const replyingTo = ref<ReplyTarget | null>(null);
 // The chosen agent's Switch driver dialog, opened from its chat list; it comes back after a chat switch or a reload.
 const switchDialog = computed(() =>
@@ -516,7 +524,8 @@ watch(
                         </p>
                         <DockStack
                             v-if="timeline.scope.value"
-                            :key="timeline.scope.value.dock"
+                            :key="`${timeline.scope.value.dock}${dockKeyOf(timeline.scope.value)}`"
+                            :history-key="dockKeyOf(timeline.scope.value)"
                             :scope="timeline.scope.value"
                             :refresh-on="conversation"
                             @expired="timeline.retire"

@@ -69,6 +69,34 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
             )->etc());
     }
 
+    public function test_no_cursor_reads_no_older_logs(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.logs', ['task' => $task->number]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly(
+                'olderLogs',
+                fn (AssertableInertia $later) => $later->where('olderLogs.before', '')
+                    ->has('olderLogs.entries', 0)
+                    ->missing('olderLogs.olderBefore')
+                    ->missing('logs')
+                    ->etc(),
+            )->etc());
+    }
+
+    public function test_a_cursor_of_another_task_is_refused(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
+        $other = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Paint the dock');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.logs', ['task' => $task->number, 'logs_before' => $other->id.':0,0']))
+            ->assertSessionHasErrors('logs_before');
+    }
+
     protected static function bootedDomains(): array
     {
         return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(TasksDomain::class));

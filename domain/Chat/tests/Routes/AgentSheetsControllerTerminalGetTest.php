@@ -32,7 +32,7 @@ final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCa
         $this->actingAs($this->journal->ownerUser())
             ->get(route('agents.terminal', ['agent' => $agent->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
-                ->where('target.id', $agent->id)
+                ->where('agent.id', $agent->id)
                 ->where('tab', 'general')
                 ->where('sheet.key', 'terminal')
                 ->where('sheet.component.path', 'components/terminal/AgentTerminalView')
@@ -54,7 +54,7 @@ final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCa
                 fn (AssertableInertia $sheet) => $sheet->where('sheet.key', 'terminal')
                     ->has('terminal')
                     ->missing('facts')
-                    ->missing('target')
+                    ->missing('agent')
                     ->missing('layout')
                     ->etc(),
                 only: $only,

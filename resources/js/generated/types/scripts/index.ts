@@ -155,9 +155,9 @@ readonly key: string,
 readonly name: string,
 readonly description: string,
 };
-export type ScriptTemplateChoiceList = {
-readonly saved: { data: ScriptTemplateChoice[]; meta: { prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
-readonly examples: ScriptTemplateChoice[],
+export type SavedTemplatesData = {
+readonly search: string,
+readonly saved: { data: ScriptTemplateChoice[]; meta: { current_page: number; prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
 };
 export type ScriptTemplatePageTargetData = {
 readonly key: string,

@@ -28,16 +28,6 @@ const page = reactive<{
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 
 describe("the app context", () => {
-    it("reads a refusal only while its flash is present", () => {
-        const { refusalCode } = useAppContext();
-
-        page.flash = { refusal_code: "state_blocked" };
-        expect(refusalCode.value).toBe("state_blocked");
-
-        page.flash = {};
-        expect(refusalCode.value).toBeUndefined();
-    });
-
     it("reads a guest, who has no navigation", () => {
         const context = useAppContext();
 

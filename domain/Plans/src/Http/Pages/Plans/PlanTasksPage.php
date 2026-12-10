@@ -95,8 +95,10 @@ final class PlanTasksPage extends PlanShowPageLayout
         return $this->phaseTaskReader->forPhase($phase, $input);
     }
 
-    /** @phpstan-assert-if-true !null $number */
-    private static function isPhaseNumber(int|null $number): bool
+    /**
+     * @phpstan-assert-if-true !null $number
+     */
+    private static function isPhaseNumber(int|null $number = null): bool
     {
         return $number !== null && $number > 0;
     }

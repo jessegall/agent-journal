@@ -6,7 +6,6 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { disableShareGateway, makeShareGatewayDefault } from "@generated/routes/sharing";
 import type { GatewaysPage } from "@shared/CoreTypes";
 import type { GatewayRevisionData } from "@generated/types/sharing";
@@ -33,7 +32,7 @@ function submit(revision: GatewayRevisionData, route: ReturnType<typeof makeShar
 
     selected.value = revision.id;
     notice.value = "";
-    change.send(route, {}, newRequestId(), {
+    change.send(route, {}, {
         onUncertain: () => (notice.value = "The journal did not confirm the gateway change."),
     });
 }

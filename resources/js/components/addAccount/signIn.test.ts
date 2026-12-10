@@ -66,6 +66,18 @@ describe("reading a challenge", () => {
             status: "read",
             challenge: { address: null, code: null },
         });
+        expect(await challengeReadFor("attempt").read()).toEqual({ status: "invalid" });
+    });
+
+    it("shows validation for a refused request and Retry for an unreachable journal", async () => {
+        post.mockImplementationOnce(async (_url, options) => {
+            options.onError({});
+
+            return undefined;
+        });
+        expect(await challengeReadFor("attempt").read()).toEqual({ status: "validation" });
+
+        post.mockRejectedValueOnce(new Error("offline"));
         expect(await challengeReadFor("attempt").read()).toEqual({ status: "failed" });
     });
 });

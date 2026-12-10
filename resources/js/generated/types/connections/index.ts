@@ -26,6 +26,7 @@ readonly repositories: RepositoryData[],
 readonly words: string,
 readonly page: number,
 readonly hasNextPage: boolean,
+readonly nextPage: number | null,
 };
 export type RepositoryPageInput = {
 readonly page: number,

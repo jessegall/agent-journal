@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProject;
+use App\Agents\Resources\AgentProjectResource;
 use App\Projects\Enums\WorkspaceMode;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -26,13 +26,15 @@ final class AgentProjectSetData extends Data
         public readonly string|null $mainProjectId = null,
     ) {}
 
-    public static function fromAgent(Agent $agent): self
+    /**
+     * @param  Collection<int, AgentProjectResource>  $records
+     */
+    public static function fromRecords(Collection $records): self
     {
-        $records = $agent->projectRecords->values();
-        $choices = [...$records->map(self::choiceOfRecord(...))];
-        $main = $records->first(fn (AgentProject $record) => $record->is_main);
+        $choices = [...$records->map(fn (AgentProjectResource $record) => $record->projectChoice)];
+        $main = $records->first(fn (AgentProjectResource $record) => $record->isMain);
 
-        return new self($choices, $main?->project_id);
+        return new self($choices, $main?->projectId);
     }
 
     public function withProject(string $projectId, WorkspaceMode $mode): self
@@ -87,11 +89,6 @@ final class AgentProjectSetData extends Data
     public function choiceOf(string $projectId): Option
     {
         return Option::fromValue(array_find($this->projects, fn (AgentProjectChoiceData $choice) => $choice->projectId === $projectId));
-    }
-
-    private static function choiceOfRecord(AgentProject $record): AgentProjectChoiceData
-    {
-        return $record->asResource()->projectChoice;
     }
 
     /**

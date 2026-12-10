@@ -14,6 +14,10 @@ final readonly class PagePollScan
 
     private const string LOADER_READ = '/\bload\s*\(/';
 
+    private const string LISTENER = '/\baddEventListener\s*\(|\bconnection\s*\.\s*bind\s*\(/';
+
+    private const array PAGE_EVENTS = ['focus', 'visibilitychange'];
+
     public function __construct(private string $root) {}
 
     /** @return list<string> */
@@ -26,11 +30,11 @@ final readonly class PagePollScan
                 continue;
             }
 
-            $source = (string) file_get_contents($file);
-            $code = $this->code($source, str_ends_with($file, '.vue'));
+            $script = $this->script((string) file_get_contents($file), str_ends_with($file, '.vue'));
+            $code = $this->code($script);
             $path = substr($file, strlen($this->root) + 1);
 
-            foreach ($this->offsets($code) as $offset) {
+            foreach ($this->offsets($code, $script) as $offset) {
                 $line = substr_count(substr($code, 0, $offset), "\n") + 1;
                 $findings[] = "{$path}:{$line}";
             }
@@ -41,19 +45,47 @@ final readonly class PagePollScan
         return $findings;
     }
 
-    private function code(string $source, bool $isVue): string
+    /**
+     * Every scanned file by its path under the root, so a passing file is told apart from one never scanned.
+     *
+     * @return list<string>
+     */
+    public function paths(): array
     {
-        if ($isVue) {
-            preg_match_all('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
-            $code = self::blank($source);
+        $paths = [];
 
-            foreach ($scripts[1] as [$script, $offset]) {
-                $code = substr_replace($code, $script, $offset, strlen($script));
+        foreach (new FrontendFileList($this->root)->paths(['js', 'jsx', 'ts', 'tsx', 'vue']) as $file) {
+            if (! str_ends_with($file, '.test.ts') && ! str_ends_with($file, '.test.js')) {
+                $paths[] = substr($file, strlen($this->root) + 1);
             }
-
-            $source = $code;
         }
 
+        sort($paths);
+
+        return $paths;
+    }
+
+    /**
+     * The script text of the file, with everything else blanked so every offset stays the same.
+     */
+    private function script(string $source, bool $isVue): string
+    {
+        if (! $isVue) {
+            return $source;
+        }
+
+        preg_match_all('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
+        $script = self::blank($source);
+
+        foreach ($scripts[1] as [$text, $offset]) {
+            $script = substr_replace($script, $text, $offset, strlen($text));
+        }
+
+        return $script;
+    }
+
+    private function code(string $source): string
+    {
         return (string) preg_replace_callback(
             <<<'PATTERN'
             ~//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`~s
@@ -69,11 +101,11 @@ final readonly class PagePollScan
     }
 
     /** @return list<int> */
-    private function offsets(string $code): array
+    private function offsets(string $code, string $script): array
     {
         preg_match_all(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
         preg_match_all(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
-        $offsets = array_column($polls[0], 1);
+        $offsets = [...array_column($polls[0], 1), ...$this->listenerOffsets($code, $script)];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
             $callback = self::argument(substr($code, $offset + strlen($timer)));
@@ -83,6 +115,36 @@ final readonly class PagePollScan
             $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
 
             if ($this->reaches($callback, $code, $reads, [])) {
+                $offsets[] = $offset;
+            }
+        }
+
+        return $offsets;
+    }
+
+    /**
+     * Where a focus or visibility listener, or a callback bound to the live connection, reads the server.
+     *
+     * @return list<int>
+     */
+    private function listenerOffsets(string $code, string $script): array
+    {
+        preg_match_all(self::LISTENER, $code, $listeners, PREG_OFFSET_CAPTURE);
+        $offsets = [];
+
+        foreach ($listeners[0] as [$listener, $offset]) {
+            $after = $offset + strlen($listener);
+            $event = preg_match('/^\s*["\'`]([\w-]+)/', substr($script, $after), $name) === 1 ? $name[1] : '';
+            $isConnection = str_contains($listener, 'bind');
+
+            if (! $isConnection && ! in_array($event, self::PAGE_EVENTS, true)) {
+                continue;
+            }
+
+            $first = self::argument(substr($code, $after));
+            $callback = self::argument(substr($code, $after + strlen($first) + 1));
+
+            if ($this->reaches($callback, $code, [self::READ, self::LOADER_READ], [])) {
                 $offsets[] = $offset;
             }
         }

@@ -41,7 +41,7 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
         $this->journal->assertNothingDispatched();
     }
 
-    public function test_a_command_refusal_redirects_with_a_one_visit_notice_and_field_errors(): void
+    public function test_a_command_refusal_redirects_with_its_code_as_the_one_flash_and_its_error(): void
     {
         $this->journal->owner()->installProfiles()->setupsSetAside();
         $attempt = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get()->id;
@@ -54,7 +54,7 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
             ->assertRedirect(route('home'))
             ->assertSessionHasErrors('command')
             ->assertInertiaFlash(CommandRefusal::CODE_FLASH_KEY, 'sign-in-refused')
-            ->assertInertiaFlash(PageActionResponder::NOTICE);
+            ->assertInertiaFlashMissing(PageActionResponder::NOTICE);
 
         $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
             ->hasFlash(CommandRefusal::CODE_FLASH_KEY, 'sign-in-refused')

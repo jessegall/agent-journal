@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
+use Domain\Integrations\Exceptions\GithubDeviceAttemptsFull;
+use Domain\Integrations\Http\Support\GithubDeviceAttemptStore;
 use Domain\Integrations\IntegrationsDomain;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Ramsey\Uuid\Uuid;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -16,17 +20,40 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'integrations.github-sign-in')]
 final class StartGithubDeviceLoginControllerGithubSignInPostTest extends GuardedRouteEntryTestCase
 {
+    private const string ATTEMPT_ID = '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b';
+
     public function test_the_device_secret_stays_out_of_the_response(): void
     {
         $this->arrange($this->journal);
+        Str::createUuidsUsing(fn () => Uuid::fromString(self::ATTEMPT_ID));
 
-        $this->actingAs($this->journal->ownerUser())->postJson(route('integrations.github-sign-in'))
+        $response = $this->actingAs($this->journal->ownerUser())->postJson(route('integrations.github-sign-in'))
             ->assertOk()
             ->assertExactJson([
+                'attemptId' => self::ATTEMPT_ID,
                 'userCode' => 'WDJB-MJHT',
                 'verificationAddress' => 'https://github.com/login/device',
                 'waitSeconds' => 5,
             ]);
+
+        Str::createUuidsNormally();
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_a_third_running_sign_in_is_refused_with_a_cancel_choice(): void
+    {
+        $this->arrange($this->journal);
+        $this->actingAs($this->journal->ownerUser());
+        $address = route('integrations.github-sign-in');
+
+        $first = $this->postJson($address)->assertOk()->json('attemptId');
+        $second = $this->postJson($address)->assertOk()->json('attemptId');
+        $this->postJson($address)->assertConflict()
+            ->assertJson(['message' => GithubDeviceAttemptsFull::over(GithubDeviceAttemptStore::ACTIVE_ATTEMPT_LIMIT)->getMessage()]);
+
+        $this->assertNotSame($first, $second);
+        $this->postJson(route('integrations.github-sign-in-cancel'), ['attemptId' => $first])->assertOk();
+        $this->postJson($address)->assertOk();
     }
 
     protected static function bootedDomains(): array

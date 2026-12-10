@@ -107,15 +107,16 @@ final readonly class DocumentPager implements DocumentPagerContract
 
         $next = $this->next($last, $matching, $page, $position);
 
-        return ToolResult::succeeded([
-            ...$card->toArray(),
+        $listed = (clone $card)->additional([
             'revisions' => $page->map(fn (DocumentRevision $revision) => [
                 'revision' => $revision->number,
                 'title' => TextPreview::within($revision->title, 100),
                 'author_type' => $revision->author_type,
                 'author_id' => $revision->author_id,
             ])->all(),
-        ], $next);
+        ]);
+
+        return ToolResult::succeeded($listed->toArray(), $next);
     }
 
     private function revision(

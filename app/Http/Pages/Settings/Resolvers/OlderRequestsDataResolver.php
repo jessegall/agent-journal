@@ -7,9 +7,11 @@ namespace App\Http\Pages\Settings\Resolvers;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\OlderRequestsData;
+use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
+use App\Resolvers\Http\RequestLogEntryResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -25,9 +27,11 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         private readonly SettingsRequest $settings,
         private readonly RequestLogRequest $filters,
         private readonly RequestLogReading $reading,
-        private readonly RequestLogDataResolver $newest,
     ) {}
 
+    /**
+     * Older requests start only from the cursor the newest page installed; without one nothing is read.
+     */
     protected function resolveValue(): OlderRequestsData|null
     {
         if ($this->settings->section() !== RequestLogDataResolver::SECTION) {
@@ -37,13 +41,21 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         $filter = $this->filters->toData();
 
         if ($filter->beforeId === null) {
-            return OlderRequestsData::from(['items' => [], 'nextBeforeId' => $this->newest->resolve()?->nextBeforeId]);
+            return OlderRequestsData::from(['items' => []]);
         }
 
         $this->reading->mark();
-        $page = $this->newest->olderPage($filter);
+        $limit = RequestLogDataResolver::PAGE_LIMIT;
+        $entries = RequestLogEntryResolver::page(RequestLogFilter::of($filter), $filter->beforeId, $limit + 1)
+            ->many()
+            ->resolve()
+            ->values();
+        $items = $entries->take($limit)->values();
 
-        return OlderRequestsData::from(['items' => $page->items, 'nextBeforeId' => $page->nextBeforeId]);
+        return OlderRequestsData::from([
+            'items' => $items->all(),
+            'nextBeforeId' => $entries->count() > $limit ? $items->last()->id : null,
+        ]);
     }
 
     public static function itemsField(): string

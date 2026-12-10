@@ -34,7 +34,8 @@ final class SettingsControllerServiceGetTest extends GuardedRouteEntryTestCase
                 ->missing('serviceLog')
                 ->reloadOnly('serviceLog', fn (AssertableInertia $partial) => $partial
                     ->where('serviceLog.lineLimit', ServiceLogData::LINE_LIMIT)
-                    ->missing('serviceReports')
+                    ->missing('serviceSummary')
+                    ->missing('serviceItems')
                     ->etc())
                 ->etc(),
         );

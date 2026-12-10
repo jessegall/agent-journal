@@ -19,7 +19,9 @@ final readonly class SetupChanged implements ListSubjectFact, LiveValueChanged, 
         public int $revision,
     ) {}
 
-    /** The open pages of this run alone, so a device on another setup does no work. */
+    /**
+     * The open pages of this run alone, so a device on another setup does no work.
+     */
     public function eventName(): string
     {
         return PageData::SetupRun->eventNameFor($this->runId);
@@ -33,7 +35,9 @@ final readonly class SetupChanged implements ListSubjectFact, LiveValueChanged, 
         return [];
     }
 
-    /** The list of setups, which shows each run's step. */
+    /**
+     * The list of setups, which shows each run's step.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::SetupRun);

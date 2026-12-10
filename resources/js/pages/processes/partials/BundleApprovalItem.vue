@@ -16,7 +16,6 @@ function approve(): void {
     send(
         approveRuleBundle(),
         { module, version, digest },
-        crypto.randomUUID(),
         {
             onUncertain: () => undefined,
         },

@@ -3,7 +3,6 @@ import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import Input from "@components/form/Input.vue";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { block, cancel, finish, start } from "@generated/routes/tasks";
 import type { TaskPageTargetData } from "@generated/types/tasks";
 import HintText from "@components/Text/HintText.vue";
@@ -41,7 +40,7 @@ function send(change: Change): void {
     refusal.value = null;
     const version = { revision: props.task.revision, run: props.task.actions.runNumber };
     const data = change === "start" ? version : { ...version, reason: reason.value };
-    post(ROUTES[change].url(props.task.number), data, newRequestId(), {
+    post(ROUTES[change].url(props.task.number), data, {
         onAccepted: () => {
             asking.value = null;
             reason.value = "";

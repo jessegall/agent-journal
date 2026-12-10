@@ -11,6 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DeviceLoginCode extends Data
 {
     public function __construct(
+        public readonly string $attemptId,
         public readonly string $userCode,
         public readonly string $verificationAddress,
         public readonly int $waitSeconds,

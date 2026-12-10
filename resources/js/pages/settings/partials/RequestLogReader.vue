@@ -78,6 +78,7 @@ const items = computed(() => {
 
     return [...newest, ...(props.olderRequests?.items ?? []).filter((item) => !ids.has(item.id))];
 });
+const hasOlder = computed(() => (props.olderRequests?.items.length ?? 0) > 0);
 const isFiltered = computed(
     () => filters.statusClass !== "all" || filters.method !== null || filters.search !== "" || filters.actorType !== null || filters.isSlowOnly,
 );
@@ -104,6 +105,20 @@ function filterQuery(): Record<string, string | number | null> {
     const { beforeId: _, isSlowOnly, ...shown } = input(null);
 
     return { ...shown, isSlowOnly: isSlowOnly ? 1 : 0 };
+}
+
+/** The first older page starts at the cursor the newest page installed; later pages continue from the older page. */
+function firstOlder(): void {
+    const beforeId = page.value?.nextBeforeId;
+
+    if (beforeId === null || beforeId === undefined) return;
+
+    router.reload({
+        only: ["olderRequests"],
+        data: { ...filterQuery(), beforeId },
+        preserveUrl: true,
+        preserveErrors: true,
+    });
 }
 
 function readAnew(): void {
@@ -291,7 +306,14 @@ watch(() => [props.openedRequest, props.openedRequestId] as const, ([entry, id])
                         </tbody>
                     </table>
                 </template>
-                <InfiniteScroll v-if="olderRequests" data="olderRequests" manual only-next preserve-url>
+                <template v-if="page && !hasOlder">
+                    <div class="flex justify-center p-3">
+                        <Button variant="bordered" size="sm" :disabled="page.nextBeforeId === null" @click="firstOlder">
+                            Older requests
+                        </Button>
+                    </div>
+                </template>
+                <InfiniteScroll v-if="hasOlder" data="olderRequests" manual only-next preserve-url>
                     <template #next="{ fetch, hasMore, loading }">
                         <div v-if="hasMore" class="flex justify-center p-3">
                             <Button variant="bordered" size="sm" :disabled="loading" @click="fetch">Older requests</Button>

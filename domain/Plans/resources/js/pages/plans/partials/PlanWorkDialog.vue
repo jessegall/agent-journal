@@ -71,7 +71,6 @@ function send(): void {
     keyed.send(
         (props.holder === undefined ? assignWork : reassignWork).url({ plan: props.number }),
         fields,
-        crypto.randomUUID(),
         {
             onAccepted: () => emit("close"),
             onRefused: (message) => {

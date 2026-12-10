@@ -11,7 +11,7 @@ import Icon from "@components/icon/Icon.vue";
 import Reader from "@components/reader/Reader.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { router } from "@inertiajs/vue3";
-import type { ModelTier, ProfileDriverDefault } from "@generated/types/core";
+import type { ModelTier, ProfileDriverDefault } from "@shared/CoreTypes";
 import type { ProfilePageTargetData, ProfileSettingsData, ProfileSettingsEditorData, ProfileSkillList } from "@generated/types/profiles";
 import type { EditableCopy } from "@shared/editableCopy";
 import { fillText } from "@shared/fillText";
@@ -195,7 +195,6 @@ function stage(then?: () => void): void {
     stageForm.send(
         rendered.value.save.url,
         { version: current, settings: form.value },
-        crypto.randomUUID(),
         {
             onAccepted: () => {
                 rendered.value = props.editor;
@@ -215,7 +214,6 @@ function applyStaged(): void {
     applyForm.send(
         rendered.value.apply.url,
         version(),
-        crypto.randomUUID(),
         {
             onAccepted: () => {
                 applied.value = props.editor.activeRevision;

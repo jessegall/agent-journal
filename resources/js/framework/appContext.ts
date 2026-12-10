@@ -26,7 +26,6 @@ export type AppContext = {
     driverLabel: (driver: string) => string;
     navigation: ComputedRef<NavigationData | undefined>;
     navigationCounts: ComputedRef<NavigationCountsData | undefined>;
-    refusalCode: ComputedRef<string | undefined>;
     /** The owner's accounts a new agent may start on, by driver family, with each family's default model. */
     startAccounts: ComputedRef<EligibleAccountsData[]>;
 };
@@ -54,7 +53,6 @@ export function useAppContext(): AppContext {
         driverLabel: (driver) => labelOf(lookOf(page.props.drivers, driver)),
         navigation: computed(() => page.props.navigation),
         navigationCounts: computed(() => page.props.navigationCounts),
-        refusalCode: computed(() => page.flash.refusal_code),
         startAccounts: computed(() => page.props.startAccounts),
     };
 }

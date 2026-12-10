@@ -35,16 +35,6 @@ final class PlanFiltersData extends Data
      */
     public function onPage(int $page): self
     {
-        return self::from([...$this->toArray(), 'page' => $page]);
-    }
-
-    /**
-     * The filters as the plans page's query string: no empty search, no first page.
-     *
-     * @return array<string, mixed>
-     */
-    public function toQuery(): array
-    {
-        return array_filter($this->toArray(), fn (mixed $filterValue) => $filterValue !== null && $filterValue !== 1);
+        return clone ($this, ['page' => $page]);
     }
 }

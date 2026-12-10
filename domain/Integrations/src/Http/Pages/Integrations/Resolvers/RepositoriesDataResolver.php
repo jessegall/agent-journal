@@ -51,7 +51,7 @@ final class RepositoriesDataResolver extends PageDataResolver implements ScrollP
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        $next = $page->hasNextPage ? $page->page + 1 : null;
+        $next = $page->nextPage;
         $previous = $page->page > 1 ? $page->page - 1 : null;
 
         return new ScrollMetadata(IntegrationsRequest::PAGE, $previous, $next, $page->page);

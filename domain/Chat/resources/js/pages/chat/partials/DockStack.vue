@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { useChatReload } from "../../../composables/useChatReload";
 import TextLink from "@components/Text/TextLink.vue";
-import { InfiniteScroll, router, usePage, useProp, useRemember } from "@inertiajs/vue3";
-import { computed, onMounted, onScopeDispose, ref, toRef, unref, watch } from "vue";
+import { InfiniteScroll, usePage, useProp } from "@inertiajs/vue3";
+import { useRememberedReference } from "@shared/scopedHistoryKey";
+import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { undock as undockRoute } from "@generated/routes/chat";
 import type { ChatScrollScopeData, ScrollReadFailureData } from "@generated/types/chat";
 import type { DockPageData } from "@generated/types/chat";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import type { DockCardEnvelope } from "@generated/types/chat";
-import { newRequestId } from "@shared/requestId";
+import { useKeyedForm } from "@shared/keyedPost";
 import Button from "@components/button/Button.vue";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
 import FloatingWindow from "./FloatingWindow.vue";
 import type { WindowFrame } from "./FloatingWindow.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -21,7 +23,7 @@ import { provideDockFolds } from "../../../dock/dockFolds";
  * folds to the newest, and Show all fans it out. Folds are kept by history entry and part; a dock
  * whose grant may be gone empties at once. A popped-out card floats in its own window until it docks back.
  */
-const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object }>();
+const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object; historyKey: string }>();
 const emit = defineEmits<{ refused: []; expired: [] }>();
 const page = usePage();
 const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scope.dock);
@@ -29,13 +31,10 @@ const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scop
 const WINDOWS = "chat-dock-windows";
 const FIRST_FRAME: WindowFrame = { left: 120, top: 120, width: 420, height: 320 };
 const reload = useChatReload();
+const undocking = useKeyedForm();
 const STACK = `stack:${props.scope.inboxId}`;
 
-const remembered = useRemember<Record<string, boolean>>(
-    {},
-    `dock:${page.props.viewer.id}:${page.props.selectedProject}:${props.scope.inboxId}:${props.scope.slot}`,
-);
-const folds = toRef(() => unref(remembered));
+const folds = useRememberedReference<Record<string, boolean>>({}, props.historyKey);
 const windows = ref<Record<string, WindowFrame>>({});
 const failed = ref(false);
 let reading = false;
@@ -130,20 +129,21 @@ function moveWindow(card: DockCardEnvelope, frame: WindowFrame): void {
 }
 
 function undock(card: DockCardEnvelope): void {
-    router.post(
-        undockRoute().url,
+    if (undocking.busy.value) {
+        if (undocking.uncertain.value !== undefined) void undocking.retry();
+
+        return;
+    }
+
+    undocking.send(
+        undockRoute(),
         {
             inboxId: props.scope.inboxId,
             entryId: card.entryId,
             type: card.source.type,
             id: card.source.id,
         },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: refresh,
-            headers: { "Idempotency-Key": newRequestId() },
-        },
+        { onAccepted: refresh },
     );
 }
 </script>
@@ -180,6 +180,7 @@ function undock(card: DockCardEnvelope): void {
                 <TextLink v-if="hasMore" variant="quiet" :disabled="loading" @click="fetch">Show more</TextLink>
             </template>
         </InfiniteScroll>
+        <ReceiptRecovery :action="undocking" />
         <template v-for="card in floating" :key="card.entryId">
             <FloatingWindow
                 v-if="'version' in card"

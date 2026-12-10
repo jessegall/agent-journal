@@ -113,13 +113,18 @@ export function endedMessage(attempt: SignInAttemptData): string | null {
 }
 
 /**
- * What a challenge read came to: the challenge, a refusal because the reader may no longer see the sign-in, or a
- * failure to reach the journal at all.
+ * What a challenge read came to: the challenge, a refusal because the reader may no longer see the sign-in, a
+ * refused request (422), a reply that is no challenge, or a failure to reach the journal at all.
  */
 export type ChallengeRead =
     | { status: "read"; challenge: SignInChallenge }
-    | { status: "denied" }
-    | { status: "failed" };
+    | { status: "denied" | "validation" | "invalid" | "failed" };
+
+const CHALLENGE_REFUSED_STATUSES = [401, 403, 404, 419];
+
+function challengeFailure(status: number): "denied" | "failed" {
+    return CHALLENGE_REFUSED_STATUSES.includes(status) ? "denied" : "failed";
+}
 
 /** Reads one attempt's private challenge without placing it in the page or history. */
 export function challengeReadFor(attemptId: string) {
@@ -133,28 +138,35 @@ export function challengeReadFor(attemptId: string) {
     }
 
     async function read(): Promise<ChallengeRead> {
-        let isRefused = false;
+        let refusedStatus = 0;
+        let isInvalid = false;
 
         try {
             const response = await request.post(challenge({ attempt: attemptId }).url, {
                 onHttpException: ({ status }) => {
-                    isRefused = [401, 403, 404, 419].includes(status);
+                    refusedStatus = status;
 
                     return false;
                 },
+                onError: () => {
+                    isInvalid = true;
+                },
             });
 
+            if (isInvalid) {
+                return { status: "validation" };
+            }
             if (isChallenge(response)) {
                 return { status: "read", challenge: response };
             }
         } catch {
-            return { status: isRefused ? "denied" : "failed" };
+            return { status: challengeFailure(refusedStatus) };
         } finally {
             request.response = null;
             scope.stop();
         }
 
-        return { status: "failed" };
+        return { status: "invalid" };
     }
 
     return { read, clear };

@@ -33,7 +33,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
         $this->actingAs($this->journal->ownerUser())
             ->get(route('agents.activity', ['agent' => $agent->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
-                ->where('target.id', $agent->id)
+                ->where('agent.id', $agent->id)
                 ->where('tab', 'general')
                 ->where('sheet.key', 'activity')
                 ->where('sheet.component.path', 'components/toolLog/AgentActivityView')
@@ -56,7 +56,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
                     ->has('activity')
                     ->missing('facts')
                     ->missing('toolCall')
-                    ->missing('target')
+                    ->missing('agent')
                     ->missing('layout')
                     ->etc(),
                 only: $only,

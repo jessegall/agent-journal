@@ -1,6 +1,5 @@
 export type {
     ScriptExample,
-    ScriptTemplateChoiceList,
     ScriptTestRunData,
     ScriptTestSummaryData,
     TemplateInsertion,

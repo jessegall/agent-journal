@@ -34,12 +34,6 @@ final class AgentPageData extends Data
      */
     public function agentWithId(string $agentId): AgentOptionData|null
     {
-        foreach ($this->agents as $agent) {
-            if ($agent->id === $agentId) {
-                return $agent;
-            }
-        }
-
-        return null;
+        return array_find($this->agents, fn (AgentOptionData $agent) => $agent->id === $agentId);
     }
 }

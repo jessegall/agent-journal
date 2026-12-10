@@ -21,7 +21,9 @@ final readonly class ReportFiled implements ClientUpdate, DocumentEvent, ListSub
         public ActorReference $actor,
     ) {}
 
-    /** The reports list and the readers of the report. */
+    /**
+     * The reports list and the readers of the report.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::Reports);

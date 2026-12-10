@@ -58,7 +58,6 @@ function runTest(scenario: ScriptScenario): void {
     starting.send(
         props.form.url,
         { workingVersion: props.workingVersion, scenario },
-        crypto.randomUUID(),
         {
             onAccepted: (flash) => {
                 notice.value = "";
@@ -80,7 +79,6 @@ function cancel(address: string): void {
     cancelling.send(
         address,
         {},
-        crypto.randomUUID(),
         {
             onAccepted: () => (notice.value = ""),
             onRefused: (reason) => (notice.value = reason ?? say("testCancelFailed")),

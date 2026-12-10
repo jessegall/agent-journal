@@ -34,11 +34,11 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
-                ->where('target.id', $writer->id)
+                ->where('agent.id', $writer->id)
                 ->where('tab', 'tasks')
                 ->where('list.key', 'tasks')
                 ->where('tabComponent.path', 'pages/agents/partials/AgentRecordTab')
-                ->where('target.tabs', fn ($tabs): bool => in_array('tasks', array_column($tabs->all(), 'key'), true))
+                ->where('agent.tabs', fn ($tabs): bool => in_array('tasks', array_column($tabs->all(), 'key'), true))
                 ->missing('facts')
                 ->etc(),
         );

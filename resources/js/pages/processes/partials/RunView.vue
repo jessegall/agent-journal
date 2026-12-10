@@ -4,7 +4,9 @@ import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import Button from "@components/button/Button.vue";
 import type { RunWindowData } from "@generated/types/processes";
 import { cleanRun, revokeOutcome, stopLeftovers, stopRun, verifyRestoredOutput } from "@generated/routes/processes";
-import { Form, router, useForm, usePage } from "@inertiajs/vue3";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
+import { useKeyedForm } from "@shared/keyedPost";
+import { Form, useForm, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import SegmentCard from "./SegmentCard.vue";
 
@@ -15,7 +17,8 @@ import SegmentCard from "./SegmentCard.vue";
 const data = defineProps<RunWindowData>();
 
 const page = usePage<{ errors: Record<string, string> }>();
-const refusal = computed(() => page.props.errors.review);
+const refused = ref("");
+const refusal = computed(() => refused.value || page.props.errors.review);
 const running = computed(() => data.snapshot.isRunning);
 
 /**
@@ -30,18 +33,26 @@ const storedBytes = computed(() =>
     ),
 );
 
+const cleaning = useKeyedForm();
+const restoring = useKeyedForm();
+const stopping = useKeyedForm();
+
 function clean(): void {
+    if (cleaning.uncertain.value !== undefined) {
+        void cleaning.retry();
+
+        return;
+    }
+
+    if (cleaning.busy.value) {
+        return;
+    }
+
     if (!window.confirm(`Remove ${storedBytes.value} bytes of stored output from this run? Its segments stay listed.`)) {
         return;
     }
-    router.post(
-        cleanRun.url({ run: data.snapshot.runId }),
-        {},
-        {
-            headers: { "Idempotency-Key": crypto.randomUUID() },
-            preserveScroll: true,
-        },
-    );
+
+    cleaning.send(cleanRun({ run: data.snapshot.runId }), {}, { onRefused: (reason) => (refused.value = reason ?? "") });
 }
 
 const revocation = useForm({});
@@ -53,25 +64,43 @@ function revokeOutcomeAccess(): void {
 const isOutputMissing = computed(() => data.snapshot.segments.some((segment) => segment.isOutputLost));
 
 function confirmRestoredOutput(): void {
-    router.post(
-        verifyRestoredOutput.url({ run: data.snapshot.runId }),
+    if (restoring.uncertain.value !== undefined) {
+        void restoring.retry();
+
+        return;
+    }
+
+    if (restoring.busy.value) {
+        return;
+    }
+
+    restoring.send(
+        verifyRestoredOutput({ run: data.snapshot.runId }),
         {},
-        {
-            headers: { "Idempotency-Key": crypto.randomUUID() },
-            preserveScroll: true,
-        },
+        { onRefused: (reason) => (refused.value = reason ?? "") },
     );
 }
 
 function stop(): void {
-    router.post(
-        stopRun.url({ run: data.snapshot.runId }),
+    if (stopping.uncertain.value !== undefined) {
+        void stopping.retry();
+
+        return;
+    }
+
+    if (stopping.busy.value) {
+        return;
+    }
+
+    isStopRequested.value = true;
+    stopping.send(
+        stopRun({ run: data.snapshot.runId }),
         {},
         {
-            headers: { "Idempotency-Key": crypto.randomUUID() },
-            preserveScroll: true,
-            onStart: () => (isStopRequested.value = true),
-            onError: () => (isStopRequested.value = false),
+            onRefused: (reason) => {
+                isStopRequested.value = false;
+                refused.value = reason ?? "";
+            },
         },
     );
 }
@@ -90,14 +119,21 @@ function stop(): void {
             <p role="alert">{{ refusal }}</p>
         </template>
         <template v-if="running">
-            <Button variant="bordered" :disabled="isStopRequested" @click="stop">
+            <Button variant="bordered" :disabled="isStopRequested || stopping.busy.value" @click="stop">
                 {{ isStopRequested ? "Stopping…" : "Stop this run" }}
             </Button>
+            <ReceiptRecovery :action="stopping" />
         </template>
         <template v-else>
-            <Button variant="bordered" @click="clean"> Remove stored output ({{ storedBytes }} bytes) </Button>
+            <Button variant="bordered" :disabled="cleaning.busy.value" @click="clean">
+                Remove stored output ({{ storedBytes }} bytes)
+            </Button>
+            <ReceiptRecovery :action="cleaning" />
             <template v-if="isOutputMissing">
-                <Button variant="bordered" @click="confirmRestoredOutput"> Check output restored to the disk </Button>
+                <Button variant="bordered" :disabled="restoring.busy.value" @click="confirmRestoredOutput">
+                    Check output restored to the disk
+                </Button>
+                <ReceiptRecovery :action="restoring" />
             </template>
         </template>
         <Form v-if="data.snapshot.lifecycle === 'lost'" v-bind="stopLeftovers.form({ run: data.snapshot.runId })"

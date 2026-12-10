@@ -63,7 +63,7 @@ function send(): void {
     requestNotice.value = "";
     const requestId = newRequestId();
     const body = props.form.usesProject === false ? values.value : choice.withProject(values.value);
-    post(props.form.url, body, requestId, {
+    post(props.form.url, body, {
         onAccepted: () => {
             toasts.show({ key: requestId, type: "success", title: props.form.confirmation, href: null, projectId: null });
             close();

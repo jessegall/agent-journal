@@ -17,7 +17,9 @@ final readonly class CommentPosted implements ClientUpdate, CommentEvent, ListSu
 {
     public function __construct(public string $commentId, public RecordIdentity $target) {}
 
-    /** The comments of the thread the comment joined. */
+    /**
+     * The comments of the thread the comment joined.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::Comments);

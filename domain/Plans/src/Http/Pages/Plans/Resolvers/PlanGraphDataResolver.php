@@ -7,17 +7,18 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanGraphUndo;
-use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanGraphChange;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Data\TaskGraph;
+use Domain\Tasks\Data\TaskGraphDestination;
 use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Data\TaskGraphSuggestion;
 use Domain\Tasks\Http\Support\TaskGraphSource;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\Option;
+use Spatie\LaravelData\Optional;
 
 /**
  * The plan's Graph tab: its tasks as a graph, with the node the address chooses and what may be changed in it.
@@ -37,9 +38,8 @@ final class PlanGraphDataResolver extends PageDataResolver
     {
         $plan = PlanResolver::one($this->request->targetId())->resolve()->loadMissing('graphChanges');
         $number = (string) $plan->number;
-        $address = route(PlanGraphPage::ROUTE, ['plan' => $number], false);
         $taskIds = $plan->taskIds();
-        $graph = $this->graphs->graphOf($plan->id, $this->request->selectedNode(), $address, $taskIds);
+        $graph = $this->graphs->graphOf($plan->id, $this->request->selectedNode(), $taskIds);
 
         return $this->offered($plan, $graph, $number);
     }
@@ -63,27 +63,15 @@ final class PlanGraphDataResolver extends PageDataResolver
     {
         $change = $plan->graphChangeOf($this->actors->actor());
 
-        $destinations = [
-            'suggest' => route('plans.suggest-waits', ['plan' => $number], false),
-            'apply' => route('plans.apply-waits', ['plan' => $number], false),
-        ];
+        $hasUndo = $change->flatMap($this->usableUndoOf(...))->isDefined();
+        $destinations = new TaskGraphDestination(
+            suggest: route('plans.suggest-waits', ['plan' => $number], false),
+            apply: route('plans.apply-waits', ['plan' => $number], false),
+            undo: $hasUndo ? route('plans.undo-waits', ['plan' => $number], false) : new Optional(),
+        );
+        $suggestion = $change->flatMap($this->usableSuggestionOf(...))->getOrElse(new Optional());
 
-        if ($change->flatMap($this->usableUndoOf(...))->isDefined()) {
-            $destinations['undo'] = route('plans.undo-waits', ['plan' => $number], false);
-        }
-
-        $offered = [
-            ...$graph->toArray(),
-            'destinations' => $destinations,
-        ];
-
-        $suggestion = $change->flatMap($this->usableSuggestionOf(...));
-
-        if ($suggestion->isDefined()) {
-            $offered['suggestion'] = $suggestion->get()->toArray();
-        }
-
-        return TaskGraph::from($offered);
+        return $graph->withEditing($destinations, $suggestion);
     }
 
     /**

@@ -9,6 +9,7 @@ import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { task as taskRoute } from "@generated/routes/tasks";
 import { provideHostKey } from "@shared/hostKey";
+import { scopedHistoryKey, useHistoryScope } from "@shared/scopedHistoryKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PageComponentData } from "@shared/CoreTypes";
 import type { TaskPageTargetData, TaskDependencyItemData } from "@generated/types/tasks";
@@ -23,6 +24,10 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: TaskPageTargetData; tab: string; tabComponent: PageComponentData }>();
 const task = computed(() => props.target);
 const tabView = computed(() => pageComponent(props.tabComponent));
+
+// A tab is drawn anew for another viewer, authority, project or task, so it remembers under that scope's key.
+const scope = useHistoryScope();
+const waitKey = computed(() => scopedHistoryKey(scope.value, "wait-focus", props.target.number));
 
 // A form drawn on a tab reloads the task and the part of the tab it changed.
 provideRecordQuery(["target", "waitActions", "logs", "proofs", "comments"]);
@@ -79,7 +84,7 @@ function numbersOf(items: TaskDependencyItemData[]): string[] {
         </FactList>
         <Tabs :model-value="tab" :tabs="task.tabs" label="Task">
             <template #[tab]>
-                <component :is="tabView" v-bind="{ ...$attrs, target }" />
+                <component :is="tabView" :key="waitKey" :history-key="waitKey" v-bind="{ ...$attrs, target }" />
             </template>
         </Tabs>
     </Reader>

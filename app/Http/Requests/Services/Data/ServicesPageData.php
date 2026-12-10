@@ -25,7 +25,6 @@ final class ServicesPageData extends Data
         public readonly string|null $observedAt,
         #[DataCollectionOf(ServiceListItemData::class)]
         public readonly array $items,
-        public readonly MachineUsage|null $machine = null,
     ) {}
 
     /**
@@ -36,14 +35,12 @@ final class ServicesPageData extends Data
         bool $isAvailable,
         string|null $observedAt,
         array $items,
-        MachineUsage|null $machine = null,
     ): self {
         return self::from([
             'group' => $group,
             'isAvailable' => $isAvailable,
             'observedAt' => $observedAt,
             'items' => $items,
-            'machine' => $machine,
         ]);
     }
 }

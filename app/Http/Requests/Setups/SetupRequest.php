@@ -30,7 +30,9 @@ final class SetupRequest extends FormRequest implements LiveSubject
         return $this->routeText('run');
     }
 
-    /** The setup run the open step follows. */
+    /**
+     * The setup run the open step follows.
+     */
     public function liveSubject(): string
     {
         return $this->runId();

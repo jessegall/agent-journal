@@ -36,7 +36,7 @@ final class TaskFiltersData extends Data
      */
     public function onPage(int $page): self
     {
-        return self::from([...$this->toArray(), 'page' => $page]);
+        return clone ($this, ['page' => $page]);
     }
 
     public function toDomain(): TaskListSelection

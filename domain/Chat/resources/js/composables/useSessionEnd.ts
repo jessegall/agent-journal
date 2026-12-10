@@ -1,5 +1,4 @@
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { computed, ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { stopAgent } from "@shared/sessionStarts";
@@ -11,7 +10,7 @@ import { stopAgent } from "@shared/sessionStarts";
 export function useSessionEnd() {
     const { form, send, retry, uncertain, checkingReceipt } = useKeyedForm();
     const refusal = ref<string | null>(null);
-    let lastStop: { session: string; key: string } | undefined;
+    let lastStop: { session: string } | undefined;
 
     function end(agent: AgentOptionData, onFinish: () => void): void {
         if (agent.sessionId === null || form.processing) {
@@ -27,11 +26,11 @@ export function useSessionEnd() {
         }
 
         if (lastStop?.session !== agent.sessionId) {
-            lastStop = { session: agent.sessionId, key: newRequestId() };
+            lastStop = { session: agent.sessionId };
         }
 
         refusal.value = null;
-        send(stopAgent(agent.id), {}, lastStop.key, {
+        send(stopAgent(agent.id), {}, {
             onAccepted: () => {
                 lastStop = undefined;
                 refusal.value = null;

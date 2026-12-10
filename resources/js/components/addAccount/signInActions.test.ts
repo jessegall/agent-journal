@@ -6,6 +6,9 @@ import type { SignInAttemptData } from "@generated/types/accounts";
 import type { ChallengeRead } from "./signIn";
 
 type Options = { onError?: () => void; onSuccess?: () => void };
+type Outcome = { onRefused?: () => void; onAccepted?: () => void };
+
+const keyedSends = vi.hoisted(() => [] as Array<{ body: unknown; outcome: Outcome }>);
 
 const challengeAnswers: Array<(read: ChallengeRead) => void> = [];
 const sent: Options[] = [];
@@ -31,6 +34,27 @@ vi.mock("@inertiajs/vue3", () => ({
         return form;
     },
 }));
+vi.mock("@shared/keyedPost", async () => {
+    const { computed, reactive, shallowRef } = await import("vue");
+
+    return {
+        useKeyedForm: () => {
+            const sending = shallowRef(false);
+
+            return {
+                form: reactive({ processing: false, errors: {}, clearErrors: () => undefined, setError: () => undefined }),
+                uncertain: shallowRef(undefined),
+                checkingReceipt: shallowRef(false),
+                busy: computed(() => sending.value),
+                retry: vi.fn(),
+                send: (_route: unknown, body: unknown, outcome: Outcome) => {
+                    sending.value = true;
+                    keyedSends.push({ body, outcome });
+                },
+            };
+        },
+    };
+});
 vi.mock("@generated/routes/accounts", () => ({
     cancelSignIn: () => ({}),
     signInAgain: () => ({}),
@@ -94,8 +118,22 @@ describe("signInActions", () => {
         actions.answer.code = "secret-token";
 
         actions.send("attempt-1");
-        sent.at(-1)?.onError?.();
+        keyedSends.at(-1)?.outcome.onRefused?.();
 
+        expect(keyedSends.at(-1)?.body).toEqual({ code: "secret-token" });
         expect(actions.answer.code).toBe("");
+    });
+
+    it("sends nothing for a second code or start while one is on its way", () => {
+        const { actions } = mountActions();
+        actions.answer.code = "first";
+        const before = keyedSends.length;
+
+        actions.send("attempt-1");
+        actions.send("attempt-1");
+        actions.begin("claude", "oauth");
+        actions.begin("claude", "oauth");
+
+        expect(keyedSends).toHaveLength(before + 2);
     });
 });

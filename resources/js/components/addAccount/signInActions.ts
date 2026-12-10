@@ -1,10 +1,11 @@
 import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
 import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/routes/accounts";
 import { router, useForm, usePage } from "@inertiajs/vue3";
+import { useKeyedForm } from "@shared/keyedPost";
 import type { Ref } from "vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { challengeReadFor, isLiveStatus } from "./signIn";
-import type { ReceiptTarget } from "./signIn";
+import type { ChallengeRead, ReceiptTarget } from "./signIn";
 import type { SignInChallenge } from "./signIn";
 
 /**
@@ -18,10 +19,12 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         preserveScroll: true,
         preserveState: true,
     };
-    const start = useForm({ method: "" });
-    const again = useForm({});
+    const starting = useKeyedForm();
+    const replying = useKeyedForm();
     const cancelling = useForm({});
-    const reply = useForm({ code: "" });
+    // The typed code or secret lives on the keyed form itself, so its busy state is the wizard's pending state.
+    const reply = replying.form;
+    reply.code = "";
     const challenge = ref<SignInChallenge>({ address: null, code: null });
     const page = usePage();
 
@@ -32,10 +35,10 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     const isReplyLost = ref(false);
 
     /**
-     * How the last challenge read went: still reading, read, failed to reach the journal (Retry), or refused because
-     * the reader may no longer see the sign-in, which clears every private field and challenge at once.
+     * How the last challenge read went: reading, read, a Retry state (unreachable, refused or unreadable), or denied
+     * because the reader may no longer see the sign-in, which clears every private field and challenge at once.
      */
-    const challengeRead = ref<"reading" | "read" | "failed" | "denied">("reading");
+    const challengeRead = ref<"reading" | ChallengeRead["status"]>("reading");
 
     /**
      * A start whose reply was lost, of a new account or of an account again: its request key is read back until the
@@ -45,7 +48,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     const isReconnecting = ref(false);
     const reconnected = ref<SignInReceiptData | null>(null);
     let lastStart: {
-        key: string;
         target: ReceiptTarget;
         method: SignInMethod | null;
         isAbsent: boolean;
@@ -73,18 +75,20 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
 
         if (receipt.status === "started") {
             reconnected.value = receipt;
+            void starting.retry();
 
             return;
         }
 
         if (receipt.status === "refused") {
-            start.setError("method", receipt.refusal ?? "The sign-in could not start.");
+            void starting.retry();
+            starting.form.setError("method", receipt.refusal ?? "The sign-in could not start.");
 
             return;
         }
 
         lastStart.isAbsent = true;
-        start.setError("method", "The sign-in did not start. Continue to try again.");
+        starting.form.setError("method", "The sign-in did not start. Continue to try again.");
     }
 
     /**
@@ -112,8 +116,8 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
             return;
         }
 
-        if (read.status === "failed") {
-            challengeRead.value = "failed";
+        if (read.status !== "read") {
+            challengeRead.value = read.status;
 
             return;
         }
@@ -144,7 +148,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         forgetChallenge();
         isReplyLost.value = false;
         challengeRead.value = "reading";
-        reply.reset();
+        reply.code = "";
         reply.clearErrors();
     }
 
@@ -180,37 +184,45 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     });
 
     /**
-     * The request key a start goes under: the key of the same start the receipt shows never happened, else a new one.
+     * Sends a start through the keyed form, which owns its key. The same start the receipt showed never happened is
+     * sent again by the form's retry; a start whose reply is lost reconnects through the receipt of the form's key.
      */
-    function keyFor(target: ReceiptTarget, method: SignInMethod | null): string {
+    function startWith(
+        route: Parameters<typeof starting.send>[0],
+        body: Record<string, string>,
+        target: ReceiptTarget,
+        method: SignInMethod | null,
+    ): void {
         const isRetry =
             lastStart?.isAbsent === true &&
             JSON.stringify(lastStart.target) === JSON.stringify(target) &&
             lastStart.method === method;
-        const key = isRetry && lastStart !== null ? lastStart.key : crypto.randomUUID();
-        lastStart = { key, target, method, isAbsent: false };
 
-        return key;
-    }
+        if (isRetry && starting.uncertain.value !== undefined) {
+            lastStart = { target, method, isAbsent: false };
+            starting.form.clearErrors();
+            void starting.retry();
 
-    /**
-     * The visit options of a start under its key: a reply that never comes reconnects through the receipt.
-     */
-    function startOptions(key: string, target: ReceiptTarget) {
-        let isReplied = false;
+            return;
+        }
 
-        return {
-            ...keepWizard,
-            headers: { "Idempotency-Key": key },
-            onSuccess: () => (isReplied = true),
-            onError: () => (isReplied = true),
-            onFinish: () => {
-                if (!isReplied && lastStart?.key === key) {
+        if (starting.busy.value) return;
+
+        lastStart = { target, method, isAbsent: false };
+        starting.send(
+            route,
+            body,
+            {
+                onUncertain: () => {
+                    const lost = starting.uncertain.value;
+                    if (lost === undefined) return;
+
                     isReconnecting.value = true;
-                    reconnect(key, target);
-                }
+                    reconnect(lost.key, target);
+                },
             },
-        };
+            keepWizard.only,
+        );
     }
 
     /**
@@ -219,11 +231,8 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     function begin(driver: string, method: SignInMethod): void {
         forgetChallenge();
         reconnected.value = null;
-        start.clearErrors();
-        const target = { driver };
-        const key = keyFor(target, method);
 
-        start.transform(() => ({ driver, method })).submit(startSignIn(), startOptions(key, target));
+        startWith(startSignIn(), { driver, method }, { driver }, method);
     }
 
     /**
@@ -232,38 +241,41 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     function beginAgain(accountId: string): void {
         forgetChallenge();
         reconnected.value = null;
-        const target = { account: accountId };
 
-        again.submit(signInAgain({ account: accountId }), startOptions(keyFor(target, null), target));
+        startWith(signInAgain({ account: accountId }), {}, { account: accountId }, null);
     }
 
     /**
      * Sends the code from the provider's page, or the token or key, that the attempt waits for.
      */
     function send(attemptId: string): void {
-        let isReplied = false;
+        if (replying.busy.value) {
+            if (replying.uncertain.value !== undefined) void replying.retry();
+
+            return;
+        }
+
         isReplyLost.value = false;
 
         // A sent code or secret is never kept: it clears on success, on a refusal and on a lost reply alike.
-        reply.submit(submitCode({ attempt: attemptId }), {
-            ...keepWizard,
-            headers: { "Idempotency-Key": crypto.randomUUID() },
-            onSuccess: () => {
-                isReplied = true;
-                reply.reset();
-            },
-            onError: () => {
-                isReplied = true;
-                reply.reset("code");
-            },
-            onFinish: () => {
-                if (!isReplied) {
-                    reply.reset("code");
+        replying.send(
+            submitCode({ attempt: attemptId }),
+            { code: reply.code },
+            {
+                onAccepted: () => {
+                    reply.code = "";
+                },
+                onRefused: () => {
+                    reply.code = "";
+                },
+                onUncertain: () => {
+                    reply.code = "";
                     isReplyLost.value = true;
                     router.reload(keepWizard);
-                }
+                },
             },
-        });
+            keepWizard.only,
+        );
     }
 
     /**
@@ -286,8 +298,8 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     }
 
     return {
-        start,
-        again,
+        start: starting.form,
+        again: starting.form,
         cancelling,
         answer: reply,
         challenge,

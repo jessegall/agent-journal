@@ -4,6 +4,7 @@ export type CredentialServiceOperation = 'seal' | 'erase' | 'repositories' | 've
 export type CredentialServiceRefusal = 'token_refused' | 'token_unanswered' | 'unreadable';
 export type CredentialSource = 'pasted-token' | 'device-login' | 'cli-handover';
 export type DeviceLoginCode = {
+readonly attemptId: string,
 readonly userCode: string,
 readonly verificationAddress: string,
 readonly waitSeconds: number,

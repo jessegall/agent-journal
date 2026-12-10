@@ -78,11 +78,11 @@ final readonly class OccurrenceSelection
      *
      * @return list<string>
      */
-    private function recordIds(string $field, int $idCount): array
+    private function recordIds(string $field, int $count): array
     {
         $listed = array_values($this->request->array($field));
 
-        if (! self::isAdmittedList($listed, $idCount)) {
+        if (! self::isAdmittedList($listed, $count)) {
             return [];
         }
 
@@ -92,14 +92,14 @@ final readonly class OccurrenceSelection
     /**
      * @param  list<mixed>  $listed
      */
-    private static function isAdmittedList(array $listed, int $idCount): bool
+    private static function isAdmittedList(array $listed, int $count): bool
     {
-        if (count($listed) > self::MOST_OCCURRENCES) {
+        if (self::isTooLong($listed)) {
             return false;
         }
 
         foreach ($listed as $entry) {
-            if (! self::isRecordId($entry, $idCount)) {
+            if (! self::isRecordId($entry, $count)) {
                 return false;
             }
         }
@@ -107,7 +107,15 @@ final readonly class OccurrenceSelection
         return true;
     }
 
-    private static function isRecordId(mixed $entry, int $idCount): bool
+    /**
+     * @param  list<mixed>  $listed
+     */
+    private static function isTooLong(array $listed): bool
+    {
+        return count($listed) > self::MOST_OCCURRENCES;
+    }
+
+    private static function isRecordId(mixed $entry, int $count): bool
     {
         if (! is_string($entry)) {
             return false;
@@ -115,6 +123,6 @@ final readonly class OccurrenceSelection
 
         $ids = explode('_', $entry);
 
-        return count($ids) === $idCount && array_all($ids, Str::isUlid(...));
+        return count($ids) === $count && array_all($ids, Str::isUlid(...));
     }
 }

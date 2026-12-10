@@ -7,7 +7,6 @@ import type { DraftEditorSectionData } from "@generated/types/documents";
 import { saveDraft, closeDraft } from "@generated/routes/documents";
 import { useRecordProps } from "@shared/useRecordQuery";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import CopyButton from "@components/button/CopyButton.vue";
@@ -62,7 +61,7 @@ watch(
 function save(): void {
     if (isBusy.value || unconfirmed.value) return;
 
-    saving.send(saveDraft({ document: props.number }), form.data(), newRequestId(), {
+    saving.send(saveDraft({ document: props.number }), form.data(), {
         onAccepted: () => form.defaults(),
         onUncertain: () => undefined,
     }, recordProps);
@@ -71,7 +70,7 @@ function save(): void {
 function close(): void {
     if (isBusy.value || unconfirmed.value) return;
 
-    closing.send(closeDraft({ document: props.number }), { token: form.token, version: form.version }, newRequestId(), {
+    closing.send(closeDraft({ document: props.number }), { token: form.token, version: form.version }, {
         onUncertain: () => undefined,
     });
 }

@@ -10,7 +10,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A resolver resolves a value and never wraps it: the #[Resolver] attribute reads the prop type the property's type
+ * A resolver resolves a value and never wraps it: the #[DataResolver] attribute reads the prop type the property's type
  * names (InertiaLazy, MergeProp, OnceProp and the like) and wraps the value itself (owner 52592, 52593, 52596, 52672).
  */
 final class ResolverValuesTest extends TestCase

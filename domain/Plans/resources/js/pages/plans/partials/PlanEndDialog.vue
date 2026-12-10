@@ -47,7 +47,6 @@ async function send(): Promise<void> {
     keyed.send(
         (props.change === "cancel" ? cancelRoute : finishRoute).url({ plan: props.number }),
         { revision: String(props.revision), state: props.state, text: text.value },
-        crypto.randomUUID(),
         {
             onAccepted: () => emit("close"),
             onRefused: (message) => {

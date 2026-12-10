@@ -84,6 +84,15 @@ function send(): void {
     props.actions.send(props.attempt.id);
 }
 
+const challengeProblems: Partial<Record<string, string>> = {
+    failed: "Could not reach the journal for this sign-in. It keeps waiting.",
+    validation: "The journal refused this read of the sign-in. It keeps waiting.",
+    invalid: "The journal sent an answer this form could not read. It keeps waiting.",
+};
+
+/** The Retry state of the last challenge read, in words; a read that worked or still runs has none. */
+const challengeProblem = computed(() => challengeProblems[props.actions.challengeRead.value]);
+
 const openLink =
     "inline-flex h-6 items-center rounded-button border border-border-2 px-[9px] text-small text-text-2 hover:bg-hover hover:text-text";
 </script>
@@ -93,11 +102,9 @@ const openLink =
     <template v-if="endedText !== null">
         <CenteredState role="status"><OutcomeText>{{ endedText }}</OutcomeText></CenteredState>
     </template>
-    <template v-else-if="actions.challengeRead.value === 'failed'">
+    <template v-else-if="challengeProblem !== undefined">
         <CenteredState role="alert">
-            <p class="text-field text-text-2">
-                Could not reach the journal for this sign-in. It keeps waiting.
-            </p>
+            <p class="text-field text-text-2">{{ challengeProblem }}</p>
             <Button size="small" @click="actions.retryChallenge()">Retry</Button>
         </CenteredState>
     </template>

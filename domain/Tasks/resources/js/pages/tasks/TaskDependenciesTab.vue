@@ -3,8 +3,9 @@ import TitledSection from "@components/display/TitledSection.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { dateTime } from "@shared/format";
-import { Link, usePage, useRemember } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, ref, unref, useTemplateRef, watch } from "vue";
+import { Link } from "@inertiajs/vue3";
+import { useRememberedReference } from "@shared/scopedHistoryKey";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch, watchEffect } from "vue";
 import Button from "@components/button/Button.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
@@ -20,9 +21,8 @@ import HintText from "@components/Text/HintText.vue";
  * when the domain allows them, each in a dialog.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: TaskPageTargetData; waitActions: TaskDependencyActionsData }>();
-const page = usePage();
-const followed = useRemember({ task: "" }, `wait-focus:${page.props.viewer.id}:${page.props.selectedProject}:${props.target.number}`);
+const props = defineProps<{ target: TaskPageTargetData; waitActions: TaskDependencyActionsData; historyKey: string }>();
+const followed = useRememberedReference({ task: "" }, props.historyKey);
 const actions = computed(() => props.waitActions);
 
 const dialog = ref<{ change: "add" | "remove" | "skip"; prerequisite: string | undefined } | null>(null);
@@ -67,18 +67,28 @@ onMounted(() => {
     }
 });
 
-watch(shown, async (waits) => {
-    const focus = unref(followed);
+// A followed link takes the focus once the waits show it, and the memory is cleared only when it did.
+watchEffect(async () => {
+    const target = followed.value.task;
+    const dependencies = shown.value;
 
-    if (waits === undefined || focus.task === "") return;
+    if (!target || !dependencies) return;
+
+    if (![...dependencies.waitsFor, ...dependencies.holdsUp].some((item) => item.number === target)) {
+        followed.value.task = "";
+
+        return;
+    }
 
     await nextTick();
-    const link = Array.from(list.value?.querySelectorAll<HTMLAnchorElement>("a[data-task-number]") ?? [])
-        .find((item) => item.dataset.taskNumber === focus.task);
 
-    focus.task = "";
+    if (followed.value.task !== target || shown.value !== dependencies) return;
+
+    const link = list.value?.querySelector<HTMLAnchorElement>(`a[data-task-number="${CSS.escape(target)}"]`);
     link?.focus();
-}, { immediate: true });
+
+    if (link && document.activeElement === link) followed.value.task = "";
+});
 
 function stateText(item: TaskDependencyItemData): string {
     return item.status === undefined ? "" : taskStateLook[item.status].label;
@@ -150,7 +160,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskDependencyItemData)
                                             :href="taskRoute.url({ task: item.number ?? '' })"
                                             :data-task-number="item.number"
                                             class="text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text [overflow-wrap:anywhere]"
-                                            @click="unref(followed).task = item.number ?? ''"
+                                            @click="followed.task = item.number ?? ''"
                                             >Task {{ item.number }} · {{ item.title }}</Link
                                         >
                                         <span class="text-text-3">{{ stateText(item) }}</span>

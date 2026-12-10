@@ -2,7 +2,9 @@
 import { approveShareRequest, createShare, saveSharePreview } from "@generated/routes/sharing";
 import type { SharePreviewData } from "@generated/types/sharing";
 import { useForm } from "@inertiajs/vue3";
+import { useKeyedForm } from "@shared/keyedPost";
 import Button from "@components/button/Button.vue";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
 import { withChoice } from "@shared/choices";
 import FormErrors from "@components/form/FormErrors.vue";
 import Select from "@components/form/Select.vue";
@@ -47,34 +49,22 @@ const durations = [
 
 const minutes = ref<number>(10080);
 
-const confirm = useForm({ previewId: "", previewDigest: "", minutes: 10080 });
-const confirmationKeys = new Map<string, string>();
-
-/**
- * One key for one confirmation: the same saved preview sent to the same address for the same duration.
- */
-function keyOf(previewId: string, url: string, duration: number): string {
-    const confirmation = `${previewId} ${url} ${duration}`;
-    const known = confirmationKeys.get(confirmation) ?? crypto.randomUUID();
-    confirmationKeys.set(confirmation, known);
-
-    return known;
-}
+const confirming = useKeyedForm();
 
 function confirmTo(url: string): void {
     const saved = data.value.savedPreview;
 
-    if (saved === undefined || confirm.processing) {
+    if (saved === undefined) {
         return;
     }
 
-    confirm.previewId = saved.id;
-    confirm.previewDigest = saved.digest;
-    confirm.minutes = minutes.value;
-    confirm.post(url, {
-        headers: { "Idempotency-Key": keyOf(saved.id, url, minutes.value) },
-        preserveScroll: true,
-    });
+    if (confirming.busy.value) {
+        if (confirming.uncertain.value !== undefined) void confirming.retry();
+
+        return;
+    }
+
+    confirming.send(url, { previewId: saved.id, previewDigest: saved.digest, minutes: minutes.value }, {});
 }
 </script>
 
@@ -114,7 +104,7 @@ function confirmTo(url: string): void {
                     <template v-if="data.liveShare === undefined">
                         <Button
                             type="button"
-                            :disabled="confirm.processing"
+                            :disabled="confirming.form.processing"
                             @click="confirmTo(createShare.url({ reference: encodeURIComponent(data.rootReference) }))"
                             >Share</Button
                         >
@@ -122,20 +112,21 @@ function confirmTo(url: string): void {
                     <template v-else>
                         <UpdateLiveShareButton
                             :live-share="data.liveShare"
-                            :processing="confirm.processing"
+                            :processing="confirming.form.processing"
                             @confirm-to="confirmTo"
                         />
                     </template>
                     <template v-for="proposal in data.openProposals" :key="proposal.id">
                         <Button
                             type="button"
-                            :disabled="confirm.processing"
+                            :disabled="confirming.form.processing"
                             @click="confirmTo(approveShareRequest.url({ share: proposal.id }))"
                             >Approve proposal {{ proposal.number }}</Button
                         >
                     </template>
                 </div>
-                <FormErrors :errors="confirm.errors" />
+                <FormErrors :errors="confirming.form.errors" />
+                <ReceiptRecovery :action="confirming" />
             </section>
         </template>
         <form class="flex gap-2" @submit.prevent="save">

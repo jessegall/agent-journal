@@ -8,14 +8,14 @@ import ListPageItem from "@components/list/ListPageItem.vue";
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import SearchField from "@components/form/SearchField.vue";
 import type { AgentRecordListData, AgentItemPageData } from "@/generated/types/agents";
-import type { AgentPageTargetData } from "@/generated/types/core";
+import type { AgentHeaderData } from "@/generated/types/core";
 
 /**
  * A tab of an agent's page that lists the records of one list, such as its tasks: the page sends the first page,
  * Inertia's infinite scroll adds the next as the list reaches its end, and a search starts the list over.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: AgentPageTargetData; list: AgentRecordListData; records: AgentItemPageData }>();
+const props = defineProps<{ agent: AgentHeaderData; list: AgentRecordListData; records: AgentItemPageData }>();
 
 const page = usePage();
 const words = ref(props.records.search);
@@ -88,7 +88,7 @@ onScopeDispose(() => {
         </template>
         <InfiniteScroll
             v-if="ready && page.scrollProps?.records"
-            :key="`${target.id}:${list.key}:${records.search}`"
+            :key="`${agent.id}:${list.key}:${records.search}`"
             data="records"
             :params="nextOptions"
             only-next

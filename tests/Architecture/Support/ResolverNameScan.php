@@ -20,7 +20,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Each page property filled by #[Resolver(...)], with whether the resolver is named, with DataResolver at its end, for
+ * Each page property filled by #[DataResolver(...)], with whether the resolver is named, with DataResolver at its end, for
  * the property's type without Data, Resource or Dto, or for the property's name, which may open with words of the
  * page's name.
  *
@@ -132,7 +132,7 @@ final readonly class ResolverNameScan extends ArchitectureValidator
     }
 
     /**
-     * The short name of the resolver the holder's #[Resolver(...)] names, empty when it has none.
+     * The short name of the resolver the holder's #[DataResolver(...)] names, empty when it has none.
      */
     private static function resolverOf(Param|Property $holder): string
     {

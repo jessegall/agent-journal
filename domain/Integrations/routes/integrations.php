@@ -7,6 +7,7 @@ use App\Http\Handover\OneTimeCode;
 use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\CancelGithubCloneController;
+use Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
 use Domain\Integrations\Http\Controllers\ConnectLocalGithubController;
 use Domain\Integrations\Http\Controllers\DisconnectGithubController;
@@ -45,6 +46,10 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
 
     Route::post('integrations/github/sign-in/poll', PollGithubDeviceLoginController::class)
         ->name('integrations.github-sign-in-poll')
+        ->middleware(['can:read,'.Account::class, 'throttle:30,1'])->block();
+
+    Route::post('integrations/github/sign-in/cancel', CancelGithubDeviceLoginController::class)
+        ->name('integrations.github-sign-in-cancel')
         ->middleware(['can:read,'.Account::class, 'throttle:30,1'])->block();
 
     Route::post('integrations/github/handovers', IssueGithubHandoverController::class)

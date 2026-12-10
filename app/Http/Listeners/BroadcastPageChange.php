@@ -41,55 +41,39 @@ final readonly class BroadcastPageChange implements Listener
     public function handle(ClientUpdate $fact): Generator
     {
         $userIds = $this->userIds($fact);
-
-        $userCount = count($userIds);
-        $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => $userCount]);
+        $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => count($userIds)]);
 
         if (! IdList::hasAny($userIds)) {
             return;
         }
 
-        foreach ($this->updatesOf($fact, ...$userIds) as $update) {
-            yield $update;
+        foreach ($this->usersByListEvent($fact, $userIds) as $eventName => $users) {
+            yield new LiveValueInvalidated($eventName, $users);
         }
-    }
-
-    /**
-     * The events of one fact: the lists it changed, then its live value, or its run and the agents' activity.
-     *
-     * @param  string|list<string>  ...$userIds
-     * @return list<LiveValueInvalidated|RunOutputChanged|AgentActivityChanged>
-     */
-    private function updatesOf(ClientUpdate $fact, array|string ...$userIds): array
-    {
-        $flatIds = IdList::flatten($userIds);
-        $updates = $this->listInvalidations($fact, $flatIds);
 
         if ($this->isLiveValueChanged($fact)) {
-            $updates[] = new LiveValueInvalidated($fact->eventName(), $flatIds, $this->payloadOf($fact));
+            yield new LiveValueInvalidated($fact->eventName(), $userIds, $this->payloadOf($fact));
 
-            return $updates;
+            return;
         }
 
         if (self::isRunUpdate($fact)) {
-            $updates[] = new RunOutputChanged($fact->runId, $flatIds);
+            yield new RunOutputChanged($fact->runId, $userIds);
         }
 
         if (self::isActivityUpdate($fact)) {
-            $updates[] = new AgentActivityChanged($flatIds);
+            yield new AgentActivityChanged($userIds);
         }
-
-        return $updates;
     }
 
     /**
-     * One invalidation per list event, to the users admitted to that list: a user admitted to several lists the fact
-     * changed under one event name gets it once. A fact that names no list changes none.
+     * The users admitted to each list event the fact changed: a user admitted to several lists the fact changed
+     * under one event name is named once. A fact that names no list changes none.
      *
-     * @param  string|list<string>  ...$userIds
-     * @return list<LiveValueInvalidated>
+     * @param  list<string>  $userIds
+     * @return array<string, list<string>>
      */
-    private function listInvalidations(ClientUpdate $fact, array|string ...$userIds): array
+    private function usersByListEvent(ClientUpdate $fact, array $userIds): array
     {
         if (! $this->isListSubjectFact($fact)) {
             return [];
@@ -98,18 +82,12 @@ final readonly class BroadcastPageChange implements Listener
         $usersByEvent = [];
 
         foreach ($fact->listSubjects() as $subject) {
-            foreach ($this->lists->admittedTo($subject, ...$userIds) as $userId) {
+            foreach ($this->lists->admittedTo($subject, $userIds) as $userId) {
                 $usersByEvent[$subject->eventName()][$userId] = $userId;
             }
         }
 
-        $invalidations = [];
-
-        foreach ($usersByEvent as $eventName => $users) {
-            $invalidations[] = new LiveValueInvalidated($eventName, array_values($users));
-        }
-
-        return $invalidations;
+        return array_map(array_values(...), $usersByEvent);
     }
 
     /**
@@ -134,25 +112,33 @@ final readonly class BroadcastPageChange implements Listener
         return $this->inboxUserIds($fact);
     }
 
-    /** @phpstan-assert-if-true ListSubjectFact $fact */
+    /**
+     * @phpstan-assert-if-true ListSubjectFact $fact
+     */
     private function isListSubjectFact(ClientUpdate $fact): bool
     {
         return $fact instanceof ListSubjectFact;
     }
 
-    /** @phpstan-assert-if-true LiveValueChanged $fact */
+    /**
+     * @phpstan-assert-if-true LiveValueChanged $fact
+     */
     private function isLiveValueChanged(ClientUpdate $fact): bool
     {
         return $fact instanceof LiveValueChanged;
     }
 
-    /** @phpstan-assert-if-true InboxScopedFact $fact */
+    /**
+     * @phpstan-assert-if-true InboxScopedFact $fact
+     */
     private function isInboxScopedFact(ClientUpdate $fact): bool
     {
         return $fact instanceof InboxScopedFact;
     }
 
-    /** @phpstan-assert-if-true RunChanged $fact */
+    /**
+     * @phpstan-assert-if-true RunChanged $fact
+     */
     private static function isRunUpdate(ClientUpdate $fact): bool
     {
         return $fact instanceof RunChanged;

@@ -9,7 +9,6 @@ import Select from "@components/form/Select.vue";
 import { useAppContext } from "@shared/appContext";
 import type { NewChatPage } from "@generated/types/chat";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { startAgent } from "@generated/routes/chat";
 import { accountsPage } from "@shared/sessionStarts";
 import { newChat } from "@generated/routes/chat";
@@ -128,7 +127,6 @@ function start(): void {
             effort: selected.effort,
             ...projects.body.value,
         },
-        newRequestId(),
         {
             // A refusal's reason is a whole sentence, ending in its own stop.
             onRefused: (reason) => refuse(`${reason ?? "The chat could not be started."} Nothing was made.`),

@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The places where a resolver wraps its own value in a lazy or Inertia prop, and the #[Resolver] properties typed with
+ * The places where a resolver wraps its own value in a lazy or Inertia prop, and the #[DataResolver] properties typed with
  * a bare Lazy that does not say when the value is sent.
  *
  * @extends ArchitectureValidator<array{line: int, fault: string}>
@@ -74,7 +74,7 @@ final readonly class ResolverValueScan extends ArchitectureValidator
     }
 
     /**
-     * Whether the class is an attribute, such as the #[Resolver] attribute itself, which is the one place that wraps a
+     * Whether the class is an attribute, such as the #[DataResolver] attribute itself, which is the one place that wraps a
      * resolver's value.
      */
     private static function isAttribute(Class_ $class): bool
@@ -100,7 +100,7 @@ final readonly class ResolverValueScan extends ArchitectureValidator
         foreach (NodeIndex::find($class->stmts, self::isWrapping(...)) as $node) {
             $wraps[] = [
                 'line' => $node->getStartLine(),
-                'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it',
+                'fault' => 'a resolver returns the value; the #[DataResolver] attribute wraps it',
             ];
         }
 

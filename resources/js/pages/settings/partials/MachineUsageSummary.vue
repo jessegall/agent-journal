@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import Meter from "@components/display/Meter.vue";
-import type { ServicesPageData } from "@generated/types/settings";
+import type { MachineUsage } from "@generated/types/core";
 
-defineProps<{ machine: NonNullable<ServicesPageData["machine"]> }>();
+defineProps<{ machine: MachineUsage }>();
 
 function gigabytes(bytes: number): string {
     return `${(bytes / 1_000_000_000).toFixed(1)} GB`;

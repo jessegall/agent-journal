@@ -71,6 +71,7 @@ final readonly class InstallationChangePublisher
     private function serviceStates(): array
     {
         $serviceStates = [];
+        $machine = $this->services->summary()->machine?->toArray();
 
         foreach (ServiceGroup::cases() as $group) {
             $report = $this->services->of($group);
@@ -81,7 +82,7 @@ final readonly class InstallationChangePublisher
                 $report->isAvailable,
                 $report->observedAt,
                 $states,
-                $report->machine?->toArray(),
+                $machine,
             ];
         }
 

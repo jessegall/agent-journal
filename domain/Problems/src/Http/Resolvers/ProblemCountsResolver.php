@@ -14,6 +14,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\Scopes\PageScope;
 use Domain\Problems\Dtos\Support\ProblemCountSelection;
+use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\ProblemChangeResolver;
@@ -22,13 +23,15 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOption\Option;
 
 /**
- * The closed and ignored problem counts an owner's console shows, with the sequence of the newest change.
+ * The open, closed and ignored problem counts an owner's console shows, with the sequence of the newest change.
  *
- * @extends AbstractResolver<array{cleared: int, fixed: int, ignored: int, transitionSequence: int}>
+ * @extends AbstractResolver<array{errors: int, warnings: int, cleared: int, fixed: int, ignored: int, transitionSequence: int}>
  */
 final class ProblemCountsResolver extends AbstractResolver
 {
     /**
+     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $errors
+     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $warnings
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $cleared
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $fixed
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $ignored
@@ -37,6 +40,26 @@ final class ProblemCountsResolver extends AbstractResolver
     public function __construct(
 
         // ----------[ Resolvers ]----------
+
+        #[Paged, Scoped(
+            ProblemResolver::ACTIVE,
+            ProblemResolver::OPEN,
+            ProblemResolver::SHOWN_TO,
+            ProblemResolver::OF_SEVERITY,
+            ProblemSeverity::Error,
+            new PageScope('page'),
+        )]
+        private readonly ProblemResolver $errors,
+
+        #[Paged, Scoped(
+            ProblemResolver::ACTIVE,
+            ProblemResolver::OPEN,
+            ProblemResolver::SHOWN_TO,
+            ProblemResolver::OF_SEVERITY,
+            ProblemSeverity::Warning,
+            new PageScope('page'),
+        )]
+        private readonly ProblemResolver $warnings,
 
         #[Paged, Scoped(ProblemResolver::CLOSED_AS_CLEARED, new PageScope('page'))]
         private readonly ProblemResolver $cleared,
@@ -65,13 +88,15 @@ final class ProblemCountsResolver extends AbstractResolver
     }
 
     /**
-     * @return array{cleared: int, fixed: int, ignored: int, transitionSequence: int}
+     * @return array{errors: int, warnings: int, cleared: int, fixed: int, ignored: int, transitionSequence: int}
      */
     protected function resolveValue(): array
     {
         $newest = $this->change->resolve();
 
         return [
+            'errors' => $this->errors->resolve()->total(),
+            'warnings' => $this->warnings->resolve()->total(),
             'cleared' => $this->cleared->resolve()->total(),
             'fixed' => $this->fixed->resolve()->total(),
             'ignored' => $this->ignored->resolve()->total(),

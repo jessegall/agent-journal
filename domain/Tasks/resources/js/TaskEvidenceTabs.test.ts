@@ -91,10 +91,21 @@ describe("TaskLogsTab", () => {
             .findAll("button")
             .find((button) => button.text() === "Show older")
             ?.trigger("click");
-        expect(scrollFetches).toEqual(["olderLogs"]);
+        expect(scrollFetches).toEqual([]);
+        expect(reloads.at(-1)?.data).toEqual({ logs_before: "2,0" });
+        expect(reloads.at(-1)?.callbacks).toMatchObject({ only: ["olderLogs"] });
         await view.setProps({
-            olderLogs: { before: "2,0", entries: [entry("1", 5, "First."), entry("2", 5, "Second.")] },
+            olderLogs: {
+                before: "2,0",
+                entries: [entry("1", 5, "First."), entry("2", 5, "Second.")],
+                olderBefore: "1,0",
+            },
         });
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Show older")
+            ?.trigger("click");
+        expect(scrollFetches).toEqual(["olderLogs"]);
 
         await view.setProps({
             logs: {
@@ -108,6 +119,20 @@ describe("TaskLogsTab", () => {
 
         await pending?.trigger("click");
         expect(view.findAll('ol[aria-label="Log entries"] li')).toHaveLength(4);
+    });
+});
+
+describe("TaskLogsTab without an older cursor", () => {
+    it("disables Show older when the head has no older cursor", async () => {
+        const view = mount(TaskLogsTab, { props: { logs: undefined } });
+        await view.setProps({
+            logs: { newest: { before: "", entries: [entry("1", 5, "Only.")] } } as TaskLogsData,
+            olderLogs: { before: "", entries: [] },
+        });
+
+        const older = view.findAll("button").find((button) => button.text() === "Show older");
+
+        expect(older?.attributes("disabled")).toBeDefined();
     });
 });
 

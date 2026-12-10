@@ -17,7 +17,9 @@ use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;
+use App\Http\Requests\Services\Data\ServiceCountData;
 use App\Http\Requests\Services\Data\ServicesPageData;
+use App\Http\Requests\Services\Data\ServiceSummaryData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Models\SettingsRecord;
@@ -104,6 +106,8 @@ final class SettingPageCatalogue implements NavigationProvider, TypeProvider
             ServiceLogInput::class,
             ServiceListItemData::class,
             ServicesPageData::class,
+            ServiceCountData::class,
+            ServiceSummaryData::class,
         ];
     }
 

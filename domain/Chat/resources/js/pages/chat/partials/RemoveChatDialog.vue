@@ -4,7 +4,6 @@ import Dialog from "@components/dialog/Dialog.vue";
 import { remove as removeChat } from "@generated/routes/chat";
 import { useAppContext } from "@shared/appContext";
 import { useKeyedForm } from "@shared/keyedPost";
-import { newRequestId } from "@shared/requestId";
 import { ref } from "vue";
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";
 import { useOpenChats } from "../../../composables/useOpenChats";
@@ -18,7 +17,6 @@ const emit = defineEmits<{ close: [] }>();
 const { viewer } = useAppContext();
 const drafts = useMessageDrafts();
 const { form, send, retry, uncertain, checkingReceipt } = useKeyedForm();
-let requestKey = newRequestId();
 const refusal = ref<string>();
 
 function remove(): void {
@@ -36,7 +34,7 @@ function remove(): void {
     const inboxId = props.inboxId;
     const agentIds = props.agentIds;
 
-    send(removeChat(), { inboxId }, requestKey, {
+    send(removeChat(), { inboxId }, {
         onAccepted: () => {
             drafts.purgeChat(inboxId);
             useOpenChats(viewer.value.id ?? "guest").discard(agentIds);
@@ -44,7 +42,6 @@ function remove(): void {
         },
         onRefused: (reason) => {
             refusal.value = reason ?? undefined;
-            requestKey = newRequestId();
         },
         onUncertain: () => {
             refusal.value = "The journal did not confirm the chat removal.";

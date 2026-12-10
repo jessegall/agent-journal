@@ -25,10 +25,11 @@ const props = defineProps<{
     olderLogs?: TaskStreamPageData;
     foundLog?: SelectedTaskLogData | null;
 }>();
-const { logs, entries, open, revealWaiting, retry, failed, refused } = useTaskLogs(
+const { logs, entries, open, firstOlder, revealWaiting, retry, failed, refused } = useTaskLogs(
     () => props.logs,
     () => props.olderLogs,
 );
+const hasOlder = computed(() => (props.olderLogs?.entries.length ?? 0) > 0);
 const scrollRequest = { onNetworkError: failed, onHttpException: refused };
 /** The search-opened line, shown only while this task's logs may be read. */
 const found = computed(() => (logs.status === "restricted" ? undefined : props.foundLog?.entry));
@@ -83,7 +84,19 @@ function changeText(entry: TaskStreamEntryData): string {
             <p class="text-body text-text-3">No log entries yet</p>
         </template>
         <template v-if="entries.length > 0">
-            <InfiniteScroll v-if="olderLogs" data="olderLogs" :params="scrollRequest" manual only-previous preserve-url>
+            <template v-if="!hasOlder">
+                <div>
+                    <Button
+                        size="small"
+                        variant="bordered"
+                        :disabled="logs.olderBefore === undefined"
+                        @click="firstOlder"
+                    >
+                        Show older
+                    </Button>
+                </div>
+            </template>
+            <InfiniteScroll v-if="hasOlder" data="olderLogs" :params="scrollRequest" manual only-previous preserve-url>
                 <template #previous="{ fetch, hasMore, loading }">
                     <div v-if="hasMore">
                         <Button size="small" variant="bordered" :pending="loading" @click="fetch">Show older</Button>

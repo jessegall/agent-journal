@@ -4,36 +4,36 @@ import ListSkeleton from "@components/list/ListSkeleton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceList from "./ChoiceList.vue";
-import type { ScriptTemplateChoice, ScriptTemplateChoiceList } from "@generated/types/scripts";
+import PagerStep from "@components/list/PagerStep.vue";
+import type { SavedTemplatesData, ScriptTemplateChoice } from "@generated/types/scripts";
 import type { TemplateInsertion } from "@generated/types/scripts";
-import { Link, router } from "@inertiajs/vue3";
-import { computed, onMounted, ref } from "vue";
+import { router, useProp } from "@inertiajs/vue3";
+import { computed, onMounted, ref, watch, watchEffect } from "vue";
 
 const props = defineProps<{
-    choices?: ScriptTemplateChoiceList;
     texts: Record<string, string>;
     busy: boolean;
     error: string;
 }>();
 const emit = defineEmits<{ close: []; insert: [template: string, insertion: TemplateInsertion] }>();
-const search = ref("");
+const { value: saved } = useProp<SavedTemplatesData | undefined>("savedTemplates");
+const { value: examples } = useProp<ScriptTemplateChoice[] | undefined>("templateExamples");
 const selected = ref<string | null>(null);
 const loading = ref(false);
 const sections = computed(() => [
-    { label: props.texts.savedTemplates, options: (props.choices?.saved.data ?? []).map(optionOf) },
-    { label: props.texts.builtInTemplates, options: (props.choices?.examples ?? []).map(optionOf) },
+    { label: props.texts.savedTemplates, options: (saved.value?.saved.data ?? []).map(optionOf) },
+    { label: props.texts.builtInTemplates, options: (examples.value ?? []).map(optionOf) },
 ]);
 
 function optionOf(entry: ScriptTemplateChoice) {
     return { value: entry.key, label: entry.name, detail: entry.description };
 }
 
-function read(): void {
+function searchFor(words: string): void {
     loading.value = true;
-    selected.value = null;
     router.reload({
-        only: ["templates"],
-        data: { template_search: search.value, template_page: 1 },
+        only: ["savedTemplates", "templateExamples"],
+        data: { template_search: words, template_page: 1 },
         preserveErrors: true,
         onFinish: () => {
             loading.value = false;
@@ -41,12 +41,19 @@ function read(): void {
     });
 }
 
-function searchFor(words: string): void {
-    search.value = words;
-    read();
-}
+watch(
+    () => JSON.stringify([saved.value?.search, saved.value?.saved.meta.current_page]),
+    () => {
+        selected.value = null;
+    },
+);
 
-onMounted(() => read());
+watchEffect(() => {
+    const choices = [...(saved.value?.saved.data ?? []), ...(examples.value ?? [])];
+    if (!choices.some((choice) => choice.key === selected.value)) selected.value = null;
+});
+
+onMounted(() => searchFor(""));
 </script>
 
 <template>
@@ -55,7 +62,7 @@ onMounted(() => read());
             <template v-if="error">
                 <p class="text-small text-tone-danger" role="alert">{{ error }}</p>
             </template>
-            <template v-if="loading && !choices">
+            <template v-if="loading && !saved">
                 <SkeletonBar height="tall" />
                 <ListSkeleton variant="two" lead :label="texts.loadingTemplates" />
             </template>
@@ -70,23 +77,21 @@ onMounted(() => read());
                     @search="searchFor"
                 />
             </template>
-            <div v-if="choices" class="flex justify-between">
-                <Link
-                    v-if="choices.saved.meta.prev_page_url"
-                    :href="choices.saved.meta.prev_page_url"
-                    :only="['templates']"
-                    preserve-scroll
+            <div v-if="saved" class="flex justify-between">
+                <PagerStep
+                    v-if="saved.saved.meta.prev_page_url"
+                    :href="saved.saved.meta.prev_page_url"
+                    :only="['savedTemplates']"
                     preserve-state
-                    @click="selected = null"
-                >{{ texts.previousTemplates }}</Link>
-                <Link
-                    v-if="choices.saved.meta.next_page_url"
-                    :href="choices.saved.meta.next_page_url"
-                    :only="['templates']"
-                    preserve-scroll
+                    preserve-errors
+                >{{ texts.previousTemplates }}</PagerStep>
+                <PagerStep
+                    v-if="saved.saved.meta.next_page_url"
+                    :href="saved.saved.meta.next_page_url"
+                    :only="['savedTemplates']"
                     preserve-state
-                    @click="selected = null"
-                >{{ texts.nextTemplates }}</Link>
+                    preserve-errors
+                >{{ texts.nextTemplates }}</PagerStep>
             </div>
         </div>
         <template #footer>

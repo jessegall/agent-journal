@@ -2,7 +2,9 @@
 import Input from "@components/form/Input.vue";
 import { configureShareGateway } from "@generated/routes/sharing";
 import type { GatewayConfigureSectionData } from "@generated/types/sharing";
-import { useForm } from "@inertiajs/vue3";
+import ReceiptRecovery from "@components/form/ReceiptRecovery.vue";
+import { useKeyedForm } from "@shared/keyedPost";
+import { reactive } from "vue";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import Select from "@components/form/Select.vue";
@@ -15,7 +17,8 @@ import Toggle from "@components/form/Toggle.vue";
  */
 const props = defineProps<GatewayConfigureSectionData>();
 
-const form = useForm({
+const action = useKeyedForm();
+const form = reactive({
     gatewayKey: props.gatewayKeys[0] ?? "",
     executableVersion: "",
     providerHost: "",
@@ -26,14 +29,21 @@ const form = useForm({
 });
 
 function configure(): void {
-    form.transform((data) => ({
-        ...data,
-        secrets: data.secrets.filter((secret) => secret.name !== ""),
-    })).post(configureShareGateway.url(), {
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-        preserveScroll: true,
-        onSuccess: () => form.secrets.forEach((secret) => (secret.value = "")),
-    });
+    if (action.uncertain.value !== undefined) {
+        void action.retry();
+
+        return;
+    }
+
+    if (action.busy.value) {
+        return;
+    }
+
+    action.send(
+        configureShareGateway(),
+        { ...form, secrets: form.secrets.filter((secret) => secret.name !== "") },
+        { onAccepted: () => form.secrets.forEach((secret) => (secret.value = "")) },
+    );
 }
 
 function addSecret(): void {
@@ -79,7 +89,8 @@ function addSecret(): void {
                 >Make it the default once it is ready</span
             ></label
         >
-        <Button type="submit" :disabled="form.processing">Save gateway</Button>
-        <FormErrors :errors="form.errors" />
+        <Button type="submit" :disabled="action.busy.value">Save gateway</Button>
+        <ReceiptRecovery :action="action" />
+        <FormErrors :errors="action.form.errors" />
     </form>
 </template>

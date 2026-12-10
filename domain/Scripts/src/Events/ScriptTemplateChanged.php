@@ -17,7 +17,9 @@ final readonly class ScriptTemplateChanged implements ClientUpdate, ListSubjectF
 {
     public function __construct(public RecordIdentity $template) {}
 
-    /** The templates list; shipped examples never change, so they need no event. */
+    /**
+     * The templates list; shipped examples never change, so they need no event.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::Templates);

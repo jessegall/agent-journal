@@ -36,12 +36,21 @@ vi.mock("@shared/protectedView", () => ({
 }));
 
 vi.mock("@shared/liveConnection", () => ({ liveGeneration: ref(0) }));
-vi.mock("@shared/pageActions", () => ({ sendPageAction: vi.fn() }));
-vi.mock("@shared/requestId", () => {
-    let next = 0;
-
-    return { newRequestId: () => `read-${++next}` };
-});
+const sends: Array<{ body: Record<string, unknown>; only: string[] }> = [];
+const sending = ref(false);
+vi.mock("@shared/keyedPost", () => ({
+    useKeyedForm: () => ({
+        form: { processing: false, errors: {} },
+        uncertain: ref(undefined),
+        checkingReceipt: ref(false),
+        busy: sending,
+        retry: vi.fn(),
+        send: (_route: unknown, body: Record<string, unknown>, _outcome: unknown, only: string[]) => {
+            sends.push({ body, only });
+            sending.value = true;
+        },
+    }),
+}));
 vi.mock("@generated/routes/problems", () => ({
     change: () => ({}),
     help: () => ({}),
@@ -246,6 +255,17 @@ describe("the problems console reads", () => {
 
         expect(problems.notice.value).toBe("problems changed while you were away.");
         expect(problems.ping.value).toBe(false);
+    });
+
+    it("sends a write once through its keyed form and sends nothing while that write is busy", () => {
+        sends.length = 0;
+        sending.value = false;
+        const problems = useProblems();
+
+        problems.act("dismiss" as never, { id: "p1", version: 2 } as never);
+        problems.act("dismiss" as never, { id: "p1", version: 2 } as never);
+
+        expect(sends).toEqual([{ body: { action: "dismiss", id: "p1", version: 2 }, only: ["problemSummary"] }]);
     });
 
     it("sends the open group's section, zone and pinned local day with its continuation", () => {

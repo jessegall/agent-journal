@@ -9,7 +9,6 @@ use App\Inboxes\Contracts\ProblemHandoff;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\ActorNameRegistry;
@@ -27,9 +26,11 @@ use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Http\Resolvers\ProblemChangePageResolver;
 use Domain\Problems\Http\Resolvers\ProblemCountsResolver;
+use Domain\Problems\Http\Resolvers\ProblemListPageResolver;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resources\ProblemResource;
 use Domain\Problems\Support\ProblemAccess;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
@@ -53,11 +54,7 @@ final readonly class ProblemConsoleRead
     {
         $this->assertOwner();
 
-        $counts = [
-            'errors' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Error)->count(),
-            'warnings' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Warning)->count(),
-            ...ProblemCountsResolver::for($owner)->resolve(),
-        ];
+        $counts = ProblemCountsResolver::for($owner)->resolve();
 
         return ProblemSummaryData::from([
             ...$counts,
@@ -74,16 +71,9 @@ final readonly class ProblemConsoleRead
     public function console(ActorReference $owner, ProblemView $view): ProblemConsoleData
     {
         $this->assertOwner();
-        $items = Problem::query()->active();
-        $items = $this->items($view, $items, $owner);
+        $found = ProblemListPageResolver::ofConsole($owner, $view)->resolve();
 
-        if ($view->severity !== null) {
-            $items->ofSeverity($view->severity);
-        }
-
-        $items->newestFirst();
-
-        return $this->page($items, $view->section, $view->severity, $view->page, $owner);
+        return $this->page($found, $view->section, $view->severity, $view->page, $owner);
     }
 
     /**
@@ -95,16 +85,9 @@ final readonly class ProblemConsoleRead
     {
         $this->assertOwner();
 
-        if ($view->section === ProblemSection::Ignored) {
-            $hidden = Problem::query()->active()->hiddenFrom($owner)->newestFirst();
+        $found = ProblemListPageResolver::ofHistory($owner, $view)->resolve();
 
-            return $this->page($hidden, $view->section, null, $view->page, $owner);
-        }
-
-        $status = $view->section === ProblemSection::Fixed ? ProblemStatus::Fixed : ProblemStatus::Cleared;
-        $items = Problem::query()->closedAs($status);
-
-        return $this->closedHistory($items, $owner, $view);
+        return $this->page($found, $view->section, null, $view->page, $owner);
     }
 
     /**
@@ -140,17 +123,16 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @param  Builder<Problem>  $items
+     * @param  LengthAwarePaginator<int, Problem>  $found
      */
     private function page(
-        Builder $items,
+        LengthAwarePaginator $found,
         ProblemSection $section,
         ProblemSeverity|null $severity,
         ProblemPage $page,
         ActorReference $owner,
     ): ProblemConsoleData {
-        $found = $items->selectHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
-        $shown = $found->take(ProblemPage::SIZE)->values();
+        $shown = collect($found->items());
 
         return ProblemConsoleData::from([
             'section' => $section,
@@ -170,7 +152,9 @@ final readonly class ProblemConsoleRead
      */
     private function itemsOf(Collection $problems): array
     {
-        $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
+        $resources = $problems->map(fn (Problem $problem) => $problem->asResource());
+        $recipients = $resources->map(fn (ProblemResource $resource) => $resource->recipient())->filter();
+        $recipients = array_values($recipients->all());
         $names = ActorNameResolver::of($recipients)->resolve();
         $read = $this->read($problems);
 
@@ -182,11 +166,11 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @param  Collection<int, Problem>  $found
+     * @param  LengthAwarePaginator<int, Problem>  $found
      */
-    private function next(Collection $found, ProblemPage $page, ActorReference $owner): string|null
+    private function next(LengthAwarePaginator $found, ProblemPage $page, ActorReference $owner): string|null
     {
-        if ($found->count() <= ProblemPage::SIZE) {
+        if (! $found->hasMorePages()) {
             return null;
         }
 
@@ -219,7 +203,9 @@ final readonly class ProblemConsoleRead
 
     private static function isHandedOver(Problem $problem): bool
     {
-        return $problem->inbox_id !== null && $problem->handoff_message !== null;
+        $problemResource = $problem->asResource();
+
+        return $problemResource->inboxId !== null && $problemResource->messageId !== null;
     }
 
     /**
@@ -255,19 +241,6 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @param  JournalBuilder<Problem>  $items
-     * @return JournalBuilder<Problem>
-     */
-    private function items(ProblemView $view, JournalBuilder $items, ActorReference $owner): JournalBuilder
-    {
-        if ($view->section === ProblemSection::Ignored) {
-            return $items->hiddenFrom($owner);
-        }
-
-        return $items->shownTo($owner);
-    }
-
-    /**
      * @param  array<int, string>  $read
      */
     private function itemOf(
@@ -278,13 +251,12 @@ final readonly class ProblemConsoleRead
     ): ProblemListItemData {
         $problemResource = $problem->asResource();
 
-        $observation = $problem->observation;
-        $recipient = $problem->recipient();
+        $recipient = $problemResource->recipient();
         $inbox = $problemResource->inboxId;
 
         return ProblemListItemData::from([
             'id' => $problemResource->id,
-            'observation' => $observation,
+            'observation' => $problemResource->observation,
             'version' => $problemResource->version,
             'status' => $problemResource->status,
             'since' => $problemResource->since->utc()->toIso8601ZuluString(),
@@ -294,29 +266,11 @@ final readonly class ProblemConsoleRead
             'handoffUrl' => $this->handoffUrl($inbox),
             'hasHelp' => $isHelpAvailable && $problemResource->activeKey !== null,
             'isRecipientRead' => $recipient !== null && in_array(
-                "{$problem->handoff_message}|{$recipient->actorType()}|{$recipient->actorId()}",
+                "{$problemResource->messageId}|{$recipient->actorType()}|{$recipient->actorId()}",
                 $read,
                 true,
             ),
             'repairResult' => $problemResource->status === ProblemStatus::Fixed ? $problemResource->closedReason : null,
         ]);
-    }
-
-    /**
-     * @return Builder<Problem>
-     */
-    private function openShownTo(ActorReference $owner): Builder
-    {
-        return Problem::query()->active()->open()->shownTo($owner);
-    }
-
-    /** @param JournalBuilder<Problem> $items */
-    private function closedHistory(JournalBuilder $items, ActorReference $owner, ProblemHistoryView $view): ProblemConsoleData
-    {
-        if ($view->section === ProblemSection::Fixed) {
-            $items->closedSince($view->startOfDay(), $view->isOlder);
-        }
-
-        return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);
     }
 }

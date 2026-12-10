@@ -57,7 +57,7 @@ final class TurnRequest extends Data
      */
     public function inSession(AgentSession $session): self
     {
-        return self::from([...$this->toArray(), 'sessionId' => $session->id]);
+        return clone ($this, ['sessionId' => $session->id]);
     }
 
     /**

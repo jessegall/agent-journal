@@ -6,6 +6,7 @@ namespace App\Http\ChildPages;
 
 use App\Agents\Contracts\AgentRecordList;
 use App\Http\Layouts\Agents\AgentRecordsPageLayout;
+use App\Http\PagePropertySet;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\Contracts\PageActionSource;
@@ -16,7 +17,6 @@ use App\Http\Pages\ChildPages\Exceptions\ChildPageRefused;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\PageObject;
-use App\Http\PagePropertySet;
 use App\Support\Reflection\Reflector;
 use Closure;
 use PhpOption\Option;
@@ -40,16 +40,24 @@ final class ChildPageRegistry
      */
     private array $pagesByRoute = [];
 
-    /** @var array<string, class-string<ChildPageProvider>> */
+    /**
+     * @var array<string, class-string<ChildPageProvider>>
+     */
     private array $parentsByRoute = [];
 
-    /** @var array<string, list<class-string<PagePanel>>> */
+    /**
+     * @var array<string, list<class-string<PagePanel>>>
+     */
     private array $panels = [];
 
-    /** @var array<class-string<PageObject>, list<class-string<PageActionSource>>> */
+    /**
+     * @var array<class-string<PageObject>, list<class-string<PageActionSource>>>
+     */
     private array $actionSources = [];
 
-    /** @param Closure(class-string): object $make */
+    /**
+     * @param  Closure(class-string): object  $make
+     */
     public function __construct(private readonly Closure $make) {}
 
     /**
@@ -89,7 +97,9 @@ final class ChildPageRegistry
         $this->actionSources[$parent][] = $source;
     }
 
-    /** @param class-string<PageObject> $parent */
+    /**
+     * @param  class-string<PageObject>  $parent
+     */
     public function actionsOf(string $parent, string $targetId): PageActionSetData
     {
         $actions = [];
@@ -124,7 +134,9 @@ final class ChildPageRegistry
         $this->pagesByRoute[$child::route()] = $child;
     }
 
-    /** @param class-string<ChildPageProvider> $parent */
+    /**
+     * @param  class-string<ChildPageProvider>  $parent
+     */
     public function registerParentRoute(string $parent, string $route): void
     {
         $this->parentsByRoute[$route] = $parent;
@@ -204,7 +216,9 @@ final class ChildPageRegistry
         );
     }
 
-    /** @param class-string<ChildPage> $page */
+    /**
+     * @param  class-string<ChildPage>  $page
+     */
     private function countFor(string $page, string $targetId): int|Optional
     {
         if (Reflector::extendsType($page, AgentRecordsPageLayout::class)) {

@@ -34,7 +34,9 @@ final readonly class RecordSettled implements ClientUpdate, DocumentEvent, ListS
         return $this->record->id;
     }
 
-    /** The documents and reports lists, since either kind of record settles. */
+    /**
+     * The documents and reports lists, since either kind of record settles.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::Documents);

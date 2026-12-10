@@ -86,6 +86,10 @@ readonly actorType: string | null,
 readonly isSlowOnly: boolean,
 readonly beforeId: string | null,
 };
+export type ServiceCountData = {
+readonly isAvailable: boolean,
+readonly count: number,
+};
 export type ServiceGroup = 'engine' | 'agents';
 export type ServiceListItemData = {
 name: string,
@@ -106,12 +110,18 @@ export type ServiceLogInput = {
 readonly group: ServiceGroup,
 readonly name: string,
 };
+export type ServiceSummaryData = {
+readonly engine: ServiceCountData,
+readonly agents: ServiceCountData,
+readonly engineDown: number,
+readonly observedAt: string | null,
+readonly machine: MachineUsage | null,
+};
 export type ServicesPageData = {
 readonly group: ServiceGroup,
 readonly isAvailable: boolean,
 readonly observedAt: string | null,
 readonly items: ServiceListItemData[],
-readonly machine: MachineUsage | null,
 };
 export type SettingAvailability = 'available' | 'group_disabled' | 'group_invalid';
 export type SettingData = {

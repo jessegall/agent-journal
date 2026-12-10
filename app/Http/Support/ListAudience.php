@@ -39,7 +39,7 @@ final readonly class ListAudience implements ListAudienceContract
         $users = UserResolver::collection(...$userIds)->resolve();
         $readers = $users->filter(fn (User $user): bool => $this->canRead($user, $model));
 
-        return array_values($readers->map(static fn (User $user): string => $user->id)->all());
+        return [...$readers->map(static fn (User $user): string => $user->id)];
     }
 
     /**

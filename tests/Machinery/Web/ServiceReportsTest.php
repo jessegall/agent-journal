@@ -6,6 +6,7 @@ namespace Tests\Machinery\Web;
 
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\ServiceReport;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -51,6 +52,23 @@ final class ServiceReportsTest extends TestCase
 
         $this->assertTrue($page->isAvailable);
         $this->assertSame([true, false], array_map(fn ($record) => $record->isRunning, $page->items));
+    }
+
+    public function test_the_summary_counts_the_services_without_reading_any_container_usage(): void
+    {
+        $this->observeInstallation([
+            ['name' => 'web', 'type' => 'service', 'state' => 'healthy'],
+            ['name' => 'queue', 'type' => 'service', 'state' => 'failing', 'code' => 'stopped', 'attempts' => 2,
+                'exhausted' => false, 'since' => '2026-12-03T11:00:00Z'],
+        ]);
+        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        Http::fake(['*' => Http::response($listed)]);
+
+        $summary = $this->reports()->summary();
+
+        $this->assertSame([true, 2, 1], [$summary->engine->isAvailable, $summary->engine->count, $summary->engineDown]);
+        $this->assertSame([true, 2], [$summary->agents->isAvailable, $summary->agents->count]);
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/stats'));
     }
 
     public function test_the_agents_are_unavailable_when_the_daemon_cannot_be_reached(): void

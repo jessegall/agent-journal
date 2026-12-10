@@ -39,7 +39,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
                 ->where('panel.component.path', 'components/toolLog/AgentActivityView')
                 ->where('activity.agentName', 'Agent 2')
                 ->has('activity.items', 0)
-                ->where('target.id', $agent->id)
+                ->where('agent.id', $agent->id)
                 ->etc());
     }
 

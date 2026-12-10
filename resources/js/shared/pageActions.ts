@@ -9,6 +9,11 @@ import type { RouteDefinition } from "@/wayfinder";
 export type PageActionMethod = "post" | "put" | "patch" | "delete";
 
 /**
+ * The generated route a page action sends to.
+ */
+export type PageActionRoute = RouteDefinition<PageActionMethod>;
+
+/**
  * What a page action may add to its visit: the props it changes, which reload alone (none reads the whole page
  * again), and its own hooks.
  */
@@ -22,7 +27,7 @@ export type PageActionOptions = Omit<VisitOptions, "method" | "data" | "preserve
  * props named reload, with the scroll and the open state kept.
  */
 export function sendPageAction(
-    route: RouteDefinition<PageActionMethod>,
+    route: PageActionRoute,
     data: RequestPayload,
     options: PageActionOptions,
 ): void {

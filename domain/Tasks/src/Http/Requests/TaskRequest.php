@@ -14,6 +14,7 @@ use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ParsesTaskFilters;
 use Domain\Tasks\Http\Resolvers\NumberedTaskResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -79,11 +80,20 @@ final class TaskRequest extends TargetFormRequest
     }
 
     /**
-     * The cursor of the older Logs page the reader asked for; '' when it asked for none.
+     * The cursor of the older Logs page the reader asked for; '' when it asked for none. A cursor of another task is
+     * refused.
+     *
+     * @throws ValidationException
      */
     public function logsBefore(): string
     {
-        return $this->string(self::LOGS_BEFORE)->toString();
+        $before = $this->string(self::LOGS_BEFORE)->toString();
+
+        if ($before !== '' && ! str_starts_with($before, $this->targetId().':')) {
+            throw ValidationException::withMessages([self::LOGS_BEFORE => 'This cursor belongs to another task.']);
+        }
+
+        return $before;
     }
 
     /**

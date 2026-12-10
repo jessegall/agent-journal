@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Http\Pages\PageObject;
 use Inertia\Inertia;
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -21,7 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Where a file renders a page past JournalController::renderPage, by line: Inertia's render called, a page object
- * built with from() or new, or a method typed to return a page object.
+ * built with from() or new, a method typed to return a page object, extra props assembled by hand (an extraProps
+ * method, variable or argument), and a page object that overrides toResponse.
  *
  * @extends ArchitectureValidator<int>
  */
@@ -32,20 +34,32 @@ final readonly class PageRendersByHand extends ArchitectureValidator
      */
     private const string FACTORY = 'inertia';
 
+    /**
+     * What the code calls the extra props a page is handed beside its declared ones.
+     */
+    private const string EXTRA_PROPS = 'extraProps';
+
     public function key(): string
     {
-        return 'page-renders-by-hand-2';
+        return 'page-renders-by-hand-3';
     }
 
     public function collect(ParsedFile $file): array
     {
         $methods = NodeIndex::findInstanceOf($file->statements, ClassMethod::class);
         $typed = array_filter($methods, $this->returnsPageObject(...));
+        $assemblers = array_filter($methods, $this->isExtraPropsMethod(...));
         $calls = NodeIndex::find($file->statements, $this->rendersByHand(...));
-        $lines = array_map($this->lineOf(...), [...$typed, ...$calls]);
+        $nodeLines = array_map($this->lineOf(...), [...$typed, ...$assemblers, ...$calls]);
+        $lines = [...$nodeLines, ...new PageResponseOverrideScan()->collect($file)];
         sort($lines);
 
         return array_values(array_unique($lines));
+    }
+
+    private function isExtraPropsMethod(ClassMethod $method): bool
+    {
+        return $method->name->toString() === self::EXTRA_PROPS;
     }
 
     private function returnsPageObject(ClassMethod $method): bool
@@ -58,6 +72,14 @@ final readonly class PageRendersByHand extends ArchitectureValidator
 
     private function rendersByHand(Node $node): bool
     {
+        if ($node instanceof Arg) {
+            return $node->name?->toString() === self::EXTRA_PROPS;
+        }
+
+        if ($node instanceof Variable) {
+            return $node->name === self::EXTRA_PROPS;
+        }
+
         if ($node instanceof New_) {
             return $node->class instanceof Name && $this->namesPageObject($node->class);
         }

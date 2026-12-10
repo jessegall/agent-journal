@@ -20,7 +20,9 @@ final readonly class ProjectCreated implements ClientUpdate, ConnectionEvent, Li
         public DateTimeImmutable $occurredAt,
     ) {}
 
-    /** The projects list and choices, and the agent lists that offer the project as a filter. */
+    /**
+     * The projects list and choices, and the agent lists that offer the project as a filter.
+     */
     public function listSubjects(): iterable
     {
         yield ListSubject::of(PageData::Projects);

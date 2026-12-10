@@ -1,4 +1,4 @@
-import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, TurnThinkingStatus, RunningCommandData } from '../core';
+import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, AgentSheetData, AgentRunFactList, AgentHeaderData, PageActionSetData, PageComponentData, ListPageLayoutData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, TurnThinkingStatus, RunningCommandData } from '../core';
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
@@ -22,7 +22,9 @@ toolCall?: AgentToolCallDetailData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFactList,
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,
@@ -30,7 +32,9 @@ title?: string | null,
 export type AgentChatsPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -131,7 +135,9 @@ chatScrollScopes: ChatScrollScopesData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFactList,
-target: AgentPageTargetData,
+agent: AgentHeaderData,
+liveSessionId: string | null,
+actions: PageActionSetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,

@@ -3,13 +3,46 @@ import { router } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaskGraph as TaskGraphProps } from "@generated/types/tasks";
-import TaskGraph from "./pages/tasks/TaskGraph.vue";
+import { computed, ref } from "vue";
+
+type Outcome = {
+    onAccepted?: () => void;
+    onRefused?: (reason: string | null, field: string | null, code: string | null) => void;
+    onConflict?: () => void;
+    onUncertain?: () => void;
+};
+
+const sends: Array<{ url: string; body: unknown; outcome: Outcome; only: string[] }> = [];
+const uncertain = ref<object>();
+const processing = ref(false);
+
+// The graph applies through a mounted keyed form; this one records each send and settles it when the test says.
+vi.mock("@shared/keyedPost", () => ({
+    useKeyedForm: () => ({
+        form: { processing: false, errors: {} },
+        uncertain,
+        checkingReceipt: ref(false),
+        busy: computed(() => processing.value || uncertain.value !== undefined),
+        retry: vi.fn(),
+        send: (url: string, body: unknown, outcome: Outcome, only: string[] = []) => {
+            if (processing.value) return;
+            processing.value = true;
+            sends.push({ url, body, outcome, only });
+        },
+    }),
+}));
+
+const { default: TaskGraph } = await import("./pages/tasks/TaskGraph.vue");
+
+function settle(each: (outcome: Outcome) => void): void {
+    processing.value = false;
+    each(sends.at(-1)!.outcome);
+}
 
 function graph(overrides: Partial<TaskGraphProps> = {}): TaskGraphProps {
     return {
         planId: "plan-1",
         version: "v1",
-        returnAddress: "/plans/1",
         nodes: [
             { id: "a", number: 1, title: "First", status: "open", address: "/tasks/1", canEditWaits: true },
             {
@@ -30,6 +63,9 @@ function graph(overrides: Partial<TaskGraphProps> = {}): TaskGraphProps {
 
 describe("the task graph", () => {
     beforeEach(() => {
+        sends.length = 0;
+        uncertain.value = undefined;
+        processing.value = false;
         vi.spyOn(router, "replace").mockImplementation(() => {});
     });
 
@@ -55,12 +91,14 @@ describe("the task graph", () => {
     });
 
     it("names the chosen task in the address, so coming back to the graph chooses it again, and opens its page", async () => {
-        const view = mount(TaskGraph, { props: graph() });
+        const view = mount(TaskGraph, {
+            props: { ...graph(), graphAddress: "/plans/1/graph", nodeAddress: (id: string) => `/plans/1/graph/${id}` },
+        });
 
         await view.get('[data-node="a"]').trigger("click");
         const open = view.findAll("a").find((link) => link.text() === "Open task");
 
-        expect(router.replace).toHaveBeenLastCalledWith(expect.objectContaining({ url: "/plans/1/a" }));
+        expect(router.replace).toHaveBeenLastCalledWith(expect.objectContaining({ url: "/plans/1/graph/a" }));
         expect(open?.attributes("href")).toBe("/tasks/1");
     });
 
@@ -124,9 +162,6 @@ describe("the task graph", () => {
     });
 
     it("offers Apply only with an address, and keeps the comparison on a conflict with Refresh suggestion", async () => {
-        const post = vi.spyOn(router, "post").mockImplementation((_url, _data, options) => {
-            options?.onHttpException?.({ status: 409 } as never);
-        });
         const without = mount(TaskGraph, { props: graph({ suggestion: { baseVersion: "v1", edges: [] } }) });
 
         expect(without.get("[data-action-bar]").text()).not.toContain("Apply");
@@ -136,9 +171,42 @@ describe("the task graph", () => {
         });
 
         await view.get("[data-action-bar]").findAll("button")[0].trigger("click");
+        settle((outcome) => outcome.onConflict?.());
+        await view.vm.$nextTick();
 
         expect(view.find("[data-compare]").exists()).toBe(true);
         expect(view.get('[role="alert"]').text()).toContain("Refresh suggestion");
-        post.mockRestore();
+    });
+
+    it("applies once on a double click and reads a refusal's code from the keyed outcome", async () => {
+        const view = mount(TaskGraph, {
+            props: graph({ suggestion: { baseVersion: "v1", edges: [] }, destinations: { apply: "/apply" } }),
+        });
+        const apply = view.get("[data-action-bar]").findAll("button")[0];
+
+        await apply.trigger("click");
+        await apply.trigger("click");
+        expect(sends).toHaveLength(1);
+        expect(sends[0].body).toEqual({ planId: "plan-1", baseVersion: "v1" });
+
+        settle((outcome) => outcome.onRefused?.("Waits changed.", null, "task-graph-changed"));
+        await view.vm.$nextTick();
+        expect(view.get('[role="alert"]').text()).toContain("Refresh suggestion");
+    });
+
+    it("keeps the suggestion and offers Check result when the apply's reply is lost", async () => {
+        const view = mount(TaskGraph, {
+            props: graph({ suggestion: { baseVersion: "v1", edges: [] }, destinations: { apply: "/apply" } }),
+        });
+
+        await view.get("[data-action-bar]").findAll("button")[0].trigger("click");
+        uncertain.value = sends[0];
+        settle((outcome) => outcome.onUncertain?.());
+        await view.vm.$nextTick();
+
+        expect(view.find("[data-compare]").exists()).toBe(true);
+        expect(view.get("[data-action-bar]").text()).toContain("Check result");
+        await view.get("[data-action-bar]").findAll("button")[0].trigger("click");
+        expect(sends).toHaveLength(1);
     });
 });
