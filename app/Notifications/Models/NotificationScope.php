@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\NotificationsChanged;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Notifications\Events\NotificationsMarkAllAdvanced;
@@ -344,7 +343,7 @@ final class NotificationScope extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function pendingMarkAll(Builder $query): void
     {
         $query->whereNotNull('mark_all_through')->orderBy('updated_at')->orderBy('id');
@@ -353,7 +352,7 @@ final class NotificationScope extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofRecipient(Builder $query, string $key, ActorReference $recipient): void
     {
         $query->where('scope_key', $key)
@@ -366,7 +365,7 @@ final class NotificationScope extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofUsers(Builder $query): void
     {
         $query->where('recipient_type', User::storedType());

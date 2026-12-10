@@ -13,11 +13,15 @@ use App\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
 use App\Skills\Commands\RecordSkillRequest\RecordSkillRequestCommand;
 use App\Skills\Commands\Support\WritesStoredSkills;
 use App\Skills\ConditionTree;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\Skill;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\FixedValue;
 use Generator;
 
 #[Atomic]
@@ -33,7 +37,8 @@ final readonly class ReviseSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision')]
+        #[Bind('skill'), Lock, Load('currentRevision')]
+        #[Scoped(SkillResolver::VISIBLE_IN, new FixedValue(SkillRecipient::ENVIRONMENT))]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -58,7 +63,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
             return $repeated->get();
         }
 
-        $skill = $this->skill->visibleIn('main')->byId($command->skill)->resolve();
+        $skill = $this->skill->resolve();
 
         $append = $this->nextRevision($skill, $command);
 

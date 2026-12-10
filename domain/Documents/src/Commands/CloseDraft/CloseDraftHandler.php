@@ -7,6 +7,7 @@ namespace Domain\Documents\Commands\CloseDraft;
 use App\Bus\Attributes\Atomic;
 use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -35,7 +36,7 @@ final readonly class CloseDraftHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision', 'draft')]
+        #[Bind, Lock, Load('currentRevision', 'draft')]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -49,7 +50,7 @@ final readonly class CloseDraftHandler extends DocumentCommandHandler
      */
     public function handle(CloseDraftCommand $command): Generator
     {
-        $document = $this->document->byId($command->documentId)->resolve();
+        $document = $this->document->resolve();
 
         $draft = $this->draftOf($document, $command->draftId);
 

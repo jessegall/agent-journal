@@ -6,7 +6,6 @@ namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -331,7 +330,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, Prunable, R
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function inProgress(Builder $query): void
     {
         $query->unexpired()->unconsumed();

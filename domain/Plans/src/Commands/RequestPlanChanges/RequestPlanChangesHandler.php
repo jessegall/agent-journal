@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\RequestPlanChanges;
 
 use App\Bus\Attributes\Atomic;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\SettlePlanReview\SettlePlanReviewCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -25,7 +26,7 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
     ) {}
@@ -39,7 +40,7 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
      */
     public function handle(RequestPlanChangesCommand $command): Generator
     {
-        $plan = $this->plan->byId($command->planId)->resolve();
+        $plan = $this->plan->resolve();
 
         $edition = $plan->numberedReview($command->editionNumber)
             ->getOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));

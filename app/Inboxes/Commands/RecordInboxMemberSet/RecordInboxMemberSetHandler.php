@@ -7,6 +7,7 @@ namespace App\Inboxes\Commands\RecordInboxMemberSet;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -23,14 +24,14 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('activeMembers', 'memberSet')]
+        #[Bind, Lock, Load('activeMembers', 'memberSet')]
         private InboxResolver $inbox,
 
     ) {}
 
     public function handle(RecordInboxMemberSetCommand $command): void
     {
-        $inbox = $this->inbox->byId($command->inboxId)->resolve();
+        $inbox = $this->inbox->resolve();
 
         if ($inbox->hasInboxMemberSet()) {
             $inbox->deleteInboxMemberSet();

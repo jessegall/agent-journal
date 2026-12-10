@@ -35,7 +35,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
 
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
     {
-        $question = $this->question->byId($command->questionId)->resolve();
+        $question = $this->question->resolve();
 
         $sender = $question->sender;
         $written = $question->notice;

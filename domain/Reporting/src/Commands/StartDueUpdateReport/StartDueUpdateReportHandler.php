@@ -8,6 +8,7 @@ use App\Accounts\Models\Account;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Reporting\Commands\StartUpdateReport\StartUpdateReportCommand;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Support\ReporterStart;
@@ -27,7 +28,7 @@ final readonly class StartDueUpdateReportHandler extends ReportingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(AccountResolver::BY_LABEL)]
         private AccountResolver $accounts,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +42,7 @@ final readonly class StartDueUpdateReportHandler extends ReportingCommandHandler
      */
     public function handle(StartDueUpdateReportCommand $command): Generator
     {
-        $accounts = $this->accounts->byLabel()->resolve()->map(static fn (Account $account) => $account->asResource());
+        $accounts = $this->accounts->resolve()->map(static fn (Account $account) => $account->asResource());
 
         if (! $this->start->isDue($accounts)) {
             return;

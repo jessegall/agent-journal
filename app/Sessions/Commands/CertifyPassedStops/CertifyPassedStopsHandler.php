@@ -12,6 +12,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -29,6 +30,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many, Load('passedUncertifiedStopVerifications')]
+        #[Scoped(AgentSessionResolver::HOLDING_PASSED_UNCERTIFIED_STOPS)]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
@@ -44,7 +46,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
-        foreach ($this->sessions->holdingPassedUncertifiedStops()->resolve() as $session) {
+        foreach ($this->sessions->resolve() as $session) {
             foreach ($session->passedUncertifiedStopVerifications as $attempt) {
                 yield new CertifyStopVerificationCommand($session->id, $attempt->stop_id);
             }

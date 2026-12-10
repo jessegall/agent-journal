@@ -12,6 +12,7 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
@@ -34,6 +35,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('answerNotice')]
+        #[Scoped(QuestionResolver::ACROSS_PROJECTS, QuestionResolver::WITH_WAITING_ANSWER, 'recipient', DeliverWaitingQuestionAnswersCommand::BATCH)]
         private QuestionResolver $questions,
 
         // ----------[ Dependencies ]----------
@@ -48,7 +50,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
      */
     public function handle(DeliverWaitingQuestionAnswersCommand $command): Generator
     {
-        $waiting = $this->questions->acrossProjects()->withWaitingAnswer($command->recipient, 50)->resolve();
+        $waiting = $this->questions->resolve();
 
         foreach ($waiting->flatMap($this->undeliveredNotice(...)) as $notice) {
             $text = $this->answeredText($notice);

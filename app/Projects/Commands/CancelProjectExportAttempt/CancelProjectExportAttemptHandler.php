@@ -7,6 +7,7 @@ namespace App\Projects\Commands\CancelProjectExportAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
@@ -20,14 +21,14 @@ final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Bind, Lock]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}
 
     public function handle(CancelProjectExportAttemptCommand $command): void
     {
-        $found = $this->attempt->byId($command->attemptId)->resolve();
+        $found = $this->attempt->resolve();
 
         if ($found->isDefined()) {
             $attempt = $found->get();

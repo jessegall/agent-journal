@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRequest;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -22,14 +23,14 @@ final readonly class RecordSkillRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private SkillResolver $skill,
 
     ) {}
 
     public function handle(RecordSkillRequestCommand $command): SkillRequest
     {
-        $revision = $this->skill->byId($command->skillId)->resolve()->revisions()->findOrFail($command->revisionId);
+        $revision = $this->skill->resolve()->revisions()->findOrFail($command->revisionId);
 
         return SkillRequest::create($command->author, $command->requestId, $command->inputDigest, $revision);
     }

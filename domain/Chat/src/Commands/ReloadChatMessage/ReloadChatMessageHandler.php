@@ -29,6 +29,6 @@ final readonly class ReloadChatMessageHandler extends ChatCommandHandler impleme
 
     public function handle(ReloadChatMessageCommand $command): void
     {
-        $this->chat->forInbox($command->inboxId)->resolve()->getChatMessage($command->entryId)->reload();
+        $this->chat->resolve()->getChatMessage($command->entryId)->reload();
     }
 }

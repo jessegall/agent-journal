@@ -12,9 +12,11 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -36,10 +38,10 @@ final readonly class RestartAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('openRestart')]
+        #[Bind, Lock, Load('openRestart')]
         private AgentResolver $agent,
 
-        #[Optional]
+        #[Optional, Scoped(AgentSessionResolver::RUNNING_FOR, AgentSessionResolver::NEWEST_FIRST)]
         private AgentSessionResolver $session,
 
     ) {}
@@ -49,8 +51,8 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     public function handle(RestartAgentCommand $command): Generator
     {
-        $agent = $this->agent->byId($command->agentId)->resolve();
-        $live = $this->session->runningFor($command->agentId)->newestFirst()->resolve();
+        $agent = $this->agent->resolve();
+        $live = $this->session->resolve();
 
         if ($live->isEmpty()) {
             return None::create();

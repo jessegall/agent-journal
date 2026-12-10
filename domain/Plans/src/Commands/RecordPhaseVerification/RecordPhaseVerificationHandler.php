@@ -8,6 +8,7 @@ use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -36,10 +37,10 @@ final readonly class RecordPhaseVerificationHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('phaseTasks')]
+        #[Bind, Lock, Load('phaseTasks')]
         private PhaseResolver $phase,
 
-        #[Optional]
+        #[Optional, Bind]
         private ProcessRunResolver $run,
 
     ) {}
@@ -49,7 +50,7 @@ final readonly class RecordPhaseVerificationHandler extends PlanCommandHandler
      */
     public function handle(RecordPhaseVerificationCommand $command): PhaseVerification
     {
-        $phase = $this->phase->byId($command->phaseId)->resolve();
+        $phase = $this->phase->resolve();
 
         $receipt = $this->availableReceipt($command->receiptId);
 
@@ -70,7 +71,7 @@ final readonly class RecordPhaseVerificationHandler extends PlanCommandHandler
     private function availableReceipt(string $receiptId): PublishedResult
     {
         $missingReceipt = PhaseVerificationRefused::noReceipt($receiptId);
-        $current = $this->run->byId($receiptId->runId)->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
+        $current = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
         $receipt = $current->getOrThrow($missingReceipt);
 
         if ($receipt->outcome === ResultOutcome::Unavailable) {

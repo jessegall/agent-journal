@@ -13,6 +13,7 @@ use App\Sharing\Support\AuditPruning;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -30,7 +31,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('auditsPastRetention')]
+        #[Many, Lock, Load('auditsPastRetention'), Scoped(ShareResolver::HOLDING_AUDITS_PAST_RETENTION)]
         private ShareResolver $shares,
 
     ) {}
@@ -38,7 +39,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = $this->shares->holdingAuditsPastRetention()->resolve()->values();
+        $due = $this->shares->resolve()->values();
         $batch = $due->take(ShareAudit::PRUNE_BATCH);
 
         if ($batch->isEmpty()) {

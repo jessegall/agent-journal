@@ -8,8 +8,10 @@ use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -29,10 +31,10 @@ final readonly class BindTaskVerificationHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN)]
         private TaskResolver $task,
 
     ) {}
@@ -42,14 +44,14 @@ final readonly class BindTaskVerificationHandler extends TaskCommandHandler
         $receiptId = $command->receiptId;
         $runId = $command->runId;
 
-        $current = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
+        $current = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
         $result = $current->filter($this->isAvailable(...));
 
         if ($result->isEmpty()) {
             return;
         }
 
-        $task = $this->task->acrossProjects()->checkedByProcessRun($command->runId)->resolve();
+        $task = $this->task->resolve();
 
         $verification = $task->flatMap(static fn (Task $found) => $found->verificationOfProcessRun($runId));
 

@@ -7,6 +7,7 @@ namespace App\Agents\Commands\KeepAgentProjects;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -21,14 +22,14 @@ final readonly class KeepAgentProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
     ) {}
 
     public function handle(KeepAgentProjectsCommand $command): void
     {
-        $agent = $this->agent->byId($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         $agent->setProjects($command->projects);
     }

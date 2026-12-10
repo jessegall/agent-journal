@@ -7,8 +7,11 @@ namespace App\Accounts\Commands\SetStartDefaults;
 use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Accounts\Scopes\AccountDriverScope;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 final readonly class SetStartDefaultsHandler implements CommandHandler
@@ -21,10 +24,10 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock, Scoped(new AccountDriverScope('accountId'))]
         private AccountResolver $account,
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(new AccountDriverScope('accountId'))]
         private AccountResolver $accounts,
 
     ) {}
@@ -34,7 +37,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
      */
     public function handle(SetStartDefaultsCommand $command): void
     {
-        $account = $this->account->ofDriverOfAccount($command->accountId)->byId($command->accountId)->resolve();
+        $account = $this->account->resolve();
 
         $isDefault = $command->isDefault;
 
@@ -50,7 +53,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
      */
     private function endOtherDefaults(Account $account): void
     {
-        foreach ($this->accounts->ofDriverOfAccount($account->accountId)->startDefault()->resolve() as $default) {
+        foreach ($this->accounts->startDefault()->resolve() as $default) {
             if ($default->isNot($account)) {
                 $default->setStartDefaults($default->start_model, $default->start_effort, false);
             }

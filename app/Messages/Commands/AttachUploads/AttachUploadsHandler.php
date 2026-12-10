@@ -10,8 +10,10 @@ use App\Messages\Exceptions\UploadUnavailable;
 use App\Messages\Models\Upload;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\UploadResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -27,9 +29,10 @@ final readonly class AttachUploadsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private InboxResolver $inbox,
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(UploadResolver::UNSENT_AMONG, 'uploadIds')]
         private UploadResolver $uploads,
 
     ) {}
@@ -39,9 +42,9 @@ final readonly class AttachUploadsHandler implements CommandHandler
      */
     public function handle(AttachUploadsCommand $command): void
     {
-        $uploads = $this->uploads->unsentAmong($command->uploadIds)->resolve();
+        $uploads = $this->uploads->resolve();
 
-        $message = $this->inbox->byId($command->inboxId)->resolve()->getMessage($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
         $found = $uploads->map(fn (Upload $upload) => $upload->id);
 
         foreach (collect($command->uploadIds)->diff($found) as $missing) {

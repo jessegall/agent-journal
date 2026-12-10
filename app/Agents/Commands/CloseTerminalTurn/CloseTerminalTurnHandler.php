@@ -9,6 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -22,7 +23,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
     ) {}
@@ -34,7 +35,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
      */
     public function handle(CloseTerminalTurnCommand $command): Generator
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $found = $session->turnOf($command->turnId);
 

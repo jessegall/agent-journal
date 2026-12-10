@@ -6,7 +6,6 @@ namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\FindsForUpdate;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -328,7 +327,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofShellRequest(Builder $query, string $requestId): void
     {
         $query->where('shell_request_id', $requestId);

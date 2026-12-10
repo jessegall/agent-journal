@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\CloseDraft\CloseDraftCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Concerns\ClosesDrafts;
@@ -15,6 +16,7 @@ use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\RequestEditor;
 use Generator;
 
@@ -31,7 +33,7 @@ final readonly class CloseDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision', 'draft')]
+        #[Lock, Load('currentRevision', 'draft'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -45,7 +47,7 @@ final readonly class CloseDocumentHandler extends DocumentCommandHandler
      */
     public function handle(CloseDocumentCommand $command): Generator
     {
-        $document = $this->document->withReference($command->documentNumber)->resolve();
+        $document = $this->document->resolve();
 
         $closing = $this->closeOwnedDraft($document, $command->draft);
 

@@ -15,6 +15,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalValidator;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -34,7 +35,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('shellRequest')]
+        #[Bind, Lock, Load('shellRequest')]
         private RuleProposalResolver $proposal,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +54,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
     {
         $proposed = $command->proposed;
 
-        $proposal = $this->proposal->byId($command->proposalId)->resolve();
+        $proposal = $this->proposal->resolve();
 
         $request = $proposal->shellRequest;
 

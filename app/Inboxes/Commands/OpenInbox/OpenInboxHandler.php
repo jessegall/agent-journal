@@ -18,6 +18,7 @@ use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use PhpOption\Option;
@@ -39,10 +40,10 @@ final readonly class OpenInboxHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(InboxResolver::ADDRESSED_TO, 'memberGroup')]
         private InboxResolver $addressed,
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(InboxResolver::WITH_EXACTLY, 'memberGroup', InboxResolver::OLDEST_FIRST)]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -120,13 +121,13 @@ final readonly class OpenInboxHandler implements CommandHandler
      */
     private function existingInbox(string $key): Option
     {
-        $found = $this->addressed->addressedTo($key->memberGroup)->resolve();
+        $found = $this->addressed->resolve();
 
         if ($found->isDefined()) {
             return $found;
         }
 
-        $oldest = $this->inbox->withExactly($key->memberGroup)->oldestFirst()->resolve();
+        $oldest = $this->inbox->resolve();
         $oldest->forAll(static fn (Inbox $inbox) => $inbox->createInboxMemberSet($key));
 
         return $oldest;

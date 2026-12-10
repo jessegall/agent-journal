@@ -15,6 +15,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use PhpOption\None;
@@ -36,7 +37,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('request.sessionId'), Lock]
         private AgentSessionResolver $session,
 
     ) {}
@@ -46,7 +47,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     public function handle(StartTurnCommand $command): Generator
     {
-        $session = $this->session->byId($command->request->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         foreach ($this->refusalOf($session) as $refused) {
             return $refused;

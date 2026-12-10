@@ -6,7 +6,6 @@ namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -154,7 +153,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofProgram(Builder $query, string $program): void
     {
         $query->where('program', $program);

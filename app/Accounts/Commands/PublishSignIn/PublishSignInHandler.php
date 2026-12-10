@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\PublishSignIn;
 
 use App\Accounts\Commands\CreateAccount\CreateAccountCommand;
+use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
@@ -12,6 +13,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -32,7 +34,7 @@ final readonly class PublishSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------
@@ -46,7 +48,7 @@ final readonly class PublishSignInHandler implements CommandHandler
      */
     public function handle(PublishSignInCommand $command): Generator
     {
-        $attempt = $this->attempt->byId($command->attemptId)->resolve();
+        $attempt = $this->attempt->resolve();
 
         $accountId = $attempt->account_id;
 

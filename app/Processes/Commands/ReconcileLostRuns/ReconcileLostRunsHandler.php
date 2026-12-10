@@ -15,6 +15,7 @@ use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Enums\ReadLock;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
@@ -34,7 +35,7 @@ final readonly class ReconcileLostRunsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock(ReadLock::SkipLocked)]
+        #[Many, Lock(ReadLock::SkipLocked), Scoped(ProcessRunResolver::LOST_CANDIDATES)]
         private ProcessRunResolver $runs,
 
     ) {}
@@ -44,7 +45,7 @@ final readonly class ReconcileLostRunsHandler implements CommandHandler
      */
     public function handle(ReconcileLostRunsCommand $command): Generator
     {
-        $runs = $this->runs->lostCandidates($command->limit)->resolve();
+        $runs = $this->runs->resolve();
 
         foreach ($runs as $run) {
             foreach ($this->openSegmentsOf($run) as $segment) {

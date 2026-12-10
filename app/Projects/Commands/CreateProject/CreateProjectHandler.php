@@ -9,6 +9,7 @@ use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,23 +27,23 @@ final readonly class CreateProjectHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(ProjectResolver::WITH_KEY)]
         private ProjectResolver $sameKey,
 
-        #[Many]
+        #[Many, Scoped(ProjectResolver::WITH_FOLDER_NAME)]
         private ProjectResolver $sameFolderName,
 
     ) {}
 
     public function handle(CreateProjectCommand $command): Project
     {
-        $existing = $this->sameKey->withKey($command->key)->resolve();
+        $existing = $this->sameKey->resolve();
 
         if ($existing->isDefined()) {
             return $existing->get();
         }
 
-        $isFolderNameTaken = $this->sameFolderName->withFolderName($command->folderName)->exists();
+        $isFolderNameTaken = $this->sameFolderName->exists();
 
         return Project::create($command->key, $command->label, $isFolderNameTaken);
     }

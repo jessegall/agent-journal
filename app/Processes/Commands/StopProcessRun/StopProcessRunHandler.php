@@ -14,7 +14,9 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Exceptions\StopRefused;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 /**
@@ -31,7 +33,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}
@@ -45,7 +47,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
     {
         $reason = $command->reason;
 
-        $run = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
+        $run = $this->run->resolve();
 
         if ($run->lifecycle->isFinal()) {
             throw StopRefused::ended($run->id);

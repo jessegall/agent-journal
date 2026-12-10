@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\CreateChatMessage;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
@@ -31,7 +32,7 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
         #[Lock]
         private ChatResolver $chat,
 
-        #[Optional]
+        #[Optional, Scoped(ChatResolver::SHOWING_SOURCE, reset: true)]
         private ChatResolver $holder,
 
         // ----------[ Dependencies ]----------
@@ -45,11 +46,11 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
      */
     public function handle(CreateChatMessageCommand $command): ChatMessage
     {
-        $chat = $this->chat->forInbox($command->inboxId)->resolve();
+        $chat = $this->chat->resolve();
 
         $source = $command->source;
 
-        $holder = $this->holder->showingSource($command->source)->resolve();
+        $holder = $this->holder->resolve();
 
         if ($holder->isDefined()) {
             return $this->recorded($holder->get(), $command);

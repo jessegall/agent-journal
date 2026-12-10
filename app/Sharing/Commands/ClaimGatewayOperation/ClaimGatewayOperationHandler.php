@@ -16,7 +16,9 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -38,10 +40,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind('namedOperationId')]
         private ShareGatewayOperationResolver $named,
 
-        #[Optional]
+        #[Optional, Scoped(ShareGatewayOperationResolver::NEXT_CLAIMABLE)]
         private ShareGatewayOperationResolver $next,
 
     ) {}
@@ -88,10 +90,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     private function operationOf(ClaimGatewayOperationCommand $command): Option
     {
         if ($command->operationId !== null) {
-            return $this->named->byId($command->namedOperationId)->resolve();
+            return $this->named->resolve();
         }
 
-        return $this->next->nextClaimable()->resolve();
+        return $this->next->resolve();
     }
 
     /**

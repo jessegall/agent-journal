@@ -7,7 +7,9 @@ namespace App\Processes\Commands\ClaimWatchedRun;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -24,7 +26,7 @@ final readonly class ClaimWatchedRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -39,7 +41,7 @@ final readonly class ClaimWatchedRunHandler implements CommandHandler
      */
     public function handle(ClaimWatchedRunCommand $command): Option
     {
-        $run = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve();
+        $run = $this->run->resolve();
 
         if ($run->isStale()) {
             return None::create();

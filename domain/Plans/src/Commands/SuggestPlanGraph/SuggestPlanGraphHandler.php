@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\SuggestPlanGraph;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -28,7 +29,7 @@ final readonly class SuggestPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('phaseTasks', 'graphChanges')]
+        #[Bind, Lock, Load('phaseTasks', 'graphChanges')]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------
@@ -40,7 +41,7 @@ final readonly class SuggestPlanGraphHandler extends PlanCommandHandler
 
     public function handle(SuggestPlanGraphCommand $command): void
     {
-        $plan = $this->plan->byId($command->planId)->resolve();
+        $plan = $this->plan->resolve();
 
         $actor = $command->actor();
 

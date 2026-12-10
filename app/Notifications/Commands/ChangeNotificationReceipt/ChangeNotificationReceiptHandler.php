@@ -10,6 +10,7 @@ use App\Notifications\Enums\ReceiptChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
@@ -26,14 +27,14 @@ final readonly class ChangeNotificationReceiptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private NotificationScopeResolver $scope,
 
     ) {}
 
     public function handle(ChangeNotificationReceiptCommand $command): NotificationReceipt
     {
-        $scope = $this->scope->byId($command->scopeId)->resolve();
+        $scope = $this->scope->resolve();
 
         $receipt = $scope->getNotificationReceipt($command->receiptId);
         $wasCounted = $receipt->isCounted();

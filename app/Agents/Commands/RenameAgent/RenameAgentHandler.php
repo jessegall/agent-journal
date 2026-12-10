@@ -7,6 +7,7 @@ namespace App\Agents\Commands\RenameAgent;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -21,13 +22,13 @@ final readonly class RenameAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
     ) {}
 
     public function handle(RenameAgentCommand $command): void
     {
-        $this->agent->byId($command->agentId)->resolve()->rename($command->name);
+        $this->agent->resolve()->rename($command->name);
     }
 }

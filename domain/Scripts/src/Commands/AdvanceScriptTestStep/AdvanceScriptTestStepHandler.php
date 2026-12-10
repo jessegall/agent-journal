@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\AdvanceScriptTestStep;
 
 use App\Bus\Attributes\Atomic;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
@@ -24,7 +25,7 @@ final readonly class AdvanceScriptTestStepHandler extends ScriptCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private ScriptTestRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +38,7 @@ final readonly class AdvanceScriptTestStepHandler extends ScriptCommandHandler
     /** @return Generator<int, CancelScriptTestRunCommand, null, bool> */
     public function handle(AdvanceScriptTestStepCommand $command): Generator
     {
-        $run = $this->run->byId($command->runId)->resolve();
+        $run = $this->run->resolve();
 
         $next = $run->frame->nextOrdinal - 1;
 

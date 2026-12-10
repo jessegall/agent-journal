@@ -10,6 +10,7 @@ use App\Sharing\Models\Share;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -25,7 +26,7 @@ final readonly class InvalidateLinkApprovalsHandler extends SharingCommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('members')]
+        #[Many, Lock, Load('members'), Scoped(ShareResolver::WITH_MEMBER_ON_LINK, ShareResolver::ACROSS_PROJECTS)]
         private ShareResolver $shares,
 
     ) {}
@@ -34,7 +35,7 @@ final readonly class InvalidateLinkApprovalsHandler extends SharingCommandHandle
     {
         $at = CarbonImmutable::now();
 
-        foreach ($this->shares->withMemberOnLink($command->linkId)->acrossProjects()->resolve() as $share) {
+        foreach ($this->shares->resolve() as $share) {
             foreach ($share->members as $member) {
                 if ($member->restsOnApprovedLink($command->linkId)) {
                     $member->invalidateAt($at);

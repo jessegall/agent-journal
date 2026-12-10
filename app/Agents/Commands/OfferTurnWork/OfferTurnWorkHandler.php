@@ -7,6 +7,7 @@ namespace App\Agents\Commands\OfferTurnWork;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
@@ -18,7 +19,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
     ) {}
@@ -28,7 +29,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
      */
     public function handle(OfferTurnWorkCommand $command): void
     {
-        $found = $this->session->byId($command->sessionId)->resolve()->turnOf($command->turnId);
+        $found = $this->session->resolve()->turnOf($command->turnId);
 
         if ($found->isEmpty()) {
             return;

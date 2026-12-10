@@ -9,7 +9,9 @@ use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Tasks\Commands\BindTaskVerification\BindTaskVerificationCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskVerification;
@@ -33,7 +35,7 @@ final readonly class BindTaskVerificationResult implements Listener
     private function unboundVerificationOf(RunChanged $event): Option
     {
         $runId = $event->runId;
-        $task = $this->task->acrossProjects()->checkedByProcessRun($event->runId)->resolve();
+        $task = $this->task->resolve();
         $verification = $task->flatMap(static fn (Task $task) => $task->verificationOfProcessRun($runId));
 
         return $verification->filterNot(static fn (TaskVerification $found): bool => $found->isBound());
@@ -46,7 +48,7 @@ final readonly class BindTaskVerificationResult implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN)]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

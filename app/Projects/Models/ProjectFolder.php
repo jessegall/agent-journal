@@ -6,7 +6,6 @@ namespace App\Projects\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Projects\Dtos\FolderOperation;
@@ -356,7 +355,7 @@ final class ProjectFolder extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
@@ -375,7 +374,7 @@ final class ProjectFolder extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofExport(Builder $query, string $export): void
     {
         $query->where('export_id', $export);

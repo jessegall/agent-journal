@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -28,7 +29,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(AgentSessionResolver::REVOCATION_BATCH, 'profileKey')]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
@@ -46,7 +47,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
             return 0;
         }
 
-        $sessions = $this->sessions->revocationBatch($command->profileKey, $command->revision)->resolve();
+        $sessions = $this->sessions->resolve();
 
         foreach ($sessions as $session) {
             yield new RequestAgentSessionDepartureCommand($session->id);

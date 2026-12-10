@@ -6,7 +6,6 @@ namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -98,7 +97,7 @@ final class GithubHandover extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function waitingOn(Builder $query, string $codeDigest): void
     {
         $query->where('code_digest', $codeDigest)

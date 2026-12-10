@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
@@ -16,6 +17,7 @@ use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Enums\TemplateInsertion;
@@ -37,7 +39,7 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision')]
+        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +55,7 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
     {
         yield new OpenProfileDraftsCommand([$command->profile->key]);
 
-        $draft = $this->draft->ofProfile($command->profile)->resolve();
+        $draft = $this->draft->resolve();
 
         $load = $command->load;
 

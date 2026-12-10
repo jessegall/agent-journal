@@ -11,9 +11,11 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -30,9 +32,10 @@ final readonly class StartNewProviderSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('driver')]
+        #[Optional, Lock, Load('driver'), Scoped(AgentSessionResolver::LIVE_FOR_AGENT)]
         private AgentSessionResolver $session,
 
+        #[Bind]
         private AgentResolver $agent,
 
     ) {}
@@ -42,10 +45,10 @@ final readonly class StartNewProviderSessionHandler implements CommandHandler
      */
     public function handle(StartNewProviderSessionCommand $command): void
     {
-        $session = $this->session->liveForAgent($command->agentId)->resolve();
+        $session = $this->session->resolve();
 
         if ($session->isEmpty()) {
-            throw StartRefused::notRunning($this->agent->byId($command->agentId)->resolve()->name);
+            throw StartRefused::notRunning($this->agent->resolve()->name);
         }
 
         $session->get()->driver?->startNewProviderSession();

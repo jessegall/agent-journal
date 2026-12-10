@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\RecoverDraft;
 
 use App\Bus\Concerns\InteractsWithBus;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -31,7 +32,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('draft.documentId'), Lock]
         private DocumentResolver $document,
 
     ) {}
@@ -41,7 +42,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
      */
     public function handle(RecoverDraftCommand $command): Generator
     {
-        $document = $this->document->byId($command->draft->documentId)->resolve();
+        $document = $this->document->resolve();
 
         $missing = DraftMissing::unavailable();
         $draft = $document->retainedDraftOf($command->draft->draftId)->getOrThrow($missing);

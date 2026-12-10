@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Events\TurnWorkArrived;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
@@ -29,7 +30,7 @@ final readonly class NotifyAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind]
         private AgentResolver $agent,
 
     ) {}
@@ -39,7 +40,7 @@ final readonly class NotifyAgentHandler implements CommandHandler
      */
     public function handle(NotifyAgentCommand $command): Generator
     {
-        $session = $this->agent->byId($command->agentId)->resolve()->flatMap($this->liveSessionOf(...));
+        $session = $this->agent->resolve()->flatMap($this->liveSessionOf(...));
 
         if ($session->isEmpty()) {
             return false;

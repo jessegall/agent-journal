@@ -11,6 +11,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionDriver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Collection;
 
@@ -28,7 +29,7 @@ final readonly class RemoveStoppingDriversHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('driver')]
+        #[Many, Load('driver'), Scoped(AgentSessionResolver::STOPPING_DRIVER_BATCH)]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
@@ -39,7 +40,7 @@ final readonly class RemoveStoppingDriversHandler implements CommandHandler
 
     public function handle(RemoveStoppingDriversCommand $command): void
     {
-        foreach ($this->sessions->stoppingDriverBatch()->resolve() as $session) {
+        foreach ($this->sessions->resolve() as $session) {
             $driver = $session->driver;
 
             if ($driver !== null) {

@@ -11,7 +11,6 @@ use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AssignableListing;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\FindsChangedRecords;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
@@ -682,7 +681,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function shareCardsAmong(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -696,7 +695,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function listedBy(Builder $query, PlanListQuery $list): void
     {
         $query->matching($list->search)->inStates($list->states)->listOrder($list->focused);

@@ -26,7 +26,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -377,7 +376,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function addressedTo(Builder $query, InboxMemberGroup $members): void
     {
         $query->addressedBy($members->key());
@@ -417,7 +416,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withExactly(Builder $query, InboxMemberGroup $members): void
     {
         $query->whereIn('id', InboxMember::query()->inboxIdsWithExactly($members));
@@ -437,7 +436,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function namedOnIdPage(Builder $query, IdListPage $page): void
     {
         $query->named()->oldestFirst()->onIdPage($page);
@@ -516,7 +515,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function attachedTo(Builder $query, ActorReference $actor): void
     {
         $query->whereIn('id', InboxMember::query()->active()->ownedBy($actor)->inboxIds());
@@ -527,7 +526,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withName(Builder $query, string $name): void
     {
         $query->where('name', $name);

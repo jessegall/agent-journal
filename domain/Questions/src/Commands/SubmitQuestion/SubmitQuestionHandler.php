@@ -11,6 +11,7 @@ use App\Bus\Attributes\Atomic;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use Domain\Questions\Commands\DeliverQuestion\DeliverQuestionCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -34,7 +35,7 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Load('activeMembers')]
+        #[Bind, Load('activeMembers')]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -73,7 +74,7 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
 
     private function assertParticipants(SubmitQuestionCommand $command): void
     {
-        $inbox = $this->inbox->byId($command->inboxId)->resolve();
+        $inbox = $this->inbox->resolve();
         $target = $command->target;
 
         if (! $this->canReceiveAnswerRequest($target)) {

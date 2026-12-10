@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RegisterTerminalSession;
 
 use App\Accounts\Commands\OpenTerminalAccount\OpenTerminalAccountCommand;
+use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Agents\Data\TerminalRegistration;
@@ -29,6 +30,7 @@ use App\Sessions\Dtos\SessionOptions;
 use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\SessionSkillService;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use Generator;
 use PhpOption\Option;
@@ -49,7 +51,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Load('linkedFolder')]
+        #[Bind, Load('linkedFolder')]
         private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
@@ -78,7 +80,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
-        $project = $this->project->byId($command->projectId)->resolve();
+        $project = $this->project->resolve();
 
         $folder = $this->linkedFolderOf($project);
         $agent = $this->newAgent($command, $project);

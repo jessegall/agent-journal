@@ -17,9 +17,11 @@ use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\Scopes\OutputNumberScope;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\RecordEvidenceViews\RecordEvidenceViewsCommand;
 use App\Shell\ShellRuleRegistry;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -41,6 +43,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped(new OutputNumberScope())]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -60,7 +63,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     {
         $stream = $command->stream;
 
-        $run = $this->run->holdingOutputNumbered($command->number)->resolve();
+        $run = $this->run->resolve();
 
         $runId = $run->id;
         $tail = OutputTail::ofNoSegment($stream);

@@ -15,6 +15,7 @@ use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Models\SkillGeneration;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -36,7 +37,7 @@ final readonly class HandSessionSkillsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
         #[Optional]
@@ -52,7 +53,7 @@ final readonly class HandSessionSkillsHandler implements CommandHandler
 
     public function handle(HandSessionSkillsCommand $command): AgentSession
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
         $ready = $this->generation->resolve();
 
         if ($ready->isEmpty()) {

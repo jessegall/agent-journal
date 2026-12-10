@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\RefreshTaskDependency;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Projects\Exceptions\ModelMissing;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Domain\Tasks\Commands\EndTaskStartWait\EndTaskStartWaitCommand;
 use Domain\Tasks\Commands\Support\LocksTaskGraph;
@@ -33,7 +34,7 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +54,7 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
      */
     public function handle(RefreshTaskDependencyCommand $command): Generator
     {
-        $found = $this->task->byId($command->taskId)->resolve();
+        $found = $this->task->resolve();
 
         $waitId = $command->waitId;
 

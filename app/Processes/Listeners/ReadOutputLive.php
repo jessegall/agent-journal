@@ -16,7 +16,9 @@ use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\ShellRuleRegistry;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -35,7 +37,7 @@ final readonly class ReadOutputLive implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -49,7 +51,7 @@ final readonly class ReadOutputLive implements Listener
 
     public function handle(SegmentRunCaptured $captured): void
     {
-        $found = $this->run->acrossActors()->acrossProjects()->byId($captured->runId)->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($captured->segmentId));
+        $found = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($captured->segmentId));
 
         if ($found->isEmpty()) {
             return;

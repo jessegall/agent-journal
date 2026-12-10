@@ -37,7 +37,7 @@ final readonly class DeliverQuestionHandler extends QuestionCommandHandler imple
      */
     public function handle(DeliverQuestionCommand $command): Generator
     {
-        $question = $this->question->byId($command->questionId)->resolve();
+        $question = $this->question->resolve();
 
         $questionId = $command->questionId;
 

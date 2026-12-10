@@ -9,7 +9,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Processes\Models\OutputAssessment;
@@ -326,7 +325,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function catalogueIdPage(Builder $query, IdListPage $page): void
     {
         $query->inIdOrder()->onIdPage($page);
@@ -337,7 +336,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function holdingRemovingWorktrees(Builder $query): void
     {
         $query->whereHas('removingWorktrees')->limit(ProjectWorktree::REMOVAL_SWEEP_LIMIT);
@@ -348,7 +347,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function havingLinkedFolder(Builder $query): void
     {
         $query->has('linkedFolder')->latest()->limit(self::LINKED_FOLDER_LIMIT);
@@ -359,7 +358,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function holdingLinkedFolderKey(Builder $query, string $digest): void
     {
         $query->whereHas('linkedFolder', static fn (Builder $folder) => $folder->withKeyDigest($digest));
@@ -391,7 +390,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function listed(Builder $query): void
     {
         $query->withoutRemovedFolder()->inLabelOrder();
@@ -402,7 +401,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withKey(Builder $query, string $key): void
     {
         $query->where('key', $key);
@@ -413,7 +412,7 @@ final class Project extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withFolderName(Builder $query, string $folderName): void
     {
         $query->where('folder_name', $folderName);

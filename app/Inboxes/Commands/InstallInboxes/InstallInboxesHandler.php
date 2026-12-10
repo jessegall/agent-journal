@@ -11,6 +11,8 @@ use App\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\FixedValue;
 use Generator;
 use PhpOption\Option;
 
@@ -36,10 +38,10 @@ final readonly class InstallInboxesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(InboxResolver::WITH_NAME, new FixedValue(Inbox::MAIN))]
         private InboxResolver $main,
 
-        #[Optional]
+        #[Optional, Scoped(InboxResolver::WITH_NAME, new FixedValue(Inbox::SYSTEM))]
         private InboxResolver $system,
 
     ) {}
@@ -49,8 +51,8 @@ final readonly class InstallInboxesHandler implements CommandHandler
      */
     public function handle(InstallInboxesCommand $command): Generator
     {
-        $main = $this->main->withName('main')->resolve();
-        $system = $this->system->withName('system')->resolve();
+        $main = $this->main->resolve();
+        $system = $this->system->resolve();
 
         if ($main->isEmpty()) {
             $created = yield from $this->childResult(new CreateInboxCommand(self::MAIN_LABEL));

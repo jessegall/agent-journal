@@ -16,6 +16,7 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use PhpOption\Option;
@@ -34,7 +35,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -47,7 +48,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
      */
     public function handle(SetAgentProjectsCommand $command): Generator
     {
-        $agent = $this->agent->byId($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         $this->assertNotInTerminal($agent);
 

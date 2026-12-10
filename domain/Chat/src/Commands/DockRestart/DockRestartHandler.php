@@ -7,8 +7,10 @@ namespace Domain\Chat\Commands\DockRestart;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -34,10 +36,10 @@ final readonly class DockRestartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
-        #[Optional]
+        #[Optional, Scoped(ChatResolver::ADDRESSED_TO, 'memberGroup', ChatResolver::WITHOUT_SCRIPT_EDITOR, reset: true)]
         private ChatResolver $chat,
 
     ) {}
@@ -47,9 +49,9 @@ final readonly class DockRestartHandler extends ChatCommandHandler
      */
     public function handle(DockRestartCommand $command): Generator
     {
-        $restart = $this->agent->byId($command->agentId)->resolve()->restarts->findOrFail($command->restartId);
+        $restart = $this->agent->resolve()->restarts->findOrFail($command->restartId);
 
-        $existing = $this->chat->addressedTo($command->memberGroup)->withoutScriptEditor()->resolve();
+        $existing = $this->chat->resolve();
 
         if ($existing->isEmpty()) {
             return;

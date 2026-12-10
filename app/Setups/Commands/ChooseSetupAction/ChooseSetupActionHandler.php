@@ -10,6 +10,7 @@ use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Commands\EnterSetupRun\EnterSetupRunCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -23,7 +24,7 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +38,7 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
      */
     public function handle(ChooseSetupActionCommand $command): Generator
     {
-        $run = $this->run->byId($command->runId)->resolve();
+        $run = $this->run->resolve();
 
         $run->assertRevision($command->revision);
 

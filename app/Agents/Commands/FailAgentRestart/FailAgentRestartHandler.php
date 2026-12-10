@@ -9,6 +9,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -25,7 +26,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -37,7 +38,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
      */
     public function handle(FailAgentRestartCommand $command): Generator
     {
-        $agent = $this->agent->byId($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         $restart = $agent->getAgentRestart($command->restartId);
 
