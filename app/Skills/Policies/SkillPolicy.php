@@ -23,7 +23,7 @@ final readonly class SkillPolicy implements Policy
     /**
      * Only the skill's owner retires it.
      */
-    public function retireSkills(Actor $caller, Skill $skill): Response
+    public function edit(Actor $caller, Skill $skill): Response
     {
         if (! $skill->isOwnedBy(ActorReference::of($caller))) {
             return Response::deny('Only the skill\'s owner retires it.');

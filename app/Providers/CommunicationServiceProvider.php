@@ -27,6 +27,7 @@ use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\InboxSharedHolderSource;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Policies\InboxPolicy;
+use App\Messages\Policies\MessagePolicy;
 use App\Messages\Contracts\MessageParticipantSource as MessageParticipantSourceContract;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\MessageChangeSource;
@@ -117,6 +118,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $routes->open('communication.');
         $changes->register(MessageChangeSource::class);
         $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
+        $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, MessagePolicy::class, MessagePolicy::ACCESSES);
         $grants->allowAccesses('provision actor inbox', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('installation owner', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses(CreateFirstAccountCommand::WORK, InboxPolicy::class, [AccessType::Create]);
@@ -124,7 +126,9 @@ final class CommunicationServiceProvider extends ServiceProvider
         $grants->allowAccesses(RestoreFactoryResetOwnerCommand::WORK, InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('terminal registration', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('driver switch', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
+        $grants->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::ACCESSES);
         $grants->allowAccesses('child stopped', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
+        $grants->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::ACCESSES);
     }
 
     private function declareMessageReads(ReadEntitlementRegistry $reads): void

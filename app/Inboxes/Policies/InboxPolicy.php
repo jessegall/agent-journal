@@ -124,59 +124,6 @@ final readonly class InboxPolicy implements Policy
         return $this->membership($caller, $inbox);
     }
 
-    /**
-     * Writing in an inbox, such as sending a message or asking a question, needs the caller in it, or the journal.
-     */
-    public function sendMessages(Actor $caller, Inbox $inbox): Response
-    {
-        $membership = $this->membership($caller, $inbox);
-
-        if ($membership->denied()) {
-            return $membership;
-        }
-
-        return self::projectEdge($caller, $inbox);
-    }
-
-    /**
-     * An agent writes only to the default inbox of an agent of its own project; a user or a shared inbox is not
-     * checked.
-     */
-    private static function projectEdge(Actor $caller, Inbox $inbox): Response
-    {
-        $sender = ActorReference::of($caller);
-
-        if (! ActorAbility::WorksInSessions->isHeldBy($sender)) {
-            return Response::allow();
-        }
-
-        $agent = AgentResolver::one($sender->id)->resolve();
-        $holders = self::holdersOf($inbox);
-
-        foreach ($holders as $holder) {
-            if (! $holder->projectOwner()->canJoin($agent->projectOwner())) {
-                return Response::deny('An agent writes only to the inbox of an agent of its own project.');
-            }
-        }
-
-        return Response::allow();
-    }
-
-    /**
-     * The agents among the inbox's members whose default inbox it is.
-     *
-     * @return list<Agent>
-     */
-    private static function holdersOf(Inbox $inbox): array
-    {
-        $members = $inbox->activeActorsOfType(Agent::class);
-        $agentIds = array_map(static fn (ActorReference $member): string => $member->id, $members);
-        $agents = AgentResolver::collection($agentIds)->resolve();
-        $holders = $agents->filter(static fn (Agent $agent): bool => $agent->default_inbox_id === $inbox->id);
-
-        return $holders->values()->all();
-    }
-
     private function membership(Actor $caller, Inbox $inbox): Response
     {
         $reference = ActorReference::of($caller);

@@ -35,7 +35,7 @@ final readonly class ProcessPolicy implements Policy
     /**
      * Only the actor who asked for the request, or an administrator of processes, changes it, such as cancelling it.
      */
-    public function changeShellRequest(Actor $caller, ShellRequest $request): Response
+    public function edit(Actor $caller, ShellRequest $request): Response
     {
         if ($this->isRequesterOrAdministrator($caller, $request)) {
             return Response::allow();
@@ -50,7 +50,7 @@ final readonly class ProcessPolicy implements Policy
      */
     public function test(Actor $caller, ShellRequest $request): Response
     {
-        return $this->changeShellRequest($caller, $request);
+        return $this->edit($caller, $request);
     }
 
     private function isRequesterOrAdministrator(Actor $caller, ShellRequest $request): bool

@@ -29,7 +29,7 @@ final readonly class DocumentPolicy implements WorkspacePolicy
         return Document::class;
     }
 
-    public function recoverDrafts(Actor $caller, RetainedDraftAddress $draft): Response
+    public function edit(Actor $caller, RetainedDraftAddress $draft): Response
     {
         $document = DocumentResolver::option($draft->documentId)->resolve();
         $kept = $document->flatMap(static fn (Document $found) => $found->retainedDraftOf($draft->draftId));

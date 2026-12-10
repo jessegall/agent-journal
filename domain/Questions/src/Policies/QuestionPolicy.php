@@ -20,7 +20,7 @@ final readonly class QuestionPolicy implements Policy
         return Question::class;
     }
 
-    public function answerQuestion(Actor $caller, Question $question): Response
+    public function create(Actor $caller, Question $question): Response
     {
         if (! $question->target->isSameAs(ActorReference::of($caller))) {
             return Response::deny('Only the actor the question was asked of answers it.');

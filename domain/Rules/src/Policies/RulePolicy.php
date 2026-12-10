@@ -27,7 +27,7 @@ final readonly class RulePolicy implements RestrictedPolicy
     /**
      * A proposed rule is approved by anyone but the actor who proposed it.
      */
-    public function approveRule(Actor $caller, Rule $rule): Response
+    public function edit(Actor $caller, Rule $rule): Response
     {
         if ($rule->isProposedBy(ActorReference::of($caller))) {
             return Response::deny('The actor who proposed a rule does not approve it.');

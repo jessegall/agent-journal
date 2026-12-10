@@ -37,7 +37,7 @@ final readonly class TaskPolicy implements Policy
      * Starting or resuming a run is refused to a retired agent and to a caller outside the inbox the task is assigned
      * to.
      */
-    public function startTaskRun(Actor $caller, Task $task): Response
+    public function create(Actor $caller, Task $task): Response
     {
         $actor = ActorReference::of($caller);
 
@@ -55,7 +55,7 @@ final readonly class TaskPolicy implements Policy
     /**
      * Only the actor the task is assigned to changes its run.
      */
-    public function changeTaskRun(Actor $caller, Task $task): Response
+    public function edit(Actor $caller, Task $task): Response
     {
         if (! $this->holds($task, ActorReference::of($caller))) {
             return Response::deny('The actor does not hold this task.');
