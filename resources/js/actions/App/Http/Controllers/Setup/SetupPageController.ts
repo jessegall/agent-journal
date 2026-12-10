@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 const SetupPageController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SetupPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 SetupPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SetupPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 SetupPageController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SetupPageController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 SetupPageController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SetupPageController.head = (options?: RouteQueryOptions): RouteDefinition<'head'
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 const SetupPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SetupPageControllerForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 SetupPageControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SetupPageControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
+* @see app/Http/Controllers/Setup/SetupPageController.php:21
 * @route '/setup'
 */
 SetupPageControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
