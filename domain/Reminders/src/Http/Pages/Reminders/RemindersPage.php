@@ -84,7 +84,7 @@ final class RemindersPage extends ListPageLayout
         return 'pages/reminders/partials/ReminderItem';
     }
 
-    private function itemOf(Reminder $reminder): ReminderListItemData
+    protected function itemOf(Reminder $reminder): ReminderListItemData
     {
         $resource = $reminder->asResource();
 

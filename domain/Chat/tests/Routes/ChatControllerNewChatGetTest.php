@@ -144,9 +144,9 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->userCalled('Member'))->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
-                ->reloadOnly(
-                    ['exportItems', 'exportAttempt', 'exportAvailability', 'githubAccount'],
-                    fn (AssertableInertia $reload) => $reload
+                ->reload(
+                    only: ['exportItems', 'exportAttempt', 'exportAvailability', 'githubAccount'],
+                    callback: fn (AssertableInertia $reload) => $reload
                         ->missing('exportItems')
                         ->missing('exportAttempt')
                         ->missing('exportAvailability')

@@ -16,7 +16,11 @@ const openedUrls: string[] = [];
 const fetchOlder = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { reload: (options: Reload) => reloads.push(options), visit: (url: string) => openedUrls.push(url) },
+    router: {
+        reload: (options: Reload) => reloads.push(options),
+        visit: (url: string) => openedUrls.push(url),
+        on: () => () => undefined,
+    },
     InfiniteScroll: {
         template: '<div :data-scroll="data"><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /></div>',
         props: ["data"],

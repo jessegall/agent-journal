@@ -56,7 +56,7 @@ final class StartScriptEditorChatControllerScriptEditorStartPostTest extends Gua
                     ->missing('editorConversation')
                     ->etc())
                 ->reloadOnly('editorConversation', fn (AssertableInertia $loaded) => $loaded
-                    ->has('editorConversation.selectedAgents', 1)
+                    ->has('editorConversation.selectedInboxId')
                     ->missing('editorUnreadCount')
                     ->missing('editorMembers')
                     ->etc()));

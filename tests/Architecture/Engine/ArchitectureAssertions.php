@@ -114,6 +114,16 @@ trait ArchitectureAssertions
     }
 
     /**
+     * Fails on any file's finding, keeping an affected run to the findings of the changed files.
+     *
+     * @param  array<string, list<mixed>>  $byFile
+     */
+    protected function assertNoFindings(array $byFile): void
+    {
+        $this->assertNoResults(self::faultLines($byFile));
+    }
+
+    /**
      * Each file's tool faults as one "path:line<TAB>fault" line, as the tool prints them.
      *
      * @param  array<string, list<mixed>>  $faultsByFile
