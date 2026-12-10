@@ -6,5 +6,5 @@ use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/tasks', TasksIndexPage::class)->name('tasks.index');
-Route::get('/tasks/{task}', TaskShowPage::class)->name('tasks.show');
+Route::page('/tasks', TasksIndexPage::class)->name('tasks.index');
+Route::page('/tasks/{task}', TaskShowPage::class)->name('tasks.show');

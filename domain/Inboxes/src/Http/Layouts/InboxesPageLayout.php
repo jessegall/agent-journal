@@ -13,6 +13,8 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * The inboxes the current actor is in, newest first: the list every inbox page shows.
@@ -21,9 +23,16 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class InboxesPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly InboxesStore $inboxes, private readonly CurrentActor $current) {}
+    #[Hidden, FromContainer(InboxesStore::class)]
+    public InboxesStore $inboxes;
 
-    final protected function component(): string
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'inboxes/Index';
     }

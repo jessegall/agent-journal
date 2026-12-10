@@ -14,6 +14,8 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * The inboxes the current actor is in, drawn as chats, newest first: the list every chat page shows.
@@ -22,13 +24,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ChatsPageLayout extends ListPageLayout
 {
-    public function __construct(
-        protected readonly ChatStore $chats,
-        private readonly InboxesStore $inboxes,
-        private readonly CurrentActor $current,
-    ) {}
+    #[Hidden, FromContainer(ChatStore::class)]
+    public ChatStore $chats;
 
-    final protected function component(): string
+    #[Hidden, FromContainer(InboxesStore::class)]
+    public InboxesStore $inboxes;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'chat/Index';
     }

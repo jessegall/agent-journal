@@ -6,5 +6,5 @@ use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/projects', ProjectsIndexPage::class)->name('projects.index');
-Route::get('/projects/{project}', ProjectShowPage::class)->name('projects.show');
+Route::page('/projects', ProjectsIndexPage::class)->name('projects.index');
+Route::page('/projects/{project}', ProjectShowPage::class)->name('projects.show');

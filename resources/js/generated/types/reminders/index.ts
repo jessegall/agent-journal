@@ -1,33 +1,38 @@
-import { Icon, ItemMark, ListResultsData, ListFrameData, ListFiltersData } from '../core';
-import { RecordMenuTargetData } from '../shell';
-export type ReminderListItemData = {
+import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+export type CreateReminderData = {
+readonly title: string,
 readonly dueAt: string,
-readonly state: string,
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly href: string | null,
-readonly icon: Icon | null,
-readonly mark: ItemMark | null,
-readonly markLabel: string | null,
-readonly groupLabel?: string,
-readonly contextMenu?: RecordMenuTargetData,
 };
 export type ReminderResource = {
 readonly id: string,
+readonly actorId: string,
+readonly number: number,
 readonly title: string,
 readonly dueAt: string,
 readonly status: ReminderStatus,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-actorType: string,
-actorId: string,
 };
-export type ReminderStatus = 'open' | 'done' | 'cancelled';
-export type RemindersPage = {
-results: ListResultsData,
-frame: ListFrameData,
-filters: ListFiltersData,
+export type ReminderShowPage = {
+reader: RecordReaderData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
 selectedKey: string | null,
-title?: string | null,
+};
+export type ReminderStatus = 'waiting' | 'done' | 'cancelled';
+export type RemindersIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type RemindersPageLayout = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type UpdateReminderData = {
+readonly title?: string,
+readonly dueAt?: string,
+readonly status?: ReminderStatus,
 };

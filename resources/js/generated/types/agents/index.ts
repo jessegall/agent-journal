@@ -1,14 +1,37 @@
-import { ListPageItemData } from '../core';
-export type AgentItemPageData = {
-readonly items: ListPageItemData[],
-readonly total: number,
-readonly search: string,
-readonly page: number,
+import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+export type AgentResource = {
+readonly id: string,
+readonly actorId: string,
+readonly number: number,
+readonly name: string,
+readonly driver: string,
+readonly model: string,
 };
-export type AgentRecordListData = {
-readonly key: string,
-readonly label: string,
-readonly emptyNotice: string,
-readonly count: number,
-readonly changeEvent: string,
+export type AgentShowPage = {
+reader: RecordReaderData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type AgentsIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type AgentsPageLayout = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type CreateAgentData = {
+readonly name: string,
+readonly driver: string,
+readonly model: string,
+readonly accountId?: string,
+};
+export type UpdateAgentData = {
+readonly name: string,
 };

@@ -6,10 +6,12 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The address of a list page without a record chosen, and the filters it offers.
  */
+#[TypeScript]
 final class ListFiltersData extends Data
 {
     /**

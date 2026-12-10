@@ -6,5 +6,5 @@ use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/documents', DocumentsIndexPage::class)->name('documents.index');
-Route::get('/documents/{document}', DocumentShowPage::class)->name('documents.show');
+Route::page('/documents', DocumentsIndexPage::class)->name('documents.index');
+Route::page('/documents/{document}', DocumentShowPage::class)->name('documents.show');

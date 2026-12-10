@@ -12,6 +12,8 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\ScriptsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every script, newest first: the list every script page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ScriptsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly ScriptsStore $scripts) {}
+    #[Hidden, FromContainer(ScriptsStore::class)]
+    public ScriptsStore $scripts;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'scripts/Index';
     }

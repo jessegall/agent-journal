@@ -12,6 +12,8 @@ use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\RemindersStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every reminder, newest number first: the list every reminder page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class RemindersPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly RemindersStore $reminders) {}
+    #[Hidden, FromContainer(RemindersStore::class)]
+    public RemindersStore $reminders;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'reminders/Index';
     }

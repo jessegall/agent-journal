@@ -12,6 +12,8 @@ use Domain\Skills\Models\Skill;
 use Domain\Skills\SkillsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every skill, newest number first: the list every skill page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class SkillsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly SkillsStore $skills) {}
+    #[Hidden, FromContainer(SkillsStore::class)]
+    public SkillsStore $skills;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'skills/Index';
     }

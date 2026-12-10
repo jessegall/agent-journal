@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+use App\Http\Types\HiddenAwareDataTransformer;
+use App\Http\Types\OwnerModuleWriter;
+use PhpOption\Option;
+use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
+use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
+use Spatie\LaravelTypeScriptTransformer\TypeScriptTransformerApplicationServiceProvider;
+use Spatie\TypeScriptTransformer\Transformers\EnumTransformer;
+use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
+use stdClass;
+
+/**
+ * Writes the TypeScript types of the app's and the domains' page objects, Data, Resources and enums marked for
+ * TypeScript into resources/js/generated/types, one module per owner.
+ */
+final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationServiceProvider
+{
+    private const string DEPRECATED_FOLDER = 'Deprecated';
+
+    /**
+     * An Option is sent as its value or null; every Option the app sends holds a string.
+     */
+    private const string OPTION_TYPE = 'string | null';
+
+    private const string OBJECT_TYPE = 'Record<string, unknown>';
+
+    /**
+     * Transforms the app and every domain's source, writing each owner's types to its own module.
+     */
+    protected function configure(TypeScriptTransformerConfigFactory $config): void
+    {
+        $sources = [...$this->appSources(), ...$this->domainSources()];
+
+        $config
+            ->extension(new LaravelDataTypeScriptTransformerExtension())
+            ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer())
+            ->replaceType(Option::class, self::OPTION_TYPE)
+            ->replaceType(stdClass::class, self::OBJECT_TYPE)
+            ->transformer(EnumTransformer::class)
+            ->transformDirectories(...$sources)
+            ->outputDirectory(resource_path('js'))
+            ->writer(new OwnerModuleWriter());
+    }
+
+    /**
+     * Every folder of the app but its deprecated code, which no longer loads.
+     *
+     * @return list<string>
+     */
+    private function appSources(): array
+    {
+        $folders = glob(app_path('*'), GLOB_ONLYDIR);
+        $deprecated = app_path(self::DEPRECATED_FOLDER);
+
+        return array_values(array_diff($folders, [$deprecated]));
+    }
+
+    /**
+     * The source folder of every domain config/journal.php enables, read from its class's namespace.
+     *
+     * @return list<string>
+     */
+    private function domainSources(): array
+    {
+        /**
+         * @var list<class-string> $domains
+         */
+        $domains = $this->app->make('config')->get('journal.domains', []);
+
+        return array_map(self::sourceOf(...), $domains);
+    }
+
+    /**
+     * The source folder of a domain class, such as domain/Tasks/src for Domain\Tasks\TasksDomain.
+     */
+    private static function sourceOf(string $domain): string
+    {
+        $name = explode('\\', $domain)[1];
+
+        return base_path("domain/{$name}/src");
+    }
+}

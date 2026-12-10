@@ -6,5 +6,5 @@ use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/comments', CommentsIndexPage::class)->name('comments.index');
-Route::get('/comments/{comment}', CommentShowPage::class)->name('comments.show');
+Route::page('/comments', CommentsIndexPage::class)->name('comments.index');
+Route::page('/comments/{comment}', CommentShowPage::class)->name('comments.show');

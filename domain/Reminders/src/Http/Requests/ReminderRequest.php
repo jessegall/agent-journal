@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Reminders\Http\Requests;
+
+use App\Http\Requests\RecordRequest;
+use Domain\Reminders\Models\Reminder;
+use Domain\Reminders\RemindersStore;
+
+/**
+ * The request of a page about one reminder.
+ */
+final class ReminderRequest extends RecordRequest
+{
+    protected const string PARAMETER = 'reminder';
+
+    /**
+     * The reminder the address names; not found when it does not exist.
+     */
+    public function reminder(): Reminder
+    {
+        return $this->store(RemindersStore::class)->findOrFail($this->recordId());
+    }
+}

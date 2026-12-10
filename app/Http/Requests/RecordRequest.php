@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * The request of a page about one record: it names the route value that holds the record's id once, in its PARAMETER
+ * constant, and its subclass gives the record itself through the domain's store.
+ */
+abstract class RecordRequest extends FormRequest
+{
+    /**
+     * The id of the record the address names.
+     */
+    final public function recordId(): string
+    {
+        return (string) $this->route(static::PARAMETER);
+    }
+
+    /**
+     * A page request has no input of its own to check.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [];
+    }
+
+    /**
+     * The domain store the record is read through, made by the container.
+     *
+     * @template TStore of object
+     *
+     * @param  class-string<TStore>  $class
+     * @return TStore
+     */
+    final protected function store(string $class): object
+    {
+        return $this->container->make($class);
+    }
+}

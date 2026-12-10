@@ -12,6 +12,8 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every task, newest number first: the list every task page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class TasksPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly TasksStore $tasks) {}
+    #[Hidden, FromContainer(TasksStore::class)]
+    public TasksStore $tasks;
 
-    final protected function component(): string
+    /**
+     * The tasks page under the Tasks domain's pages.
+     */
+    final public function component(): string
     {
         return 'tasks/Index';
     }

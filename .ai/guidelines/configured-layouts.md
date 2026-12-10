@@ -20,8 +20,9 @@ drawn by hand.
 ## Pages of one kind extend one base page
 
 - Pages that share a layout are one kind, and every page of a kind extends that kind's base page object. The base
-  sends the layout's whole configuration as one computed `layout`; a page names only what is its own, through the
-  base's methods, and never repeats a field another page of its kind also sends.
+  sends the layout's configuration as computed props, each a top-level lazy prop that loads alone, so a reload builds
+  only what changed; a page names only what is its own, through the base's methods, and never repeats a field another
+  page of its kind also sends.
 - A new kind of page gets its base page object and its layout in the same change as its first page, never a page that
   sets the frame's texts itself.
 - A kind's base page object and the Vue layout that draws it share one name. The kinds today: a list page extends
@@ -50,9 +51,10 @@ on finishing later.
 
 ## A list page is a ListPageLayout
 
-`App\Http\Layouts\ListPage\ListPageLayout` is the page object every list page extends; it sends one computed `layout`
-(`ListPageLayoutData`) that `resources/js/layouts/ListPageLayout.vue` draws. A page names what it lists and how; the
-base searches, filters and pages the query in the database, and makes items of only the one page it fetched.
+`App\Http\Layouts\ListPageLayout` is the page object every list page extends; it sends four computed lazy props that
+`resources/js/layouts/ListPageLayout.vue` draws: `results` (one page of items and its pager), `frame` (title, notices,
+actions and the components it names), `filters` and `selectedKey`. Paging reloads `results` alone. A page names what it
+lists and how; the base pages the query in the database, and makes items of only the one page it fetched.
 
 - `query()`: every record the page may list, in its order, as an Eloquent query. Records the code holds in memory, such as
   the skills it ships, are an `ItemQuery`.

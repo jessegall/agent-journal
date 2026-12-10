@@ -6,10 +6,12 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The items of one page of a list, its pager and how many items the whole list holds.
  */
+#[TypeScript]
 final class ListResultsData extends Data
 {
     /**

@@ -7,11 +7,13 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a list page shows around its items: its title, its actions and views, a note, the notice of an empty list or of
  * a list not started, and the components it names for its items and for the record beside the list.
  */
+#[TypeScript]
 final class ListFrameData extends Data
 {
     /**

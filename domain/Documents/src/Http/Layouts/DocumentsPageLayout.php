@@ -12,6 +12,8 @@ use Domain\Documents\DocumentsStore;
 use Domain\Documents\Models\Document;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every document, newest number first: the list every document page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class DocumentsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly DocumentsStore $documents) {}
+    #[Hidden, FromContainer(DocumentsStore::class)]
+    public DocumentsStore $documents;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'documents/Index';
     }

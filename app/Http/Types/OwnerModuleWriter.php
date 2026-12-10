@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Types;
+
+use Illuminate\Support\Str;
+use Spatie\TypeScriptTransformer\Collections\TransformedCollection;
+use Spatie\TypeScriptTransformer\Data\WriteableFile;
+use Spatie\TypeScriptTransformer\References\ClassStringReference;
+use Spatie\TypeScriptTransformer\Transformed\Transformed;
+use Spatie\TypeScriptTransformer\Writers\ModuleWriter;
+
+/**
+ * Writes one TypeScript module per owner: the app's types in generated/types/core, each domain's in
+ * generated/types/<domain>, and generated/types/all re-exporting every one of them.
+ */
+final class OwnerModuleWriter extends ModuleWriter
+{
+    private const string FOLDER = 'generated/types';
+
+    private const string CORE = 'core';
+
+    private const string DOMAIN_PREFIX = 'Domain\\';
+
+    public function __construct()
+    {
+        parent::__construct(self::FOLDER);
+    }
+
+    /**
+     * The owners' modules and the module that re-exports them all.
+     *
+     * @param  array<Transformed>  $transformed
+     * @return array<WriteableFile>
+     */
+    public function output(array $transformed, TransformedCollection $transformedCollection): array
+    {
+        $owners = [];
+
+        foreach ($transformed as $type) {
+            $owner = self::ownerOf($type);
+            $type->setLocation([$owner]);
+            $owners[$owner] = $owner;
+        }
+
+        ksort($owners);
+        $exports = array_map(self::exportLineOf(...), array_values($owners));
+        $allText = implode("\n", $exports)."\n";
+
+        return [
+            ...parent::output($transformed, $transformedCollection),
+            new WriteableFile(self::FOLDER.'/all.ts', $allText),
+        ];
+    }
+
+    /**
+     * The folder name of the domain that holds the type, or core for the app's own.
+     */
+    private static function ownerOf(Transformed $type): string
+    {
+        $reference = $type->getReference();
+        $class = $reference instanceof ClassStringReference ? $reference->classString : self::CORE;
+
+        if (! str_starts_with($class, self::DOMAIN_PREFIX)) {
+            return self::CORE;
+        }
+
+        $domain = Str::of($class)->after(self::DOMAIN_PREFIX)->before('\\')->toString();
+
+        return Str::lower($domain);
+    }
+
+    /**
+     * The line that re-exports an owner's module.
+     */
+    private static function exportLineOf(string $owner): string
+    {
+        return "export * from \"./{$owner}\";";
+    }
+}

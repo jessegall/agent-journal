@@ -12,58 +12,67 @@ use App\Http\Data\ListResultsData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\RecordReaderData;
+use App\Http\Pages\PageObject;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Inertia\Response;
-use Inertia\ResponseFactory;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * A list page of a rebuilt domain, drawn by the Vue ListPageLayout. A page names its component, its title, the query
- * of what it lists, how one record shows as an item and its empty notice; the layout pages the query and sends the
- * props: results, frame, filters and the selected key, with the page's own props beside them.
+ * The page object every list page extends: one page of the records its query gives, with their frame, filters and the
+ * item chosen beside the list. Each is a top-level prop of its own, worked out only when sent, so paging reloads the
+ * results alone.
  *
  * @template TModel of Model
  */
-abstract class ListPageLayout
+abstract class ListPageLayout extends PageObject
 {
     private const int PAGE_SIZE = 50;
 
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
+    #[Hidden, FromContainer(Request::class)]
+    public Request $layoutRequest;
+
     /**
-     * Renders one page of the list with its items, pager and frame.
+     * One page of the list's items, with its pager.
      */
-    final public function __invoke(Request $request, ResponseFactory $inertia): Response
-    {
-        $paginator = $this->query()->paginate(self::PAGE_SIZE)->withQueryString();
-        $items = array_map($this->itemOf(...), $paginator->items());
-        $pager = ListPagePagerData::fromPaginator($paginator);
-        $total = $paginator->total();
-
-        $reader = $this->reader($request);
-        $props = [
-            'results' => new ListResultsData($items, $pager, $total, $total === 0),
-            'frame' => $this->frame($reader),
-            'filters' => ListFiltersData::unfiltered($this->listHref()),
-            'selectedKey' => $this->selectedKey($request),
-        ];
-
-        foreach ($reader as $shown) {
-            $props['reader'] = $shown;
-        }
-
-        return $inertia->render($this->component(), [...$props, ...$this->props($request)]);
+    #[Computed]
+    public ClosureLazy|ListResultsData $results {
+        get => Lazy::closure($this->resultsOf(...));
     }
 
     /**
-     * The page's Vue component, such as inboxes/Index, found under its domain's resources/js/pages.
+     * What the page shows around its items: its title, its notices and the components it names.
      */
-    abstract protected function component(): string;
+    #[Computed]
+    public ClosureLazy|ListFrameData $frame {
+        get => Lazy::closure($this->frameOf(...));
+    }
+
+    /**
+     * The list's filters and its address without one.
+     */
+    #[Computed]
+    public ClosureLazy|ListFiltersData $filters {
+        get => Lazy::closure($this->filtersOf(...));
+    }
+
+    /**
+     * The key of the item shown beside the list; none on the list alone.
+     */
+    #[Computed]
+    public string|null $selectedKey {
+        get => $this->selectedRecordKey()->getOrElse(null);
+    }
 
     /**
      * The page's title, above its list.
@@ -95,11 +104,13 @@ abstract class ListPageLayout
     abstract protected function listHref(): string;
 
     /**
-     * The key of the item the page shows beside the list; none on the list alone.
+     * The key of the record shown beside the list; none on the list alone.
+     *
+     * @return Option<string>
      */
-    protected function selectedKey(Request $request): string|null
+    protected function selectedRecordKey(): Option
     {
-        return null;
+        return None::create();
     }
 
     /**
@@ -113,34 +124,36 @@ abstract class ListPageLayout
     }
 
     /**
-     * The record shown beside the list, drawn by the library's record reader; none for the list alone.
+     * The library's record reader, for a page that sends its record as a reader prop.
      *
-     * @return Option<RecordReaderData>
+     * @return Option<PageComponentData>
      */
-    protected function reader(Request $request): Option
+    final protected static function recordReader(): Option
     {
-        return None::create();
+        $component = new PageComponentData(null, self::RECORD_READER_PATH);
+
+        return Some::create($component);
     }
 
     /**
-     * The page's own props, beside the list's.
-     *
-     * @return array<string, mixed>
+     * Gives one page of the list's items with its pager.
      */
-    protected function props(Request $request): array
+    private function resultsOf(): ListResultsData
     {
-        return [];
+        $paginator = $this->query()->paginate(self::PAGE_SIZE)->withQueryString();
+        $items = array_map($this->itemOf(...), $paginator->items());
+        $pager = ListPagePagerData::fromPaginator($paginator);
+        $total = $paginator->total();
+
+        return new ListResultsData($items, $pager, $total, $total === 0);
     }
 
     /**
-     * Gives the frame of the list: its title, actions and slot, the library's record reader when a record is shown.
-     *
-     * @param  Option<RecordReaderData>  $reader
+     * Gives the frame of the list: its title, notices and slot.
      */
-    private function frame(Option $reader): ListFrameData
+    private function frameOf(): ListFrameData
     {
-        $recordReader = $reader->map(self::recordReaderComponent(...));
-        $slot = $this->slotComponent()->orElse($recordReader)->getOrCall(Optional::create(...));
+        $slot = $this->slotComponent()->getOrCall(Optional::create(...));
 
         return new ListFrameData(
             $this->title(),
@@ -156,10 +169,10 @@ abstract class ListPageLayout
     }
 
     /**
-     * The library's component that draws a record reader.
+     * Gives the list's filters: none chosen, and its address.
      */
-    private static function recordReaderComponent(): PageComponentData
+    private function filtersOf(): ListFiltersData
     {
-        return new PageComponentData(null, self::RECORD_READER_PATH);
+        return ListFiltersData::unfiltered($this->listHref());
     }
 }

@@ -7,6 +7,6 @@ use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/chats', ChatsIndexPage::class)->name('chats.index');
-Route::get('/chats/{inbox}', ChatShowPage::class)->name('chats.show');
+Route::page('/chats', ChatsIndexPage::class)->name('chats.index');
+Route::page('/chats/{inbox}', ChatShowPage::class)->name('chats.show');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');

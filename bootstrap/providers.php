@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Drivers\DriverServiceProvider;
+use App\Http\HttpServiceProvider;
+use App\Http\TypeScriptServiceProvider;
 use App\Engine\Domains\RebuiltDomainServiceProvider;
 
 /*
@@ -10,5 +12,7 @@ use App\Engine\Domains\RebuiltDomainServiceProvider;
  */
 return [
     DriverServiceProvider::class,
+    HttpServiceProvider::class,
+    TypeScriptServiceProvider::class,
     RebuiltDomainServiceProvider::class,
 ];

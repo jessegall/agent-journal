@@ -6,10 +6,12 @@ namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\ChatEntryType;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One entry of a chat as the chat page draws it: a message or a mark, its actor, its text and its moment.
  */
+#[TypeScript]
 final class ChatEntryData extends Data
 {
     public function __construct(

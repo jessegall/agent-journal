@@ -4,61 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages;
 
-use App\Http\Data\ReaderFieldData;
-use App\Http\Data\ReaderLineData;
-use App\Http\Data\ReaderSectionData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
+use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Plans\Http\Layouts\PlansPageLayout;
-use Domain\Plans\Models\Phase;
-use Illuminate\Http\Request;
-use PhpOption\Option;
-use PhpOption\Some;
+use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Http\Resolvers\PlanReaderResolver;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One plan beside the list, with its phases and the ids of their tasks. Opening it changes nothing.
  */
+#[TypeScript]
 final class PlanShowPage extends PlansPageLayout
 {
-    private const string STATUS_LABEL = 'Status';
+    use ShowsRecordReader;
 
-    private const string PHASES_TITLE = 'Phases';
+    #[Hidden, FromContainer(PlanRequest::class)]
+    public PlanRequest $request;
 
-    protected function selectedKey(Request $request): string|null
-    {
-        return $this->planId($request);
-    }
-
-    protected function reader(Request $request): Option
-    {
-        $plan = $this->plans->findOrFail($this->planId($request));
-        $phases = $this->plans->phasesOf($plan)->map(self::phaseLineOf(...))->all();
-        $reader = RecordReaderData::from([
-            'title' => "Plan {$plan->number}",
-            'subtitle' => $plan->title,
-            'fields' => [ReaderFieldData::from(['label' => self::STATUS_LABEL, 'value' => $plan->status->value])],
-            'body' => $plan->brief,
-            'sections' => [ReaderSectionData::from(['title' => self::PHASES_TITLE, 'lines' => $phases])],
-        ]);
-
-        return Some::create($reader);
-    }
-
-    /**
-     * One phase as a line: its title, noted with its goal and the ids of its tasks.
-     */
-    private static function phaseLineOf(Phase $phase): ReaderLineData
-    {
-        $taskIds = implode(', ', $phase->asResource()->taskIds);
-        $note = "{$phase->goal} Tasks: {$taskIds}";
-
-        return ReaderLineData::from(['text' => $phase->title, 'note' => $note]);
-    }
-
-    /**
-     * The id of the plan in the address.
-     */
-    private function planId(Request $request): string
-    {
-        return (string) $request->route('plan');
-    }
+    #[DataResolver(PlanReaderResolver::class)]
+    public RecordReaderData $reader;
 }

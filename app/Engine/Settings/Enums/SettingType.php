@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings\Enums;
 
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
 /**
  * What kind of value a setting holds.
  */
+#[TypeScript]
 enum SettingType: string
 {
     case Text = 'text';

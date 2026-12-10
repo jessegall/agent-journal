@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Http\Requests;
+
+use App\Http\Requests\RecordRequest;
+use Domain\Inboxes\InboxesStore;
+use Domain\Inboxes\Models\Inbox;
+
+/**
+ * The request of a page about one inbox.
+ */
+final class InboxRequest extends RecordRequest
+{
+    protected const string PARAMETER = 'inbox';
+
+    /**
+     * The inbox the address names; not found when it does not exist.
+     */
+    public function inbox(): Inbox
+    {
+        return $this->store(InboxesStore::class)->findOrFail($this->recordId());
+    }
+}

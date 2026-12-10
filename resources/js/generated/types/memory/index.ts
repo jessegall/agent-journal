@@ -1,15 +1,38 @@
-import { NumberGroupResource } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
+export type CreateMemoryData = {
+readonly text: string,
+readonly weight: number,
+};
+export type MemoryIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type MemoryPageLayout = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
 export type MemoryResource = {
 readonly id: string,
-readonly numberGroupId: string,
+readonly actorId: string,
 readonly number: number,
 readonly text: string,
 readonly weight: number,
-readonly revision: number,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-readonly numberGroup?: NumberGroupResource,
-actorType: string,
-actorId: string,
+readonly status: MemoryStatus,
 };
-export type MemoryWeightLimit = 0 | 1 | 10;
+export type MemoryShowPage = {
+reader: RecordReaderData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type MemoryStatus = 'active' | 'faded';
+export type UpdateMemoryData = {
+readonly text?: string,
+readonly weight?: number,
+readonly status?: MemoryStatus,
+};

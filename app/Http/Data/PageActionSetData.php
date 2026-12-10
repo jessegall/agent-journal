@@ -7,10 +7,12 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The actions of a page's header: its primary action, the ones beside it and those in its menu.
  */
+#[TypeScript]
 final class PageActionSetData extends Data
 {
     /**

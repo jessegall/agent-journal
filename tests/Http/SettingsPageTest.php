@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Testing\Attributes\Tests;
-use App\Http\Pages\SettingsPage;
+use App\Http\Pages\Settings\SettingsPage;
 use App\Models\User;
 use EngineTests\TestDomainTestCase;
 use Inertia\Testing\AssertableInertia;

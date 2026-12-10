@@ -12,6 +12,8 @@ use Domain\Comments\CommentsStore;
 use Domain\Comments\Models\Comment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every comment, newest number first: the list every comment page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class CommentsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly CommentsStore $comments) {}
+    #[Hidden, FromContainer(CommentsStore::class)]
+    public CommentsStore $comments;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'comments/Index';
     }

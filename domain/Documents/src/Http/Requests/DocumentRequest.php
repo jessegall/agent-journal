@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Requests;
+
+use App\Http\Requests\RecordRequest;
+use Domain\Documents\DocumentsStore;
+use Domain\Documents\Models\Document;
+
+/**
+ * The request of a page about one document.
+ */
+final class DocumentRequest extends RecordRequest
+{
+    protected const string PARAMETER = 'document';
+
+    /**
+     * The document the address names; not found when it does not exist.
+     */
+    public function document(): Document
+    {
+        return $this->store(DocumentsStore::class)->findOrFail($this->recordId());
+    }
+}

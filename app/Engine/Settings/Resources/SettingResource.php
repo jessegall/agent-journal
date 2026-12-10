@@ -6,10 +6,12 @@ namespace App\Engine\Settings\Resources;
 
 use App\Engine\Settings\Enums\SettingType;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A setting as it is sent out: its declaration, its value and whether a person changed it.
  */
+#[TypeScript]
 final class SettingResource extends Data
 {
     public function __construct(

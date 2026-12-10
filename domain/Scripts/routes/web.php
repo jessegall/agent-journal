@@ -6,5 +6,5 @@ use Domain\Scripts\Http\Pages\ScriptShowPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/scripts', ScriptsIndexPage::class)->name('scripts.index');
-Route::get('/scripts/{script}', ScriptShowPage::class)->name('scripts.show');
+Route::page('/scripts', ScriptsIndexPage::class)->name('scripts.index');
+Route::page('/scripts/{script}', ScriptShowPage::class)->name('scripts.show');

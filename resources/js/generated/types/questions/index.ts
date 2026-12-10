@@ -1,31 +1,40 @@
-import { InboxResource, ProjectResource } from '../core';
-export type QuestionAnswerNoticeResource = {
-readonly questionId: string,
-readonly recipientType: string,
-readonly recipientId: string,
-readonly deliveredAt: string | null,
-readonly readAt: string | null,
-readonly question?: QuestionResource,
-id: string,
-createdAt: string | null,
-updatedAt: string | null,
+import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+export type CreateQuestionData = {
+readonly title: string,
+readonly context: string,
 };
 export type QuestionResource = {
-readonly projectId: string,
-readonly inboxId: string,
-readonly senderType: string,
-readonly senderId: string,
-readonly targetType: string,
-readonly targetId: string,
-readonly text: string,
-readonly type: QuestionType,
+readonly id: string,
+readonly actorId: string,
+readonly number: number,
+readonly title: string,
+readonly context: string,
 readonly answer: string | null,
-readonly answeredAt: string | null,
-readonly answerNotice?: QuestionAnswerNoticeResource,
-readonly inbox?: InboxResource,
-readonly project?: ProjectResource,
-id: string,
-createdAt: string | null,
-updatedAt: string | null,
+readonly status: QuestionStatus,
 };
-export type QuestionType = 'open' | 'choice';
+export type QuestionShowPage = {
+reader: RecordReaderData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
+export type QuestionsIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type QuestionsPageLayout = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type UpdateQuestionData = {
+readonly title?: string,
+readonly context?: string,
+readonly answer?: string,
+readonly status?: QuestionStatus,
+};

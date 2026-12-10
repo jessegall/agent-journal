@@ -12,6 +12,8 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every question, newest number first: the list every question page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class QuestionsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly QuestionsStore $questions) {}
+    #[Hidden, FromContainer(QuestionsStore::class)]
+    public QuestionsStore $questions;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'questions/Index';
     }

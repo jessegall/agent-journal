@@ -12,6 +12,8 @@ use Domain\Rules\Models\Rule;
 use Domain\Rules\RulesStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every rule, newest number first: the list every rule page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class RulesPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly RulesStore $rules) {}
+    #[Hidden, FromContainer(RulesStore::class)]
+    public RulesStore $rules;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'rules/Index';
     }

@@ -6,11 +6,13 @@ namespace App\Http\Data;
 
 use App\Http\Enums\Icon;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One item of a list page: its key, its label, the line under it, the address it opens, its icon and the mark beside
  * it, such as busy or done.
  */
+#[TypeScript]
 final class ListPageItemData extends Data
 {
     public function __construct(

@@ -12,6 +12,8 @@ use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every notification, newest number first: the list every notification page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class NotificationsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly NotificationsStore $notifications) {}
+    #[Hidden, FromContainer(NotificationsStore::class)]
+    public NotificationsStore $notifications;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'notifications/Index';
     }

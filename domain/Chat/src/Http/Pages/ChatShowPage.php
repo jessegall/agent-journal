@@ -4,14 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Http\Attributes\DataResolver;
+use App\Http\Layouts\Concerns\SelectsRecord;
+use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Http\Layouts\ChatsPageLayout;
-use Illuminate\Http\Request;
+use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Resolvers\ChatEntriesResolver;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One chat beside the list: its messages and marks in the order they happened. Opening it changes nothing.
  */
+#[TypeScript]
 final class ChatShowPage extends ChatsPageLayout
 {
+    use SelectsRecord;
+
     /**
      * The texts of the box a message is written in.
      */
@@ -20,26 +31,17 @@ final class ChatShowPage extends ChatsPageLayout
         'send' => 'Send',
     ];
 
-    protected function selectedKey(Request $request): string|null
-    {
-        return $this->inboxId($request);
-    }
-
-    protected function props(Request $request): array
-    {
-        $entries = $this->chats->entriesOf($this->inboxId($request));
-
-        return [
-            'entries' => $entries,
-            'composer' => self::COMPOSER,
-        ];
-    }
+    #[Hidden, FromContainer(ChatRequest::class)]
+    public ChatRequest $request;
 
     /**
-     * The id of the inbox the route names.
+     * @var list<ChatEntryData>
      */
-    private function inboxId(Request $request): string
-    {
-        return (string) $request->route('inbox');
-    }
+    #[DataResolver(ChatEntriesResolver::class), DataCollectionOf(ChatEntryData::class)]
+    public array $entries;
+
+    /**
+     * @var array{placeholder: string, send: string}
+     */
+    public array $composer = self::COMPOSER;
 }

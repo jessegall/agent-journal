@@ -4,61 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Pages;
 
-use App\Http\Data\ReaderFieldData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
+use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Reminders\Http\Layouts\RemindersPageLayout;
-use Domain\Reminders\Models\Reminder;
-use Illuminate\Http\Request;
-use PhpOption\Option;
-use PhpOption\Some;
-use Spatie\LaravelData\Optional;
+use Domain\Reminders\Http\Requests\ReminderRequest;
+use Domain\Reminders\Http\Resolvers\ReminderReaderResolver;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One reminder beside the list. Opening it changes nothing.
  */
+#[TypeScript]
 final class ReminderShowPage extends RemindersPageLayout
 {
-    private const string STATUS_LABEL = 'Status';
+    use ShowsRecordReader;
 
-    private const string DUE_LABEL = 'Due';
+    #[Hidden, FromContainer(ReminderRequest::class)]
+    public ReminderRequest $request;
 
-    protected function selectedKey(Request $request): string|null
-    {
-        return $this->reminderId($request);
-    }
-
-    protected function reader(Request $request): Option
-    {
-        $reminder = $this->reminders->findOrFail($this->reminderId($request));
-        $reader = RecordReaderData::from([
-            'title' => "Reminder {$reminder->number}",
-            'subtitle' => $reminder->title,
-            'fields' => $this->fieldsOf($reminder),
-            'body' => Optional::create(),
-            'sections' => [],
-        ]);
-
-        return Some::create($reader);
-    }
-
-    /**
-     * The reminder's status and when it is due.
-     *
-     * @return list<ReaderFieldData>
-     */
-    private function fieldsOf(Reminder $reminder): array
-    {
-        return [
-            ReaderFieldData::from(['label' => self::STATUS_LABEL, 'value' => $reminder->status->value]),
-            ReaderFieldData::from(['label' => self::DUE_LABEL, 'value' => $reminder->due_at->toIso8601String()]),
-        ];
-    }
-
-    /**
-     * The id of the reminder in the address.
-     */
-    private function reminderId(Request $request): string
-    {
-        return (string) $request->route('reminder');
-    }
+    #[DataResolver(ReminderReaderResolver::class)]
+    public RecordReaderData $reader;
 }

@@ -4,63 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http\Pages;
 
-use App\Http\Data\ReaderFieldData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
+use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Questions\Http\Layouts\QuestionsPageLayout;
-use Domain\Questions\Models\Question;
-use Illuminate\Http\Request;
-use PhpOption\Option;
-use PhpOption\Some;
+use Domain\Questions\Http\Requests\QuestionRequest;
+use Domain\Questions\Http\Resolvers\QuestionReaderResolver;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One question beside the list. Opening it changes nothing.
  */
+#[TypeScript]
 final class QuestionShowPage extends QuestionsPageLayout
 {
-    private const string STATUS_LABEL = 'Status';
+    use ShowsRecordReader;
 
-    private const string ANSWER_LABEL = 'Answer';
+    #[Hidden, FromContainer(QuestionRequest::class)]
+    public QuestionRequest $request;
 
-    protected function selectedKey(Request $request): string|null
-    {
-        return $this->questionId($request);
-    }
-
-    protected function reader(Request $request): Option
-    {
-        $question = $this->questions->findOrFail($this->questionId($request));
-        $reader = RecordReaderData::from([
-            'title' => "Question {$question->number}",
-            'subtitle' => $question->title,
-            'fields' => $this->fieldsOf($question),
-            'body' => $question->context,
-            'sections' => [],
-        ]);
-
-        return Some::create($reader);
-    }
-
-    /**
-     * The question's status, and its answer once it has one.
-     *
-     * @return list<ReaderFieldData>
-     */
-    private function fieldsOf(Question $question): array
-    {
-        $fields = [ReaderFieldData::from(['label' => self::STATUS_LABEL, 'value' => $question->status->value])];
-
-        foreach ($question->answer as $answer) {
-            $fields[] = ReaderFieldData::from(['label' => self::ANSWER_LABEL, 'value' => $answer]);
-        }
-
-        return $fields;
-    }
-
-    /**
-     * The id of the question in the address.
-     */
-    private function questionId(Request $request): string
-    {
-        return (string) $request->route('question');
-    }
+    #[DataResolver(QuestionReaderResolver::class)]
+    public RecordReaderData $reader;
 }

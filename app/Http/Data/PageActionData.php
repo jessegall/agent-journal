@@ -7,11 +7,13 @@ namespace App\Http\Data;
 use App\Http\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An action a page offers: its label and icon, and what it does, a route it visits or the dialog it opens, with the
  * options behind its caret.
  */
+#[TypeScript]
 final class PageActionData extends Data
 {
     /**

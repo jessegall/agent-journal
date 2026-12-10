@@ -12,6 +12,8 @@ use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every memory, newest number first: the list every memory page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class MemoryPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly MemoryStore $memories) {}
+    #[Hidden, FromContainer(MemoryStore::class)]
+    public MemoryStore $memories;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'memories/Index';
     }

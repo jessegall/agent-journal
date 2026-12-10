@@ -12,6 +12,8 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every profile, newest number first: the list every profile page shows.
@@ -20,9 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly ProfilesStore $profiles) {}
+    #[Hidden, FromContainer(ProfilesStore::class)]
+    public ProfilesStore $profiles;
 
-    final protected function component(): string
+    /**
+     * The page's Inertia component.
+     */
+    final public function component(): string
     {
         return 'profiles/Index';
     }

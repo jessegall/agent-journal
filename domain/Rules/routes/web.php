@@ -6,5 +6,5 @@ use Domain\Rules\Http\Pages\RuleShowPage;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/rules', RulesIndexPage::class)->name('rules.index');
-Route::get('/rules/{rule}', RuleShowPage::class)->name('rules.show');
+Route::page('/rules', RulesIndexPage::class)->name('rules.index');
+Route::page('/rules/{rule}', RuleShowPage::class)->name('rules.show');

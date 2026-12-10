@@ -6,5 +6,5 @@ use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/notifications', NotificationsIndexPage::class)->name('notifications.index');
-Route::get('/notifications/{notification}', NotificationShowPage::class)->name('notifications.show');
+Route::page('/notifications', NotificationsIndexPage::class)->name('notifications.index');
+Route::page('/notifications/{notification}', NotificationShowPage::class)->name('notifications.show');
