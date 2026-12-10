@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Scripts domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Scripts domain.
  */
 final readonly class ScriptsStore
 {

@@ -83,7 +83,7 @@ final class ChatMark extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the marks of the inbox, earliest first.
+     * Limits the query to the marks of the inbox, earliest first.
      *
      * @param  Builder<self>  $query
      */

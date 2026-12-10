@@ -31,7 +31,7 @@ final class UpdateMessageTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: updates the message.
+     * The command to run: updates the message.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

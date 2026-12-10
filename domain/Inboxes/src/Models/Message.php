@@ -196,7 +196,7 @@ final class Message extends ChildModel
     }
 
     /**
-     * Keeps the messages the actor wrote.
+     * Limits the query to the messages the actor wrote.
      *
      * @param  Builder<self>  $query
      */

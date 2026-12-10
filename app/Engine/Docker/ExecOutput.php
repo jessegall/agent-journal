@@ -11,9 +11,8 @@ use GuzzleHttp\Psr7\BufferStream;
 use Throwable;
 
 /**
- * The raw output of an exec started with its output attached: each read moves the transfer on by one wait of at most a
- * second and returns what arrived, nothing while the command is silent; the output has ended once Docker closed the
- * connection and every byte was read.
+ * The raw output of an exec started with its output attached, read a second at a time until Docker closes the
+ * connection.
  */
 final readonly class ExecOutput
 {

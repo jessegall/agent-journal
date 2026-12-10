@@ -30,7 +30,7 @@ final class CreateScriptTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: creates the script.
+     * The command to run: creates the script.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

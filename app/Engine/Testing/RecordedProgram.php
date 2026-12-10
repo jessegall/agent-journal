@@ -10,8 +10,8 @@ use App\Engine\Drivers\ProgramStart;
 use PHPUnit\Framework\Assert;
 
 /**
- * A program played from a real, sanitized recording: each launch takes the recording's next generation, checks the
- * arguments it was started with, and answers each line written with the recorded output.
+ * A program played from a real, sanitized recording. Each launch takes the recording's next generation, checks its
+ * arguments, and answers each line written with the recorded output.
  */
 final class RecordedProgram implements ProgramLauncher
 {

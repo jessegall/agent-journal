@@ -18,7 +18,7 @@ use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
 use Domain\Notifications\Models\Notification;
 
 /**
- * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it. The one way in for every other part.
+ * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it.
  */
 final readonly class NotificationsDomain implements Domain
 {

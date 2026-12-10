@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
- * The way into the Plans domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Plans domain.
  */
 final readonly class PlansStore
 {

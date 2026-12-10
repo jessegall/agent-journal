@@ -12,7 +12,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
-use Tests\Drivers\HeardEvents;
+use Tests\Drivers\RecordedEvents;
 
 #[Tests(HooksDriver::class)]
 final class HooksDriverTest extends EngineTestCase
@@ -22,7 +22,7 @@ final class HooksDriverTest extends EngineTestCase
     public function test_the_first_prompt_names_the_session_and_the_next_resumes_it(): void
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
-        $events = new HeardEvents();
+        $events = new RecordedEvents();
         $driver = new HooksDriver($program);
 
         $run = $driver->start(new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION), $events);

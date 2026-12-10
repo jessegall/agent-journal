@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
- * The way into the Tasks domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Tasks domain.
  */
 final readonly class TasksStore
 {
@@ -41,7 +41,7 @@ final readonly class TasksStore
     }
 
     /**
-     * Gives the task with the id, and fails when there is none.
+     * Returns the task with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Task
     {

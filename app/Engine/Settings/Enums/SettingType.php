@@ -7,7 +7,7 @@ namespace App\Engine\Settings\Enums;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What kind of value a setting holds.
+ * The type of value a setting holds.
  */
 #[TypeScript]
 enum SettingType: string

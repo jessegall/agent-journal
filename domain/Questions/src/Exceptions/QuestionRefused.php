@@ -7,7 +7,7 @@ namespace Domain\Questions\Exceptions;
 use RuntimeException;
 
 /**
- * A question refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a question is refused; it has a refusal code.
  */
 final class QuestionRefused extends RuntimeException
 {

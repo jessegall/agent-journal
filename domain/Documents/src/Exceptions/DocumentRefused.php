@@ -7,7 +7,7 @@ namespace Domain\Documents\Exceptions;
 use RuntimeException;
 
 /**
- * A document refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a document is refused; it has a refusal code.
  */
 final class DocumentRefused extends RuntimeException
 {

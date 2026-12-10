@@ -35,7 +35,7 @@ abstract class DomainModel extends Model
     // ----------[ Internals ]----------
 
     /**
-     * Hands the event to the running command, which sends it after its transaction commits.
+     * Gives the event to the running command, which sends it after its transaction commits.
      */
     protected function raise(BusMessage $event): void
     {

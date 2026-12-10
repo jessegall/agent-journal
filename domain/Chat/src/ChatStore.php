@@ -17,7 +17,7 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Message;
 
 /**
- * The way into the Chat domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Chat domain.
  */
 final readonly class ChatStore
 {

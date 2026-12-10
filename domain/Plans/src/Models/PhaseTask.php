@@ -60,7 +60,7 @@ final class PhaseTask extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the places that hold the task.
+     * Limits the query to the places that hold the task.
      *
      * @param  Builder<self>  $query
      */

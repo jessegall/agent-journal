@@ -7,7 +7,7 @@ namespace Domain\Memory\Exceptions;
 use RuntimeException;
 
 /**
- * A memory refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a memory is refused; it has a refusal code.
  */
 final class MemoryRefused extends RuntimeException
 {

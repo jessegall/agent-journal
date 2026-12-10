@@ -30,7 +30,7 @@ final class AddPhaseTaskTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: adds the task to the phase.
+     * The command to run: adds the task to the phase.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

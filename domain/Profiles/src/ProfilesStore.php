@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Profiles domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Profiles domain.
  */
 final readonly class ProfilesStore
 {
@@ -36,7 +36,7 @@ final readonly class ProfilesStore
     }
 
     /**
-     * Gives the profile with the id, and fails when there is none.
+     * Returns the profile with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Profile
     {

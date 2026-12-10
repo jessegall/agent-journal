@@ -11,9 +11,9 @@ use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 
 /**
- * What a container is asked to be, in the same shape whether read from the start the journal asked for or from what
- * Docker reports: image, command, working folder, the journal's labels and every mount. Its digest goes onto the
- * container as a label when it is made, so a later look shows whether the container is still the one asked for.
+ * What a container is asked to be, in the same shape whether read from the start the journal requested or from what
+ * Docker reports: image, command, working folder, the journal's labels and every mount. Its digest is set on the
+ * container as a label when it is made, so a later comparison shows whether the container is still the one requested.
  */
 final readonly class ContainerDescriptor
 {

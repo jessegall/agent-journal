@@ -13,7 +13,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\HeardEvents;
+use Tests\Drivers\RecordedEvents;
 
 #[Tests(AppServerDriver::class)]
 final class AppServerDriverTest extends EngineTestCase
@@ -22,7 +22,7 @@ final class AppServerDriverTest extends EngineTestCase
 
     public function test_two_turns_are_answered_and_a_third_is_stopped(): void
     {
-        $events = new HeardEvents();
+        $events = new RecordedEvents();
         $driver = new AppServerDriver($this->recordedCodex());
 
         $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), $events);
@@ -41,8 +41,8 @@ final class AppServerDriverTest extends EngineTestCase
     {
         $program = $this->recordedCodex();
         $driver = new AppServerDriver($program);
-        $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), new HeardEvents());
-        $events = new HeardEvents();
+        $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), new RecordedEvents());
+        $events = new RecordedEvents();
 
         $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
         $run->send('Which fruit word did you reply with first? Reply with that one word only.');

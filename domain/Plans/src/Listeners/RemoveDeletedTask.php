@@ -11,15 +11,14 @@ use Domain\Plans\PlansStore;
 use Domain\Tasks\Events\TaskDeleted;
 
 /**
- * Takes a deleted task out of every plan that held it, each plan in its own command, once the task's deletion has
- * committed (owner 69349).
+ * Removes a deleted task from every plan that holds it, each plan in its own command, after the deletion commits.
  */
 final readonly class RemoveDeletedTask
 {
     public function __construct(private PlansStore $plans, private CurrentActor $current) {}
 
     /**
-     * Removes a deleted task from every plan that holds it.
+     * Removes the deleted task from every plan that holds it.
      */
     public function handle(TaskDeleted $event): void
     {

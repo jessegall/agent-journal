@@ -9,7 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Drivers\ShellCall;
 
 /**
- * Keeps a shell command an agent starts in a driver run.
+ * Records a shell command an agent starts in a driver run.
  */
 final readonly class CreateProcessCommand extends Command
 {

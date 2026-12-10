@@ -7,7 +7,7 @@ namespace Domain\Notifications\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a notification stands.
+ * The status of a notification.
  */
 enum NotificationStatus: string
 {

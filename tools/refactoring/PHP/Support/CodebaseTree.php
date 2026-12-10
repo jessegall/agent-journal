@@ -17,6 +17,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
+use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
@@ -114,7 +115,8 @@ final class CodebaseTree
         $folders = array_map(static fn (string $folder) => "{$root}/{$folder}", $chosen);
         $existing = array_values(array_filter($folders, is_dir(...)));
         $files = DomainFileReader::in($existing);
-        $kept = $only === [] ? array_filter($files, self::isNoFixture(...)) : $files;
+        $current = array_filter($files, self::isCurrentCode(...));
+        $kept = $only === [] ? array_filter($current, self::isNoFixture(...)) : $current;
 
         return new self(array_values($kept), $root);
     }
@@ -365,6 +367,14 @@ final class CodebaseTree
         }
 
         return null;
+    }
+
+    /**
+     * Whether the file is code a tool changes: no old code marked deprecated.
+     */
+    private static function isCurrentCode(string $path): bool
+    {
+        return ! DeprecatedFile::is($path);
     }
 
     private static function isNoFixture(string $path): bool

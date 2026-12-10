@@ -9,8 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a
- * named volume (any other source), or an empty folder that masks what lies beneath it. A bind never takes along the
- * mounts under its source, so a container sees exactly the folder it was given.
+ * named volume (any other source), or an empty folder that hides what lies beneath it. A bind never includes the mounts
+ * under its source, so a container sees exactly the folder it was given.
  */
 final class Mount extends Dto
 {
@@ -63,7 +63,7 @@ final class Mount extends Dto
     }
 
     /**
-     * The folder of one generation of a session's kept driver, where the provider's stdio is served on a socket: a
+     * The folder of one generation of a session's driver, where the provider's stdio is served on a socket. It is a
      * folder of its own under the root every generation shares, so no agent sees another session's socket.
      */
     public static function driverStdioOf(string $root, string $sessionId, string $generation): self

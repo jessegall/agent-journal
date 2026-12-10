@@ -27,9 +27,8 @@ use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * The page object every list page extends: one page of the records its query gives, with their frame, filters and the
- * item chosen beside the list. Each is a top-level prop of its own, worked out only when sent, so paging reloads the
- * results alone.
+ * The page object every list page extends: one page of the records its query returns, with their frame, filters and the
+ * chosen item. Each is a top-level prop, worked out only when sent, so paging reloads only the results.
  *
  * @template TModel of Model
  */

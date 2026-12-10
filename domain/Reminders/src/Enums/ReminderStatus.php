@@ -7,7 +7,7 @@ namespace Domain\Reminders\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a reminder stands. Done and Cancelled end it.
+ * The status of a reminder. Done and Cancelled end it.
  */
 enum ReminderStatus: string
 {

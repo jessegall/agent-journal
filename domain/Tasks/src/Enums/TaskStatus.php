@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Enums;
 
 /**
- * Where a task stands. Completed and Cancelled end it.
+ * The status of a task. Completed and Cancelled end it.
  */
 enum TaskStatus: string
 {

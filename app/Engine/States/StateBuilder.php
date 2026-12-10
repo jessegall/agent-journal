@@ -8,8 +8,8 @@ use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Makes a state from its stored values, with what it reads through given by the container, and reads its values back
- * to store them: the one way a state is built.
+ * Builds a state from its stored values, with its dependencies given by the container, and reads its values back for
+ * storing: the one way a state is built.
  */
 final readonly class StateBuilder
 {

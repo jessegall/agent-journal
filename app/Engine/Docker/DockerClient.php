@@ -28,8 +28,8 @@ use Illuminate\Support\Str;
 use PharData;
 
 /**
- * The Docker Engine API on the socket of the agent daemon: one method for each endpoint the journal calls, which builds
- * the request, sends it and returns what Docker responded.
+ * The Docker Engine API on the agent daemon's socket: one method for each endpoint the journal calls, which builds the
+ * request, sends it and returns Docker's response.
  */
 final readonly class DockerClient
 {
@@ -39,7 +39,7 @@ final readonly class DockerClient
     private const int BUILD_SECONDS_LIMIT = 900;
 
     /**
-     * The longest a read of an attached output waits for bytes, so a silent command still lets its reader go on.
+     * The longest a read of an attached output waits for bytes, so a silent command does not block its reader.
      */
     private const int READ_WAIT_SECOND_LIMIT = 1;
 
@@ -275,8 +275,8 @@ final readonly class DockerClient
     }
 
     /**
-     * Starts the exec with its output attached and hands back the stream: the request goes through the HTTP client on a
-     * curl multi handler, whose transfer each read moves on by one wait of at most a second.
+     * Starts the exec with its output attached and returns the stream. The request goes through the HTTP client on a
+     * curl multi handler, and each read waits at most a second.
      */
     public function attachExec(string $execId): ExecOutput
     {

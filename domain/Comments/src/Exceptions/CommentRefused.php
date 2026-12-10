@@ -7,7 +7,7 @@ namespace Domain\Comments\Exceptions;
 use RuntimeException;
 
 /**
- * A comment refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a comment is refused; it has a refusal code.
  */
 final class CommentRefused extends RuntimeException
 {

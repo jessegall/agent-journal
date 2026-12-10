@@ -12,10 +12,10 @@ use App\Engine\Sessions\Models\DriverRun;
 final readonly class RecordHookCallHandler extends CommandHandler
 {
     /**
-     * Gives the hook call to the driver run.
+     * Records the hook call on the driver run.
      */
     public function handle(DriverRun $run, RecordHookCallCommand $command): void
     {
-        $run->hear($command->call);
+        $run->listen($command->call);
     }
 }

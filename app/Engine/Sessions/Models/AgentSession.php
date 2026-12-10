@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * An actor's conversation with one provider program, kept so the next message resumes it.
+ * An actor's conversation with one provider program, stored so the next message resumes it.
  *
  * @property string $id
  * @property string $actor_id

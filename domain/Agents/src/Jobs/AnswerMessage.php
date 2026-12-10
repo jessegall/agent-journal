@@ -12,20 +12,20 @@ use Domain\Inboxes\InboxesStore;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Puts a message to an agent's program and writes its answer back in the inbox, as the agent, answering the message.
- * A turn that does not complete writes no answer.
+ * Sends a message to the agent's program and writes its answer to the inbox as the agent. A turn that does not
+ * complete writes no answer.
  */
 final readonly class AnswerMessage implements ShouldQueue
 {
     /**
-     * Where an agent works inside its container until projects give it one: the agent image's scratch folder.
+     * The folder the agent works in inside its container: the agent image's scratch folder.
      */
     private const string WORKING_FOLDER = '/projects/scratch';
 
     public function __construct(public string $agentId, public string $inboxId, public string $messageId) {}
 
     /**
-     * Has the agent answer the message in a session of its own.
+     * Answers the message in a new session of the agent.
      */
     public function handle(AgentsStore $agents, InboxesStore $inboxes, Sessions $sessions): void
     {

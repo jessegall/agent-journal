@@ -31,7 +31,7 @@ final class UpdateScriptTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: updates the script.
+     * The command to run: updates the script.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

@@ -20,7 +20,7 @@ use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 
 /**
- * The Tasks domain: units of work and their logs. The one way in for every other part.
+ * The Tasks domain: units of work and their logs.
  */
 final readonly class TasksDomain implements Domain
 {

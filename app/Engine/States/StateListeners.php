@@ -6,24 +6,23 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\RequestContainerListener;
+use App\Engine\States\Listeners\NotifyStates;
 use App\Engine\States\Listeners\PushRootStates;
-use App\Engine\States\Listeners\TellStates;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Listens for what the states hear: every bus event, told to the stacks whose states hear it, and the making of every
- * actor type with roots.
+ * Sends every bus event to the actors whose states handle it, and pushes the root states when an actor is created.
  */
 final readonly class StateListeners
 {
     public function __construct(private StateTypes $types) {}
 
     /**
-     * Registers the listeners that tell states about events and push root states.
+     * Registers the listeners that send events to states and push root states.
      */
     public function listenOn(Dispatcher $events): void
     {
-        $events->listen(BusMessage::class, new RequestContainerListener(TellStates::class));
+        $events->listen(BusMessage::class, new RequestContainerListener(NotifyStates::class));
 
         foreach ($this->types->actorTypes() as $actorType) {
             $events->listen("eloquent.created: {$actorType}", new RequestContainerListener(PushRootStates::class));

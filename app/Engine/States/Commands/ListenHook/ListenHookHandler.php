@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\States\Commands\HearHook;
+namespace App\Engine\States\Commands\ListenHook;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
@@ -12,15 +12,15 @@ use App\Engine\States\Enums\HookMoment;
 use App\Engine\States\StackHandler;
 use Generator;
 
-#[Handles(HearHookCommand::class)]
-final readonly class HearHookHandler extends StackHandler
+#[Handles(ListenHookCommand::class)]
+final readonly class ListenHookHandler extends StackHandler
 {
     /**
-     * Tells the actor's states about the hook call and answers it.
+     * Sends the hook call to the actor's states and returns their answer.
      *
      * @return Generator<int, BusMessage, mixed, HookAnswer>
      */
-    public function handle(Actor $actor, HearHookCommand $command): Generator
+    public function handle(Actor $actor, ListenHookCommand $command): Generator
     {
         yield from $this->ensureRoots($actor);
         $moment = HookMoment::tryFrom($command->call->event);

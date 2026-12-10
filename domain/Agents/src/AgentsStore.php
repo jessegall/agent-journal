@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
- * The way into the Agents domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Agents domain.
  */
 final readonly class AgentsStore
 {
@@ -37,7 +37,7 @@ final readonly class AgentsStore
     }
 
     /**
-     * Gives the agent with the id, refusing when there is none.
+     * Returns the agent with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Agent
     {

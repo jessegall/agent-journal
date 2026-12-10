@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
+use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
 use Tests\Deprecated\Support\ScanCache\ScanCache;
 
 /**
@@ -14,6 +15,8 @@ use Tests\Deprecated\Support\ScanCache\ScanCache;
  */
 final class ProjectNames
 {
+    private const string DEPRECATED_FOLDER = 'Deprecated/';
+
     /**
      * Where the project's own code is.
      */
@@ -53,6 +56,10 @@ final class ProjectNames
 
         foreach ($files as $file) {
             $path = "{$root}/{$file}";
+
+            if (self::isOldCode($file, $path)) {
+                continue;
+            }
 
             match (pathinfo($file, PATHINFO_EXTENSION)) {
                 'php' => $php[] = $path,
@@ -228,5 +235,14 @@ final class ProjectNames
         }
 
         return array_values(array_filter(explode("\n", (string) $output), fn (string $line) => $line !== ''));
+    }
+
+    /**
+     * Whether the file is old code, its fixtures included, whose names no longer matter: it lies in a Deprecated folder or
+     * carries the @deprecated tag.
+     */
+    private static function isOldCode(string $file, string $path): bool
+    {
+        return str_contains($file, self::DEPRECATED_FOLDER) || DeprecatedFile::is($path);
     }
 }

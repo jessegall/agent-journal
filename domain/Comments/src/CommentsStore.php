@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Comments domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Comments domain.
  */
 final readonly class CommentsStore
 {
@@ -36,7 +36,7 @@ final readonly class CommentsStore
     }
 
     /**
-     * Gives the comment with the id, refusing when there is none.
+     * Returns the comment with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Comment
     {

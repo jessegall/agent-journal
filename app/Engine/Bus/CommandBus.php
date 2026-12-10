@@ -19,8 +19,8 @@ use Illuminate\Pipeline\Pipeline;
 use Throwable;
 
 /**
- * Runs a command through its middleware to its handler in a transaction of its own, then sends what the command's models raised and what its
- * handler yielded, in order, once the transaction has committed.
+ * Runs a command through its middleware to its handler in its own transaction, then, once the transaction has
+ * committed, sends in order what the command's models raised and what its handler yielded.
  */
 final class CommandBus implements CommandBusContract
 {

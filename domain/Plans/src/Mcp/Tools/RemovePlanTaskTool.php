@@ -29,7 +29,7 @@ final class RemovePlanTaskTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: removes the task from the plan.
+     * The command to run: removes the task from the plan.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

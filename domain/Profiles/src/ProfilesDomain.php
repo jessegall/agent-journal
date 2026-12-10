@@ -18,7 +18,8 @@ use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 
 /**
- * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts from. The one way in for every other part.
+ * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
+ * from.
  */
 final readonly class ProfilesDomain implements Domain
 {

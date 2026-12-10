@@ -219,6 +219,7 @@ use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\CoreChatValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
+use Tests\Architecture\Validators\Wording\DocCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\DriverWordValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
@@ -231,6 +232,7 @@ use Tests\Architecture\Validators\Wording\ServiceNamesValidator;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
 use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
 use Tests\Architecture\Validators\Wording\UserWordValidator;
+use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\FileScan;
 use Tests\Deprecated\Support\ScanCache\ScanCache;
@@ -246,7 +248,6 @@ final class ArchitectureTester
     /**
      * How much of a file's head is read to find its @deprecated tag.
      */
-    private const int DEPRECATED_HEAD_BYTES = 16384;
 
     /**
      * Every architecture rule that judges the project itself, each run by ArchitectureTest from the one walk.
@@ -266,13 +267,6 @@ final class ArchitectureTester
     /**
      * The tests ArchitectureTest runs for each rule, as a run's filter names them.
      */
-    /**
-     * Whether each PHP file carries @deprecated, by its path, read once per run.
-     *
-     * @var array<string, bool>
-     */
-    private static array $deprecatedFiles = [];
-
     private const array RULE_TESTS = [
         'test_the_project_keeps_the_rule',
         'test_the_rule_s_own_tests_pass',
@@ -361,6 +355,7 @@ final class ArchitectureTester
         DeprecatedUseValidator::class,
         TestedSubjectsValidator::class,
         MethodDescriptionValidator::class,
+        DocCommentWordsValidator::class,
         CoreNamesDomainValidator::class,
         ClassTermValidator::class,
         OptionalInputReadScan::class,
@@ -894,36 +889,7 @@ final class ArchitectureTester
      */
     private static function withoutDeprecated(array $files, FileScan $scan): array
     {
-        return array_values(array_filter($files, static fn (string $file) => ! self::isDeprecatedFile($file)));
-    }
-
-    /**
-     * Whether a file is old code no rule judges: it lies in a folder named Deprecated, a fixture aside, or its head
-     * carries the @deprecated tag.
-     */
-    private static function isDeprecatedFile(string $file): bool
-    {
-        if (! str_ends_with($file, '.php')) {
-            return false;
-        }
-
-        return self::$deprecatedFiles[$file] ??= self::isInDeprecatedFolder($file) || self::headIsDeprecated($file);
-    }
-
-    private static function isInDeprecatedFolder(string $file): bool
-    {
-        return str_contains($file, '/Deprecated/') && ! str_contains($file, '/Fixtures/');
-    }
-
-    /**
-     * Whether the file's first part, where its type's doc comment stands, carries the @deprecated tag: only that part
-     * is read.
-     */
-    private static function headIsDeprecated(string $file): bool
-    {
-        $head = (string) file_get_contents($file, length: self::DEPRECATED_HEAD_BYTES);
-
-        return str_contains($head, "\n * @deprecated");
+        return array_values(array_filter($files, static fn (string $file) => ! DeprecatedFile::is($file)));
     }
 
     /**

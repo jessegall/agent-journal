@@ -10,7 +10,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 
 /**
- * Keeps the provider session an actor's last run on a driver reported, so the next message resumes it.
+ * Stores the provider session an actor's last run on a driver reported, so the next message resumes it.
  */
 final readonly class RecordAgentSessionCommand extends Command
 {

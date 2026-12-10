@@ -33,7 +33,7 @@ final class UpdatePlanTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: updates the plan.
+     * The command to run: updates the plan.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

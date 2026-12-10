@@ -132,7 +132,7 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * Whether any autoloader can load a class, interface, trait or enum of this name; nothing is kept for a name that
+     * Whether any autoloader can load a class, interface, trait or enum of this name; nothing is stored for a name that
      * does not load.
      *
      * @phpstan-assert-if-true class-string $name
@@ -153,7 +153,7 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * The Reflector of the type a name names; none when no autoloader can load it, and nothing is kept for such a
+     * The Reflector of the type a name names; none when no autoloader can load it, and nothing is stored for such a
      * name.
      *
      * @return Option<self<object>>
@@ -261,9 +261,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * Whether two objects hold the same values in the public properties both declare: a nested object is compared whole
-     * with ==, or by property when a left-out path reaches inside it, and every other value with ===. A left-out path
-     * is dotted for a nested property, such as start.origin.
+     * Whether two objects hold the same values in the public properties both declare, leaving out the dotted paths
+     * given, such as start.origin.
      *
      * @param  list<string>  $leftOut
      */
@@ -649,8 +648,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * A new lazy ghost of the class that runs the initializer on first use, built on every call; neither the ghost
-     * nor the initializer is kept.
+     * A new lazy ghost of the class that runs the initializer on first use, built on every call; neither the ghost nor
+     * the initializer is stored.
      *
      * @param  callable(T): void  $initializer
      * @return T
@@ -662,7 +661,7 @@ final class Reflector implements ReflectorContract
 
     /**
      * A new lazy ghost whose initializer runs only when a property its constructor promotes is first read; every other
-     * property keeps its default without initializing it.
+     * property keeps its default without initializing the object.
      *
      * @param  callable(T): void  $initializer
      * @return T

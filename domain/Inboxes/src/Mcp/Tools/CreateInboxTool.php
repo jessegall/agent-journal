@@ -30,7 +30,7 @@ final class CreateInboxTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: creates the inbox.
+     * The command to run: creates the inbox.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

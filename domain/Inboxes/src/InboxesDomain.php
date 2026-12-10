@@ -33,7 +33,7 @@ use Domain\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Inboxes\Models\Inbox;
 
 /**
- * The Inboxes domain: inboxes, their members and their messages. The one way in for every other part.
+ * The Inboxes domain: inboxes, their members and their messages.
  */
 final readonly class InboxesDomain implements Domain
 {

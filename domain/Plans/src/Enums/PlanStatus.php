@@ -7,7 +7,7 @@ namespace Domain\Plans\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a plan stands. Completed and Cancelled end it.
+ * The status of a plan. Completed and Cancelled end it.
  */
 enum PlanStatus: string
 {

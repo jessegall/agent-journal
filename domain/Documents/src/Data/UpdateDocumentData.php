@@ -10,7 +10,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
- * What changes on a document: each part left out stays as it is.
+ * The changes to a document; a field left out is not changed.
  */
 final class UpdateDocumentData extends Data
 {

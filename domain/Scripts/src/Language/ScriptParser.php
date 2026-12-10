@@ -15,8 +15,8 @@ use Domain\Scripts\Language\Nodes\Statement;
 use Domain\Scripts\Language\Nodes\YieldStatement;
 
 /**
- * Reads a script into its handlers: ON a trigger, its statements, END; a statement is IF (with ELSE) and its END,
- * YIELD, REQUIRE, DISPATCH or RUN; a line starting with # is a comment.
+ * Parses a script into its handlers: ON a trigger, its statements, END. A statement is IF (with ELSE) and END, YIELD,
+ * REQUIRE, DISPATCH or RUN; a line starting with # is a comment.
  */
 final class ScriptParser
 {
@@ -67,7 +67,7 @@ final class ScriptParser
     }
 
     /**
-     * Reads an ON line with its statements and its END.
+     * Parses an ON line with its statements and its END.
      */
     private function handler(): Handler
     {
@@ -128,7 +128,7 @@ final class ScriptParser
     }
 
     /**
-     * Reads statements until an END or ELSE line.
+     * Parses statements until an END or ELSE line.
      *
      * @return list<Statement>
      */
@@ -144,7 +144,7 @@ final class ScriptParser
     }
 
     /**
-     * Reads the statement on the current line.
+     * Parses the statement on the current line.
      */
     private function statement(int $depth): Statement
     {
@@ -162,7 +162,7 @@ final class ScriptParser
     }
 
     /**
-     * Reads an IF with its branches and its END.
+     * Parses an IF with its branches and its END.
      */
     private function ifStatement(ScriptLine $line, int $depth): IfStatement
     {
@@ -205,7 +205,7 @@ final class ScriptParser
     }
 
     /**
-     * Reads a DISPATCH line with its command and named values.
+     * Parses a DISPATCH line with its command and named values.
      */
     private function dispatchOf(ScriptLine $line): DispatchStatement
     {
@@ -253,7 +253,7 @@ final class ScriptParser
     }
 
     /**
-     * Moves past the END line of the opening line; fails when there is none.
+     * Consumes the END line of the handler.
      */
     private function end(ScriptLine $opening): void
     {

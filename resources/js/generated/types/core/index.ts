@@ -226,6 +226,22 @@ readonly pager: ListPagePagerData,
 readonly total: number,
 readonly isBlank: boolean,
 };
+export type LoginFormData = {
+readonly email: string,
+readonly password: string,
+readonly shouldRemember: boolean,
+};
+export type LoginPage = {
+form: LoginFormData,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+emailLabel: string,
+passwordLabel: string,
+rememberLabel: string,
+signingInLabel: string,
+wrongNote: string,
+throttledNote: string,
+};
 export type MachineCapacityData = {
 readonly cores: number,
 readonly memoryBytes: number,
@@ -345,6 +361,30 @@ readonly value: string | number | boolean,
 export type SettingsPage = {
 title: string,
 settings: SettingResource[],
+};
+export type SetupActionData = {
+readonly label: string,
+readonly choice: string | null,
+};
+export type SetupHeaderData = {
+readonly title: string,
+readonly stage: number | null,
+readonly stageCount: number,
+};
+export type SetupOptionData = {
+readonly choice: string,
+readonly icon: Icon,
+readonly title: string,
+readonly line: string,
+};
+export type SetupStepLayoutData = {
+readonly title: string,
+readonly line: string,
+readonly back?: SetupActionData,
+readonly primary?: SetupActionData,
+readonly options: SetupOptionData[],
+readonly isCentred: boolean,
+readonly isWide: boolean,
 };
 export type ShellData = {
 readonly breadcrumbLabel: string,

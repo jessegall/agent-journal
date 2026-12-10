@@ -22,7 +22,7 @@ use Domain\Inboxes\Events\MessageCreated;
 use Domain\Inboxes\InboxesDomain;
 
 /**
- * The Agents domain: the named, numbered profiles of actors. The one way in for every other part.
+ * The Agents domain: the named, numbered profiles of actors.
  */
 final readonly class AgentsDomain implements Domain
 {

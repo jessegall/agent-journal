@@ -29,7 +29,7 @@ final class RemoveMessageReaderTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: removes the actor from the message's readers.
+     * The command to run: removes the actor from the message's readers.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

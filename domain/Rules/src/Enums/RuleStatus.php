@@ -7,7 +7,7 @@ namespace Domain\Rules\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a rule stands. Refused end it.
+ * The status of a rule. Refused end it.
  */
 enum RuleStatus: string
 {

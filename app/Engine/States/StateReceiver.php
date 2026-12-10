@@ -7,9 +7,8 @@ namespace App\Engine\States;
 use App\Engine\Drivers\HookCall;
 
 /**
- * What hears an actor's hooks and events on its stack, a state or one of its behaviours: each moment's method yields
- * answers, context lines, child states and commands, and yields nothing unless it is overridden. An event is heard by a
- * method named on<Event> taking it.
+ * A state or one of its behaviours: its hook methods yield answers, context lines, child states and commands, and a
+ * method named on<Event> handles that event.
  */
 abstract class StateReceiver
 {

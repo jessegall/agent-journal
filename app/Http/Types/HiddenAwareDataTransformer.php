@@ -17,8 +17,8 @@ use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 
 /**
- * Transforms a Data class to its TypeScript type, leaving out what a page never sends: a property marked #[Hidden], such
- * as an injected request or store. An Inertia prop type makes its property optional, as Spatie's lazies do.
+ * Transforms a Data class to its TypeScript type, leaving out properties marked #[Hidden], such as an injected request
+ * or store. An Inertia prop type makes its property optional.
  */
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {

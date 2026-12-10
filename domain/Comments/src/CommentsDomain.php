@@ -18,7 +18,7 @@ use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Models\Comment;
 
 /**
- * The Comments domain: a remark written on a record of any domain, such as a task or a document. The one way in for every other part.
+ * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
 final readonly class CommentsDomain implements Domain
 {

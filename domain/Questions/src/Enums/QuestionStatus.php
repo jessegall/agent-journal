@@ -7,7 +7,7 @@ namespace Domain\Questions\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a question stands. Answered and Withdrawn end it.
+ * The status of a question. Answered and Withdrawn end it.
  */
 enum QuestionStatus: string
 {

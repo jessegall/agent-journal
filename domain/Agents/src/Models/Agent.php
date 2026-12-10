@@ -154,7 +154,7 @@ final class Agent extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the agent of the actor.
+     * Limits the query to the agent of the actor.
      *
      * @param  Builder<self>  $query
      */
@@ -165,7 +165,7 @@ final class Agent extends RootModel
     }
 
     /**
-     * Keeps the agents of the actors.
+     * Limits the query to the agents of the actors.
      *
      * @param  Builder<self>  $query
      */

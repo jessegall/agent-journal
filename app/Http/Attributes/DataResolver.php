@@ -18,15 +18,15 @@ use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * Fills a page's property with what its resolver works out. The property's declared type says when: a plain type at
- * once, ClosureLazy only when the prop is sent, OptionalProp only when a partial reload asks for it, DeferProp after
- * the page shows, OnceProp once per client and AlwaysProp on every visit, a partial one too.
+ * Fills a page's property with the value its resolver returns. The property's declared type says when: a plain type at
+ * once, ClosureLazy when the prop is sent, OptionalProp when a partial reload asks for it, DeferProp after the page
+ * shows, OnceProp once per client and AlwaysProp on every visit, partial ones too.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class DataResolver implements InjectsPropertyValue
 {
     /**
-     * The prop types a property may be declared with, each holding the read until Inertia makes it.
+     * The prop types a property may be declared with; each defers the read until Inertia needs it.
      */
     private const array PROP_TYPES = [
         ClosureLazy::class,

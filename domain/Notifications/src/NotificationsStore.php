@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Notifications domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Notifications domain.
  */
 final readonly class NotificationsStore
 {
@@ -36,7 +36,7 @@ final readonly class NotificationsStore
     }
 
     /**
-     * Gives the notification with the id, and fails when there is none.
+     * Returns the notification with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Notification
     {

@@ -13,7 +13,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
-use Tests\Drivers\HeardEvents;
+use Tests\Drivers\RecordedEvents;
 
 #[Tests(StreamJsonDriver::class)]
 final class StreamJsonDriverTest extends EngineTestCase
@@ -23,7 +23,7 @@ final class StreamJsonDriverTest extends EngineTestCase
     public function test_two_turns_are_answered_and_a_third_is_stopped(): void
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
-        $events = new HeardEvents();
+        $events = new RecordedEvents();
         $driver = new StreamJsonDriver($program);
 
         $run = $driver->start(new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION), $events);
@@ -42,9 +42,9 @@ final class StreamJsonDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($program);
-        $driver->start(new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION), new HeardEvents());
+        $driver->start(new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION), new RecordedEvents());
 
-        $driver->start(new DriverStart(None::create(), 'haiku', '/work', new Some(self::SESSION), 'unused'), new HeardEvents());
+        $driver->start(new DriverStart(None::create(), 'haiku', '/work', new Some(self::SESSION), 'unused'), new RecordedEvents());
 
         $this->assertSame(['--resume', self::SESSION], array_slice($program->launches[1]->arguments, -2));
     }

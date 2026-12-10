@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Login;
+
+use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Setups\Data\SetupHeaderData;
+
+/**
+ * The setup frame's bar on the sign-in page: the journal's name and no stage dots.
+ *
+ * @implements PageResolver<SetupHeaderData>
+ */
+final readonly class LoginHeaderResolver implements PageResolver
+{
+    private const string TITLE = 'Agent Journal';
+
+    /**
+     * A bar with the journal's name, outside the stages.
+     */
+    public function resolve(): SetupHeaderData
+    {
+        return SetupHeaderData::from(['title' => self::TITLE, 'stage' => null, 'stageCount' => 0]);
+    }
+}

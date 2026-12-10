@@ -7,7 +7,7 @@ namespace Domain\Documents\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a document stands.
+ * The status of a document.
  */
 enum DocumentStatus: string
 {

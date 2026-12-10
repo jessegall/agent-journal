@@ -16,6 +16,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 /**
  * A rebuilt domain uses no old code: every file in the folder of a class that implements the engine's Domain contract
  * names no class, interface, trait or enum that is old: one in an App\Deprecated namespace, or whose doc comment carries
+ *
  * @deprecated. The old files themselves are never walked; a name is judged by its class. Each finding is
  * "path:line<TAB>class".
  *

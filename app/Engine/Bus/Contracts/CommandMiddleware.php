@@ -8,8 +8,8 @@ use App\Engine\Bus\CommandEnvelope;
 use Closure;
 
 /**
- * A step every command passes on its way to its handler, inside the command's transaction. It hands the command's
- * envelope on to $next, changed or as it is, and gives back what $next gave.
+ * A step every command passes through on its way to its handler, inside the command's transaction. It passes the
+ * command's envelope on to $next, changed or as it is, and returns what $next returned.
  */
 interface CommandMiddleware
 {

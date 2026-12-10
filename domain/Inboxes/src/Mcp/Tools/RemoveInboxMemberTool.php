@@ -29,7 +29,7 @@ final class RemoveInboxMemberTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: removes the actor from the inbox.
+     * The command to run: removes the actor from the inbox.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

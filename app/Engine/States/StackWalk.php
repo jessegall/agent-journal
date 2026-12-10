@@ -7,22 +7,22 @@ namespace App\Engine\States;
 use App\Engine\Bus\Contracts\BusMessage;
 
 /**
- * Walks an actor's states from the top for one hook or event: each frame's state answers first, then its behaviours in
+ * Walks an actor's states from the top for one hook or event. Each frame's state answers first, then its behaviours in
  * order, and the walk stops after the first frame that allowed or denied.
  */
 final readonly class StackWalk
 {
     /**
-     * The method a receiver hears every event with.
+     * The method every receiver is called with for an event.
      */
     public const string ANY_EVENT = 'onEvent';
 
     /**
-     * Lets the states hear the input from the top down until one answers.
+     * Passes the input to the states from the top down until one answers.
      *
      * @param  list<ActorState>  $states  the stack, top first
      */
-    public function hear(array $states, string $method, object $input): WalkResult
+    public function listen(array $states, string $method, object $input): WalkResult
     {
         $result = new WalkResult();
 
@@ -33,7 +33,7 @@ final readonly class StackWalk
             ];
 
             foreach ($receivers as $receiver) {
-                $this->ask($result, $receiver, $method, $input);
+                $this->request($result, $receiver, $method, $input);
             }
 
             if ($result->endFrame()) {
@@ -69,7 +69,7 @@ final readonly class StackWalk
     /**
      * The receiver's method for the input; an event a receiver has no method of its own for reaches its onEvent.
      */
-    private function ask(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
+    private function request(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
     {
         if (method_exists($receiver, $method)) {
             $this->gather($result, $receiver, $receiver->{$method}($input));

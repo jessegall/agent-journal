@@ -30,7 +30,7 @@ final class UpdateInboxTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: updates the inbox.
+     * The command to run: updates the inbox.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

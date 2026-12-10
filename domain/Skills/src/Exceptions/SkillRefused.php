@@ -7,7 +7,7 @@ namespace Domain\Skills\Exceptions;
 use RuntimeException;
 
 /**
- * A skill refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a skill is refused; it has a refusal code.
  */
 final class SkillRefused extends RuntimeException
 {

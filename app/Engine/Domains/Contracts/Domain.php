@@ -12,8 +12,8 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\States\ActorState;
 
 /**
- * A domain built on the engine: the one class another domain, a page, a listener or a tool touches. It lists by hand
- * what the domain registers; nothing of it is found by scanning.
+ * A domain built on the engine: the one class another domain, a page, a listener or a tool uses. It lists by hand what
+ * the domain registers; nothing is found by scanning.
  */
 interface Domain
 {
@@ -39,7 +39,7 @@ interface Domain
     public function mcpTools(): array;
 
     /**
-     * The listeners of the domain, by the event each hears.
+     * The listeners of the domain, by the event each handles.
      *
      * @return array<class-string, list<class-string>>
      */

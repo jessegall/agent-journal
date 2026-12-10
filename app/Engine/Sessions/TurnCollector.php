@@ -12,7 +12,7 @@ use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 
 /**
- * Hears one turn of a program and keeps how it ended and its final text.
+ * Collects one turn of a program: how it ended and its final text.
  */
 final class TurnCollector implements DriverEvents
 {
@@ -21,7 +21,7 @@ final class TurnCollector implements DriverEvents
     public bool $isCompleted = false;
 
     /**
-     * Keeps the text of the last output that ends the turn, and whether the turn completed.
+     * Stores the text of the last output that ends the turn, and whether the turn completed.
      */
     public function output(DriverOutput $output): void
     {

@@ -12,7 +12,7 @@ use Domain\Inboxes\InboxesStore;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Hears a new message and queues an answer from each agent in its inbox that did not write it.
+ * Queues an answer from each agent in the inbox of a new message, except the one that wrote it.
  */
 final readonly class AnswerNewMessage
 {
@@ -23,7 +23,7 @@ final readonly class AnswerNewMessage
     ) {}
 
     /**
-     * Queues an answer from each agent that reads the inbox when someone writes a message.
+     * Queues an answer from each agent in the inbox when a person writes a message.
      */
     public function handle(MessageCreated $event): void
     {

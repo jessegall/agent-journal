@@ -11,7 +11,7 @@ use Closure;
 use PhpOption\Option;
 
 /**
- * Hands a class the process's one Reflector of a type, so it takes the factory in its constructor instead of calling
+ * Gives a class the process's one Reflector of a type, so it takes the factory in its constructor instead of calling
  * Reflector::of itself.
  */
 interface ReflectorFactory

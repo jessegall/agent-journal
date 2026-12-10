@@ -28,7 +28,7 @@ final class DeleteScriptTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: deletes the script.
+     * The command to run: deletes the script.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

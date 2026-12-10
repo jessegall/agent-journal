@@ -215,7 +215,7 @@ final class Plan extends RootModel
     }
 
     /**
-     * Keeps the plans that hold the task.
+     * Limits the query to the plans that hold the task.
      *
      * @param  Builder<self>  $query
      */

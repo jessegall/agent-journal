@@ -30,7 +30,7 @@ final class CreatePlanTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: creates the plan.
+     * The command to run: creates the plan.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

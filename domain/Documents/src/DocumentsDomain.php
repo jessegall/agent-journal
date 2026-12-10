@@ -18,7 +18,7 @@ use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
 
 /**
- * The Documents domain: lasting knowledge about the project, revised and referred to later. The one way in for every other part.
+ * The Documents domain: lasting knowledge about the project, revised and referred to later.
  */
 final readonly class DocumentsDomain implements Domain
 {

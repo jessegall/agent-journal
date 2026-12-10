@@ -9,8 +9,8 @@ use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * The record types the listed domains offer, by the short word that names each: Laravel's enforced morph map, filled
- * by the engine's service provider from each domain's recordTypes().
+ * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
+ * engine's service provider from each domain's recordTypes().
  */
 final readonly class RecordTypes
 {

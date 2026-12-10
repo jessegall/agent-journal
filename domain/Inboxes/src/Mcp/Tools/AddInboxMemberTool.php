@@ -29,7 +29,7 @@ final class AddInboxMemberTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: adds the actor to the inbox.
+     * The command to run: adds the actor to the inbox.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

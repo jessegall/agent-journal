@@ -76,7 +76,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * The source folder of a domain class, such as domain/Tasks/src for Domain\Tasks\TasksDomain.
+     * The source folder of a domain class: domain/<Name>/src for the domain class in the <Name> namespace.
      */
     private static function sourceOf(string $domain): string
     {

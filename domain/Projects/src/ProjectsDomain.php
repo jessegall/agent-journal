@@ -18,7 +18,7 @@ use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
 
 /**
- * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host. The one way in for every other part.
+ * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
 final readonly class ProjectsDomain implements Domain
 {

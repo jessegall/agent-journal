@@ -31,7 +31,7 @@ final class CreatePhaseTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: creates the phase in the plan.
+     * The command to run: creates the phase in the plan.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

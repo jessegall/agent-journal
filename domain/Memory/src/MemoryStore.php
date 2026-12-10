@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Memory domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Memory domain.
  */
 final readonly class MemoryStore
 {
@@ -36,7 +36,7 @@ final readonly class MemoryStore
     }
 
     /**
-     * Gives the memory with the id, and fails when there is none.
+     * Returns the memory with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Memory
     {

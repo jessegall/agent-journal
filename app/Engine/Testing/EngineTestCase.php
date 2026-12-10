@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Testing\Fakes\EventFake;
 
 /**
- * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors
- * to act as, the bus to run commands on, and the events a command raised.
+ * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors to
+ * act as, the bus to run commands on, and the events a command raised.
  */
 abstract class EngineTestCase extends TestCase
 {
@@ -83,7 +83,7 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Keeps every event the bus sends from now on, for the raised assertions.
+     * Records every event the bus sends from now on, for the raised assertions.
      */
     protected function recordEvents(): void
     {

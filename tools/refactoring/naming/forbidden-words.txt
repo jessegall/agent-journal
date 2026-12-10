@@ -223,3 +223,9 @@ name:checker	vague: a class that refuses bad input is a Validator with validate(
 name:checkers	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
 verb:check	an action that refuses bad input validates: say validate, or say what it asserts (owner 64820, 65104)
 name:provenance	not plain: say origin, or where it came from (owner 67936)
+hear
+hears
+heard
+hearing
+tell
+tells

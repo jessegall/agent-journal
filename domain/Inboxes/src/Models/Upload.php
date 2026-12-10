@@ -73,7 +73,7 @@ final class Upload extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Gives the upload to the message it was stored for; called only by Message::create.
+     * Attaches the upload to the message it was stored for; only Message::create calls it.
      */
     public function giveTo(Message $message): void
     {
@@ -101,7 +101,7 @@ final class Upload extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the uploads with the ids.
+     * Limits the query to the uploads with the ids.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $ids

@@ -9,7 +9,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
- * What changes on a project: each part left out stays as it is.
+ * The changes to a project; a field left out is not changed.
  */
 final class UpdateProjectData extends Data
 {

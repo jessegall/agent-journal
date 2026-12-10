@@ -28,7 +28,7 @@ final class DeletePlanTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: deletes the plan.
+     * The command to run: deletes the plan.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

@@ -44,9 +44,9 @@ final class DriverRun extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Hears one hook call of the run; the call is heard by the rest of the journal once it is recorded.
+     * Records one hook call of the run and raises the event for it.
      */
-    public function hear(HookCall $call): void
+    public function listen(HookCall $call): void
     {
         $this->touch();
         $this->raise(new HookCalled($this->id, $this->actor_id, $this->subject, $call->event, $call->toolName, $call->shell));

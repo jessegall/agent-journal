@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 /**
- * One state on an actor's stack. Its own values (a count, a list, a step) are its public properties, stored with its
- * frame and filled again when it is built; it changes them itself as it hears hooks and events.
+ * One state on an actor's stack. Its own values (a count, a list, a step) are public properties, stored with its frame
+ * and restored when it is built; it changes them itself in its hook and event methods.
  */
 abstract class ActorState extends StateReceiver
 {

@@ -9,8 +9,8 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\StateAnswer;
 
 /**
- * Runs a script's handlers of one trigger with the objects it reads, yielding what a state yields: lines for the agent,
- * a deny when a REQUIRE does not hold, and the commands it dispatches as the agent.
+ * Runs a script's handlers for one trigger and yields lines for the agent, a deny when a REQUIRE fails, and the
+ * commands it dispatches as the agent.
  */
 final readonly class ScriptRunner
 {

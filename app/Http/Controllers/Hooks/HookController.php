@@ -10,7 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Contracts\ProviderHooks;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\States\Commands\HearHook\HearHookCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,7 +61,7 @@ final readonly class HookController
         $hooks = $this->container->make($class);
         $call = $hooks->callOf($request->json()->all());
         $this->commands->dispatch(new RecordHookCallCommand($run->actor_id, $run->id, $call));
-        $answer = $this->commands->dispatch(new HearHookCommand($run->actor_id, $call));
+        $answer = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 
         return new JsonResponse($hooks->replyOf($call, $answer));
     }

@@ -7,7 +7,7 @@ namespace Domain\Memory\Enums;
 use App\Engine\Domains\Concerns\EndsOnce;
 
 /**
- * Where a memory stands.
+ * The status of a memory.
  */
 enum MemoryStatus: string
 {

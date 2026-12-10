@@ -16,8 +16,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A running program spoken to in JSON lines: what every such provider run shares, writing lines, reading them, and
- * ending once, whether the program finished or was stopped.
+ * A running program that reads and writes JSON lines. It ends once, whether the program finished or was stopped.
  */
 abstract class JsonLinesRun implements RunningDriver
 {
@@ -72,7 +71,7 @@ abstract class JsonLinesRun implements RunningDriver
     }
 
     /**
-     * Hands one piece of the program's output to whoever listens to the run.
+     * Passes one piece of the program's output on to the run's listener.
      */
     final protected function deliver(DriverOutputType $type, string $text): void
     {

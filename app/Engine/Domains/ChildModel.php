@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A model that only exists under its root. It is reached through its root's relations and never read on its own: every
- * static way into a query refuses.
+ * static query method refuses.
  */
 abstract class ChildModel extends DomainModel
 {

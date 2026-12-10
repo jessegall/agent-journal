@@ -16,8 +16,8 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
- * Puts a prompt to an actor's program: it starts the actor's driver, resuming its session on that driver when it has
- * one, sends the prompt, keeps the session the run reports and answers the turn.
+ * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
+ * has one, sends the prompt, stores the session the run reports and returns the turn's answer.
  */
 final readonly class Sessions
 {
@@ -26,7 +26,7 @@ final readonly class Sessions
     public function __construct(private DriverRegistry $drivers, private CommandBus $commands) {}
 
     /**
-     * Asks the agent the prompt and gives back its answer, resuming its session on the driver when it has one.
+     * Sends the agent the prompt and returns its answer, resuming its session on the driver when it has one.
      */
     public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionAnswer
     {

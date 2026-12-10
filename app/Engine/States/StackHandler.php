@@ -11,8 +11,8 @@ use App\Engine\States\Models\ActorFrame;
 use Generator;
 
 /**
- * What every command on an actor's stack shares: walking it and keeping what the walk changed, pushing the child
- * states it yielded, letting finished states go from the top, and yielding the commands the states yielded.
+ * What every command on an actor's stack shares: walking the stack and saving what the walk changed, pushing the child
+ * states it yielded, removing finished states from the top, and yielding the commands the states yielded.
  */
 abstract readonly class StackHandler extends CommandHandler
 {
@@ -31,7 +31,7 @@ abstract readonly class StackHandler extends CommandHandler
     {
         $frames = ActorFrame::stackOf($actor);
         $states = array_map($this->stateOf(...), $frames);
-        $result = $this->walk->hear($states, $method, $input);
+        $result = $this->walk->listen($states, $method, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
 
         foreach ($reached as $index => $frame) {
@@ -103,7 +103,7 @@ abstract readonly class StackHandler extends CommandHandler
     }
 
     /**
-     * Lets the finished states at the top of the stack go, each with what it yields on leaving.
+     * Removes the finished states at the top of the stack, each with what it yields on leaving.
      *
      * @return Generator<int, BusMessage>
      */

@@ -12,7 +12,7 @@ use Domain\Actors\Commands\CreateActor\CreateActorHandler;
 use Domain\Actors\Models\Actor;
 
 /**
- * The Actors domain: who acts. The one way in for every other part.
+ * The Actors domain: who acts.
  */
 final readonly class ActorsDomain implements Domain
 {

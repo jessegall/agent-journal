@@ -8,8 +8,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 
 /**
- * Search across every listed domain: it asks each domain's provider and gives back their hits in the order of the
- * domains, at most the limit asked for.
+ * Search across every listed domain: queries each domain's provider and returns their hits in the order of the domains,
+ * at most the limit asked for.
  */
 final readonly class Search
 {

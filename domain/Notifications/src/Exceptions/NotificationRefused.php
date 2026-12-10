@@ -7,7 +7,7 @@ namespace Domain\Notifications\Exceptions;
 use RuntimeException;
 
 /**
- * A notification refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a notification is refused; it has a refusal code.
  */
 final class NotificationRefused extends RuntimeException
 {

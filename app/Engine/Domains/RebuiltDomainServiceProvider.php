@@ -26,8 +26,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered domain's migrations, route
- * files and listeners, as the domain lists them.
+ * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered
+ * domain's migrations, route files and listeners.
  */
 final class RebuiltDomainServiceProvider extends ServiceProvider
 {
@@ -41,7 +41,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     ];
 
     /**
-     * The engine's own listeners, by the event each hears.
+     * The engine's own listeners, by the event each handles.
      *
      * @var array<class-string, list<class-string>>
      */
@@ -106,7 +106,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     }
 
     /**
-     * Listens to each event with its listeners, each made when the event comes.
+     * Registers each listener for its event, making the listener when the event is raised.
      *
      * @param  array<class-string, list<class-string>>  $listeners
      */
@@ -130,8 +130,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     }
 
     /**
-     * The folder of a domain's Vue pages, where the app keeps its own, under the domain's folder: where Inertia finds the
-     * components its pages name.
+     * The folder of a domain's Vue pages, under the domain's folder, where Inertia finds the components its pages name.
      */
     private static function pagesOf(Domain $domain): string
     {

@@ -13,9 +13,8 @@ use Spatie\LaravelData\Dto;
 final class ExecStart extends Dto
 {
     /**
-     * The fixed start of a watched command: setsid --wait makes it lead a new session and process group and stays its
-     * parent, so the exec lasts as long as the command; the shell prints that group's id on a line of its own, then
-     * becomes the command, whose words arrive as positional arguments and never pass through a shell.
+     * The fixed start of a watched command: it runs the command in a process group of its own, prints that group's id
+     * first, and passes the command's words as arguments so no shell reads them.
      */
     private const array WATCHED_START = [
         'setsid',

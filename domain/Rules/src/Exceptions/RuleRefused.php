@@ -7,7 +7,7 @@ namespace Domain\Rules\Exceptions;
 use RuntimeException;
 
 /**
- * A rule refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a rule is refused; it has a refusal code.
  */
 final class RuleRefused extends RuntimeException
 {

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The root of a domain: a model with a life of its own, addressed by its own id. Only a root is a command's target.
+ * The root of a domain: a model addressed by its own id. Only a root is a command's target.
  */
 abstract class RootModel extends DomainModel
 {

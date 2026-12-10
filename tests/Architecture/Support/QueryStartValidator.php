@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
 use App\Deprecated\Models\Support\Concerns\BuildsJournalQueries;
 use App\Deprecated\Models\Support\JournalBuilder;
-use App\Engine\Reflection\Reflector;
 use App\Deprecated\Support\Resolver\Contracts\Resolver;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 
 /**

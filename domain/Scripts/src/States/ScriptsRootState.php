@@ -18,8 +18,8 @@ use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\ScriptsStore;
 
 /**
- * The Scripts root on every agent's stack: it runs every saved script's handlers for the agent's hooks and for the
- * journal's events.
+ * The root state of every agent: it runs every saved script's handlers for the agent's hooks and the journal's
+ * events.
  */
 #[RootState(Actor::class)]
 #[StateType('scripts.root')]

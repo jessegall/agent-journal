@@ -28,7 +28,7 @@ final class DeleteInboxTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: deletes the inbox.
+     * The command to run: deletes the inbox.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

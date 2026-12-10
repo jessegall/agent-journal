@@ -70,7 +70,7 @@ final readonly class BoundaryValidator
             if ($user !== null
                 && $this->isCoreEvent($use->name)
                 && ! $isStateListenerUse
-                && ! ($user->holdsListenerFile($use->file) && $use->type->canNameAnEventToHearIt())) {
+                && ! ($user->holdsListenerFile($use->file) && $use->type->canNameAnEventToListenIt())) {
                 return [
                     new Violation(
                         $use->file,
@@ -244,7 +244,7 @@ final readonly class BoundaryValidator
             return [];
         }
 
-        if ($user !== null && $user->holdsListenerFile($use->file) && $use->type->canNameAnEventToHearIt()) {
+        if ($user !== null && $user->holdsListenerFile($use->file) && $use->type->canNameAnEventToListenIt()) {
             return [];
         }
 

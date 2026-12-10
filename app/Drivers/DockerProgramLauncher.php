@@ -19,13 +19,13 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
- * Runs a provider's program in an agent container of its own: socat serves the program's input and output on a socket
- * in a folder the journal shares with the container, and the connection talks to it line by line.
+ * Runs a provider's program in its own agent container. socat serves the program's input and output on a socket in a
+ * folder the journal shares with the container, and the connection reads and writes it line by line.
  */
 final readonly class DockerProgramLauncher implements ProgramLauncher
 {
     /**
-     * socat serves the program's input and output on the shared socket; once the journal ends the program's input, it
+     * socat serves the program's input and output on the shared socket. After the journal ends the program's input, it
      * keeps reading the answer for up to an hour instead of its default half second.
      */
     private const array COMMAND = [

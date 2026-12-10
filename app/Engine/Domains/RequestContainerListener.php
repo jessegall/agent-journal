@@ -7,9 +7,9 @@ namespace App\Engine\Domains;
 use Illuminate\Container\Container;
 
 /**
- * A listener class built when its event comes, from the container of the request, task or tick that raised it: under
- * Octane the dispatcher outlives each request, and the listener must get that request's scoped services, its actor
- * among them.
+ * A listener class built when its event is raised, from the container of the request, task or tick that raised it.
+ * Under Octane the dispatcher outlives each request, and the listener must get that request's scoped services, its
+ * actor among them.
  */
 final readonly class RequestContainerListener
 {

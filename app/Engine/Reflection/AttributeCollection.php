@@ -12,8 +12,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The attributes of one declaration that match one class, in the order PHP declares them. Counting builds nothing,
- * and iterating builds each attribute only when it is reached.
+ * The attributes of one declaration that match one class, in declaration order. Counting builds nothing, and iterating
+ * builds each attribute only when it is reached.
  *
  * @template A of object
  *

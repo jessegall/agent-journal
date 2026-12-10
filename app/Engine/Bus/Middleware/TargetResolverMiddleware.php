@@ -25,14 +25,14 @@ use App\Engine\Reflection\Reflector;
 use Closure;
 
 /**
- * The bus's first middleware, which turns a command into the arguments of its handler: it loads and locks every root the
- * command targets, finds every child through its root, makes the command's actor and every actor target, and binds
- * them, the Data and the command to handle()'s parameters.
+ * The bus's first middleware, which turns a command into the arguments of its handler. It loads and locks every root
+ * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
+ * them, the Data and the command to the parameters of handle().
  */
 final readonly class TargetResolverMiddleware implements CommandMiddleware
 {
     /**
-     * Resolves the command's targets and hands them to the handler as its arguments.
+     * Resolves the command's targets and passes them to the handler as its arguments.
      */
     public function handle(CommandEnvelope $envelope, Closure $next): mixed
     {

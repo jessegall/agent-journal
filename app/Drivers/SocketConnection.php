@@ -12,8 +12,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The line connection to a program served on a unix socket in its container: it connects once the socket is there,
- * and closing it stops and removes the container.
+ * The line connection to a program served on a unix socket in its container. It connects once the socket exists, and
+ * closing it stops and removes the container.
  */
 final class SocketConnection implements ProgramConnection
 {

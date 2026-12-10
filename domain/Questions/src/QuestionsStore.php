@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Questions domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Questions domain.
  */
 final readonly class QuestionsStore
 {
@@ -36,7 +36,7 @@ final readonly class QuestionsStore
     }
 
     /**
-     * Gives the question with the id, and fails when there is none.
+     * Returns the question with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Question
     {

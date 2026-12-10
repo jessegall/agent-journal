@@ -7,7 +7,7 @@ namespace Domain\Agents\Exceptions;
 use RuntimeException;
 
 /**
- * An agent refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to an agent is refused; it has a refusal code.
  */
 final class AgentRefused extends RuntimeException
 {

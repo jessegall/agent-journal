@@ -12,8 +12,8 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push
- * and the commands to send after the commit, and how many frames from the top it reached.
+ * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push,
+ * the commands to send after the commit, and how many frames from the top the walk reached.
  */
 final class WalkResult
 {

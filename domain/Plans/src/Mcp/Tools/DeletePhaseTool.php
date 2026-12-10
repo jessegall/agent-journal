@@ -29,7 +29,7 @@ final class DeletePhaseTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: deletes the phase.
+     * The command to run: deletes the phase.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

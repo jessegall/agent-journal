@@ -29,7 +29,7 @@ final class ReadMessageTool extends CommandTool
     }
 
     /**
-     * The command the request asks for: records the actor as a reader of the message.
+     * The command to run: records the actor as a reader of the message.
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {

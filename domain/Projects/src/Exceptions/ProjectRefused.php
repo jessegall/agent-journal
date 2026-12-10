@@ -7,7 +7,7 @@ namespace Domain\Projects\Exceptions;
 use RuntimeException;
 
 /**
- * A project refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a project is refused; it has a refusal code.
  */
 final class ProjectRefused extends RuntimeException
 {

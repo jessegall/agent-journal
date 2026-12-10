@@ -20,7 +20,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\States\ScriptsRootState;
 
 /**
- * The Scripts domain: scripts in the script language, run for every agent's hooks and events. The one way in for every other part.
+ * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
 final readonly class ScriptsDomain implements Domain
 {

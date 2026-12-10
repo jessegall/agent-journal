@@ -6,7 +6,7 @@ namespace Domain\Scripts\Tests\States;
 
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\HookCall;
-use App\Engine\States\Commands\HearHook\HearHookCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Actors\ActorsStore;
@@ -26,7 +26,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(ScriptsStore::class)->create($person, new CreateScriptData('Review', $source));
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review']);
 
-        $answer = $this->dispatch(new HearHookCommand($agent->id, $call));
+        $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));
 
         $this->assertSame('Read the diff.', $answer->context);
     }

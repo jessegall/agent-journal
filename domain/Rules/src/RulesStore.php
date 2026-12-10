@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Rules domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Rules domain.
  */
 final readonly class RulesStore
 {
@@ -36,7 +36,7 @@ final readonly class RulesStore
     }
 
     /**
-     * Gives the rule with the id, and fails when there is none.
+     * Returns the rule with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Rule
     {

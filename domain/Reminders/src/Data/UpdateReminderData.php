@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
- * What changes on a reminder: each part left out stays as it is.
+ * The changes to a reminder; a field left out is not changed.
  */
 final class UpdateReminderData extends Data
 {

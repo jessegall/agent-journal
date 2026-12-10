@@ -167,7 +167,7 @@ final class Inbox extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the inboxes the actor is a member of.
+     * Limits the query to the inboxes the actor is a member of.
      *
      * @param  Builder<self>  $query
      */

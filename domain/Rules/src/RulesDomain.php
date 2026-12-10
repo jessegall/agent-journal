@@ -18,7 +18,7 @@ use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Models\Rule;
 
 /**
- * The Rules domain: a standing instruction for the whole project. The one way in for every other part.
+ * The Rules domain: a standing instruction for the whole project.
  */
 final readonly class RulesDomain implements Domain
 {

@@ -16,8 +16,8 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\ProgramStart;
 
 /**
- * A conversation held across one program call per prompt: each call reads the prompt until its input ends, answers
- * and exits, and the next call resumes the conversation by its session.
+ * A conversation run as one program call per prompt: each call reads the prompt, answers and exits, and the next call
+ * resumes the conversation by its session id.
  */
 abstract class OneShotRun implements RunningDriver
 {
@@ -80,7 +80,7 @@ abstract class OneShotRun implements RunningDriver
     abstract protected function readTurn(ProgramConnection $connection): void;
 
     /**
-     * Hands one piece of the program's output to whoever listens to the run.
+     * Passes one piece of the program's output on to the run's listener.
      */
     final protected function deliver(DriverOutputType $type, string $text): void
     {

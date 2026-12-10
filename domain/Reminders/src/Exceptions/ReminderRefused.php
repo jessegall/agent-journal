@@ -7,7 +7,7 @@ namespace Domain\Reminders\Exceptions;
 use RuntimeException;
 
 /**
- * A reminder refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a reminder is refused; it has a refusal code.
  */
 final class ReminderRefused extends RuntimeException
 {

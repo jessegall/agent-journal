@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 /**
- * A command on its way through the bus's middleware: the command, the handler that takes it and the arguments of the
- * handler's handle(), filled in by the middleware.
+ * A command on its way through the bus's middleware: the command, its handler and the arguments for the handler's
+ * handle(), which the middleware fills in.
  */
 final readonly class CommandEnvelope
 {

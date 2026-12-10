@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Enums;
 
 /**
- * What a chat mark says an actor is doing.
+ * What an actor is doing, as a chat mark shows it.
  */
 enum ChatMarkType: string
 {

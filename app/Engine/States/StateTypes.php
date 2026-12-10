@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Every state the domains register, by the name each is stored under, with the roots of each actor type and the events
- * the states hear.
+ * the states handle.
  */
 final readonly class StateTypes
 {
@@ -76,22 +76,22 @@ final readonly class StateTypes
     }
 
     /**
-     * The names of the states that hear this event.
+     * The names of the states that handle this event.
      *
      * @param  class-string  $event
      * @return list<string>
      */
-    public function hearersOf(string $event): array
+    public function listenersOf(string $event): array
     {
-        $hearers = [];
+        $listeners = [];
 
         foreach ($this->all() as $class) {
-            if (self::hears($class, $event)) {
-                $hearers[] = self::nameOfClass($class);
+            if (self::handles($class, $event)) {
+                $listeners[] = self::nameOfClass($class);
             }
         }
 
-        return $hearers;
+        return $listeners;
     }
 
     /**
@@ -161,11 +161,11 @@ final readonly class StateTypes
     }
 
     /**
-     * Whether the state hears the event: by a method taking it, or one of its parents.
+     * Whether the state handles the event, by a method taking it or taking one of its parents.
      */
-    private static function hears(string $class, string $event): bool
+    private static function handles(string $class, string $event): bool
     {
-        return array_any(self::eventsOf($class), static fn (string $heard): bool => is_a($event, $heard, true));
+        return array_any(self::eventsOf($class), static fn (string $handled): bool => is_a($event, $handled, true));
     }
 
     /**
@@ -211,9 +211,9 @@ final readonly class StateTypes
     private static function eventOf(ReflectedMethod $method): array
     {
         $parameters = $method->parameters();
-        $isHearing = str_starts_with($method->name(), 'on') && count($parameters) === 1;
+        $isListening = str_starts_with($method->name(), 'on') && count($parameters) === 1;
 
-        if (! $isHearing) {
+        if (! $isListening) {
             return [];
         }
 

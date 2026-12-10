@@ -7,8 +7,8 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Contracts\BusMessage;
 
 /**
- * The messages a running command produced, its models' events and its handler's yields, in the order they came, kept
- * until the bus sends them after the commit.
+ * The messages a running command produced, its models' events and its handler's yields, in order, until the bus sends
+ * them after the commit.
  */
 final class MessageCollector
 {
@@ -18,7 +18,7 @@ final class MessageCollector
     private array $messages = [];
 
     /**
-     * Keeps a message to send after the command commits.
+     * Adds a message to send after the command commits.
      */
     public function collect(BusMessage $message): void
     {

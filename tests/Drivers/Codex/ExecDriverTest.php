@@ -12,7 +12,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
-use Tests\Drivers\HeardEvents;
+use Tests\Drivers\RecordedEvents;
 
 #[Tests(ExecDriver::class)]
 final class ExecDriverTest extends EngineTestCase
@@ -20,7 +20,7 @@ final class ExecDriverTest extends EngineTestCase
     public function test_the_first_prompt_opens_a_thread_and_the_next_resumes_it(): void
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
-        $events = new HeardEvents();
+        $events = new RecordedEvents();
         $driver = new ExecDriver($program);
 
         $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', '/work', None::create(), 'unused'), $events);

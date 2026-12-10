@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\Account;
 
 /**
- * Forgets an account; its login stays in its folder.
+ * Deletes an account; its login stays in its folder.
  */
 final readonly class DeleteAccountCommand extends Command
 {

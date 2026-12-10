@@ -25,7 +25,7 @@ enum NameType: string
     /**
      * A listener may name another domain's event only to listen to it: as an import, a type or ::class.
      */
-    public function canNameAnEventToHearIt(): bool
+    public function canNameAnEventToListenIt(): bool
     {
         return match ($this) {
             self::Import, self::Type, self::ClassName, self::StateEventParameter => true,

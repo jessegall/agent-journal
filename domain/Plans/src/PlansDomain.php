@@ -29,7 +29,7 @@ use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\TasksDomain;
 
 /**
- * The Plans domain: goals with phases holding tasks in order. The one way in for every other part.
+ * The Plans domain: goals with phases holding tasks in order.
  */
 final readonly class PlansDomain implements Domain
 {

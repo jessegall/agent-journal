@@ -18,8 +18,8 @@ use Closure;
 use Illuminate\Log\LogManager;
 
 /**
- * The Docker service the journal uses: it hands every call to the Docker service and writes each to the docker log
- * channel with how long it took, so the Docker service itself logs nothing. A call that throws leaves only its start.
+ * The Docker service the journal uses: it passes every call on and writes each to the docker log channel with its
+ * duration.
  */
 final readonly class LoggingDockerService implements DockerServiceContract
 {

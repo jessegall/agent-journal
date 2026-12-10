@@ -18,7 +18,7 @@ use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Models\Memory;
 
 /**
- * The Memory domain: something an agent must still know after its context is compacted, kept while its weight lasts. The one way in for every other part.
+ * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
 final readonly class MemoryDomain implements Domain
 {

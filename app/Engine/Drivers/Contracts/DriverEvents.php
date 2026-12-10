@@ -10,7 +10,7 @@ use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 
 /**
- * What hears a running program: its output, its hook calls, answered at once, and its end.
+ * What receives a running program's output, its hook calls (answered at once) and its end.
  */
 interface DriverEvents
 {
@@ -25,7 +25,7 @@ interface DriverEvents
     public function hook(HookCall $call): HookAnswer;
 
     /**
-     * Hears that the program ended.
+     * Receives the end of the program.
      */
     public function ended(DriverExit $exit): void;
 }

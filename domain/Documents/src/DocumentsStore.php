@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Documents domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Documents domain.
  */
 final readonly class DocumentsStore
 {
@@ -36,7 +36,7 @@ final readonly class DocumentsStore
     }
 
     /**
-     * Gives the document with the id, and fails when there is none.
+     * Returns the document with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Document
     {

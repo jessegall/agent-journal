@@ -12,7 +12,7 @@ use Domain\Actors\Resources\ActorResource;
 use PhpOption\Option;
 
 /**
- * The way into the Actors domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Actors domain.
  */
 final readonly class ActorsStore
 {
@@ -31,7 +31,7 @@ final readonly class ActorsStore
     }
 
     /**
-     * Gives the actor with the id, refusing when there is none.
+     * Returns the actor with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Actor
     {

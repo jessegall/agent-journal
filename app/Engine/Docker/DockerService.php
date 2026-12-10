@@ -20,7 +20,7 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
 
 /**
- * Docker for the journal: it decides what to ask of the Docker Engine API and asks it through the DockerClient.
+ * Docker for the journal: decides what to request from the Docker Engine API and sends it through the DockerClient.
  */
 final readonly class DockerService implements DockerServiceContract
 {
@@ -138,8 +138,8 @@ final readonly class DockerService implements DockerServiceContract
     }
 
     /**
-     * Compares the mounts Docker made with the ones asked for before the container starts; a missing or unexpected one
-     * removes the container, so a command never runs with a folder it was not given or without one it was.
+     * Compares the mounts Docker made with the ones requested before the container starts. A missing or unexpected
+     * mount removes the container, so a command never runs with a folder it was not given or without one it was.
      *
      * @param  list<Mount>  $requested
      *

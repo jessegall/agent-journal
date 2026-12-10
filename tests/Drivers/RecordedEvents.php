@@ -15,7 +15,7 @@ use App\Engine\Drivers\HookCall;
 /**
  * What a test hears from a running program.
  */
-final class HeardEvents implements DriverEvents
+final class RecordedEvents implements DriverEvents
 {
     /**
      * @var list<string>

@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Optional;
 
 /**
- * Something an agent must still know after its context is compacted, kept while its weight lasts. The root of the Memory domain.
+ * Text an agent needs after its context is compacted, kept while its weight lasts. The root of the Memory domain.
  *
  * @property string $id
  * @property string $actor_id

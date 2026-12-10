@@ -7,7 +7,7 @@ namespace Domain\Profiles\Exceptions;
 use RuntimeException;
 
 /**
- * A profile refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a profile is refused; it has a refusal code.
  */
 final class ProfileRefused extends RuntimeException
 {

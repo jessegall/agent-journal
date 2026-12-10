@@ -7,7 +7,7 @@ namespace Domain\Inboxes\Exceptions;
 use RuntimeException;
 
 /**
- * A message refused a change, with the refusal code a caller answers by.
+ * Thrown when a change to a message is refused; it has a refusal code.
  */
 final class MessageRefused extends RuntimeException
 {

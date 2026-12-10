@@ -13,8 +13,8 @@ use Domain\Scripts\Language\Nodes\Operand;
 use Domain\Scripts\Language\Nodes\Truthy;
 
 /**
- * Reads a condition: comparisons with == and !=, an operand alone, joined with AND and OR, turned with NOT, grouped
- * with parentheses. AND binds before OR, and NOT before both.
+ * Parses a condition: comparisons with == and !=, an operand alone, joined with AND and OR, negated with NOT and
+ * grouped with parentheses. AND binds before OR, and NOT before both.
  */
 final class ConditionParser
 {
@@ -56,7 +56,7 @@ final class ConditionParser
     }
 
     /**
-     * Reads conditions joined by OR.
+     * Parses conditions joined by OR.
      */
     private function anyOf(): Condition
     {
@@ -75,7 +75,7 @@ final class ConditionParser
     }
 
     /**
-     * Reads conditions joined by AND.
+     * Parses conditions joined by AND.
      */
     private function allOf(): Condition
     {
@@ -94,7 +94,7 @@ final class ConditionParser
     }
 
     /**
-     * Reads a negation, a condition in parentheses or a comparison.
+     * Parses a negation, a condition in parentheses or a comparison.
      */
     private function unary(): Condition
     {
@@ -116,7 +116,7 @@ final class ConditionParser
     }
 
     /**
-     * Reads an operand, and a comparison with a second one when an operator follows.
+     * Parses an operand, and a comparison with a second one when an operator follows.
      */
     private function comparison(): Condition
     {
@@ -133,7 +133,7 @@ final class ConditionParser
     }
 
     /**
-     * Reads the operand at the current token and moves past it.
+     * Parses the operand at the current token and advances.
      */
     private function nextOperand(): Operand
     {
@@ -169,7 +169,7 @@ final class ConditionParser
     }
 
     /**
-     * Moves past the token; fails when another stands there.
+     * Consumes the current token; fails when another token is there.
      */
     private function expect(string $token): void
     {

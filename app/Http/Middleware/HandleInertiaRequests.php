@@ -25,8 +25,8 @@ use Illuminate\Routing\UrlGenerator;
 use Inertia\Middleware;
 
 /**
- * Inertia's middleware for the journal's pages, rendered in the app view: every signed-in page receives the app context
- * beside its own props, the installation, the viewer, the shell's texts and the side navigation.
+ * Inertia's middleware for the journal's pages. Every signed-in page receives the app context beside its own props: the
+ * installation, the viewer, the shell's texts and the side navigation.
  */
 final class HandleInertiaRequests extends Middleware
 {

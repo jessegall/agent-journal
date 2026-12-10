@@ -9,8 +9,8 @@ use Closure;
 use ReflectionClass;
 
 /**
- * The Reflector per loaded type in this catalogue, found by any spelling PHP accepts for that type: its name, an
- * alias, a leading backslash or other letter case. It keeps no object it was given and remembers no missing name.
+ * The Reflector per loaded type in this catalogue, found by any spelling PHP accepts for that type: its name, an alias,
+ * a leading backslash or other letter case. It stores no object it was given and no missing name.
  */
 final class ReflectorCache
 {

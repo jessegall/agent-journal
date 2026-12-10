@@ -8,7 +8,7 @@ use Closure;
 use Throwable;
 
 /**
- * A status a record leaves until it ends: once ended, the record keeps it.
+ * A status a record cannot leave once it has ended.
  */
 trait EndsOnce
 {

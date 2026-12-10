@@ -18,8 +18,8 @@ final readonly class DomainRegistry
     public function __construct(private array $classes) {}
 
     /**
-     * Each enabled domain whose required domains are enabled too, made by the container; a domain missing one is left
-     * out, and so is every domain that requires a domain left out.
+     * Each enabled domain whose required domains are enabled too, made by the container. A domain that requires a
+     * missing domain is left out, and so is every domain that requires that one.
      *
      * @return list<Domain>
      */

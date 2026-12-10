@@ -19,8 +19,7 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Inboxes\InboxesDomain;
 
 /**
- * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing. The one way in for every
- * other part.
+ * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
 final readonly class ChatDomain implements Domain
 {

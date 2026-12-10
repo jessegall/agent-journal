@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Engine\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Deprecated\Support\Resolver\EntryPath;
 use App\Deprecated\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\IdListScope;
 use App\Deprecated\Support\Resolver\Scopes\IdScope;
+use App\Engine\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\IdListScope;
 use Illuminate\Support\Str;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;

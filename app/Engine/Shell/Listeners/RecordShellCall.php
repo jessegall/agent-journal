@@ -12,7 +12,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Processes;
 
 /**
- * Keeps each shell command a run's hooks report: the hook before it opens the process, the one after finishes it.
+ * Records each shell command a run's hooks report: the hook before it creates the process, the one after finishes it.
  */
 final readonly class RecordShellCall
 {

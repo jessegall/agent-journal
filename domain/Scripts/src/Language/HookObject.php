@@ -8,8 +8,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 
 /**
- * The hook a script reads as its object hook: the provider's event, the tool, the prompt, the shell command and the
- * stop, the same fields from every provider.
+ * The hook as a script reads it: the provider's event, tool, prompt, shell command and stop, with the same fields for
+ * every provider.
  */
 final readonly class HookObject
 {

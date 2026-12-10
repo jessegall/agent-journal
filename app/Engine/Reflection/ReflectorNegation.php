@@ -7,9 +7,8 @@ namespace App\Engine\Reflection;
 use App\Engine\Reflection\Exceptions\QuestionNotNegatable;
 
 /**
- * A Reflector's yes-or-no questions turned around, so a caller reads $type->not()->is(X) instead of a bang. It asks
- * the wrapped Reflector the same question and answers the opposite, so every question the Reflector answers with a
- * bool works here with no second copy; any other method is refused.
+ * A Reflector's yes-or-no questions turned around, so a caller reads $type->not()->is(X) instead of a bang. It forwards
+ * each question to the wrapped Reflector and returns the opposite; any other method is refused.
  *
  * @template-covariant T of object
  *

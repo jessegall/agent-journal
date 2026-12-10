@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Support;
 
 /**
- * The text of a container's log as Docker sends it: a container without a terminal sends its output in frames, each
- * an eight-byte header (the stream, three zero bytes, the length) before its bytes; a terminal's log comes plain.
+ * The text of a container's log as Docker sends it. A container without a terminal sends its output in frames, each an
+ * eight-byte header (the stream, three zero bytes, the length) followed by its bytes; a terminal's log is plain.
  */
 final readonly class DockerLogText
 {

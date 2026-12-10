@@ -22,7 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Optional;
 
 /**
- * Instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body. The root of the Skills domain.
+ * Instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body. The root of the
+ * Skills domain.
  *
  * @property string $id
  * @property string $actor_id

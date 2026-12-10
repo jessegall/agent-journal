@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
-use App\Engine\States\Commands\HearHook\HearHookCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
@@ -30,14 +30,14 @@ final class StatesTest extends TestDomainTestCase
 
     public function test_the_first_hook_puts_the_root_of_the_actor_s_type_under_its_stack(): void
     {
-        $this->hear('SessionStart');
+        $this->listen('SessionStart');
 
         $this->assertSame(['shelves.root'], $this->stackTypes());
     }
 
     public function test_an_event_reaches_the_root_which_pushes_a_child(): void
     {
-        $this->hear('SessionStart');
+        $this->listen('SessionStart');
 
         $this->dispatch(new StockShelfCommand($this->someone->getKey(), 'First'));
         $this->dispatch(new StockShelfCommand($this->someone->getKey(), 'Second'));
@@ -49,7 +49,7 @@ final class StatesTest extends TestDomainTestCase
     {
         $this->pushShelfCheck();
 
-        $answer = $this->hear('PreToolUse', 'Rm');
+        $answer = $this->listen('PreToolUse', 'Rm');
 
         $this->assertSame(HookDecision::Deny, $answer->decision);
         $this->assertSame('No Rm', $answer->reason->get());
@@ -60,7 +60,7 @@ final class StatesTest extends TestDomainTestCase
     {
         $this->pushShelfCheck();
 
-        $answer = $this->hear('Stop');
+        $answer = $this->listen('Stop');
 
         $this->assertSame(HookDecision::Deny, $answer->decision);
         $this->assertSame('Check the shelf first', $answer->reason->get());
@@ -69,9 +69,9 @@ final class StatesTest extends TestDomainTestCase
     public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void
     {
         $this->pushShelfCheck();
-        $this->hear('UserPromptSubmit');
+        $this->listen('UserPromptSubmit');
 
-        $answer = $this->hear('PreToolUse', 'Rm');
+        $answer = $this->listen('PreToolUse', 'Rm');
 
         $this->assertSame(HookDecision::Allow, $answer->decision);
         $this->assertSame(['shelves.note', 'shelves.check', 'shelves.root'], $this->stackTypes());
@@ -81,22 +81,22 @@ final class StatesTest extends TestDomainTestCase
     {
         $this->pushShelfCheck();
 
-        $this->hear('PostToolUse');
+        $this->listen('PostToolUse');
 
         $this->assertSame(['shelves.root'], $this->stackTypes());
         $this->assertDatabaseHas('engine_shelves', ['label' => 'Checked shelf']);
     }
 
-    private function hear(string $event, string $toolName = ''): HookAnswer
+    private function listen(string $event, string $toolName = ''): HookAnswer
     {
         $call = new HookCall($event, $toolName, None::create(), []);
 
-        return $this->dispatch(new HearHookCommand($this->someone->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
     }
 
     private function pushShelfCheck(): void
     {
-        $this->hear('SessionStart');
+        $this->listen('SessionStart');
         $values = ['actorId' => $this->someone->getKey()];
         $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'shelves.check', $values));
     }

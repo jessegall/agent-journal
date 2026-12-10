@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The way into the Reminders domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ * The reads and writes of the Reminders domain.
  */
 final readonly class RemindersStore
 {
@@ -36,7 +36,7 @@ final readonly class RemindersStore
     }
 
     /**
-     * Gives the reminder with the id, and fails when there is none.
+     * Returns the reminder with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Reminder
     {

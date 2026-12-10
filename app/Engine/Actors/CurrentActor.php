@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor as CurrentActorContract;
 
 /**
- * The actor the current request or job acts as. Until sign-in hands the engine its actor, each instance makes one actor
- * with a fresh id and keeps it.
+ * The actor the current request or job acts as. Until sign-in sets the actor, each instance makes one actor with a
+ * fresh id and uses it.
  */
 final class CurrentActor implements CurrentActorContract
 {

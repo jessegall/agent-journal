@@ -17,7 +17,7 @@ final class HookControllerTest extends EngineTestCase
 {
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
-    public function test_a_recorded_tool_call_is_heard_and_answered_neutrally(): void
+    public function test_a_recorded_tool_call_is_handled_and_answered_neutrally(): void
     {
         $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', self::TOKEN));
         $this->recordEvents();

@@ -10,8 +10,7 @@ use Domain\Scripts\Language\Nodes\Handler;
 use Domain\Scripts\Language\Nodes\Operand;
 
 /**
- * Checks a parsed script names only what the journal has: events and commands that exist, the objects a script reads,
- * and nothing that is not available yet.
+ * Checks that a parsed script uses only events, commands and objects the journal has.
  */
 final class ScriptChecker
 {
