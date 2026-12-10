@@ -38,7 +38,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
         $key = SkillKey::fromString($command->skill);
 
         if ($command->switch === SkillSwitch::On) {
-            $this->switchOn($key);
+            $this->switchOn($key, $command);
 
             return;
         }
@@ -49,11 +49,11 @@ final readonly class SwitchSkillHandler implements CommandHandler
     /**
      * Drops the skill's switched-off mark; a skill that is not switched off stays as it is.
      */
-    private function switchOn(SkillKey $key): void
+    private function switchOn(SkillKey $key, SwitchSkillCommand $command): void
     {
         $this->skills->find($key);
 
-        $disabled = $this->skill->ofSkill($key->skill)->resolve();
+        $disabled = $this->skill->ofSkill($command->skill)->resolve();
 
         if ($disabled->isDefined()) {
             $disabled->get()->enable();
@@ -67,7 +67,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
     {
         $switchable = SwitchableSkillValidator::switchable($this->skills, $key);
 
-        if ($this->skill->ofSkill($key->skill)->resolve()->isEmpty()) {
+        if ($this->skill->ofSkill($command->skill)->resolve()->isEmpty()) {
             DisabledSkill::create($switchable, $command->actor());
         }
     }

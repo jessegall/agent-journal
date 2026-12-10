@@ -55,7 +55,7 @@ final readonly class QueueTurnHandler implements CommandHandler
 
         $admission = $this->drivers->get($session->driver_key)->workAdmission();
 
-        if ($this->needsDispatch($admission)) {
+        if ($this->needsDispatch($admission, $command->request->id)) {
             yield new QueueTurnDispatchCommand($command->request);
         }
     }
@@ -63,8 +63,8 @@ final readonly class QueueTurnHandler implements CommandHandler
     /**
      * Whether the journal runs the turn and no dispatch was asked for it yet.
      */
-    private function needsDispatch(WorkAdmission $admission): bool
+    private function needsDispatch(WorkAdmission $admission, string $requestId): bool
     {
-        return $admission === WorkAdmission::RunByJournal && ! $this->dispatch->byId($admission->request->id)->exists();
+        return $admission === WorkAdmission::RunByJournal && ! $this->dispatch->byId($requestId)->exists();
     }
 }

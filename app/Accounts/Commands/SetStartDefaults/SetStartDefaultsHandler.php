@@ -50,7 +50,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
      */
     private function endOtherDefaults(Account $account): void
     {
-        foreach ($this->accounts->ofDriverOfAccount($account->accountId)->startDefault()->resolve() as $default) {
+        foreach ($this->accounts->ofDriverOfAccount($account->id)->startDefault()->resolve() as $default) {
             if ($default->isNot($account)) {
                 $default->setStartDefaults($default->start_model, $default->start_effort, false);
             }

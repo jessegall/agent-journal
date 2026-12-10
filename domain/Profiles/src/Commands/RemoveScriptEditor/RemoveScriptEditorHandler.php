@@ -60,7 +60,7 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
      */
     private function boundEditorAt(Profile $profile, RemoveScriptEditorCommand $command): ScriptEditorBinding
     {
-        $agent = $this->editor->editingScript($profile->profile->key, $profile->actor->id)->resolve()->getOrElse(null);
+        $agent = $this->editor->editingScript($command->profile->key, $command->actor()->id)->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
         if ($this->hasUnrelatedEditor($binding, $profile, $command)) {

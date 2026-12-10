@@ -92,7 +92,7 @@ final readonly class SendMessageHandler implements CommandHandler
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
         $recipients = $inbox->activeActorsOfType(Agent::class);
-        $sessions = $this->sessions->runningInInbox($inbox->inboxId())->resolve()->all();
+        $sessions = $this->sessions->runningInInbox($inbox->id)->resolve()->all();
         $agentIds = array_map(static fn (AgentSession $session): string => $session->agent_id, $sessions);
         $running = array_values(array_unique($agentIds));
 

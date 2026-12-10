@@ -48,6 +48,6 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
     /** @phpstan-assert-if-true =string $ruleId */
     private function hasMissingPreviousRule(string|null $ruleId = null): bool
     {
-        return $ruleId !== null && ! $this->rule->byId($ruleId->replacedRuleId)->exists();
+        return $ruleId !== null && ! $this->rule->byId($ruleId)->exists();
     }
 }
