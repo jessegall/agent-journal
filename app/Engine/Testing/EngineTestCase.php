@@ -6,15 +6,16 @@ namespace App\Engine\Testing;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBus as EngineCommandBus;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
 
 /**
@@ -51,14 +52,19 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * A new actor, acting from now on.
+     * A new signed-in person, acting from now on.
      */
     protected function actor(): Actor
     {
-        $actor = KeyedActor::fresh();
-        $this->app->make(CurrentActor::class)->actAs($actor);
+        $user = new User();
+        $user->name = 'Tester';
+        $user->email = Str::ulid()->toBase32().'@example.com';
+        $user->password = 'secret-words';
+        $user->save();
+        $this->actingAs($user);
+        $this->app->make(CurrentActor::class)->actAs($user);
 
-        return $actor;
+        return $user;
     }
 
     /**

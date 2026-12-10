@@ -18,4 +18,11 @@ final class RebuiltDomainServiceProviderTest extends EngineTestCase
         $this->assertTrue(Schema::hasTable('inboxes'));
         $this->assertTrue(Schema::hasTable('messages'));
     }
+
+    public function test_a_domain_s_pages_send_a_guest_to_sign_in(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->get('/tasks')->assertRedirect('/login');
+    }
 }

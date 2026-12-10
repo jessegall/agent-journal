@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
+import type { ProjectsIndexPage } from "@/generated/types/projects";
 
 defineOptions({ inheritAttrs: false });
-defineProps<{
-    results: InstanceType<typeof ListPageLayout>["$props"]["results"];
-    frame: InstanceType<typeof ListPageLayout>["$props"]["frame"];
-    filters: InstanceType<typeof ListPageLayout>["$props"]["filters"];
-    selectedKey: string | null;
-}>();
+defineProps<Required<ProjectsIndexPage>>();
 </script>
 
 <template>

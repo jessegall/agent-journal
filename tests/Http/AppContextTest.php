@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Http\AppContext\AppContextData;
+use App\Models\User;
+use EngineTests\TestDomainTestCase;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(AppContextData::class)]
+final class AppContextTest extends TestDomainTestCase
+{
+    public function test_a_signed_in_page_receives_the_whole_app_context(): void
+    {
+        $user = new User();
+        $user->name = 'Ada';
+        $user->email = 'ada@example.com';
+        $user->password = 'secret-words';
+        $user->save();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('installation.name')
+            ->where('viewer.name', 'Ada')
+            ->has('shell.signOut')
+            ->has('navigation.items'));
+    }
+}

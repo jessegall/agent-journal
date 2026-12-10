@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
+import type { TasksIndexPage } from "@/generated/types/tasks";
 
 defineOptions({ inheritAttrs: false });
-defineProps<{
-    results: InstanceType<typeof ListPageLayout>["$props"]["results"];
-    frame: InstanceType<typeof ListPageLayout>["$props"]["frame"];
-    filters: InstanceType<typeof ListPageLayout>["$props"]["filters"];
-    selectedKey: string | null;
-}>();
+defineProps<Required<TasksIndexPage>>();
 </script>
 
 <template>

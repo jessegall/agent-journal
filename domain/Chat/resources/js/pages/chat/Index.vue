@@ -4,20 +4,12 @@ import Button from "@components/button/Button.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import WriteChatMessageController from "@/actions/Domain/Chat/Http/Controllers/WriteChatMessageController";
+import type { ChatShowPage, ChatsIndexPage } from "@/generated/types/chat";
 
 /**
  * The chats, and one chat beside them: its messages and marks in order, and a box to write in it.
  */
-type ChatEntry = { id: string; type: "message" | "mark"; actorId: string; text: string; at: string };
-
-const props = defineProps<{
-    results: InstanceType<typeof ListPageLayout>["$props"]["results"];
-    frame: InstanceType<typeof ListPageLayout>["$props"]["frame"];
-    filters: InstanceType<typeof ListPageLayout>["$props"]["filters"];
-    selectedKey: string | null;
-    entries?: ChatEntry[];
-    composer?: { placeholder: string; send: string };
-}>();
+const props = defineProps<Required<ChatsIndexPage> & Partial<Pick<ChatShowPage, "entries" | "composer">>>();
 
 const MARK_LOOK = "text-badge italic text-text-3";
 const MESSAGE_LOOK = "whitespace-pre-wrap rounded-md bg-raised px-3 py-2 text-body text-text";

@@ -88,7 +88,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($domain->migrations());
 
             foreach ($domain->routes() as $routes) {
-                Route::middleware('web')->group($routes);
+                Route::middleware(['web', 'auth'])->group($routes);
             }
 
             $pagePaths = [
