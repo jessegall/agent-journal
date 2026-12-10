@@ -72,7 +72,7 @@ final class TestsIntoValidatorsTest extends TestCase
     {
         $code = $this->codes['LineLengthValidator.php'];
 
-        $this->assertSame(['key', 'collect', 'message', 'fixtureCases', 'fixingTool'], self::methodsIn($code));
+        $this->assertSame(['key', 'collect', 'message', 'fixtures', 'fixingTool'], self::methodsIn($code));
         $this->assertSame(1, self::occurrencesOf($code, New_::class, 'FixtureCase'));
         $this->assertSame(1, self::occurrencesOf($code, New_::class, 'TrailingNulls'));
     }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A page drawn on the list page layout never supplies its own list or header: the layout draws them. Each fault is the
@@ -58,11 +58,14 @@ final readonly class ListPageLayoutValidator extends ArchitectureValidator
     {
         return 'Let the list page layout draw the header and the list.';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
-        return [new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout' . '/domain/Notes/resources/js/pages/notes/Index.vue'])];
+        return [new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue'])];
     }
 }

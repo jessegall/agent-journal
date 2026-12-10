@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support\Exceptions;
+
+use RuntimeException;
+
+/**
+ * Why an architecture test stays where it is rather than move into its validator.
+ */
+final class TestMoveRefused extends RuntimeException
+{
+    public static function noValidator(): self
+    {
+        return new self('it names no validator');
+    }
+
+    /**
+     * @param  list<string>  $validators
+     */
+    public static function severalValidators(array $validators): self
+    {
+        $named = implode(', ', $validators);
+
+        return new self("it names several validators and none by its own name: {$named}");
+    }
+
+    public static function alreadyHolds(string $validator, string $method): self
+    {
+        return new self("{$validator} already holds {$method}()");
+    }
+
+    public static function otherBase(string $base): self
+    {
+        return new self("it extends {$base}, not the architecture test case");
+    }
+
+    public static function needsTestCase(string $member): self
+    {
+        return new self("it uses {$member}, which only an application test case has");
+    }
+
+    public static function multiLineString(int $line): self
+    {
+        return new self("its string on line {$line} spans lines, which moving it would indent");
+    }
+
+    public static function importClash(string $short, string $class): self
+    {
+        return new self("the validator already imports another {$short} than {$class}");
+    }
+}

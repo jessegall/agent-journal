@@ -9,11 +9,15 @@ use App\Support\Resolver\Contracts\Resolver;
 use PhpParser\Node\Stmt\Class_;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Resource;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<string>
@@ -42,11 +46,49 @@ final readonly class PageClassRoleScan extends ArchitectureValidator
 
         return $findings;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain page class.')]
+            public function test_pages_hold_page_objects_resolvers_and_data(): void
+            {
+                $domains = DomainFileReader::domainFolders('src/Http/Pages');
+
+                $this->assertNoResults(self::scan([app_path('Http/Pages'), ...$domains]));
+            }
+
+            public function test_a_formatter_is_reported_and_a_data_class_is_allowed(): void
+            {
+                $fixture = 'tests/Fixtures/PageClassRoles';
+                $findings = self::scan([base_path($fixture)]);
+
+                $this->assertSame("{$fixture}/NoteFormatter.php:7", explode("\t", $findings, 2)[0]);
+            }
+
+            /** @param list<string> $folders */
+            private static function scan(array $folders): string
+            {
+                $findings = ArchitectureTester::findingsInFolders(PageClassRoleScan::class, $folders);
+
+                return str_replace(base_path().'/', '', self::faultLines($findings));
+            }
+        };
     }
 }

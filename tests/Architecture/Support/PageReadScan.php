@@ -12,9 +12,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class PageReadScan extends ArchitectureValidator
@@ -65,10 +65,13 @@ final readonly class PageReadScan extends ArchitectureValidator
             && $key->name instanceof Identifier
             && $key->name->toString() === 'CODE_FLASH_KEY';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [13, 15, 20])];
     }

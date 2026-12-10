@@ -8,9 +8,9 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a read that locks its records past the journal builder: a lockForUpdate() or sharedLock() call, where the read
@@ -47,10 +47,13 @@ final readonly class LockReadScan extends ArchitectureValidator
         return $isCall && $node->name instanceof Identifier
             && in_array($node->name->toLowerString(), ['lockforupdate', 'sharedlock'], true);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a lock past the builder is found', ['tests/Fixtures/Architecture/LockReads/LockingRead.php'], ['tests/Fixtures/Architecture/LockReads/LockingRead.php:18 locks past Model::locked()'])];
     }

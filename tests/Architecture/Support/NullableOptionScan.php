@@ -19,9 +19,9 @@ use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class NullableOptionScan extends ArchitectureValidator
@@ -146,10 +146,13 @@ final readonly class NullableOptionScan extends ArchitectureValidator
 
         return $next instanceof Return_ ? $next->expr : null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('null conditionals for the same value are found', ['tests/Fixtures/NamedSteps/Options.php'], [13, 18, 27])];
     }

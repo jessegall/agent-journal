@@ -7,10 +7,10 @@ namespace Tests\Architecture\Validators;
 use App\Bus\Attributes\Listeners\InCommandTransaction as TransactionListener;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\RaiseCallerScan;
 use Tests\Architecture\Support\TransitionCallScan;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A call of a model transition that raises a fact stands inside a unit: its file is reached from a command's handler,
@@ -162,10 +162,13 @@ final readonly class RaiseCallerValidator extends ArchitectureValidator
             default => 'code no command handler reaches',
         };
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every migrated transition is called only inside a unit', ['tests/Fixtures/RaiseCallers'], []), new FixtureCase('a public listener and a console command calling a transition fail', ['tests/Fixtures/RaiseCallers'], [['path' => 'tests/Fixtures/RaiseCallers/Console/ShipCommand.php', 'fault' => 'tests/Fixtures/RaiseCallers/Console/ShipCommand.php:19 ShipCommand::handle calls Shipment::ship, which raises a fact, from a console command; call it from a command handler or a transaction listener'], ['path' => 'tests/Fixtures/RaiseCallers/Handlers/ShipHandler.php', 'fault' => 'tests/Fixtures/RaiseCallers/Handlers/ShipHandler.php:16 ShipHandler::handle calls Shipment::ship, which raises a fact, from code no command handler reaches; call it from a command handler or a transaction listener'], ['path' => 'tests/Fixtures/RaiseCallers/Listeners/ShipCertified.php', 'fault' => 'tests/Fixtures/RaiseCallers/Listeners/ShipCertified.php:19 ShipCertified::handle calls Shipment::ship, which raises a fact, from a public listener; call it from a command handler or a transaction listener']], judge: new RaiseCallerValidator(['Shipment::ship'], 'Tests\Fixtures\RaiseCallers\Attributes\InCommandTransaction'))];
     }

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\ClassLike;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The classes and interfaces a file declares whose name ends in Repository.
@@ -39,11 +42,83 @@ final readonly class RepositoryNameScan extends ArchitectureValidator
     {
         return str_ends_with($name, 'Repository');
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No class or interface keeps records for others as a repository: a read goes to its caller as a relationship, a
+     * model method, a resolver property or a read by id, and a write is the command that makes it. A value or a job
+     * about a git repository, in a Data or Jobs folder, is not one.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/Repositories';
+
+            public function test_a_repository_is_found_and_a_git_repository_value_is_not(): void
+            {
+                $found = self::repositoriesIn([base_path(self::FIXTURES)]);
+
+                $fixture = self::FIXTURES.'/NoteRepository.php';
+
+                $this->assertSame([self::findingOf($fixture, 'NoteRepository')], $found);
+            }
+
+            public function test_no_repository_is_left(): void
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults(self::repositoriesIn($folders));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function repositoriesIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(RepositoryNameScan::class, $folders) as $path => $names) {
+                    $relative = str_replace(base_path().'/', '', $path);
+
+                    if (self::namesGitRepository($relative)) {
+                        continue;
+                    }
+
+                    foreach ($names as $name) {
+                        $found[] = self::findingOf($relative, $name);
+                    }
+                }
+
+                sort($found);
+
+                return $found;
+            }
+
+            private static function namesGitRepository(string $path): bool
+            {
+                return str_contains($path, '/Data/') || str_contains($path, '/Jobs/');
+            }
+
+            /**
+             * How a repository name is listed: its file, then its name.
+             */
+            private static function findingOf(string $relativePath, string $name): string
+            {
+                return "{$relativePath}: {$name}";
+            }
+        };
     }
 }

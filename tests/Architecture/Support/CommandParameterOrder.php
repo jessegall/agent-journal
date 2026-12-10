@@ -14,10 +14,12 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Fixtures\CommandParameterOrder\StartRunCommand;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Tools\CommandParameters;
 
 /**
  * @extends ArchitectureValidator<string>
@@ -116,11 +118,34 @@ final readonly class CommandParameterOrder extends ArchitectureValidator
                 || ($member instanceof Identifier && $member->name === 'null'),
         );
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('commands group their constructor parameters', ['tests/Fixtures/CommandParameterOrder'], ['Tests\Fixtures\CommandParameterOrder\StartRunCommand']), new FixtureCase('the scan finds the unordered command', ['tests/Fixtures/CommandParameterOrder/StartRunCommand.php'], [StartRunCommand::class])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/CommandParameterOrder/';
+
+            public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
+            {
+                $found = self::findingsAfterTool(new CommandParameters(), CommandParameterOrder::class, [self::FIXTURES]);
+
+                $this->assertSame([], $found);
+            }
+        };
     }
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines of a file that match a pattern a project rule forbids, in code or in text, generated files left out. A
@@ -154,10 +154,13 @@ readonly class WordLineValidator extends ArchitectureValidator
     {
         return $this->exemptLine !== null && self::regexMatch($this->exemptLine, $line) === 1;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Fixtures/UserWords', 'tests/Fixtures/UserWords/SaysPerson.php'], ['tests/Fixtures/UserWords/SaysPerson.php:10', 'tests/Fixtures/UserWords/SaysPerson.php:8'], judge: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];
     }

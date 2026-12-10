@@ -12,10 +12,13 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The static calls of a file that should go through an instance: one class and method called again with the same
@@ -201,11 +204,66 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
 
         return $hidden && $type instanceof Node\Name && $type->toLowerString() !== 'closure';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A function holds what a static factory gave it instead of asking for it again with the same arguments, and a class
+     * the container builds takes the ReflectorFactory in its constructor instead of calling the Reflector statically
+     *.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string REPEATED_ADVICE = 'Hold the first answer in a variable and ask it again:';
+
+            private const string INJECTABLE_ADVICE = 'Take App\Support\Reflection\Contracts\ReflectorFactory in the constructor and call make():';
+
+            public function test_no_function_calls_one_static_factory_twice_with_the_same_arguments(): void
+            {
+                $this->assertNoResults(
+                    $this->findings(StaticFactoryScan::REPEATED),
+                    self::REPEATED_ADVICE,
+                );
+            }
+
+            public function test_no_class_the_container_builds_calls_the_reflector_statically(): void
+            {
+                $this->assertNoResults(
+                    $this->findings(StaticFactoryScan::INJECTABLE),
+                    self::INJECTABLE_ADVICE,
+                );
+            }
+
+            /**
+             * @return list<string>
+             */
+            private function findings(string $reason): array
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $lines = [];
+
+                foreach (ArchitectureTester::findingsInFolders(StaticFactoryScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        if ($result['reason'] === $reason) {
+                            $lines[] = substr($path, strlen(base_path()) + 1).":{$result['line']} {$result['call']}";
+                        }
+                    }
+                }
+
+                return $lines;
+            }
+        };
     }
 }

@@ -12,10 +12,12 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods of a model's Mutations section that write the model's own row and raise no event, directly or through
@@ -133,11 +135,83 @@ final readonly class SilentMutationScan extends ArchitectureValidator
             ? $call->name->toString()
             : '';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every model mutation raises its event', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a model on the list still has a silent mutation', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a mutation that raises nothing is found', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Every method of a model's Mutations section that writes the model's row raises a named event of its own, even when
+     * nothing listens to it yet; a model on the list in SilentModels.php is written by the framework outside any unit.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/MutationEvents/FixtureNote.php';
+
+            private const string SILENT_MODELS = 'tests/Architecture/SilentModels.php';
+
+            private const string HOW_TO_FIX = "Raise a named event of the model's subject group from each of these mutations:\n";
+
+            private const string LIST_TO_SHRINK = 'These models raise an event from every mutation now; take them off '
+                .self::SILENT_MODELS.":\n";
+
+            public function test_every_model_mutation_raises_its_event(): void
+            {
+                $silentModels = $this->silentModels();
+                $silentMutations = array_filter(
+                    $this->silentMutationsIn(ProjectModelList::files()),
+                    fn (string $mutation) => ! in_array(strstr($mutation, '::', true), $silentModels, true),
+                );
+                $silent = array_values($silentMutations);
+
+                $this->assertNoResults($silent, self::HOW_TO_FIX.implode("\n", $silent));
+            }
+
+            public function test_a_model_on_the_list_still_has_a_silent_mutation(): void
+            {
+                $stillSilent = array_map(
+                    fn (string $mutation) => strstr($mutation, '::', true),
+                    $this->silentMutationsIn(ProjectModelList::files()),
+                );
+                $converted = array_values(array_diff($this->silentModels(), $stillSilent));
+
+                $this->assertNoResults($converted, self::LIST_TO_SHRINK.implode("\n", $converted));
+            }
+
+            public function test_a_mutation_that_raises_nothing_is_found(): void
+            {
+                $this->assertSame(['FixtureNote::rename'], $this->silentMutationsIn([base_path(self::FIXTURE)]));
+            }
+
+            /**
+             * @param  list<string>  $files
+             * @return list<string> each silent mutation as Model::method
+             */
+            private function silentMutationsIn(array $files): array
+            {
+                return ArchitectureTester::findings(SilentMutationScan::class, $files);
+            }
+
+            /**
+             * @return list<string>
+             */
+            private function silentModels(): array
+            {
+                /** @var array<string, string> $reasons */
+                $reasons = require base_path(self::SILENT_MODELS);
+
+                return array_keys($reasons);
+            }
+        };
     }
 }

@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The texts a file holds that a reader sees: its string literals and its doc comments, read from its syntax tree.
@@ -42,10 +42,13 @@ final readonly class TextMentionScan extends ArchitectureValidator
 
         return array_values(array_unique($texts));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a test that does not name its fixer is found', ['tests/Fixtures/FixerNames'], ['/**
  * Says nothing of the tool that fixes it.

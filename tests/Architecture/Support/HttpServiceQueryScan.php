@@ -16,10 +16,14 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Property;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * An HTTP class other than a resolver or a loader that asks a service for a value with something read from the request
@@ -195,11 +199,62 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
 
         return false;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a used query is listed and a job a command and a resolver are not', ['tests/Fixtures/HttpServiceQueries', 'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php'], [['line' => 27, 'fault' => 'asks App\Notes\NoteCatalogue for a value read from the request: read it in a resolver'], ['line' => 32, 'fault' => 'reads Note with a value read from the request: read it in a resolver']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * An HTTP class other than a resolver never asks a service for a value with something it read from the request: that
+     * lookup is a resolver.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_no_http_class_but_a_resolver_queries_a_service_with_a_request_value(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults($this->faultsIn($folders), 'Move the lookup into a resolver: ');
+            }
+
+            public function test_a_used_query_is_listed_and_a_job_a_command_and_a_resolver_are_not(): void
+            {
+                $faults = $this->faultsIn([base_path('tests/Fixtures/HttpServiceQueries')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+                $this->assertSame([
+                    'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:27',
+                    'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:32',
+                ], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(HttpServiceQueryScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

@@ -12,10 +12,11 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every query clause an Eloquent model writes by hand outside its scopes and relations: a where, an order, a when or a
@@ -106,11 +107,50 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
 
         return self::regexMatch(self::CLAUSE, $name) === 1;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']), new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A model writes a query clause (a where, an order, a when, a join) only inside a named scope or a relation; its other
+     * methods chain scopes and end the query. ModelClauseValidator lists every other.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Name each clause as a scope under Scopes and chain it: ';
+
+            private const string FIXTURE = 'tests/Fixtures/ModelClauses/WhereOutsideAScope.php';
+
+            public function test_every_model_writes_its_clauses_only_in_scopes_and_relations(): void
+            {
+                $output = $this->validateOutput(...self::modelPaths());
+
+                $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
+            }
+
+            public function test_a_clause_outside_a_scope_is_listed_and_the_scope_is_not(): void
+            {
+                $output = $this->validateOutput(self::FIXTURE);
+
+                $this->assertStringContainsString(self::FIXTURE.':20', $output);
+                $this->assertStringNotContainsString(self::FIXTURE.':31', $output);
+            }
+
+            private function validateOutput(string ...$paths): string
+            {
+                return self::validatorFaults(ModelClauseValidator::class, ...$paths);
+            }
+        };
     }
 }

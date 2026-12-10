@@ -15,10 +15,15 @@ use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\HoistArguments;
 
 /**
  * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or
@@ -335,11 +340,91 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
         return $value instanceof Node\Scalar ? 0 : 1;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('a spread call a built string a call in a spread call and an unwrapped returned new are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('the tool leaves only the unwrapped news it does not hoist', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No call takes an argument that works something out inline, a call over several lines or a call that builds a string
+     * from several values: a private method named for what it answers takes its place.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/InlineArguments';
+
+            private const string FIX = 'Name each worked-out argument; php tools/refactor hoist-arguments --apply [--in=<folders>] '
+                .'moves most into named variables:';
+
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_no_call_takes_an_argument_that_works_something_out_inline(): void
+            {
+                $faults = $this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]);
+
+                $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
+            }
+
+            public function test_a_spread_call_a_built_string_a_call_in_a_spread_call_and_an_unwrapped_returned_new_are_listed_and_the_allowed_shapes_are_not(): void
+            {
+                preg_match_all('#InlineArguments/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
+
+                $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+                $this->assertSame(
+                    [
+                        'CopyService:16',
+                        'CopyService:24',
+                        'CopyService:29',
+                        'CopyService:35',
+                        'CopyService:69',
+                        'CopyService:77',
+                        'StartedState:33',
+                        'StartedState:38',
+                        'StartedState:48',
+                    ],
+                    $actual,
+                );
+            }
+
+            public function test_the_tool_leaves_only_the_unwrapped_news_it_does_not_hoist(): void
+            {
+                $found = self::findingsAfterTool(new HoistArguments(), InlineArgumentScan::class, [self::FIXTURE]);
+
+                $unwrapped = array_filter(array_column($found, 'fault'), fn (string $fault) => str_starts_with($fault, 'a new with'));
+
+                $this->assertCount(count($found), $unwrapped);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(InlineArgumentScan::class, $folders) as $path => $results) {
+                    // The shell rule tables are data written as calls: a method per rule would only scatter the table.
+                    if (str_contains($path, '/app/Shell/Rules/BuiltIn/')) {
+                        continue;
+                    }
+
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

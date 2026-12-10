@@ -13,9 +13,9 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A model method that takes or returns a stack target or an agent context; a domain model names an actor or a state
@@ -82,10 +82,13 @@ final readonly class AgentModelMethodValidator extends ArchitectureValidator
             default => [],
         };
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a planted agent column and model method are found (2)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	PlantedJob::startFor()', '18	PlantedJob::worker()'])];
     }

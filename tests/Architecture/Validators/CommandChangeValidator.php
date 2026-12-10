@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\FixtureCase;
-use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
+
 /**
  * Finds every model change, a public model method that writes its rows, that more than one command reaches through
  * anything it calls but the commands it yields and the bus.
@@ -58,18 +59,22 @@ final readonly class CommandChangeValidator extends CommandStepGraphValidator
 
         return $findings;
     }
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtureCases(): array
-    {
-        return [new FixtureCase('a change two commands reach is found and a yielded one is not (1)', ['tests/Fixtures/CompositeSteps'], ['Order::ship is made by HandOverOrder, ShipOrder', 'Order::unpack is made by HandOverOrder, PackOrder'], leftAfterTool: [CommandChangeValidator::findingOf('Order::ship', ['HandOverOrder', 'ShipOrder']), CommandChangeValidator::findingOf('Order::unpack', ['HandOverOrder', 'PackOrder'])])];
-    }
+
     /**
      * The tool that fixes what the rule finds.
      */
     public function fixingTool(): RefactorTool|null
     {
         return new ExtractChangeCommands();
+    }
+
+    // ----------[ Fixtures ]----------
+
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtures(): array
+    {
+        return [new FixtureCase('a change two commands reach is found and a yielded one is not (1)', ['tests/Fixtures/CompositeSteps'], ['Order::ship is made by HandOverOrder, ShipOrder', 'Order::unpack is made by HandOverOrder, PackOrder'], leftAfterTool: [CommandChangeValidator::findingOf('Order::ship', ['HandOverOrder', 'ShipOrder']), CommandChangeValidator::findingOf('Order::unpack', ['HandOverOrder', 'PackOrder'])])];
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -12,10 +13,15 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Use_;
+use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What a form request does by hand that DataFormRequest and the value's attributes do: a value made outside
@@ -123,11 +129,71 @@ final readonly class HandBuiltRequestValueScan extends ArchitectureValidator
 
         return $imports;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a value made by hand and input shaped by hand are listed and a data form request is not', ['tests/Fixtures/HandBuiltRequestValues', 'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php', 'tests/Fixtures/HandBuiltRequestValues/StartRequest.php'], [['line' => 17, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 19, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStartConfiguration', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 31, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A form request that takes a Spatie value extends DataFormRequest, which makes the value from the checked form with
+     * the value's own rules, and no request shapes its input by hand where a cast, a transformer or a mapped name belongs.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_no_request_builds_a_value_field_by_field(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults($this->builtValuesIn($folders), 'Extend DataFormRequest and name the value in dataClass(): ');
+            }
+
+            public function test_a_value_made_by_hand_and_input_shaped_by_hand_are_listed_and_a_data_form_request_is_not(): void
+            {
+                $faults = $this->builtValuesIn([base_path('tests/Fixtures/HandBuiltRequestValues')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+                sort($locations);
+
+                $this->assertSame([
+                    'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:17',
+                    'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:19',
+                    'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
+                    'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
+                    'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:31',
+                ], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function builtValuesIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(HandBuiltRequestValueScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $isShaping = $result['class'] === '';
+                        $isValue = Reflector::isExistingClass($result['class']) && Reflector::extendsType($result['class'], BaseData::class);
+
+                        if ($isShaping || $isValue) {
+                            $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['class']} {$result['fault']}";
+                        }
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

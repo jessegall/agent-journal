@@ -8,10 +8,13 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places that set a scope on another object and undo it by hand: a statement calls a method on an object, and the
@@ -89,11 +92,79 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
     {
         return $receiver instanceof Expr\Variable && $receiver->name === 'this';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a holder set and restored by hand is found', ['tests/Fixtures/Scopes/RestoresByHand.php', 'tests/Fixtures/Scopes'], [['line' => 25, 'receiver' => '$this->actors']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A scope set on another object is undone by that object: no method sets a value on a holder, runs work and restores
+     * the holder in a finally itself; the holder's within(value, work) does it (user 34048, 34052).
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Give the holder within(value, work) and call it instead of setting and restoring it:';
+
+            /**
+             * The holders whose within() is where the scope is set and restored, each with what it owns.
+             */
+            private const array OWNERS = [
+                'app/Support/ContainerScope.php' => 'the container\'s instances and bindings for one piece of work',
+                'app/Bus/AdvisoryLock.php' => 'the session\'s lock wait limit while it waits for a session lock',
+            ];
+
+            public function test_no_code_sets_and_restores_a_holder_by_hand(): void
+            {
+                $folders = ['app', ...array_map(
+                    fn (string $folder) => substr($folder, strlen(base_path()) + 1),
+                    DomainFileReader::domainCode(),
+                )];
+
+                $this->assertNoResults($this->restoredIn($folders), self::HOW_TO_FIX);
+            }
+
+            public function test_a_holder_set_and_restored_by_hand_is_found(): void
+            {
+                $this->assertSame(
+                    ['tests/Fixtures/Scopes/RestoresByHand.php:25'],
+                    self::locationsOf($this->restoredIn(['tests/Fixtures/Scopes'])),
+                );
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function restoredIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(RestoredScopeScan::class, array_map(base_path(...), $folders)) as $path => $locations) {
+                    $file = substr($path, strlen(base_path()) + 1);
+
+                    if (array_key_exists($file, self::OWNERS)) {
+                        continue;
+                    }
+
+                    foreach ($locations as $location) {
+                        $found[] = substr($path, strlen(base_path()) + 1).":{$location['line']} restores {$location['receiver']}";
+                    }
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Support\FormattedDateArgumentScan;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\FormattedDateArgumentScan;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A value class takes a date as a date, and its transformer writes the ISO text; a Data, Dto or Resource built with a
@@ -48,11 +51,57 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
     {
         return 'Pass the date itself; the configured transformer writes its ISO text.';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A Data, Dto or Resource is built with its dates as dates; the configured transformer writes their ISO text.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_date_formatted_before_a_value_is_built_is_listed(): void
+            {
+                $this->assertSame(
+                    ['tests/Fixtures/FormattedDates/DatedValue.php:24'],
+                    self::locationsIn([base_path('tests/Fixtures/FormattedDates')]),
+                );
+            }
+
+            public function test_no_value_of_the_project_is_built_with_a_formatted_date(): void
+            {
+                $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+                $this->assertNoResults($found, ArchitectureTester::messageOf(FormattedDatesValidator::class));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function locationsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(FormattedDatesValidator::class, $folders) as $locations) {
+                    array_push($found, ...$locations);
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

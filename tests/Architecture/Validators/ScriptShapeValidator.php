@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Blocks of statements the frontend repeats. A fact is the shape of one list of at least three statements with at
@@ -369,11 +369,14 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
 
         return ! in_array($first, ['import', 'interface', ';'], true) && ! $declaresType;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
-        return [new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [['tests/Fixtures/SharedScriptLogic' . '/FirstPanel.vue:3', 'tests/Fixtures/SharedScriptLogic' . '/SecondPanel.vue:3']])];
+        return [new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [['tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3', 'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3']])];
     }
 }

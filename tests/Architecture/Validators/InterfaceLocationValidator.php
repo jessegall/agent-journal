@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Support\InterfacesDeclared;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\InterfacesDeclared;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * An interface lives in a Contracts folder of the domain, the domain part, the core area or the core that uses it; the
@@ -79,11 +82,57 @@ final readonly class InterfaceLocationValidator extends ArchitectureValidator
         return str_ends_with(basename($path), 'Event.php')
             && (basename($folder) === 'Events' || basename(dirname($folder)) === 'Events');
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('an interface outside a contracts folder is named and one inside passes', ['tests/Fixtures/Interfaces'], ['Tests\Fixtures\Interfaces\Loose\PaysOrder'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Every interface of a domain or the core lives in a Contracts folder of the area that uses it.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_an_interface_outside_a_contracts_folder_is_named_and_one_inside_passes(): void
+            {
+                $this->assertSame(
+                    ['Tests\\Fixtures\\Interfaces\\Loose\\PaysOrder'],
+                    self::misplacedIn([base_path('tests/Fixtures/Interfaces')]),
+                );
+            }
+
+            public function test_every_interface_of_the_domains_and_the_core_lies_in_a_contracts_folder(): void
+            {
+                $misplaced = self::misplacedIn([app_path(), ...DomainFileReader::domainCode()]);
+
+                $this->assertNoResults($misplaced, ArchitectureTester::messageOf(InterfaceLocationValidator::class));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function misplacedIn(array $folders): array
+            {
+                $misplaced = [];
+
+                foreach (ArchitectureTester::findingsInFolders(InterfaceLocationValidator::class, $folders) as $names) {
+                    array_push($misplaced, ...$names);
+                }
+
+                sort($misplaced);
+
+                return $misplaced;
+            }
+        };
     }
 }

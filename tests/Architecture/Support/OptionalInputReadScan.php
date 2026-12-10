@@ -15,10 +15,14 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Finds a request that reads an optional field by hand, a filled() guard or an empty-string check that gives null,
@@ -166,11 +170,63 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
             && $node->name instanceof Node\Identifier
             && in_array($node->name->toString(), $methods, true);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Fixtures/OptionalInputReads', 'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A request reads an optional field through ParsesOptionalInput, never with its own filled() guard or empty-string check
+     * that gives null.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_no_request_reads_an_optional_field_by_hand(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults($this->faultsIn($folders), 'Read each through ParsesOptionalInput: ');
+            }
+
+            public function test_a_presence_guard_and_an_empty_input_validation_are_listed_and_a_default_and_a_plain_value_are_not(): void
+            {
+                $faults = $this->faultsIn([base_path('tests/Fixtures/OptionalInputReads')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+                sort($locations);
+
+                $this->assertSame([
+                    'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:20',
+                    'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:9',
+                ], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(OptionalInputReadScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

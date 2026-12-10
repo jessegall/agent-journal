@@ -11,10 +11,13 @@ use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\TraitUse;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What breaks the rule that Support holds only reusable code others use: an interface outside the Contracts folder of
@@ -171,16 +174,11 @@ final readonly class SupportCodeValidator extends ArchitectureValidator
         $subjects = $traitSubjects[$shape['type']] ?? [];
 
         return match (true) {
-            $shape['kind'] === 'interface' && ! $this->isSwapPoint($shape['type'])
-                => 'an interface lives in the Contracts folder of the Support class it lets tests swap, or in its subject',
-            $isClass && ! $isInException && $this->implementsProjectContract($shape)
-                => 'it implements a project contract, so it is a part of that contract\'s subject, away from Support',
-            $isActing
-                => 'it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for',
-            $isClass && $isInException && self::regexMatch(self::BESIDE_SOURCE, $relative) !== 1
-                => 'an exception lives in an Exceptions folder beside the class that throws it',
-            $shape['kind'] === 'trait' && count($subjects) === 1
-                => 'a trait only '.array_key_first($subjects).' uses belongs in that subject',
+            $shape['kind'] === 'interface' && ! $this->isSwapPoint($shape['type']) => 'an interface lives in the Contracts folder of the Support class it lets tests swap, or in its subject',
+            $isClass && ! $isInException && $this->implementsProjectContract($shape) => 'it implements a project contract, so it is a part of that contract\'s subject, away from Support',
+            $isActing => 'it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for',
+            $isClass && $isInException && self::regexMatch(self::BESIDE_SOURCE, $relative) !== 1 => 'an exception lives in an Exceptions folder beside the class that throws it',
+            $shape['kind'] === 'trait' && count($subjects) === 1 => 'a trait only '.array_key_first($subjects).' uses belongs in that subject',
             default => null,
         };
     }
@@ -251,11 +249,57 @@ final readonly class SupportCodeValidator extends ArchitectureValidator
 
         return $type;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('subject specific code is refused and general code passes', ['tests/Fixtures/SupportCode'], ['Tests\Fixtures\SupportCode\Support\Concerns\FormatsInvoices: a trait only Tests\Fixtures\SupportCode\Billing uses belongs in that subject', 'Tests\Fixtures\SupportCode\Support\Contracts\Billing: an interface lives in the Contracts folder of the Support class it lets tests swap, or in its subject', 'Tests\Fixtures\SupportCode\Support\InvoiceListener: it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for', 'Tests\Fixtures\SupportCode\Support\InvoiceTotal: it implements a project contract, so it is a part of that contract\'s subject, away from Support'], judge: new SupportCodeValidator('tests/Fixtures/SupportCode/Support', 'Tests\Fixtures\SupportCode\Support', ['Tests\Fixtures\SupportCode']))];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Support holds only reusable code that others use: no subject's seam, no class acting for a subject, no exception
+     * away from its source and no trait only one subject uses. A class's own swap point, the interface tests replace it
+     * through, lives in that class's Contracts folder.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/SupportCode';
+
+            private const string FIXTURE_NAMESPACE = 'Tests\\Fixtures\\SupportCode';
+
+            public function test_subject_specific_code_is_refused_and_general_code_passes(): void
+            {
+                $validator = new SupportCodeValidator(
+                    self::FIXTURE.'/Support',
+                    self::FIXTURE_NAMESPACE.'\\Support',
+                    [self::FIXTURE_NAMESPACE],
+                );
+                $facts = ArchitectureTester::findingsByFile($validator, [base_path(self::FIXTURE)]);
+                $named = array_map(fn (string $fault) => explode(':', $fault)[0], $validator->validate($facts));
+
+                $this->assertSame([
+                    self::FIXTURE_NAMESPACE.'\\Support\\Concerns\\FormatsInvoices',
+                    self::FIXTURE_NAMESPACE.'\\Support\\Contracts\\Billing',
+                    self::FIXTURE_NAMESPACE.'\\Support\\InvoiceListener',
+                    self::FIXTURE_NAMESPACE.'\\Support\\InvoiceTotal',
+                ], $named);
+            }
+
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_support_holds_only_reusable_code(): void
+            {
+                $faults = ArchitectureTester::findingsOf(SupportCodeValidator::class);
+
+                $this->assertNoResults($faults, implode("\n", $faults));
+            }
+        };
     }
 }

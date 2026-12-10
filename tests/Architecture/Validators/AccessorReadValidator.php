@@ -12,10 +12,11 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A model's Attribute accessor is read by its snake case column name ($this->start_unavailable_reason), as the generated
@@ -180,11 +181,56 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
             && $node->var instanceof Variable && is_string($node->var->name)
             && $node->name instanceof Node\Identifier;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no accessor is read by its camel case name', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']]), new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A model's Attribute accessor is read by its snake case name, as the generated @property block names it, never by its
+     * camel case method name, though Laravel resolves both.
+     * AccessorReadValidator lists every other.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Read each accessor by its snake case name: ';
+
+            private const string FIXTURE = 'tests/Fixtures/AccessorReads';
+
+            public function test_no_accessor_is_read_by_its_camel_case_name(): void
+            {
+                $output = $this->validateOutput('app', 'domain');
+
+                $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
+            }
+
+            public function test_camel_case_reads_are_listed_and_snake_case_reads_are_not(): void
+            {
+                preg_match_all('#AccessorReads/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
+
+                $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+                $this->assertSame(
+                    ['Package:20', 'PackageService:15'],
+                    $actual,
+                );
+            }
+
+            private function validateOutput(string ...$paths): string
+            {
+                $facts = self::validatorFindings(AccessorReadValidator::class, array_values($paths));
+
+                return implode("\n", AccessorReadValidator::faultsOf($facts));
+            }
+        };
     }
 }

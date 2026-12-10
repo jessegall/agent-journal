@@ -10,11 +10,14 @@ use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PHPUnit\Framework\Assert;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\TestCase as ArchitectureTestCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each assertion of a test that takes a literal sentence, a string literal with white space between two words, as
@@ -183,11 +186,67 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
             $value->parts,
         ));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A test never compares a literal sentence, so rewording a text never breaks a
+     * test. It asserts the exception class and its fields, or compares against what the code builds.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds.';
+
+            private const string FIXTURE = 'tests/Fixtures/LiteralSentences';
+
+            public function test_no_test_asserts_a_literal_sentence(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(LiteralSentenceAssertionScan::class, self::foldersWithTests()) as $path => $all) {
+                    if (str_starts_with($path, base_path(self::FIXTURE))) {
+                        continue;
+                    }
+
+                    foreach ($all as $assertion) {
+                        $found[] = str_replace(base_path().'/', '', $path).":{$assertion['line']} '{$assertion['sentence']}'";
+                    }
+                }
+
+                $this->assertNoResults($found, self::HOW_TO_FIX);
+            }
+
+            public function test_a_sentence_is_found_alone_and_inside_nested_lists_but_single_words_pass(): void
+            {
+                $file = base_path(self::FIXTURE.'/SentenceAssertion.php');
+                $found = array_column(ArchitectureTester::findings(LiteralSentenceAssertionScan::class, [$file]), 'line');
+
+                $this->assertSame([17, 25, 25], $found);
+            }
+
+            /**
+             * The project's tests and every domain's.
+             *
+             * @return list<string>
+             */
+            private static function foldersWithTests(): array
+            {
+                $domainTests = array_map(fn (string $code) => dirname($code).'/tests', DomainFileReader::domainCode());
+
+                return array_values(array_filter([base_path('tests'), ...$domainTests], is_dir(...)));
+            }
+        };
     }
 }

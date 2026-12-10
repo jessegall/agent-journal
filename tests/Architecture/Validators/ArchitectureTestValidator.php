@@ -11,9 +11,9 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * An architecture test asks a validator for its findings and asserts them; it never reads files, parses, reflects,
@@ -147,10 +147,13 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
             default => $node->getType(),
         };
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], [])];
     }

@@ -13,9 +13,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class StateBehaviourScan extends ArchitectureValidator
@@ -190,10 +190,13 @@ final readonly class StateBehaviourScan extends ArchitectureValidator
             && $expression->class instanceof Name
             && ParsedFile::extendsType($expression->class->toString(), Behaviour::class);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('cached instantiation is named and a conditional local list passes', ['tests/Fixtures/StateBehaviours'], ['14 a behavior cannot keep mutable progress', '22 only the stack asks a state if it is finished', '11 a receiver cannot store a behavior', '15 behaviours must return a list of fresh named behaviours'])];
     }

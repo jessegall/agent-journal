@@ -7,10 +7,11 @@ namespace Tests\Architecture\Validators;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A model method throws only when its name starts with assert: a check a model makes lives in an assert method. Each
@@ -54,11 +55,47 @@ final readonly class ModelThrowValidator extends ArchitectureValidator
 
         return $faults;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every model throws only from an assert method', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']), new FixtureCase('a throw outside an assert method is listed', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A model throws only inside a method named assert<What>, which its other methods call.
+     * ModelThrowValidator lists every throw in a model method of another name.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Move each throw into an assert method under Asserts: ';
+
+            private const string FIXTURE = 'tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php';
+
+            public function test_every_model_throws_only_from_an_assert_method(): void
+            {
+                $output = $this->validateOutput(...self::modelPaths());
+
+                $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
+            }
+
+            public function test_a_throw_outside_an_assert_method_is_listed(): void
+            {
+                $this->assertStringContainsString(self::FIXTURE.':20', $this->validateOutput(self::FIXTURE));
+            }
+
+            private function validateOutput(string ...$paths): string
+            {
+                return self::validatorFaults(ModelThrowValidator::class, ...$paths);
+            }
+        };
     }
 }

@@ -15,10 +15,10 @@ use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use TypeError;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class SwallowedFailureScan extends ArchitectureValidator
@@ -113,10 +113,13 @@ final readonly class SwallowedFailureScan extends ArchitectureValidator
     {
         return $node instanceof Expr\FuncCall && $node->name instanceof Name && $node->name->toLowerString() === 'json_decode';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence'])];
     }

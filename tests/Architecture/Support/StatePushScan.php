@@ -26,10 +26,13 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<string>
@@ -184,11 +187,55 @@ final readonly class StatePushScan extends ArchitectureValidator
 
         return null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a non state stack push is found and stack machinery passes', ['tests/Fixtures/StatePushes/WritesStack.php'], ['22: Tests\Fixtures\StatePushes\WritesStack::start calls App\Bus\Contracts\StatePushOwner::prepare', '23: Tests\Fixtures\StatePushes\WritesStack::start calls App\Bus\Contracts\StatePushOwner::persistNext', '37: Tests\Fixtures\StatePushes\WritesStack::store calls App\Agents\Models\AgentStackRecord::create', '42: Tests\Fixtures\StatePushes\WritesStack::edit calls App\States\AgentStack::withStateOnTop', '47: Tests\Fixtures\StatePushes\WritesStack::handOff calls with the App\Bus\Contracts\StatePushOwner writing capability'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_states_and_stack_machinery_state_location(): void
+            {
+                $findings = [];
+
+                foreach (ArchitectureTester::findingsInFolders(StatePushScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $file => $lines) {
+                    foreach ($lines as $finding) {
+                        $findings[] = "{$file}:{$finding}";
+                    }
+                }
+
+                $this->assertNoResults($findings);
+            }
+
+            public function test_a_non_state_stack_push_is_found_and_stack_machinery_passes(): void
+            {
+                $fixture = base_path('tests/Fixtures/StatePushes/WritesStack.php');
+                $engine = app_path('States/Engine/StatePush.php');
+
+                $findings = ArchitectureTester::findingsByFile(StatePushScan::class, [$fixture, $engine]);
+                $reported = implode("\n", $findings[$fixture]);
+
+                $this->assertCount(5, $findings[$fixture]);
+                $this->assertStringContainsString('::prepare', $reported);
+                $this->assertStringContainsString('::persistNext', $reported);
+                $this->assertStringContainsString('::create', $reported);
+                $this->assertStringContainsString('::withStateOnTop', $reported);
+                $this->assertStringContainsString('capability', $reported);
+                $this->assertSame([], $findings[$engine]);
+            }
+        };
     }
 }

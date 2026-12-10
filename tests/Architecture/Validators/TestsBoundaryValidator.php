@@ -6,12 +6,15 @@ namespace Tests\Architecture\Validators;
 
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
@@ -156,11 +159,56 @@ final readonly class TestsBoundaryValidator extends ArchitectureValidator
 
         return array_values(array_map(fn (string $class) => $names[$class], $required));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a core test naming a domain and a domain test naming an unrequired one are found', ['tests/Fixtures/TestsBoundary'], ['domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:10 names the UnrequiredOwner domain, which TestOwner does not require', 'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:19 names the UnrequiredOwner domain, which TestOwner does not require', 'tests/Commands/CoreRecordTest.php:17 names the TestOwner domain outside its tests folder', 'tests/Commands/CoreRecordTest.php:7 names the TestOwner domain outside its tests folder'], judge: new TestsBoundaryValidator(base_path('tests/Fixtures/TestsBoundary'), ['TestOwner' => ['RequiredOwner'], 'RequiredOwner' => [], 'UnrequiredOwner' => []]))];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
+     * tests folder, names only its own domain and the domains it requires. The architecture suite and its fixtures read
+     * the whole project, so they stay out of the scan.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/TestsBoundary';
+
+            #[TimeLimit(seconds: 10, reason: 'It reads the test references of every installed domain from the one walk.')]
+            public function test_no_test_points_into_a_domain_it_does_not_belong_to_or_require(): void
+            {
+                $faults = ArchitectureTester::findingsOf(TestsBoundaryValidator::class);
+
+                $message = ArchitectureTester::messageOf(TestsBoundaryValidator::class);
+
+                $this->assertNoResults($faults, $message."\n".implode("\n", $faults));
+            }
+
+            public function test_a_core_test_naming_a_domain_and_a_domain_test_naming_an_unrequired_one_are_found(): void
+            {
+                $root = base_path(self::FIXTURE);
+                $requirements = ['TestOwner' => ['RequiredOwner'], 'RequiredOwner' => [], 'UnrequiredOwner' => []];
+                $validator = new TestsBoundaryValidator($root, $requirements);
+                $faults = $validator->validate(ArchitectureTester::findingsByFile($validator, [$root]));
+
+                $locations = array_map(fn (string $fault) => strtok($fault, ' '), $faults);
+
+                $this->assertSame([
+                    'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:10',
+                    'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:19',
+                    'tests/Commands/CoreRecordTest.php:17',
+                    'tests/Commands/CoreRecordTest.php:7',
+                ], $locations);
+            }
+        };
     }
 }

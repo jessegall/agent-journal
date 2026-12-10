@@ -13,9 +13,9 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a command handler marked #[DependsOn] whose handle() returns a value: such a command may be skipped, so no
@@ -96,10 +96,13 @@ final readonly class DependsOnResultScan extends ArchitectureValidator
 
         return true;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a handler marked depends on returns nothing', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:13 returns a value from a handler marked DependsOn']), new FixtureCase('a marked handler that returns a value is found', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:13 returns a value from a handler marked DependsOn'])];
     }

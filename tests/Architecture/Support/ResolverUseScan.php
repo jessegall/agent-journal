@@ -16,10 +16,15 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\While_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Fixtures\ResolverUse\LoopReadHandler;
+use Tests\Fixtures\ResolverUse\UnconsumedReadHandler;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every read through a resolver that goes wrong: a resolve() whose result is thrown away, and a read a static
@@ -138,11 +143,70 @@ final readonly class ResolverUseScan extends ArchitectureValidator
     {
         return ['line' => $node->getStartLine(), 'class' => $class, 'shape' => $shape];
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a thrown away resolve and a read in a loop are found and a used read is not', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']]), new FixtureCase('no resolver read goes wrong', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A resolver's record is used where it is read: no resolve() whose result is thrown away, and no static resolver read
+     * inside a loop, which runs a query on every pass. It fails on every place it finds.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/ResolverUse';
+
+            public function test_a_thrown_away_resolve_and_a_read_in_a_loop_are_found_and_a_used_read_is_not(): void
+            {
+                $this->assertSame([
+                    self::entryOf(LoopReadHandler::class, ResolverUseScan::READ_IN_LOOP),
+                    self::entryOf(UnconsumedReadHandler::class, ResolverUseScan::UNCONSUMED),
+                ], self::findingsIn([base_path(self::FIXTURES)]));
+            }
+
+            public function test_no_resolver_read_goes_wrong(): void
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults(self::findingsIn($folders));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function findingsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(ResolverUseScan::class, $folders) as $findings) {
+                    foreach ($findings as $finding) {
+                        $found[] = self::entryOf($finding['class'], $finding['shape']);
+                    }
+                }
+
+                sort($found);
+
+                return $found;
+            }
+
+            /**
+             * How a finding is listed: its class and its shape.
+             */
+            private static function entryOf(string $class, string $shape): string
+            {
+                return "{$class}: {$shape}";
+            }
+        };
     }
 }

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * How browser code reaches the server. A fact is "line, tab, fault" for a raw fetch call (also through a name that
@@ -410,11 +413,46 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
         return $length;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', ['tests/Fixtures/NativeDelivery/Transport'], ['tests/Fixtures/NativeDelivery/Transport/Fetching.vue:4	page-owned requests use Inertia', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:3	page reads use named props', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:5	preserve Inertia\'s reload implementation'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 20, reason: 'It reads Vue and TypeScript in core and domains.')]
+            public function test_browser_page_requests_use_native_transport(): void
+            {
+                $this->assertNoResults(ArchitectureTester::findingsOf(FrontendDeliveryValidator::class));
+            }
+
+            public function test_raw_fetch_aliases_header_dispatch_and_replaced_reload_are_reported(): void
+            {
+                $folder = 'tests/Fixtures/NativeDelivery/Transport';
+                $facts = ArchitectureTester::findingsByFile(FrontendDeliveryValidator::class, [base_path($folder)]);
+                ksort($facts);
+                $findings = str_replace(base_path().'/', '', self::faultLines($facts));
+
+                $locations = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], explode("\n", $findings));
+
+                $this->assertSame(
+                    ["{$folder}/Fetching.vue:4", "{$folder}/Header.ts:3", "{$folder}/Header.ts:5"],
+                    $locations,
+                );
+            }
+        };
     }
 }

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A core class only one domain uses lives in that domain: each file of core and of the domains keeps the types it
@@ -184,10 +184,13 @@ final readonly class CoreCodeOfOneDomainValidator extends ArchitectureValidator
 
         return array_values(array_unique(array_map(fn (NameUse $use) => $use->name, $uses)));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a class used by core stays and a class used only by one domain is reported', ['tests/Fixtures/CoreCodeOfOneDomain'], [['class' => 'App\OnlyImported', 'domain' => 'Importer']], judge: new CoreCodeOfOneDomainValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'))), new FixtureCase('the tool moves exactly the class the fixture reports', ['tests/Fixtures/CoreCodeOfOneDomain'], [['class' => 'App\OnlyImported', 'domain' => 'Importer']], judge: new CoreCodeOfOneDomainValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain')))];
     }

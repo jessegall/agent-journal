@@ -16,10 +16,13 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods whose only purpose is to throw when something does not hold, yet are named require, ensure, check,
@@ -109,11 +112,53 @@ final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
     {
         return NodeIndex::findFirstInstanceOf($statements, Throw_::class) !== null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a throw only require is found and an assert and an replying validation pass', ['tests/Fixtures/ThrowOnlyGuards'], ['Tests\Fixtures\ThrowOnlyGuards\Gate::requireStarted', 'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStartedNow'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A method whose only purpose is to throw when something does not hold is named assert<What>, never
+     * require, ensure, check, guard or refuse.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_throw_only_require_is_found_and_an_assert_and_an_replying_validation_pass(): void
+            {
+                $this->assertSame(
+                    ['Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStarted', 'Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStartedNow'],
+                    $this->guardsIn([base_path('tests/Fixtures/ThrowOnlyGuards')]),
+                );
+            }
+
+            public function test_no_throw_only_method_of_the_core_or_the_domains_is_named_as_a_guard(): void
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode(), base_path('tests/Support')];
+
+                $this->assertNoResults($this->guardsIn($folders));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function guardsIn(array $folders): array
+            {
+                $found = ArchitectureTester::findings(ThrowOnlyGuardScan::class, DomainFileReader::in($folders));
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

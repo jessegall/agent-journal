@@ -20,10 +20,13 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds where code chooses behaviour by the kind of actor: an actor class's stored type compared or matched on, a call
@@ -205,11 +208,75 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
     {
         return "{$file->path}:{$node->getStartLine()} {$what}";
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('the scan finds a choice on the agent type', ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php'], ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php:17 chooses behaviour by the stored type of an actor class']), new FixtureCase('the scan finds predicates that choose behaviour and leaves identity matching', ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php'], ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:13 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:17 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:21 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:26 chooses behaviour by an actor category predicate'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No code in app or a domain chooses behaviour by the kind of actor, calls a removed
+     * identity-category function, or names a removed role or actor attribute. It asks an ability instead.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Ask whether the actor may do the thing (an ability), never what kind it is.';
+
+            private const string ACTOR_TYPE_RESULT = 'chooses behaviour by the stored type of an actor class';
+
+            /**
+             * Where a stored type stays allowed, each with why it chooses no behaviour; the list only shrinks.
+             */
+            private const array ALLOWED = [
+                'app/Sharing/Enums/ShareAuditActor.php' => 'maps the kind of actor to the label an audit line shows',
+                'app/Actors/Enums/ActorAbility.php' => 'maps each kind of actor to the abilities it holds',
+            ];
+
+            public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void
+            {
+                $files = DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]);
+                $judged = array_filter($files, self::isJudged(...));
+                $results = ArchitectureTester::findings(ActorCategoryScan::class, array_values($judged));
+
+                $this->assertNoResults($results, self::HOW_TO_FIX);
+            }
+
+            public function test_the_scan_finds_a_choice_on_the_agent_type(): void
+            {
+                $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
+
+                $results = ArchitectureTester::findings(ActorCategoryScan::class, [$fixture]);
+
+                $this->assertCount(1, $results);
+                $this->assertStringContainsString(self::ACTOR_TYPE_RESULT, $results[0]);
+            }
+
+            public function test_the_scan_finds_predicates_that_choose_behaviour_and_leaves_identity_matching(): void
+            {
+                $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/ActorChoice.php';
+                $results = ArchitectureTester::findings(ActorCategoryScan::class, [$fixture]);
+
+                $this->assertSame(["{$fixture}:13", "{$fixture}:17", "{$fixture}:21", "{$fixture}:26"], self::locationsOf($results));
+            }
+
+            /**
+             * Whether the file is judged: every file of the code but those allowed to choose by the type of actor.
+             */
+            private static function isJudged(string $path): bool
+            {
+                $relative = substr($path, strlen(base_path()) + 1);
+
+                return ! array_key_exists($relative, self::ALLOWED);
+            }
+        };
     }
 }

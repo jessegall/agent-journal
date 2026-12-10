@@ -6,8 +6,8 @@ namespace Tests\Architecture\Engine;
 
 use Tests\Support\ScanCache\CodeDependentScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tests\Support\ScanCache\FileScan;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * One architecture rule: the tester hands it each file's parsed tree once, it keeps the facts it needs from that file,
@@ -88,9 +88,21 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      *
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [];
+    }
+
+    /**
+     * The rule's own tests, for what its fixture cases cannot say, such as judging the project against more than its
+     * facts; none for a rule its fixture cases and the project check prove. A rule with tests is judged on the project
+     * by them, not by the plain project check.
+     *
+     * @return ArchitectureValidatorTestCase<TFact>|null
+     */
+    public function tests(): ArchitectureValidatorTestCase|null
+    {
+        return null;
     }
 
     /**

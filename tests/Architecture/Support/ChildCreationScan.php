@@ -9,9 +9,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What a file says about who makes which record: "declares:Class" for each class it declares and "call:Class::name"
@@ -54,10 +54,13 @@ final readonly class ChildCreationScan extends ArchitectureValidator
 
         return ['call:'.$call->class->toString().'::'.$call->name->toString()];
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a child made outside its parents api is found and a constructor the api never calls is not', ['tests/Fixtures/ChildCreations'], ['call:Tests\Fixtures\ChildCreations\Models\Note::copyOf', 'call:Tests\Fixtures\ChildCreations\Models\Note::write', 'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter', 'declares:Tests\Fixtures\ChildCreations\Models\Note', 'declares:Tests\Fixtures\ChildCreations\Models\Notebook']), new FixtureCase('no code makes a child outside its parents api', ['tests/Fixtures/ChildCreations'], ['call:Tests\Fixtures\ChildCreations\Models\Note::copyOf', 'call:Tests\Fixtures\ChildCreations\Models\Note::write', 'declares:Tests\Fixtures\ChildCreations\Handlers\NoteWriter', 'declares:Tests\Fixtures\ChildCreations\Models\Note', 'declares:Tests\Fixtures\ChildCreations\Models\Notebook'])];
     }

@@ -6,9 +6,9 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The public methods of a model's Mutations section whose doc comment is missing or runs past two lines of text, each
@@ -69,10 +69,13 @@ final readonly class UndocumentedMutationScan extends ArchitectureValidator
 
         return $lines;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every model mutation says in one or two lines what it does', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive']), new FixtureCase('a mutation without a documentation comment or with a long one is found', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive'])];
     }

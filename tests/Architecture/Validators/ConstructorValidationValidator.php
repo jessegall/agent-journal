@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Architecture\Support\ConstructorThrowScan;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ConstructorThrowScan;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A value class checks its fields only with validation attributes, run where it is read; a Data, Dto or Resource whose
@@ -48,11 +51,62 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
     {
         return 'Check the field with a validation attribute on it, not in the constructor.';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A Data, Dto or Resource never checks its fields in its constructor: each check is a validation attribute, run where
+     * the value is read.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_value_class_whose_constructor_throws_is_listed_and_others_are_not(): void
+            {
+                $this->assertSame(
+                    [
+                        'tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12',
+                        'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12',
+                        'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11',
+                    ],
+                    self::locationsIn([base_path('tests/Fixtures/ConstructorChecks')]),
+                );
+            }
+
+            public function test_no_value_of_the_project_validations_its_fields_in_its_constructor(): void
+            {
+                $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+                $this->assertNoResults($found, ArchitectureTester::messageOf(ConstructorValidationValidator::class));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function locationsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(ConstructorValidationValidator::class, $folders) as $locations) {
+                    array_push($found, ...$locations);
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

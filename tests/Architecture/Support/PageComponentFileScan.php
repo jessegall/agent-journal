@@ -6,10 +6,14 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Const_;
 use PhpParser\Node\Scalar\String_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The Vue files a page object renders: the page it names in its COMPONENT constant, and each component path it hands
@@ -51,11 +55,70 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
 
         return $results;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 20, reason: 'It scans the page files of the app and its domains.')]
+            public function test_every_component_named_by_a_page_exists(): void
+            {
+                $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFileReader::domainCode()];
+                $faults = $this->missingComponentsIn($folders);
+
+                $this->assertNoResults($faults);
+            }
+
+            public function test_missing_page_and_panel_paths_are_reported(): void
+            {
+                $fixture = 'tests/Fixtures/PageComponentPaths';
+                $folders = [base_path($fixture)];
+                $faults = $this->missingComponentsIn($folders);
+                $locations = self::locationsOf($faults);
+
+                $this->assertSame(["{$fixture}/Http/Pages/NotePage.php:9", "{$fixture}/Http/Pages/NotePage.php:15"], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function missingComponentsIn(array $folders): array
+            {
+                $faults = [];
+                $prefix = base_path().'/';
+                $componentsByFile = ArchitectureTester::findingsInFolders(PageComponentFileScan::class, $folders);
+
+                foreach ($componentsByFile as $path => $components) {
+                    $pageFile = str_replace($prefix, '', $path);
+
+                    foreach ($components as $component) {
+                        if (is_file($component['component'])) {
+                            continue;
+                        }
+
+                        $componentFile = str_replace($prefix, '', $component['component']);
+                        $faults[] = "{$pageFile}:{$component['line']} names a missing Vue file at {$componentFile}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

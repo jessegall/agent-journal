@@ -7,9 +7,9 @@ namespace Tests\Architecture\Validators;
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Agents and sessions never reach Docker: a class of App\Agents or App\Sessions that imports from App\Docker is found.
@@ -56,10 +56,13 @@ final readonly class DockerImportValidator extends ArchitectureValidator
     {
         return 'A turn runs and stops through its driver: import nothing from App\Docker in Agents or Sessions.';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a class that imports docker is caught', ['tests/Fixtures/Architecture/DockerImports', 'tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], ['7	imports App\Docker\Contracts\DockerApi'])];
     }

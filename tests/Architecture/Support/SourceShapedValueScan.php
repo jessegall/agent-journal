@@ -21,10 +21,14 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * @extends ArchitectureValidator<int>
@@ -155,11 +159,47 @@ final readonly class SourceShapedValueScan extends ArchitectureValidator
 
         return $printer->prettyPrintExpr($left) === $printer->prettyPrintExpr($right);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It scans PHP source for callers that reshape method results.')]
+            public function test_method_results_are_shaped_where_they_are_returned(): void
+            {
+                $findings = ArchitectureTester::findingsInFolders(SourceShapedValueScan::class, [app_path(), ...DomainFileReader::domainCode()]);
+                $locations = [];
+
+                foreach ($findings as $path => $lines) {
+                    foreach ($lines as $line) {
+                        $locations[] = "{$path}:{$line}";
+                    }
+                }
+
+                $this->assertNoResults($locations, 'Return the required shape from the source method.');
+            }
+
+            public function test_ternary_match_shorthand_and_coalesce_report_a_method_result(): void
+            {
+                $path = base_path('tests/Fixtures/SourceShapedValues/ReadCursor.php');
+
+                $this->assertSame([12, 13, 17, 18], ArchitectureTester::findings(SourceShapedValueScan::class, [$path]));
+            }
+        };
     }
 }

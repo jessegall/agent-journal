@@ -24,10 +24,14 @@ use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Finally_;
 use PhpParser\Node\Stmt\Nop;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The public methods of a file that do not read as a short story of named steps: one that nests an array or string
@@ -234,11 +238,110 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
     {
         return $ternary->if instanceof CallLike && $ternary->else instanceof CallLike;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every public method reads as a short story of named steps', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']]), new FixtureCase('a nested call a spread call a ternary between calls and a long method are listed and a story and private steps are not', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A public method reads as a short story of named steps: it nests no function call in another, holds no more statements
+     * than a story does, and builds no value from a spread of calls or a ternary choosing between calls.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/PublicMethodStories';
+
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_every_public_method_reads_as_a_short_story_of_named_steps(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $faults = $this->faultsIn($folders);
+
+                $this->assertNoResults(array_values(array_filter($faults, self::isShortMethodFault(...))));
+                $this->assertNoResults(self::longMethodsAmong($faults));
+            }
+
+            public function test_a_nested_call_a_spread_call_a_ternary_between_calls_and_a_long_method_are_listed_and_a_story_and_private_steps_are_not(): void
+            {
+                $faults = $this->faultsIn([base_path(self::FIXTURE)]);
+                preg_match_all('#PublicMethodStories/(\w+)\.php:(\d+)\t(\w+)#', implode("\n", $faults), $found, PREG_SET_ORDER);
+                $locations = array_map($this->locationOf(...), $found);
+
+                $this->assertSame([
+                    ['PropsReader', 18, 'nested'],
+                    ['PropsReader', 18, 'nested'],
+                    ['PropsReader', 23, 'selected'],
+                    ['PropsReader', 26, 'long'],
+                    ['PropsReader', 40, 'nestedLong'],
+                ], $locations);
+            }
+
+            private static function isShortMethodFault(string $fault): bool
+            {
+                return ! str_ends_with($fault, PublicMethodStoryScan::LONG_METHOD);
+            }
+
+            /**
+             * Each long method as "path method", counted.
+             *
+             * @param  list<string>  $faults
+             * @return array<string, int>
+             */
+            private static function longMethodsAmong(array $faults): array
+            {
+                $long = array_diff($faults, array_filter($faults, self::isShortMethodFault(...)));
+                $methods = array_map(self::methodOf(...), $long);
+                sort($methods);
+
+                return array_count_values($methods);
+            }
+
+            /**
+             * The file and method of a fault, without its line, so a method that moves stays the same entry.
+             */
+            private static function methodOf(string $fault): string
+            {
+                return (string) preg_replace('#^(.+):\\d+\\t(\\w+): .*$#', '$1 $2', $fault);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(PublicMethodStoryScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['method']}: {$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+
+            /**
+             * The fixture class, line and method of one fault.
+             *
+             * @param  array<int, string>  $match
+             * @return array{string, int, string}
+             */
+            private function locationOf(array $match): array
+            {
+                return [$match[1], (int) $match[2], $match[3]];
+            }
+        };
     }
 }

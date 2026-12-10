@@ -15,10 +15,14 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassConst;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\RegisteredAgentTextList;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The text each answer line is made with, when it is written as a string: a literal or a constant of the same class
@@ -90,11 +94,62 @@ final readonly class ReplyPieceTextScan extends ArchitectureValidator
 
         return $constants;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every reply line given a string names a registered text', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]]), new FixtureCase('an unknown key and words put together are found', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A context or message line given a string is given the key of a registered agent text, never words of its own, so
+     * every word an agent reads comes from the texts.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = "Give each of these answer lines the key of a registered agent text:\n";
+
+            private const string FIXTURES = 'tests/Fixtures/AnswerParts';
+
+            public function test_every_reply_line_given_a_string_names_a_registered_text(): void
+            {
+                $this->assertNoResults($this->strayIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
+            }
+
+            public function test_an_unknown_key_and_words_put_together_are_found(): void
+            {
+                $fixture = self::FIXTURES.'/StrayLine.php';
+
+                $this->assertSame(["{$fixture}:26", "{$fixture}:27"], $this->strayIn([base_path(self::FIXTURES)]));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function strayIn(array $folders): array
+            {
+                $keys = RegisteredAgentTextList::in($this->app);
+                $stray = [];
+
+                foreach (ArchitectureTester::findingsInFolders(ReplyPieceTextScan::class, $folders) as $path => $texts) {
+                    foreach ($texts as $text) {
+                        if ($text['key'] === null || ! array_key_exists($text['key'], $keys)) {
+                            $stray[] = substr($path, strlen(base_path()) + 1).':'.$text['line'];
+                        }
+                    }
+                }
+
+                return $stray;
+            }
+        };
     }
 }

@@ -36,6 +36,7 @@ use PhpParser\NodeVisitorAbstract;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -43,7 +44,6 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SkipsFailures;
 use Tools\Refactoring\PHP\Support\TreeFile;
-use Tests\Support\ScanCache\ParsedFile;
 use UnexpectedValueException;
 
 /**
@@ -496,7 +496,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             ];
         }
 
-        $this->assertFixtureCasesEditable($tree, $validator);
+        $this->assertFixturesEditable($tree, $validator);
 
         return [
             'type' => 'case',
@@ -1094,12 +1094,12 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
     }
 
-    private function assertFixtureCasesEditable(CodebaseTree $tree, string $validator): void
+    private function assertFixturesEditable(CodebaseTree $tree, string $validator): void
     {
-        $method = $tree->classDeclaration($validator)?->getMethod('fixtureCases');
+        $method = $tree->classDeclaration($validator)?->getMethod('fixtures');
 
         if ($method !== null && self::returnedList($method) === null) {
-            throw new UnexpectedValueException("fixtureCases() of {$validator} builds its list another way");
+            throw new UnexpectedValueException("fixtures() of {$validator} builds its list another way");
         }
     }
 
@@ -1122,7 +1122,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      */
     private function existingCase(CodebaseTree $tree, string $validator, array $paths): New_|null
     {
-        $list = self::returnedList($tree->classDeclaration($validator)?->getMethod('fixtureCases'));
+        $list = self::returnedList($tree->classDeclaration($validator)?->getMethod('fixtures'));
 
         foreach ($list->items ?? [] as $item) {
             $case = $item?->value;
@@ -1236,7 +1236,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Adds a fixture case to the rule's fixtureCases(), written first when the rule has none.
+     * Adds a fixture case to the rule's fixtures(), written first when the rule has none.
      *
      * @param  array<string, mixed>  $action
      */
@@ -1251,7 +1251,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
 
         $item = new ArrayItem($this->caseNode($file, $action));
-        $list = self::returnedList($class->getMethod('fixtureCases'));
+        $list = self::returnedList($class->getMethod('fixtures'));
         $this->withCases[$validator] = $validator;
 
         if ($list !== null) {
@@ -1261,7 +1261,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return;
         }
 
-        $method = new ClassMethod('fixtureCases', [
+        $method = new ClassMethod('fixtures', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('array'),
             'stmts' => [new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT]))],
@@ -1599,7 +1599,6 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         return array_values($paths);
     }
 
-
     /**
      * What the rule finds on the fixture files now, with the project's own folder taken off every path; none when the
      * rule cannot judge them or gives back something a fixture case cannot hold.
@@ -1611,16 +1610,15 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $root = $tree->root();
 
         $validator = new $rule(...$settings);
-            $facts = [];
+        $facts = [];
 
-            foreach ($paths as $path) {
-                foreach ($this->filesAt($tree, "{$root}/{$path}", $validator->fileNames()) as $file) {
-                    $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $tree->codeOf($file)));
-                }
+        foreach ($paths as $path) {
+            foreach ($this->filesAt($tree, "{$root}/{$path}", $validator->fileNames()) as $file) {
+                $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $tree->codeOf($file)));
             }
+        }
 
-            $found = $validator->validate($facts);
-
+        $found = $validator->validate($facts);
 
         return self::withoutRoot($found, "{$root}/");
     }
