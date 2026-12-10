@@ -342,13 +342,21 @@ final class ResolverShapeRule
     }
 
     /**
-     * Shapes 11 to 14: a public method a model resolver declares.
+     * Shape 20: any method a model resolver declares itself; shapes 11 to 19: a public one.
      *
      * @param  array<string, mixed>  $fact
      * @return list<string>
      */
     private static function definitionFaults(array $fact): array
     {
+        $isOwnRefusal = in_array($fact['name'], ['missing', 'modelClass'], true);
+        $isMachinery = str_starts_with($fact['class'], 'App\\Support\\Resolver\\');
+
+        // A resolver holds nothing written by hand: its narrowings are generated from its model (doc 279).
+        if (self::isModelResolver($fact['class']) && ! $isOwnRefusal && ! $isMachinery) {
+            return ["shape 20: {$fact['name']}() is written by hand in a resolver: make it a relation or a marked scope of the model"];
+        }
+
         if (! self::isModelResolver($fact['class']) || ! $fact['isPublic']) {
             return [];
         }
