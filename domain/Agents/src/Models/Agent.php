@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use Domain\Agents\Data\CreateAgentData;
+use Domain\Agents\Data\UpdateAgentData;
+use Domain\Agents\Events\AgentCreated;
+use Domain\Agents\Events\AgentDeleted;
+use Domain\Agents\Events\AgentUpdated;
+use Domain\Agents\Exceptions\AgentRefused;
+use Domain\Agents\Resources\AgentResource;
+use Domain\Agents\Support\AgentNumberAllocator;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The named, numbered profile of one actor: the root of the Agents domain.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property int $number
+ * @property string $name
+ */
+#[Table('agents')]
+final class Agent extends RootModel
+{
+    private const int NAME_MAX_LENGTH = 120;
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new agent for an actor that has none yet, with the next agent number.
+     */
+    public static function create(Actor $actor, CreateAgentData $data): self
+    {
+        $name = trim($data->name);
+        self::assertValidName($name);
+        self::assertActorFree($actor);
+
+        $agent = new self();
+        $agent->actor_id = $actor->getKey();
+        $agent->number = AgentNumberAllocator::next();
+        $agent->name = $name;
+        $agent->save();
+        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
+
+        return $agent;
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function updateWith(UpdateAgentData $data): void
+    {
+        $name = trim($data->name);
+        self::assertValidName($name);
+
+        if ($name === $this->name) {
+            return;
+        }
+
+        $this->name = $name;
+        $this->save();
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
+     * Removes the agent; its actor stays.
+     */
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+        $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number));
+
+        return $deleted;
+    }
+
+    // ----------[ Answers ]----------
+
+    public function asResource(): AgentResource
+    {
+        return new AgentResource($this->id, $this->actor_id, $this->number, $this->name);
+    }
+
+    // ----------[ Rules ]----------
+
+    private static function assertValidName(string $name): void
+    {
+        if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH) {
+            throw AgentRefused::invalidName($name);
+        }
+    }
+
+    private static function assertActorFree(Actor $actor): void
+    {
+        if (self::query()->withActor($actor)->exists()) {
+            throw AgentRefused::actorAlreadyUsed($actor->getKey());
+        }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withId(Builder $query, string $id): void
+    {
+        $query->whereKey($id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withActor(Builder $query, Actor $actor): void
+    {
+        $query->where('actor_id', $actor->getKey());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestNumberFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
+}

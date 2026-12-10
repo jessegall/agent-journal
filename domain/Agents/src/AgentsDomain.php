@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\CommandBus;
+use App\Engine\Domains\Contracts\Domain;
+use Domain\Actors\ActorsDomain;
+use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Agents\Commands\CreateAgent\CreateAgentHandler;
+use Domain\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Agents\Commands\DeleteAgent\DeleteAgentHandler;
+use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Agents\Commands\UpdateAgent\UpdateAgentHandler;
+use Domain\Agents\Data\CreateAgentData;
+use Domain\Agents\Data\UpdateAgentData;
+use Domain\Agents\Models\Agent;
+use Domain\Agents\Resources\AgentResource;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
+/**
+ * The Agents domain: the named, numbered profiles of actors. The one way in for every other part.
+ */
+final readonly class AgentsDomain implements Domain
+{
+    public function __construct(private CommandBus $bus) {}
+
+    // ----------[ Registration ]----------
+
+    public function requires(): array
+    {
+        return [ActorsDomain::class];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            CreateAgentHandler::class,
+            UpdateAgentHandler::class,
+            DeleteAgentHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [];
+    }
+
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [];
+    }
+
+    // ----------[ Reads ]----------
+
+    /**
+     * @return Option<Agent>
+     */
+    public function find(string $id): Option
+    {
+        return Option::fromValue(Agent::query()->withId($id)->first());
+    }
+
+    public function findOrFail(string $id): Agent
+    {
+        return Agent::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * @return Option<Agent>
+     */
+    public function forActor(Actor $actor): Option
+    {
+        return Option::fromValue(Agent::query()->withActor($actor)->first());
+    }
+
+    /**
+     * @return Builder<Agent>
+     */
+    public function listQuery(): Builder
+    {
+        return Agent::query()->newestNumberFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    public function create(Actor $actor, Actor $participant, CreateAgentData $data): AgentResource
+    {
+        return $this->bus->dispatch(new CreateAgentCommand($actor->getKey(), $participant->getKey(), $data));
+    }
+
+    public function update(Actor $actor, string $agentId, UpdateAgentData $data): AgentResource
+    {
+        return $this->bus->dispatch(new UpdateAgentCommand($actor->getKey(), $agentId, $data));
+    }
+
+    public function delete(Actor $actor, string $agentId): void
+    {
+        $this->bus->dispatch(new DeleteAgentCommand($actor->getKey(), $agentId));
+    }
+}

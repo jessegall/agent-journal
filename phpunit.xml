@@ -17,6 +17,7 @@
         <!-- The domains rebuilt on the engine: their commands, pages and MCP tools. -->
         <testsuite name="Domains">
             <directory>domain/Actors/tests</directory>
+            <directory>domain/Agents/tests</directory>
             <directory>domain/Inboxes/tests</directory>
         </testsuite>
         <!-- The old code's suites below run only when named by their testsuite option. -->
@@ -24,6 +25,7 @@
             <directory>tests/Deprecated/Unit</directory>
             <directory>domain/*/tests/Unit</directory>
             <exclude>domain/Actors/tests</exclude>
+            <exclude>domain/Agents/tests</exclude>
             <exclude>domain/Inboxes/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
@@ -41,6 +43,7 @@
             <directory>domain/*/tests/Middleware</directory>
             <directory>domain/*/tests/Reads</directory>
             <exclude>domain/Actors/tests</exclude>
+            <exclude>domain/Agents/tests</exclude>
             <exclude>domain/Inboxes/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">

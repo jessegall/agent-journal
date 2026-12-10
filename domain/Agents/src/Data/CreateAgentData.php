@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents\Data;
+
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Required;
+use Spatie\LaravelData\Data;
+
+/**
+ * What a new agent is made with.
+ */
+final class CreateAgentData extends Data
+{
+    public function __construct(
+        #[Required, Max(120)]
+        public readonly string $name,
+    ) {}
+}
