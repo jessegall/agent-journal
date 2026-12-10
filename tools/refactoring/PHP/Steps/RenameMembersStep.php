@@ -53,20 +53,34 @@ final readonly class RenameMembersStep implements RefactorStep
 
     public function __invoke(CodebaseTree $tree): void
     {
+        $names = $this->renamedNames();
+        $scopedPaths = $this->scopedPaths();
         $all = [];
+        $indexes = [];
 
+        // The whole project's trees do not fit in memory: each file is read once and let go, unless it spells a name
+        // the renames change or holds the scope of one.
         foreach ($tree->files() as $file) {
-            $all[substr($file->path, strlen($this->root) + 1)] = [
+            $path = substr($file->path, strlen($this->root) + 1);
+            $read = [
                 'code' => $file->code,
                 'statements' => $file->statements,
             ];
+
+            if (self::isSearched($path)) {
+                $indexes[$path] = self::typeIndex([$path => $read]);
+            }
+
+            if (isset($scopedPaths[$path]) || self::spellsAny($file->code, $names)) {
+                $all[$path] = $read;
+            }
         }
 
         ksort($all);
-        $isSearched = static fn (string $path): bool => in_array(explode('/', $path)[0], self::SEARCHED, true);
-        $searched = array_filter($all, $isSearched, ARRAY_FILTER_USE_KEY);
-        $index = self::typeIndex($searched);
-        $named = self::nameIndex($searched);
+        ksort($indexes);
+        $index = array_merge(...array_values($indexes));
+        $searched = array_filter($all, self::isSearched(...), ARRAY_FILTER_USE_KEY);
+        $named = array_intersect_key(self::nameIndex($searched), array_flip($names));
         $editsByFile = [];
 
         foreach ($this->renames as $rename) {
@@ -88,13 +102,63 @@ final readonly class RenameMembersStep implements RefactorStep
             $this->report($rename, $changes);
         }
 
-        foreach ($tree->files() as $file) {
+        // Every edit spells an old name, so only the files that spell one are read again.
+        foreach ($tree->files($names) as $file) {
             $edits = $editsByFile[substr($file->path, strlen($this->root) + 1)] ?? null;
 
             if ($edits !== null) {
                 $file->rewriteText(self::applied($file->committedCode(), $edits));
             }
         }
+    }
+
+    /**
+     * The old names the renames change.
+     *
+     * @return list<string>
+     */
+    private function renamedNames(): array
+    {
+        $names = array_map(static fn (array $rename): string => $rename[2] ?? '', $this->renames);
+
+        return array_values(array_unique(array_filter($names)));
+    }
+
+    /**
+     * The files a variable or argument rename names as its scope, which may no longer spell the old name.
+     *
+     * @return array<string, true>
+     */
+    private function scopedPaths(): array
+    {
+        $paths = [];
+
+        foreach ($this->renames as $rename) {
+            $paths[explode(':', $rename[1] ?? '', 2)[0]] = true;
+        }
+
+        return $paths;
+    }
+
+    private static function isSearched(string $path): bool
+    {
+        return in_array(explode('/', $path)[0], self::SEARCHED, true);
+    }
+
+    /**
+     * Whether the code spells one of the names anywhere, the test that keeps a file's tree for the renames.
+     *
+     * @param  list<string>  $names
+     */
+    private static function spellsAny(string $code, array $names): bool
+    {
+        foreach ($names as $name) {
+            if (str_contains($code, $name)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
