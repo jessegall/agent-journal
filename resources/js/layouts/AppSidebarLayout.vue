@@ -7,6 +7,7 @@ import AppTopbar from "@components/shell/AppTopbar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
 import SidePanelStack from "@components/shell/SidePanelStack.vue";
+import ToastRegion from "@components/shell/ToastRegion.vue";
 import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
@@ -51,5 +52,6 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
         </template>
         <KeyboardHelp :can-open-problems="canOpenProblems" />
         <div id="overlay-layer" class="contents"></div>
+        <ToastRegion />
     </div>
 </template>

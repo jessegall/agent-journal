@@ -24,4 +24,12 @@ final class ProjectResource extends Resource
         public readonly string $name,
         public readonly string $folder,
     ) {}
+
+    /**
+     * What the user reads once the project is created.
+     */
+    public function createdNotice(): string
+    {
+        return "Project {$this->number} created.";
+    }
 }

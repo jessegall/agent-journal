@@ -25,4 +25,12 @@ final class RuleResource extends Resource
         public readonly string $text,
         public readonly RuleStatus $status,
     ) {}
+
+    /**
+     * What the user reads once the rule is created.
+     */
+    public function createdNotice(): string
+    {
+        return "Rule {$this->number} created.";
+    }
 }

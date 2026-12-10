@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Controllers\CreateProjectController;
+use Domain\Projects\Models\Project;
 
 #[Tests(CreateProjectController::class)]
 final class CreateProjectControllerTest extends EngineTestCase
@@ -15,7 +16,10 @@ final class CreateProjectControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from('/projects')->post('/projects', ['name' => 'x', 'folder' => 'x'])->assertRedirect('/projects');
+        $response = $this->from('/projects')->post('/projects', ['name' => 'x', 'folder' => 'x']);
+
+        $created = Project::query()->firstOrFail()->asResource();
+        $response->assertRedirect('/projects')->assertInertiaFlash('notice', $created->createdNotice());
 
         $this->assertDatabaseHas('projects', ['name' => 'x', 'folder' => 'x']);
     }

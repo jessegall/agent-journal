@@ -31,4 +31,12 @@ final class TaskResource extends Resource
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $outcome,
     ) {}
+
+    /**
+     * What the user reads once the task is created.
+     */
+    public function createdNotice(): string
+    {
+        return "Task {$this->number} created.";
+    }
 }

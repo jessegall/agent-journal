@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Http\Controllers\CreateTaskController;
+use Domain\Tasks\Models\Task;
 
 #[Tests(CreateTaskController::class)]
 final class CreateTaskControllerTest extends EngineTestCase
@@ -15,7 +16,10 @@ final class CreateTaskControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from('/tasks')->post('/tasks', ['title' => 'x', 'brief' => 'y'])->assertRedirect('/tasks');
+        $response = $this->from('/tasks')->post('/tasks', ['title' => 'x', 'brief' => 'y']);
+
+        $created = Task::query()->firstOrFail()->asResource();
+        $response->assertRedirect('/tasks')->assertInertiaFlash('notice', $created->createdNotice());
 
         $this->assertDatabaseHas('tasks', ['title' => 'x', 'brief' => 'y']);
     }

@@ -10,16 +10,23 @@ use Domain\Projects\Http\Requests\CreateProjectRequest;
 use Domain\Projects\ProjectsStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use Inertia\ResponseFactory;
 
 /**
  * Creates a project as the current actor from the page's creation dialog.
  */
 final readonly class CreateProjectController
 {
+    /**
+     * The flash key the frame shows as a toast.
+     */
+    private const string NOTICE = 'notice';
+
     public function __construct(
         private ProjectsStore $projects,
         private CurrentActor $current,
         private Redirector $redirect,
+        private ResponseFactory $inertia,
     ) {}
 
     /**
@@ -28,7 +35,8 @@ final readonly class CreateProjectController
     public function __invoke(CreateProjectRequest $request): RedirectResponse
     {
         $data = new CreateProjectData($request->name(), $request->folder());
-        $this->projects->create($this->current->actor(), $data);
+        $created = $this->projects->create($this->current->actor(), $data);
+        $this->inertia->flash(self::NOTICE, $created->createdNotice());
 
         return $this->redirect->back();
     }

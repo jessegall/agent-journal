@@ -7,6 +7,7 @@ namespace Domain\Rules\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Http\Controllers\CreateRuleController;
+use Domain\Rules\Models\Rule;
 
 #[Tests(CreateRuleController::class)]
 final class CreateRuleControllerTest extends EngineTestCase
@@ -15,7 +16,10 @@ final class CreateRuleControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from('/rules')->post('/rules', ['text' => 'x'])->assertRedirect('/rules');
+        $response = $this->from('/rules')->post('/rules', ['text' => 'x']);
+
+        $created = Rule::query()->firstOrFail()->asResource();
+        $response->assertRedirect('/rules')->assertInertiaFlash('notice', $created->createdNotice());
 
         $this->assertDatabaseHas('rules', ['text' => 'x']);
     }
