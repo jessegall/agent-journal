@@ -1,7 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
+declare (strict_types=1);
 namespace App\Resolvers\Setups\Scopes;
 
 use App\Actors\ActorReference;
@@ -10,7 +9,6 @@ use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
-
 /**
  * The scopes of SetupRunResolver by name, written by php tools/refactor resolver-scopes.
  *
@@ -19,212 +17,171 @@ use Closure;
 trait SetupRunResolverScopes
 {
     public const Closure IN_SETUP_ORDER = self::scopeInSetupOrder(...);
-
     public const Closure OPEN_IN_SETUP_ORDER = self::scopeOpenInSetupOrder(...);
-
     public const Closure STILL_OPEN = self::scopeStillOpen(...);
-
     public const Closure ACROSS_ACTORS = self::scopeAcrossActors(...);
-
     /**
      * Reads actor (ActorReference) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OWNED_BY = self::scopeOwnedBy(...);
-
     /**
      * Reads actor (ActorReference) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure BY_ACTOR = self::scopeByActor(...);
-
     public const Closure FOR_ACTOR = self::scopeForActor(...);
-
     public const Closure ACROSS_OWNERS = self::scopeAcrossOwners(...);
-
     /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
-
     /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
-
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
-
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
-
     /**
      * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_ID = self::scopeWithId(...);
-
     /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
-
     public static function scopeInSetupOrder(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->inSetupOrder());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->inSetupOrder());
     }
-
     public static function scopeOpenInSetupOrder(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->openInSetupOrder());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->openInSetupOrder());
     }
-
     public static function scopeStillOpen(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->stillOpen());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->stillOpen());
     }
-
     public static function scopeAcrossActors(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossActors());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->acrossActors());
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeOwnedBy(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->ownedBy($actor), $input->actor);
+        return new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->ownedBy($actor), $input->actor);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeByActor(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $input->actor);
+        return new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $input->actor);
     }
-
     public static function scopeForActor(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->forActor());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->forActor());
     }
-
     public static function scopeAcrossOwners(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossOwners());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->acrossOwners());
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
+        return new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
+        return new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
-
     public static function scopeOldestFirst(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->oldestFirst());
     }
-
     public static function scopeNewestFirst(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->newestFirst());
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn(JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
+        return new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }
-
     public function inSetupOrder(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->inSetupOrder()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->inSetupOrder()));
     }
-
     public function openInSetupOrder(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->openInSetupOrder()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->openInSetupOrder()));
     }
-
     public function stillOpen(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->stillOpen()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->stillOpen()));
     }
-
     public function acrossActors(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossActors()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->acrossActors()));
     }
-
     public function ownedBy(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->ownedBy($actor), $actor));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->ownedBy($actor), $actor));
     }
-
     public function byActor(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $actor));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $actor));
     }
-
     public function forActor(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->forActor()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->forActor()));
     }
-
     public function acrossOwners(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossOwners()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->acrossOwners()));
     }
-
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
     }
-
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
     }
-
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->oldestFirst()));
     }
-
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->newestFirst()));
     }
-
     public function withId(array|string ...$ids): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
     }
-
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
     }
 }
