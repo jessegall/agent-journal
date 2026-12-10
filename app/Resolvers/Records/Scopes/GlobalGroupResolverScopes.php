@@ -13,26 +13,56 @@ use Carbon\CarbonImmutable;
  */
 trait GlobalGroupResolverScopes
 {
+    /**
+     * @return $this
+     *
+     * @phpstan-return static
+     */
     public function journal(): static
     {
         return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['journal' => []])));
     }
+    /**
+     * @return $this
+     *
+     * @phpstan-return static
+     */
     public function createdBefore(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+    /**
+     * @return $this
+     *
+     * @phpstan-return static
+     */
     public function createdAfter(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+    /**
+     * @return $this
+     *
+     * @phpstan-return static
+     */
     public function oldestFirst(): static
     {
         return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+    /**
+     * @return $this
+     *
+     * @phpstan-return static
+     */
     public function newestFirst(): static
     {
         return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+    /**
+     * @return $this
+     *
+     * @phpstan-return static
+     */
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
