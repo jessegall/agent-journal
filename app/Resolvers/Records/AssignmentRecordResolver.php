@@ -21,6 +21,7 @@ use App\Support\Resolver\ModelResolver;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -38,8 +39,8 @@ use PhpOption\Option;
  * @method AssignmentRecordResolver<T> ignoringMissing()
  * @method AssignmentRecordResolver<T> forRecord(RecordIdentity $record)
  * @method AssignmentRecordResolver<T> heldForRetirement(AssigneeIdentity $holder)
- * @method AssignmentRecordResolver<T> heldOrSharedOnPage(AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page)
- * @method AssignmentRecordResolver<T> ofAnyRecordsOldest(array $idsByType, int $limit)
+ * @method AssignmentRecordResolver<T> heldOrSharedOnPage(AssigneeIdentity $holder, array<string, Builder<*>> $shared, string $recordType, IdListPage $page)
+ * @method AssignmentRecordResolver<T> ofAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
  * @method AssignmentRecordResolver<T> oldestFirst()
  * @method AssignmentRecordResolver<T> newestFirst()
  */

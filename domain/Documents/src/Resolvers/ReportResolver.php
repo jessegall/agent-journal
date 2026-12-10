@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The Report records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -35,7 +36,7 @@ use PhpOption\Option;
  * @method ReportResolver<T> filedShareCards(string|list<string> ...$ids)
  * @method ReportResolver<T> openForCaller()
  * @method ReportResolver<T> sharedPublished()
- * @method ReportResolver<T> withAnyNumber(Builder|Closure|array $numbers)
+ * @method ReportResolver<T> withAnyNumber(array<array-key, int>|Builder<covariant Model>|Closure $numbers)
  * @method ReportResolver<T> changedBetween(CarbonImmutable $from, CarbonImmutable $until)
  * @method ReportResolver<T> numberedInJournal(int $number)
  * @method ReportResolver<T> withReference(string|int $reference)

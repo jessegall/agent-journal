@@ -18,6 +18,7 @@ use Domain\Comments\Models\Comment;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Domain\Comments\Dtos\Support\CommentCursor;
 
 /**
  * The Comment records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -34,7 +35,7 @@ use PhpOption\Option;
  * @method CommentResolver<T> locked(ReadLock $mode = ReadLock::Update)
  * @method CommentResolver<T> ignoringMissing()
  * @method CommentResolver<T> onTargetIdPage(RecordIdentity $target, IdListPage $page)
- * @method CommentResolver<T> publicExcerpts(RecordIdentity $parent, Option $cursor, int $characters, int $count)
+ * @method CommentResolver<T> publicExcerpts(RecordIdentity $parent, Option<CommentCursor> $cursor, int $characters, int $count)
  * @method CommentResolver<T> submittedAs(ActorReference $author, string $key)
  * @method CommentResolver<T> createdBefore(CarbonImmutable $moment)
  * @method CommentResolver<T> createdAfter(CarbonImmutable $moment)
