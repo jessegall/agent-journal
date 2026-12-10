@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace App\Resolvers\Agents\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of AgentResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -16,70 +18,86 @@ trait AgentResolverScopes
 {
     public function unretiredOnIdPage(IdListPage $page): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, IdListPage $page) => $query->scopes(['unretiredOnIdPage' => [$page]]), $page));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, IdListPage $page) => $query->scopes(['unretiredOnIdPage' => [$page]]), $page));
     }
+
     public function byName(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['byName' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['byName' => []])));
     }
+
     public function activeMemberOfInbox(string $inboxId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $inboxId) => $query->scopes(['activeMemberOfInbox' => [$inboxId]]), $inboxId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->scopes(['activeMemberOfInbox' => [$inboxId]]), $inboxId));
     }
+
     public function listedChildrenOf(string $agentId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $agentId) => $query->scopes(['listedChildrenOf' => [$agentId]]), $agentId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->scopes(['listedChildrenOf' => [$agentId]]), $agentId));
     }
+
     public function subagentListOf(string $agentId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $agentId) => $query->scopes(['subagentListOf' => [$agentId]]), $agentId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->scopes(['subagentListOf' => [$agentId]]), $agentId));
     }
+
     public function projectRemovalBatch(string $projectId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $projectId) => $query->scopes(['projectRemovalBatch' => [$projectId]]), $projectId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->scopes(['projectRemovalBatch' => [$projectId]]), $projectId));
     }
+
     public function assignedListingIn(string $projectId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $projectId) => $query->scopes(['assignedListingIn' => [$projectId]]), $projectId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->scopes(['assignedListingIn' => [$projectId]]), $projectId));
     }
+
     public function otherListingOutside(string $projectId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $projectId) => $query->scopes(['otherListingOutside' => [$projectId]]), $projectId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->scopes(['otherListingOutside' => [$projectId]]), $projectId));
     }
+
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
+
     public function forAgentSession(string $agentSessionId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $agentSessionId) => $query->whereRelatedKey('agentSessions', $agentSessionId), $agentSessionId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentSessionId) => $query->whereRelatedKey('agentSessions', $agentSessionId), $agentSessionId));
     }
+
     public function ofProject(string $projectId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
     }
+
     public function ofDefaultInbox(string $defaultInboxId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $defaultInboxId) => $query->whereRelatedKey('defaultInbox', $defaultInboxId), $defaultInboxId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $defaultInboxId) => $query->whereRelatedKey('defaultInbox', $defaultInboxId), $defaultInboxId));
     }
+
     public function ofParentAgent(string $parentAgentId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $parentAgentId) => $query->whereRelatedKey('parentAgent', $parentAgentId), $parentAgentId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $parentAgentId) => $query->whereRelatedKey('parentAgent', $parentAgentId), $parentAgentId));
     }
 }
