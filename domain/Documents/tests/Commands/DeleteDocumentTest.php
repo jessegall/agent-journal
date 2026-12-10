@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\DocumentsDomain;
+use Domain\Documents\DocumentsStore;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -28,6 +28,6 @@ final class DeleteDocumentTest extends EngineTestCase
 
     private function document(): DocumentResource
     {
-        return $this->domain(DocumentsDomain::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
+        return $this->domain(DocumentsStore::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
     }
 }

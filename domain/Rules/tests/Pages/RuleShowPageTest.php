@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RuleShowPage;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesDomain;
+use Domain\Rules\RulesStore;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(RuleShowPage::class)]
@@ -35,6 +35,6 @@ final class RuleShowPageTest extends EngineTestCase
 
     private function rule(): RuleResource
     {
-        return $this->domain(RulesDomain::class)->create($this->actor(), new CreateRuleData('Write plain English.'));
+        return $this->domain(RulesStore::class)->create($this->actor(), new CreateRuleData('Write plain English.'));
     }
 }

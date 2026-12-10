@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
 use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -17,7 +17,7 @@ use Illuminate\Routing\Redirector;
 final readonly class WriteChatMessageController
 {
     public function __construct(
-        private InboxesDomain $inboxes,
+        private InboxesStore $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}

@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Comments\CommentsDomain;
+use Domain\Comments\CommentsStore;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Resources\CommentResource;
@@ -29,6 +29,6 @@ final class CommentsIndexPageTest extends EngineTestCase
 
     private function comment(): CommentResource
     {
-        return $this->domain(CommentsDomain::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(CommentsStore::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
     }
 }

@@ -10,7 +10,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Events\ProjectUpdated;
-use Domain\Projects\ProjectsDomain;
+use Domain\Projects\ProjectsStore;
 use Domain\Projects\Resources\ProjectResource;
 
 #[Tests(UpdateProjectCommand::class)]
@@ -29,6 +29,6 @@ final class UpdateProjectTest extends EngineTestCase
 
     private function project(): ProjectResource
     {
-        return $this->domain(ProjectsDomain::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));
+        return $this->domain(ProjectsStore::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));
     }
 }

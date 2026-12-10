@@ -8,13 +8,13 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
-use Domain\Actors\ActorsDomain;
-use Domain\Agents\AgentsDomain;
+use Domain\Actors\ActorsStore;
+use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Listeners\AnswerNewMessage;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 
 #[Tests(AnswerNewMessage::class)]
 final class AnswerNewMessageTest extends EngineTestCase
@@ -24,10 +24,10 @@ final class AnswerNewMessageTest extends EngineTestCase
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $person = $this->actor();
-        $actors = $this->domain(ActorsDomain::class);
+        $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create($person)->id);
-        $this->domain(AgentsDomain::class)->create($person, $agentActor, new CreateAgentData('Ada'));
-        $inboxes = $this->domain(InboxesDomain::class);
+        $this->domain(AgentsStore::class)->create($person, $agentActor, new CreateAgentData('Ada'));
+        $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create($person, new CreateInboxData('Talk'), [$person, $agentActor]);
 
         $question = $inboxes->createMessage($person, $inbox->id, new CreateMessageData('Reply with exactly the word: apple'));

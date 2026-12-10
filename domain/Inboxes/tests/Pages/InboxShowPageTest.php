@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Http\Pages\InboxShowPage;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(InboxShowPage::class)]
@@ -18,7 +18,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesDomain::class);
+        $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create($actor, new CreateInboxData('Team'), [$actor]);
         $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('First'));
         $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('Second'));

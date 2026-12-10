@@ -7,7 +7,7 @@ namespace Domain\Comments\Tests\Mcp;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Comments\CommentsDomain;
+use Domain\Comments\CommentsStore;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Resources\CommentResource;
@@ -26,6 +26,6 @@ final class DeleteCommentToolTest extends EngineTestCase
 
     private function comment(): CommentResource
     {
-        return $this->domain(CommentsDomain::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(CommentsStore::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
     }
 }

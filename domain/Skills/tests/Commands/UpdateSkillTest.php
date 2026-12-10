@@ -11,7 +11,7 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsDomain;
+use Domain\Skills\SkillsStore;
 
 #[Tests(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
@@ -29,6 +29,6 @@ final class UpdateSkillTest extends EngineTestCase
 
     private function skill(): SkillResource
     {
-        return $this->domain(SkillsDomain::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+        return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
     }
 }

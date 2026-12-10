@@ -7,6 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use PhpOption\Some;
 
 /**
  * A Codex conversation held across `codex exec` calls, which print their thread, messages and the turn's end as JSON
@@ -41,7 +42,7 @@ final class ExecRun extends OneShotRun
             ...self::OPTIONS,
         ];
 
-        if ($this->sessionId === '') {
+        if ($this->sessionId->isEmpty()) {
             return [
                 'exec',
                 ...$options,
@@ -53,7 +54,7 @@ final class ExecRun extends OneShotRun
             'exec',
             'resume',
             ...$options,
-            $this->sessionId,
+            $this->sessionId(),
             self::PROMPT_FROM_INPUT,
         ];
     }
@@ -69,7 +70,8 @@ final class ExecRun extends OneShotRun
             $event = ExecEvent::fromText($text);
 
             if ($event->isThreadStarted()) {
-                $this->sessionId = $event->threadId();
+                $threadId = $event->threadId();
+                $this->sessionId = Some::create($threadId);
             }
 
             if ($event->isAgentMessage()) {

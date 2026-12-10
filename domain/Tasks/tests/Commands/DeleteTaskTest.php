@@ -11,7 +11,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 
 #[Tests(DeleteTaskCommand::class)]
 final class DeleteTaskTest extends EngineTestCase
@@ -19,7 +19,7 @@ final class DeleteTaskTest extends EngineTestCase
     public function test_the_task_goes_with_its_log(): void
     {
         $task = $this->task();
-        $this->domain(TasksDomain::class)->createLog($this->actor(), $task->id, new CreateTaskLogData('Started.'));
+        $this->domain(TasksStore::class)->createLog($this->actor(), $task->id, new CreateTaskLogData('Started.'));
         $this->recordEvents();
 
         $this->dispatch(new DeleteTaskCommand($this->actor()->getKey(), $task->id));
@@ -31,6 +31,6 @@ final class DeleteTaskTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
     }
 }

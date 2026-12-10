@@ -52,7 +52,7 @@ final class StatesTest extends TestDomainTestCase
         $answer = $this->hear('PreToolUse', 'Rm');
 
         $this->assertSame(HookDecision::Deny, $answer->decision);
-        $this->assertSame('No Rm', $answer->reason);
+        $this->assertSame('No Rm', $answer->reason->get());
         $this->assertSame('Tool use 1', $answer->context);
     }
 
@@ -63,7 +63,7 @@ final class StatesTest extends TestDomainTestCase
         $answer = $this->hear('Stop');
 
         $this->assertSame(HookDecision::Deny, $answer->decision);
-        $this->assertSame('Check the shelf first', $answer->reason);
+        $this->assertSame('Check the shelf first', $answer->reason->get());
     }
 
     public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void

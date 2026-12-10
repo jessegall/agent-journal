@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\ScriptsDomain;
+use Domain\Scripts\ScriptsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ScriptsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly ScriptsDomain $scripts) {}
+    public function __construct(protected readonly ScriptsStore $scripts) {}
 
     final protected function component(): string
     {

@@ -8,6 +8,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\States\Exceptions\StateRefused;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push
@@ -17,7 +19,10 @@ final class WalkResult
 {
     public HookDecision $decision = HookDecision::Neutral;
 
-    public string $reason = '';
+    /**
+     * @var Option<string>
+     */
+    public Option $reason;
 
     public int $reachedFrames = 0;
 
@@ -38,7 +43,16 @@ final class WalkResult
 
     private HookDecision $frameDecision = HookDecision::Neutral;
 
-    private string $frameReason = '';
+    /**
+     * @var Option<string>
+     */
+    private Option $frameReason;
+
+    public function __construct()
+    {
+        $this->reason = None::create();
+        $this->frameReason = None::create();
+    }
 
     /**
      * Takes what one receiver yielded.

@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsDomain;
+use Domain\Scripts\ScriptsStore;
 
 #[Tests(DeleteScriptTool::class)]
 final class DeleteScriptToolTest extends EngineTestCase
@@ -26,6 +26,6 @@ final class DeleteScriptToolTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        return $this->domain(ScriptsDomain::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
+        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
     }
 }

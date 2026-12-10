@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Events\MemoryDeleted;
-use Domain\Memory\MemoryDomain;
+use Domain\Memory\MemoryStore;
 use Domain\Memory\Resources\MemoryResource;
 
 #[Tests(DeleteMemoryCommand::class)]
@@ -28,6 +28,6 @@ final class DeleteMemoryTest extends EngineTestCase
 
     private function memory(): MemoryResource
     {
-        return $this->domain(MemoryDomain::class)->create($this->actor(), new CreateMemoryData('Run only the domain tests.', 9));
+        return $this->domain(MemoryStore::class)->create($this->actor(), new CreateMemoryData('Run only the domain tests.', 9));
     }
 }

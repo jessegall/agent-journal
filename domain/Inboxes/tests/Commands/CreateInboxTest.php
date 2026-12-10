@@ -13,7 +13,7 @@ use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Events\InboxCreated;
 use Domain\Inboxes\Events\InboxMemberAdded;
 use Domain\Inboxes\Exceptions\InboxRefused;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(CreateInboxCommand::class)]
@@ -43,6 +43,6 @@ final class CreateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($this->actor(), new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create($this->actor(), new CreateInboxData('Team'), $members);
     }
 }

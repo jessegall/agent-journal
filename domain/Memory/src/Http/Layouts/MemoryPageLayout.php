@@ -8,7 +8,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Memory\MemoryDomain;
+use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class MemoryPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly MemoryDomain $memories) {}
+    public function __construct(protected readonly MemoryStore $memories) {}
 
     final protected function component(): string
     {

@@ -10,7 +10,7 @@ use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsDomain;
+use Domain\Scripts\ScriptsStore;
 
 #[Tests(DeleteScriptCommand::class)]
 final class DeleteScriptTest extends EngineTestCase
@@ -28,6 +28,6 @@ final class DeleteScriptTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        return $this->domain(ScriptsDomain::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
+        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
     }
 }

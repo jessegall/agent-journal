@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Resources\QuestionResource;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
+/**
+ * The way into the Questions domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ */
+final readonly class QuestionsStore
+{
+    public function __construct(private CommandBus $commands) {}
+
+    // ----------[ Reads ]----------
+
+    /**
+     * The question with the id, if there is one.
+     *
+     * @return Option<Question>
+     */
+    public function find(string $id): Option
+    {
+        return Question::findById($id);
+    }
+
+    /**
+     * Gives the question with the id, and fails when there is none.
+     */
+    public function findOrFail(string $id): Question
+    {
+        return Question::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * Every question, newest number first, for a list page to page.
+     *
+     * @return Builder<Question>
+     */
+    public function listQuery(): Builder
+    {
+        return Question::query()->newestNumberFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    /**
+     * Creates a question for the actor and gives back its resource.
+     */
+    public function create(Actor $actor, CreateQuestionData $data): QuestionResource
+    {
+        return $this->commands->dispatch(new CreateQuestionCommand($actor->getKey(), $data));
+    }
+
+    /**
+     * Updates the question and gives back its resource.
+     */
+    public function update(Actor $actor, string $questionId, UpdateQuestionData $data): QuestionResource
+    {
+        return $this->commands->dispatch(new UpdateQuestionCommand($actor->getKey(), $questionId, $data));
+    }
+
+    /**
+     * Deletes the question.
+     */
+    public function delete(Actor $actor, string $questionId): void
+    {
+        $this->commands->dispatch(new DeleteQuestionCommand($actor->getKey(), $questionId));
+    }
+}

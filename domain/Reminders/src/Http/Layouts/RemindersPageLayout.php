@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\RemindersDomain;
+use Domain\Reminders\RemindersStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class RemindersPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly RemindersDomain $reminders) {}
+    public function __construct(protected readonly RemindersStore $reminders) {}
 
     final protected function component(): string
     {

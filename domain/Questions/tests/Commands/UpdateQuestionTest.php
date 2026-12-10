@@ -12,7 +12,7 @@ use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
-use Domain\Questions\QuestionsDomain;
+use Domain\Questions\QuestionsStore;
 use Domain\Questions\Resources\QuestionResource;
 
 #[Tests(UpdateQuestionCommand::class)]
@@ -41,6 +41,6 @@ final class UpdateQuestionTest extends EngineTestCase
 
     private function question(): QuestionResource
     {
-        return $this->domain(QuestionsDomain::class)->create($this->actor(), new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
+        return $this->domain(QuestionsStore::class)->create($this->actor(), new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
     }
 }

@@ -7,7 +7,6 @@ namespace App\Engine\States\Commands\HearHook;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\States\Enums\HookMoment;
 use App\Engine\States\StackHandler;
@@ -27,7 +26,7 @@ final readonly class HearHookHandler extends StackHandler
         $moment = HookMoment::tryFrom($command->call->event);
 
         if ($moment === null) {
-            return new HookAnswer(HookDecision::Neutral, '');
+            return HookAnswer::neutral();
         }
 
         $result = yield from $this->walkStack($actor, $moment->method(), $command->call);

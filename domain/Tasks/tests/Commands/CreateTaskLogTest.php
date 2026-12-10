@@ -11,7 +11,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 
 #[Tests(CreateTaskLogCommand::class)]
 final class CreateTaskLogTest extends EngineTestCase
@@ -34,6 +34,6 @@ final class CreateTaskLogTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
     }
 }

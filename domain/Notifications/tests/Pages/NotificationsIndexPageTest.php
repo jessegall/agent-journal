@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
-use Domain\Notifications\NotificationsDomain;
+use Domain\Notifications\NotificationsStore;
 use Domain\Notifications\Resources\NotificationResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -29,6 +29,6 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        return $this->domain(NotificationsDomain::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(NotificationsStore::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
     }
 }

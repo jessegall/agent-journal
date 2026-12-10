@@ -7,12 +7,12 @@ namespace Domain\Chat\Tests\Mcp;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Chat\ChatDomain;
+use Domain\Chat\ChatStore;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(DeleteChatMarkTool::class)]
@@ -21,7 +21,7 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
-        $mark = $this->domain(ChatDomain::class)->createMark($this->actor(), new CreateChatMarkData($chat->id, ChatMarkType::Done));
+        $mark = $this->domain(ChatStore::class)->createMark($this->actor(), new CreateChatMarkData($chat->id, ChatMarkType::Done));
 
         JournalServer::tool(DeleteChatMarkTool::class, ['mark' => $mark->id])->assertHasNoErrors();
 
@@ -32,6 +32,6 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesDomain::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
     }
 }

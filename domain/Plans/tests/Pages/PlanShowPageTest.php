@@ -9,12 +9,12 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanShowPage;
-use Domain\Plans\PlansDomain;
+use Domain\Plans\PlansStore;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(PlanShowPage::class)]
@@ -25,7 +25,7 @@ final class PlanShowPageTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
-        $this->domain(PlansDomain::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
+        $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plans/Index')
@@ -37,16 +37,16 @@ final class PlanShowPageTest extends EngineTestCase
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansDomain::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansDomain::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
     }
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
     }
 }

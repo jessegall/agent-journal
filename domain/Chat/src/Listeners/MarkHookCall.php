@@ -6,7 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Events\HookCalled;
-use Domain\Chat\ChatDomain;
+use Domain\Chat\ChatStore;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 
@@ -17,7 +17,7 @@ final readonly class MarkHookCall
 {
     private const string INBOX_PREFIX = 'inbox:';
 
-    public function __construct(private ChatDomain $chats) {}
+    public function __construct(private ChatStore $chats) {}
 
     /**
      * Creates a chat mark for a hook call made in an inbox's session.

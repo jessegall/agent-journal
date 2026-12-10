@@ -13,7 +13,7 @@ use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderUpdated;
 use Domain\Reminders\Exceptions\ReminderRefused;
-use Domain\Reminders\RemindersDomain;
+use Domain\Reminders\RemindersStore;
 use Domain\Reminders\Resources\ReminderResource;
 
 #[Tests(UpdateReminderCommand::class)]
@@ -42,6 +42,6 @@ final class UpdateReminderTest extends EngineTestCase
 
     private function reminder(): ReminderResource
     {
-        return $this->domain(RemindersDomain::class)->create($this->actor(), new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')));
+        return $this->domain(RemindersStore::class)->create($this->actor(), new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')));
     }
 }

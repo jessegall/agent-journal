@@ -7,7 +7,7 @@ namespace Domain\Agents\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsDomain;
+use Domain\Actors\ActorsStore;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Events\AgentCreated;
@@ -53,8 +53,8 @@ final class CreateAgentTest extends EngineTestCase
 
     private function participant(): Actor
     {
-        $actor = $this->domain(ActorsDomain::class)->create($this->actor());
+        $actor = $this->domain(ActorsStore::class)->create($this->actor());
 
-        return $this->domain(ActorsDomain::class)->findOrFail($actor->id);
+        return $this->domain(ActorsStore::class)->findOrFail($actor->id);
     }
 }

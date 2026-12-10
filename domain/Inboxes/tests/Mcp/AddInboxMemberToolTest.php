@@ -10,7 +10,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Inboxes\Resources\InboxResource;
 
@@ -29,6 +29,6 @@ final class AddInboxMemberToolTest extends EngineTestCase
 
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+        return $this->domain(InboxesStore::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
     }
 }

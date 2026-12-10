@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Rules;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Data\UpdateRuleData;
+use Domain\Rules\Models\Rule;
+use Domain\Rules\Resources\RuleResource;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
+/**
+ * The way into the Rules domain: its reads and writes, for pages, tools, listeners, states and other domains.
+ */
+final readonly class RulesStore
+{
+    public function __construct(private CommandBus $commands) {}
+
+    // ----------[ Reads ]----------
+
+    /**
+     * The rule with the id, if there is one.
+     *
+     * @return Option<Rule>
+     */
+    public function find(string $id): Option
+    {
+        return Rule::findById($id);
+    }
+
+    /**
+     * Gives the rule with the id, and fails when there is none.
+     */
+    public function findOrFail(string $id): Rule
+    {
+        return Rule::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * Every rule, newest number first, for a list page to page.
+     *
+     * @return Builder<Rule>
+     */
+    public function listQuery(): Builder
+    {
+        return Rule::query()->newestNumberFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    /**
+     * Creates a rule for the actor and gives back its resource.
+     */
+    public function create(Actor $actor, CreateRuleData $data): RuleResource
+    {
+        return $this->commands->dispatch(new CreateRuleCommand($actor->getKey(), $data));
+    }
+
+    /**
+     * Updates the rule and gives back its resource.
+     */
+    public function update(Actor $actor, string $ruleId, UpdateRuleData $data): RuleResource
+    {
+        return $this->commands->dispatch(new UpdateRuleCommand($actor->getKey(), $ruleId, $data));
+    }
+
+    /**
+     * Deletes the rule.
+     */
+    public function delete(Actor $actor, string $ruleId): void
+    {
+        $this->commands->dispatch(new DeleteRuleCommand($actor->getKey(), $ruleId));
+    }
+}

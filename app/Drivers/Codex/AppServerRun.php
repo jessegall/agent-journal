@@ -7,6 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStart;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use PhpOption\Some;
 
 /**
  * One running Codex app server: it opens or resumes a thread, starts a turn for each prompt and reads until the turn
@@ -14,8 +15,6 @@ use App\Engine\Drivers\Enums\DriverOutputType;
  */
 final class AppServerRun extends JsonLinesRun
 {
-    private string $threadId = '';
-
     /**
      * Introduces the journal, then opens a new thread or resumes the start's one.
      */
@@ -26,18 +25,14 @@ final class AppServerRun extends JsonLinesRun
         $this->writeJson(AppServerRequest::initialized());
 
         $this->writeJson($this->threadRequestOf($start));
-        $this->threadId = $this->answerTo(AppServerRequest::THREAD_ID)->threadId();
+        $threadId = $this->answerTo(AppServerRequest::THREAD_ID)->threadId();
+        $this->sessionId = Some::create($threadId);
     }
 
     public function send(string $prompt): void
     {
-        $this->writeJson(AppServerRequest::startTurn($this->threadId, $prompt));
+        $this->writeJson(AppServerRequest::startTurn($this->sessionId(), $prompt));
         $this->readTurn();
-    }
-
-    public function sessionId(): string
-    {
-        return $this->threadId;
     }
 
     /**

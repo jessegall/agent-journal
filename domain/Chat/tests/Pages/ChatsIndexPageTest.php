@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -29,6 +29,6 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesDomain::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
     }
 }

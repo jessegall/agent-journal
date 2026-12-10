@@ -45,7 +45,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
         $this->assertInstanceOf(StateAnswer::class, $yields[0]);
         $this->assertSame(HookDecision::Deny, $yields[0]->decision);
-        $this->assertSame('Required: hook.stop.closingWords == "done"', $yields[0]->reason);
+        $this->assertSame('Required: hook.stop.closingWords == "done"', $yields[0]->reason->get());
     }
 
     public function test_dispatch_builds_the_command_as_the_agent(): void

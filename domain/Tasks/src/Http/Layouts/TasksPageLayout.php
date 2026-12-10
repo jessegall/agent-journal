@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class TasksPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly TasksDomain $tasks) {}
+    public function __construct(protected readonly TasksStore $tasks) {}
 
     final protected function component(): string
     {

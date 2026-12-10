@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
-use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\ProfilesStore;
 use Domain\Profiles\Resources\ProfileResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -35,6 +35,6 @@ final class ProfileShowPageTest extends EngineTestCase
 
     private function profile(): ProfileResource
     {
-        return $this->domain(ProfilesDomain::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
     }
 }

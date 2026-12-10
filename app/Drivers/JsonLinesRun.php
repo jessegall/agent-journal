@@ -21,12 +21,16 @@ use PhpOption\Some;
  */
 abstract class JsonLinesRun implements RunningDriver
 {
+    use HasSessionId;
+
     private bool $hasEnded = false;
 
     public function __construct(
         private readonly ProgramConnection $connection,
         protected readonly DriverEvents $events,
-    ) {}
+    ) {
+        $this->sessionId = None::create();
+    }
 
     final public function stop(): void
     {

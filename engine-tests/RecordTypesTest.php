@@ -11,15 +11,15 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 
 #[EngineTest(RecordTypes::class)]
 final class RecordTypesTest extends EngineTestCase
 {
     public function test_a_listed_root_is_named_by_its_word(): void
     {
-        $resource = $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix it', ''));
-        $task = $this->domain(TasksDomain::class)->findOrFail($resource->id);
+        $resource = $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix it', ''));
+        $task = $this->domain(TasksStore::class)->findOrFail($resource->id);
         $types = $this->app->make(RecordTypes::class);
 
         $this->assertSame('task', $types->typeOf($task));

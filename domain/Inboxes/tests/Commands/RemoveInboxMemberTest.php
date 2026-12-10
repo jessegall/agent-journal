@@ -12,7 +12,7 @@ use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Events\InboxMemberRemoved;
 use Domain\Inboxes\Exceptions\InboxRefused;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(RemoveInboxMemberCommand::class)]
@@ -42,6 +42,6 @@ final class RemoveInboxMemberTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($this->actor(), new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create($this->actor(), new CreateInboxData('Team'), $members);
     }
 }

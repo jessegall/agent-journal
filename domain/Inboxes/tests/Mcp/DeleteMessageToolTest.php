@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Mcp\Tools\DeleteMessageTool;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
@@ -29,7 +29,7 @@ final class DeleteMessageToolTest extends EngineTestCase
 
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+        return $this->domain(InboxesStore::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
     }
 
     /**
@@ -38,7 +38,7 @@ final class DeleteMessageToolTest extends EngineTestCase
     private function messageBy(Actor $writer): array
     {
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesDomain::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
 
         return [$inbox, $message];
     }

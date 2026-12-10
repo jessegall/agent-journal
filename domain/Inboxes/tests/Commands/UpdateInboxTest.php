@@ -11,7 +11,7 @@ use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Events\InboxUpdated;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(UpdateInboxCommand::class)]
@@ -30,6 +30,6 @@ final class UpdateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($this->actor(), new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create($this->actor(), new CreateInboxData('Team'), $members);
     }
 }

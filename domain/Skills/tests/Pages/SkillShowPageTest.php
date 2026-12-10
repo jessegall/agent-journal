@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsDomain;
+use Domain\Skills\SkillsStore;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(SkillShowPage::class)]
@@ -35,6 +35,6 @@ final class SkillShowPageTest extends EngineTestCase
 
     private function skill(): SkillResource
     {
-        return $this->domain(SkillsDomain::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+        return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
     }
 }

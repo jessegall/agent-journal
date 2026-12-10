@@ -8,7 +8,6 @@ use App\Engine\Drivers\Contracts\DriverEvents;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 
@@ -39,7 +38,7 @@ final class TurnCollector implements DriverEvents
      */
     public function hook(HookCall $call): HookAnswer
     {
-        return new HookAnswer(HookDecision::Neutral, '');
+        return HookAnswer::neutral();
     }
 
     /**

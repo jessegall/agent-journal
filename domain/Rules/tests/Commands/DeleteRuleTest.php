@@ -10,7 +10,7 @@ use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Events\RuleDeleted;
 use Domain\Rules\Resources\RuleResource;
-use Domain\Rules\RulesDomain;
+use Domain\Rules\RulesStore;
 
 #[Tests(DeleteRuleCommand::class)]
 final class DeleteRuleTest extends EngineTestCase
@@ -28,6 +28,6 @@ final class DeleteRuleTest extends EngineTestCase
 
     private function rule(): RuleResource
     {
-        return $this->domain(RulesDomain::class)->create($this->actor(), new CreateRuleData('Write plain English.'));
+        return $this->domain(RulesStore::class)->create($this->actor(), new CreateRuleData('Write plain English.'));
     }
 }

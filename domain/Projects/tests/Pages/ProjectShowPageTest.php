@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectShowPage;
-use Domain\Projects\ProjectsDomain;
+use Domain\Projects\ProjectsStore;
 use Domain\Projects\Resources\ProjectResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -35,6 +35,6 @@ final class ProjectShowPageTest extends EngineTestCase
 
     private function project(): ProjectResource
     {
-        return $this->domain(ProjectsDomain::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));
+        return $this->domain(ProjectsStore::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));
     }
 }

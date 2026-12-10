@@ -12,7 +12,7 @@ use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Events\UploadCreated;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +28,7 @@ final class CreateUploadTest extends EngineTestCase
         $this->recordEvents();
 
         $upload = $this->dispatch(new CreateUploadCommand($writer->getKey(), $inbox->id, new CreateUploadData(UploadedFile::fake()->create('notes.txt', 2))));
-        $message = $this->domain(InboxesDomain::class)->createMessage($writer, $inbox->id, new CreateMessageData('See the file', uploadIds: [$upload->id]));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('See the file', uploadIds: [$upload->id]));
 
         $this->assertDatabaseHas('uploads', ['id' => $upload->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
         $this->assertRaised(UploadCreated::class);
@@ -36,6 +36,6 @@ final class CreateUploadTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($this->actor(), new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create($this->actor(), new CreateInboxData('Team'), $members);
     }
 }

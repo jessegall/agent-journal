@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\OneShotRun;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use PhpOption\Some;
 
 /**
  * A Claude conversation held across `claude --print` calls: the journal names the session, the answer is what the
@@ -36,20 +37,20 @@ final class HooksRun extends OneShotRun
             ...self::SETTINGS,
         ];
 
-        if ($this->sessionId === '') {
-            $this->sessionId = $this->start->newSessionId;
+        if ($this->sessionId->isEmpty()) {
+            $this->sessionId = Some::create($this->start->newSessionId);
 
             return [
                 ...$options,
                 '--session-id',
-                $this->sessionId,
+                $this->sessionId(),
             ];
         }
 
         return [
             ...$options,
             '--resume',
-            $this->sessionId,
+            $this->sessionId(),
         ];
     }
 

@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsDomain;
+use Domain\Projects\ProjectsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ProjectsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly ProjectsDomain $projects) {}
+    public function __construct(protected readonly ProjectsStore $projects) {}
 
     final protected function component(): string
     {

@@ -10,12 +10,12 @@ use App\Mcp\JournalServer;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
-use Domain\Plans\PlansDomain;
+use Domain\Plans\PlansStore;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 
 #[Tests(RemovePlanTaskTool::class)]
 final class RemovePlanTaskToolTest extends EngineTestCase
@@ -25,7 +25,7 @@ final class RemovePlanTaskToolTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
-        $this->domain(PlansDomain::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
+        $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
 
         JournalServer::tool(RemovePlanTaskTool::class, ['plan' => $plan->id, 'task' => $task->id])->assertHasNoErrors();
 
@@ -34,16 +34,16 @@ final class RemovePlanTaskToolTest extends EngineTestCase
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansDomain::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansDomain::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
     }
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
     }
 }

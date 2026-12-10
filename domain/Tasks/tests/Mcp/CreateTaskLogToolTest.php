@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksDomain;
+use Domain\Tasks\TasksStore;
 
 #[Tests(CreateTaskLogTool::class)]
 final class CreateTaskLogToolTest extends EngineTestCase
@@ -27,6 +27,6 @@ final class CreateTaskLogToolTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksDomain::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
     }
 }

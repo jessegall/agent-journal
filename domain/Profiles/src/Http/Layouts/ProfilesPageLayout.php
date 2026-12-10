@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\ProfilesStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly ProfilesDomain $profiles) {}
+    public function __construct(protected readonly ProfilesStore $profiles) {}
 
     final protected function component(): string
     {

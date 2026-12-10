@@ -8,7 +8,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Comments\CommentsDomain;
+use Domain\Comments\CommentsStore;
 use Domain\Comments\Models\Comment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class CommentsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly CommentsDomain $comments) {}
+    public function __construct(protected readonly CommentsStore $comments) {}
 
     final protected function component(): string
     {

@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
-use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\ProfilesStore;
 use Domain\Profiles\Resources\ProfileResource;
 
 #[Tests(UpdateProfileTool::class)]
@@ -26,6 +26,6 @@ final class UpdateProfileToolTest extends EngineTestCase
 
     private function profile(): ProfileResource
     {
-        return $this->domain(ProfilesDomain::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
     }
 }

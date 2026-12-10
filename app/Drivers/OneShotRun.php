@@ -21,7 +21,7 @@ use App\Engine\Drivers\ProgramStart;
  */
 abstract class OneShotRun implements RunningDriver
 {
-    protected string $sessionId;
+    use HasSessionId;
 
     private bool $hasEnded = false;
 
@@ -30,7 +30,7 @@ abstract class OneShotRun implements RunningDriver
         protected readonly DriverStart $start,
         private readonly DriverEvents $events,
     ) {
-        $this->sessionId = $start->resumedSessionId->getOrElse('');
+        $this->sessionId = $start->resumedSessionId;
     }
 
     final public function send(string $prompt): void
@@ -60,11 +60,6 @@ abstract class OneShotRun implements RunningDriver
 
         $this->hasEnded = true;
         $this->events->ended(new DriverExit(DriverExitReason::Stopped));
-    }
-
-    final public function sessionId(): string
-    {
-        return $this->sessionId;
     }
 
     /**

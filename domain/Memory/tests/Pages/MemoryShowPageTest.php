@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Http\Pages\MemoryShowPage;
-use Domain\Memory\MemoryDomain;
+use Domain\Memory\MemoryStore;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -35,6 +35,6 @@ final class MemoryShowPageTest extends EngineTestCase
 
     private function memory(): MemoryResource
     {
-        return $this->domain(MemoryDomain::class)->create($this->actor(), new CreateMemoryData('Run only the domain tests.', 9));
+        return $this->domain(MemoryStore::class)->create($this->actor(), new CreateMemoryData('Run only the domain tests.', 9));
     }
 }

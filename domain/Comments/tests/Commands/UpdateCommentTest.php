@@ -7,7 +7,7 @@ namespace Domain\Comments\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
-use Domain\Comments\CommentsDomain;
+use Domain\Comments\CommentsStore;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentUpdated;
@@ -29,6 +29,6 @@ final class UpdateCommentTest extends EngineTestCase
 
     private function comment(): CommentResource
     {
-        return $this->domain(CommentsDomain::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(CommentsStore::class)->create($this->actor(), new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
     }
 }

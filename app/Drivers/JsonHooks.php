@@ -39,7 +39,7 @@ abstract readonly class JsonHooks implements ProviderHooks
         if ($answer->decision === HookDecision::Deny) {
             return [
                 'stdout' => '',
-                'stderr' => $answer->reason,
+                'stderr' => $answer->reason->get(),
                 'exitCode' => self::DENIED_EXIT_CODE,
             ];
         }

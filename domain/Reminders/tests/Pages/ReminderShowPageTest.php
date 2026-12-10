@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Http\Pages\ReminderShowPage;
-use Domain\Reminders\RemindersDomain;
+use Domain\Reminders\RemindersStore;
 use Domain\Reminders\Resources\ReminderResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -36,6 +36,6 @@ final class ReminderShowPageTest extends EngineTestCase
 
     private function reminder(): ReminderResource
     {
-        return $this->domain(RemindersDomain::class)->create($this->actor(), new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')));
+        return $this->domain(RemindersStore::class)->create($this->actor(), new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')));
     }
 }

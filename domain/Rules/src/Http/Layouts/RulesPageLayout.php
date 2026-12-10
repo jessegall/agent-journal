@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\RulesDomain;
+use Domain\Rules\RulesStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class RulesPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly RulesDomain $rules) {}
+    public function __construct(protected readonly RulesStore $rules) {}
 
     final protected function component(): string
     {

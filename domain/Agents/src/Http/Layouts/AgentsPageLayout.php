@@ -8,7 +8,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Agents\AgentsDomain;
+use Domain\Agents\AgentsStore;
 use Domain\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class AgentsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly AgentsDomain $agents) {}
+    public function __construct(protected readonly AgentsStore $agents) {}
 
     final protected function component(): string
     {

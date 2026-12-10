@@ -7,7 +7,7 @@ namespace Domain\Plans\Listeners;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\PlansDomain;
+use Domain\Plans\PlansStore;
 use Domain\Tasks\Events\TaskDeleted;
 
 /**
@@ -16,7 +16,7 @@ use Domain\Tasks\Events\TaskDeleted;
  */
 final readonly class RemoveDeletedTask
 {
-    public function __construct(private PlansDomain $plans, private CurrentActor $current) {}
+    public function __construct(private PlansStore $plans, private CurrentActor $current) {}
 
     /**
      * Removes a deleted task from every plan that holds it.

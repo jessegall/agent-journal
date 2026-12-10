@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
-use Domain\Documents\DocumentsDomain;
+use Domain\Documents\DocumentsStore;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -29,6 +29,6 @@ final class UpdateDocumentTest extends EngineTestCase
 
     private function document(): DocumentResource
     {
-        return $this->domain(DocumentsDomain::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
+        return $this->domain(DocumentsStore::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
     }
 }

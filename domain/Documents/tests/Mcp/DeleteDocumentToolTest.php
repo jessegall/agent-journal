@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\DocumentsDomain;
+use Domain\Documents\DocumentsStore;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -26,6 +26,6 @@ final class DeleteDocumentToolTest extends EngineTestCase
 
     private function document(): DocumentResource
     {
-        return $this->domain(DocumentsDomain::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
+        return $this->domain(DocumentsStore::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
     }
 }

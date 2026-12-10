@@ -14,7 +14,7 @@ use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\UpdateMessageData;
 use Domain\Inboxes\Events\MessageUpdated;
 use Domain\Inboxes\Exceptions\MessageRefused;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(UpdateMessageCommand::class)]
@@ -24,7 +24,7 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesDomain::class)->createMessage($writer, $inbox->id, new CreateMessageData('Draft'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Draft'));
         $this->recordEvents();
 
         $this->dispatch(new UpdateMessageCommand($writer->getKey(), $inbox->id, $message->id, new UpdateMessageData('Final')));
@@ -37,7 +37,7 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesDomain::class)->createMessage($writer, $inbox->id, new CreateMessageData('Mine'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Mine'));
         $command = new UpdateMessageCommand(KeyedActor::fresh()->getKey(), $inbox->id, $message->id, new UpdateMessageData('Theirs'));
 
         $this->assertThrows(fn () => $this->dispatch($command), MessageRefused::class);
@@ -45,6 +45,6 @@ final class UpdateMessageTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($this->actor(), new CreateInboxData('Team'), $members);
+        return $this->domain(InboxesStore::class)->create($this->actor(), new CreateInboxData('Team'), $members);
     }
 }

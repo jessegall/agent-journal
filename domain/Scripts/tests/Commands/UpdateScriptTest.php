@@ -12,7 +12,7 @@ use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Resources\ScriptResource;
-use Domain\Scripts\ScriptsDomain;
+use Domain\Scripts\ScriptsStore;
 
 #[Tests(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
@@ -43,6 +43,6 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $source = "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
 
-        return $this->domain(ScriptsDomain::class)->create($this->actor(), new CreateScriptData('Review', $source));
+        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', $source));
     }
 }

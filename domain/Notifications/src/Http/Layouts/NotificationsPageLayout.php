@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Notifications\Models\Notification;
-use Domain\Notifications\NotificationsDomain;
+use Domain\Notifications\NotificationsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class NotificationsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly NotificationsDomain $notifications) {}
+    public function __construct(protected readonly NotificationsStore $notifications) {}
 
     final protected function component(): string
     {

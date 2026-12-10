@@ -10,7 +10,7 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Events\NotificationUpdated;
-use Domain\Notifications\NotificationsDomain;
+use Domain\Notifications\NotificationsStore;
 use Domain\Notifications\Resources\NotificationResource;
 
 #[Tests(UpdateNotificationCommand::class)]
@@ -29,6 +29,6 @@ final class UpdateNotificationTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        return $this->domain(NotificationsDomain::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(NotificationsStore::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
     }
 }

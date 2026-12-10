@@ -6,8 +6,8 @@ namespace Domain\Agents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsDomain;
-use Domain\Agents\AgentsDomain;
+use Domain\Actors\ActorsStore;
+use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
@@ -18,8 +18,8 @@ final class AgentsIndexPageTest extends EngineTestCase
     public function test_the_agents_show_newest_number_first(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsDomain::class);
-        $agents = $this->domain(AgentsDomain::class);
+        $actors = $this->domain(ActorsStore::class);
+        $agents = $this->domain(AgentsStore::class);
         $first = $actors->findOrFail($actors->create($actor)->id);
         $second = $actors->findOrFail($actors->create($actor)->id);
         $agents->create($actor, $first, new CreateAgentData('Ada'));

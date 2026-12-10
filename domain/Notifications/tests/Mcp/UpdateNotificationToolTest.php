@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
-use Domain\Notifications\NotificationsDomain;
+use Domain\Notifications\NotificationsStore;
 use Domain\Notifications\Resources\NotificationResource;
 
 #[Tests(UpdateNotificationTool::class)]
@@ -26,6 +26,6 @@ final class UpdateNotificationToolTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        return $this->domain(NotificationsDomain::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        return $this->domain(NotificationsStore::class)->create($this->actor(), new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
     }
 }

@@ -6,13 +6,13 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatDomain;
+use Domain\Chat\ChatStore;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 
 #[Tests(DeleteChatMarkCommand::class)]
@@ -21,7 +21,7 @@ final class DeleteChatMarkTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
-        $mark = $this->domain(ChatDomain::class)->createMark($this->actor(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
+        $mark = $this->domain(ChatStore::class)->createMark($this->actor(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
         $this->recordEvents();
 
         $this->dispatch(new DeleteChatMarkCommand($this->actor()->getKey(), $mark->id));
@@ -34,6 +34,6 @@ final class DeleteChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesDomain::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
     }
 }

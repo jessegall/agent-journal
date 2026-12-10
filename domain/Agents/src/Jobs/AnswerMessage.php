@@ -6,9 +6,9 @@ namespace Domain\Agents\Jobs;
 
 use App\Engine\Sessions\Sessions;
 use App\Engine\Sessions\SessionSettings;
-use Domain\Agents\AgentsDomain;
+use Domain\Agents\AgentsStore;
 use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -27,7 +27,7 @@ final readonly class AnswerMessage implements ShouldQueue
     /**
      * Has the agent answer the message in a session of its own.
      */
-    public function handle(AgentsDomain $agents, InboxesDomain $inboxes, Sessions $sessions): void
+    public function handle(AgentsStore $agents, InboxesStore $inboxes, Sessions $sessions): void
     {
         $agent = $agents->findOrFail($this->agentId);
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);

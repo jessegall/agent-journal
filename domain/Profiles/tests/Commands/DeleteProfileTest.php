@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileDeleted;
-use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\ProfilesStore;
 use Domain\Profiles\Resources\ProfileResource;
 
 #[Tests(DeleteProfileCommand::class)]
@@ -28,6 +28,6 @@ final class DeleteProfileTest extends EngineTestCase
 
     private function profile(): ProfileResource
     {
-        return $this->domain(ProfilesDomain::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+        return $this->domain(ProfilesStore::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
     }
 }

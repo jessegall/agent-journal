@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\Some;
 
 #[Tests(Hooks::class)]
 final class HooksTest extends EngineTestCase
@@ -18,7 +19,7 @@ final class HooksTest extends EngineTestCase
         $hooks = new Hooks();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
 
-        $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Deny, 'No shell here'));
+        $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Deny, Some::create('No shell here')));
 
         $this->assertSame(['stdout' => '', 'stderr' => 'No shell here', 'exitCode' => 2], $reply);
     }
@@ -28,7 +29,7 @@ final class HooksTest extends EngineTestCase
         $hooks = new Hooks();
         $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit']);
 
-        $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Neutral, '', 'Read message 3'));
+        $reply = $hooks->replyOf($call, HookAnswer::neutral('Read message 3'));
 
         $this->assertSame(['stdout' => 'Read message 3', 'stderr' => '', 'exitCode' => 0], $reply);
     }

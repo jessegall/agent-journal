@@ -9,7 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsDomain;
+use Domain\Questions\QuestionsStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class QuestionsPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly QuestionsDomain $questions) {}
+    public function __construct(protected readonly QuestionsStore $questions) {}
 
     final protected function component(): string
     {

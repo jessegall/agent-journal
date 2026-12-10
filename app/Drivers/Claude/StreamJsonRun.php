@@ -6,6 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use PhpOption\Some;
 
 /**
  * One running Claude in stream-json mode: it writes user messages and control requests as JSON lines and reads the
@@ -13,14 +14,12 @@ use App\Engine\Drivers\Enums\DriverOutputType;
  */
 final class StreamJsonRun extends JsonLinesRun
 {
-    private string $sessionId = '';
-
     /**
      * Asks the program to initialize and reads until it answers.
      */
     public function initialize(string $sessionId): void
     {
-        $this->sessionId = $sessionId;
+        $this->sessionId = Some::create($sessionId);
         $this->writeJson(StreamJsonRequest::initialize());
         $this->readUntil(StreamJsonEventType::ControlResponse);
     }
@@ -29,11 +28,6 @@ final class StreamJsonRun extends JsonLinesRun
     {
         $this->writeJson(StreamJsonRequest::prompt($prompt));
         $this->readUntil(StreamJsonEventType::Result);
-    }
-
-    public function sessionId(): string
-    {
-        return $this->sessionId;
     }
 
     /**

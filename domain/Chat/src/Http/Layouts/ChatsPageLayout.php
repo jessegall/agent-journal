@@ -9,8 +9,8 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Chat\ChatDomain;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Chat\ChatStore;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,8 +23,8 @@ use Illuminate\Database\Eloquent\Model;
 abstract class ChatsPageLayout extends ListPageLayout
 {
     public function __construct(
-        protected readonly ChatDomain $chats,
-        private readonly InboxesDomain $inboxes,
+        protected readonly ChatStore $chats,
+        private readonly InboxesStore $inboxes,
         private readonly CurrentActor $current,
     ) {}
 

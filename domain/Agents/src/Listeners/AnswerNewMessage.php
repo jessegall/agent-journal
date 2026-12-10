@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Listeners;
 
-use Domain\Agents\AgentsDomain;
+use Domain\Agents\AgentsStore;
 use Domain\Agents\Jobs\AnswerMessage;
 use Domain\Agents\Models\Agent;
 use Domain\Inboxes\Events\MessageCreated;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -17,8 +17,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class AnswerNewMessage
 {
     public function __construct(
-        private InboxesDomain $inboxes,
-        private AgentsDomain $agents,
+        private InboxesStore $inboxes,
+        private AgentsStore $agents,
         private Dispatcher $jobs,
     ) {}
 

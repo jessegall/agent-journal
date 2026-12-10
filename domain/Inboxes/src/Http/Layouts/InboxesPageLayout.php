@@ -9,7 +9,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class InboxesPageLayout extends ListPageLayout
 {
-    public function __construct(protected readonly InboxesDomain $inboxes, private readonly CurrentActor $current) {}
+    public function __construct(protected readonly InboxesStore $inboxes, private readonly CurrentActor $current) {}
 
     final protected function component(): string
     {

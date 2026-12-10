@@ -15,7 +15,7 @@ use Domain\Scripts\Language\EventObject;
 use Domain\Scripts\Language\HookObject;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptRunner;
-use Domain\Scripts\ScriptsDomain;
+use Domain\Scripts\ScriptsStore;
 
 /**
  * The Scripts root on every agent's stack: it runs every saved script's handlers for the agent's hooks and for the
@@ -25,7 +25,7 @@ use Domain\Scripts\ScriptsDomain;
 #[StateType('scripts.root')]
 final class ScriptsRootState extends ActorState
 {
-    public function __construct(private readonly ScriptsDomain $scripts, private readonly ScriptRunner $runner) {}
+    public function __construct(private readonly ScriptsStore $scripts, private readonly ScriptRunner $runner) {}
 
     // ----------[ Hooks ]----------
 

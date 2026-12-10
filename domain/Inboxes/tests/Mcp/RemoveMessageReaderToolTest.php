@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
@@ -22,7 +22,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
     {
         $actor = $this->actor();
         [$inbox, $message] = $this->messageBy($actor);
-        $this->domain(InboxesDomain::class)->readMessage($actor, $inbox->id, $message->id);
+        $this->domain(InboxesStore::class)->readMessage($actor, $inbox->id, $message->id);
 
         JournalServer::tool(RemoveMessageReaderTool::class, ['inbox' => $inbox->id, 'message' => $message->id])->assertHasNoErrors();
 
@@ -31,7 +31,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
 
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
-        return $this->domain(InboxesDomain::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+        return $this->domain(InboxesStore::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
     }
 
     /**
@@ -40,7 +40,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
     private function messageBy(Actor $writer): array
     {
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(InboxesDomain::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
 
         return [$inbox, $message];
     }

@@ -6,8 +6,8 @@ namespace Domain\Agents\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsDomain;
-use Domain\Agents\AgentsDomain;
+use Domain\Actors\ActorsStore;
+use Domain\Agents\AgentsStore;
 use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
@@ -50,9 +50,9 @@ final class UpdateAgentTest extends EngineTestCase
 
     private function agent(): AgentResource
     {
-        $actors = $this->domain(ActorsDomain::class);
+        $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create($this->actor())->id);
 
-        return $this->domain(AgentsDomain::class)->create($this->actor(), $participant, new CreateAgentData('Ada'));
+        return $this->domain(AgentsStore::class)->create($this->actor(), $participant, new CreateAgentData('Ada'));
     }
 }
