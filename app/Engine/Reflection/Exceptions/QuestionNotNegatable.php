@@ -8,8 +8,6 @@ use LogicException;
 
 /**
  * not() was asked something that is no yes-or-no question of a Reflector, so it has no answer to turn around.
- *
- * @deprecated
  */
 final class QuestionNotNegatable extends LogicException
 {

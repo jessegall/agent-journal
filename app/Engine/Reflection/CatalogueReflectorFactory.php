@@ -16,8 +16,6 @@ use App\Engine\Reflection\ReflectedClosure;
 /**
  * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers; to a domain it
  * answers only what TypeReflector lets it ask.
- *
- * @deprecated
  */
 final readonly class CatalogueReflectorFactory implements ReflectorFactory, TypeReflector
 {

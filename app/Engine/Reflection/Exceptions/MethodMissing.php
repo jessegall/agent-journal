@@ -8,8 +8,6 @@ use RuntimeException;
 
 /**
  * A reflected class was asked for a method it neither declares nor inherits.
- *
- * @deprecated
  */
 final class MethodMissing extends RuntimeException
 {

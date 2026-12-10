@@ -14,10 +14,10 @@ use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
-use ReflectionClass;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionProperty;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 
 /**
  * The bus's middleware step that turns a command into the arguments of its handler: it loads and locks every root the
@@ -35,9 +35,9 @@ final readonly class TargetResolver
     public function argumentsFor(Command $command, string $handler): array
     {
         $values = $this->valuesOf($command);
-        $parameters = new ReflectionClass($handler)->getMethod('handle')->getParameters();
+        $parameters = Reflector::of($handler)->method('handle')->parameters();
 
-        return array_map(fn (ReflectionParameter $parameter) => $this->argumentFor($parameter, $command, $values, $handler), $parameters);
+        return array_map(fn (ReflectedParameter $parameter) => $this->argumentFor($parameter, $command, $values, $handler), $parameters);
     }
 
     /**
@@ -51,22 +51,24 @@ final readonly class TargetResolver
         $children = [];
         $root = null;
 
-        foreach (new ReflectionClass($command)->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-            $value = $property->getValue($command);
+        foreach (self::publicPropertiesOf($command) as $property) {
+            $value = $property->readFrom($command);
+            $name = $property->name();
 
-            foreach ($property->getAttributes(AuthenticatedActor::class) as $attribute) {
-                $values['actor'] = $this->actorOf($command, $value, $attribute->newInstance()->kind);
+            if ($property->hasAttribute(AuthenticatedActor::class)) {
+                $kind = $property->attribute(AuthenticatedActor::class)->kind;
+                $values['actor'] = $this->actorOf($command, $value, $kind);
             }
 
-            foreach ($property->getAttributes(Target::class) as $attribute) {
-                $class = $attribute->newInstance()->class;
-                $resolved = $this->targetOf($command, $property->getName(), $class, $value);
-                $values[self::parameterName($property->getName())] = $resolved;
+            if ($property->hasAttribute(Target::class)) {
+                $class = $property->attribute(Target::class)->class;
+                $resolved = $this->targetOf($command, $name, $class, $value);
+                $values[self::parameterName($name)] = $resolved;
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
 
-            foreach ($property->getAttributes(Child::class) as $attribute) {
-                $children[$property->getName()] = [$attribute->newInstance()->class, $value];
+            if ($property->hasAttribute(Child::class)) {
+                $children[$name] = [$property->attribute(Child::class)->class, $value];
             }
         }
 
@@ -113,30 +115,56 @@ final readonly class TargetResolver
     /**
      * @param  array<string, mixed>  $values
      */
-    private function argumentFor(ReflectionParameter $parameter, Command $command, array $values, string $handler): mixed
+    private function argumentFor(ReflectedParameter $parameter, Command $command, array $values, string $handler): mixed
     {
-        $name = $parameter->getName();
+        $name = $parameter->name();
 
         if (array_key_exists($name, $values)) {
             return $values[$name];
         }
 
-        $type = $parameter->getType();
-        $class = $type instanceof ReflectionNamedType ? $type->getName() : '';
+        $class = $parameter->type()->filter(self::namesClass(...))->map(self::classOf(...))->getOrElse('');
+
+        if ($class === '') {
+            throw TargetUnresolved::unboundParameter($handler, $name);
+        }
 
         if ($command instanceof $class) {
             return $command;
         }
 
-        foreach (new ReflectionClass($command)->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-            $value = $property->getValue($command);
+        foreach (self::publicPropertiesOf($command) as $property) {
+            $value = $property->readFrom($command);
 
-            if ($class !== '' && $value instanceof $class) {
+            if ($value instanceof $class) {
                 return $value;
             }
         }
 
         throw TargetUnresolved::unboundParameter($handler, $name);
+    }
+
+    /**
+     * @return list<ReflectedProperty>
+     */
+    private static function publicPropertiesOf(Command $command): array
+    {
+        return array_values(array_filter(Reflector::of($command)->properties(), self::isPublicInstance(...)));
+    }
+
+    private static function isPublicInstance(ReflectedProperty $property): bool
+    {
+        return $property->isPublic() && ! $property->isStatic();
+    }
+
+    private static function namesClass(DeclaredType $type): bool
+    {
+        return $type->namesClass();
+    }
+
+    private static function classOf(DeclaredType $type): string
+    {
+        return $type->className();
     }
 
     /**

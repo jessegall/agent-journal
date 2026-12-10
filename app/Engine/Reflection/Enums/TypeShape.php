@@ -6,8 +6,6 @@ namespace App\Engine\Reflection\Enums;
 
 /**
  * The shape of a declared PHP type: one name (nullable or not), a union of types, or an intersection of classes.
- *
- * @deprecated
  */
 enum TypeShape: string
 {

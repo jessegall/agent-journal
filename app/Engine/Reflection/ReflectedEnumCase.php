@@ -11,8 +11,6 @@ use App\Engine\Reflection\DeclarationAttributeList;
 
 /**
  * One case of a reflected enum as PHP declares it: its name, the case itself and its attributes, read once.
- *
- * @deprecated
  */
 final class ReflectedEnumCase
 {

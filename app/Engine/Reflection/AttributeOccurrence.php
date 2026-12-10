@@ -9,8 +9,6 @@ use Closure;
 
 /**
  * One attribute as written on a declaration, at its own position: its arguments and its instance, each read once.
- *
- * @deprecated
  */
 final class AttributeOccurrence
 {

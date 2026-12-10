@@ -14,8 +14,6 @@ use App\Engine\Reflection\DeclarationAttributeList;
 
 /**
  * One parameter of a reflected method as PHP declares it: its name, position, type and attributes.
- *
- * @deprecated
  */
 final class ReflectedParameter
 {

@@ -8,8 +8,6 @@ use LogicException;
 
 /**
  * The container handed a contextual attribute something other than the native parameter it marks.
- *
- * @deprecated
  */
 final class ParameterNotNative extends LogicException
 {

@@ -13,8 +13,6 @@ use App\Engine\Reflection\AttributeOccurrence;
  * it, and its instance.
  *
  * @template A of object
- *
- * @deprecated
  */
 final class AttributeEntry
 {

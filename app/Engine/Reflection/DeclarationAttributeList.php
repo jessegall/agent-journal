@@ -16,8 +16,6 @@ use App\Engine\Reflection\AttributeEntry;
  * The attributes written on one declaration: every occurrence read once in PHP's order, and each selection by class
  * kept, so overlapping selections share the same occurrences and an empty selection is a kept answer too. A class's
  * attributes are its own; its parents' are not walked.
- *
- * @deprecated
  */
 final class DeclarationAttributeList
 {

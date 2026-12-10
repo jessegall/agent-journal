@@ -15,8 +15,6 @@ use App\Engine\Reflection\Reflector;
  * @template-covariant T of object
  *
  * @mixin Reflector<T>
- *
- * @deprecated
  */
 final readonly class ReflectorNegation
 {

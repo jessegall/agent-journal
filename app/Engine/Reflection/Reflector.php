@@ -44,8 +44,6 @@ use App\Engine\Reflection\ReflectedMethod;
  * @template-covariant T of object
  *
  * @implements ReflectorContract<T>
- *
- * @deprecated
  */
 final class Reflector implements ReflectorContract
 {

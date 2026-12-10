@@ -8,8 +8,6 @@ use RuntimeException;
 
 /**
  * A declaration was asked for an attribute it does not carry.
- *
- * @deprecated
  */
 final class AttributeMissing extends RuntimeException
 {

@@ -7,7 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
-use ReflectionClass;
+use App\Engine\Reflection\Reflector;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -56,8 +56,6 @@ final class HandlerRegistry
      */
     private static function commandOf(string $handler): string
     {
-        $attributes = new ReflectionClass($handler)->getAttributes(Handles::class);
-
-        return $attributes[0]->newInstance()->command;
+        return Reflector::of($handler)->attribute(Handles::class)->command;
     }
 }
