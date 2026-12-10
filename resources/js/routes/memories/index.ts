@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -15,8 +15,8 @@ index.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ index.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,8 +34,8 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,8 +44,8 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,8 +54,8 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,8 +64,8 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryIndexPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,8 +81,8 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 export const show = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,8 +96,8 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 show.url = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,8 +123,8 @@ show.url = (args: { memory: string | number } | [memory: string | number ] | str
 }
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 show.get = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,8 +133,8 @@ show.get = (args: { memory: string | number } | [memory: string | number ] | str
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 show.head = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,8 +143,8 @@ show.head = (args: { memory: string | number } | [memory: string | number ] | st
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 const showForm = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,8 +153,8 @@ const showForm = (args: { memory: string | number } | [memory: string | number ]
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 showForm.get = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,8 +163,8 @@ showForm.get = (args: { memory: string | number } | [memory: string | number ] |
 })
 
 /**
-* @see \Domain\Memory\Http\Pages\MemoryShowPage::__invoke
-* @see domain/Memory/src/Http/Pages/MemoryShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 showForm.head = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -15,8 +15,8 @@ index.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ index.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,8 +34,8 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,8 +44,8 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,8 +54,8 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,8 +64,8 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentsIndexPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,8 +81,8 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 export const show = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,8 +96,8 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 show.url = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,8 +123,8 @@ show.url = (args: { comment: string | number } | [comment: string | number ] | s
 }
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 show.get = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,8 +133,8 @@ show.get = (args: { comment: string | number } | [comment: string | number ] | s
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 show.head = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,8 +143,8 @@ show.head = (args: { comment: string | number } | [comment: string | number ] | 
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 const showForm = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,8 +153,8 @@ const showForm = (args: { comment: string | number } | [comment: string | number
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 showForm.get = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,8 +163,8 @@ showForm.get = (args: { comment: string | number } | [comment: string | number ]
 })
 
 /**
-* @see \Domain\Comments\Http\Pages\CommentShowPage::__invoke
-* @see domain/Comments/src/Http/Pages/CommentShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 showForm.head = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

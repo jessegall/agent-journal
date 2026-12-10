@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -15,8 +15,8 @@ index.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ index.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,8 +34,8 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,8 +44,8 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,8 +54,8 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,8 +64,8 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxesIndexPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxesIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,8 +81,8 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 export const show = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,8 +96,8 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 show.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,8 +123,8 @@ show.url = (args: { inbox: string | number } | [inbox: string | number ] | strin
 }
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 show.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,8 +133,8 @@ show.get = (args: { inbox: string | number } | [inbox: string | number ] | strin
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 show.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,8 +143,8 @@ show.head = (args: { inbox: string | number } | [inbox: string | number ] | stri
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 const showForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,8 +153,8 @@ const showForm = (args: { inbox: string | number } | [inbox: string | number ] |
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 showForm.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,8 +163,8 @@ showForm.get = (args: { inbox: string | number } | [inbox: string | number ] | s
 })
 
 /**
-* @see \Domain\Inboxes\Http\Pages\InboxShowPage::__invoke
-* @see domain/Inboxes/src/Http/Pages/InboxShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 showForm.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

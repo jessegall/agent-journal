@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -15,8 +15,8 @@ index.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ index.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,8 +34,8 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,8 +44,8 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,8 +54,8 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,8 +64,8 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,8 +81,8 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 export const show = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,8 +96,8 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 show.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,8 +123,8 @@ show.url = (args: { task: string | number } | [task: string | number ] | string 
 }
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 show.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,8 +133,8 @@ show.get = (args: { task: string | number } | [task: string | number ] | string 
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 show.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,8 +143,8 @@ show.head = (args: { task: string | number } | [task: string | number ] | string
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 const showForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,8 +153,8 @@ const showForm = (args: { task: string | number } | [task: string | number ] | s
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 showForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,8 +163,8 @@ showForm.get = (args: { task: string | number } | [task: string | number ] | str
 })
 
 /**
-* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
-* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 showForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

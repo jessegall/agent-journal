@@ -1,7 +1,7 @@
-import SettingsPage from './SettingsPage'
+import NotFoundPage from './NotFoundPage'
 
 const Pages = {
-    SettingsPage: Object.assign(SettingsPage, SettingsPage),
+    NotFoundPage: Object.assign(NotFoundPage, NotFoundPage),
 }
 
 export default Pages

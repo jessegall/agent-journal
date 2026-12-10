@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -15,8 +15,8 @@ index.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ index.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,8 +34,8 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,8 +44,8 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,8 +54,8 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,8 +64,8 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptsIndexPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptsIndexPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,8 +81,8 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 export const show = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,8 +96,8 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 show.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,8 +123,8 @@ show.url = (args: { script: string | number } | [script: string | number ] | str
 }
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 show.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,8 +133,8 @@ show.get = (args: { script: string | number } | [script: string | number ] | str
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 show.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,8 +143,8 @@ show.head = (args: { script: string | number } | [script: string | number ] | st
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 const showForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,8 +153,8 @@ const showForm = (args: { script: string | number } | [script: string | number ]
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 showForm.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,8 +163,8 @@ showForm.get = (args: { script: string | number } | [script: string | number ] |
 })
 
 /**
-* @see \Domain\Scripts\Http\Pages\ScriptShowPage::__invoke
-* @see domain/Scripts/src/Http/Pages/ScriptShowPage.php:38
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 showForm.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
