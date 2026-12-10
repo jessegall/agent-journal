@@ -28,6 +28,7 @@
             <directory>domain/Skills/tests</directory>
             <directory>domain/Reminders/tests</directory>
             <directory>domain/Comments/tests</directory>
+            <directory>domain/Projects/tests</directory>
             <directory>domain/Tasks/tests</directory>
         </testsuite>
         <!-- The app's own parts beside the engine: sign-in. -->
@@ -51,6 +52,7 @@
             <exclude>domain/Skills/tests</exclude>
             <exclude>domain/Reminders/tests</exclude>
             <exclude>domain/Comments/tests</exclude>
+            <exclude>domain/Projects/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
@@ -79,6 +81,7 @@
             <exclude>domain/Skills/tests</exclude>
             <exclude>domain/Reminders/tests</exclude>
             <exclude>domain/Comments/tests</exclude>
+            <exclude>domain/Projects/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">

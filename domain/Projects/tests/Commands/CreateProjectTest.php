@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Events\ProjectCreated;
+use Domain\Projects\Exceptions\ProjectRefused;
+
+#[Tests(CreateProjectCommand::class)]
+final class CreateProjectTest extends EngineTestCase
+{
+    public function test_a_project_gets_the_next_number(): void
+    {
+        $this->recordEvents();
+        $actor = $this->actor()->getKey();
+
+        $first = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal')));
+        $second = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal')));
+
+        $this->assertSame('Agent journal', $first->name);
+        $this->assertSame($first->number + 1, $second->number);
+        $this->assertRaised(ProjectCreated::class, fn (ProjectCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_blank_name_is_refused(): void
+    {
+        $command = new CreateProjectCommand($this->actor()->getKey(), new CreateProjectData('  ', '/Users/someone/projects/agent-journal'));
+
+        $this->assertThrows(fn () => $this->dispatch($command), ProjectRefused::class);
+        $this->assertDatabaseCount('projects', 0);
+    }
+}
