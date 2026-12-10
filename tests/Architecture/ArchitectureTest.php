@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Deprecated\Support\RefreshHookDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
@@ -21,8 +21,8 @@ use Tools\Refactoring\PHP\Support\RefactorTools;
  */
 final class ArchitectureTest extends TestCase
 {
-    // Some rules' own tests read the schema, as their old test classes did.
-    use RefreshHookDatabase;
+    // Some rules' own tests read the schema of the rebuilt domains.
+    use RefreshDatabase;
 
     /**
      * When the running test began, so its progress line can say how long it took.

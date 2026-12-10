@@ -7,7 +7,6 @@ namespace Tests\Architecture\Validators\Rebuild;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -15,7 +14,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Every command, page and MCP tool of a rebuilt domain has its test: a test class that names it with
@@ -50,7 +49,7 @@ final readonly class TestedSubjectsValidator extends ArchitectureValidator
         foreach ($file->reflectors() as $reflector) {
             $class = $reflector->name();
 
-            if (Reflector::matchesType($class, Domain::class) && ! $reflector->isInterface()) {
+            if (ParsedFile::matchesType($class, Domain::class) && ! $reflector->isInterface()) {
                 $facts[] = ['fact' => 'domain', 'folder' => dirname($relative).'/'];
             }
 
@@ -119,7 +118,7 @@ final readonly class TestedSubjectsValidator extends ArchitectureValidator
             return false;
         }
 
-        return Reflector::matchesType($class, Command::class)
+        return ParsedFile::matchesType($class, Command::class)
             || str_contains($path, '/Http/Pages/')
             || str_contains($path, '/Mcp/Tools/');
     }
