@@ -6,6 +6,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 RUN install -d -o agent -g agent /home/agent/.codex
 COPY --chown=agent:agent config.toml /home/agent/.codex/
+# The provider marks its working folder trusted through this script before the program starts.
+COPY trust-folder.sh /usr/local/bin/journal-trust-folder
+RUN chmod 0755 /usr/local/bin/journal-trust-folder
 COPY hooks.json /etc/codex/hooks.json
 RUN chmod 0444 /etc/codex/hooks.json
 COPY context-usage.jq /etc/journal/

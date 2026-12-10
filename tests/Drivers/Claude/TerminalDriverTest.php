@@ -18,6 +18,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Drivers\RecordedEvents;
@@ -111,11 +114,43 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertTrue($program->terminals[0]->isClosed);
     }
 
+    public function test_its_image_trusts_the_folder_the_program_works_in(): void
+    {
+        $home = $this->emptyHome();
+
+        $this->trustFolder($home, '/projects/a "quoted" folder');
+        $this->trustFolder($home, '/projects/a "quoted" folder');
+
+        $settings = File::json("{$home}/.claude.json");
+        $trust = ['hasTrustDialogAccepted' => true, 'hasCompletedProjectOnboarding' => true];
+        $this->assertSame(['/projects/a "quoted" folder' => $trust], $settings['projects']);
+    }
+
     /**
      * A start for a new conversation whose hook calls arrive under the test token.
      */
     private function newStart(): DriverStart
     {
         return new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+    }
+
+    /**
+     * A home folder of its own for the image's trust script, with the program's settings folder in it.
+     */
+    private function emptyHome(): string
+    {
+        $home = sys_get_temp_dir().'/trust-'.Str::random(8);
+        File::ensureDirectoryExists("{$home}/.claude");
+
+        return $home;
+    }
+
+    /**
+     * Runs the image's trust script on the folder, as the provider does before the program starts.
+     */
+    private function trustFolder(string $home, string $folder): void
+    {
+        $script = base_path('app/Drivers/Claude/resources/trust-folder.sh');
+        Process::env(['HOME' => $home])->run(['bash', $script, $folder])->throw();
     }
 }

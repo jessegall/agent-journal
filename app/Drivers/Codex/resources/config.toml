@@ -6,9 +6,6 @@ hooks = true
 [projects."/home/agent"]
 trust_level = "trusted"
 
-[projects."/projects/scratch"]
-trust_level = "trusted"
-
 [mcp_servers.journal]
 url = "http://journal:54700/agent/mcp/v1"
 bearer_token_env_var = "JOURNAL_TOKEN"
