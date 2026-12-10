@@ -363,12 +363,14 @@ final class Profile extends JournalModel implements RootModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $keys
+     * @param  list<StartProfileKey>  $keys
      */
     #[Scope, ResolverNarrowing]
     protected function withKeys(Builder $query, array $keys): void
     {
-        $query->whereIn('key', $keys);
+        $texts = array_map(strval(...), $keys);
+
+        $query->whereIn('key', $texts);
     }
 
     /**

@@ -80,7 +80,7 @@ final readonly class RevokeProfilesHandler extends ProfileCommandHandler
      */
     private function assertEveryKeyFound(array $keys, Collection $profiles): void
     {
-        $found = $profiles->map(static fn (Profile $profile) => (string) $profile->key)->all();
+        $found = $profiles->map(static fn (Profile $profile) => (string) $profile->key)->values()->all();
 
         foreach ($keys as $key) {
             if (! $this->isFound($key, $found)) {

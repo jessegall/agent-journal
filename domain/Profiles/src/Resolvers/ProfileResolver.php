@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method ProfileResolver<T> ignoringMissing()
  * @method ProfileResolver<T> withKey(StartProfileKey $key)
  * @method ProfileResolver<T> scriptsEditableBy(StartProfileKey $key, ActorReference $actor)
- * @method ProfileResolver<T> withKeys(list<string> $keys)
+ * @method ProfileResolver<T> withKeys(list<StartProfileKey> $keys)
  * @method ProfileResolver<T> unretired()
  * @method ProfileResolver<T> listed()
  * @method ProfileResolver<T> listPage()
