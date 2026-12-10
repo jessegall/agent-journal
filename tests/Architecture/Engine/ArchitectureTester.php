@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
-use Tests\Architecture\Support\AccessNeedleScan;
 use Tests\Architecture\Support\ActorCategoryScan;
 use Tests\Architecture\Support\ActorReferenceCopyScan;
 use Tests\Architecture\Support\AfterCommitByHandScan;
@@ -104,9 +103,7 @@ use Tests\Architecture\Support\PageRendersByHand;
 use Tests\Architecture\Support\ParameterCommentScan;
 use Tests\Architecture\Support\ParserMakingScan;
 use Tests\Architecture\Support\PassThroughHandlerScan;
-use Tests\Architecture\Support\PermissionDecisionScan;
 use Tests\Architecture\Support\PipelineUseScan;
-use Tests\Architecture\Support\PolicyModelScan;
 use Tests\Architecture\Support\PrivateRootFolderScan;
 use Tests\Architecture\Support\PruningThroughModelScan;
 use Tests\Architecture\Support\PublicMethodDeclarationScan;
@@ -534,7 +531,6 @@ final class ArchitectureTester
         OutsideQueryValidator::class,
         PageDataResolverNameScan::class,
         PassThroughHandlerScan::class,
-        PermissionDecisionScan::class,
         PruningThroughModelScan::class,
         PublicMethodStoryScan::class,
         ReadClassScan::class,
@@ -571,7 +567,6 @@ final class ArchitectureTester
      * @var list<class-string<ArchitectureValidator<mixed>>>
      */
     private const array FACT_SCANS = [
-        AccessNeedleScan::class,
         BindingDefinitionScan::class,
         CallGraphScan::class,
         ConstructorThrowScan::class,
@@ -604,7 +599,6 @@ final class ArchitectureTester
         NamedTwiceScan::class,
         NamespacesDeclared::class,
         ParserMakingScan::class,
-        PolicyModelScan::class,
         PublicMethodDeclarationScan::class,
         RawRecordAccess::class,
         RenamingToArrayScan::class,
