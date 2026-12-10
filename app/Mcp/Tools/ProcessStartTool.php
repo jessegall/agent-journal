@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
@@ -12,6 +11,7 @@ use App\Mcp\Support\ToolArgumentSet;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Projects\Contracts\CurrentProject;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

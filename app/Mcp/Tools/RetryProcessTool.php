@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Projects\Contracts\CurrentProject;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

@@ -37,7 +37,13 @@ final class ResolverScopes extends RefactorTool
     /**
      * The scopes of time every resolver whose model has the columns narrows by.
      */
-    private const array TIME_SCOPES = ['createdBefore', 'createdAfter', 'oldestFirst', 'newestFirst', 'updatedSince'];
+    private const array TIME_SCOPES = [
+        'createdBefore',
+        'createdAfter',
+        'oldestFirst',
+        'newestFirst',
+        'updatedSince',
+    ];
 
     private BuilderFactory $factory;
 

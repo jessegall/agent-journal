@@ -28,7 +28,11 @@ final class HeldRecordIdsResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly AssignmentRecordResolver $records, private readonly HeldRecordSelection $page,
+        private readonly AssignmentRecordResolver $records,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly HeldRecordSelection $page,
 
     ) {}
 

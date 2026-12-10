@@ -30,7 +30,11 @@ final class MemoryPageResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Paged]
-        private readonly MemoryResolver $memories, private readonly MemoryPageSelection $page,
+        private readonly MemoryResolver $memories,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly MemoryPageSelection $page,
 
     ) {}
 

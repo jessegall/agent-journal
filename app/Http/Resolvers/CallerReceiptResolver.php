@@ -28,7 +28,11 @@ final class CallerReceiptResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ShellReceiptResolver $receipt, private readonly CallerRequestSelection $page,
+        private readonly ShellReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly CallerRequestSelection $page,
 
     ) {}
 

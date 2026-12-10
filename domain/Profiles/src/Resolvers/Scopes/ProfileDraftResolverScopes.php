@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Domain\Profiles\Resolvers\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of ProfileDraftResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -16,34 +18,41 @@ trait ProfileDraftResolverScopes
 {
     public function ofProfile(StartProfileKey $profile): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, StartProfileKey $profile) => $query->ofProfile($profile), $profile));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $profile) => $query->ofProfile($profile), $profile));
     }
+
     public function ofProfiles(array $profiles): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, array $profiles) => $query->ofProfiles($profiles), $profiles));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $profiles) => $query->ofProfiles($profiles), $profiles));
     }
+
     public function inProfileOrder(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->inProfileOrder()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->inProfileOrder()));
     }
+
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
     }
+
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
     }
+
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->oldestFirst()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
     }
+
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->newestFirst()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
     }
+
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
     }
 }

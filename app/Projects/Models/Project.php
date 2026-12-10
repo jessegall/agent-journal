@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Enums\ProjectSelectionType;
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
@@ -20,6 +18,8 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\ResultReceipt;
+use App\Projects\Dtos\ProjectSelection;
+use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Concerns\Api\ProjectRelationApi;

@@ -379,7 +379,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             throw new RuntimeException('a scope reads a value outside what the method is handed');
         }
 
-        return ['path' => explode('.', $source->path), 'entry' => $source->entry];
+        return [
+            'path' => explode('.', $source->path),
+            'entry' => $source->entry,
+        ];
     }
 
     /**
@@ -405,7 +408,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             foreach ($found as $read) {
                 $input = self::inputOf($method, $name) ?? self::builtInputFetch($built) ?? self::handedInputOf($class, $method);
                 $input?->setAttribute('parameters', array_map(self::nameOf(...), $method->params));
-                $reads[] = [$read, $input ?? self::parametersOnly($method)];
+                $reads[] = [
+                    $read,
+                    $input ?? self::parametersOnly($method),
+                ];
             }
         }
 
@@ -924,7 +930,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
             if ($resolver !== '' && in_array($name, self::scopeNamesOf($resolver::modelClass()), true)) {
                 $model = $resolver::modelClass();
-                $this->calledScopes["{$model}::{$name}"] = [$model, $name];
+                $this->calledScopes["{$model}::{$name}"] = [
+                    $model,
+                    $name,
+                ];
             }
         }
     }
@@ -959,7 +968,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     /**
      * The concrete model resolvers of the codebase.
      *
-     * @return list<class-string<ModelResolver<mixed, \Illuminate\Database\Eloquent\Model>>>
+     * @return list<class-string<ModelResolver<mixed, Model>>>
      */
     private static function modelResolversIn(CodebaseTree $tree): array
     {

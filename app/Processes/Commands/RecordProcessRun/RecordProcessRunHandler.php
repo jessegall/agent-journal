@@ -20,19 +20,15 @@ use App\Processes\Dtos\ExecutionContext;
 use App\Processes\ForegroundDeadline;
 use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
-use App\Projects\Models\Project;
-use App\Resolvers\Projects\ProjectResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\ShellRuleRegistry;
 use App\States\StackAccess;
 use App\States\WorkInbox;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use Closure;
 use Generator;
-use PhpOption\Option;
 
 /**
  * Admits the actor's shell line to run and records the admitted run, opening a reader request for each check no proven
@@ -47,9 +43,6 @@ final readonly class RecordProcessRunHandler implements CommandHandler
      * @param  Closure(): CommandClassifier  $classifier
      */
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private TreeParser $syntax,
         private Closure $classifier,
         private OutputPolicy $outputs,
@@ -64,7 +57,6 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         private ForegroundDeadline $deadline,
         private StackAccess $stack,
         private WorkInbox $workInbox,
-
     ) {}
 
     /**

@@ -23,7 +23,11 @@ final class AttachedChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        private readonly ChatResolver $chat, private readonly AttachedChatSelection $page,
+        private readonly ChatResolver $chat,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AttachedChatSelection $page,
 
     ) {}
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\EditRuleDeclarationRequest;
 use App\Http\Resolvers\SentRuleDeclarationResolver;
 use App\Http\Responses\Processes\ReviewResponder;
+use App\Projects\Contracts\CurrentProject;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use Illuminate\Http\RedirectResponse;
 

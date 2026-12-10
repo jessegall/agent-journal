@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Domain\Memory\Resolvers\Scopes;
 
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of MemoryResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -16,54 +18,66 @@ trait MemoryResolverScopes
 {
     public function byWeightDescendingThenId(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->byWeightDescendingThenId()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byWeightDescendingThenId()));
     }
+
     public function acrossActors(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->acrossActors()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossActors()));
     }
+
     public function ownedBy(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->ownedBy($actor), $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->ownedBy($actor), $actor));
     }
+
     public function byActor(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $actor));
     }
+
     public function acrossOwners(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->acrossOwners()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossOwners()));
     }
+
     public function numberedInJournal(int $number): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int $number) => $query->numberedInJournal($number), $number));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->numberedInJournal($number), $number));
     }
+
     public function withReference(int|string $reference): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->withReference($reference), $reference));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->withReference($reference), $reference));
     }
+
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
     }
+
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
     }
+
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->oldestFirst()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
     }
+
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->newestFirst()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
     }
+
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
     }
+
     public function ofNumberGroup(string $numberGroupId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
     }
 }

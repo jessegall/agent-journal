@@ -26,7 +26,11 @@ final class ActorChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly ChatResolver $chats, private readonly ActorChatSelection $page,
+        private readonly ChatResolver $chats,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorChatSelection $page,
 
     ) {}
 

@@ -29,7 +29,11 @@ final class HoldingPhaseResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional, Load('plan')]
-        private readonly PhaseResolver $phase, private readonly RecordIdentity $page,
+        private readonly PhaseResolver $phase,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordIdentity $page,
 
     ) {}
 

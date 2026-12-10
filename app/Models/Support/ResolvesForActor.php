@@ -6,12 +6,12 @@ namespace App\Models\Support;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Support\Attributes\ResolverNarrowing;
 
 /**
  * The read for whoever acts in this request, for a model whose owner scope gives each actor its own rows: the

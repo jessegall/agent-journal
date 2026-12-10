@@ -48,7 +48,11 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
                 throw new RuntimeException("{$match[3]} is no expression");
             }
 
-            $parsed[] = [$match[1], $match[2], $value];
+            $parsed[] = [
+                $match[1],
+                $match[2],
+                $value,
+            ];
         }
 
         return new self($parsed);
