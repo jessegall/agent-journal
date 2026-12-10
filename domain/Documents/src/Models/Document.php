@@ -85,6 +85,8 @@ use PhpOption\Option;
  * @property-read int|null $retained_drafts_count
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
+ * @property-read Collection<int, RecordSettlement> $settlements
+ * @property-read int|null $settlements_count
  * @property-read DocumentView $view
  *
  * @mixin \Eloquent

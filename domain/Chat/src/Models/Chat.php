@@ -6,6 +6,7 @@ namespace Domain\Chat\Models;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Agents\Contracts\EditorBinding;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
@@ -47,19 +48,25 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property bool $is_removing
+ * @property-read string $active_member_key
  * @property-read Collection<int, InboxMember> $activeMembers
  * @property-read int|null $active_members_count
  * @property-read Collection<int, ChatMessage> $chatMessages
  * @property-read int|null $chat_messages_count
+ * @property-read Collection<int, Agent> $defaultInboxAgents
+ * @property-read int|null $default_inbox_agents_count
+ * @property-read Collection<int, User> $defaultInboxUsers
+ * @property-read int|null $default_inbox_users_count
  * @property-read Collection<int, Agent> $defaultingAgents
  * @property-read int|null $defaulting_agents_count
  * @property-read Collection<int, User> $defaultingUsers
  * @property-read int|null $defaulting_users_count
  * @property-read Collection<int, DockEntry> $dockEntries
  * @property-read int|null $dock_entries_count
+ * @property-read Option<EditorBinding> $editor_binding
  * @property-read Inbox|null $inbox
+ * @property-read ChatMessage|null $latestChatMessage
  * @property-read Collection<int, ActivityMark> $marks
- * @property-read Collection<int, ProcessCard> $processCards
  * @property-read int|null $marks_count
  * @property-read InboxMemberSet|null $memberSet
  * @property-read Collection<int, InboxMember> $members
@@ -68,7 +75,11 @@ use PhpOption\Option;
  * @property-read int|null $messages_count
  * @property-read Collection<int, MessagePin> $pins
  * @property-read int|null $pins_count
+ * @property-read Collection<int, ProcessCard> $processCards
+ * @property-read int|null $process_cards_count
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, SessionTurn> $thinkingTurns
+ * @property-read int|null $thinking_turns_count
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  *

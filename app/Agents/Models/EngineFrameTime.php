@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
  * @property-read AgentStackRecord $stack
+ * @property-read StackMeasurementLog $stackMeasurementLog
  *
  * @mixin \Eloquent
  */

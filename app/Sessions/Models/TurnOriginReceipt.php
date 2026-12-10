@@ -22,11 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $turn_id
  * @property string $origin_key
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property string|null $message_id
  * @property string|null $inbox_id
  * @property int|null $message_number
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
  * @property-read SessionTurn $turn
  *

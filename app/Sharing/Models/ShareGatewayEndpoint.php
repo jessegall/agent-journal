@@ -19,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -34,6 +35,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
  * @property-read ShareGatewayConfiguration $shareGatewayConfiguration
+ * @property-read Collection<int, ShareGatewayOperation> $shareGatewayOperations
+ * @property-read int|null $share_gateway_operations_count
  * @property-read GatewayEndpoint $to_gateway_endpoint
  *
  * @mixin \Eloquent

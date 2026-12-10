@@ -36,12 +36,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read RecordMetadata $record_metadata
  * @property-read ActorReference $starter
  * @property-read Task $task
- * @property-read Collection<int, TaskVerification> $taskVerifications
- * @property-read int|null $task_verifications_count
  * @property-read Collection<int, TaskHistoryEntry> $taskHistoryEntries
  * @property-read int|null $task_history_entries_count
  * @property-read Collection<int, TaskLogEntry> $taskLogEntries
  * @property-read int|null $task_log_entries_count
+ * @property-read Collection<int, TaskVerification> $taskVerifications
+ * @property-read int|null $task_verifications_count
  *
  * @mixin \Eloquent
  */

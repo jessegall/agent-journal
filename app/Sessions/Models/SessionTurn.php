@@ -57,23 +57,28 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $launch_claimed_at
  * @property CarbonImmutable|null $last_watched_at
  * @property string|null $credential_folder
- * @property string|null $driver_generation
  * @property CarbonImmutable|null $container_up_at
  * @property CarbonImmutable|null $driver_ready_at
  * @property CarbonImmutable|null $provider_completed_at
  * @property CarbonImmutable|null $reply_delivered_at
- * @property CarbonImmutable|null $reply_unrouted_at
- * @property TurnFailure|null $failure
+ * @property string|null $driver_generation
  * @property string|null $reply_inbox_id
  * @property string $thinking_text
  * @property int $thinking_sequence
  * @property int $thinking_revision
  * @property bool $is_thinking_truncated
+ * @property CarbonImmutable|null $reply_unrouted_at
+ * @property TurnFailure|null $failure
+ * @property-read Collection<int, AgentRestart> $agentRestarts
+ * @property-read int|null $agent_restarts_count
+ * @property-read AgentSession $agentSession
  * @property-read AgentRestart|null $killingRestart
+ * @property-read TurnOriginReceipt|null $newestCarriedMessage
  * @property-read Collection<int, TurnOriginReceipt> $originReceipts
  * @property-read int|null $origin_receipts_count
  * @property-read RecordMetadata $record_metadata
  * @property-read AgentSession $session
+ * @property-read TurnDispatch $turnDispatch
  *
  * @mixin \Eloquent
  */

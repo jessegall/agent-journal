@@ -51,6 +51,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property-read ProfileRevision|null $currentRevision
  * @property-read int $next_revision_number
+ * @property-read Collection<int, ProfileSkill> $profileSkills
+ * @property-read int|null $profile_skills_count
  * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ProfileRevisionRetirement> $retirements
  * @property-read int|null $retirements_count

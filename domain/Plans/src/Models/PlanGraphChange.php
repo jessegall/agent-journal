@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Data\PlanGraphUndo;
 use Domain\Plans\Resources\PlanGraphChangeResource;
@@ -29,6 +30,9 @@ use PhpOption\Option;
  * @property PlanGraphUndo|null $undo
  * @property CarbonImmutable $expires_at
  * @property-read Plan $plan
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Option<TaskGraphSuggestion> $usable_suggestion
+ * @property-read Option<PlanGraphUndo> $usable_undo
  *
  * @mixin \Eloquent
  */

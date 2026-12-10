@@ -47,6 +47,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $start_branch
  * @property CarbonImmutable $created_at
  * @property int $revision
+ * @property-read AgentSession $agentSession
  * @property-read Project $project
  * @property-read AgentProjectChoiceData $project_choice
  * @property-read RecordMetadata $record_metadata

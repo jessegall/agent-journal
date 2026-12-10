@@ -66,6 +66,7 @@ use PhpOption\Option;
  * @property-read int|null $agent_projects_count
  * @property-read Collection<int, Agent> $agents
  * @property-read int|null $agents_count
+ * @property-read ProjectFolder $attached_folder
  * @property-read Collection<int, ClassificationRule> $classificationRules
  * @property-read int|null $classification_rules_count
  * @property-read string $container_folder
@@ -75,6 +76,8 @@ use PhpOption\Option;
  * @property-read int|null $evidence_reads_count
  * @property-read Collection<int, ProjectFolder> $folders
  * @property-read int|null $folders_count
+ * @property-read Collection<int, HostMachineFolder> $hostMachineFolders
+ * @property-read int|null $host_machine_folders_count
  * @property-read HostMachineFolder|null $linkedFolder
  * @property-read Collection<int, ModuleRuleBundle> $moduleRuleBundles
  * @property-read int|null $module_rule_bundles_count
@@ -90,9 +93,14 @@ use PhpOption\Option;
  * @property-read int|null $reader_proofs_count
  * @property-read Collection<int, ReaderRevision> $readerRevisions
  * @property-read int|null $reader_revisions_count
+ * @property-read Option<ProjectFolder> $ready_folder
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, ProjectWorktree> $removingWorktrees
+ * @property-read int|null $removing_worktrees_count
  * @property-read Collection<int, ResultReceipt> $resultReceipts
  * @property-read int|null $result_receipts_count
+ * @property-read Collection<int, ProjectWorktree> $retainedWorktrees
+ * @property-read int|null $retained_worktrees_count
  * @property-read Collection<int, RuleProposal> $ruleProposals
  * @property-read int|null $rule_proposals_count
  * @property-read Collection<int, RuleRevision> $ruleRevisions
@@ -106,8 +114,6 @@ use PhpOption\Option;
  * @property-read Collection<int, ShellRequest> $shellRequests
  * @property-read int|null $shell_requests_count
  * @property-read Collection<int, ProjectWorktree> $worktrees
- * @property-read Collection<int, ProjectWorktree> $retainedWorktrees
- * @property-read Collection<int, ProjectWorktree> $removingWorktrees
  * @property-read int|null $worktrees_count
  *
  * @mixin \Eloquent

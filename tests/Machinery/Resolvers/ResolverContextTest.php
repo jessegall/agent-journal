@@ -6,8 +6,8 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Authentication;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ScopeTargetRefused;
 use App\Support\Resolver\ResolverContext;

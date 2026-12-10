@@ -51,12 +51,16 @@ use Spatie\LaravelData\DataCollection;
  * @property string $approver_id
  * @property CarbonImmutable $approved_at
  * @property RuleScope $scope
+ * @property-read Collection<int, ClassificationRule> $activeRevisionClassificationRules
+ * @property-read int|null $active_revision_classification_rules_count
  * @property-read ActorReference $approver
  * @property-read Collection<int, OutputAssessment> $outputAssessments
  * @property-read int|null $output_assessments_count
  * @property-read Project $project
  * @property-read RuleProposalRevision $proposalRevision
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, ResultReceipt> $resultReceipts
+ * @property-read int|null $result_receipts_count
  *
  * @mixin \Eloquent
  */

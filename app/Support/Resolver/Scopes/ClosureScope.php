@@ -6,8 +6,8 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ResolverContext;
 use Closure;
 use PhpOption\None;

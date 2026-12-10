@@ -88,25 +88,33 @@ use PhpOption\Option;
  * @property string|null $host_machine_folder_id
  * @property string|null $terminal_name
  * @property-read Agent $agent
- * @property-read SkillGeneration|null $skillGeneration
  * @property-read Collection<int, AgentRestart> $agentRestarts
- * @property-read Collection<int, RetainedPage> $retainedPages
- * @property-read Collection<int, StopVerification> $stopVerifications
- * @property-read Collection<int, StopVerification> $passedUncertifiedStopVerifications
  * @property-read int|null $agent_restarts_count
+ * @property-read AgentStackRecord|null $authorizedStack
+ * @property-read SessionDriver|null $driver
+ * @property-read Collection<int, SessionTurn> $failedTurns
+ * @property-read int|null $failed_turns_count
  * @property-read Option<StartPolicy> $frozen_policy
  * @property-read HostMachineFolder|null $hostMachineFolder
+ * @property-read SessionTurn|null $latestTurn
  * @property-read SessionTurn|null $liveTurn
  * @property-read SessionOptions $options
+ * @property-read Collection<int, StopVerification> $passedUncertifiedStopVerifications
+ * @property-read int|null $passed_uncertified_stop_verifications_count
  * @property-read SessionPolicy|null $policy
  * @property-read Collection<int, SessionProject> $projects
  * @property-read int|null $projects_count
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, RetainedPage> $retainedPages
+ * @property-read int|null $retained_pages_count
  * @property-read SessionToken|null $sessionToken
+ * @property-read SkillGeneration|null $skillGeneration
  * @property-read Collection<int, SkillReadEntry> $skillReadEntries
  * @property-read int|null $skill_read_entries_count
+ * @property-read AgentStackRecord|null $stack
+ * @property-read Collection<int, StopVerification> $stopVerifications
+ * @property-read int|null $stop_verifications_count
  * @property-read SessionSwitch|null $switch
- * @property-read SessionDriver|null $driver
  * @property-read StackTarget $target
  * @property-read Collection<int, SessionTurn> $turns
  * @property-read int|null $turns_count

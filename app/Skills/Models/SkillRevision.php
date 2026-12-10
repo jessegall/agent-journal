@@ -22,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
@@ -44,6 +45,10 @@ use Spatie\LaravelData\DataCollection;
  * @property-read SkillDraft $draft
  * @property-read RecordMetadata $record_metadata
  * @property-read Skill $skill
+ * @property-read Collection<int, SkillRefreshRequest> $skillRefreshRequests
+ * @property-read int|null $skill_refresh_requests_count
+ * @property-read Collection<int, SkillRequest> $skillRequests
+ * @property-read int|null $skill_requests_count
  *
  * @mixin \Eloquent
  */

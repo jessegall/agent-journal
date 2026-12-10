@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Account $account
+ * @property-read AgentSession $agentSession
  * @property-read SessionOptions $options
  * @property-read RecordMetadata $record_metadata
  * @property-read AgentSession $session

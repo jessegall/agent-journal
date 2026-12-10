@@ -27,6 +27,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
@@ -49,6 +50,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read ReaderRevision $readerRevision
  * @property-read RecordMetadata $record_metadata
  * @property-read OutputAssessment|null $replacesAssessment
+ * @property-read Collection<int, ResultReceipt> $resultReceipts
+ * @property-read int|null $result_receipts_count
  * @property-read ResultSource $result_source
  * @property-read RuleRevision $ruleRevision
  * @property-read SegmentRun $segmentRun

@@ -73,6 +73,8 @@ use PhpOption\Option;
  * @property-read RuleProposal|null $ruleProposal
  * @property-read \Illuminate\Database\Eloquent\Collection<int, RuleProposal> $ruleProposals
  * @property-read int|null $rule_proposals_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, SegmentRun> $sampledSegments
+ * @property-read int|null $sampled_segments_count
  *
  * @mixin \Eloquent
  */

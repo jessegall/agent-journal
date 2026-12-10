@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ResolverContext;
 
 /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Contracts\ClassScope;
@@ -17,6 +16,7 @@ use App\Support\Resolver\Delegates\KeyQueryResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;

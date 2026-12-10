@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * One published document or report in the library, read from both tables at once so the library searches, filters and
  * pages them as one list: its type, its id, the revision a document shows, its attention and when it was made.
  *
- * @property string $type
  * @property string $id
  * @property string $number_group_id
  * @property int $number

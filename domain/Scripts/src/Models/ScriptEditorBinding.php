@@ -42,8 +42,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Agent $agent
- * @property-read ScriptEditor $editor
  * @property-read Inbox $chat
+ * @property-read ScriptEditor $editor
  * @property-read User $owner
  * @property-read RecordMetadata $record_metadata
  *

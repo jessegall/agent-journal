@@ -35,6 +35,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $skill_key
  * @property ReadEvidence $evidence
  * @property CarbonImmutable $read_at
+ * @property-read Agent $agent
+ * @property-read AgentSession $agentSession
  * @property-read RecordMetadata $record_metadata
  * @property-read AgentSession $session
  *

@@ -6,7 +6,6 @@ namespace Tests\Architecture\Support;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -15,6 +14,7 @@ use App\Support\Resolver\Attributes\Paged;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;

@@ -8,13 +8,23 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
+use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Resources\TaskDependencyHistoryResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * @property string $id
+ * @property string $task_dependency_id
+ * @property string $dependent_task_id
+ * @property string $prerequisite_task_id
  * @property TaskDependencyChange $change
+ * @property string $actor_type
+ * @property string $actor_id
+ * @property string|null $reason
+ * @property string|null $batch_id
+ * @property CarbonImmutable $created_at
  * @property-read TaskDependency $dependency
  * @property-read RecordMetadata $record_metadata
  *

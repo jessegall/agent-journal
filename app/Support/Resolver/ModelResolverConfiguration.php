@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;

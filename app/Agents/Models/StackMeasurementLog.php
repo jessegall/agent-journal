@@ -9,6 +9,7 @@ use App\Agents\Resources\StackMeasurementLogResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * The engine's measurements of one agent stack: every measurement of the stack, such as when each frame settled,
  * hangs under it.
  *
+ * @property string $id
+ * @property string $stack_id
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read AgentStackRecord $agentStackRecord
  * @property-read Collection<int, EngineFrameTime> $frameTimes
  * @property-read int|null $frame_times_count
  * @property-read RecordMetadata $record_metadata

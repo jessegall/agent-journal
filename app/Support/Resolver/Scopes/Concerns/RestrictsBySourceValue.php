@@ -6,9 +6,9 @@ namespace App\Support\Resolver\Scopes\Concerns;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ResolverContext;

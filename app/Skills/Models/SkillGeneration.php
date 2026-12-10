@@ -23,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
 
@@ -35,6 +36,8 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $error_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Collection<int, AgentSession> $agentSessions
+ * @property-read int|null $agent_sessions_count
  * @property-read RecordMetadata $record_metadata
  * @property-read GenerationReport $report
  *

@@ -70,6 +70,7 @@ use Override;
  * @property-read Collection<int, ActivityEntry> $activityEntries
  * @property-read int|null $activity_entries_count
  * @property-read Inbox|null $defaultInbox
+ * @property-read string $first_name
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
  * @property-read Collection<int, Message> $inboxMessages
@@ -79,7 +80,6 @@ use Override;
  * @property-read Collection<int, Passkey> $passkeys
  * @property-read int|null $passkeys_count
  * @property-read UserPresence|null $presence
- * @property-read string $first_name
  * @property-read string $two_factor_key
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])

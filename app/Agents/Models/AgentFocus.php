@@ -27,8 +27,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $focused_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read RecordIdentity $record
+ * @property-read Agent $agent
  * @property-read ActorReference $focusing_agent
+ * @property-read RecordIdentity $record
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent

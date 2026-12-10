@@ -46,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $host_machine_name
  * @property string|null $report_status_digest
  * @property string|null $folder_key_digest
+ * @property-read HostMachineFolder|null $hostMachineFolder
  * @property-read HostMachineFolder|null $linkedFolder
  * @property-read RecordMetadata $record_metadata
  * @property-read FolderReportStatus $report_status
