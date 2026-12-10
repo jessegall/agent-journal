@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
+use Domain\Comments\CommentsDomain;
+use Domain\Documents\DocumentsDomain;
 use Domain\Inboxes\InboxesDomain;
 use Domain\Memory\MemoryDomain;
-use Domain\Questions\QuestionsDomain;
-use Domain\Documents\DocumentsDomain;
-use Domain\Profiles\ProfilesDomain;
-use Domain\Skills\SkillsDomain;
-use Domain\Reminders\RemindersDomain;
-use Domain\Comments\CommentsDomain;
-use Domain\Projects\ProjectsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\ProjectsDomain;
+use Domain\Questions\QuestionsDomain;
+use Domain\Reminders\RemindersDomain;
 use Domain\Rules\RulesDomain;
+use Domain\Skills\SkillsDomain;
 use Domain\Tasks\TasksDomain;
 
 /*

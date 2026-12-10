@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Claude;
+
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\ProgramStart;
+
+/**
+ * Claude in its stream-json mode: one long-running program that takes user messages as JSON lines on its input and
+ * writes its answers as JSON lines.
+ */
+final readonly class StreamJsonDriver implements Driver
+{
+    public const string KEY = 'claude.stream-json';
+
+    private const string PROGRAM = 'claude';
+
+    private const array ARGUMENTS = [
+        '--print',
+        '--verbose',
+        '--input-format',
+        'stream-json',
+        '--output-format',
+        'stream-json',
+        '--include-partial-messages',
+        '--replay-user-messages',
+    ];
+
+    private const array SETTINGS = [
+        '--setting-sources',
+        'project',
+        '--strict-mcp-config',
+        '--mcp-config',
+        '{"mcpServers":{}}',
+    ];
+
+    public function __construct(private ProgramLauncher $launcher) {}
+
+    public function start(DriverStart $start, DriverEvents $events): RunningDriver
+    {
+        $program = new ProgramStart(self::PROGRAM, self::argumentsFor($start), $start->workingDirectory);
+        $connection = $this->launcher->launch($program);
+        $run = new StreamJsonRun($connection, $events);
+        $run->initialize();
+
+        return $run;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function argumentsFor(DriverStart $start): array
+    {
+        $session = $start->resumedSessionId
+            ->map(static fn (string $id): array => ['--resume', $id])
+            ->getOrElse(['--session-id', $start->newSessionId]);
+
+        return [...self::ARGUMENTS, '--model', $start->model, ...self::SETTINGS, ...$session];
+    }
+}

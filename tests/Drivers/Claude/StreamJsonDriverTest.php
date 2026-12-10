@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers\Claude;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\Enums\DriverExitReason;
+use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedProgram;
+use PhpOption\None;
+use PhpOption\Some;
+use Tests\Drivers\HeardEvents;
+
+#[Tests(StreamJsonDriver::class)]
+final class StreamJsonDriverTest extends EngineTestCase
+{
+    private const string SESSION = '00000000-0000-4000-8000-000000000001';
+
+    public function test_two_turns_are_answered_and_a_third_is_stopped(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $events = new HeardEvents();
+        $driver = new StreamJsonDriver($program);
+
+        $run = $driver->start(new DriverStart('haiku', '/work', None::create(), self::SESSION), $events);
+        $run->send('Reply with exactly the word: apple');
+        $run->send('Reply with exactly the word: banana');
+        $run->send('Count slowly from 1 to 200, one number per line.');
+        $run->stop();
+        $run->stop();
+
+        $this->assertSame(['apple', 'apple', 'banana', 'banana'], array_slice($events->texts, 0, 4));
+        $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted, DriverOutputType::TurnFailed], $events->turnEnds);
+        $this->assertSame([DriverExitReason::Stopped], $events->exits);
+    }
+
+    public function test_a_resumed_session_starts_with_resume(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $driver = new StreamJsonDriver($program);
+        $driver->start(new DriverStart('haiku', '/work', None::create(), self::SESSION), new HeardEvents());
+
+        $driver->start(new DriverStart('haiku', '/work', new Some(self::SESSION), 'unused'), new HeardEvents());
+
+        $this->assertSame(['--resume', self::SESSION], array_slice($program->launches[1]->arguments, -2));
+    }
+}

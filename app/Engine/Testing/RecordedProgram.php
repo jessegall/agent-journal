@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Testing;
+
+use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\ProgramStart;
+use PHPUnit\Framework\Assert;
+
+/**
+ * A program played from a real, sanitized recording: each launch takes the recording's next generation, checks the
+ * arguments it was started with, and answers each line written with the recorded output.
+ */
+final class RecordedProgram implements ProgramLauncher
+{
+    /**
+     * @var list<ProgramStart>
+     */
+    public array $launches = [];
+
+    /**
+     * @var array<string, list<array{direction: string, line: string}>>
+     */
+    private array $generations = [];
+
+    /**
+     * @param  list<array{direction: string, generation: string, line: string}>  $recording
+     */
+    public function __construct(array $recording)
+    {
+        foreach ($recording as $entry) {
+            $this->generations[$entry['generation']][] = ['direction' => $entry['direction'], 'line' => $entry['line']];
+        }
+    }
+
+    public static function fromFile(string $path): self
+    {
+        $lines = array_filter(explode("\n", (string) file_get_contents($path)));
+        $recording = array_map(static fn (string $line): array => json_decode($line, true, flags: JSON_THROW_ON_ERROR), $lines);
+
+        return new self(array_values($recording));
+    }
+
+    public function launch(ProgramStart $start): ProgramConnection
+    {
+        $this->launches[] = $start;
+        $generation = array_shift($this->generations) ?? Assert::fail('The recording holds no more launches.');
+        $arguments = json_decode($generation[0]['line'], true, flags: JSON_THROW_ON_ERROR);
+        Assert::assertSame($arguments, $start->arguments, 'The program was started with other arguments than recorded.');
+
+        return new RecordedConnection(array_slice($generation, 1));
+    }
+}
