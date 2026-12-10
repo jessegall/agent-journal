@@ -12,8 +12,10 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Fixtures\PageLayoutBase\Pages\BarePage;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -37,6 +39,8 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         'SetupPageLayout' => SetupPageLayout::class,
     ];
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string|null  $root  the folder the pages' paths start from, the project when none
      * @param  list<string>|null  $coreSources  the folders of the page objects of the core's pages, app when none
@@ -55,8 +59,8 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         return [
             $root.'/app',
             $root.'/resources/js',
-            ...DomainFileReader::pathsMatching($root.'/domain/*/src'),
-            ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),
+            ...self::pathsMatching($root.'/domain/*/src'),
+            ...self::pathsMatching($root.'/domain/*/resources/js'),
         ];
     }
 
@@ -224,5 +228,54 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         $class = array_values($matches)[0]['name'];
 
         return ParsedFile::extendsType($class, $base) ? null : "{$path}: {$class} does not extend {$base}";
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Pages of one kind extend one base page: a Vue page that draws a kind's layout is rendered by a page object that
+     * extends the base page sending that layout's configuration.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void
+            {
+                $root = dirname(__DIR__, 2).'/Fixtures/PageLayoutBase';
+
+                $expected = [
+                    $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, SetupStepPageLayout::class),
+                    $this->unrenderedFault('resources/js/pages/demo/Unknown.vue', 'demo/Unknown'),
+                ];
+                $actual = $this->fixtureFaults($root, [$root.'/Pages'], [$root.'/resources', $root.'/Pages']);
+                $this->assertSame(
+                    $expected,
+                    $actual,
+                );
+            }
+
+            /**
+             * @param  list<string>  $coreSources  the folders of the page objects of the core's pages
+             * @param  list<string>  $paths  the folders of the pages and of the page objects
+             * @return list<string>
+             */
+            private function fixtureFaults(string $root, array $coreSources, array $paths): array
+            {
+                $validator = new PageLayoutBaseValidator($root, $coreSources);
+
+                return $validator->validate(ArchitectureTester::findingsByFile($validator, $paths));
+            }
+
+            private function unrenderedFault(string $path, string $component): string
+            {
+                return "{$path}: no page object renders {$component}";
+            }
+
+            private function unextendedFault(string $path, string $page, string $base): string
+            {
+                return "{$path}: {$page} does not extend {$base}";
+            }
+        };
     }
 }

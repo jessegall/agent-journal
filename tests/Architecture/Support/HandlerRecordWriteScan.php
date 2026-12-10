@@ -16,10 +16,14 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The places a handler or support class writes a record by hand instead of through the model's own transition: a bulk
@@ -45,6 +49,8 @@ final readonly class HandlerRecordWriteScan extends ArchitectureValidator
     public const string COLUMN_WRITE = 'sets a model column and saves it: name the change as a model transition';
 
     public const string INLINE_WRITE = 'yields child commands and also writes a record inline: yield a command for it';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -240,11 +246,59 @@ final readonly class HandlerRecordWriteScan extends ArchitectureValidator
 
         return $faults;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no handler or support class writes a record itself', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => 'bulk-changes columns through a model query: call each record\'s own transition'], ['line' => 24, 'fault' => 'sets a model column and saves it: name the change as a model transition'], ['line' => 31, 'fault' => 'yields child commands and also writes a record inline: yield a command for it']]), new FixtureCase('a bulk change a saved column and a write after a yield are found and the rest are not', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => HandlerRecordWriteScan::BULK_WRITE], ['line' => 24, 'fault' => HandlerRecordWriteScan::COLUMN_WRITE], ['line' => 31, 'fault' => HandlerRecordWriteScan::INLINE_WRITE]])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A command handler changes records only through each record's own model transition and the child commands it
+     * yields: never a bulk change of columns through a query, a column set and saved by hand, or a write after the
+     * children of a composing handler. A support class writes no record at all.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/HandlerRecordWrites/WritingHandler.php';
+
+            /**
+             * The folders a command handler or a support class lives in.
+             */
+            private const string HANDLER_OR_SUPPORT = '#/(Commands|Support)/#';
+
+            #[TimeLimit(seconds: 20, reason: 'A cold run, after the scan changed, reads every handler and support class once.')]
+            public function test_no_handler_or_support_class_writes_a_record_itself(): void
+            {
+                $files = array_filter(DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]), self::isHandlerOrSupport(...));
+                $faults = ArchitectureTester::findingsByFile(HandlerRecordWriteScan::class, array_values($files));
+
+                $this->assertNoResults(array_filter($faults));
+            }
+
+            public function test_a_bulk_change_a_saved_column_and_a_write_after_a_yield_are_found_and_the_rest_are_not(): void
+            {
+                $faults = ArchitectureTester::findings(HandlerRecordWriteScan::class, [base_path(self::FIXTURE)]);
+
+                $this->assertSame([
+                    ['line' => 17, 'fault' => HandlerRecordWriteScan::BULK_WRITE],
+                    ['line' => 24, 'fault' => HandlerRecordWriteScan::COLUMN_WRITE],
+                    ['line' => 31, 'fault' => HandlerRecordWriteScan::INLINE_WRITE],
+                ], $faults);
+            }
+
+            private static function isHandlerOrSupport(string $path): bool
+            {
+                return preg_match(self::HANDLER_OR_SUPPORT, $path) === 1;
+            }
+        };
     }
 }

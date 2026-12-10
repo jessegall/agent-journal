@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
+use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every concrete class of a Data or Values namespace, with the folder word it sits under, so a test can ask whether
@@ -22,6 +27,8 @@ final readonly class DataClassScan extends ArchitectureValidator
     private const array FOLDERS = ['Data', 'Values'];
 
     private const array SUPPORT_FOLDERS = ['Attributes', 'Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers', 'Pipes'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -70,11 +77,63 @@ final readonly class DataClassScan extends ArchitectureValidator
 
         return in_array($next, self::SUPPORT_FOLDERS, true);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a plain class in a data folder and any class in a values folder are named', ['tests/Fixtures/DataClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Data\LabelDto', 'folder' => 'Data'], ['line' => 10, 'class' => 'Tests\Fixtures\DataClasses\Data\PlainLabel', 'folder' => 'Data'], ['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Values\OldLabel', 'folder' => 'Values']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Value objects are Spatie data classes in their subject's Data folder: no Values folder is kept, and every
+     * concrete class of a Data folder extends Dto, Data or Resource, a builder of a Data class aside.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_plain_class_in_a_data_folder_and_any_class_in_a_values_folder_are_named(): void
+            {
+                $this->assertSame(
+                    [
+                        'Tests\\Fixtures\\DataClasses\\Data\\PlainLabel',
+                        'Tests\\Fixtures\\DataClasses\\Values\\OldLabel',
+                    ],
+                    self::faultsIn([base_path('tests/Fixtures/DataClasses')]),
+                );
+            }
+
+            public function test_every_data_class_is_a_spatie_class_and_no_values_folder_is_left(): void
+            {
+                $this->assertNoResults(self::faultsIn([app_path(), ...DomainFileReader::domainCode()]));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(DataClassScan::class, $folders) as $findings) {
+                    foreach ($findings as $finding) {
+                        if ($finding['folder'] === 'Values' || ! Reflector::matchesType($finding['class'], BaseData::class)) {
+                            $faults[] = $finding['class'];
+                        }
+                    }
+                }
+
+                sort($faults);
+
+                return $faults;
+            }
+        };
     }
 }

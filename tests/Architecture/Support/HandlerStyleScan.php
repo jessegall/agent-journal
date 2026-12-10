@@ -41,6 +41,8 @@ final readonly class HandlerStyleScan extends ArchitectureValidator
 
     public const string PASSED_DEFAULT = 'handler-passed-default';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-style-2';

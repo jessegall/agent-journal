@@ -19,10 +19,10 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\EventCallScan;
 use Tests\Architecture\Support\EventRole;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every place the code sends an event, against each event's expected builders: a migrated row fact is raised only by
@@ -54,6 +54,8 @@ final readonly class EventOwnerValidator extends ArchitectureValidator
      * The kinds of property a migrated fact may not hold, since it is released after the command ends.
      */
     private const array UNSERIALIZABLE = [Model::class, Container::class, Closure::class];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -372,10 +374,13 @@ final readonly class EventOwnerValidator extends ArchitectureValidator
     {
         return substr((string) strrchr('\\'.$class, '\\'), 1);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every event is sent only by its expected owners', ['tests/Fixtures/EventProducers'], ['tests/Fixtures/EventProducers/Handlers/FinishFixtureHandler.php:21 FinishFixtureHandler::handle sends FixtureFinished through ->dispatch(), a migrated fact: only FixtureTask::finish raises it, and the bus releases it', 'tests/Fixtures/EventProducers/Handlers/ReplyFixtureHandler.php:24 ReplyFixtureHandler::handle sends FixtureChanged through ->afterCommit(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Models/FixtureTask.php:43 FixtureTask::announce sends FixtureChanged through ->dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/OtherSender.php:20 OtherSender::byFacadeAlias sends FixtureChanged through Event::dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/OtherSender.php:26 OtherSender::byVariable sends FixtureChanged through ->dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/OtherSender.php:31 OtherSender::byFactory sends FixtureChanged through ->dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/YieldingSender.php:31 YieldingSender::send sends FixtureChanged through ->afterCommit(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/YieldingSender.php:27 YieldingSender::send sends FixtureChanged through yield: only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/YieldingSender.php:29 YieldingSender::send sends FixtureChanged through yield from: only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'FixtureHeld: its property $task holds a Tests\Fixtures\EventProducers\Models\FixtureTask, which a queued fact cannot carry']), new FixtureCase('the fixtures break the expected owners where they should', ['tests/Fixtures/EventProducers'], ['tests/Fixtures/EventProducers/Handlers/FinishFixtureHandler.php:21 FinishFixtureHandler::handle sends FixtureFinished through ->dispatch(), a migrated fact: only FixtureTask::finish raises it, and the bus releases it', 'tests/Fixtures/EventProducers/Handlers/ReplyFixtureHandler.php:24 ReplyFixtureHandler::handle sends FixtureChanged through ->afterCommit(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Models/FixtureTask.php:43 FixtureTask::announce sends FixtureChanged through ->dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/OtherSender.php:20 OtherSender::byFacadeAlias sends FixtureChanged through Event::dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/OtherSender.php:26 OtherSender::byVariable sends FixtureChanged through ->dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/OtherSender.php:31 OtherSender::byFactory sends FixtureChanged through ->dispatch(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/YieldingSender.php:31 YieldingSender::send sends FixtureChanged through ->afterCommit(): only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/YieldingSender.php:27 YieldingSender::send sends FixtureChanged through yield: only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'tests/Fixtures/EventProducers/Senders/YieldingSender.php:29 YieldingSender::send sends FixtureChanged through yield from: only tests/Fixtures/EventProducers/Senders/Forwarder.php send it', 'FixtureHeld: its property $task holds a Tests\Fixtures\EventProducers\Models\FixtureTask, which a queued fact cannot carry'])];
     }

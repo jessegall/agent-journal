@@ -20,6 +20,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class InlineIfConditions extends RefactorTool
 {
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [$this->fold(...)];

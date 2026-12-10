@@ -18,13 +18,15 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class HandlerJobDispatchScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return self::class;
@@ -84,10 +86,13 @@ final readonly class HandlerJobDispatchScan extends ArchitectureValidator
             && $job->class instanceof Name
             && ParsedFile::matchesType($job->class->toString(), ShouldQueue::class);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a dispatcher and a direct job dispatch are found', ['tests/Fixtures/HandlerJobs/Commands/StopSessionHandler.php'], [13, 17])];
     }

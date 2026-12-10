@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EndTaskStartWait;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
@@ -14,7 +14,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 /**
  * Ends the wait, in whichever project its task is.
  */
-final readonly class EndTaskStartWaitHandler implements CommandHandler
+final readonly class EndTaskStartWaitHandler extends TaskCommandHandler
 {
     /**
      * @param  TaskResolver<Task>  $task

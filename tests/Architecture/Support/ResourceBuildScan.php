@@ -24,6 +24,8 @@ final readonly class ResourceBuildScan extends ArchitectureValidator
 {
     private const array BUILDING_METHODS = ['from', 'collect', 'factory'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resource-build-1';

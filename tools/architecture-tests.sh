@@ -9,7 +9,7 @@ main() {
     start_progress "$progress"
     follow_progress "$progress" &
     follower=$!
-    walk_rules "$walkers"
+    walk_rules "$walkers" || stop_run "$follower"
     run_tests "$times" "$@"
     status=$?
     kill "$follower" 2>/dev/null
@@ -37,6 +37,13 @@ run_tests() {
     shift
     php artisan test --parallel --processes=6 --runner='Tests\Support\Parallel\CrashTolerantParallelRunner' \
         --log-junit="$times" "$@"
+}
+
+# A walk that failed leaves the facts incomplete, so no test runs on them.
+stop_run() {
+    kill "$1" 2>/dev/null
+    echo "The architecture walk failed: no test runs."
+    exit 1
 }
 
 # The ten slowest tests of the run, from the timing log.

@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
+use App\Support\Values\Contracts\StringValue;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every X::fromString($object->property) call: what StringValueWrapTest reads to find a property that should hold its
@@ -22,6 +27,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class StringValueWrapScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'string-value-wraps-2';
@@ -57,11 +64,62 @@ final readonly class StringValueWrapScan extends ArchitectureValidator
 
         return ['line' => $call->getStartLine(), 'class' => $class];
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a property wrapped in its string value is found and plain text is not', ['tests/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']]), new FixtureCase('no caller wraps a property in its string value', ['tests/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A model column or a Data property that holds a string value, such as a profile key, is typed as it through a cast,
+     * so no caller wraps it with fromString() where it is read.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/StringValueWraps';
+
+            public function test_a_property_wrapped_in_its_string_value_is_found_and_plain_text_is_not(): void
+            {
+                $this->assertSame([self::FIXTURES.'/NoteKeyWrap.php:16'], self::wrapsIn([base_path(self::FIXTURES)]));
+            }
+
+            public function test_no_caller_wraps_a_property_in_its_string_value(): void
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults(self::wrapsIn($folders), 'Type the property as its value object through a cast.');
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function wrapsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(StringValueWrapScan::class, $folders) as $path => $findings) {
+                    foreach ($findings as $finding) {
+                        if (Reflector::extendsType($finding['class'], StringValue::class)) {
+                            $relativePath = str_replace(base_path().'/', '', $path);
+                            $found[] = $relativePath.':'.$finding['line'];
+                        }
+                    }
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

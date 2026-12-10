@@ -36,6 +36,8 @@ use UnitEnum;
  */
 final class MergeCommands extends RefactorTool implements TakesArguments
 {
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, array{replacement: string, template: list<string>, imports: list<string>}>  $merges
      */

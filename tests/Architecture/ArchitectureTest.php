@@ -7,6 +7,10 @@ namespace Tests\Architecture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RefactorTools;
 
 /**
  * Every architecture rule that judges the project itself, each read from the architecture tester's one walk, which
@@ -14,12 +18,22 @@ use Tests\Architecture\Engine\ArchitectureValidator;
  */
 final class ArchitectureTest extends TestCase
 {
+    // Some rules' own tests read the schema, as their old test classes did.
+    use RefreshHookDatabase;
+
     /**
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_project_keeps_the_rule(string $validator): void
     {
+        // A rule with tests of its own judges the project there, against more than its facts.
+        if (ArchitectureTester::validatorFor($validator)->tests() !== null) {
+            $this->addToAssertionCount(1);
+
+            return;
+        }
+
         $findings = ArchitectureTester::findingsOf($validator);
 
         $this->assertNoResults($findings, ArchitectureTester::messageOf($validator));
@@ -29,9 +43,22 @@ final class ArchitectureTest extends TestCase
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
+    #[TimeLimit(seconds: 60, reason: 'A rule\'s own tests may judge the whole project the way its old test class did.')]
+    public function test_the_rule_s_own_tests_pass(string $validator): void
+    {
+        $tests = ArchitectureTester::validatorFor($validator)->tests();
+        $failures = $tests === null ? [] : $tests->failures();
+
+        $this->assertSame([], $failures, ArchitectureTester::messageOf($validator));
+    }
+
+    /**
+     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     */
+    #[DataProvider('validators')]
     public function test_the_rule_finds_exactly_what_its_fixtures_hold(string $validator): void
     {
-        foreach (ArchitectureTester::fixtureCasesOf($validator) as $case) {
+        foreach (ArchitectureTester::fixturesOf($validator) as $case) {
             $judge = $case->judge ?? ArchitectureTester::validatorFor($validator);
             $found = $judge->validate(ArchitectureTester::findingsByFile($judge, self::absolutePaths($case->paths)));
 
@@ -47,7 +74,7 @@ final class ArchitectureTest extends TestCase
     {
         $tool = ArchitectureTester::validatorFor($validator)->fixingTool();
 
-        foreach (ArchitectureTester::fixtureCasesOf($validator) as $case) {
+        foreach (ArchitectureTester::fixturesOf($validator) as $case) {
             if ($tool === null || $case->leftAfterTool === null) {
                 continue;
             }
@@ -58,6 +85,29 @@ final class ArchitectureTest extends TestCase
         }
 
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * @param  class-string<RefactorTool>  $tool
+     */
+    #[DataProvider('tools')]
+    #[TimeLimit(seconds: 60, reason: 'A tool\'s own tests run it over whole trees of fixture files.')]
+    public function test_the_tool_s_own_tests_pass(string $tool): void
+    {
+        $tests = $tool::tests();
+        $failures = $tests === null ? [] : $tests->failures();
+
+        $this->assertSame([], $failures);
+    }
+
+    /**
+     * @return iterable<string, array{class-string<RefactorTool>}>
+     */
+    public static function tools(): iterable
+    {
+        foreach (RefactorTools::ALL as $name => $tool) {
+            yield $name => [$tool];
+        }
     }
 
     /**

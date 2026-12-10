@@ -12,7 +12,6 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\Closure;
-use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -37,6 +36,8 @@ use Tools\Refactoring\PHP\Support\TreeTypes;
  */
 final class NameClosures extends RefactorTool implements TakesArguments
 {
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, list<int>>  $locations  the flagged lines, by file path from the project
      * @param  array<string, string>  $names  the name chosen for each, by "file:line"
@@ -207,8 +208,8 @@ final class NameClosures extends RefactorTool implements TakesArguments
      */
     private static function loopAt(array $statements, int $line): Expr\CallLike|null
     {
-        foreach (new NodeFinder()->findInstanceOf($statements, Expr\BinaryOp::class) as $condition) {
-            $isCondition = $condition instanceof Expr\BinaryOp\BooleanAnd || $condition instanceof Expr\BinaryOp\BooleanOr;
+        foreach (new NodeFinder()->findInstanceOf($statements, BinaryOp::class) as $condition) {
+            $isCondition = $condition instanceof BinaryOp\BooleanAnd || $condition instanceof BinaryOp\BooleanOr;
 
             foreach ($isCondition ? [$condition->left, $condition->right] : [] as $side) {
                 $side = $side instanceof Expr\BooleanNot ? $side->expr : $side;
@@ -465,5 +466,4 @@ final class NameClosures extends RefactorTool implements TakesArguments
             default => null,
         };
     }
-
 }

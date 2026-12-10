@@ -29,6 +29,8 @@ final readonly class AgentTextToolNameValidator extends ArchitectureValidator
         'app/Api/Connections/RunProjectCommandPayload.php',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'agent-text-tool-names:1';

@@ -17,6 +17,8 @@ final class BreakLongCalls extends RefactorTool
 {
     private const int LIMIT = 120;
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [$this->breakLines(...)];

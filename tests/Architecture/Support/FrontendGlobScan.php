@@ -10,6 +10,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<string> */
 final readonly class FrontendGlobScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'frontend-import-glob';

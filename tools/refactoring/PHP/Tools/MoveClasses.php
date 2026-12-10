@@ -25,6 +25,8 @@ final class MoveClasses extends RefactorTool implements TakesArguments
      */
     private const string EVERY_CLASS = '\\*';
 
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, string>  $moves  old full class name to new full class name
      */

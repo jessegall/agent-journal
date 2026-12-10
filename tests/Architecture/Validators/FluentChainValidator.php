@@ -8,8 +8,8 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A public method of a fluent class that hands back another fluent class switches the chain's subject, and a verb
@@ -31,6 +31,8 @@ final readonly class FluentChainValidator extends ArchitectureValidator
      * Verbs that carry a subject's word as the scope verb of that subject itself.
      */
     private const array SCOPE_VERBS = ['runTestHost', 'testHost'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -144,10 +146,13 @@ final readonly class FluentChainValidator extends ArchitectureValidator
             ->map(fn (DeclaredType $type) => $type->className())
             ->getOrElse(null);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
     }

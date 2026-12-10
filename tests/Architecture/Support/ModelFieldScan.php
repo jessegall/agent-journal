@@ -32,6 +32,8 @@ final readonly class ModelFieldScan extends ArchitectureValidator
 
     private const string WHOLE_MODEL = '*';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-field-2';

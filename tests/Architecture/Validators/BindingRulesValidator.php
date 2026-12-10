@@ -6,14 +6,19 @@ namespace Tests\Architecture\Validators;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
+use App\Processes\ShellCommandParser;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\BindingDefinition;
 use Tests\Architecture\Support\BindingRuleValidator;
 use Tests\Architecture\Support\NamespacesDeclared;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
+use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -36,6 +41,8 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
      * whose scoped store Core's provider binds, so they are per-request wherever the provider is not judged.
      */
     private const array PER_REQUEST_VALUES = [ActorReference::class, CurrentActor::class];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -285,5 +292,101 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
     private static function exists(string $name): bool
     {
         return ParsedFile::isLoadable($name) && ! ParsedFile::reflectionOf($name)->isTrait();
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The bindings the code states are sound, Core's parser comes from Processes, and only the authentication sites
+     * set who acts in a request. Closures in providers are not judged.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            use RefreshHookDatabase;
+
+            /**
+             * The files that may name the actor store or set the actor: the store and its contracts, the middleware that
+             * authenticate a request, the engine pass, the actor provider, the share bridge, and the consoles and
+             * listeners that act as the owner or the system.
+             */
+            private const array ACTOR_SITES = [
+                'app/Actors/ActorStore.php',
+                'app/Providers/ActorsServiceProvider.php',
+                'app/Actors/Contracts/CurrentActor.php',
+                'app/Actors/Contracts/CurrentActorSetter.php',
+                'app/Http/Middleware/Agents/AuthenticateAgent.php',
+                'app/Http/Agents/AgentActorScope.php',
+                'app/Bus/ConsoleOwner.php',
+                'app/Bus/JournalCommandDispatcher.php',
+                'app/Http/Middleware/Support/AuthenticateUser.php',
+                'app/States/Engine/Engine/EnginePass.php',
+                'app/Skills/Listeners/RefreshOnSkillsChanged.php',
+                'app/Profiles/BuiltInStartProfiles.php',
+            ];
+
+            /**
+             * The files that compose the application and may register assignable record types and actor types: the contract,
+             * the registry, Core's composition root, its area providers, and the domain foundation.
+             */
+            private const array ASSIGNMENT_REGISTRATION_SITES = [
+                'app/Assignments/Contracts/AssignmentRegistration.php',
+                'app/Assignments/AssignmentRegistry.php',
+                'app/Providers/AssignmentsServiceProvider.php',
+                'app/Providers/AgentsServiceProvider.php',
+                'app/Providers/AccessServiceProvider.php',
+                'app/Providers/CommunicationServiceProvider.php',
+                'app/Providers/CoreServiceProvider.php',
+                'app/Domains/Bootstrappers/AssignableRecordsBootstrapper.php',
+            ];
+
+            public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void
+            {
+                $fixtures = base_path('tests/Fixtures/Bindings');
+                $owners = [
+                    PublicOwner::core(),
+                    new PublicOwner('Plans', 'Tests\Fixtures\Bindings\Plans'),
+                    new PublicOwner('Tasks', 'Tests\Fixtures\Bindings\Tasks'),
+                ];
+
+                $validator = new BindingRulesValidator();
+                $violations = BindingRulesValidator::judge(
+                    $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, [$fixtures])),
+                    $owners,
+                );
+
+                $actual = array_map(
+                    fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
+                    $violations,
+                );
+                $this->assertSame([
+                    ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
+                    ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
+                    ['PlansServiceProvider.php', 19, 'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver'],
+                    ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
+                    ['PlanCount.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
+                ], $actual);
+            }
+
+            public function test_cores_parser_is_the_shell_parser(): void
+            {
+                $this->assertInstanceOf(ShellCommandParser::class, $this->app->make(ShellCommandParserContract::class));
+            }
+
+            /**
+             * The uses of the names in files of app, bootstrap and routes other than the sites.
+             *
+             * @param  list<string>  $names
+             * @param  list<string>  $sites
+             * @return list<string>
+             */
+            private static function usesOutside(array $names, array $sites): array
+            {
+                $uses = ArchitectureTester::findingsOf(NamesOutsideSitesValidator::class);
+
+                return NamesOutsideSitesValidator::outside($uses, $names, $sites);
+            }
+        };
     }
 }

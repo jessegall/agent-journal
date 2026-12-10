@@ -8,7 +8,6 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\FrontendTextScan;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -38,6 +37,8 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
 
     private const array SKIPPED_PATH_PARTS = ['/generated/', '.test.', '/node_modules/'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'screen-texts:1';
@@ -53,8 +54,8 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
         return [
             base_path('resources/js'),
             base_path('app'),
-            ...DomainFileReader::domainCode(),
-            ...DomainFileReader::domainFolders('resources/js'),
+            ...self::domainCode(),
+            ...self::domainFolders('resources/js'),
         ];
     }
 

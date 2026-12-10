@@ -13,6 +13,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class DirectFileSites extends RefactorTool
 {
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

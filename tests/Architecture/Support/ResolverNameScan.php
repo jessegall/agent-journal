@@ -15,10 +15,14 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\UnionType;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Each page property filled by #[DataResolver(...)], with whether the resolver is named, with DataResolver at its end, for
@@ -43,6 +47,8 @@ final readonly class ResolverNameScan extends ArchitectureValidator
     private const string QUESTION_OPENING = '/^(is|has|can)(?=[A-Z])/';
 
     private const array LAZY_TYPES = ['Lazy', 'ClosureLazy', 'InertiaLazy', 'InertiaDeferred'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -200,11 +206,71 @@ final readonly class ResolverNameScan extends ArchitectureValidator
 
         return '';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a misnamed resolver is listed and a fitting or shared one is not', ['tests/Fixtures/ResolverNames', 'tests/Fixtures/ResolverNames/Http/Pages/NotePages.php'], [['line' => 11, 'resolver' => 'NoteTextDataResolver', 'fits' => true, 'expected' => 'TextDataResolver or NoteTextDataResolver'], ['line' => 14, 'resolver' => 'RecordsDataResolver', 'fits' => true, 'expected' => 'RecordsDataResolver'], ['line' => 17, 'resolver' => 'ChatNoteHistoryDataResolver', 'fits' => false, 'expected' => 'HistoryDataResolver or NoteHistoryDataResolver'], ['line' => 20, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'CountDataResolver'], ['line' => 26, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'TotalDataResolver']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A resolver that fills one property of a page is named for what it fills, the property's type or its name; one that
+     * fills more than one property is shared and named for what they share.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_every_resolver_is_named_for_what_it_fills(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults($this->faultsIn($folders), 'Rename the resolver for what it fills: ');
+            }
+
+            public function test_a_misnamed_resolver_is_listed_and_a_fitting_or_shared_one_is_not(): void
+            {
+                $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverNames')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+                $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:17'], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $uses = [];
+
+                foreach (ArchitectureTester::findingsInFolders(ResolverNameScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $uses[$result['resolver']][] = [str_replace(base_path().'/', '', $path), $result];
+                    }
+                }
+
+                $faults = [];
+
+                foreach ($uses as $resolver => $locations) {
+                    $isShared = count($locations) > 1;
+
+                    foreach ($locations as [$path, $result]) {
+                        if (! $result['fits'] && ! $isShared) {
+                            $faults[] = "{$path}:{$result['line']}\t{$resolver} fills it: name it {$result['expected']}";
+                        }
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

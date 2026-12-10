@@ -27,6 +27,8 @@ final class DispatchToYield extends RefactorTool
 {
     private const array DISPATCHER_PROPERTIES = ['events', 'dispatcher', 'bus', 'commands'];
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

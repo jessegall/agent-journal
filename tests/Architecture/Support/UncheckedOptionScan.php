@@ -12,10 +12,13 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds the optional resolver properties whose option is only ever read with get(): the class never asks whether the
@@ -25,6 +28,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class UncheckedOptionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'unchecked-option-1';
@@ -130,11 +135,71 @@ final readonly class UncheckedOptionScan extends ArchitectureValidator
 
         return $isProperty && $expression->name->toString() === 'resolve';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('an option only read with get is found and a checked one passes', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there']), new FixtureCase('no class reads an optional resolver only with get', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * An optional resolver is one whose class asks whether the record is there. A class that only reads the option with
+     * get() treats the record as always there, so the resolver is a plain one and #[Optional] goes.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/UncheckedOptions';
+
+            public function test_an_option_only_read_with_get_is_found_and_a_checked_one_passes(): void
+            {
+                $found = self::findingsIn([base_path(self::FIXTURES)]);
+
+                $this->assertSame([self::fixtureFinding('UncheckedNoteReader.php', 'note')], $found);
+            }
+
+            public function test_no_class_reads_an_optional_resolver_only_with_get(): void
+            {
+                $this->assertNoResults(self::findingsIn([app_path(), ...DomainFileReader::domainCode()]));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function findingsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(UncheckedOptionScan::class, $folders) as $path => $faults) {
+                    foreach ($faults as $fault) {
+                        $found[] = self::relativeOf($path).': '.$fault;
+                    }
+                }
+
+                sort($found);
+
+                return $found;
+            }
+
+            private static function relativeOf(string $path): string
+            {
+                $root = base_path().'/';
+
+                return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+            }
+
+            private static function fixtureFinding(string $file, string $option): string
+            {
+                return self::FIXTURES."/{$file}: ".UncheckedOptionScan::faultOf($option);
+            }
+        };
     }
 }

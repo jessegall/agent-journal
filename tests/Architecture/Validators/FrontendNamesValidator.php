@@ -7,7 +7,6 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\ProjectNames;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -44,6 +43,8 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
     private const string PARAMETER_PREFIX = '/^(?:@[\w$.]+(?:\([^)]*\))?\s*|(?:public|private|protected|readonly|override)\s+)/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'frontend-names:1';
@@ -56,7 +57,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
     public function paths(): array
     {
-        return [base_path('resources/js'), ...DomainFileReader::domainFolders('resources/js')];
+        return [base_path('resources/js'), ...self::domainFolders('resources/js')];
     }
 
     public function codeFiles(): array

@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Support\Reflection\Reflector;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\ResponseFactory;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each Inertia render entry point a file holds: Inertia::render, Route::inertia, inertia() and a ResponseFactory's
@@ -22,6 +28,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class PageDeclarationScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-renders-1';
@@ -131,11 +139,110 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
 
         return self::typesFactory($promoted, $name);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a render is caught', ['tests/Fixtures/DeclaredPages'], [['line' => 16, 'type' => 'render', 'detail' => '']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Every page is rendered by the controller of a page route; nothing else renders one.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * How a page past the declarations is put right, shown with every finding.
+             */
+            private const string HOW_TO_FIX = 'Render the page from the controller of a page route in its owner\'s route file.';
+
+            /**
+             * The one render allowed beside the page routes' controllers: JournalController::renderPage, which every one calls.
+             */
+            private const array ALLOWED = [
+                'app/Http/Controllers/JournalController.php render',
+            ];
+
+            public function test_a_render_is_caught(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, [dirname(__DIR__, 2).'/Fixtures/DeclaredPages']) as $path => $findings) {
+                    foreach ($findings as $finding) {
+                        $found[] = [basename($path).":{$finding['line']}", $finding['type']];
+                    }
+                }
+
+                sort($found);
+
+                $this->assertSame([['FoundPage.php:16', 'render']], $found);
+            }
+
+            public function test_every_render_is_a_page_routes_controller(): void
+            {
+                $past = $this->pagesPastTheDeclarations();
+
+                $this->assertSame([], $past, self::HOW_TO_FIX."\n".implode("\n", $past));
+            }
+
+            /**
+             * Every finding outside its allowed place, as "path key", sorted with duplicates kept.
+             *
+             * @return list<string>
+             */
+            private function pagesPastTheDeclarations(): array
+            {
+                $entries = [];
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $allowed = [...self::ALLOWED, ...$this->pageRouteRenders()];
+
+                foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, $folders) as $path => $findings) {
+                    $relative = substr($path, strlen(base_path()) + 1);
+
+                    foreach ($findings as $finding) {
+                        $entry = "{$relative} {$finding['type']}";
+
+                        if (! in_array($entry, $allowed, true)) {
+                            $entries[] = $entry;
+                        }
+                    }
+                }
+
+                sort($entries);
+
+                return $entries;
+            }
+
+            /**
+             * The render of each page route's controller, as "path render": a controller renders its own page object.
+             *
+             * @return list<string>
+             */
+            private function pageRouteRenders(): array
+            {
+                $renders = [];
+
+                foreach ($this->app->make(Router::class)->getRoutes()->getRoutes() as $route) {
+                    $controller = $route->getControllerClass();
+
+                    $isPage = array_key_exists(DeclaredPageCatalogue::PAGE_MARK, $route->defaults);
+
+                    if ($isPage && $controller !== null && Reflector::isExistingClass($controller)) {
+                        $file = Reflector::of($controller)->fileName()->get();
+                        $renders[] = substr($file, strlen(base_path()) + 1).' render';
+                    }
+                }
+
+                return $renders;
+            }
+        };
     }
 }

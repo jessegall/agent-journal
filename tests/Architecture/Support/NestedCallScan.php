@@ -9,10 +9,14 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The calls of a file nested the ways the code refuses: a row read passed straight into another call, a call on a row
@@ -30,6 +34,8 @@ final readonly class NestedCallScan extends ArchitectureValidator
      * What an optional row answers to: a transform of the option, not an action on the row.
      */
     private const string OPTION_METHODS = '/^(map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -144,11 +150,62 @@ final readonly class NestedCallScan extends ArchitectureValidator
         return $node instanceof StaticCall && $node->name instanceof Node\Identifier
             && $node->name->toString() === 'query';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no call nests a record read or hangs on a call', ['tests/Fixtures/NestedCalls'], [['line' => 16, 'fault' => 'a row read passed straight into another call: bind it to a variable first'], ['line' => 21, 'fault' => 'a null-safe call on a call\'s result: bind the result, leave early when it is missing, then call'], ['line' => 26, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'], ['line' => 31, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)']]), new FixtureCase('a nested read a chained read and a call on a record read are listed and bound ones and subqueries are not', ['tests/Fixtures/NestedCalls'], [['line' => 16, 'fault' => 'a row read passed straight into another call: bind it to a variable first'], ['line' => 21, 'fault' => 'a null-safe call on a call\'s result: bind the result, leave early when it is missing, then call'], ['line' => 26, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'], ['line' => 31, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No row read is passed straight into another call or acted on in the same expression, and no null-safe call hangs on
+     * another call's result: the inner result is bound first, or the read and its action are one named method.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/NestedCalls';
+
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains when the scan cache is cold.')]
+            public function test_no_call_nests_a_record_read_or_hangs_on_a_call(): void
+            {
+                $this->assertNoResults($this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]));
+            }
+
+            public function test_a_nested_read_a_chained_read_and_a_call_on_a_record_read_are_listed_and_bound_ones_and_subqueries_are_not(): void
+            {
+                preg_match_all('#NestedCalls/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
+
+                $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+                $this->assertSame(
+                    ['PackageService:16', 'PackageService:21', 'PackageService:26', 'PackageService:31'],
+                    $actual,
+                );
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(NestedCallScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

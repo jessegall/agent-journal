@@ -22,9 +22,10 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A spread of a call to a method of the same class whose every return is an array of one and the same fixed key, declared
@@ -35,6 +36,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class SingleKeySpreadValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'single-key-spreads:1';
@@ -302,11 +305,53 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
 
         return $faults;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no caller spreads a method of one fixed key', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]]), new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A caller never spreads a method of its class that only ever gives one fixed key: it names the key and the method
+     * returns the value. SingleKeySpreadValidator lists every such spread.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Name the key at the caller and return only its value: ';
+
+            private const string FIXTURE = 'tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php';
+
+            public function test_no_caller_spreads_a_method_of_one_fixed_key(): void
+            {
+                $output = $this->validateOutput('app', 'domain', 'tools');
+
+                $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
+            }
+
+            public function test_a_literal_and_a_filled_one_key_array_are_listed_and_several_keys_are_not(): void
+            {
+                $output = $this->validateOutput(self::FIXTURE);
+
+                $this->assertStringContainsString(self::FIXTURE.':15', $output);
+                $this->assertStringContainsString(self::FIXTURE.':16', $output);
+                $this->assertStringNotContainsString(self::FIXTURE.':17', $output);
+            }
+
+            private function validateOutput(string ...$paths): string
+            {
+                $facts = self::validatorFindings(SingleKeySpreadValidator::class, array_values($paths));
+
+                return implode("\n", SingleKeySpreadValidator::faultsOf($facts));
+            }
+        };
     }
 }

@@ -19,7 +19,9 @@ final readonly class ModelCommandBoundaryValidator extends ArchitectureValidator
 
     private const string COMMAND_RECORDS = '/app/Shell/Models/';
 
-    private const string MODEL_FILE = '~/(?:app/[^/]+|domain/[^/]+/src)/Models/~';
+    private const string MODEL_FILE = '~^(?:app/[^/]+|domain/[^/]+/src)/Models/~';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -28,14 +30,14 @@ final readonly class ModelCommandBoundaryValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        $isModel = self::regexMatch(self::MODEL_FILE, $file->path) === 1;
+        // Matched from the project folder, which the container itself names app.
+        $path = substr($file->path, strlen(base_path()) + 1);
+        $isModel = self::regexMatch(self::MODEL_FILE, $path) === 1;
         $isRecord = str_contains($file->path, self::COMMAND_RECORDS);
 
         if (! $isModel || $isRecord || self::regexMatch(self::COMMAND_IMPORT, $file->code) !== 1) {
             return [];
         }
-
-        $path = substr($file->path, strlen(base_path()) + 1);
 
         return ["{$path}\timports from the bus or a Commands namespace"];
     }

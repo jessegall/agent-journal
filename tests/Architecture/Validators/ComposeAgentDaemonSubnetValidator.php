@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators;
 
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The agent daemon hands each session network a small subnet from an address range of its own, so many sessions can
@@ -19,6 +19,8 @@ use Tests\Architecture\Engine\FixtureCase;
 final readonly class ComposeAgentDaemonSubnetValidator extends ArchitectureValidator
 {
     private const string SUBNETS_FLAG = '--default-address-pool=';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -49,10 +51,13 @@ final readonly class ComposeAgentDaemonSubnetValidator extends ArchitectureValid
     {
         return 'Give the agent daemon its own --default-address-pool in compose.yaml.';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('an agent daemon on the default ranges is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-default-subnets.yaml'], ['agent-docker names no address range of its own'])];
     }

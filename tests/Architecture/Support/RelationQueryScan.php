@@ -9,10 +9,13 @@ use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What a file says about relations: "relation:name" for each relation method a model declares, and "query:name" for
@@ -32,6 +35,8 @@ final readonly class RelationQueryScan extends ArchitectureValidator
      * The calls that build or run a query on what a relation call gives.
      */
     private const string QUERY_CALL = '/^(where\w*|orWhere\w*|find\w*|first\w*|get|sole|exists|doesntExist|count|sum|max|min|avg|value|pluck|select|latest|oldest|orderBy\w*|limit|take|skip|with\w*|has\w*|create\w*|update\w*|delete|insert\w*|save\w*|lock\w*|locked|cursor|chunk\w*|each\w*|paginate|keys)$/';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -94,11 +99,95 @@ final readonly class RelationQueryScan extends ArchitectureValidator
 
         return $queries;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no class queries a relation outside its model', ['tests/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Fixtures/RelationQueries'], ['query:lines', 'relation:lines'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Only a model queries its relations: other code reads a loaded relation as a property or calls a method of the model,
+     * such as one of its generated relation traits ($chat->getMessage($id)). It fails on every place it finds.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/RelationQueries';
+
+            public function test_a_query_on_a_relation_outside_its_model_is_found_and_the_query_inside_the_model_is_not(): void
+            {
+                $expected = ['tests/Fixtures/RelationQueries/Readers/NoteReader.php: queries the relation lines'];
+
+                $this->assertSame($expected, array_keys(self::findingsIn([base_path(self::FIXTURES)])));
+            }
+
+            public function test_no_class_queries_a_relation_outside_its_model(): void
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults(self::findingsIn($folders));
+            }
+
+            /**
+             * Every finding as "path: queries the relation name".
+             *
+             * @param  list<string>  $folders
+             * @return array<string, int>
+             */
+            public static function findingsIn(array $folders): array
+            {
+                $factsByFile = ArchitectureTester::findingsInFolders(RelationQueryScan::class, $folders);
+                $relations = self::relationsIn($factsByFile);
+                $found = [];
+
+                foreach ($factsByFile as $path => $facts) {
+                    foreach ($facts as $fact) {
+                        [$type, $name] = explode(':', $fact, 2);
+
+                        if ($type === 'query' && isset($relations[$name])) {
+                            $found[self::relativeOf($path).": queries the relation {$name}"] = 1;
+                        }
+                    }
+                }
+
+                ksort($found);
+
+                return $found;
+            }
+
+            /**
+             * @param  array<string, list<string>>  $factsByFile
+             * @return array<string, true>
+             */
+            private static function relationsIn(array $factsByFile): array
+            {
+                $relations = [];
+
+                foreach ($factsByFile as $facts) {
+                    foreach ($facts as $fact) {
+                        if (str_starts_with($fact, 'relation:')) {
+                            $relations[substr($fact, strlen('relation:'))] = true;
+                        }
+                    }
+                }
+
+                return $relations;
+            }
+
+            private static function relativeOf(string $path): string
+            {
+                $root = base_path().'/';
+
+                return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+            }
+        };
     }
 }

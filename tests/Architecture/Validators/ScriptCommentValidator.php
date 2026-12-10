@@ -19,6 +19,8 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
 {
     private const string WORDS = 'tools/refactoring/naming';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'script-comments:1';

@@ -17,15 +17,17 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<string>
  */
 final readonly class RecordIdentityScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'record-identities-3';
@@ -123,10 +125,13 @@ final readonly class RecordIdentityScan extends ArchitectureValidator
     {
         return $type instanceof Identifier && $type->toString() === 'string';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('separate fields are reported on both commands and events', ['tests/Fixtures/RecordIdentities/SplitRecordCommand.php', 'tests/Fixtures/RecordIdentities/SplitRecordEvent.php', 'tests/Fixtures/RecordIdentities/SplitTargetCommand.php'], ['14 Tests\Fixtures\RecordIdentities\SplitRecordCommand takes a separate source type and ID', '12 Tests\Fixtures\RecordIdentities\SplitRecordEvent takes a separate  type and ID', '16 Tests\Fixtures\RecordIdentities\SplitTargetCommand takes a separate target type and ID'])];
     }

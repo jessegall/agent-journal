@@ -11,10 +11,13 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Native PHP reflection outside the wrapper's own files: a native reflector made, called, typed, extended or asked
@@ -106,6 +109,8 @@ final readonly class RawReflectionScan extends ArchitectureValidator
     private const string METHOD_HINT = 'the Reflector answer for it; add that answer to the wrapper when it has none';
 
     private DeclaredTypeReader $types;
+
+    // ----------[ Rule ]----------
 
     /**
      * @param  list<string>  $wrapperFiles  the files allowed to use native reflection, relative to the project root
@@ -334,10 +339,13 @@ final readonly class RawReflectionScan extends ArchitectureValidator
     {
         return ['line' => $node->getStartLine(), 'message' => "{$message}\nUse {$hint}."];
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no code outside the wrapper uses native reflection', ['tests/Fixtures'], [['line' => 30, 'message' => 'new ReflectionClass
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 18, 'message' => 'new ReflectionClass
@@ -361,5 +369,90 @@ Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 26
 Use the Reflector answer for it; add that answer to the wrapper when it has none.'], ['line' => 32, 'message' => 'ReflectionClass type
 Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
 Use a private native handle and a public answer that names no native reflector.']], judge: new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']))];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Native reflection is used only inside the wrapper's own files: anywhere else a native reflector, or a PHP function
+     * that asks about a type by its name, is found with the wrapper call to use; inside those files a public signature
+     * naming a native reflector is found, so native handles never leave the wrapper.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void
+            {
+                $this->assertSame(
+                    [18, 23, 28, 33, 34, 38, 40, 45, 52, 57, 65, 70, 71, 72, 73],
+                    $this->findings(new RawReflectionScan(), 'RawReflectionUse.php'),
+                );
+            }
+
+            public function test_the_wrapper_an_eloquent_record_read_a_factory_and_a_comment_pass(): void
+            {
+                $scan = new RawReflectionScan();
+
+                $this->assertSame([], [
+                    ...$this->findings($scan, 'RawReflectionControl.php'),
+                    ...$this->findings($scan, 'RawReflectionFactory.php'),
+                ]);
+            }
+
+            public function test_a_wrapper_file_uses_native_reflection_and_keeps_it_out_of_its_public_signature(): void
+            {
+                $scan = new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']);
+
+                $this->assertSame([32], $this->findings($scan, 'RawReflectionWrapper.php'));
+            }
+
+            public function test_no_code_outside_the_wrapper_uses_native_reflection(): void
+            {
+                $found = [];
+                $paths = self::projectPaths();
+                $files = ArchitectureTester::findingsByFile(RawReflectionScan::class, $paths);
+
+                foreach ($files as $path => $findings) {
+                    foreach ($findings as $finding) {
+                        $found[] = substr($path, strlen(base_path()) + 1).":{$finding['line']} {$finding['message']}";
+                    }
+                }
+
+                $this->assertNoResults($found, implode("\n", $found));
+            }
+
+            /** @return list<string> */
+            private static function projectPaths(): array
+            {
+                $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
+                $domainTests = DomainFileReader::domainFolders('tests');
+                $paths = DomainFileReader::in([...$roots, ...$domainTests]);
+                $projectPaths = array_filter($paths, self::isProjectCode(...));
+
+                return array_values($projectPaths);
+            }
+
+            /**
+             * Whether the file is the project's code, not a fixture that reflects natively on purpose: this rule's own, or
+             * the purity rule's, whose impure validator tries every way around the parsed file.
+             */
+            private static function isProjectCode(string $path): bool
+            {
+                $fixtures = dirname(__DIR__, 2).'/Fixtures/';
+
+                return ! str_starts_with($path, $fixtures.'RawReflection/') && ! str_starts_with($path, $fixtures.'PureValidators/');
+            }
+
+            /**
+             * @return list<int>
+             */
+            private function findings(RawReflectionScan $scan, string $fixture): array
+            {
+                $file = dirname(__DIR__, 2)."/Fixtures/RawReflection/{$fixture}";
+
+                return array_column(ArchitectureTester::findings($scan, [$file]), 'line');
+            }
+        };
     }
 }

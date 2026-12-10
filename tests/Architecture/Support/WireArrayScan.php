@@ -6,10 +6,13 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every toArray() call handed straight to a wire target, a JSON response or an MCP tool result, which turns a Data into
@@ -24,6 +27,8 @@ final readonly class WireArrayScan extends ArchitectureValidator
         'Illuminate\\Http\\JsonResponse',
         'Symfony\\Component\\HttpFoundation\\JsonResponse',
     ];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -68,11 +73,50 @@ final readonly class WireArrayScan extends ArchitectureValidator
 
         return null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::succeeded']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A Data goes over the wire as it is: a JSON response and an MCP tool result turn it into an array themselves, so no
+     * code calls toArray() to hand it to them.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = "Hand the Data itself; the response or the tool result turns it into an array:\n";
+
+            public function test_no_data_is_turned_into_an_array_by_hand_for_the_wire(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(WireArrayScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $calls) {
+                    foreach ($calls as $call) {
+                        $found[] = substr($path, strlen(base_path()) + 1).":{$call['line']} {$call['target']}";
+                    }
+                }
+
+                $this->assertNoResults($found, self::HOW_TO_FIX.implode("\n", $found));
+            }
+
+            public function test_a_hand_made_array_for_the_wire_is_caught(): void
+            {
+                $fixture = base_path('tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php');
+
+                $targets = array_column(ArchitectureTester::findings(WireArrayScan::class, [$fixture]), 'target');
+
+                $this->assertSame(['JsonResponse', 'ToolResult::succeeded'], $targets);
+            }
+        };
     }
 }

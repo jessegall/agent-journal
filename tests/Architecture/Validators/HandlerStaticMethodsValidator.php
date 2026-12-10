@@ -8,9 +8,12 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Tools\HandlerStaticMethods;
 
 /**
  * Which class extends which, which is a command handler, which uses which trait and which static methods each declares,
@@ -21,6 +24,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class HandlerStaticMethodsValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-static-methods:1';
@@ -222,11 +227,84 @@ final readonly class HandlerStaticMethodsValidator extends ArchitectureValidator
     {
         return $node instanceof Stmt\Class_ || $node instanceof Stmt\Trait_;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a static method of a handler its base or its traits is found', ['tests/Fixtures/HandlerStaticMethods'], ['extends Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler', 'uses Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\LabelsNotes', 'uses Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\ResolvesNotes', 'static Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler isArchivable', 'static Tests\Fixtures\HandlerStaticMethods\FormatsNotes trimmed', 'handler Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler', 'static Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler noteKeyOf', 'uses Tests\Fixtures\HandlerStaticMethods\NoteFormatter Tests\Fixtures\HandlerStaticMethods\FormatsNotes', 'static Tests\Fixtures\HandlerStaticMethods\NoteFormatter titleOf', 'uses Tests\Fixtures\HandlerStaticMethods\ResolvesNotes Tests\Fixtures\HandlerStaticMethods\ValidatesNotes', 'static Tests\Fixtures\HandlerStaticMethods\ResolvesNotes notesOf', 'static Tests\Fixtures\HandlerStaticMethods\ValidatesNotes isChecked']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Fixtures/HandlerStaticMethods'], ['extends Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler', 'uses Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\LabelsNotes', 'uses Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\ResolvesNotes', 'static Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler isArchivable', 'static Tests\Fixtures\HandlerStaticMethods\FormatsNotes trimmed', 'handler Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler', 'static Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler noteKeyOf', 'uses Tests\Fixtures\HandlerStaticMethods\NoteFormatter Tests\Fixtures\HandlerStaticMethods\FormatsNotes', 'static Tests\Fixtures\HandlerStaticMethods\NoteFormatter titleOf', 'uses Tests\Fixtures\HandlerStaticMethods\ResolvesNotes Tests\Fixtures\HandlerStaticMethods\ValidatesNotes', 'static Tests\Fixtures\HandlerStaticMethods\ResolvesNotes notesOf', 'static Tests\Fixtures\HandlerStaticMethods\ValidatesNotes isChecked']), new FixtureCase('no command handler or its traits declare a static method', ['tests/Fixtures/HandlerStaticMethods'], ['extends Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler', 'uses Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\LabelsNotes', 'uses Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler Tests\Fixtures\HandlerStaticMethods\ResolvesNotes', 'static Tests\Fixtures\HandlerStaticMethods\ArchiveNoteHandler isArchivable', 'static Tests\Fixtures\HandlerStaticMethods\FormatsNotes trimmed', 'handler Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler', 'static Tests\Fixtures\HandlerStaticMethods\NoteCommandHandler noteKeyOf', 'uses Tests\Fixtures\HandlerStaticMethods\NoteFormatter Tests\Fixtures\HandlerStaticMethods\FormatsNotes', 'static Tests\Fixtures\HandlerStaticMethods\NoteFormatter titleOf', 'uses Tests\Fixtures\HandlerStaticMethods\ResolvesNotes Tests\Fixtures\HandlerStaticMethods\ValidatesNotes', 'static Tests\Fixtures\HandlerStaticMethods\ResolvesNotes notesOf', 'static Tests\Fixtures\HandlerStaticMethods\ValidatesNotes isChecked'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A command handler, the classes it extends and every trait they use declare no static method: each is an instance
+     * method called with $this->. Only a narrowing a #[Scoped] attribute names as self::method(...) stays static.
+     * php tools/refactor handler-static-methods --apply rewrites them.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/HandlerStaticMethods';
+
+            private const string HOW_TO_FIX = 'Make each an instance method called with $this->, '
+                .'or run php tools/refactor handler-static-methods --apply:';
+
+            public function test_a_static_method_of_a_handler_its_base_or_its_traits_is_found(): void
+            {
+                $prefix = 'Tests\\Fixtures\\HandlerStaticMethods\\';
+
+                $this->assertSame(
+                    [
+                        "{$prefix}ArchiveNoteHandler::isArchivable",
+                        "{$prefix}NoteCommandHandler::noteKeyOf",
+                        "{$prefix}ResolvesNotes::notesOf",
+                        "{$prefix}ValidatesNotes::isChecked",
+                    ],
+                    self::faultsIn([self::FIXTURES]),
+                );
+            }
+
+            public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
+            {
+                $found = self::findingsAfterTool(new HandlerStaticMethods(), HandlerStaticMethodsValidator::class, [self::FIXTURES]);
+
+                $this->assertSame([], HandlerStaticMethodsValidator::faultsOf([$found]));
+            }
+
+            public function test_no_command_handler_or_its_traits_declare_a_static_method(): void
+            {
+                $found = self::faultsIn(['app', ...self::domainFolders()]);
+
+                $this->assertNoResults($found, self::HOW_TO_FIX);
+            }
+
+            /**
+             * @param  list<string>  $paths
+             * @return list<string>
+             */
+            private static function faultsIn(array $paths): array
+            {
+                $facts = self::validatorFindings(HandlerStaticMethodsValidator::class, $paths);
+
+                return HandlerStaticMethodsValidator::faultsOf($facts);
+            }
+
+            /**
+             * The code folders of the domains, relative to the project.
+             *
+             * @return list<string>
+             */
+            private static function domainFolders(): array
+            {
+                $root = base_path().'/';
+
+                return array_map(static fn (string $folder) => str_replace($root, '', $folder), DomainFileReader::domainCode());
+            }
+        };
     }
 }

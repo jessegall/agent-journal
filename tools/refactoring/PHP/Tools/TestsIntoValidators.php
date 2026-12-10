@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use Closure;
+use Illuminate\Container\Container;
 use PhpParser\Comment\Doc;
 use PhpParser\ConstExprEvaluator;
 use PhpParser\Modifiers;
@@ -31,19 +32,23 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
+use PhpParser\ParserFactory;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SkipsFailures;
 use Tools\Refactoring\PHP\Support\TreeFile;
-use Tests\Support\ScanCache\ParsedFile;
 use UnexpectedValueException;
 
 /**
@@ -83,6 +88,8 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * @var array<string, string>
      */
     private array $machineryMoves = [];
+
+    // ----------[ Steps ]----------
 
     /**
      * @param  class-string  $testerClass  the class whose VALIDATORS and FACT_SCANS lists name the rules
@@ -496,7 +503,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             ];
         }
 
-        $this->assertFixtureCasesEditable($tree, $validator);
+        $this->assertFixturesEditable($tree, $validator);
 
         return [
             'type' => 'case',
@@ -1094,12 +1101,12 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
     }
 
-    private function assertFixtureCasesEditable(CodebaseTree $tree, string $validator): void
+    private function assertFixturesEditable(CodebaseTree $tree, string $validator): void
     {
-        $method = $tree->classDeclaration($validator)?->getMethod('fixtureCases');
+        $method = $tree->classDeclaration($validator)?->getMethod('fixtures');
 
         if ($method !== null && self::returnedList($method) === null) {
-            throw new UnexpectedValueException("fixtureCases() of {$validator} builds its list another way");
+            throw new UnexpectedValueException("fixtures() of {$validator} builds its list another way");
         }
     }
 
@@ -1122,7 +1129,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      */
     private function existingCase(CodebaseTree $tree, string $validator, array $paths): New_|null
     {
-        $list = self::returnedList($tree->classDeclaration($validator)?->getMethod('fixtureCases'));
+        $list = self::returnedList($tree->classDeclaration($validator)?->getMethod('fixtures'));
 
         foreach ($list->items ?? [] as $item) {
             $case = $item?->value;
@@ -1236,7 +1243,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Adds a fixture case to the rule's fixtureCases(), written first when the rule has none.
+     * Adds a fixture case to the rule's fixtures(), written first when the rule has none.
      *
      * @param  array<string, mixed>  $action
      */
@@ -1251,7 +1258,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
 
         $item = new ArrayItem($this->caseNode($file, $action));
-        $list = self::returnedList($class->getMethod('fixtureCases'));
+        $list = self::returnedList($class->getMethod('fixtures'));
         $this->withCases[$validator] = $validator;
 
         if ($list !== null) {
@@ -1261,7 +1268,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return;
         }
 
-        $method = new ClassMethod('fixtureCases', [
+        $method = new ClassMethod('fixtures', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('array'),
             'stmts' => [new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT]))],
@@ -1599,7 +1606,6 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         return array_values($paths);
     }
 
-
     /**
      * What the rule finds on the fixture files now, with the project's own folder taken off every path; none when the
      * rule cannot judge them or gives back something a fixture case cannot hold.
@@ -1611,16 +1617,15 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $root = $tree->root();
 
         $validator = new $rule(...$settings);
-            $facts = [];
+        $facts = [];
 
-            foreach ($paths as $path) {
-                foreach ($this->filesAt($tree, "{$root}/{$path}", $validator->fileNames()) as $file) {
-                    $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $tree->codeOf($file)));
-                }
+        foreach ($paths as $path) {
+            foreach ($this->filesAt($tree, "{$root}/{$path}", $validator->fileNames()) as $file) {
+                $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $tree->codeOf($file)));
             }
+        }
 
-            $found = $validator->validate($facts);
-
+        $found = $validator->validate($facts);
 
         return self::withoutRoot($found, "{$root}/");
     }
@@ -1838,5 +1843,143 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
 
         return self::valueNode($value);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tests-into-validators tool on one shared tree of fixture tests: a test that asserts the project keeps a rule
+     * registers the rule, a test that asserts what a rule finds on fixtures becomes a fixture case, a tool proof hangs on
+     * that case, a class with no test left is deleted, and a test the tool cannot read stays. Nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/TestsIntoValidators';
+
+            private const string ROOT_NAMESPACE = 'Tests\\Fixtures\\TestsIntoValidators';
+
+            /**
+             * @var array<string, string>
+             */
+            private array $codes = [];
+
+            private CodebaseTree $tree;
+
+            protected function setUp(): void
+            {
+                $root = (string) realpath(__DIR__.'/../../../..');
+                $folder = $root.'/'.self::FIXTURES;
+                $files = [];
+
+                foreach (['Engine', 'Validators', 'Tests'] as $subfolder) {
+                    array_push($files, ...glob("{$folder}/{$subfolder}/*.php") ?: []);
+                }
+
+                $this->tree = new CodebaseTree($files, $root);
+                $tool = new TestsIntoValidators(
+                    self::ROOT_NAMESPACE.'\\Engine\\SampleTester',
+                    self::FIXTURES.'/Tests',
+                    self::ROOT_NAMESPACE.'\\Tests',
+                );
+
+                $tool->run($this->tree, new Committer(false), new Container());
+
+                foreach ($this->tree->touchedFiles() as $file) {
+                    $this->codes[basename($file->path)] = $file->isDeleted() ? '' : $file->committedCode();
+                }
+            }
+
+            public function test_a_rule_the_project_must_keep_moves_from_the_fact_scans_to_the_validators(): void
+            {
+                $this->assertSame(
+                    ['SilentValidator', 'LineLengthValidator', 'ShoutValidator'],
+                    self::classesListedIn($this->codes['SampleTester.php'], 'VALIDATORS'),
+                );
+                $this->assertSame([], self::classesListedIn($this->codes['SampleTester.php'], 'FACT_SCANS'));
+            }
+
+            public function test_a_test_that_judges_fixtures_becomes_a_fixture_case_with_its_tool_proof(): void
+            {
+                $code = $this->codes['LineLengthValidator.php'];
+
+                $this->assertSame(['key', 'collect', 'message', 'fixtures', 'fixingTool'], self::methodsIn($code));
+                $this->assertSame(1, self::occurrencesOf($code, New_::class, 'FixtureCase'));
+                $this->assertSame(1, self::occurrencesOf($code, New_::class, 'TrailingNulls'));
+            }
+
+            public function test_a_class_with_no_test_left_is_deleted_and_a_test_it_cannot_read_stays(): void
+            {
+                $deleted = array_filter(
+                    $this->tree->touchedFiles(),
+                    static fn ($file) => basename($file->path) === 'ShoutTest.php' && $file->isDeleted(),
+                );
+
+                $this->assertCount(1, $deleted);
+                $left = self::methodsIn($this->codes['LineLengthTest.php']);
+
+                $this->assertSame(['test_the_fixture_has_a_file', 'unusedHelper'], $left);
+            }
+
+            /**
+             * @return list<string>
+             */
+            private static function methodsIn(string $code): array
+            {
+                $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($code) ?? [];
+                $methods = new NodeFinder()->findInstanceOf($statements, ClassMethod::class);
+
+                return array_map(static fn (ClassMethod $method) => $method->name->toString(), $methods);
+            }
+
+            /**
+             * @return list<string>
+             */
+            private static function classesListedIn(string $code, string $constant): array
+            {
+                $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($code) ?? [];
+                $listed = [];
+
+                foreach (new NodeFinder()->findInstanceOf($statements, ClassConst::class) as $statement) {
+                    foreach ($statement->consts as $declared) {
+                        $listed = $declared->name->toString() === $constant ? self::namesOf($declared->value) : $listed;
+                    }
+                }
+
+                return $listed;
+            }
+
+            /**
+             * @return list<string>
+             */
+            private static function namesOf(object $list): array
+            {
+                $fetches = new NodeFinder()->findInstanceOf([$list], ClassConstFetch::class);
+
+                $names = array_map(static fn (ClassConstFetch $fetch) => $fetch->class, $fetches);
+
+                return array_map(static fn (mixed $name) => $name instanceof Name ? $name->getLast() : '', $names);
+            }
+
+            /**
+             * How many nodes of the type the code holds that build the named class.
+             *
+             * @param  class-string  $type
+             */
+            private static function occurrencesOf(string $code, string $type, string $name): int
+            {
+                $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($code) ?? [];
+                $nodes = new NodeFinder()->findInstanceOf($statements, $type);
+                $named = array_filter($nodes, static fn (object $node) => self::nameOf($node) === $name);
+
+                return count($named);
+            }
+
+            private static function nameOf(object $node): string
+            {
+                return $node instanceof New_ && $node->class instanceof Name ? $node->class->getLast() : '';
+            }
+        };
     }
 }

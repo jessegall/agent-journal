@@ -14,12 +14,15 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A validator works only from the parsed file it is handed, and a refactor tool or step only from the shared tree it is
@@ -64,6 +67,8 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
         'PhpParser\\ParserFactory', 'PhpParser\\NodeFinder', 'PhpParser\\NodeTraverser',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'pure-validator:3';
@@ -81,7 +86,8 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
         $findings = [];
 
         foreach ($validators as $validator) {
-            $faults = NodeIndex::find($validator->stmts, self::isForbidden(...));
+            $judging = array_filter($validator->stmts, self::isJudgingCode(...));
+            $faults = NodeIndex::find($judging, self::isForbidden(...));
 
             foreach ($faults as $fault) {
                 $location = substr($file->path, strlen(base_path()) + 1).':'.$fault->getStartLine();
@@ -90,6 +96,14 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the member judges or changes code: a validator's own tests() is a test, which may read the project.
+     */
+    private static function isJudgingCode(Node $member): bool
+    {
+        return ! $member instanceof ClassMethod || $member->name->toString() !== 'tests';
     }
 
     public function message(): string
@@ -198,11 +212,66 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
             default => $node->getType(),
         };
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:22 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:26 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 App\Support\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:34 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeTraverser']), new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:22 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:26 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 App\Support\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:34 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeTraverser'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule that keeps every architecture validator pure finds each way around the parsed file, an imported alias, a
+     * dynamic call, call_user_func and a tree walk of its own included, and passes a validator that searches through
+     * NodeIndex and reads only the parsed file's facts.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/PureValidators';
+
+            public function test_every_way_around_the_parsed_file_is_found_and_a_pure_validator_passes(): void
+            {
+                $impure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureValidator.php')]);
+                $pure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureValidator.php')]);
+
+                $actual = array_map(self::faultOf(...), $impure);
+                $this->assertSame([
+                    'preg_match()',
+                    'preg_match()',
+                    'file_get_contents()',
+                    'App\\Support\\Reflection\\Reflector::',
+                    'new ReflectionClass',
+                    'new Symfony\\Component\\Process\\Process',
+                    'Tests\\Support\\ScanCache\\ParsedFile::',
+                    'a dynamic function call',
+                    'call_user_func()',
+                    'new PhpParser\\NodeFinder',
+                    'new PhpParser\\NodeTraverser',
+                ], $actual);
+                $this->assertSame([], $pure);
+            }
+
+            public function test_a_refactor_tool_that_goes_round_the_shared_tree_is_found_and_a_pure_one_passes(): void
+            {
+                $impure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureRefactorTool.php')]);
+                $pure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureRefactorTool.php')]);
+
+                $actual = array_map(self::faultOf(...), $impure);
+                $this->assertSame(['file_get_contents()', 'file_put_contents()', 'new PhpParser\\ParserFactory'], $actual);
+                $this->assertSame([], $pure);
+            }
+
+            private static function faultOf(string $finding): string
+            {
+                return explode(' ', $finding, 2)[1];
+            }
+        };
     }
 }

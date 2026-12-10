@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Core's data classes sit in a folder of their subject under app/Data, such as app/Data/Messages, never loose in
@@ -16,6 +16,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class LooseDataValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function __construct(private string $folder = '') {}
 
     public function key(): string
@@ -45,10 +47,13 @@ final readonly class LooseDataValidator extends ArchitectureValidator
     {
         return $this->folder === '' ? app_path('Data') : $this->folder;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a loose data class is pointed out', ['tests/Fixtures/DataFolders'], ['LooseData.php'], judge: new LooseDataValidator(base_path('tests/Fixtures/DataFolders')))];
     }

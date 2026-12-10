@@ -14,9 +14,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
@@ -78,13 +78,15 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
 
         return $name === InteractsWithBus::class || str_starts_with($name, 'App\\Bus\\Results\\');
     }
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('the fixture is found where it builds one by hand and the trait passes', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23], leftAfterTool: []), new FixtureCase('no code builds an after commit by hand', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23])];
     }
+
     /**
      * The tool that fixes what the rule finds.
      */

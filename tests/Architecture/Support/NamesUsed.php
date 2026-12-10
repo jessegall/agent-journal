@@ -14,6 +14,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class NamesUsed extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'names-used-2';

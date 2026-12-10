@@ -8,9 +8,9 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The lines on which a test sends a request: a route, an MCP tool or a host call through the test journal, or an HTTP
@@ -66,6 +66,8 @@ final readonly class CommandTestRequestScan extends ArchitectureValidator
         'withServerVariables',
         'withoutMiddleware',
     ];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -139,10 +141,13 @@ final readonly class CommandTestRequestScan extends ArchitectureValidator
             && in_array($target->name->toString(), self::REQUEST_SETUP, true)
             && self::isOnTheTest($target->var);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a command test that posts or calls a tool is named with its lines', ['tests/Fixtures/CommandTests/PostingCommandScenario.php'], [21, 23, 27])];
     }

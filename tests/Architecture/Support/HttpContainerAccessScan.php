@@ -10,16 +10,22 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * @extends ArchitectureValidator<string>
  */
 final readonly class HttpContainerAccessScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'http-container-access';
@@ -52,11 +58,54 @@ final readonly class HttpContainerAccessScan extends ArchitectureValidator
         return ($class === Container::class && $method === 'getInstance')
             || ($class === App::class && in_array($method, ['make', 'makeWith', 'get', 'resolve', 'call'], true));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain HTTP file.')]
+            public function test_http_dependencies_are_injected(): void
+            {
+                $domains = DomainFileReader::domainFolders('src/Http');
+
+                $this->assertNoResults(self::scan([app_path('Http'), ...$domains]));
+            }
+
+            public function test_direct_container_access_is_reported(): void
+            {
+                $fixture = 'tests/Fixtures/HttpContainerAccess/Http';
+                $findings = explode("\n", self::scan([base_path($fixture)]));
+
+                $expected = array_map(fn (int $line) => "{$fixture}/NotePage.php:{$line}", range(16, 19));
+                $actual = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], $findings);
+                $this->assertSame(
+                    $expected,
+                    $actual,
+                );
+            }
+
+            /** @param list<string> $folders */
+            private static function scan(array $folders): string
+            {
+                $findings = ArchitectureTester::findingsInFolders(HttpContainerAccessScan::class, $folders);
+
+                return str_replace(base_path().'/', '', self::faultLines($findings));
+            }
+        };
     }
 }

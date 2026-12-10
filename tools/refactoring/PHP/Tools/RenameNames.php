@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use Illuminate\Container\Container;
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWords;
 use Tests\Architecture\Support\ProjectNames;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\FrontendNameText;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
@@ -34,6 +38,8 @@ final class RenameNames extends RefactorTool implements TakesArguments
      * @var array{types: array<string, string>, members: list<list<string>>, frontend: list<string>}|null
      */
     private array|null $plan = null;
+
+    // ----------[ Steps ]----------
 
     /**
      * @param  list<array{string, string}>  $pairs  the words of each rename, as lowercase phrases
@@ -172,8 +178,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
         match (true) {
             $isType && $declared->owner !== '' => $types[$declared->owner] = $movedTo,
             $isType => null,
-            in_array($declared->declarationType, ['parameter', 'variable'], true)
-                => $members[] = ['variable', $file, $shortName, $renamed],
+            in_array($declared->declarationType, ['parameter', 'variable'], true) => $members[] = ['variable', $file, $shortName, $renamed],
             $declared->declarationType === 'case' => $members[] = ['constant', $declared->owner, $shortName, $renamed],
             default => $members[] = [$declared->declarationType, $declared->owner, $shortName, $renamed],
         };
@@ -361,5 +366,68 @@ final class RenameNames extends RefactorTool implements TakesArguments
         }
 
         return implode($separator, $words);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The one rename tool: one dry run over the fixture of names lists every PHP and frontend name the pairs of its map
+     * change, and writes nothing.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
+
+            public function test_one_rename_run_lists_every_pair_of_its_map_for_php_and_frontend_names(): void
+            {
+                $renames = $this->renamePairsIn($this->listingOfRun('--map=ledger:account,runner:worker'));
+
+                $this->assertContains(['LedgerRunner', 'AccountWorker'], $renames);
+                $this->assertContains(['ledgerToCheck', 'accountToCheck'], $renames);
+            }
+
+            private function listingOfRun(string $map): string
+            {
+                $files = DomainFileReader::in([base_path(self::FIXTURE)]);
+                $tool = RenameNames::fromArguments([$map, '--path='.self::FIXTURE]);
+
+                ob_start();
+
+                try {
+                    $tool->run(new CodebaseTree($files), new Committer(false), new Container());
+                } finally {
+                    $listing = (string) ob_get_clean();
+                }
+
+                return $listing;
+            }
+
+            /**
+             * Each line of a rename listing that names an old and a new name, as the pair of them.
+             *
+             * @return list<list<string>>
+             */
+            private function renamePairsIn(string $listing): array
+            {
+                $lines = array_filter(array_map(trim(...), explode("\n", $listing)));
+
+                return array_values(array_map($this->renamePairOf(...), $lines));
+            }
+
+            /**
+             * The old name, without its namespace, and the new name a listing line ends with.
+             *
+             * @return list<string>
+             */
+            private function renamePairOf(string $line): array
+            {
+                $words = explode(' ', $line);
+                $oldName = array_slice(explode('\\', $words[count($words) - 2]), -1)[0];
+
+                return [$oldName, end($words)];
+            }
+        };
     }
 }

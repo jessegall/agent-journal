@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The places a Vue template outside the kit draws a control of its own where the library has one: a raw form or
@@ -78,6 +80,8 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
         )
         ~ix
         PATTERN;
+
+    // ----------[ Rule ]----------
 
     /**
      * @param  string  $root  the folder the faults' paths start from; none judges the project
@@ -248,11 +252,90 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
 
         return $isKit || array_any(self::SKIPPED, fn (string $folder) => str_contains("/{$path}", $folder));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', ['tests/Fixtures/LibraryReuse', 'tests/Fixtures/LibraryReuse/LocalMenu.vue'], ['tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea'], judge: new LibraryReuseValidator('/app')), new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], ['domain/Notes/resources/js/components/Progress.vue:2:role=progressbar', 'domain/Notes/resources/js/components/Progress.vue:3:role=meter', 'domain/Notes/resources/js/components/Progress.vue:4:role=tab', 'domain/Notes/resources/js/components/Progress.vue:5:role=tablist', 'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox', 'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog'], judge: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles')))];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Vue code outside the kit reuses the library's controls instead of drawing its own. It fails on every place it finds.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string USE_THE_LIBRARY = 'Use the library component named on each line instead.';
+
+            public function test_a_raw_button_a_textarea_opened_on_its_line_an_menu_role_and_a_floating_surface_are_caught(): void
+            {
+                $root = dirname(__DIR__, 3);
+
+                $found = self::offendersIn($root, [$root.'/tests/Fixtures/LibraryReuse']);
+
+                $actual = array_values(array_unique($found));
+                $this->assertSame(
+                    [
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:floating',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:role=menu',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:button',
+                        'tests/Fixtures/LibraryReuse/LocalMenu.vue:textarea',
+                    ],
+                    $actual,
+                );
+            }
+
+            public function test_no_vue_code_outside_the_kit_draws_a_control_the_library_has(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsOf(LibraryReuseValidator::class) as $location) {
+                    $element = substr($location, strrpos($location, ':') + 1);
+                    $found[] = $location.' use '.LibraryReuseValidator::componentFor($element);
+                }
+
+                $this->assertSame([], $found, self::USE_THE_LIBRARY);
+            }
+
+            public function test_library_roles_are_caught_on_any_tag_outside_the_library(): void
+            {
+                $root = dirname(__DIR__, 2).'/Fixtures/LibraryRoles';
+                $found = self::offendersIn($root, [$root.'/domain', $root.'/resources']);
+                $component = 'domain/Notes/resources/js/components/Progress.vue';
+
+                $actual = array_values($found);
+                $this->assertSame(
+                    [
+                        "{$component}:role=progressbar",
+                        "{$component}:role=meter",
+                        "{$component}:role=tab",
+                        "{$component}:role=tablist",
+                        "{$component}:role=menuitemcheckbox",
+                        "{$component}:role=alertdialog",
+                    ],
+                    $actual,
+                );
+            }
+
+            /**
+             * Every offending element under the folders as `path:element`, keyed by `path:line:element`, paths from the root.
+             *
+             * @param  list<string>  $folders
+             * @return array<string, string>
+             */
+            private static function offendersIn(string $root, array $folders): array
+            {
+                $validator = new LibraryReuseValidator($root);
+
+                return $validator->offendersOf(ArchitectureTester::findingsByFile($validator, $folders));
+            }
+        };
     }
 }

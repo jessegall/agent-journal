@@ -9,14 +9,18 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class InboxOwnershipScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'inbox-ownership-2';
@@ -44,11 +48,50 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
 
         return self::regexMatch('/(?:^|[^a-z])(?:personal|default|owner|agent|user)(?:$|[^a-z])/i', $words) === 1;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_inboxes_do_not_name_an_owner_or_an_actors_default(): void
+            {
+                $folders = [app_path('Inboxes/Models'), app_path('Inboxes/Commands')];
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(InboxOwnershipScan::class, $folders) as $path => $lines) {
+                    foreach ($lines as $line) {
+                        $found[] = "{$path}:{$line}";
+                    }
+                }
+
+                $this->assertNoResults($found);
+            }
+
+            public function test_actor_specific_names_are_found_and_the_label_passes(): void
+            {
+                $fixture = base_path('tests/Fixtures/InboxOwnership/InboxName.php');
+
+                $actual = ArchitectureTester::findingsByFile(InboxOwnershipScan::class, [$fixture]);
+                $this->assertSame(
+                    [$fixture => [9, 11]],
+                    $actual,
+                );
+            }
+        };
     }
 }

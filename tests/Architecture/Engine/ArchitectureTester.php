@@ -13,6 +13,7 @@ use Tests\Architecture\Support\BaselineScan;
 use Tests\Architecture\Support\BindingDefinitionScan;
 use Tests\Architecture\Support\BusDispatchScan;
 use Tests\Architecture\Support\CallGraphScan;
+use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\ChildPageScan;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\ClosedHookPointScan;
@@ -84,6 +85,7 @@ use Tests\Architecture\Support\MorphKeyScan;
 use Tests\Architecture\Support\NamedIfScan;
 use Tests\Architecture\Support\NamedTwiceScan;
 use Tests\Architecture\Support\NamespacesDeclared;
+use Tests\Architecture\Support\NamesUsed;
 use Tests\Architecture\Support\NegatedConditionScan;
 use Tests\Architecture\Support\NegatedFilterScan;
 use Tests\Architecture\Support\NestedCallScan;
@@ -149,6 +151,7 @@ use Tests\Architecture\Support\StaticCacheScan;
 use Tests\Architecture\Support\StaticFactoryScan;
 use Tests\Architecture\Support\StaticModelCallScan;
 use Tests\Architecture\Support\StatusNamedStateScan;
+use Tests\Architecture\Support\StringLiteralScan;
 use Tests\Architecture\Support\StringValueWrapScan;
 use Tests\Architecture\Support\SwallowedFailureScan;
 use Tests\Architecture\Support\TableScan;
@@ -170,89 +173,77 @@ use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\AccessorReadValidator;
+use Tests\Architecture\Validators\AddressQueryReadValidator;
 use Tests\Architecture\Validators\AgentColumnValidator;
 use Tests\Architecture\Validators\AgentModelMethodValidator;
 use Tests\Architecture\Validators\AgentTextKeyValidator;
 use Tests\Architecture\Validators\AgentTextToolNameValidator;
+use Tests\Architecture\Validators\ArchitectureTestValidator;
 use Tests\Architecture\Validators\ArrayCastValidator;
 use Tests\Architecture\Validators\AuthoredModelValidator;
+use Tests\Architecture\Validators\BindingRulesValidator;
 use Tests\Architecture\Validators\CodedRefusalValidator;
 use Tests\Architecture\Validators\ColumnJsonValidator;
+use Tests\Architecture\Validators\CommandChangeValidator;
 use Tests\Architecture\Validators\CommentValidator;
 use Tests\Architecture\Validators\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\ComposeCredentialValidator;
 use Tests\Architecture\Validators\ComposeEnvironmentValidator;
 use Tests\Architecture\Validators\ComposeRestartPolicyValidator;
+use Tests\Architecture\Validators\ConstructorValidationValidator;
 use Tests\Architecture\Validators\CoreChatValidator;
+use Tests\Architecture\Validators\CoreCodeOfOneDomainValidator;
 use Tests\Architecture\Validators\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\CoreTextValidator;
+use Tests\Architecture\Validators\DataExitValidator;
+use Tests\Architecture\Validators\DirectFileAccessValidator;
 use Tests\Architecture\Validators\DockerfileCacheValidator;
 use Tests\Architecture\Validators\DockerImportValidator;
+use Tests\Architecture\Validators\DomainBoundaryValidator;
 use Tests\Architecture\Validators\DomainDatabaseFolderValidator;
+use Tests\Architecture\Validators\DomainDeclarationValidator;
 use Tests\Architecture\Validators\DomainHandlerBaseValidator;
+use Tests\Architecture\Validators\DomainModelConventionValidator;
 use Tests\Architecture\Validators\DomainTestCaseValidator;
 use Tests\Architecture\Validators\DriverImplementationsValidator;
+use Tests\Architecture\Validators\DriverWordValidator;
 use Tests\Architecture\Validators\EnvironmentVariableValidator;
+use Tests\Architecture\Validators\EventGroupValidator;
 use Tests\Architecture\Validators\EventMarkerValidator;
+use Tests\Architecture\Validators\EventOwnerValidator;
+use Tests\Architecture\Validators\ExceptionLocationValidator;
 use Tests\Architecture\Validators\FilterContractValidator;
 use Tests\Architecture\Validators\FluentChainValidator;
+use Tests\Architecture\Validators\FormattedDatesValidator;
+use Tests\Architecture\Validators\FrontendDeliveryValidator;
+use Tests\Architecture\Validators\FrontendImportValidator;
+use Tests\Architecture\Validators\FrontendInventedValueValidator;
+use Tests\Architecture\Validators\FrontendNamesValidator;
 use Tests\Architecture\Validators\GatewayProgramsImageValidator;
 use Tests\Architecture\Validators\HandlerStaticMethodsValidator;
-use Tests\Architecture\Validators\FrontendInventedValueValidator;
-use Tests\Architecture\Validators\FrontendDeliveryValidator;
-use Tests\Architecture\Validators\ScriptShapeValidator;
-use Tests\Architecture\Validators\FrontendNamesValidator;
-use Tests\Architecture\Validators\UserWordValidator;
-use Tests\Architecture\Validators\DriverWordValidator;
-use Tests\Architecture\Validators\NamesOutsideSitesValidator;
-use Tests\Architecture\Validators\BindingRulesValidator;
-use Tests\Architecture\Validators\DomainDeclarationValidator;
-use Tests\Architecture\Validators\LibraryReuseValidator;
-use Tests\Architecture\Validators\EventGroupValidator;
-use Tests\Architecture\Validators\RaiseCallerValidator;
-use Tests\Architecture\Validators\PageLayoutBaseValidator;
-use Tests\Architecture\Validators\AddressQueryReadValidator;
-use Tests\Architecture\Validators\PageChangeListenerValidator;
-use Tests\Architecture\Validators\TableUseValidator;
-use Tests\Architecture\Validators\TestNameValidator;
-use Tests\Architecture\Validators\TestDatabaseTraitValidator;
-use Tests\Architecture\Validators\SupportCodeValidator;
-use Tests\Architecture\Validators\CoreCodeOfOneDomainValidator;
-use Tests\Architecture\Validators\InterfaceLocationValidator;
-use Tests\Architecture\Validators\ExceptionLocationValidator;
-use Tests\Architecture\Validators\FormattedDatesValidator;
-use Tests\Architecture\Validators\ValueRulesValidator;
-use Tests\Architecture\Validators\ConstructorValidationValidator;
-use Tests\Architecture\Validators\TestsBoundaryValidator;
-use Tests\Architecture\Validators\DomainModelConventionValidator;
-use Tests\Architecture\Validators\DomainBoundaryValidator;
-use Tests\Architecture\Validators\RuleLocationValidator;
-use Tests\Architecture\Validators\DirectFileAccessValidator;
-use Tests\Architecture\Validators\EventOwnerValidator;
-use Tests\Architecture\Validators\IdPropertyRuleValidator;
-use Tests\Architecture\Validators\UnitTestDatabaseTraitValidator;
-use Tests\Architecture\Validators\FrontendImportValidator;
-use Tests\Architecture\Validators\DataExitValidator;
-use Tests\Architecture\Validators\ModelChangeCallerValidator;
-use Tests\Architecture\Validators\UnknownReceiverValidator;
-use Tests\Architecture\Validators\CommandChangeValidator;
-use Tests\Architecture\Validators\ArchitectureTestValidator;
 use Tests\Architecture\Validators\HandWrittenLinkTypeValidator;
+use Tests\Architecture\Validators\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\ImageInstructionValidator;
+use Tests\Architecture\Validators\InterfaceLocationValidator;
 use Tests\Architecture\Validators\JournalModelValidator;
 use Tests\Architecture\Validators\JournalReferenceValidator;
+use Tests\Architecture\Validators\LibraryReuseValidator;
 use Tests\Architecture\Validators\ListPageLayoutValidator;
 use Tests\Architecture\Validators\LooseDataValidator;
 use Tests\Architecture\Validators\ModelAccessorValidator;
+use Tests\Architecture\Validators\ModelChangeCallerValidator;
 use Tests\Architecture\Validators\ModelClauseValidator;
 use Tests\Architecture\Validators\ModelCommandBoundaryValidator;
 use Tests\Architecture\Validators\ModelConstructorValidator;
 use Tests\Architecture\Validators\ModelSectionValidator;
 use Tests\Architecture\Validators\ModelThrowValidator;
 use Tests\Architecture\Validators\ModelTimestampCastValidator;
+use Tests\Architecture\Validators\NamesOutsideSitesValidator;
 use Tests\Architecture\Validators\OldCodeWordsValidator;
 use Tests\Architecture\Validators\OutsideQueryValidator;
 use Tests\Architecture\Validators\PackageTestSuiteValidator;
+use Tests\Architecture\Validators\PageChangeListenerValidator;
+use Tests\Architecture\Validators\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\PageLayoutNameValidator;
 use Tests\Architecture\Validators\PagePollValidator;
 use Tests\Architecture\Validators\PageTextValidator;
@@ -261,11 +252,14 @@ use Tests\Architecture\Validators\PipelineRulesValidator;
 use Tests\Architecture\Validators\PlacementValidator;
 use Tests\Architecture\Validators\ProjectScopeUseValidator;
 use Tests\Architecture\Validators\PureValidatorValidator;
+use Tests\Architecture\Validators\RaiseCallerValidator;
 use Tests\Architecture\Validators\RefactorToolValidator;
 use Tests\Architecture\Validators\RemovedAuthorizationNameValidator;
+use Tests\Architecture\Validators\RuleLocationValidator;
 use Tests\Architecture\Validators\ScopeIndexValidator;
 use Tests\Architecture\Validators\ScreenTextValidator;
 use Tests\Architecture\Validators\ScriptCommentValidator;
+use Tests\Architecture\Validators\ScriptShapeValidator;
 use Tests\Architecture\Validators\ServiceNamesValidator;
 use Tests\Architecture\Validators\SharedMarkupValidator;
 use Tests\Architecture\Validators\SharedPrefixNamesValidator;
@@ -275,17 +269,23 @@ use Tests\Architecture\Validators\SingleKeySpreadValidator;
 use Tests\Architecture\Validators\StateTypeKeyValidator;
 use Tests\Architecture\Validators\SubjectFolderValidator;
 use Tests\Architecture\Validators\SubjectLayoutValidator;
+use Tests\Architecture\Validators\SupportCodeValidator;
 use Tests\Architecture\Validators\TableModelValidator;
+use Tests\Architecture\Validators\TableUseValidator;
+use Tests\Architecture\Validators\TestDatabaseTraitValidator;
+use Tests\Architecture\Validators\TestNameValidator;
 use Tests\Architecture\Validators\TestOverlapValidator;
+use Tests\Architecture\Validators\TestsBoundaryValidator;
+use Tests\Architecture\Validators\UnitTestDatabaseTraitValidator;
+use Tests\Architecture\Validators\UnknownReceiverValidator;
+use Tests\Architecture\Validators\UserWordValidator;
+use Tests\Architecture\Validators\ValueRulesValidator;
 use Tests\Architecture\Validators\VariadicIdsValidator;
 use Tests\Architecture\Validators\WireTestsValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\WalkTimings;
-use Tests\Architecture\Support\CallScan;
-use Tests\Architecture\Support\StringLiteralScan;
-use Tests\Architecture\Support\NamesUsed;
 
 /**
  * Runs every architecture rule of the project in one walk: each PHP file is read once and its one tree is handed to
@@ -469,6 +469,75 @@ final class ArchitectureTester
         ScriptCommentValidator::class,
         TransactionSqlScan::class,
         ImportedNameScan::class,
+        AccessorReadValidator::class,
+        AfterCommitByHandScan::class,
+        CodeReadScan::class,
+        ArrayCastValidator::class,
+        AssignmentWriteScan::class,
+        BusDispatchScan::class,
+        StaticModelCallScan::class,
+        ColumnJsonValidator::class,
+        CommandDeclarationScan::class,
+        CommandParameterOrder::class,
+        CommandIdScan::class,
+        CommandResultTypeScan::class,
+        ConstructorShapeScan::class,
+        DockerfileCacheValidator::class,
+        ComparedValueScan::class,
+        ForwardingConstantScan::class,
+        HandlerNullScan::class,
+        HandlerStringResultScan::class,
+        HandlerRecordWriteScan::class,
+        HandlerStaticMethodsValidator::class,
+        HandlerStepSpacing::class,
+        HookMethodNameScan::class,
+        IdOnlyReadScan::class,
+        InlineArgumentScan::class,
+        ListenerResultScan::class,
+        LiteralSentenceAssertionScan::class,
+        PlacementValidator::class,
+        ModelAccessorValidator::class,
+        ModelClauseValidator::class,
+        ModelQueryOwnershipScan::class,
+        ModelReadScan::class,
+        ModelSectionValidator::class,
+        ModelThrowValidator::class,
+        SilentMutationScan::class,
+        NegatedConditionScan::class,
+        NestedCallScan::class,
+        NestedClosureScan::class,
+        BaselineScan::class,
+        RepositoryNameScan::class,
+        OutsideQueryValidator::class,
+        PageDataResolverNameScan::class,
+        PassThroughHandlerScan::class,
+        PermissionDecisionScan::class,
+        PruningThroughModelScan::class,
+        PublicMethodStoryScan::class,
+        ReadClassScan::class,
+        RefactorToolValidator::class,
+        RelationQueryScan::class,
+        RelationScopeNameScan::class,
+        ReplyPieceTextScan::class,
+        ResolverInstantiationScan::class,
+        ResolverShapeScan::class,
+        SingleImplementationValidator::class,
+        SingleKeySpreadValidator::class,
+        SingleUseIfConditionScan::class,
+        StackWriteScan::class,
+        StateEffectScan::class,
+        StateReturnScan::class,
+        StateTypeKeyValidator::class,
+        StaticCacheScan::class,
+        StatusNamedStateScan::class,
+        StringValueWrapScan::class,
+        TernaryWorkScan::class,
+        TestNameValidator::class,
+        TestOverlapValidator::class,
+        UntypedConstantScan::class,
+        UncheckedOptionScan::class,
+        UnusedChildReplyScan::class,
+        HandlerYieldScan::class,
     ];
 
     /**
@@ -479,31 +548,9 @@ final class ArchitectureTester
      * @var list<class-string<ArchitectureValidator<mixed>>>
      */
     private const array FACT_SCANS = [
-        PlacementValidator::class,
-        OutsideQueryValidator::class,
-        TestOverlapValidator::class,
-        SingleKeySpreadValidator::class,
-        AccessorReadValidator::class,
-        RefactorToolValidator::class,
-        SingleImplementationValidator::class,
-        ColumnJsonValidator::class,
-        ModelClauseValidator::class,
-        ModelThrowValidator::class,
-        ArrayCastValidator::class,
         AccessNeedleScan::class,
-        AfterCommitByHandScan::class,
-        AssignmentWriteScan::class,
-        BaselineScan::class,
         BindingDefinitionScan::class,
-        BusDispatchScan::class,
         CallGraphScan::class,
-        CodeReadScan::class,
-        CommandDeclarationScan::class,
-        CommandIdScan::class,
-        CommandParameterOrder::class,
-        CommandResultTypeScan::class,
-        ComparedValueScan::class,
-        ConstructorShapeScan::class,
         ConstructorThrowScan::class,
         CopyingFactoryScan::class,
         DataExitScan::class,
@@ -511,88 +558,41 @@ final class ArchitectureTester
         DomainSwitchQuestionScan::class,
         FileFunctionScan::class,
         FormattedDateArgumentScan::class,
-        ForwardingConstantScan::class,
         FrontendGlobScan::class,
         FrontendImportScan::class,
-        HandlerNullScan::class,
-        HandlerRecordWriteScan::class,
-        HandlerStaticMethodsValidator::class,
         ScopeIndexValidator::class,
         FrontendNamesValidator::class,
         RaiseCallerValidator::class,
-        TestNameValidator::class,
         EventOwnerValidator::class,
         ArchitectureTestValidator::class,
         ScreenTextValidator::class,
         CoreNamesDomainValidator::class,
-        StateTypeKeyValidator::class,
-        DockerfileCacheValidator::class,
-        ModelAccessorValidator::class,
-        ModelSectionValidator::class,
         PhpNamesValidator::class,
         SharedPrefixNamesValidator::class,
-        HandlerStepSpacing::class,
-        HandlerStringResultScan::class,
         HandlerStyleScan::class,
-        HandlerYieldScan::class,
-        HookMethodNameScan::class,
-        IdOnlyReadScan::class,
-        InlineArgumentScan::class,
         InterfacesDeclared::class,
         JournalCallScan::class,
-        ListenerResultScan::class,
-        LiteralSentenceAssertionScan::class,
         MappedCollectionScan::class,
         MethodEffectScan::class,
         ModelFieldScan::class,
-        ModelQueryOwnershipScan::class,
-        ModelReadScan::class,
         ModelResourceScan::class,
         ModelWriteScan::class,
         MorphKeyScan::class,
         NamedTwiceScan::class,
         NamespacesDeclared::class,
-        NegatedConditionScan::class,
-        NestedCallScan::class,
-        NestedClosureScan::class,
-        PageDataResolverNameScan::class,
         ParserMakingScan::class,
-        PassThroughHandlerScan::class,
-        PermissionDecisionScan::class,
         PolicyModelScan::class,
-        PruningThroughModelScan::class,
         PublicMethodDeclarationScan::class,
-        PublicMethodStoryScan::class,
         RawRecordAccess::class,
-        ReadClassScan::class,
-        RelationQueryScan::class,
-        RelationScopeNameScan::class,
         RenamingToArrayScan::class,
-        ReplyPieceTextScan::class,
-        RepositoryNameScan::class,
         ResolverConstructorScan::class,
-        ResolverInstantiationScan::class,
-        ResolverShapeScan::class,
         ResolverUseScan::class,
         ResourceBuildScan::class,
         RulesMethodScan::class,
-        SilentMutationScan::class,
-        SingleUseIfConditionScan::class,
-        StackWriteScan::class,
-        StateEffectScan::class,
-        StateReturnScan::class,
-        StaticCacheScan::class,
-        StaticModelCallScan::class,
-        StatusNamedStateScan::class,
-        StringValueWrapScan::class,
         TableScan::class,
-        TernaryWorkScan::class,
         TraitsUsed::class,
         TypeShapeScan::class,
-        UncheckedOptionScan::class,
         UndocumentedMutationScan::class,
-        UntypedConstantScan::class,
-        UnusedChildReplyScan::class,
     ];
 
     /**
@@ -658,9 +658,9 @@ final class ArchitectureTester
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      * @return list<FixtureCase>
      */
-    public static function fixtureCasesOf(string $validator): array
+    public static function fixturesOf(string $validator): array
     {
-        return self::validatorOf($validator)->fixtureCases();
+        return self::validatorOf($validator)->fixtures();
     }
 
     /**
@@ -767,7 +767,6 @@ final class ArchitectureTester
     {
         return self::validatorOf($validator)->message();
     }
-
 
     /**
      * Walks every file once for every registered rule, each file handed to the rules whose paths hold it.

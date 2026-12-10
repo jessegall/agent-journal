@@ -6,8 +6,8 @@ namespace Tests\Architecture\Engine;
 
 use Tests\Support\ScanCache\CodeDependentScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tests\Support\ScanCache\FileScan;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * One architecture rule: the tester hands it each file's parsed tree once, it keeps the facts it needs from that file,
@@ -39,7 +39,37 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      */
     public function paths(): array
     {
-        return [base_path('app'), ...DomainFileReader::domainCode()];
+        return [base_path('app'), ...self::domainCode()];
+    }
+
+    /**
+     * The src folder of every domain: what a rule names in paths() beside app.
+     *
+     * @return list<string>
+     */
+    protected static function domainCode(): array
+    {
+        return DomainFileReader::domainCode();
+    }
+
+    /**
+     * The folder of that path inside every domain that has one, such as domain/<Name>/resources/js for 'resources/js'.
+     *
+     * @return list<string>
+     */
+    protected static function domainFolders(string $inside): array
+    {
+        return DomainFileReader::domainFolders($inside);
+    }
+
+    /**
+     * The files and folders that match the pattern, as glob reads it: what a rule names in paths().
+     *
+     * @return list<string>
+     */
+    protected static function pathsMatching(string $pattern): array
+    {
+        return DomainFileReader::pathsMatching($pattern);
     }
 
     /**
@@ -58,9 +88,21 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      *
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [];
+    }
+
+    /**
+     * The rule's own tests, for what its fixture cases cannot say, such as judging the project against more than its
+     * facts; none for a rule its fixture cases and the project check prove. A rule with tests is judged on the project
+     * by them, not by the plain project check.
+     *
+     * @return ArchitectureValidatorTestCase<TFact>|null
+     */
+    public function tests(): ArchitectureValidatorTestCase|null
+    {
+        return null;
     }
 
     /**

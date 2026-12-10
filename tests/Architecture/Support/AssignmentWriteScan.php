@@ -8,10 +8,12 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The writes of an assignment's holder and record fields in a file that names its model, and the assignment writers
@@ -43,6 +45,8 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
      * The calls that set fields from an array or by name.
      */
     private const array SETTERS = ['update', 'fill', 'forceFill', 'setAttribute', 'setRawAttributes', 'create'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -126,11 +130,76 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
         return str_starts_with($name, self::ASSIGNMENT_CONTRACTS)
             || in_array($name, [...self::MODELS, ...self::WRITERS], true);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('only the assignment model writes holders', ['tests/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id']), new FixtureCase('a listener writing a holder and a state reaching a writer are named', ['tests/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * An assignment's holder and record are written only by its model, and no state reaches Assignments. The commands
+     * that allocate, delegate and take a task change it through the model's own transitions.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * The files that may write the fields: the assignment models.
+             */
+            private const array WRITERS = ['app/Records/Models/AssignmentRecord.php'];
+
+            private const string FIXTURES = 'tests/Fixtures/Assignments/WriteBoundary';
+
+            public function test_only_the_assignment_model_writes_holders(): void
+            {
+                $this->assertNoResults($this->writesIn(['app', 'domain']));
+            }
+
+            public function test_a_listener_writing_a_holder_and_a_state_reaching_a_writer_are_named(): void
+            {
+                $this->assertSame([
+                    self::FIXTURES.'/AssignsFromAState.php:15',
+                    self::FIXTURES.'/MovesTheHolder.php:17',
+                ], self::locationsOf($this->writesIn([self::FIXTURES])));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function writesIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(AssignmentWriteScan::class, array_map(base_path(...), $folders)) as $path => $writes) {
+                    $file = substr($path, strlen(base_path()) + 1);
+
+                    if (str_contains($file, '/tests/')) {
+                        continue;
+                    }
+
+                    if (in_array($file, self::WRITERS, true)) {
+                        continue;
+                    }
+
+                    foreach ($writes as $write) {
+                        [$line, $what] = explode(' ', $write, 2);
+                        $found[] = "{$file}:{$line} {$what}";
+                    }
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

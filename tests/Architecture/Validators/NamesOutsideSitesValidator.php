@@ -34,6 +34,8 @@ final readonly class NamesOutsideSitesValidator extends ArchitectureValidator
 
     private ProjectRootList $roots;
 
+    // ----------[ Rule ]----------
+
     public function __construct()
     {
         $this->roots = ProjectRootList::fromComposer(base_path('composer.json'));

@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators;
 
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every service that runs the application image gets the journal's one shared environment, so a step the queue or the
@@ -20,6 +20,8 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
     private const string APPLICATION_IMAGE = '${COMPOSE_PROJECT_NAME}-app';
 
     private const string SHARED_ENVIRONMENT = 'x-journal-environment';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -76,10 +78,13 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
 
         return is_array($environment) && array_diff_assoc($shared, $environment) === [];
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];
     }

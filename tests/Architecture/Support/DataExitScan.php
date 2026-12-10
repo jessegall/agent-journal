@@ -69,6 +69,8 @@ final readonly class DataExitScan extends ArchitectureValidator
 
     private const string CARRIER_FOLDER = '#/(Events|Jobs)/|/States/.*State\.php$#';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'data-exits-30';

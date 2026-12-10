@@ -17,6 +17,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelConstructorValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-constructors:1';

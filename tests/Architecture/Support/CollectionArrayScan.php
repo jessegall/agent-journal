@@ -13,10 +13,14 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * @extends ArchitectureValidator<array{line: int, function: string, method: string}>
@@ -36,6 +40,8 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
         'array_unique' => 'unique',
         'array_values' => 'values',
     ];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -142,11 +148,53 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
 
         return ! in_array($name, self::ARRAY_CONVERSIONS, true) && self::isResolvedCollection($expression->var, $collections);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It scans PHP source for array functions that consume resolved collections.')]
+            public function test_collection_operations_use_collection_methods(): void
+            {
+                $paths = [app_path(), ...DomainFileReader::domainCode()];
+                $findings = ArchitectureTester::findingsInFolders(CollectionArrayScan::class, $paths);
+
+                $messages = [];
+
+                foreach ($findings as $path => $calls) {
+                    foreach ($calls as $call) {
+                        $messages[] = "{$path}:{$call['line']} {$call['function']} uses a resolved Collection as an array. Use {$call['method']}.";
+                    }
+                }
+
+                $this->assertNoResults($messages);
+            }
+
+            public function test_array_functions_are_found_on_direct_and_assigned_collection_conversions(): void
+            {
+                $fixture = base_path('tests/Fixtures/CollectionArrays/CollectionExample.php');
+                $findings = ArchitectureTester::findings(CollectionArrayScan::class, [$fixture]);
+
+                $this->assertSame([
+                    ['line' => 13, 'function' => 'array_filter', 'method' => 'filter'],
+                    ['line' => 14, 'function' => 'array_values', 'method' => 'values'],
+                ], $findings);
+            }
+        };
     }
 }

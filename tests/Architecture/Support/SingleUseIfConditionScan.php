@@ -9,9 +9,13 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 
 /**
  * Finds a variable that holds one condition and is read only by the if right below it, which can hold it itself:
@@ -33,6 +37,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class SingleUseIfConditionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'single-use-if-condition-v1';
@@ -235,11 +241,47 @@ final readonly class SingleUseIfConditionScan extends ArchitectureValidator
 
         return $lineBefore === false ? 0 : $lineBefore + 1;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no if reads a variable that only holds its one condition', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]]), new FixtureCase('single conditions are found but joined ones chains and variables read again are not', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * An if holds its one condition itself: a variable that holds a single condition, with at most one call and no
+     * closure, and is read only by the if below it is folded into that if. Joined conditions, chains and closures keep
+     * their name, and so does a variable read again.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/SingleUseIfCondition/Cleanup.php';
+
+            private const string FOLDED_FIXTURE = 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt';
+
+            public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
+            {
+                $found = self::findingsAfterTool(new InlineIfConditions(), SingleUseIfConditionScan::class, [self::FIXTURE]);
+
+                $this->assertSame([], $found);
+            }
+
+            public function test_the_fixer_folds_each_single_condition_into_its_if(): void
+            {
+                $tree = new CodebaseTree([base_path(self::FIXTURE)]);
+
+                new InlineIfConditions()->run($tree, new Committer(false), $this->app);
+
+                $this->assertStringEqualsFile(base_path(self::FOLDED_FIXTURE), $tree->touchedFiles()[0]->committedCode());
+            }
+        };
     }
 }

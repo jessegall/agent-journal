@@ -21,9 +21,9 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The lines where code reads a page past what Inertia delivers: a loader header dispatched on, a refusal code kept or
@@ -38,6 +38,8 @@ final readonly class PageReadScan extends ArchitectureValidator
     private const array REFUSAL_STATICS = ['get', 'put', 'remember', 'pull', 'share'];
 
     private const int ALIAS_DEPTH = 5;
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -207,10 +209,13 @@ final readonly class PageReadScan extends ArchitectureValidator
 
         return $parent instanceof $type ? $parent : null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [13, 15, 20])];
     }

@@ -25,6 +25,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ConstructorThrowScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'constructor-throws-2';

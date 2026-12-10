@@ -12,9 +12,9 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class EmptyDefaultScan extends ArchitectureValidator
@@ -22,6 +22,8 @@ final readonly class EmptyDefaultScan extends ArchitectureValidator
     private const array INPUT_FUNCTIONS = ['file_get_contents', 'fgets', 'getenv', 'json_decode', 'parse_ini_file'];
 
     private const array REQUEST_READS = ['input', 'query', 'route', 'post', 'cookie', 'header'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -125,10 +127,13 @@ final readonly class EmptyDefaultScan extends ArchitectureValidator
             && $assignment->getEndFilePos() < $variable->getStartFilePos()
             && DeclaredTypeReader::enclosing($assignment, FunctionLike::class) === $scope;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('the scan distinguishes internal values from request and json input', ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php'], ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:14 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:22 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:30 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:35 supplies an empty default for an internal value'])];
     }

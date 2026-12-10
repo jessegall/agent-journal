@@ -11,13 +11,15 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<array{policy: string, model: string, line: int}> */
 final readonly class PolicyModelScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'policy-model-1';
@@ -64,10 +66,13 @@ final readonly class PolicyModelScan extends ArchitectureValidator
 
         return null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a model has one policy', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]]), new FixtureCase('the scan finds two policies for one model', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]])];
     }

@@ -8,10 +8,13 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The classes, interfaces and enums a file declares whose name opens with a verb about what the implementer does
@@ -36,6 +39,8 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
         'Supplies', 'Supports', 'Takes', 'Tells', 'Tracks', 'Updates', 'Uses', 'Validates', 'Verifies', 'Wakes',
         'Watches', 'Wraps', 'Writes',
     ];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -86,11 +91,51 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
 
         return false;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a type opening with a verb is named and a noun a trait and an attribute pass', ['tests/Fixtures/TypeNames'], ['Tests\Fixtures\TypeNames\RunsLap'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A class, interface or enum is named with a noun for what it is or the role it plays, never with a verb
+     * phrase about what its implementer does; a trait or an attribute may say what the class using it does.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_type_opening_with_a_verb_is_named_and_a_noun_a_trait_and_an_attribute_pass(): void
+            {
+                $this->assertSame(
+                    ['Tests\\Fixtures\\TypeNames\\RunsLap'],
+                    $this->verbNamedIn([base_path('tests/Fixtures/TypeNames')]),
+                );
+            }
+
+            public function test_no_type_of_the_core_or_the_domains_opens_with_a_verb(): void
+            {
+                $this->assertNoResults($this->verbNamedIn([app_path(), ...DomainFileReader::domainCode()]));
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function verbNamedIn(array $folders): array
+            {
+                $found = ArchitectureTester::findings(VerbNamedTypeScan::class, DomainFileReader::in($folders));
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

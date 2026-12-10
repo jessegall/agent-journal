@@ -12,10 +12,14 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\TraitUse;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What picks a page's tab, section, view or panel from a value instead of making each its own child page: a route
@@ -31,6 +35,8 @@ final readonly class ChildPageScan extends ArchitectureValidator
     private const array SELECTED_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
 
     private const array ROUTE_METHODS = ['get', 'post', 'match', 'any'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -176,11 +182,75 @@ final readonly class ChildPageScan extends ArchitectureValidator
 
         return false;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a selected value a tab read a misnamed resolver and an enum on a child page are listed and the right ones not', ['tests/Fixtures/ChildPages', 'tests/Fixtures/ChildPages/Http/View/RecordPageRead.php', 'tests/Fixtures/ChildPages/PageResolvers.php', 'tests/Fixtures/ChildPages/PanelPages.php', 'tests/Fixtures/ChildPages/RecordRequest.php', 'tests/Fixtures/ChildPages/TargetRequests.php', 'tests/Fixtures/ChildPages/routes.php'], [['line' => 7, 'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills'], ['line' => 7, 'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver'], ['line' => 9, 'fault' => 'a child page names an enum, a closed list: let each child page say it itself'], ['line' => 9, 'fault' => 'reads the chosen tab: make each tab a child page'], ['line' => 13, 'fault' => 'reads the chosen tab: make each tab a child page'], ['line' => 7, 'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()'], ['line' => 8, 'fault' => 'route picks what it shows from a value: give each its own child page and route'], ['line' => 9, 'fault' => 'route picks what it shows from a value: give each its own child page and route']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Every tab, section, view and panel of a page is a child page of its own, with its own class, route and props, that
+     * extends the page it fills: no route picks what it shows from a value, and nothing reads a chosen tab. The record a
+     * page is about comes from a <Resource>PageTargetResolver, never a resolver named for what it shows.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app, the routes and the domains.')]
+            public function test_no_page_picks_its_tab_section_view_or_panel_from_a_value(): void
+            {
+                $folders = [
+                    base_path('app'),
+                    base_path('routes'),
+                    ...DomainFileReader::domainCode(),
+                    ...DomainFileReader::domainFolders('routes'),
+                ];
+
+                $this->assertNoResults($this->faultsIn($folders), 'Make each a child page (app/Http/Pages/ChildPages): ');
+            }
+
+            public function test_a_selected_value_a_tab_read_a_misnamed_resolver_and_an_enum_on_a_child_page_are_listed_and_the_right_ones_not(): void
+            {
+                $faults = $this->faultsIn([base_path('tests/Fixtures/ChildPages')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+                sort($locations);
+
+                $this->assertSame([
+                    'tests/Fixtures/ChildPages/Http/View/RecordPageRead.php:7',
+                    'tests/Fixtures/ChildPages/PageResolvers.php:7',
+                    'tests/Fixtures/ChildPages/PanelPages.php:9',
+                    'tests/Fixtures/ChildPages/RecordRequest.php:13',
+                    'tests/Fixtures/ChildPages/RecordRequest.php:9',
+                    'tests/Fixtures/ChildPages/TargetRequests.php:7',
+                    'tests/Fixtures/ChildPages/routes.php:8',
+                    'tests/Fixtures/ChildPages/routes.php:9',
+                ], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(ChildPageScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

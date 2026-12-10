@@ -14,6 +14,8 @@ use Tools\Refactoring\PHP\Support\RelationApi;
  */
 final class RelationTraits extends RefactorTool
 {
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [$this->writeRelationApi(...)];

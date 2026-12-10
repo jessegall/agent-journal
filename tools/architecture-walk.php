@@ -83,7 +83,8 @@ try {
 $failed = $results->collect()->filter(static fn ($result) => $result->failed());
 
 foreach ($failed as $name => $result) {
-    fwrite(STDERR, "{$name} failed: ".trim($result->errorOutput())."\n");
+    $said = trim($result->errorOutput().$result->output());
+    fwrite(STDERR, "{$name} failed: {$said}\n");
 }
 
 $seconds = round(microtime(true) - $started, 1);

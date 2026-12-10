@@ -14,8 +14,8 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\Validation\Uuid;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every id a Data, Dto or Resource holds as text carries the rule of what it holds: #[Ulid] for a ULID, #[Uuid] for a
@@ -35,6 +35,8 @@ final readonly class IdPropertyRuleValidator extends ArchitectureValidator
     private const string ITEM_TYPE = '/list<([\\\\\w]+)>|array<[^,>]+,\s*([\\\\\w]+)>/';
 
     private const array RULES = [Ulid::class, Uuid::class, ExternalId::class];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -200,10 +202,13 @@ final readonly class IdPropertyRuleValidator extends ArchitectureValidator
             fn (DeclaredType $type) => in_array('string', $type->names(), true),
         )->getOrElse(false);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('an id without its rule is listed and a ruled one passes', ['tests/Fixtures/IdProperties'], ['Tests\Fixtures\IdProperties\IdWithoutRule::agentId', 'Tests\Fixtures\IdProperties\IdWithoutRule::id'])];
     }

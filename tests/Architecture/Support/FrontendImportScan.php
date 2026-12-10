@@ -12,6 +12,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FrontendImportScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'frontend-imports-'.sha1(FrontendLayout::IMPORT);

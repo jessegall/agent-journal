@@ -20,6 +20,8 @@ final class UnreadLoads extends RefactorTool implements TakesArguments
 
     private readonly string $folder;
 
+    // ----------[ Steps ]----------
+
     public function __construct(private readonly bool $isClearing = false)
     {
         $this->folder = dirname(__DIR__, 4).'/'.self::USAGE_FOLDER;

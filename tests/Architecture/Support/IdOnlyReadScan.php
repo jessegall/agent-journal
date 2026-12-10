@@ -7,12 +7,15 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
-use Tools\Refactoring\PHP\Tools\IdOnlyReads;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\IdOnlyReads;
 
 /**
  * A handler's read of a #[Bind] resolver used only for the id its command carries, and a #[Bind] resolver it never
@@ -22,6 +25,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final readonly class IdOnlyReadScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'id-only-reads:1';
@@ -293,18 +298,78 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
 
         return $isOnlyForId ? array_values($ids) : null;
     }
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtureCases(): array
-    {
-        return [new FixtureCase('a read used only for its id and an unread resolver are found and a read that changes its record is not', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'], leftAfterTool: []), new FixtureCase('no handler reads a record only for its id', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'])];
-    }
+
     /**
      * The tool that fixes what the rule finds.
      */
     public function fixingTool(): RefactorTool|null
     {
         return new IdOnlyReads();
+    }
+
+    // ----------[ Fixtures ]----------
+
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtures(): array
+    {
+        return [new FixtureCase('a read used only for its id and an unread resolver are found and a read that changes its record is not', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'], leftAfterTool: []), new FixtureCase('no handler reads a record only for its id', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No command handler reads a record only for its id: the command already carries it under the name its #[Bind]
+     * reads, and each child command reads and refuses a missing record itself.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/IdOnlyReads';
+
+            private const string FIX = 'Replace each read with its command id, then delete the unread resolvers: run php tools/refactor id-only-reads --apply --in=app,domain';
+
+            public function test_a_read_used_only_for_its_id_and_an_unread_resolver_are_found_and_a_read_that_changes_its_record_is_not(): void
+            {
+                $read = IdOnlyReadScan::findingOf(['handler' => 'HandOverNoteHandler', 'variable' => 'note', 'id' => '$command->noteId']);
+                $unread = IdOnlyReadScan::unreadFindingOf(['handler' => 'ForwardNoteHandler', 'name' => 'note', 'resolver' => 'NoteResolver', 'locked' => true]);
+                $expected = [$unread, $read];
+
+                $this->assertSame($expected, self::findingsIn([base_path(self::FIXTURES)]));
+            }
+
+            public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
+            {
+                $found = self::findingsAfterTool(new IdOnlyReads(), IdOnlyReadScan::class, [self::FIXTURES]);
+
+                $this->assertSame([], $found);
+            }
+
+            public function test_no_handler_reads_a_record_only_for_its_id(): void
+            {
+                $found = self::findingsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+                $this->assertNoResults($found, self::FIX);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function findingsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(IdOnlyReadScan::class, $folders) as $findings) {
+                    array_push($found, ...$findings);
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

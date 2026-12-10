@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The app, the development container and the share service each carry the pinned gateway programs, so the setup check
@@ -24,6 +24,8 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
     private const string STAGE = '~^FROM\s+(\S+)\s+AS\s+(\S+)~i';
 
     private const string WHOLE_CHECKOUT_COPY = '~^COPY\s+(?:--\S+\s+)*\.\/?\s+\S+~';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -126,10 +128,13 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
 
         return $stages;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('programs copied into the share service alone or after the code are caught', ['tests/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing', 'share: /opt/sharing/bin/tunler is copied after the code'])];
     }

@@ -11,10 +11,13 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The hook methods whose name is not on followed by the exact name of the input they take: a method that takes one
@@ -26,6 +29,8 @@ use Tests\Architecture\Engine\FixtureCase;
 final readonly class HookMethodNameScan extends ArchitectureValidator
 {
     private const string INPUTS = 'App\\Agents\\Inputs\\';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -100,11 +105,66 @@ final readonly class HookMethodNameScan extends ArchitectureValidator
             array_filter($names, fn (array $named) => $named[1] !== $expected),
         ));
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Every hook method of a state is named on and the exact name of the input it takes, onSessionStarted for
+     * SessionStarted, and every input names and calls that same method.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = "Name each hook method on and the input it takes:\n";
+
+            private const string FIXTURES = 'tests/Fixtures/HookMethodNames';
+
+            public function test_every_hook_method_is_named_after_its_input(): void
+            {
+                $this->assertNoResults($this->misnamedIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
+            }
+
+            public function test_a_hook_method_named_otherwise_is_found(): void
+            {
+                $this->assertSame(
+                    [self::FIXTURES.'/MisnamedState.php:17:onCompaction:onContextCompacted'],
+                    $this->misnamedIn([base_path(self::FIXTURES)]),
+                );
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function misnamedIn(array $folders): array
+            {
+                $misnamed = [];
+
+                foreach (ArchitectureTester::findingsInFolders(HookMethodNameScan::class, $folders) as $path => $names) {
+                    foreach ($names as $name) {
+                        $misnamed[] = sprintf(
+                            '%s:%d:%s:%s',
+                            substr($path, strlen(base_path()) + 1),
+                            $name['line'],
+                            $name['name'],
+                            $name['expected'],
+                        );
+                    }
+                }
+
+                return $misnamed;
+            }
+        };
     }
 }

@@ -7,10 +7,13 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The command handlers whose handle() only hands on to one other command: it yields one new command, outside any
@@ -25,6 +28,8 @@ final readonly class PassThroughHandlerScan extends ArchitectureValidator
      * The calls that only read: a resolver's reads and an option's questions.
      */
     private const array READING_CALLS = ['resolve', 'exists', 'isDefined', 'isEmpty', 'get'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -142,11 +147,60 @@ final readonly class PassThroughHandlerScan extends ArchitectureValidator
     {
         return $call->name instanceof Node\Identifier && $call->name->toString() === $name;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a pass through is found and a composite or a handler that works is not', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand']), new FixtureCase('no handler only hands on to one other command', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No command handler only hands on to one other command: such a command is merged into the one it yields, which takes
+     * its entry, policy and callers. A composite that yields two or more commands as the steps of one action stays.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/PassThroughHandlers';
+
+            public function test_a_pass_through_is_found_and_a_composite_or_a_handler_that_works_is_not(): void
+            {
+                $this->assertSame(
+                    [PassThroughHandlerScan::findingOf('ForwardNoteHandler', 'ArchiveNoteCommand')],
+                    self::findingsIn([base_path(self::FIXTURES)]),
+                );
+            }
+
+            public function test_no_handler_only_hands_on_to_one_other_command(): void
+            {
+                $found = self::findingsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+                $this->assertNoResults($found, 'Merge each into the command it yields, with its entry, policy, callers and test:');
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function findingsIn(array $folders): array
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(PassThroughHandlerScan::class, $folders) as $findings) {
+                    array_push($found, ...$findings);
+                }
+
+                sort($found);
+
+                return $found;
+            }
+        };
     }
 }

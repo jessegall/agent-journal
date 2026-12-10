@@ -17,6 +17,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TraitsUsed extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'traits-used-1';

@@ -13,10 +13,12 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Queries written outside their model do no more than chain its scopes and read, since every filter or order is a
@@ -121,6 +123,8 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
     /** The builder calls that filter, order, join or shape a query, which a relation read from outside never makes. */
     private const string BUILDER_FILTER = '/^(where|orWhere|orderBy|latest|oldest|select|limit|take|skip|offset|join|leftJoin|rightJoin'
         .'|crossJoin|groupBy|having|with|has|doesntHave|distinct|inRandomOrder|reorder)/';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -439,11 +443,52 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
 
         return $parent?->namespacedName?->toString();
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no query filters or orders outside its model', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Outside its own model, a query chains only the model's scopes and then a read, so every way a model is filtered or
+     * ordered is named on the model. OutsideQueryValidator lists every other.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Filter and order each through a scope of its model: ';
+
+            private const string FIXTURE = 'tests/Fixtures/OutsideQueries';
+
+            #[TimeLimit(seconds: 20, reason: 'A cold scan cache parses every PHP file of app and domain.')]
+            public function test_no_query_filters_or_orders_outside_its_model(): void
+            {
+                $output = $this->validateOutput('app', 'domain');
+
+                $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
+            }
+
+            public function test_a_raw_filter_or_order_from_outside_is_listed_and_scopes_key_reads_and_the_models_are_not(): void
+            {
+                preg_match_all('/\tquery of \S+ calls (\w+)/', $this->validateOutput(self::FIXTURE), $listed);
+
+                $this->assertSame(['where', 'orderBy'], $listed[1]);
+            }
+
+            private function validateOutput(string ...$paths): string
+            {
+                $facts = self::validatorFindings(OutsideQueryValidator::class, array_values($paths));
+
+                return implode("\n", OutsideQueryValidator::faultsOf($facts));
+            }
+        };
     }
 }

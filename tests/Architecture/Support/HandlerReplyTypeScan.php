@@ -24,11 +24,19 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler;
+use Tests\Fixtures\HandlerAnswerType\CardDrawn;
+use Tests\Fixtures\HandlerAnswerType\DecisionResultHandler;
+use Tests\Fixtures\HandlerAnswerType\EventResultHandler;
+use Tests\Fixtures\HandlerAnswerType\WrongTypeHandler;
 use Tests\Support\ScanCache\DependentFileScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A handler's result matches its command's declared result: a command answers by its result, a HandlerResult by its
@@ -58,6 +66,8 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
     ];
 
     private DeclaredTypeReader $types;
+
+    // ----------[ Rule ]----------
 
     public function __construct()
     {
@@ -314,11 +324,68 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
     {
         return in_array($type, [Option::class, Some::class, None::class], true);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('the parity shapes pass and each wrong result is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 18, 'message' => 'Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler::handle returns the protocol part App\Bus\Results\AfterCommit as its business result.'], ['line' => 14, 'message' => 'Tests\Fixtures\HandlerAnswerType\DecisionResultHandler::handle returns the protocol part App\States\Decisions\StateReplyDecision as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\EventResultHandler::handle returns the protocol part Tests\Fixtures\HandlerAnswerType\CardDrawn as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\WrongTypeHandler::handle\'s result int does not match its command\'s declared result string.']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A command handler's result matches its command's declared result: a returned, a yielded and a terminal command, a
+     * HandlerAnswer of the declared value and a yielded AfterCommit whose reply is null all pass; a value of another type,
+     * and an AfterCommit, a decision or an event standing as the business result, are found.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_the_parity_shapes_pass_and_each_wrong_result_is_found(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(HandlerReplyTypeScan::class, [dirname(__DIR__, 2).'/Fixtures/HandlerAnswerType']) as $findings) {
+                    foreach ($findings as $finding) {
+                        $found[] = [$finding['line'], $finding['message']];
+                    }
+                }
+
+                sort($found);
+
+                $this->assertSame(
+                    [
+                        [13, self::protocol(EventResultHandler::class, CardDrawn::class)],
+                        [13, sprintf(HandlerReplyTypeScan::MESSAGE, WrongTypeHandler::class.'::handle', 'int', 'string')],
+                        [14, self::protocol(DecisionResultHandler::class, StateReplyDecision::class)],
+                        [18, self::protocol(AfterCommitResultHandler::class, AfterCommit::class)],
+                    ],
+                    $found,
+                );
+            }
+
+            public function test_every_handlers_result_matches_its_commands_declared_result(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(HandlerReplyTypeScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $findings) {
+                    foreach ($findings as $finding) {
+                        $found[] = substr($path, strlen(base_path()) + 1).":{$finding['line']} {$finding['message']}";
+                    }
+                }
+
+                $this->assertNoResults($found, implode("\n", $found));
+            }
+
+            private static function protocol(string $handler, string $piece): string
+            {
+                return sprintf(HandlerReplyTypeScan::PROTOCOL_MESSAGE, "{$handler}::handle", $piece);
+            }
+        };
     }
 }

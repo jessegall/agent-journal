@@ -20,6 +20,8 @@ final readonly class PackageTestSuiteValidator extends ArchitectureValidator
     private const string PACKAGE_FOLDER = '~/(domain/[^/]+/tests'
         .'/(?:Unit|Machinery|Commands|States|Routes|Mcp|Middleware|Reads))/~';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'package-test-suites:1';

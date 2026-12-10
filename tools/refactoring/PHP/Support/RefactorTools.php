@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
-use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
-use Tools\Refactoring\PHP\Tools\RelationTraits;
-use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
@@ -33,15 +30,20 @@ use Tools\Refactoring\PHP\Tools\NameIfConditions;
 use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PlaceClasses;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
+use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
+use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 use Tools\Refactoring\PHP\Tools\ResolverScopes;
+use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
+use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
+use Tools\Refactoring\PHP\Tools\ToolTestSections;
 use Tools\Refactoring\PHP\Tools\TrailingNulls;
 use Tools\Refactoring\PHP\Tools\UnreadLoads;
 use Tools\Refactoring\PHP\Tools\VariadicIds;
@@ -73,6 +75,8 @@ final class RefactorTools
         'test-names-after-subjects' => TestNamesAfterSubjects::class,
         'trailing-nulls' => TrailingNulls::class,
         'tests-into-validators' => TestsIntoValidators::class,
+        'rule-test-sections' => RuleTestSections::class,
+        'tool-test-sections' => ToolTestSections::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,

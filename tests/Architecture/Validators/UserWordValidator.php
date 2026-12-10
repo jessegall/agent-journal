@@ -20,6 +20,8 @@ final readonly class UserWordValidator extends WordLineValidator
 
     private const array ROOT_FILES = ['CLAUDE.md', 'README.md', 'compose.yaml', '.env.example'];
 
+    // ----------[ Rule ]----------
+
     public function __construct()
     {
         parent::__construct(self::USER_WORDS, self::PROJECT_FILES, self::NOT_PROJECT);

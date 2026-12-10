@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPhaseProgress;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Plans\Commands\Support\PlanCommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Models\Phase;
@@ -13,7 +13,7 @@ use Domain\Plans\Resolvers\PhaseResolver;
 /**
  * Keeps the counts on the phase.
  */
-final readonly class RecordPhaseProgressHandler implements CommandHandler
+final readonly class RecordPhaseProgressHandler extends PlanCommandHandler
 {
     /**
      * @param  PhaseResolver<Phase>  $phase

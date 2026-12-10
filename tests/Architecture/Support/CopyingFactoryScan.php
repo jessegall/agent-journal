@@ -30,6 +30,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CopyingFactoryScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'copying-factory-1';

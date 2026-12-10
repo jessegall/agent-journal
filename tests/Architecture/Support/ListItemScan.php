@@ -12,10 +12,14 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Property;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The properties that hold a list of list items (a DataCollectionOf a *ListItemData or ListPageItemData) but are not named
@@ -25,6 +29,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class ListItemScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'list-items-3';
@@ -100,11 +106,66 @@ final readonly class ListItemScan extends ArchitectureValidator
 
         return $first->value->class->getLast();
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A list holds list items: a property that holds a list of *ListItemData is named items, or <subject>Items when a page has
+     * several lists, and its resolver is named <subject>ItemsResolver.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_every_list_of_list_items_is_named_for_its_items(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults($this->faultsIn($folders), 'Name it for its items: ');
+            }
+
+            public function test_a_record_name_and_a_resolver_not_named_for_items_are_listed(): void
+            {
+                $faults = $this->faultsIn([base_path('tests/Fixtures/ListItems')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+                $this->assertSame([
+                    'tests/Fixtures/ListItems/NoteLists.php:15',
+                    'tests/Fixtures/ListItems/NoteLists.php:17',
+                ], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(ListItemScan::class, $folders) as $path => $results) {
+                    $file = str_replace(base_path().'/', '', $path);
+
+                    foreach ($results as $result) {
+                        $faults[] = "{$file}:{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                sort($faults);
+
+                return $faults;
+            }
+        };
     }
 }

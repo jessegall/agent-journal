@@ -12,16 +12,21 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Fixtures\RequestScope\ScopedResolver;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
 final readonly class RequestScopeScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'request-scope-5';
@@ -109,11 +114,52 @@ final readonly class RequestScopeScan extends ArchitectureValidator
 
         return $constructor !== null && $constructor->isPrivate();
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('an unscoped request and resolver are reported', ['tests/Fixtures/RequestScope'], [['line' => 9, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedRequest.'], ['line' => 13, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedResolver.']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_a_resolver_reads_only_once_even_when_its_value_is_null(): void
+            {
+                $resolver = new ScopedResolver();
+
+                $this->assertNull($resolver());
+                $this->assertNull($resolver->resolve());
+                $this->assertSame(1, $resolver->calls);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private static function findingsIn(array $folders): array
+            {
+                $findings = [];
+
+                foreach (ArchitectureTester::findingsInFolders(RequestScopeScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $file = str_replace(base_path().'/', '', $path);
+                        $findings[] = "{$file}:{$result['line']} {$result['fault']}";
+                    }
+                }
+
+                return $findings;
+            }
+        };
     }
 }

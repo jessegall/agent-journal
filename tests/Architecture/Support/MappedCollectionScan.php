@@ -37,6 +37,8 @@ final readonly class MappedCollectionScan extends ArchitectureValidator
 {
     private const array UNWRAPPERS = ['all', 'values', 'toArray'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'mapped-collection-1';

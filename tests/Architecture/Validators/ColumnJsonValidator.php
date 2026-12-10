@@ -11,10 +11,11 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The JSON a model or an Eloquent cast writes or reads by hand, which belongs to a Laravel Data cast instead. A method
@@ -29,6 +30,8 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
      * The contract of a class that casts a column.
      */
     private const string CAST_CONTRACT = 'CastsAttributes';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -148,11 +151,54 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
         return $node instanceof FuncCall && $node->name instanceof Node\Name
             && in_array($node->name->getLast(), ['json_encode', 'json_decode'], true);
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A model or an Eloquent cast never writes or reads a column's JSON by hand: a column holding an object or a list of
+     * them is cast to its Laravel Data class, and Laravel Data reads and writes it.
+     * ColumnJsonValidator lists every other.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string HOW_TO_FIX = 'Cast the column to its Data class instead of encoding it by hand: ';
+
+            private const string FIXTURE = 'tests/Fixtures/ColumnJson';
+
+            public function test_no_model_or_cast_writes_a_column_as_json_by_hand(): void
+            {
+                $output = $this->validateOutput('app', 'domain');
+
+                $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
+            }
+
+            public function test_hand_json_is_listed_and_digests_and_plain_classes_are_not(): void
+            {
+                preg_match_all('#ColumnJson/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
+
+                $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+                $this->assertSame(
+                    ['Receipt:22', 'ReceiptLinesCast:23'],
+                    $actual,
+                );
+            }
+
+            private function validateOutput(string ...$paths): string
+            {
+                return self::validatorFaults(ColumnJsonValidator::class, ...$paths);
+            }
+        };
     }
 }

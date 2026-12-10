@@ -41,6 +41,8 @@ final class ConstructorsAlwaysMake extends RefactorTool
      */
     private array $constructors = [];
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

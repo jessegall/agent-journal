@@ -43,6 +43,8 @@ final readonly class TableScan extends ArchitectureValidator
      */
     private const array PIVOT_ARGUMENTS = ['belongsToMany' => 1, 'morphToMany' => 2, 'morphedByMany' => 2];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'table-uses-1';

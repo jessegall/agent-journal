@@ -139,6 +139,8 @@ final class HoistArguments extends RefactorTool implements TakesArguments
      */
     private const string ACTION_NAME = '/^(with|without|to|is|has|can|should|apply|skip|skipped|resolve|make|build|render|find|read|write|run|start|stop|check|ensure|load|save|create|update|delete|remove|add|set|register|parse|format|describe|handle|map|filter|merge|split|join|ask|tell|send|open|close)([A-Z]|$)/';
 
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, string>  $selectedNames  a name chosen by hand, by "file:line"
      */

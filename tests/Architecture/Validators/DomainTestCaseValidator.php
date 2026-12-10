@@ -18,6 +18,8 @@ use Tests\TestCase as BaseTestCase;
  */
 final readonly class DomainTestCaseValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'domain-test-case:1';

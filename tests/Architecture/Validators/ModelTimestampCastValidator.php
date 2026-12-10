@@ -22,6 +22,8 @@ final readonly class ModelTimestampCastValidator extends ArchitectureValidator
 {
     private const array TIMESTAMP_COLUMNS = ['created_at', 'updated_at'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-timestamp-casts:1';

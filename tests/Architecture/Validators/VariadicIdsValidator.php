@@ -7,10 +7,12 @@ namespace Tests\Architecture\Validators;
 use PhpParser\Node;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\VariadicIdParameter;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Tools\VariadicIds;
 
 /**
  * A method that takes ids as a plain list instead of variadic array|string. Each fault is "line method takes $name as
@@ -20,6 +22,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class VariadicIdsValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'variadic-ids:1';
@@ -48,11 +52,35 @@ final readonly class VariadicIdsValidator extends ArchitectureValidator
     {
         return $node instanceof Stmt\ClassMethod || $node instanceof Stmt\Function_;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a plain list and a variadic of only strings are found', ['tests/Fixtures/VariadicIds/Ledger.php'], ['20 plainList takes $ids as array', '28 listOrOne takes $entryIds as array|string', '33 variadicStrings takes $ids as string'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string ADVICE = 'Take ids as array|string ...$ids and flatten them with IdList::flatten: '
+                .'php tools/refactor variadic-ids --apply [--in=<folders>]';
+
+            public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
+            {
+                $found = self::findingsAfterTool(new VariadicIds(), VariadicIdsValidator::class, ['tests/Fixtures/VariadicIds']);
+
+                $this->assertSame([], $found);
+            }
+        };
     }
 }

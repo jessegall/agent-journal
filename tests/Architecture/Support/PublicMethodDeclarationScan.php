@@ -13,6 +13,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<array{class: string, method: string}> */
 final readonly class PublicMethodDeclarationScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'public-method-declarations';

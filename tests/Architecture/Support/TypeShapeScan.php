@@ -23,6 +23,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TypeShapeScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'type-shapes-1';

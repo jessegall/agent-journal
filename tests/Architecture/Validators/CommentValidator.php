@@ -22,6 +22,8 @@ final readonly class CommentValidator extends ArchitectureValidator
 {
     private const string WORDS = 'tools/refactoring/naming';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'comments:1';

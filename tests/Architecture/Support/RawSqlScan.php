@@ -9,10 +9,13 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The lines of a file that write SQL by hand: a builder's raw calls (whereRaw, selectRaw, orderByRaw and the rest),
@@ -39,6 +42,8 @@ final readonly class RawSqlScan extends ArchitectureValidator
      * The DB facade's calls that run SQL; a builder's select, insert, update and delete take no SQL.
      */
     private const array FACADE_CALLS = ['statement', 'unprepared', 'raw', 'select', 'selectOne', 'insert', 'update', 'delete'];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -97,11 +102,60 @@ final readonly class RawSqlScan extends ArchitectureValidator
     {
         return $node->getStartLine();
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Code reads and writes rows through Eloquent, never through SQL written by hand. Only the query machinery in
+     * app/Models/Support speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or an advisory lock.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string QUERY_FOLDER = 'app/Models/Support/';
+
+            private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
+                .'say goes behind a method in app/Models/Support:';
+
+            public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
+            {
+                $found = ArchitectureTester::findingsInFolders(RawSqlScan::class, [base_path('tests/Fixtures/RawSql')]);
+
+                $this->assertSame([16, 22, 23, 24, 25], array_values($found)[0]);
+            }
+
+            public function test_no_code_outside_the_query_machinery_writes_sql(): void
+            {
+                $found = [];
+
+                foreach (ArchitectureTester::findingsInFolders(RawSqlScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $lines) {
+                    $relative = self::relativeOf($path);
+
+                    if (! str_starts_with($relative, self::QUERY_FOLDER)) {
+                        array_push($found, ...array_map(static fn (int $line) => "{$relative}:{$line}", $lines));
+                    }
+                }
+
+                $this->assertNoResults($found, self::FIX."\n".implode("\n", $found));
+            }
+
+            private static function relativeOf(string $path): string
+            {
+                $root = base_path().'/';
+
+                return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+            }
+        };
     }
 }

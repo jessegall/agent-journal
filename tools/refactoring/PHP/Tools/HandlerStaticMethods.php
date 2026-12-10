@@ -24,6 +24,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class HandlerStaticMethods extends RefactorTool
 {
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

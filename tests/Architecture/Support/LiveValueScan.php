@@ -19,10 +19,14 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What makes a live page prop any other way than a property typed LiveProp whose #[DataResolver] names its events in
@@ -39,6 +43,8 @@ final readonly class LiveValueScan extends ArchitectureValidator
     private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
 
     private const array SIBLING_TYPES = [PageDataResolver::class, DataResolver::class, DelayedResolver::class];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -228,11 +234,66 @@ final readonly class LiveValueScan extends ArchitectureValidator
     {
         return $parameter->flags !== 0;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[Resolver] names no live events']])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A live page prop is a property typed Inertia's LiveProp whose #[Resolver] names its events in `live`: no page lists
+     * its live props, no extraProps() builds one by hand, and no class makes a LiveProp outside the one place that marks
+     * props live.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+            public function test_every_live_page_value_is_a_property_typed_live(): void
+            {
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+                $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., invalidatedBy: [...])]: ');
+            }
+
+            public function test_a_list_a_hand_built_value_a_made_live_value_and_a_live_property_without_events_are_listed(): void
+            {
+                $faults = $this->faultsIn([base_path('tests/Fixtures/LivePageProps')]);
+                $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+                sort($locations);
+
+                $this->assertSame([
+                    'tests/Fixtures/LivePageProps/HandBuiltPage.php:23',
+                    'tests/Fixtures/LivePageProps/ListedPage.php:21',
+                    'tests/Fixtures/LivePageProps/NoteWindowPage.php:14',
+                    'tests/Fixtures/LivePageProps/UnnamedEventsPage.php:14',
+                ], $locations);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(LiveValueScan::class, $folders) as $path => $results) {
+                    foreach ($results as $result) {
+                        $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

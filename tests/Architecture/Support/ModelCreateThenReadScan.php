@@ -22,10 +22,10 @@ use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\While_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Fixtures\ModelCreateThenRead\Track;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Fixtures\ModelCreateThenRead\Track;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a discarded model creation followed by a static read of that model in the same statement block.
@@ -34,6 +34,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class ModelCreateThenReadScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-create-then-read';
@@ -119,11 +121,14 @@ final readonly class ModelCreateThenReadScan extends ArchitectureValidator
 
         return $parent instanceof Stmt ? $parent : null;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
-        return [new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], ['13:' . class_basename(Track::class)])];
+        return [new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], ['13:'.class_basename(Track::class)])];
     }
 }

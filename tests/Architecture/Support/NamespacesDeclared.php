@@ -16,6 +16,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class NamespacesDeclared extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'namespaces-declared-1';

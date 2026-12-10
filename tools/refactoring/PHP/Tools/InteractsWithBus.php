@@ -40,6 +40,8 @@ final class InteractsWithBus extends RefactorTool
         'result' => 'childResult',
     ];
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

@@ -10,10 +10,13 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What a state's lifecycle, hook and fact methods and a listener's handle method give back, read from the syntax
@@ -27,6 +30,8 @@ final readonly class StateReturnScan extends ArchitectureValidator
     private const string LISTENERS = '\\Listeners\\';
 
     public const string BEHAVIOUR_PUSH = 'pushes a state from a behavior';
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -204,11 +209,72 @@ final readonly class StateReturnScan extends ArchitectureValidator
 
         return $methodNodes;
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no state method or listener gives an array', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('an array type and an array or plain value given are named and a closure is not', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('a behaviour cannot return a state to push', ['tests/Fixtures/StateBehaviours/PushesStateBehaviour.php', 'tests/Fixtures/StateReturns/ArrayReplyState.php'], ['14 onEnter pushes a state from a behavior', '20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A state's lifecycle, hook and fact methods and a listener's handle method give nothing, a command or an event
+     * returned straight, or several yielded, never an array: read from the syntax tree of each one, its declared type,
+     * every return and every yield. The engine checks the values themselves as it reads them.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/StateReturns/ArrayReplyState.php';
+
+            public function test_no_state_method_or_listener_gives_an_array(): void
+            {
+                $this->assertNoResults($this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]));
+            }
+
+            public function test_an_array_type_and_an_array_or_plain_value_given_are_named_and_a_closure_is_not(): void
+            {
+                $path = base_path(self::FIXTURE);
+                $found = ArchitectureTester::findingsByFile(StateReturnScan::class, [$path])[$path];
+                $lines = array_map(fn (string $fault) => (int) strtok($fault, ' '), $found);
+
+                $this->assertSame([20, 22, 25, 27, 29, 37, 44, 47], $lines);
+            }
+
+            public function test_a_behaviour_cannot_return_a_state_to_push(): void
+            {
+                $path = base_path('tests/Fixtures/StateBehaviours/PushesStateBehaviour.php');
+                $findings = ArchitectureTester::findingsByFile(StateReturnScan::class, [$path]);
+
+                self::assertCount(1, $findings[$path]);
+                self::assertStringContainsString(StateReturnScan::BEHAVIOUR_PUSH, $findings[$path][0]);
+            }
+
+            /**
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function faultsIn(array $folders): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsInFolders(StateReturnScan::class, $folders) as $path => $found) {
+                    foreach ($found as $fault) {
+                        [$line, $what] = explode(' ', $fault, 2);
+                        $faults[] = substr($path, strlen(base_path()) + 1).":{$line} {$what}";
+                    }
+                }
+
+                sort($faults);
+
+                return $faults;
+            }
+        };
     }
 }

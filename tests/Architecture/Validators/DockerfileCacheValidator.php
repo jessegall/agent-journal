@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * An image build keeps its slow steps in Docker's cache. Each fault is "line<TAB>kind: fault": "install" for a package
@@ -31,6 +33,8 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
         'resources/views',
         'domain/*/resources/js',
     ];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -181,11 +185,89 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
             fn (string $instruction) => $instruction !== '' && ! str_starts_with($instruction, '#'),
         );
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('no image build breaks the cache of a package install', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('a cache breaking build is caught', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('no step runs once a stage holds the code', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('a step after the code is caught', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('application build copies only frontend inputs before vite', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build']), new FixtureCase('a copy that includes skills and host scripts is reported', ['tests/Fixtures/Architecture/Dockerfiles'], ['3	install: a package install after the whole checkout was copied', '4	install: a package install without a cache mount', '4	install: a package install after the whole checkout was copied', '3	after-code: a step runs in a stage that holds the code', '4	after-code: a step runs in a stage that holds the code', '3	frontend: copies resources into the frontend build', '3	after-code: a step runs in a stage that holds the code', '5	after-code: a step runs in a stage that holds the code', '7	frontend: copies . into the frontend build'])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Every image build keeps its slow steps in Docker's cache: installs carry cache mounts, follow no copy of the whole
+     * checkout, and no step runs once a stage holds the code, so a code change only copies the code again. A stage named
+     * -sources may gather files by name, as the stage after it compares them by content.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/Architecture/Dockerfiles';
+
+            public function test_no_image_build_breaks_the_cache_of_a_package_install(): void
+            {
+                $this->assertNoResults($this->faultsOf('install', base_path('.docker')));
+            }
+
+            public function test_a_cache_breaking_build_is_caught(): void
+            {
+                $faults = $this->faultsOf('install', base_path(self::FIXTURES.'/cache-breaking.Dockerfile'));
+
+                $this->assertCount(3, $faults);
+            }
+
+            public function test_no_step_runs_once_a_stage_holds_the_code(): void
+            {
+                $this->assertNoResults($this->faultsOf('after-code', base_path('.docker')));
+            }
+
+            public function test_a_step_after_the_code_is_caught(): void
+            {
+                $faults = $this->faultsOf('after-code', base_path(self::FIXTURES.'/steps-after-code.Dockerfile'));
+
+                $this->assertCount(2, $faults);
+            }
+
+            public function test_application_build_copies_only_frontend_inputs_before_vite(): void
+            {
+                $this->assertNoResults($this->faultsOf('frontend', base_path('.docker/app/Dockerfile')));
+            }
+
+            public function test_a_copy_that_includes_skills_and_host_scripts_is_reported(): void
+            {
+                $fixture = self::FIXTURES.'/frontend-inputs.Dockerfile';
+
+                $found = $this->faultsOf('frontend', base_path($fixture));
+
+                $this->assertSame(["{$fixture}:3"], array_map(fn (string $fault) => explode("\t", $fault)[0], $found));
+            }
+
+            /**
+             * The faults of one kind under the path, each as "path:line<TAB>kind: fault".
+             *
+             * @return list<string>
+             */
+            private function faultsOf(string $kind, string $path): array
+            {
+                $faults = [];
+
+                foreach (ArchitectureTester::findingsByFile(DockerfileCacheValidator::class, [$path]) as $file => $found) {
+                    $relative = substr($file, strlen(base_path()) + 1);
+
+                    foreach ($found as $fault) {
+                        if (str_contains($fault, "\t{$kind}: ")) {
+                            $faults[] = "{$relative}:{$fault}";
+                        }
+                    }
+                }
+
+                return $faults;
+            }
+        };
     }
 }

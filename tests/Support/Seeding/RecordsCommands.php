@@ -15,6 +15,7 @@ use PHPUnit\Framework\Assert;
 use Tests\Support\Bus\CommandRecorder;
 use Tests\Support\Bus\ExpectedCommand;
 use Tests\Support\Bus\RecordedCommand;
+use Tests\Support\Entries\DeclaredCommandReader;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
@@ -69,7 +70,14 @@ trait RecordsCommands
      */
     public function dispatched(): array
     {
-        return $this->recorderInLocation()->recorded();
+        $bookkeeping = DeclaredCommandReader::ofGlobalMiddleware();
+        $recorded = $this->recorderInLocation()->recorded();
+
+        // What the middleware of every request sends for itself is no part of the action under test.
+        return array_values(array_filter(
+            $recorded,
+            static fn (RecordedCommand $command): bool => ! in_array($command->name(), $bookkeeping, true),
+        ));
     }
 
     /**

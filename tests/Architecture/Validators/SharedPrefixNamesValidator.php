@@ -9,12 +9,12 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\NameGrammar;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
-use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 
 /**
  * A parameter whose leading word adds nothing, such as $profileKey beside $profileRevision, when the shorter name is
@@ -45,6 +45,8 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
         'data',
         'text',
     ];
+
+    // ----------[ Rule ]----------
 
     public function key(): string
     {
@@ -237,18 +239,22 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
 
         return $names;
     }
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtureCases(): array
-    {
-        return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
-    }
+
     /**
      * The tool that fixes what the rule finds.
      */
     public function fixingTool(): RefactorTool|null
     {
         return new SharedPrefixNames();
+    }
+
+    // ----------[ Fixtures ]----------
+
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtures(): array
+    {
+        return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
     }
 }

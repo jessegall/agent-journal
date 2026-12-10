@@ -10,14 +10,19 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class OptionalInterfaceScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'optional-interface-1';
@@ -127,11 +132,47 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
             default => false,
         };
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            public function test_defaults_for_the_checked_receiver_are_found(): void
+            {
+                $path = base_path('tests/Fixtures/OptionalInterfaces/Provider.php');
+
+                $this->assertSame([12, 17, 26], ArchitectureTester::findings(OptionalInterfaceScan::class, [$path]));
+            }
+
+            public function test_callers_use_decorators_for_optional_interfaces(): void
+            {
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+
+                $findings = [];
+
+                foreach (ArchitectureTester::findingsInFolders(OptionalInterfaceScan::class, $folders) as $path => $lines) {
+                    foreach ($lines as $line) {
+                        $findings[] = "{$path}:{$line}";
+                    }
+                }
+
+                $this->assertNoResults($findings);
+            }
+        };
     }
 }

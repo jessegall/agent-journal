@@ -8,8 +8,8 @@ use App\Models\Support\HasUlidKey;
 use App\Models\Support\JournalModel;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every concrete model of a Models folder is a journal model: it extends JournalModel, or, when it must extend another
@@ -19,6 +19,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class JournalModelValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'journal-model:1';
@@ -51,10 +53,13 @@ final readonly class JournalModelValidator extends ArchitectureValidator
         return 'Extend App\Models\Support\JournalModel, or use HasUlidKey on a model that must extend another '
             .'Laravel base.';
     }
+
+    // ----------[ Fixtures ]----------
+
     /**
      * @return list<FixtureCase>
      */
-    public function fixtureCases(): array
+    public function fixtures(): array
     {
         return [new FixtureCase('a model on eloquents base is named', ['tests/Fixtures/JournalModels'], ['Tests\Fixtures\JournalModels\Models\LooseRecord'])];
     }

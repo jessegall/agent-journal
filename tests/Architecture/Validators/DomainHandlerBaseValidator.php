@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainHandlerBaseValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'domain-handler-base:1';

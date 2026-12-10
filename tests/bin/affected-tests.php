@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Console\Kernel;
 use Tests\Architecture\Support\ProjectNames;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTestPicker;
@@ -19,6 +20,10 @@ $root = dirname(__DIR__, 2);
 
 require $root.'/vendor/autoload.php';
 require __DIR__.'/test-runs.php';
+
+// Picking the tests lists files through the journal's own folder walker, which the application provides.
+$application = require $root.'/bootstrap/app.php';
+$application->make(Kernel::class)->bootstrap();
 
 // The test runs get the shell's environment with APP_ENV testing, so phpunit.xml chooses their database.
 $environment = [...getenv(), 'APP_ENV' => 'testing'];
