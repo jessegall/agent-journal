@@ -7,7 +7,6 @@ namespace Tests\Fixtures\Bus\CommandValidation\Commands\EnumLimitedItem;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use Spatie\LaravelData\Attributes\Validation\Max;
 use Tests\Fixtures\Bus\CommandValidation\Enums\ItemSize;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
@@ -20,7 +19,6 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
 final readonly class EnumLimitedItemCommand extends Command
 {
     public function __construct(
-        #[Max(5)]
         public ItemSize $size,
     ) {}
 }

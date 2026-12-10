@@ -10,7 +10,6 @@ use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Questions\Policies\QuestionPolicy;
 use Domain\Questions\QuestionCommand;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Answers a question asked of the actor in hand, once. The answer depends on the sender's membership in the question's
@@ -25,7 +24,6 @@ final readonly class AnswerQuestionCommand extends QuestionCommand
 {
     public function __construct(
         public string $questionId,
-        #[Required]
         public string $answer,
     ) {}
 }

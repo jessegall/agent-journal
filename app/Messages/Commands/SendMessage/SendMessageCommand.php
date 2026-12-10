@@ -12,7 +12,6 @@ use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\MessageCommand;
 use App\Support\Data\RecordIdentity;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Sends a message into an inbox the actor is attached to, or as the journal into any inbox, as a reply to the target
@@ -28,7 +27,6 @@ final readonly class SendMessageCommand extends MessageCommand
 {
     public function __construct(
         public string $inboxId,
-        #[Required]
         public string $body,
         public int|null $targetMessageNumber = null,
         public MessagePurpose $purpose = MessagePurpose::Message,

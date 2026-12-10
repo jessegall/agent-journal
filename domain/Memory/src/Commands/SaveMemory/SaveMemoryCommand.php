@@ -7,11 +7,8 @@ namespace Domain\Memory\Commands\SaveMemory;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Support\Data\RecordIdentity;
-use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\MemoryCommand;
 use Domain\Memory\Policies\MemoryPolicy;
-use Spatie\LaravelData\Attributes\Validation\Between;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Keeps a memory for the calling actor at a weight and answers its id; sent again under the same request key, the
@@ -23,9 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 final readonly class SaveMemoryCommand extends MemoryCommand
 {
     public function __construct(
-        #[Required]
         public string $text,
-        #[Between(MemoryWeightLimit::Lightest->value, MemoryWeightLimit::Heaviest->value)]
         public int $weight,
     ) {}
 }

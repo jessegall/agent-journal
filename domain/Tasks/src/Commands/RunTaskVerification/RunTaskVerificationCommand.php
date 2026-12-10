@@ -9,7 +9,6 @@ use App\Bus\Attributes\Authorize;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
-use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
  * Makes a process run the caller opened a check of the caller's current run of a task, under the check's name; the
@@ -24,7 +23,6 @@ final readonly class RunTaskVerificationCommand extends TaskCommand
         public string $taskId,
         public string $processRunId,
         public int $runNumber,
-        #[Max(200)]
         public string $operation,
     ) {}
 

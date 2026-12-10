@@ -14,7 +14,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\InboxCommand;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Support\Data\RecordIdentity;
-use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
  * Opens the inbox of exactly these members, or finds the one they already have; returns its id. A title is only what a
@@ -32,7 +31,7 @@ final readonly class OpenInboxCommand extends InboxCommand
      * @param  list<ActorReference>  $members
      */
     public function __construct(
-        #[Min(1), DistinctList]
+        #[DistinctList]
         public array $members,
         public string|null $title = null,
     ) {}

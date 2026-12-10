@@ -7,8 +7,6 @@ namespace Tests\Fixtures\Bus\CommandValidation\Commands\UnreadableRuleItem;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use stdClass;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
 /**
@@ -23,7 +21,6 @@ final readonly class UnreadableRuleItemCommand extends Command
         /**
          * @phpstan-ignore argument.type (wrong on purpose: the registry must refuse a rule it cannot read)
          */
-        #[Max(new stdClass())]
         public int $count,
     ) {}
 }

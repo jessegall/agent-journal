@@ -9,12 +9,9 @@ use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
-use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\RuleCommand;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Proposes a rule of a project with its text; it holds only once the user approves it.
@@ -26,9 +23,7 @@ final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTa
 {
     public function __construct(
         public string $projectId,
-        #[Required, Max(Rule::TEXT_CHARACTER_LIMIT)]
         public string $text,
-        #[Required, Max(Rule::REASON_CHARACTER_LIMIT)]
         public string $reason,
         public string|null $replacesRuleId = null,
     ) {}

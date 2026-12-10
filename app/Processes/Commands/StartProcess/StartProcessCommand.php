@@ -13,8 +13,6 @@ use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * An agent starts a long command, a build or a test, as a watched run in its own container: the line goes through the
@@ -36,9 +34,7 @@ final readonly class StartProcessCommand extends ProcessCommand
      */
     public function __construct(
         public ShellCommandGroup $group,
-        #[Required]
         public string $line,
-        #[Required, Max(120)]
         public string $name,
         public string $projectSelectionKey,
         public string|null $folder = null,

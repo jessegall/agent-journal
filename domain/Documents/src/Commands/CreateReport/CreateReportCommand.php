@@ -12,10 +12,7 @@ use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\DocumentCommand;
-use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\ReportPolicy;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Files a new report of a project, once; a report is never edited.
@@ -33,12 +30,11 @@ final readonly class CreateReportCommand extends DocumentCommand implements Proj
      */
     public function __construct(
         public string $projectId,
-        #[Required, OneLine, Max(Document::TITLE_CHARACTER_LIMIT)]
+        #[OneLine]
         public string $title,
-        #[Required, OneLine, Max(Document::ABSTRACT_CHARACTER_LIMIT)]
+        #[OneLine]
         public string $abstract,
         public string|null $body,
-        #[Max(self::MOST_LINKS)]
         public array $relatedRecords = [],
         public string|null $uploadId = null,
     ) {}

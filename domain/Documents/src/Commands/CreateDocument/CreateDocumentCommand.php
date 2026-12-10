@@ -12,10 +12,7 @@ use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\DocumentCommand;
-use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Publishes a new document of a project, or Global, with its text as revision 1; the owner key is a project id or
@@ -33,13 +30,12 @@ final readonly class CreateDocumentCommand extends DocumentCommand implements Pr
      * @param  list<RecordIdentity>  $relatedRecords  the records it is about, linked with it or not created at all
      */
     public function __construct(
-        #[Required, OneLine, Max(Document::TITLE_CHARACTER_LIMIT)]
+        #[OneLine]
         public string $title,
-        #[Required, OneLine, Max(Document::ABSTRACT_CHARACTER_LIMIT)]
+        #[OneLine]
         public string $abstract,
         public string|null $body,
         public string $ownerKey,
-        #[Max(self::MOST_LINKS)]
         public array $relatedRecords = [],
         public string|null $uploadId = null,
     ) {}

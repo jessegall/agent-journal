@@ -9,7 +9,6 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Dtos\IncomingFile;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Posts the composer's message into a chat with the files attached to it, as a reply when it names the message it
@@ -27,7 +26,6 @@ final readonly class PostChatMessageCommand extends ChatCommand
      */
     public function __construct(
         public string $inboxId,
-        #[Required]
         public string $body,
         public int|null $targetMessageNumber = null,
         public array $files = [],

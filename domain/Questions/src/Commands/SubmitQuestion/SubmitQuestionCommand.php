@@ -15,7 +15,6 @@ use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\QuestionCommand;
-use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Asks an actor attached to the inbox a question of the asker's project, open or a choice between options; returns the
@@ -36,7 +35,6 @@ final readonly class SubmitQuestionCommand extends QuestionCommand implements Pr
         public string $projectId,
         public ActorReference $target,
         public QuestionType $type,
-        #[Required]
         public string $text,
         public array $options = [],
     ) {}
