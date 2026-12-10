@@ -95,11 +95,11 @@ final readonly class DriverImplementationsValidator extends ArchitectureValidato
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string SAMPLE_NAMING = 'use App\Drivers\Claude\ClaudeDriver;';
+            private const string SAMPLE_NAMING = 'use App\Deprecated\Drivers\Claude\ClaudeDriver;';
 
-            private const string SAMPLE_TERMINAL = 'use App\Drivers\Terminal\TerminalCodexDriver;';
+            private const string SAMPLE_TERMINAL = 'use App\Deprecated\Drivers\Terminal\TerminalCodexDriver;';
 
-            private const string SAMPLE_ABSTRACT = 'use App\Drivers\Contracts\AgentDriver;';
+            private const string SAMPLE_ABSTRACT = 'use App\Deprecated\Drivers\Contracts\AgentDriver;';
 
             public function test_no_code_outside_the_drivers_names_a_driver_implementation(): void
             {

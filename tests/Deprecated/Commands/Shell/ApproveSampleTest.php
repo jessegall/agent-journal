@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
-use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
-use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
-use App\Shell\Data\ShellRule;
-use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\ShellRequest;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\ApproveSample\ApproveSampleCommand;
+use App\Deprecated\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Deprecated\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
+use App\Deprecated\Shell\Data\ShellRule;
+use App\Deprecated\Shell\Enums\RequestPauseReason;
+use App\Deprecated\Shell\Exceptions\SampleRefused;
+use App\Deprecated\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

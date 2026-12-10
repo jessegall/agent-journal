@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Skills;
 
-use App\Drivers\DriverKey;
-use App\Skills\Conditions\SkillConditionFactory;
-use App\Skills\Data\ProviderKey;
-use App\Skills\Data\SkillAvailability;
-use App\Skills\Data\SkillRecipient;
-use App\Skills\Data\SkillSection;
-use App\Skills\Data\StartProfile;
-use App\Skills\Dtos\SkillKey;
-use App\Skills\Enums\ConditionOutcome;
-use App\Skills\Exceptions\SkillKeyInvalid;
-use App\Skills\Support\Reads\Data\MarkdownExcerpt;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Skills\Conditions\SkillConditionFactory;
+use App\Deprecated\Skills\Data\ProviderKey;
+use App\Deprecated\Skills\Data\SkillAvailability;
+use App\Deprecated\Skills\Data\SkillRecipient;
+use App\Deprecated\Skills\Data\SkillSection;
+use App\Deprecated\Skills\Data\StartProfile;
+use App\Deprecated\Skills\Dtos\SkillKey;
+use App\Deprecated\Skills\Enums\ConditionOutcome;
+use App\Deprecated\Skills\Exceptions\SkillKeyInvalid;
+use App\Deprecated\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Tests\Deprecated\Support\TestActorFactory;
 use Tests\Deprecated\Support\TestId;
 use Tests\Deprecated\TestCase;

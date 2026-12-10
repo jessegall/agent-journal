@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
-use App\Projects\Data\ProjectFolderReceiptData;
-use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Models\ProjectFolder;
+use App\Deprecated\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
+use App\Deprecated\Projects\Data\ProjectFolderReceiptData;
+use App\Deprecated\Projects\Enums\ProjectFolderStatus;
+use App\Deprecated\Projects\Models\ProjectFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

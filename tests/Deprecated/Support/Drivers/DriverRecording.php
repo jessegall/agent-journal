@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Drivers;
 
-use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Dtos\DriverContext;
-use App\Drivers\Dtos\DriverFrame;
-use App\Drivers\Enums\DriverFrameType;
+use App\Deprecated\Drivers\Contracts\ContainerDriver;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Dtos\DriverFrame;
+use App\Deprecated\Drivers\Enums\DriverFrameType;
 
 /**
  * A real recording of a kept provider's stdio, sanitized: each line says its generation, its direction (argv, pid, in,

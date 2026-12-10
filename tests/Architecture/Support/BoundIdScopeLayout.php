@@ -6,10 +6,10 @@ namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\EntryPath;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\EntryPath;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\IdListScope;
-use App\Support\Resolver\Scopes\IdScope;
+use App\Deprecated\Support\Resolver\Scopes\IdScope;
 use Illuminate\Support\Str;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;

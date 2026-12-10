@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Agents\Data\AgentToolCallsData;
-use App\Agents\Models\Agent;
-use App\Http\Contracts\LiveSubject;
-use App\Http\Pages\PageDataResolver;
-use App\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Http\Contracts\LiveSubject;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Illuminate\Container\Attributes\Scoped;
 

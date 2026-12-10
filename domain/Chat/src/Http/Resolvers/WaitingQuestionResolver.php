@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Records\Dtos\Support\RecordPageSelection;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Records\Dtos\Support\RecordPageSelection;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Paged;
+use App\Deprecated\Support\Resolver\RecordPage;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Illuminate\Pagination\LengthAwarePaginator;

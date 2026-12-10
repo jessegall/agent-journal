@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\RetryMessageDeliveryTool;
+use App\Deprecated\Mcp\Tools\RetryMessageDeliveryTool;
 use App\Messages\Commands\RetryDelivery\RetryDeliveryCommand;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;

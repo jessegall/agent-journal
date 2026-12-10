@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\NewChat;
 
-use App\Http\Pages\PageDataResolver;
-use App\Projects\Contracts\CurrentProject;
-use App\Projects\Enums\ProjectSelectionType;
-use App\Projects\Models\Project;
-use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Projects\Contracts\CurrentProject;
+use App\Deprecated\Projects\Enums\ProjectSelectionType;
+use App\Deprecated\Projects\Models\Project;
+use App\Deprecated\Projects\Models\ProjectFolder;
+use App\Deprecated\Resolvers\Projects\ProjectResolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\Option;
 

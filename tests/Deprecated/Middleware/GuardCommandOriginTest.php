@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Dtos\GuardedReply;
-use App\Bus\Middleware\GuardCommandOrigin;
-use App\States\Engine\Enums\CommandOriginStatus;
+use App\Deprecated\Bus\Contracts\GuardedCommandBus;
+use App\Deprecated\Bus\Dtos\GuardedReply;
+use App\Deprecated\Bus\Middleware\GuardCommandOrigin;
+use App\Deprecated\States\Engine\Enums\CommandOriginStatus;
 use PhpOption\None;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;

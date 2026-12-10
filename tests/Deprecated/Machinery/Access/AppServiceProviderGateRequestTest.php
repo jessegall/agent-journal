@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Access;
 
-use App\Access\Dtos\OwnerAuthority;
-use App\Accounts\Models\Account;
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActorSetter;
-use App\Providers\AppServiceProvider;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Contracts\CurrentActorSetter;
+use App\Deprecated\Providers\AppServiceProvider;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\MessageReadUnreadTool;
+use App\Deprecated\Mcp\Tools\MessageReadUnreadTool;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessageList;

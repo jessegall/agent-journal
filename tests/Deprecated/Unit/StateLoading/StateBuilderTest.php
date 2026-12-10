@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\StateLoading;
 
-use App\States\Exceptions\StateValuesRefused;
-use App\States\StateLoading\RegisteredStateType;
-use App\States\StateLoading\StatePropertyAccess;
-use App\States\Support\StateLoading\StateBuilder;
+use App\Deprecated\States\Exceptions\StateValuesRefused;
+use App\Deprecated\States\StateLoading\RegisteredStateType;
+use App\Deprecated\States\StateLoading\StatePropertyAccess;
+use App\Deprecated\States\Support\StateLoading\StateBuilder;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
 use Tests\Fixtures\Hooks\States\FinishedSubjectList;
 use Tests\Fixtures\Web\Types\BookcaseStatus;

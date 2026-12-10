@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Support\ProjectCode;
+use App\Deprecated\Support\ProjectCode;
 use Tests\Deprecated\TestCase;
 
 /**
@@ -18,7 +18,7 @@ final class ProjectCodeRootTest extends TestCase
     {
         $fixture = base_path('tests/Fixtures');
 
-        $this->assertSame('app/CoreCommandCatalogue.php', ProjectCode::current()->projectPathOf(base_path('app/CoreCommandCatalogue.php'))->relative);
+        $this->assertSame('app/Deprecated/CoreCommandCatalogue.php', ProjectCode::current()->projectPathOf(base_path('app/Deprecated/CoreCommandCatalogue.php'))->relative);
         $this->assertSame('Listeners', ProjectCode::over($fixture)->projectPathOf("{$fixture}/Listeners")->relative);
     }
 }

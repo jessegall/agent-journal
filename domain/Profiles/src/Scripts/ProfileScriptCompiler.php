@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Scripts;
 
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\CompiledScript;

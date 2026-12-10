@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Domains\DomainRegistry;
-use App\Mcp\Models\RetainedPage;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Mcp\Models\RetainedPage;
 use App\Messages\Models\Message;
-use App\Records\MorphAliasMap;
+use App\Deprecated\Records\MorphAliasMap;
 use Domain\Tasks\Models\TaskRun;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Tests\Architecture\TestCase;

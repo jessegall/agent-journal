@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use App\Actors\ActorReference;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Domain\Integrations\Data\GithubDeviceAttempt;
 use Domain\Integrations\Data\GithubDeviceRequest;
 use Domain\Integrations\Data\GithubDeviceTokenRequest;

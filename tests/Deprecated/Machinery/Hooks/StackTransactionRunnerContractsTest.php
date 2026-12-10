@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Hooks;
 
-use App\Skills\Contracts\Work\StackTransactionRunner;
-use App\States\Contracts\Work\UserStack as UserStackContract;
-use App\States\StackTransaction;
-use App\States\UserStack;
+use App\Deprecated\Skills\Contracts\Work\StackTransactionRunner;
+use App\Deprecated\States\Contracts\Work\UserStack as UserStackContract;
+use App\Deprecated\States\StackTransaction;
+use App\Deprecated\States\UserStack;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestId;

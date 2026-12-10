@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Scripts;
 
-use App\Processes\Contracts\StopPlanner;
-use App\Processes\Dtos\StopPreparation;
-use App\Processes\Dtos\StopPreparationRequest;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Processes\Contracts\StopPlanner;
+use App\Deprecated\Processes\Dtos\StopPreparation;
+use App\Deprecated\Processes\Dtos\StopPreparationRequest;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopCommand;
 use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopHandler;
 use Domain\Profiles\Contracts\ProfileScriptReader;

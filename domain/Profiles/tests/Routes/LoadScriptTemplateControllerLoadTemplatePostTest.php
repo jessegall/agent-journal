@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;

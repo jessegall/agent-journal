@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Access\Contracts\OperationNameCatalogue;
+use App\Deprecated\Access\Contracts\OperationNameCatalogue;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Tests\TestCase;

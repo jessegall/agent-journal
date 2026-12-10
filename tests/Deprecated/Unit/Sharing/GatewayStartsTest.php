@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Sharing\Enums\GatewayAddressObservation;
-use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Sharing\Support\Gateways\GatewayChildren;
-use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewayStarter;
+use App\Deprecated\Sharing\Enums\GatewayAddressObservation;
+use App\Deprecated\Sharing\Exceptions\GatewayOpenFailed;
+use App\Deprecated\Sharing\Support\Gateways\GatewayChildren;
+use App\Deprecated\Sharing\Support\Gateways\GatewayConfiguration;
+use App\Deprecated\Sharing\Support\Gateways\GatewayOperation;
+use App\Deprecated\Sharing\Support\Gateways\GatewayStarter;
 use Illuminate\Process\Factory as Processes;
 use Illuminate\Process\FakeInvokedProcess;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;

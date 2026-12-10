@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Inboxes\Models\InboxMember;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;

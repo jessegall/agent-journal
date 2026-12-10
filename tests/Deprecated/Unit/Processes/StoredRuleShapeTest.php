@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Shell\Data\RuleReference;
-use App\Shell\Data\RuleScope;
-use App\Shell\Data\ShellRule;
-use App\Shell\Rules\BuiltIn\BuiltInShellRuleSet;
+use App\Deprecated\Shell\Data\RuleReference;
+use App\Deprecated\Shell\Data\RuleScope;
+use App\Deprecated\Shell\Data\ShellRule;
+use App\Deprecated\Shell\Rules\BuiltIn\BuiltInShellRuleSet;
 use Tests\Deprecated\TestCase;
 
 /**

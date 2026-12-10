@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Processes\Models\ProcessRun;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
-use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
-use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
-use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Rules\ShippedReaderCatalogue;
-use App\Shell\ShellRuleRegistry;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Deprecated\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
+use App\Deprecated\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
+use App\Deprecated\Shell\Enums\RequestPauseReason;
+use App\Deprecated\Shell\Rules\ShippedReaderCatalogue;
+use App\Deprecated\Shell\ShellRuleRegistry;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

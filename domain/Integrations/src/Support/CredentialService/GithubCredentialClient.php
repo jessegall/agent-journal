@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\CredentialService;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
 use Domain\Integrations\Data\GithubRepository;
 use Domain\Integrations\Data\GithubRepositoryPage;

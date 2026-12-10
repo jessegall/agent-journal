@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Skills\Contracts\SkillSessionEvent;
-use App\Skills\Events\SkillEvent;
-use App\Skills\Events\SkillReadRequested;
+use App\Deprecated\Skills\Contracts\SkillSessionEvent;
+use App\Deprecated\Skills\Events\SkillEvent;
+use App\Deprecated\Skills\Events\SkillReadRequested;
 use Domain\Chat\Exceptions\AmbiguousChatMark;
 use Domain\Chat\Exceptions\RepeatedChatMark;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;

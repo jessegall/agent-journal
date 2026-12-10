@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * The base every command of the Chat domain extends.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Bus\Contracts\Command;
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Domains\ScriptCatalogue;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedEnumCase;

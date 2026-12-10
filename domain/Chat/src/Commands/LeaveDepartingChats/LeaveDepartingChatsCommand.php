@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\LeaveDepartingChats;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Chat\ChatCommand;
 
 /**

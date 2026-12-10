@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Machinery;
 
-use App\Actors\ActorReference;
-use App\Domains\Contracts\DomainAvailability;
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Domains\Contracts\DomainAvailability;
+use App\Deprecated\Domains\ScriptCatalogue;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageRead;
 use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;

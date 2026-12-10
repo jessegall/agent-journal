@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\RestoreShellRule\RestoreShellRuleCommand;
-use App\Shell\Data\ProposalReceipt;
-use App\Shell\Dtos\ProposedRule;
-use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\RuleProposal;
+use App\Deprecated\Shell\Commands\RestoreShellRule\RestoreShellRuleCommand;
+use App\Deprecated\Shell\Data\ProposalReceipt;
+use App\Deprecated\Shell\Dtos\ProposedRule;
+use App\Deprecated\Shell\Models\ClassificationRule;
+use App\Deprecated\Shell\Models\RuleProposal;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

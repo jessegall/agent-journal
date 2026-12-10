@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Shell\Commands\AnswerShellRequest\AnswerShellRequestCommand;
-use App\Shell\Models\RuleProposal;
+use App\Deprecated\Shell\Commands\AnswerShellRequest\AnswerShellRequestCommand;
+use App\Deprecated\Shell\Models\RuleProposal;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
 use Tests\Deprecated\Support\RefreshHookDatabase;

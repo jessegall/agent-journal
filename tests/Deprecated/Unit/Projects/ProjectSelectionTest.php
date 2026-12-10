@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Projects;
 
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Enums\ProjectSelectionType;
-use App\Projects\Exceptions\ProjectNotSelected;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Projects\Enums\ProjectSelectionType;
+use App\Deprecated\Projects\Exceptions\ProjectNotSelected;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Docker;
 
-use App\Drivers\Claude\ClaudeDriver;
-use App\Drivers\Codex\CodexDriver;
-use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Dtos\AgentRun;
-use App\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Claude\ClaudeDriver;
+use App\Deprecated\Drivers\Codex\CodexDriver;
+use App\Deprecated\Drivers\Contracts\ContainerDriver;
+use App\Deprecated\Drivers\Dtos\AgentRun;
+use App\Deprecated\Drivers\Dtos\DriverContext;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\RecordGithubCloneProgress;
 
-use App\Projects\Data\CloneProgressData;
+use App\Deprecated\Projects\Data\CloneProgressData;
 use Domain\Integrations\IntegrationCommand;
 
 /**

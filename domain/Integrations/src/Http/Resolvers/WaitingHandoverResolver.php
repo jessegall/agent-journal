@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\CodeDigestSelection;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\GithubHandoverResolver;

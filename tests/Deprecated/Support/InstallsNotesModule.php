@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Domains\DomainEntry;
-use App\Records\Numbers\NumberedTypeRegistry;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Records\Numbers\NumberedTypeRegistry;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Providers\NotesServiceProvider;
 

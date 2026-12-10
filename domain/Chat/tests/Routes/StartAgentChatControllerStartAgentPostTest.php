@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Drivers\DriverKey;
+use App\Deprecated\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;

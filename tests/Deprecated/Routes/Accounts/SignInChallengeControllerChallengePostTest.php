@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Accounts\Commands\StartSignIn\StartSignInCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Drivers\DriverKey;
+use App\Deprecated\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Drivers\DriverKey;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Settings;
 
-use App\Domains\DomainRegistry;
-use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
-use App\Settings\CoreSettingCatalogue;
-use App\Settings\Declarations\IntegerSetting;
-use App\Settings\Exceptions\SettingHandleUnknown;
-use App\Settings\Setting\SettingRegistry;
-use App\Settings\SettingsSource;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Settings\Contracts\SettingsSource as SettingsSourceContract;
+use App\Deprecated\Settings\CoreSettingCatalogue;
+use App\Deprecated\Settings\Declarations\IntegerSetting;
+use App\Deprecated\Settings\Exceptions\SettingHandleUnknown;
+use App\Deprecated\Settings\Setting\SettingRegistry;
+use App\Deprecated\Settings\SettingsSource;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Deprecated\Support\CountsQueries;

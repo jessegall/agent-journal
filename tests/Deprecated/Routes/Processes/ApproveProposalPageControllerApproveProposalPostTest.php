@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
-use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Models\RuleProposal;
-use App\Shell\Models\RuleRevision;
+use App\Deprecated\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Deprecated\Shell\Data\ApprovalReceipt;
+use App\Deprecated\Shell\Models\RuleProposal;
+use App\Deprecated\Shell\Models\RuleRevision;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

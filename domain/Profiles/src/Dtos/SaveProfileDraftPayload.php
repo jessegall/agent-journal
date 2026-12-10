@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Data\Casts\CallKeyCast;
-use App\Data\Transformers\CallKeyTransformer;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\CallKey;
+use App\Deprecated\Data\Casts\CallKeyCast;
+use App\Deprecated\Data\Transformers\CallKeyTransformer;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\CallKey;
 use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;

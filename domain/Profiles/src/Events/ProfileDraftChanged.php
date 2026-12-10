@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Events;
 
-use App\Http\Enums\PageData;
-use App\Http\Navigation\Contracts\LiveValueChanged;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Navigation\Contracts\LiveValueChanged;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 
 /**
  * A profile's shared draft changed: only the script editor open on that profile reads its script again.

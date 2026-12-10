@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
-use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
-use App\Processes\Dtos\RunEventBatch;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\LifecycleStatus;
-use App\Processes\Enums\RunEventType;
-use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\RunOutcome;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Deprecated\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Deprecated\Processes\Dtos\RunEventBatch;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Processes\Enums\RunEventType;
+use App\Deprecated\Processes\Enums\RunLogicalResult;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\RunOutcome;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

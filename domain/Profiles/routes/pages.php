@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Accounts\Models\Account;
-use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Support\Text\StableKey;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Support\Text\StableKey;
 use Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController;
 use Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController;
 use Domain\Profiles\Http\Controllers\Pages\EditDraftPageController;

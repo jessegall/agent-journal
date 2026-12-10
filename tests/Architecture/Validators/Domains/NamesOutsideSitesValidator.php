@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Actors\ActorStore;
-use App\Actors\Contracts\CurrentActorSetter;
-use App\Assignments\AssignmentRegistry;
-use App\Assignments\Contracts\AssignmentRegistration;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Actors\Contracts\CurrentActorSetter;
+use App\Deprecated\Assignments\AssignmentRegistry;
+use App\Deprecated\Assignments\Contracts\AssignmentRegistration;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\NamesUsedAnywhere;

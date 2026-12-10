@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Requests\DataFormRequest;
+use App\Deprecated\Http\Requests\DataFormRequest;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\DataForms\ReleaseFormRequest;
 use Tests\Fixtures\DataForms\ReleaseStep;

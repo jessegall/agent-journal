@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
-use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Dtos\IncomingFile;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
 /**

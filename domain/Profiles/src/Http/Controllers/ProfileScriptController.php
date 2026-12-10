@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use App\Http\Controllers\JournalController;
+use App\Deprecated\Http\Controllers\JournalController;
 use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
 use Inertia\Response;
 

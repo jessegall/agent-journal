@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
-use App\Accounts\Commands\StartSignIn\StartSignInCommand;
-use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Bus\Contracts\CommandRefusal;
-use App\Drivers\DriverKey;
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Accounts\Commands\CancelSignIn\CancelSignInCommand;
+use App\Deprecated\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Deprecated\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Bus\Contracts\CommandRefusal;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

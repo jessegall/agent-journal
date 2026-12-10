@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers\Pages;
 
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Domain\Profiles\Dtos\ValidateProfileScriptPayload;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Support\ProfileDraftValidator;

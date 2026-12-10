@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use Domain\Chat\Contracts\Docking\CardContext as CardContextContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Support\Cards\DockDestination;

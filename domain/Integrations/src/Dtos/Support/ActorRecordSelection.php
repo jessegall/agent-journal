@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dtos\Support;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 
 /**
  * The records of an actor a caller asks for, by their ids.

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\Depth;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Dtos\FolderEntry;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Exceptions\FileMissing;
+use App\Deprecated\Skills\Navigation\Exceptions\FolderClosed;
+use App\Deprecated\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\Depth;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Dtos\FolderEntry;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Exceptions\FileMissing;
 use RuntimeException;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\TestCase;

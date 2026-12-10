@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Connections;
 
-use App\Http\Handover\OneTimeCode;
-use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
-use App\Projects\Enums\FolderReportStatus;
-use App\Projects\Models\ProjectExportAttempt;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Deprecated\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
+use App\Deprecated\Projects\Enums\FolderReportStatus;
+use App\Deprecated\Projects\Models\ProjectExportAttempt;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Palette;
 
-use App\Http\Palette\Data\SearchSourcesInput;
-use App\Http\Palette\PaletteSourcePage;
+use App\Deprecated\Http\Palette\Data\SearchSourcesInput;
+use App\Deprecated\Http\Palette\PaletteSourcePage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

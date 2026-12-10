@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Data\ReaderCheckpoint;
-use App\Processes\DeclarativeReader;
-use App\Processes\Dtos\OutputFrame;
-use App\Processes\Enums\OutputStream;
-use App\Shell\Dtos\ProofSample;
-use App\Shell\Dtos\ShippedReader;
-use App\Shell\Dtos\ToolVersionReader;
-use App\Shell\Enums\Outcome;
-use App\Shell\Rules\ShippedReaderCatalogue;
+use App\Deprecated\Processes\Data\ReaderCheckpoint;
+use App\Deprecated\Processes\DeclarativeReader;
+use App\Deprecated\Processes\Dtos\OutputFrame;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Shell\Dtos\ProofSample;
+use App\Deprecated\Shell\Dtos\ShippedReader;
+use App\Deprecated\Shell\Dtos\ToolVersionReader;
+use App\Deprecated\Shell\Enums\Outcome;
+use App\Deprecated\Shell\Rules\ShippedReaderCatalogue;
 use Tests\Deprecated\TestCase;
 
 /**

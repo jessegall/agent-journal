@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
-use App\Domains\Domain;
-use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
 use App\Engine\Pages\Enums\Icon;
-use App\Mcp\Contracts\McpToolProvider;
-use App\Records\Contracts\TypeProvider;
-use App\Skills\Contracts\SkillProvider;
+use App\Deprecated\Mcp\Contracts\McpToolProvider;
+use App\Deprecated\Records\Contracts\TypeProvider;
+use App\Deprecated\Skills\Contracts\SkillProvider;
 use Domain\Profiles\Data\GivenSkill;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Data\ProfileLanguageData;

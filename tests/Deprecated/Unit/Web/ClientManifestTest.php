@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Web;
 
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
-use App\Http\Navigation\Declarations\DomainClient;
-use App\Support\ClientDeclarationSet;
-use App\Support\ClientManifest;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Types\TypeOwnerMap;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Http\Navigation\Declarations\DomainClient;
+use App\Deprecated\Support\ClientDeclarationSet;
+use App\Deprecated\Support\ClientManifest;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Types\TypeOwnerMap;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
 use Tests\Fixtures\ClientDeclarations\PageSelection\PageSelectionDomain;
@@ -102,8 +102,8 @@ final class ClientManifestTest extends TestCase
         $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
         $owners = TypeOwnerMap::of($domainNames, $this->app->make(ClientDeclarationSet::class));
 
-        $this->assertSame('core', $owners->ownerOf('App\\Support\\Assign\\Data\\AssignmentData'));
-        $this->assertSame('web', $owners->ownerOf('App\\Http\\Pages\\AppContext\\AppContextData'));
+        $this->assertSame('core', $owners->ownerOf('App\Deprecated\Support\Assign\Data\AssignmentData'));
+        $this->assertSame('web', $owners->ownerOf('App\Deprecated\Http\Pages\AppContext\AppContextData'));
         $this->assertSame('shared', $owners->ownerOf('Tests\\Fixtures\\ClientDeclarations\\RecentNotesData'));
     }
 

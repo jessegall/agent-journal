@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Agents\Events\AgentRestartRequested;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use Domain\Chat\Commands\DockRestart\DockRestartCommand;
 
 /**

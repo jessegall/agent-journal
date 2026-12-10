@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Records;
 
-use App\Records\Commands\LinkRecords\LinkRecordsCommand;
-use App\Records\Commands\RemoveLinks\RemoveLinksCommand;
-use App\Records\Dtos\RecordPair;
-use App\Records\Models\Link;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Deprecated\Records\Commands\RemoveLinks\RemoveLinksCommand;
+use App\Deprecated\Records\Dtos\RecordPair;
+use App\Deprecated\Records\Models\Link;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

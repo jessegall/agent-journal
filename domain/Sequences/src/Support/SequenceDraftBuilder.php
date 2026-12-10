@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Http\Drafts\DraftReply;
-use App\Http\Navigation\Contracts\DraftBuilder;
-use App\Http\Pages\Data\DraftedRecordData;
+use App\Deprecated\Http\Drafts\DraftReply;
+use App\Deprecated\Http\Navigation\Contracts\DraftBuilder;
+use App\Deprecated\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
 use Domain\Sequences\Data\SequenceStepData;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Contracts\ShellCommandParser;
-use App\Processes\Exceptions\ProcessesServiceMissing;
-use App\Processes\RequiredServiceSet;
+use App\Deprecated\Processes\Contracts\ShellCommandParser;
+use App\Deprecated\Processes\Exceptions\ProcessesServiceMissing;
+use App\Deprecated\Processes\RequiredServiceSet;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 

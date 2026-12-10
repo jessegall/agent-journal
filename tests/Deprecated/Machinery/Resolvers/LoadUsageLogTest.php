@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Resolvers;
 
-use App\Bus\Resolver\LoadUsageLog;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Bus\Resolver\LoadUsageLog;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\File;
 use PhpOption\None;
 use PhpOption\Some;

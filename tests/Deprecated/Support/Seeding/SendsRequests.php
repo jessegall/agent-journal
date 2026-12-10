@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Actors\Contracts\CurrentActorSetter;
+use App\Deprecated\Actors\Contracts\CurrentActorSetter;
 use App\Agents\AgentContext;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;

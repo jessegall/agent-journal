@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Illuminate\Container\Attributes\Scoped;

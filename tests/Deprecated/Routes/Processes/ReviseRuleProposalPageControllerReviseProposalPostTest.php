@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
+use App\Deprecated\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

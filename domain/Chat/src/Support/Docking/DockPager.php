@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\CardEncoder;

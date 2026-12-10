@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Domains;
 
-use App\Domains\DomainRegistry;
+use App\Deprecated\Domains\DomainRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Deprecated\TestCase;
 

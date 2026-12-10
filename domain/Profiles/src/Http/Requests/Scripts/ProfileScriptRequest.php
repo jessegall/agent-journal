@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests\Scripts;
 
-use App\Http\Contracts\LiveSubject;
-use App\Http\Requests\Web\Concerns\ParsesRouteValue;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Http\Contracts\LiveSubject;
+use App\Deprecated\Http\Requests\Web\Concerns\ParsesRouteValue;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 

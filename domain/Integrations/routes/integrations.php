@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Accounts\Models\Account;
-use App\Http\Handover\OneTimeCode;
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\CancelGithubCloneController;
 use Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController;

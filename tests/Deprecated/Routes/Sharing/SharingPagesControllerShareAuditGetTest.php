@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Sharing;
 
-use App\Actors\ActorReference;
-use App\Http\Pages\Share\ShareAuditPage;
-use App\Sharing\Enums\ShareAuditType;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Http\Pages\Share\ShareAuditPage;
+use App\Deprecated\Sharing\Enums\ShareAuditType;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

@@ -6,9 +6,9 @@ namespace Domain\Chat\Dtos\Support;
 
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
-use App\Drivers\DriverKey;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Assign\AssigneeIdentity;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Assign\AssigneeIdentity;
 use Domain\Chat\Enums\AgentAction;
 use Domain\Chat\Support\AgentStatus;
 

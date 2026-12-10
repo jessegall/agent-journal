@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire;
 
-use App\Processes\Enums\Tone;
-use App\Support\Registry;
+use App\Deprecated\Processes\Enums\Tone;
+use App\Deprecated\Support\Registry;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Data\TerminalSelectorData;

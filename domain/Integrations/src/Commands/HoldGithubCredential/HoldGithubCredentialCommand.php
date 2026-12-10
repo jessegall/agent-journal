@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\HoldGithubCredential;
 
-use App\Actors\ActorReference;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\IntegrationCommand;
 

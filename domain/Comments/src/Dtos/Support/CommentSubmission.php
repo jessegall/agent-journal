@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Dtos\Support;
 
-use App\Support\Data\RecordIdentity;
-use App\Support\MarkdownText;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\MarkdownText;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 
 /**

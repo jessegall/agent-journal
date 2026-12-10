@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Scripts;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Contracts\EditorInboxReader;
-use App\Domains\ScriptCatalogue;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\States\Contracts\ScriptMomentRunner;
+use App\Deprecated\Domains\ScriptCatalogue;
+use App\Deprecated\Sessions\Contracts\AgentProfileReader;
+use App\Deprecated\States\Contracts\ScriptMomentRunner;
 use Illuminate\Support\Facades\Route;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

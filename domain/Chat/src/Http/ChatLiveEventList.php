@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Enums\PageData;
 use Domain\Chat\Http\Enums\ChatPageData;
 
 /**

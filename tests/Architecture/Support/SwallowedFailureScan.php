@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Files\Exceptions\RootFolderUnavailable;
+use App\Deprecated\Support\Files\Exceptions\RootFolderUnavailable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use JsonException;
 use PhpParser\Node;

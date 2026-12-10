@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Reads\Pages;
 
-use App\Http\Pages\AppContext\AppContextData;
+use App\Deprecated\Http\Pages\AppContext\AppContextData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRead;

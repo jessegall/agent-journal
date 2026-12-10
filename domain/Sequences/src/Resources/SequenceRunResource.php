@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resources;
 
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
-use App\Records\Concerns\IncludesNumberFields;
-use App\Records\Concerns\IncludesRecordMetadata;
-use App\Records\Models\NumberGroup;
-use App\Records\RecordMetadata;
-use App\Records\RecordNumber;
-use App\Records\Resources\NumberGroupResource;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
+use App\Deprecated\Records\Concerns\IncludesNumberFields;
+use App\Deprecated\Records\Concerns\IncludesRecordMetadata;
+use App\Deprecated\Records\Models\NumberGroup;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Records\RecordNumber;
+use App\Deprecated\Records\Resources\NumberGroupResource;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\Sequence;
 use Spatie\LaravelData\Attributes\Hidden;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Drivers\Hooks\DriverCapability;
-use App\Drivers\Hooks\Enums\RewriteSupport;
+use App\Deprecated\Drivers\Hooks\DriverCapability;
+use App\Deprecated\Drivers\Hooks\Enums\RewriteSupport;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
-use App\Sessions\Support\StartProfileKey;
-use App\States\ScriptState;
-use App\States\StartPayloads\SessionStart;
-use App\States\StateBuilder;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\States\ScriptState;
+use App\Deprecated\States\StartPayloads\SessionStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Deprecated\Support\Assertions\StateAssert;

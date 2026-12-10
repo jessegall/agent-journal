@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Support\EditorInbox;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Illuminate\Contracts\Routing\UrlGenerator;
 

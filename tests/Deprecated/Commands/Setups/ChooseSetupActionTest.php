@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Setups;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
-use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Events\SetupChanged;
-use App\Setups\Exceptions\SetupRefused;
-use App\Setups\Models\SetupRun;
-use App\Setups\WelcomeSetup;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Events\SetupChanged;
+use App\Deprecated\Setups\Exceptions\SetupRefused;
+use App\Deprecated\Setups\Models\SetupRun;
+use App\Deprecated\Setups\WelcomeSetup;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

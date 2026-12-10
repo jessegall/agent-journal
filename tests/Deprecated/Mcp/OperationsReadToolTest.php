@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Bus\CommandName;
-use App\Mcp\Tools\OperationsReadTool;
+use App\Deprecated\Bus\CommandName;
+use App\Deprecated\Mcp\Tools\OperationsReadTool;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
-use App\Shell\Enums\ReceiptStatus;
+use App\Deprecated\Shell\Enums\ReceiptStatus;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

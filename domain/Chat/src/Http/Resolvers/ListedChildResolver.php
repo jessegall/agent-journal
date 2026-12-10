@@ -6,11 +6,11 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
 
 /**

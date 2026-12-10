@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Shell\Attributes\DecodesAnyJson;
+use App\Deprecated\Shell\Attributes\DecodesAnyJson;
 use ArrayIterator;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\LogicalOperand;

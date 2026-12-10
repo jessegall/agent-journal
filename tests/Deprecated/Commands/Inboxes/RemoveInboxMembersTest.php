@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Commands\Inboxes;
 
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;

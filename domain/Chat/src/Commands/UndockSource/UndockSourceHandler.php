@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;

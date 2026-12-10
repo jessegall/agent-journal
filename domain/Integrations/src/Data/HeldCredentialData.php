@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Integrations\Models\IntegrationAccount;
 use Spatie\LaravelData\Data;
 

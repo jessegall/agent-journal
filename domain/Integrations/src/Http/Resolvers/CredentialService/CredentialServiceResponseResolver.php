@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\Exceptions\CredentialUnreadable;

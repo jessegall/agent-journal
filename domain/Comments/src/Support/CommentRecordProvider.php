@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Records\Contracts\RecordProvider;
-use App\Records\Contracts\RecordRegistry;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Records\Pages\Data\RecordCard;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Records\Contracts\RecordProvider;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Records\Pages\Data\RecordCard;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Container\Attributes\Scoped;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Inboxes\Models\Inbox;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Drivers\Contracts\AgentDriver;
-use App\Drivers\Contracts\DriverAdapter;
-use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
+use App\Deprecated\Drivers\Contracts\AgentDriver;
+use App\Deprecated\Drivers\Contracts\DriverAdapter;
+use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -123,7 +123,7 @@ final readonly class ComparedValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no code validations which driver it runs on', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']])];
+                return [new FixtureCase('no code validations which driver it runs on', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Deprecated\Drivers\Claude\ClaudeDriver']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Deprecated\Drivers\Claude\ClaudeDriver']])];
             }
 
             // Making the registered drivers and their adapters reads the settings they start from.

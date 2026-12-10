@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\States;
 
 use App\Agents\Dtos\AgentText;
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\Sessions\States\ProfileState;
-use App\Sessions\Support\StartProfileKey;
-use App\States\StartPayloads\SessionStart;
-use App\States\StateBuilder;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\Sessions\States\ProfileState;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\States\StartPayloads\SessionStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Deprecated\Support\Assertions\StateAssert;

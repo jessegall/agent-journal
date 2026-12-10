@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Listeners;
 
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use Domain\Scripts\Events\ScriptTestQueued;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Illuminate\Contracts\Bus\Dispatcher;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Settings\Contracts\Setting;
+use App\Deprecated\Settings\Contracts\Setting;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Closure;

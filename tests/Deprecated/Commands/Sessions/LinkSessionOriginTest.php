@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Sessions;
 
 use App\Agents\Models\AgentSession;
-use App\Records\Models\Link;
-use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Records\Models\Link;
+use App\Deprecated\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

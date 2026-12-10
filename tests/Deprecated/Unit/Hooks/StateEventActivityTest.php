@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Hooks;
 
-use App\Actors\ActorStore;
-use App\Drivers\Hooks\Exceptions\StateEventReentry;
-use App\Drivers\Hooks\StateEvents\StateEventActivity;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Drivers\Hooks\Exceptions\StateEventReentry;
+use App\Deprecated\Drivers\Hooks\StateEvents\StateEventActivity;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Deprecated\Support\Projects\BuildsCurrentProject;

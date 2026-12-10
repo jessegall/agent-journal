@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Http\Processes\ActivityProjection;
-use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
-use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveHandler;
-use App\Processes\Enums\InterpretationStatus;
-use App\Processes\Enums\PositionPurpose;
-use App\Processes\Models\ReaderPosition;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Http\Processes\ActivityProjection;
+use App\Deprecated\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
+use App\Deprecated\Processes\Commands\ReadSegmentLive\ReadSegmentLiveHandler;
+use App\Deprecated\Processes\Enums\InterpretationStatus;
+use App\Deprecated\Processes\Enums\PositionPurpose;
+use App\Deprecated\Processes\Models\ReaderPosition;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Deprecated\Support\RefreshHookDatabase;

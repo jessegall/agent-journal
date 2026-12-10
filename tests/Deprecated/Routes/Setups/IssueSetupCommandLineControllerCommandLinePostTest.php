@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Setups;
 
-use App\Projects\Models\ProjectExportAttempt;
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
-use App\Setups\Models\SetupRun;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Projects\Models\ProjectExportAttempt;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
+use App\Deprecated\Setups\Models\SetupRun;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

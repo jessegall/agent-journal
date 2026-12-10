@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Exceptions\CleanRefused;
-use App\Processes\Models\OutputChunk;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
-use App\Processes\OutputRecorder;
+use App\Deprecated\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
+use App\Deprecated\Processes\Enums\CaptureStatus;
+use App\Deprecated\Processes\Exceptions\CleanRefused;
+use App\Deprecated\Processes\Models\OutputChunk;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;

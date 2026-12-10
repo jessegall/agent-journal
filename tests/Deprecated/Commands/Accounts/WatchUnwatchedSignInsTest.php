@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\OpenSignInAttempt\OpenSignInAttemptCommand;
-use App\Accounts\Commands\WatchUnwatchedSignIns\WatchUnwatchedSignInsCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Accounts\Jobs\WatchSignIn;
-use App\Drivers\DriverKey;
+use App\Deprecated\Accounts\Commands\OpenSignInAttempt\OpenSignInAttemptCommand;
+use App\Deprecated\Accounts\Commands\WatchUnwatchedSignIns\WatchUnwatchedSignInsCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Accounts\Jobs\WatchSignIn;
+use App\Deprecated\Drivers\DriverKey;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Events;
 
-use App\Http\Enums\PageData;
-use App\Http\Navigation\Contracts\LiveValueChanged;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Navigation\Contracts\LiveValueChanged;
 use Domain\Scripts\Contracts\ScriptTestRunEvent;
 
 /**

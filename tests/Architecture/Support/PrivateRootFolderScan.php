@@ -25,7 +25,7 @@ final readonly class PrivateRootFolderScan extends ArchitectureValidator
      */
     private const array PRIVATE_ROOT_FOLDERS = ['Accounts', 'SharingSecrets', 'SharingTunnels'];
 
-    private const string ROOT_FOLDER = 'App\Support\Files\Enums\RootFolder';
+    private const string ROOT_FOLDER = 'App\Deprecated\Support\Files\Enums\RootFolder';
 
     // ----------[ Rule ]----------
 
@@ -90,18 +90,18 @@ final readonly class PrivateRootFolderScan extends ArchitectureValidator
                 mkdir("{$project}/app/Processes", 0o755, true);
                 mkdir("{$project}/app/Profiles", 0o755, true);
                 $code = <<<'PHP'
-                    <?php
-
-                    namespace App\Probe;
-
-                    use App\Support\Files\Enums\RootFolder;
-
-                    function rootFolder(): RootFolder
-                    {
-                        return RootFolder::Accounts;
-                    }
-
-                    PHP;
+                <?php
+                
+                namespace App\Probe;
+                
+                use App\Deprecated\Support\Files\Enums\RootFolder;
+                
+                function rootFolder(): RootFolder
+                {
+                    return RootFolder::Accounts;
+                }
+                
+                PHP;
                 file_put_contents("{$project}/app/Processes/Probe.php", $code);
                 file_put_contents("{$project}/app/Profiles/Probe.php", $code);
 

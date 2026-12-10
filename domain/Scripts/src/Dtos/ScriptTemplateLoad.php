@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos;
 
-use App\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
 use Domain\Scripts\Enums\TemplateInsertion;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;

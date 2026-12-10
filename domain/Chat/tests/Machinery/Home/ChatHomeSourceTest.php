@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery\Home;
 
-use App\Http\Pages\Home\Data\HomeNeedData;
-use App\Processes\Enums\Tone;
+use App\Deprecated\Http\Pages\Home\Data\HomeNeedData;
+use App\Deprecated\Processes\Enums\Tone;
 use Domain\Chat\Http\Support\ChatHomeSource;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;

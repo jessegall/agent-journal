@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Http;
 
-use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Layouts\Agents\AgentShowPageLayout;
+use App\Deprecated\Http\ChildPages\ChildPageRegistry;
+use App\Deprecated\Http\Layouts\Agents\AgentShowPageLayout;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Tests\Fixtures\ChildPages\RequestPathActionSource;

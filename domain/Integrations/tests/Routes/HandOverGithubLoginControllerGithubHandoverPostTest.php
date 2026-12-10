@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Support\Data\RecordIdentity;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;

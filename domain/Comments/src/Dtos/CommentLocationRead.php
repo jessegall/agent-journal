@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Dtos;
 
-use App\Bus\Support\Validation\ValidationOnRead;
-use App\Records\Contracts\RecordRegistry;
-use App\Support\Data\RecordIdentity;
-use App\Support\Data\TextSelection;
-use App\Support\RecordReference;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\TextSelection;
+use App\Deprecated\Support\RecordReference;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;

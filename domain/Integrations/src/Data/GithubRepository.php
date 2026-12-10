@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Data\Attributes\Rules\ExternalId;
-use App\Projects\Data\RepositoryData;
+use App\Deprecated\Data\Attributes\Rules\ExternalId;
+use App\Deprecated\Projects\Data\RepositoryData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;

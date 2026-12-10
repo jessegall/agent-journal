@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Drivers;
 
 use App\Engine\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerService;
-use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
+use App\Deprecated\Drivers\AgentContainerService;
+use App\Deprecated\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Docker\AgentContainerRecording;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Controllers;
 
-use App\Http\Controllers\JournalController;
+use App\Deprecated\Http\Controllers\JournalController;
 use Domain\Reminders\Http\Pages\Reminders\RemindersPage;
 use Inertia\Response;
 

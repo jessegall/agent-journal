@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Navigation\Contracts\DraftBuilderRegistry;
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Navigation\Contracts\DraftBuilderRegistry;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

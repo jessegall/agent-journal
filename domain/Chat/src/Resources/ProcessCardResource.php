@@ -6,8 +6,8 @@ namespace Domain\Chat\Resources;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Notifications;
 
-use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
-use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadHandler;
-use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
-use App\Notifications\Dtos\NotificationWatermark;
+use App\Deprecated\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
+use App\Deprecated\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadHandler;
+use App\Deprecated\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Deprecated\Notifications\Dtos\NotificationWatermark;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

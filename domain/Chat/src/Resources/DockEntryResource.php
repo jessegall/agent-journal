@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resources;
 
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Models\Chat;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

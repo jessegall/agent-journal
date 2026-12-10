@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions\Facts;
 
-use App\States\AgentStack;
-use App\States\StateLoading\StatePropertyAccess;
+use App\Deprecated\States\AgentStack;
+use App\Deprecated\States\StateLoading\StatePropertyAccess;
 use Tests\Deprecated\Support\Assertions\Contracts\FactScope;
 
 /**

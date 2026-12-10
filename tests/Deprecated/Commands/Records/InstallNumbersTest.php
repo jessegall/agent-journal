@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Records;
 
-use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
-use App\Records\Models\GlobalGroup;
+use App\Deprecated\Records\Commands\InstallNumbers\InstallNumbersCommand;
+use App\Deprecated\Records\Models\GlobalGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support\States\StartPayloads;
 
-use App\States\Contracts\StartPayload;
+use App\Deprecated\States\Contracts\StartPayload;
 use Domain\Sequences\Models\SequenceRun;
 
 /**

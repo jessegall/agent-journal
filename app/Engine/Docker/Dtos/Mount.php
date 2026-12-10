@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
-use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Dtos\AgentRun;
+use App\Deprecated\Drivers\Contracts\ContainerDriver;
+use App\Deprecated\Drivers\Dtos\AgentRun;
 use App\Engine\Docker\Enums\MountType;
-use App\Sessions\Data\ExecutionPolicy;
+use App\Deprecated\Sessions\Data\ExecutionPolicy;
 use Spatie\LaravelData\Dto;
 
 /**

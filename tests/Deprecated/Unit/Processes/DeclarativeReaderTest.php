@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Data\ReaderCheckpoint;
-use App\Processes\DeclarativeReader;
-use App\Processes\Dtos\OutputFrame;
-use App\Processes\Dtos\ReaderResult;
-use App\Processes\Dtos\SegmentEnd;
-use App\Processes\Enums\ClaimedOutcome;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Enums\ProblemCode;
-use App\Records\Enums\RecordRole;
-use App\Shell\Data\EmptyRunPolicy;
-use App\Shell\Data\OutputContract;
-use App\Shell\Data\ReaderDefinition;
-use App\Shell\Data\RecordRule;
-use App\Shell\Enums\EmptySelection;
-use App\Shell\Enums\FramingType;
-use App\Shell\Enums\OutputEncoding;
-use App\Shell\Enums\StreamUse;
-use App\Shell\Enums\SummaryRule;
+use App\Deprecated\Processes\Data\ReaderCheckpoint;
+use App\Deprecated\Processes\DeclarativeReader;
+use App\Deprecated\Processes\Dtos\OutputFrame;
+use App\Deprecated\Processes\Dtos\ReaderResult;
+use App\Deprecated\Processes\Dtos\SegmentEnd;
+use App\Deprecated\Processes\Enums\ClaimedOutcome;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Enums\ProblemCode;
+use App\Deprecated\Records\Enums\RecordRole;
+use App\Deprecated\Shell\Data\EmptyRunPolicy;
+use App\Deprecated\Shell\Data\OutputContract;
+use App\Deprecated\Shell\Data\ReaderDefinition;
+use App\Deprecated\Shell\Data\RecordRule;
+use App\Deprecated\Shell\Enums\EmptySelection;
+use App\Deprecated\Shell\Enums\FramingType;
+use App\Deprecated\Shell\Enums\OutputEncoding;
+use App\Deprecated\Shell\Enums\StreamUse;
+use App\Deprecated\Shell\Enums\SummaryRule;
 use Tests\Deprecated\TestCase;
 
 /**

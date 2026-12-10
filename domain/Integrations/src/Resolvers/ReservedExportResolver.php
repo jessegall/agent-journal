@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Support\IdList;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\IdList;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\ActorRecordSelection;
 use Domain\Integrations\Models\GithubImport;
 use Illuminate\Support\Collection;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Chat\Exceptions\ChatUnavailable;

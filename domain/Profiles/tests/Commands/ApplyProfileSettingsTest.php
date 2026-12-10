@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Agents\Enums\ModelTier;
-use App\Sessions\Data\ProfileDriverDefaultSet;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Data\ProfileDriverDefaultSet;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;

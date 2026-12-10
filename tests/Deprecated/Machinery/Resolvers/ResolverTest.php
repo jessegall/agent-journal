@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Resolvers;
 
-use App\Access\Models\User;
-use App\Models\Support\JournalBuilder;
-use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Models\Support\JournalBuilder;
+use App\Deprecated\Resolvers\Access\UserResolver;
+use App\Deprecated\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Resolvers\LockedUserReader;
 use Tests\Fixtures\Resolvers\SignedInUserGreeting;

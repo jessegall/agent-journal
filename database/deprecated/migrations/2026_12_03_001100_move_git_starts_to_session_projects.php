@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Enums\WorkspaceMode;
-use App\Support\Files\Dtos\RelativeWorkspacePath;
+use App\Deprecated\Projects\Enums\ProjectFolderStatus;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Support\Files\Dtos\RelativeWorkspacePath;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;

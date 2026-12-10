@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Drivers\Contracts\DriverAdapter;
+use App\Deprecated\Drivers\Contracts\DriverAdapter;
 use Tests\Deprecated\Support\ValidatesProgramFixtures;
 
 /**

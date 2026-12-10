@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ReadScriptDraft;
 
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;

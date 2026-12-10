@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Hooks;
 
-use App\Drivers\Claude\ClaudeAdapter;
-use App\Drivers\Hooks\Enums\HookEvent;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Drivers\Claude\ClaudeAdapter;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

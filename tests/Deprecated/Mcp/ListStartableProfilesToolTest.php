@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\ListStartableProfilesTool;
+use App\Deprecated\Mcp\Tools\ListStartableProfilesTool;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\ScriptTestResult;
 use Domain\Scripts\Resources\ScriptTestStepResource;

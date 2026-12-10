@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resources;
 
-use App\Actors\ActorReference;
-use App\Actors\Concerns\IncludesAuthorFields;
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Concerns\IncludesAuthorFields;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Models\ProfileDraft;
 use Spatie\LaravelData\Attributes\Hidden;

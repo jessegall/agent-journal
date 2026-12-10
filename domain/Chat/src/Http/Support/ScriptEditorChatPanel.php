@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Http\Contracts\LiveValueMarker;
-use App\Http\Enums\PageData;
-use App\Http\LiveEventList;
-use App\Http\Pages\ChildPages\Contracts\PagePanel;
-use App\Http\Pages\ChildPages\Data\PagePanelData;
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Contracts\LiveValueMarker;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\LiveEventList;
+use App\Deprecated\Http\Pages\ChildPages\Contracts\PagePanel;
+use App\Deprecated\Http\Pages\ChildPages\Data\PagePanelData;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatDebugLinesDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatMembersDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatRunningCommandDataResolver;

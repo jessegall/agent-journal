@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Dtos;
 
 use App\Engine\Pages\Enums\Icon;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\TerminalSelectorData;

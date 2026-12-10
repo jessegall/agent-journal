@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
-use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\ListPage\ItemQuery;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
+use App\Deprecated\Http\ListPage\ItemQuery;
 use App\Engine\Pages\Enums\Icon;
-use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Projects\Data\RepositoryPageData;
+use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Deprecated\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubAccountDataResolver;

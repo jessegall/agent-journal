@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Setups;
 
-use App\Http\Enums\PageData;
-use App\Http\Pages\ListPage\Enums\ItemMark;
-use App\Http\Pages\Setups\AccountsPage;
-use App\Http\Pages\Setups\ConnectPage;
-use App\Http\Pages\Setups\LocalCommandPage;
-use App\Http\Pages\Setups\RepositoryPage;
-use App\Http\Pages\Setups\WelcomePage;
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Models\SetupRun;
-use App\Setups\SetupCatalogue;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Pages\ListPage\Enums\ItemMark;
+use App\Deprecated\Http\Pages\Setups\AccountsPage;
+use App\Deprecated\Http\Pages\Setups\ConnectPage;
+use App\Deprecated\Http\Pages\Setups\LocalCommandPage;
+use App\Deprecated\Http\Pages\Setups\RepositoryPage;
+use App\Deprecated\Http\Pages\Setups\WelcomePage;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Models\SetupRun;
+use App\Deprecated\Setups\SetupCatalogue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Exceptions\WatchedStartFailed;
-use App\Processes\Support\Docker\ExecFrameCollector;
-use App\Processes\Watched\WatchedHandshake;
+use App\Deprecated\Processes\Exceptions\WatchedStartFailed;
+use App\Deprecated\Processes\Support\Docker\ExecFrameCollector;
+use App\Deprecated\Processes\Watched\WatchedHandshake;
 use Tests\Deprecated\TestCase;
 
 /**

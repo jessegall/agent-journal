@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Processes\Models\ReaderRevision;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
-use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
-use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
-use App\Shell\Data\ReaderDefinition;
-use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Enums\RequestStatus;
-use App\Shell\Exceptions\ReaderDefinitionInvalid;
-use App\Shell\Exceptions\ReaderProposalRefused;
-use App\Shell\Models\ShellRequest;
+use App\Deprecated\Processes\Models\ReaderRevision;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Deprecated\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Deprecated\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
+use App\Deprecated\Shell\Data\ReaderDefinition;
+use App\Deprecated\Shell\Enums\RequestPauseReason;
+use App\Deprecated\Shell\Enums\RequestStatus;
+use App\Deprecated\Shell\Exceptions\ReaderDefinitionInvalid;
+use App\Deprecated\Shell\Exceptions\ReaderProposalRefused;
+use App\Deprecated\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

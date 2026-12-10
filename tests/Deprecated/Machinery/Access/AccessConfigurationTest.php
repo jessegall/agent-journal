@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Access;
 
-use App\Access\AccessConfiguration;
-use App\Access\Models\User;
+use App\Deprecated\Access\AccessConfiguration;
+use App\Deprecated\Access\Models\User;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Providers;
 
-use App\Domains\ScriptClassRegistry;
-use App\Support\ProjectCode;
+use App\Deprecated\Domains\ScriptClassRegistry;
+use App\Deprecated\Support\ProjectCode;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Contracts\CommentSource as CommentSourceContract;
 use Domain\Comments\Support\CommentSource;

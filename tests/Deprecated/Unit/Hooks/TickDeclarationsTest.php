@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Hooks;
 
-use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Records\Dtos\RecordPair;
-use App\States\Data\StackTarget;
-use App\States\Engine\Support\Exceptions\TickCommandLimitExceeded;
-use App\States\Engine\Support\Ticks\TickCommandList;
-use App\States\Engine\Ticks\ElapsedTime;
-use App\States\Engine\Ticks\TickContext;
-use App\States\StateCatalog\StateTypeRegistry;
-use App\States\StateLoading\RegisteredStateType;
+use App\Deprecated\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Deprecated\Records\Dtos\RecordPair;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Engine\Support\Exceptions\TickCommandLimitExceeded;
+use App\Deprecated\States\Engine\Support\Ticks\TickCommandList;
+use App\Deprecated\States\Engine\Ticks\ElapsedTime;
+use App\Deprecated\States\Engine\Ticks\TickContext;
+use App\Deprecated\States\StateCatalog\StateTypeRegistry;
+use App\Deprecated\States\StateLoading\RegisteredStateType;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use Carbon\CarbonImmutable;

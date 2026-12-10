@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
+use App\Deprecated\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;

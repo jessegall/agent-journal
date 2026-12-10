@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resources;
 
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
-use App\Projects\Models\Project;
-use App\Projects\Resources\ProjectResource;
-use App\Records\Concerns\IncludesRecordMetadata;
-use App\Records\RecordMetadata;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
+use App\Deprecated\Projects\Models\Project;
+use App\Deprecated\Projects\Resources\ProjectResource;
+use App\Deprecated\Records\Concerns\IncludesRecordMetadata;
+use App\Deprecated\Records\RecordMetadata;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Skills\Navigation\Exceptions\FolderClosed;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\TestCase;
 

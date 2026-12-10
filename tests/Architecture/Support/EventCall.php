@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Domains\DomainEntry;
-use App\States\Contracts\Events\Event;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\States\Contracts\Events\Event;
 use App\Engine\Reflection\Reflector;
 
 /**

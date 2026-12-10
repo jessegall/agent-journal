@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ValidateScriptDraft\ValidateScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Mcp\Tools\ValidateScriptDraftTool;

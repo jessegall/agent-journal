@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Projects;
 
-use App\Projects\Data\WorktreeReceiptData;
-use App\Projects\Enums\ProjectWorktreeStatus;
-use App\Projects\Models\ProjectWorktree;
+use App\Deprecated\Projects\Data\WorktreeReceiptData;
+use App\Deprecated\Projects\Enums\ProjectWorktreeStatus;
+use App\Deprecated\Projects\Models\ProjectWorktree;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Skills\Contracts\SkillCatalogue;
+use App\Deprecated\Skills\Contracts\SkillCatalogue;
 use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Support\Cards\RichText;
 use Domain\Chat\Support\Marks\MarkContent;

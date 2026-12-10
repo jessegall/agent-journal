@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
 use Domain\Chat\Http\Support\ChatOfAgent;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;

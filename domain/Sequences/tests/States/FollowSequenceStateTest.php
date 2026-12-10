@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\States;
 
-use App\Actors\ActorReference;
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\States\AgentState;
-use App\States\Contracts\StateBuilder;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\StateBuilder;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;

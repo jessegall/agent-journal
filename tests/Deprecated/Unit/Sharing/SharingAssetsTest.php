@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Http\Responses\Sharing\SharingAssetManifest;
-use App\Sharing\Exceptions\SharedAddressMissing;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Http\Responses\Sharing\SharingAssetManifest;
+use App\Deprecated\Sharing\Exceptions\SharedAddressMissing;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

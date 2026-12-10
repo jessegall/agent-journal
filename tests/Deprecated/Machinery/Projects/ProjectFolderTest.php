@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Projects;
 
-use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Models\ProjectFolder;
+use App\Deprecated\Projects\Enums\ProjectFolderStatus;
+use App\Deprecated\Projects\Models\ProjectFolder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

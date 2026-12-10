@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\ResultReceiptGate;
-use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
-use App\Processes\Data\OutputProblem;
-use App\Processes\Enums\ProblemCode;
-use App\Processes\Enums\ResultOutcome;
-use App\Processes\Events\EvidenceFoundInvalid;
-use App\Processes\Models\ResultReceipt;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Bus\Contracts\ResultReceiptGate;
+use App\Deprecated\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
+use App\Deprecated\Processes\Data\OutputProblem;
+use App\Deprecated\Processes\Enums\ProblemCode;
+use App\Deprecated\Processes\Enums\ResultOutcome;
+use App\Deprecated\Processes\Events\EvidenceFoundInvalid;
+use App\Deprecated\Processes\Models\ResultReceipt;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;

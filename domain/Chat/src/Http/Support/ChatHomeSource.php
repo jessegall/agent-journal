@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\Home\Contracts\HomeUnreadSource;
-use App\Http\Pages\Home\Data\HomeNeedData;
-use App\Http\Pages\Home\Data\HomeUnreadData;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Pages\Home\Contracts\HomeUnreadSource;
+use App\Deprecated\Http\Pages\Home\Data\HomeNeedData;
+use App\Deprecated\Http\Pages\Home\Data\HomeUnreadData;
 use App\Messages\Contracts\MessageParticipantSource;
-use App\Processes\Enums\Tone;
+use App\Deprecated\Processes\Enums\Tone;
 use Domain\Chat\Http\Resolvers\WaitingQuestionResolver;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Models\Question;

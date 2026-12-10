@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Registries;
 
-use App\States\Exceptions\StateTypeRepeated;
-use App\States\Exceptions\StateTypeUnknown;
-use App\Support\Registry;
+use App\Deprecated\States\Exceptions\StateTypeRepeated;
+use App\Deprecated\States\Exceptions\StateTypeUnknown;
+use App\Deprecated\Support\Registry;
 use PHPUnit\Framework\TestCase;
 
 /**

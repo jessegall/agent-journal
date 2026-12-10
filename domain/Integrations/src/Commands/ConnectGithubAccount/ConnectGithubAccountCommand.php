@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ConnectGithubAccount;
 
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\IntegrationCommand;
 

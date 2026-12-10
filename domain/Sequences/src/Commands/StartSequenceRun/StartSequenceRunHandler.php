@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\StartSequenceRun;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\ShellRequestSampleTool;
-use App\Shell\Commands\StartSample\StartSampleCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Mcp\Tools\ShellRequestSampleTool;
+use App\Deprecated\Shell\Commands\StartSample\StartSampleCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

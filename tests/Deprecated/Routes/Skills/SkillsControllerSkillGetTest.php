@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Skills;
 
-use App\Http\Layouts\Skills\SkillsPageLayout;
-use App\Sessions\Support\StartProfileKey;
-use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
-use App\Skills\Enums\SkillAccess;
-use App\Skills\Enums\SkillSwitch;
+use App\Deprecated\Http\Layouts\Skills\SkillsPageLayout;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Skills\Commands\SwitchSkill\SwitchSkillCommand;
+use App\Deprecated\Skills\Enums\SkillAccess;
+use App\Deprecated\Skills\Enums\SkillSwitch;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Settings;
 
-use App\Http\Requests\Services\Data\ServiceLogInput;
-use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\Requests\Services\ServiceLogReader;
+use App\Deprecated\Http\Requests\Services\Data\ServiceLogInput;
+use App\Deprecated\Http\Requests\Services\Enums\ServiceGroup;
+use App\Deprecated\Http\Requests\Services\ServiceLogReader;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

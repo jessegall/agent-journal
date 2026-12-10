@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Records\Pages\Data\RecordCard;
-use App\Support\Data\TextSelection;
+use App\Deprecated\Records\Pages\Data\RecordCard;
+use App\Deprecated\Support\Data\TextSelection;
 use Domain\Comments\Enums\CommentType;
 use Domain\Comments\Exceptions\CommentUnavailable;
 use Spatie\LaravelData\Attributes\Computed;

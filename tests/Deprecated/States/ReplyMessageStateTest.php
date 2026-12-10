@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Actors\ActorReference;
-use App\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
 use App\Inboxes\Events\InboxLeft;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
-use App\Processes\Contracts\ShellCommandParser;
-use App\States\AgentState;
-use App\States\Data\ReplyBudget;
-use App\States\Listeners\RunStateCommand;
-use App\States\ReplyMessageState;
-use App\States\StartPayloads\ReplyMessageStart;
-use App\States\StateBuilder;
+use App\Deprecated\Processes\Contracts\ShellCommandParser;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Data\ReplyBudget;
+use App\Deprecated\States\Listeners\RunStateCommand;
+use App\Deprecated\States\ReplyMessageState;
+use App\Deprecated\States\StartPayloads\ReplyMessageStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;

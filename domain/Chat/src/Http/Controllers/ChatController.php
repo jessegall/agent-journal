@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Http\Controllers\JournalController;
+use App\Deprecated\Http\Controllers\JournalController;
 use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;

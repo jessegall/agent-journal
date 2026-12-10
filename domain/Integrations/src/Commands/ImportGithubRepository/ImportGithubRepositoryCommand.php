@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationCommand;
 

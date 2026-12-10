@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Shell\Attributes\DecodesAnyJson;
+use App\Deprecated\Shell\Attributes\DecodesAnyJson;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -127,14 +127,14 @@ final readonly class JsonDecodeScan extends ArchitectureValidator
              * the page wrote it, a route's JSON answer kept in the request log, or a script's literal of any JSON type.
              */
             private const array ANY_JSON_METHODS = [
-                'App\\Accounts\\AccountLoginService::secretsIn',
-                'App\\Settings\\Storage\\EncodedValue::jsonSerialize',
-                'App\\Records\\Support\\Casts\\SettingsDocumentCast::get',
-                'App\\Processes\\DeclarativeReader::lineOf',
+                'App\Deprecated\Accounts\AccountLoginService::secretsIn',
+                'App\Deprecated\Settings\Storage\EncodedValue::jsonSerialize',
+                'App\Deprecated\Records\Support\Casts\SettingsDocumentCast::get',
+                'App\Deprecated\Processes\DeclarativeReader::lineOf',
                 'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
                 'Domain\\Profiles\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
-                'App\\Skills\\ConditionTree::fromJson',
-                'App\\Http\\Requests\\Log\\Dtos\\RecordedRequest::responseBodyOf',
+                'App\Deprecated\Skills\ConditionTree::fromJson',
+                'App\Deprecated\Http\Requests\Log\Dtos\RecordedRequest::responseBodyOf',
                 'Domain\\Scripts\\Support\\ConditionParser::literal',
             ];
 
@@ -147,7 +147,7 @@ final readonly class JsonDecodeScan extends ArchitectureValidator
                     $relative = substr($path, strlen(base_path()) + 1);
 
                     // The Files area decodes a file as it reads it, behind the Files contract.
-                    if ($relative === 'app/Support/Files/FileService.php') {
+                    if ($relative === 'app/Deprecated/Support/Files/FileService.php') {
                         continue;
                     }
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Hooks;
 
-use App\Bus\CurrentTransaction;
-use App\Support\Octane\RequestEventContainer;
+use App\Deprecated\Bus\CurrentTransaction;
+use App\Deprecated\Support\Octane\RequestEventContainer;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Fixtures\Hooks\Octane\ContainerRecordingListener;
 use Tests\Deprecated\TestCase;

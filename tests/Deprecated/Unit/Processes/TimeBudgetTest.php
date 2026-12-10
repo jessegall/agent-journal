@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Grammar\Syntax\TimeBudget;
-use App\Shell\Enums\AnalysisLimit;
+use App\Deprecated\Processes\Grammar\Syntax\TimeBudget;
+use App\Deprecated\Shell\Enums\AnalysisLimit;
 use PHPUnit\Framework\TestCase;
 
 /**

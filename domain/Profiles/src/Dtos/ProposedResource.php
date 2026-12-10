@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Access\Data\ResourceRequest;
-use App\Access\Enums\ResourceType;
+use App\Deprecated\Access\Data\ResourceRequest;
+use App\Deprecated\Access\Enums\ResourceType;
 use Spatie\LaravelData\Dto;
 
 /**

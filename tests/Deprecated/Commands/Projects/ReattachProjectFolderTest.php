@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
-use App\Projects\Commands\ReattachProjectFolder\ReattachProjectFolderCommand;
-use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
-use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Jobs\PrepareProjectFolder;
+use App\Deprecated\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
+use App\Deprecated\Projects\Commands\ReattachProjectFolder\ReattachProjectFolderCommand;
+use App\Deprecated\Projects\Commands\RemoveProject\RemoveProjectCommand;
+use App\Deprecated\Projects\Enums\ProjectFolderStatus;
+use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
+use App\Deprecated\Projects\Jobs\PrepareProjectFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

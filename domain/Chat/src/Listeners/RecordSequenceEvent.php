@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\Events\Listener;
-use App\Domains\Attributes\DependsOn;
-use App\Resolvers\Actors\DefaultInboxHolderResolver;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\Events\Listener;
+use App\Deprecated\Domains\Attributes\DependsOn;
+use App\Deprecated\Resolvers\Actors\DefaultInboxHolderResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Sequences\Events\SequenceStarted;

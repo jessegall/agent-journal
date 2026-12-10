@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
-use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Enums\LifecycleStatus;
-use App\Processes\Enums\SegmentEndType;
-use App\Processes\Enums\ShellDialect;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\ResultReceipt;
-use App\Processes\Models\SegmentRun;
-use App\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
+use App\Deprecated\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\CaptureStatus;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Processes\Enums\SegmentEndType;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\ResultReceipt;
+use App\Deprecated\Processes\Models\SegmentRun;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

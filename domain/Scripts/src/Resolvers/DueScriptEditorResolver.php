@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Dtos\Support\EditorDeadline;
 use Domain\Scripts\Models\ScriptEditor;

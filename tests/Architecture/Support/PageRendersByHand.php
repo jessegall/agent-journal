@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Http\Controllers\JournalController;
-use App\Http\Pages\PageObject;
+use App\Deprecated\Http\Controllers\JournalController;
+use App\Deprecated\Http\Pages\PageObject;
 use App\Engine\Reflection\Reflector;
 use Inertia\Inertia;
 use PhpParser\Node;

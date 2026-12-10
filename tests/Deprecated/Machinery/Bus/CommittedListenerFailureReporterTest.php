@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use App\Bus\CommittedListenerFailureReporter;
-use App\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailuresContract;
-use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Bus\Publication;
+use App\Deprecated\Bus\CommittedListenerFailureReporter;
+use App\Deprecated\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailuresContract;
+use App\Deprecated\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Deprecated\Bus\Publication;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Exceptions;
 use Psr\Log\LoggerInterface;

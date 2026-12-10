@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use Domain\Integrations\Http\Requests\GithubDevicePollRequest;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Illuminate\Http\JsonResponse;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
-use App\States\Engine\Dtos\StepOutcome;
-use App\States\Engine\Enums\StepStatus;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Accessor;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\States\Engine\Dtos\StepOutcome;
+use App\Deprecated\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Resources\ScriptStepResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;

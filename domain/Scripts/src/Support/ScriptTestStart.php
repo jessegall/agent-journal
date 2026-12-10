@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Access\Data\AccessPolicy;
-use App\Access\Data\SessionAuthorization;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\Access\Data\SessionAuthorization;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptSource;

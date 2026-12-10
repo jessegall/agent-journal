@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Validation;
 
-use App\Data\Validation\Rules\TextListRule;
+use App\Deprecated\Data\Validation\Rules\TextListRule;
 use Domain\Chat\Data\Validation\Rules\FileListRule;
 use Domain\Chat\Data\Validation\Rules\UlidListRule;
 use Domain\Chat\Tests\TestCase;

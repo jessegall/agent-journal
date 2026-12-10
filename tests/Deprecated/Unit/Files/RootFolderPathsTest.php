@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\FileOutsideRootFolder;
-use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Exceptions\RootFolderUnavailable;
-use App\Support\Files\RootFolderPathReader;
+use App\Deprecated\Skills\Navigation\Exceptions\FileOutsideRootFolder;
+use App\Deprecated\Skills\Navigation\Exceptions\FolderClosed;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Exceptions\RootFolderUnavailable;
+use App\Deprecated\Support\Files\RootFolderPathReader;
 use Tests\Deprecated\TestCase;
 
 /**
@@ -95,7 +95,7 @@ final class RootFolderPathsTest extends TestCase
     public function test_an_absolute_project_path_is_placed_in_the_project(): void
     {
         $this->assertEquals(
-            FilePath::in(RootFolder::Project, 'app/Support/Files/Dtos/FilePath.php'),
+            FilePath::in(RootFolder::Project, 'app/Deprecated/Support/Files/Dtos/FilePath.php'),
             $this->roots()->filePathOf(base_path('app/Http/../Support/Files/Dtos/FilePath.php')),
         );
         $this->assertEquals(

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Projects;
 
-use App\Http\Dtos\LiveListenerList;
-use App\Http\Enums\PageData;
-use App\Http\LiveValueMarker;
-use App\Http\Pages\Projects\Resolvers\GithubAccountDataResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportAvailabilityDataResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportItemsDataResolver;
-use App\Projects\Data\ProjectExportAttemptData;
+use App\Deprecated\Http\Dtos\LiveListenerList;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\LiveValueMarker;
+use App\Deprecated\Http\Pages\Projects\Resolvers\GithubAccountDataResolver;
+use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
+use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectExportAvailabilityDataResolver;
+use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectExportItemsDataResolver;
+use App\Deprecated\Projects\Data\ProjectExportAttemptData;
 use Inertia\ResponseFactory;
 
 /**

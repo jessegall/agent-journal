@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Events\OutputReadAcknowledged;
-use App\Processes\Events\ProcessOutputMoved;
-use App\Processes\Events\RunOutcomeRecorded;
-use App\States\AgentState;
-use App\States\OutputState;
-use App\States\StartPayloads\OutputStart;
-use App\States\StateBuilder;
+use App\Deprecated\Processes\Enums\RunLogicalResult;
+use App\Deprecated\Processes\Events\OutputReadAcknowledged;
+use App\Deprecated\Processes\Events\ProcessOutputMoved;
+use App\Deprecated\Processes\Events\RunOutcomeRecorded;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\OutputState;
+use App\Deprecated\States\StartPayloads\OutputStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

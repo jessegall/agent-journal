@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Skills;
 
-use App\Skills\Conditions\SkillConditionFactory;
-use App\Skills\Contracts\MandatorySkill;
-use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSectionList;
+use App\Deprecated\Skills\Conditions\SkillConditionFactory;
+use App\Deprecated\Skills\Contracts\MandatorySkill;
+use App\Deprecated\Skills\Contracts\SkillCondition;
+use App\Deprecated\Skills\Dtos\SkillSectionList;
 
 /**
  * The Chat domain's skill, written in resources/skills/messages.md.

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Syntax\LexedLine;
-use App\Processes\Grammar\Syntax\LexerScan;
-use App\Processes\Grammar\Syntax\ShellLexer;
-use App\Processes\Grammar\Syntax\Token;
-use App\Shell\Enums\AnalysisLimit;
-use App\Shell\Enums\ParseOutcome;
-use App\Shell\Enums\RedirectType;
-use App\Shell\Enums\TokenType;
-use App\Shell\Enums\WordSegmentType;
+use App\Deprecated\Bus\Pipelines\Support\PipelineRunner;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Processes\Grammar\Syntax\LexedLine;
+use App\Deprecated\Processes\Grammar\Syntax\LexerScan;
+use App\Deprecated\Processes\Grammar\Syntax\ShellLexer;
+use App\Deprecated\Processes\Grammar\Syntax\Token;
+use App\Deprecated\Shell\Enums\AnalysisLimit;
+use App\Deprecated\Shell\Enums\ParseOutcome;
+use App\Deprecated\Shell\Enums\RedirectType;
+use App\Deprecated\Shell\Enums\TokenType;
+use App\Deprecated\Shell\Enums\WordSegmentType;
 use App\Engine\Reflection\CachedReflectorFactory;
 use Tests\Deprecated\TestCase;
 

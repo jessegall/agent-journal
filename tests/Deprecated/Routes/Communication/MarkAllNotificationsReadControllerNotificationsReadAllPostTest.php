@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Communication;
 
-use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
-use App\Notifications\Dtos\NotificationWatermark;
+use App\Deprecated\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Deprecated\Notifications\Dtos\NotificationWatermark;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RenameChat;
 
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;

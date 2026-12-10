@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Bus\Contracts\CommandClassifier;
-use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Enums\ShellDialect;
-use App\Shell\Dtos\Classification;
-use App\Shell\Enums\ShellClass;
-use App\Shell\Enums\ShellType;
-use App\Shell\PackageScriptFinder;
-use App\Support\Syntax\TreeParser;
+use App\Deprecated\Bus\Contracts\CommandClassifier;
+use App\Deprecated\Processes\Dtos\ExecutionContext;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Shell\Dtos\Classification;
+use App\Deprecated\Shell\Enums\ShellClass;
+use App\Deprecated\Shell\Enums\ShellType;
+use App\Deprecated\Shell\PackageScriptFinder;
+use App\Deprecated\Support\Syntax\TreeParser;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

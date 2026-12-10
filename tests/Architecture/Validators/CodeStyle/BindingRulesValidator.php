@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
-use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
-use App\Processes\ShellCommandParser;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
+use App\Deprecated\Processes\ShellCommandParser;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Tests\Architecture\Engine\ArchitectureTester;
@@ -313,17 +313,17 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
              * listeners that act as the owner or the system.
              */
             private const array ACTOR_SITES = [
-                'app/Actors/ActorStore.php',
-                'app/Providers/ActorsServiceProvider.php',
-                'app/Actors/Contracts/CurrentActor.php',
-                'app/Actors/Contracts/CurrentActorSetter.php',
-                'app/Http/Middleware/Agents/AuthenticateAgent.php',
-                'app/Http/Agents/AgentActorScope.php',
-                'app/Bus/ConsoleOwner.php',
-                'app/Bus/JournalCommandDispatcher.php',
-                'app/Http/Middleware/Support/AuthenticateUser.php',
-                'app/States/Engine/Engine/EnginePass.php',
-                'app/Skills/Listeners/RefreshOnSkillsChanged.php',
+                'app/Deprecated/Actors/ActorStore.php',
+                'app/Deprecated/Providers/ActorsServiceProvider.php',
+                'app/Deprecated/Actors/Contracts/CurrentActor.php',
+                'app/Deprecated/Actors/Contracts/CurrentActorSetter.php',
+                'app/Deprecated/Http/Middleware/Agents/AuthenticateAgent.php',
+                'app/Deprecated/Http/Agents/AgentActorScope.php',
+                'app/Deprecated/Bus/ConsoleOwner.php',
+                'app/Deprecated/Bus/JournalCommandDispatcher.php',
+                'app/Deprecated/Http/Middleware/Support/AuthenticateUser.php',
+                'app/Deprecated/States/Engine/Engine/EnginePass.php',
+                'app/Deprecated/Skills/Listeners/RefreshOnSkillsChanged.php',
                 'app/Profiles/BuiltInStartProfiles.php',
             ];
 
@@ -332,14 +332,14 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
              * the registry, Core's composition root, its area providers, and the domain foundation.
              */
             private const array ASSIGNMENT_REGISTRATION_SITES = [
-                'app/Assignments/Contracts/AssignmentRegistration.php',
-                'app/Assignments/AssignmentRegistry.php',
-                'app/Providers/AssignmentsServiceProvider.php',
-                'app/Providers/AgentsServiceProvider.php',
-                'app/Providers/AccessServiceProvider.php',
-                'app/Providers/CommunicationServiceProvider.php',
-                'app/Providers/CoreServiceProvider.php',
-                'app/Domains/Bootstrappers/AssignableRecordsBootstrapper.php',
+                'app/Deprecated/Assignments/Contracts/AssignmentRegistration.php',
+                'app/Deprecated/Assignments/AssignmentRegistry.php',
+                'app/Deprecated/Providers/AssignmentsServiceProvider.php',
+                'app/Deprecated/Providers/AgentsServiceProvider.php',
+                'app/Deprecated/Providers/AccessServiceProvider.php',
+                'app/Deprecated/Providers/CommunicationServiceProvider.php',
+                'app/Deprecated/Providers/CoreServiceProvider.php',
+                'app/Deprecated/Domains/Bootstrappers/AssignableRecordsBootstrapper.php',
             ];
 
             public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void

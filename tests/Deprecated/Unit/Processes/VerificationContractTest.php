@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Data\ExecutableBinding;
-use App\Processes\Declarations\Data\VerificationContract;
-use App\Shell\Data\EmptyRunPolicy;
-use App\Shell\Data\ExitBranch;
-use App\Shell\Data\ExitPolicy;
-use App\Shell\Data\OutputContract;
-use App\Shell\Data\ProgressPolicy;
-use App\Shell\Data\ReaderReference;
-use App\Shell\Enums\EmptySelection;
-use App\Shell\Enums\FramingType;
-use App\Shell\Enums\Outcome;
-use App\Shell\Enums\OutputEncoding;
-use App\Shell\Enums\StreamUse;
-use App\Shell\Enums\SummaryRule;
-use App\Shell\Enums\ToolType;
-use App\Shell\Exceptions\VerificationContractInvalid;
+use App\Deprecated\Processes\Data\ExecutableBinding;
+use App\Deprecated\Processes\Declarations\Data\VerificationContract;
+use App\Deprecated\Shell\Data\EmptyRunPolicy;
+use App\Deprecated\Shell\Data\ExitBranch;
+use App\Deprecated\Shell\Data\ExitPolicy;
+use App\Deprecated\Shell\Data\OutputContract;
+use App\Deprecated\Shell\Data\ProgressPolicy;
+use App\Deprecated\Shell\Data\ReaderReference;
+use App\Deprecated\Shell\Enums\EmptySelection;
+use App\Deprecated\Shell\Enums\FramingType;
+use App\Deprecated\Shell\Enums\Outcome;
+use App\Deprecated\Shell\Enums\OutputEncoding;
+use App\Deprecated\Shell\Enums\StreamUse;
+use App\Deprecated\Shell\Enums\SummaryRule;
+use App\Deprecated\Shell\Enums\ToolType;
+use App\Deprecated\Shell\Exceptions\VerificationContractInvalid;
 use PHPUnit\Framework\TestCase;
 
 /**

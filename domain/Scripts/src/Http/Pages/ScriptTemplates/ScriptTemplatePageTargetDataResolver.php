@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages\ScriptTemplates;
 
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Scripts\Http\Requests\Scripts\ScriptTemplatePageRequest;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Illuminate\Container\Attributes\Scoped;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Access\Dtos\FrameGrant;
-use App\States\Data\StackTarget;
-use App\States\Engine\Engine\EngineAccess;
-use App\States\Engine\Engine\EnginePass;
-use App\States\StackTransaction;
+use App\Deprecated\Access\Dtos\FrameGrant;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Engine\Engine\EngineAccess;
+use App\Deprecated\States\Engine\Engine\EnginePass;
+use App\Deprecated\States\StackTransaction;
 use Closure;
 
 /**

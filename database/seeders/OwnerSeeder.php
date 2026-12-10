@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
-use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
 use Illuminate\Database\Seeder;
 
 /**

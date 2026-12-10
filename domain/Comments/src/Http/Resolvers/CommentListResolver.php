@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Resolvers;
 
-use App\Records\Contracts\RecordRegistry;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Http\Requests\ListCommentsRequest;

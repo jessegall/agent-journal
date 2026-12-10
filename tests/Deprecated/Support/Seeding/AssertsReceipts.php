@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Resolvers\CallerReceiptResolver;
-use App\Shell\Dtos\Support\CallerRequestSelection;
-use App\Shell\Enums\ReceiptStatus;
-use App\Shell\Models\ShellReceipt;
-use App\Shell\ReceiptCallerFinder;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Resolvers\CallerReceiptResolver;
+use App\Deprecated\Shell\Dtos\Support\CallerRequestSelection;
+use App\Deprecated\Shell\Enums\ReceiptStatus;
+use App\Deprecated\Shell\Models\ShellReceipt;
+use App\Deprecated\Shell\ReceiptCallerFinder;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 

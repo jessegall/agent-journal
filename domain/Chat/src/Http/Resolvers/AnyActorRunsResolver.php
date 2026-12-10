@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Processes\Models\ProcessRun;
-use App\Records\Dtos\Support\RecordIdSelection;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\IdList;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Records\Dtos\Support\RecordIdSelection;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Support\IdList;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
 
 /**

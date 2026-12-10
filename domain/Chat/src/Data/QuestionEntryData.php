@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Questions\Support\ShownQuestion;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

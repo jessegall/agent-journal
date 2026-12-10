@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support\Text\Dtos;
 
-use App\Support\Text\Dtos\TextVersion;
+use App\Deprecated\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Exceptions\AnchorMismatch;

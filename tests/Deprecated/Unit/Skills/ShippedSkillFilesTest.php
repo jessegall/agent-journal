@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Skills;
 
-use App\Skills\Contracts\Skill;
-use App\Skills\Shipped\AccessSkill;
-use App\Skills\Shipped\InboxesSkill;
-use App\Skills\Shipped\JournalSkill;
-use App\Skills\Shipped\ProcessesSkill;
-use App\Skills\Shipped\ShellReadersSkill;
-use App\Skills\Shipped\ShellSkill;
-use App\Skills\Shipped\SkillsSkill;
+use App\Deprecated\Skills\Contracts\Skill;
+use App\Deprecated\Skills\Shipped\AccessSkill;
+use App\Deprecated\Skills\Shipped\InboxesSkill;
+use App\Deprecated\Skills\Shipped\JournalSkill;
+use App\Deprecated\Skills\Shipped\ProcessesSkill;
+use App\Deprecated\Skills\Shipped\ShellReadersSkill;
+use App\Deprecated\Skills\Shipped\ShellSkill;
+use App\Deprecated\Skills\Shipped\SkillsSkill;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 use Tests\Deprecated\TestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Http\Controllers\JournalController;
+use App\Deprecated\Http\Controllers\JournalController;
 use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
 use Inertia\Response;
 

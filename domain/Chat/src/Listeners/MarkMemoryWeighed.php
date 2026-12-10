@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Actors\Enums\ActorAbility;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Actors\Enums\ActorAbility;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use Domain\Chat\Commands\RecordActivityMark\RecordActivityMarkCommand;
 use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Memory\Events\MemoryWeighed;

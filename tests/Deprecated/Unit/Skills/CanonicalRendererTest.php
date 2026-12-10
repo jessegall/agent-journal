@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Skills;
 
-use App\Skills\CanonicalRenderer;
-use App\Skills\Dtos\SkillOwner;
-use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\FileMarkdownExcerptReader;
-use App\Skills\Support\Reads\Data\MarkdownExcerpt;
+use App\Deprecated\Skills\CanonicalRenderer;
+use App\Deprecated\Skills\Dtos\SkillOwner;
+use App\Deprecated\Skills\Exceptions\SkillDeclarationInvalid;
+use App\Deprecated\Skills\Exceptions\SkillSourceInvalid;
+use App\Deprecated\Skills\FileMarkdownExcerptReader;
+use App\Deprecated\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Skills\Guide\GuideSkill;

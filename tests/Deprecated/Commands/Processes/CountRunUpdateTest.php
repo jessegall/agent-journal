@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\CountRunUpdate\CountRunUpdateCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Commands\CountRunUpdate\CountRunUpdateCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Models\ProcessRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

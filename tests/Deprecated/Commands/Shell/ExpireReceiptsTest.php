@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Shell\Commands\ExpireReceipts\ExpireReceiptsCommand;
-use App\Shell\Enums\ReceiptStatus;
-use App\Shell\Models\ShellReceipt;
-use App\Support\ReceiptRetention;
+use App\Deprecated\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Deprecated\Shell\Commands\ExpireReceipts\ExpireReceiptsCommand;
+use App\Deprecated\Shell\Enums\ReceiptStatus;
+use App\Deprecated\Shell\Models\ShellReceipt;
+use App\Deprecated\Support\ReceiptRetention;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

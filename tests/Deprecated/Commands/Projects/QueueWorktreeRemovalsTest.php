@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\QueueWorktreeRemovals\QueueWorktreeRemovalsCommand;
-use App\Projects\Jobs\RemoveProjectCheckout;
+use App\Deprecated\Projects\Commands\QueueWorktreeRemovals\QueueWorktreeRemovalsCommand;
+use App\Deprecated\Projects\Jobs\RemoveProjectCheckout;
 use Illuminate\Support\Facades\Bus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

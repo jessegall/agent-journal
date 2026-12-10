@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
-use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Enums\RunResultSource;
-use App\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
+use App\Deprecated\Processes\Enums\RunLogicalResult;
+use App\Deprecated\Processes\Enums\RunResultSource;
+use App\Deprecated\Processes\Models\ProcessRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

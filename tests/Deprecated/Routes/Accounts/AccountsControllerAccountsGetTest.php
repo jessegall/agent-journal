@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Http\Enums\PageData;
-use App\Http\Layouts\Accounts\AccountsPageLayout;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Layouts\Accounts\AccountsPageLayout;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

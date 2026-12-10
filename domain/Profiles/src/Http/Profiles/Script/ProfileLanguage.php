@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Profiles\Script;
 
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Domains\ScriptCatalogue;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedParameter;
 use Domain\Profiles\Data\ProfileLanguageData;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Connections;
 
-use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
+use App\Deprecated\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

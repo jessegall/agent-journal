@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
-use App\Projects\Enums\WorkspaceMode;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Projects\ProjectResolver;
-use App\Sessions\Events\SessionProjectAdmitted;
-use App\Sessions\Events\SessionProjectReleased;
-use App\States\ProjectRootState;
-use App\States\ProjectState;
-use App\States\StartPayloads\ProjectStart;
-use App\States\StartPayloads\SessionStart;
+use App\Deprecated\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Resolvers\Projects\ProjectResolver;
+use App\Deprecated\Sessions\Events\SessionProjectAdmitted;
+use App\Deprecated\Sessions\Events\SessionProjectReleased;
+use App\Deprecated\States\ProjectRootState;
+use App\Deprecated\States\ProjectState;
+use App\Deprecated\States\StartPayloads\ProjectStart;
+use App\Deprecated\States\StartPayloads\SessionStart;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

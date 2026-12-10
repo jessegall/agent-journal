@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes;
 
-use App\Http\Pages\Home\HomePage;
-use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Data\SetupEntryData;
+use App\Deprecated\Http\Pages\Home\HomePage;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Data\SetupEntryData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Notifications\EveryRunTargetVisible;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

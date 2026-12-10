@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Access;
 
-use App\Access\Models\User;
-use App\Console\Commands\ProvisionOwnerCommand;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Console\Commands\ProvisionOwnerCommand;
 use App\Inboxes\Models\Inbox;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Hash;

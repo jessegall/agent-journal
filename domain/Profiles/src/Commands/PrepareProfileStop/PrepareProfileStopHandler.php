@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\PrepareProfileStop;
 
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
-use App\Processes\Dtos\StopPreparationRequest;
-use App\States\Engine\Dtos\StepOutcome;
-use App\Support\Files\Dtos\WorkspaceReadReference;
+use App\Deprecated\Processes\Dtos\StopPreparationRequest;
+use App\Deprecated\States\Engine\Dtos\StepOutcome;
+use App\Deprecated\Support\Files\Dtos\WorkspaceReadReference;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;

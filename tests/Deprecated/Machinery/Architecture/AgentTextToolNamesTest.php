@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Architecture;
 
 use App\Agents\Contracts\Domains\JournalToolNameList;
-use App\Mcp\Tools\OutputsReadTool;
-use App\Mcp\Tools\ShellRequestProveTool;
-use App\Mcp\Tools\ShellRequestSampleTool;
-use App\Mcp\Tools\ShellRequestShowTool;
-use App\Mcp\Tools\ShellTypeProposeTool;
+use App\Deprecated\Mcp\Tools\OutputsReadTool;
+use App\Deprecated\Mcp\Tools\ShellRequestProveTool;
+use App\Deprecated\Mcp\Tools\ShellRequestSampleTool;
+use App\Deprecated\Mcp\Tools\ShellRequestShowTool;
+use App\Deprecated\Mcp\Tools\ShellTypeProposeTool;
 use Tests\Architecture\TestCase;
 
 /**

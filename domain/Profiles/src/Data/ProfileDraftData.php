@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Data\Flows\FlowGraphData;
 use Domain\Scripts\Data\NamedCommand;
 use Domain\Scripts\Data\ScriptDiagnostic;

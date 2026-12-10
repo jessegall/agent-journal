@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UpdateChatMark;
 
-use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Dtos\MarkChange;
 

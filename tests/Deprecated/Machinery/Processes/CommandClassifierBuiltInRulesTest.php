@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Bus\Classification\CommandClassifier;
-use App\Shell\Enums\OutputRequirement;
-use App\Shell\Enums\ShellClass;
-use App\Shell\Enums\ShellType;
-use App\Shell\Enums\UnresolvedType;
+use App\Deprecated\Bus\Classification\CommandClassifier;
+use App\Deprecated\Shell\Enums\OutputRequirement;
+use App\Deprecated\Shell\Enums\ShellClass;
+use App\Deprecated\Shell\Enums\ShellType;
+use App\Deprecated\Shell\Enums\UnresolvedType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Processes\ClassifiesLines;

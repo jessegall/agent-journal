@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Bus;
 
-use App\Data\Attributes\Rules\OneLine;
+use App\Deprecated\Data\Attributes\Rules\OneLine;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Bus\OneLineTitle;
 use Tests\Deprecated\TestCase;

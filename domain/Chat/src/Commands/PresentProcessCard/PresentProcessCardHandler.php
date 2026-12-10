@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PresentProcessCard;
 
-use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;

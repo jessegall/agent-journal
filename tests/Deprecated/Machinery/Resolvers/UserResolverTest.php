@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Resolvers;
 
-use App\Access\Models\User;
-use App\Http\Pages\Resolvers\AuthenticatedUserResolver;
-use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Http\Pages\Resolvers\AuthenticatedUserResolver;
+use App\Deprecated\Projects\Exceptions\ModelMissing;
+use App\Deprecated\Resolvers\Access\UserResolver;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

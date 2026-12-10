@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
-use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Data\OutputTail;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Exceptions\OutputNumberUnknown;
-use App\Processes\Models\ProcessOutput;
-use App\Shell\Enums\EvidenceSource;
-use App\Shell\Models\EvidenceRead;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
+use App\Deprecated\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Deprecated\Processes\Data\OutputTail;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Exceptions\OutputNumberUnknown;
+use App\Deprecated\Processes\Models\ProcessOutput;
+use App\Deprecated\Shell\Enums\EvidenceSource;
+use App\Deprecated\Shell\Models\EvidenceRead;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

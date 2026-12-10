@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Actors\ActorReference;
-use App\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Dtos\SkillKey;
-use App\Skills\Models\Skill;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Dtos\SkillKey;
+use App\Deprecated\Skills\Models\Skill;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

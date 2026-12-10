@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Domains\DomainRegistry;
-use App\Http\Pages\Settings\SettingsPage;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

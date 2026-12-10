@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Skills;
 
-use App\Actors\ActorReference;
-use App\Actors\ActorStore;
-use App\Actors\Contracts\CurrentActor;
-use App\Actors\Exceptions\InvalidActorText;
-use App\Actors\SystemActor;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Exceptions\InvalidActorText;
+use App\Deprecated\Actors\SystemActor;
 use Tests\Deprecated\TestCase;
 
 /**

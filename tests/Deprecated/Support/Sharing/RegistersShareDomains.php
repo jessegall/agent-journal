@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Sharing;
 
-use App\Domains\Domain;
-use App\Domains\DomainEntry;
-use App\Sharing\Contracts\ShareGatewayProvider;
-use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\ShareGatewayRegistry;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Sharing\Contracts\ShareGatewayProvider;
+use App\Deprecated\Sharing\Support\Share\ShareRecordRegistry;
+use App\Deprecated\Sharing\Support\ShareGatewayRegistry;
 
 /**
  * Registers a fixture domain's share records and gateways as the sharing provider does at boot.

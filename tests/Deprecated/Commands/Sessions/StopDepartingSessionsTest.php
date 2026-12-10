@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Sessions;
 
 use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
-use App\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
-use App\Sessions\Jobs\StopDepartingSession;
+use App\Deprecated\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
+use App\Deprecated\Sessions\Jobs\StopDepartingSession;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

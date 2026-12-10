@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -166,7 +166,7 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
              * The one render allowed beside the page routes' controllers: JournalController::renderPage, which every one calls.
              */
             private const array ALLOWED = [
-                'app/Http/Controllers/JournalController.php render',
+                'app/Deprecated/Http/Controllers/JournalController.php render',
             ];
 
             public function test_a_render_is_caught(): void

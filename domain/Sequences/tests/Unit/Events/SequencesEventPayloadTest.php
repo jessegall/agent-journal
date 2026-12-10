@@ -26,7 +26,7 @@ final class SequencesEventPayloadTest extends TestCase
             SequenceStarted::class,
             [
                 'runId' => 'string',
-                'target' => 'App\\States\\Data\\StackTarget',
+                'target' => 'App\Deprecated\States\Data\StackTarget',
             ],
         ];
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries;
 
-use App\Http\Middleware\Agents\AuthenticateAgent;
+use App\Deprecated\Http\Middleware\Agents\AuthenticateAgent;
 
 /**
  * Who a route answers, read from the middleware the router gathered for it, and the caller its refusal test sends in

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Enums\PageData;
 use App\Messages\Models\MessageReadEntry;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Chat\Events\ChatUnreadChanged;

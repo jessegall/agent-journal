@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Processes;
 
 use App\Agents\Dtos\CommandSegment;
-use App\Processes\Dtos\ShellCommand;
-use App\Processes\Enums\SegmentJoin;
-use App\Processes\Enums\ShellDialect;
-use App\Shell\Enums\ParseOutcome;
-use App\Shell\Enums\ShellEffect;
-use App\Shell\Enums\ShellType;
+use App\Deprecated\Processes\Dtos\ShellCommand;
+use App\Deprecated\Processes\Enums\SegmentJoin;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Shell\Enums\ParseOutcome;
+use App\Deprecated\Shell\Enums\ShellEffect;
+use App\Deprecated\Shell\Enums\ShellType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

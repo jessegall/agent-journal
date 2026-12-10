@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Http\View\Skills\SkillItem;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Http\View\Skills\SkillItem;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

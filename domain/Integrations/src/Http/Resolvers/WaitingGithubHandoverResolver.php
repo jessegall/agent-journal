@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
 use Illuminate\Container\Attributes\Scoped;

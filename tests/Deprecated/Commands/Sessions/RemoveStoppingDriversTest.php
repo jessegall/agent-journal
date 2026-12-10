@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Sessions\Commands\RemoveStoppingDrivers\RemoveStoppingDriversCommand;
-use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
-use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
-use App\Sessions\Enums\DriverLifecycle;
+use App\Deprecated\Sessions\Commands\RemoveStoppingDrivers\RemoveStoppingDriversCommand;
+use App\Deprecated\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Deprecated\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
+use App\Deprecated\Sessions\Enums\DriverLifecycle;
 use Tests\Deprecated\Support\Docker\AgentContainerRecording;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

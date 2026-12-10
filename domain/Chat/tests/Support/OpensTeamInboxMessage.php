@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 
 /**
  * A team inbox the owner and Builder are attached to, holding one message the owner sent, with Reviewer started but

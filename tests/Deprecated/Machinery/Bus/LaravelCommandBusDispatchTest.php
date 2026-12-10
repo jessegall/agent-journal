@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use App\Bus\CommandNesting;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandNestingTooDeep;
-use App\Bus\Exceptions\CommandNotRegistered;
-use App\Bus\LaravelCommandBus;
+use App\Deprecated\Bus\CommandNesting;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Exceptions\CommandNestingTooDeep;
+use App\Deprecated\Bus\Exceptions\CommandNotRegistered;
+use App\Deprecated\Bus\LaravelCommandBus;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Bus\CommandValidation\Commands\CountUnregistered\CountUnregisteredCommand;
 use Tests\Fixtures\Bus\CommandValidation\Enums\ItemSize;

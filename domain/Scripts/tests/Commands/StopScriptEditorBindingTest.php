@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

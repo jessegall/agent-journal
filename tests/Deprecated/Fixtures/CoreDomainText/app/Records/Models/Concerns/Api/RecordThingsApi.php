@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Records\Models\Concerns\Api;
+namespace App\Deprecated\Records\Models\Concerns\Api;
 
 use Domain\External\Models\Thing;
 

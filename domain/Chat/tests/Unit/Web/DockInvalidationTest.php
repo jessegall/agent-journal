@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Web;
 
-use App\Http\Events\ProtectedViewInvalidated;
-use App\Http\Listeners\BroadcastPageChange;
-use App\Providers\DomainEventServiceProvider;
-use App\Sharing\Events\ShareRevoked;
-use App\Sharing\Listeners\BroadcastProtectedViewInvalidation;
+use App\Deprecated\Http\Events\ProtectedViewInvalidated;
+use App\Deprecated\Http\Listeners\BroadcastPageChange;
+use App\Deprecated\Providers\DomainEventServiceProvider;
+use App\Deprecated\Sharing\Events\ShareRevoked;
+use App\Deprecated\Sharing\Listeners\BroadcastProtectedViewInvalidation;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\DockChanged;
 use Tests\Deprecated\Support\DomainBoot;

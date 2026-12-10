@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\AdvanceScriptTestStep;
 
-use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Access\AccessConfiguration;
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Access\AccessConfiguration;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;

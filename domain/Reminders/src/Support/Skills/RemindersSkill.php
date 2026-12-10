@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Support\Skills;
 
-use App\Skills\Conditions\SkillConditionFactory;
-use App\Skills\Contracts\Skill;
-use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSectionList;
+use App\Deprecated\Skills\Conditions\SkillConditionFactory;
+use App\Deprecated\Skills\Contracts\Skill;
+use App\Deprecated\Skills\Contracts\SkillCondition;
+use App\Deprecated\Skills\Dtos\SkillSectionList;
 
 /**
  * The Reminders domain's skill, written in resources/skills/reminders.md.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\States\Engine\Enums\StepStatus;
+use App\Deprecated\States\Engine\Enums\StepStatus;
 use Domain\Scripts\Models\ScriptStep;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;

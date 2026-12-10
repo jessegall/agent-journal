@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Sessions\Data\ExecutionPolicy;
+use App\Deprecated\Sessions\Data\ExecutionPolicy;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;

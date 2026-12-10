@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Processes\Data\ExecutionPlan;
-use App\Processes\Dtos\RunAdmission;
-use App\Processes\Dtos\Support\AdmittedRunPlan;
-use App\Processes\Dtos\WaitDecision;
-use App\Processes\Enums\RunMode;
-use App\Processes\Enums\RunRequestIntent;
-use App\Processes\Enums\ShellDialect;
-use App\Shell\Enums\StepType;
+use App\Deprecated\Processes\Data\ExecutionPlan;
+use App\Deprecated\Processes\Dtos\RunAdmission;
+use App\Deprecated\Processes\Dtos\Support\AdmittedRunPlan;
+use App\Deprecated\Processes\Dtos\WaitDecision;
+use App\Deprecated\Processes\Enums\RunMode;
+use App\Deprecated\Processes\Enums\RunRequestIntent;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Shell\Enums\StepType;
 use Tests\Deprecated\Support\TestProjectFactory;
 
 /**

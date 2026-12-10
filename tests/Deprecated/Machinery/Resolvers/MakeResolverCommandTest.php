@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Machinery\Resolvers;
 
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\AgentSession;
-use App\Console\Commands\MakeResolverCommand;
+use App\Deprecated\Console\Commands\MakeResolverCommand;
 use App\Engine\Reflection\Reflector;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Fixtures\ModelReads\Models\NoteLine;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
@@ -33,7 +33,7 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string WRITTEN_FOLDER = 'app/Resolvers/Agents';
 
-    private const string SESSION_RESOLVER = 'app/Resolvers/Agents/AgentSessionResolver.php';
+    private const string SESSION_RESOLVER = 'app/Deprecated/Resolvers/Agents/AgentSessionResolver.php';
 
     private const string CHILD_RESOLVER = 'tests/Deprecated/Fixtures/ModelReads/Models/NoteLineResolver.php';
 

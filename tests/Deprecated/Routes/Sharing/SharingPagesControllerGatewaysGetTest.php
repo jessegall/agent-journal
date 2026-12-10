@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Sharing;
 
-use App\Http\Pages\Gateways\GatewaysPage;
+use App\Deprecated\Http\Pages\Gateways\GatewaysPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

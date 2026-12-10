@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Projects;
 
-use App\Access\Dtos\InboxMemberAuthority;
-use App\Access\Dtos\OwnerAuthority;
-use App\Actors\ActorReference;
-use App\Actors\ActorStore;
-use App\Http\Exceptions\ProjectUnavailable;
-use App\Http\Middleware\Web\SelectProject;
-use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
-use App\Projects\CurrentProject;
-use App\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Access\Dtos\InboxMemberAuthority;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Http\Exceptions\ProjectUnavailable;
+use App\Deprecated\Http\Middleware\Web\SelectProject;
+use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
+use App\Deprecated\Projects\CurrentProject;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;

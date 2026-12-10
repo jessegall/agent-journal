@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Enums\PageData;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;

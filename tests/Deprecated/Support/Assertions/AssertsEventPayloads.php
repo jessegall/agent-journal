@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions;
 
-use App\Bus\Contracts\Events\RepliedAtOnce;
+use App\Deprecated\Bus\Contracts\Events\RepliedAtOnce;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Tests\TestCase;
 use Tests\Deprecated\Support\CommitsHookRecords;

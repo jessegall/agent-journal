@@ -136,13 +136,13 @@ final readonly class StackWriteScan extends ArchitectureValidator
              * stack, history pruning and the stack row itself.
              */
             private const array SHARED_PATH = [
-                'app/States/Engine/StatePush.php',
-                'app/States/Engine/Concerns/PushesStates.php',
-                'app/States/Engine/EngineStackPusher.php',
-                'app/Drivers/Hooks/Pipes/Answer/SaveCall.php',
-                'app/Sessions/Commands/OpenSessionStack/OpenSessionStackHandler.php',
-                'app/Sessions/Commands/CloseSessionStack/CloseSessionStackHandler.php',
-                'app/Records/Commands/PruneModels/PruneModelsHandler.php',
+                'app/Deprecated/States/Engine/StatePush.php',
+                'app/Deprecated/States/Engine/Concerns/PushesStates.php',
+                'app/Deprecated/States/Engine/EngineStackPusher.php',
+                'app/Deprecated/Drivers/Hooks/Pipes/Answer/SaveCall.php',
+                'app/Deprecated/Sessions/Commands/OpenSessionStack/OpenSessionStackHandler.php',
+                'app/Deprecated/Sessions/Commands/CloseSessionStack/CloseSessionStackHandler.php',
+                'app/Deprecated/Records/Commands/PruneModels/PruneModelsHandler.php',
                 'app/Agents/Models/AgentStackRecord.php',
             ];
 

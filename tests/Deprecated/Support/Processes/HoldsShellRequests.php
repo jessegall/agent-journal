@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Processes;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
-use App\Shell\Data\RuleExample;
-use App\Shell\Declarations\Data\RuleDeclaration;
-use App\Shell\Enums\RequestPauseReason;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Deprecated\Shell\Data\RuleExample;
+use App\Deprecated\Shell\Declarations\Data\RuleDeclaration;
+use App\Deprecated\Shell\Enums\RequestPauseReason;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Seeding\TestJournal;

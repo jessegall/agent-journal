@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
-use App\Notifications\Dtos\NotificationReceiptReference;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Deprecated\Notifications\Dtos\NotificationReceiptReference;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

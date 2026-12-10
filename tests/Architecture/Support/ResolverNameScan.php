@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Attributes\DataResolver;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr\ClassConstFetch;

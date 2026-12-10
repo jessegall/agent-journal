@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use App\Inboxes\Events\InboxEvent;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;

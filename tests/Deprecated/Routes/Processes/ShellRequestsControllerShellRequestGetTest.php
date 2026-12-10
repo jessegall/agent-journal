@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Http\Pages\ShellRequest\ShellRequestPage;
+use App\Deprecated\Http\Pages\ShellRequest\ShellRequestPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

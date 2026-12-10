@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\LifecycleStatus;
-use App\Processes\Exceptions\StopRefused;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Processes\Exceptions\StopRefused;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

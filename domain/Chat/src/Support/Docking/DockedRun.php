@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Engine\Pages\Enums\Icon;
-use App\Processes\Enums\SegmentEndType;
-use App\Processes\Enums\Tone;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\Enums\SegmentEndType;
+use App\Deprecated\Processes\Enums\Tone;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;

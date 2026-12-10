@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Records\Enums\RecordRole;
-use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
-use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
-use App\Shell\Data\ReaderDefinition;
-use App\Shell\Data\RecordRule;
-use App\Shell\Enums\ShellCommandGroup;
-use App\Shell\Exceptions\ShellCommandUnclassified;
-use App\Shell\Models\ShellCommandClassification;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Records\Enums\RecordRole;
+use App\Deprecated\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Deprecated\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use App\Deprecated\Shell\Data\ReaderDefinition;
+use App\Deprecated\Shell\Data\RecordRule;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Shell\Exceptions\ShellCommandUnclassified;
+use App\Deprecated\Shell\Models\ShellCommandClassification;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

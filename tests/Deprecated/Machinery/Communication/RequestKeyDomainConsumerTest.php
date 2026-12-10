@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Communication;
 
-use App\Bus\RequestKey;
+use App\Deprecated\Bus\RequestKey;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
 use Illuminate\Support\Facades\Event;

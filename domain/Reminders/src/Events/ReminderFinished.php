@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Events;
 
-use App\Http\Contracts\ListSubjectFact;
-use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\Http\Contracts\ListSubjectFact;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
 use Domain\Reminders\Concerns\ChangesReminderList;
 
 /**

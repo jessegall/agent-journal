@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Events\SessionSkillsHanded;
-use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
-use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Enums\GenerationStatus;
-use App\Skills\Models\SkillGeneration;
-use App\Skills\SessionSkillService;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Sessions\Events\SessionSkillsHanded;
+use App\Deprecated\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
+use App\Deprecated\Skills\Dtos\SectionDraft;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Enums\GenerationStatus;
+use App\Deprecated\Skills\Models\SkillGeneration;
+use App\Deprecated\Skills\SessionSkillService;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

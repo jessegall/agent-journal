@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\MoveProcessOutputTool;
-use App\Processes\Commands\MoveOutput\MoveOutputCommand;
+use App\Deprecated\Mcp\Tools\MoveProcessOutputTool;
+use App\Deprecated\Processes\Commands\MoveOutput\MoveOutputCommand;
 use PhpOption\Some;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

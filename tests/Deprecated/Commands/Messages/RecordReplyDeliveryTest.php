@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Messages;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\RecordReplyDelivery\RecordReplyDeliveryCommand;
 use App\Messages\Events\MessageHandlingDelivered;

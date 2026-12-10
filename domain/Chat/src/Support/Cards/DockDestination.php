@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\Contracts\DeclaredPageCatalogue;
 
 /**
  * A page a card opens: the key of a declared page and its route arguments, never a written address.

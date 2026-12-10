@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Sessions\Enums\TurnThinkingStatus;
-use App\Sessions\Resources\SessionTurnResource;
+use App\Deprecated\Sessions\Enums\TurnThinkingStatus;
+use App\Deprecated\Sessions\Resources\SessionTurnResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

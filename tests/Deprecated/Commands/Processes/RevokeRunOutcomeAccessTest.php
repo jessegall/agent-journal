@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Notifications\Models\NotificationReceipt;
-use App\Notifications\Models\NotificationScope;
-use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
-use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
-use App\Processes\Dtos\RunEventBatch;
-use App\Processes\Enums\RunEventType;
-use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Notifications\Models\NotificationReceipt;
+use App\Deprecated\Notifications\Models\NotificationScope;
+use App\Deprecated\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Deprecated\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
+use App\Deprecated\Processes\Dtos\RunEventBatch;
+use App\Deprecated\Processes\Enums\RunEventType;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\TestRunAdmissionFactory;

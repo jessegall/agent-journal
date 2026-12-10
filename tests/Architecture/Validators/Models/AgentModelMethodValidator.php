@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use App\Agents\AgentContext;
-use App\States\Data\StackTarget;
+use App\Deprecated\States\Data\StackTarget;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;

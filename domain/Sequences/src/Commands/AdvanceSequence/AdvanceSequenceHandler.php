@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\AdvanceSequence;
 
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\Command;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;

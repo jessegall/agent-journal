@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
+use App\Deprecated\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

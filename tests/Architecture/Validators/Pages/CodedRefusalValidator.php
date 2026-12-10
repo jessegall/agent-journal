@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
-use App\Sharing\Concerns\RendersRefusal;
-use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\Deprecated\Sharing\Concerns\RendersRefusal;
+use App\Deprecated\Sharing\Contracts\Refusals\CodedRefusal;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;

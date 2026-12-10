@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Http\Pages\Settings\SettingsPage;
+use App\Deprecated\Http\Pages\Settings\SettingsPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

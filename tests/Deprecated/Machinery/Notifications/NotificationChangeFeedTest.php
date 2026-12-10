@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Notifications;
 
-use App\Notifications\Exceptions\NotificationCursorInvalid;
-use App\Notifications\Models\NotificationScope;
-use App\Notifications\NotificationScopeKeyFactory;
-use App\Notifications\Support\NotificationChangeFeed;
-use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Resolvers\Notifications\RecipientScopeResolver;
+use App\Deprecated\Notifications\Exceptions\NotificationCursorInvalid;
+use App\Deprecated\Notifications\Models\NotificationScope;
+use App\Deprecated\Notifications\NotificationScopeKeyFactory;
+use App\Deprecated\Notifications\Support\NotificationChangeFeed;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Resolvers\Notifications\RecipientScopeResolver;
 use Tests\Fixtures\Notifications\EveryRunTargetVisible;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

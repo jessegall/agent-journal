@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ReactToMessage;
 
-use App\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Enums\MessagePurpose;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Models\Chat;

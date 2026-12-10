@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Providers;
 
-use App\Domains\DomainServiceSelection;
-use App\Processes\Contracts\StopPlanner;
-use App\Processes\NoStopPreparation;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Contracts\ProfileSettingsReader;
-use App\Sessions\NoAgentProfileReader;
-use App\Sessions\DefaultProfileSettings;
+use App\Deprecated\Domains\DomainServiceSelection;
+use App\Deprecated\Processes\Contracts\StopPlanner;
+use App\Deprecated\Processes\NoStopPreparation;
+use App\Deprecated\Sessions\Contracts\AgentProfileReader;
+use App\Deprecated\Sessions\Contracts\ProfileSettingsReader;
+use App\Deprecated\Sessions\NoAgentProfileReader;
+use App\Deprecated\Sessions\DefaultProfileSettings;
 use Domain\Profiles\Console\Commands\ImportProfileDraftCommand;
 use Domain\Profiles\Console\Commands\ProfileActivateCommand;
 use Domain\Profiles\Console\Commands\ProfileListCommand;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Wire\Drivers;
 
-use App\Drivers\Hooks\Data\HookResponse;
-use App\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Drivers\Hooks\Data\HookResponse;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;

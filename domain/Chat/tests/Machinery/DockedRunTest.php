@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Models\ProcessRun;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Docking\DockedRun;
 use Domain\Chat\Tests\Fixtures\Docking\OpenGate;

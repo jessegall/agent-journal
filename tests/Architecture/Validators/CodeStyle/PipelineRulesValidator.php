@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use App\Bus\Contracts\Pipe;
-use App\Bus\Contracts\PipelineDefinition;
-use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Support\PipelineAdapter;
-use App\States\Support\StateLoading\StateBuilder;
+use App\Deprecated\Bus\Contracts\Pipe;
+use App\Deprecated\Bus\Contracts\PipelineDefinition;
+use App\Deprecated\Bus\Pipelines\Support\PipelineRunner;
+use App\Deprecated\Processes\Support\PipelineAdapter;
+use App\Deprecated\States\Support\StateLoading\StateBuilder;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;

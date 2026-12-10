@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Setups;
 
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Commands\OpenSetup\OpenSetupCommand;
-use App\Setups\Models\SetupRun;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Commands\OpenSetup\OpenSetupCommand;
+use App\Deprecated\Setups\Models\SetupRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

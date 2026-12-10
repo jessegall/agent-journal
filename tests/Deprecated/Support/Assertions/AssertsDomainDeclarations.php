@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 /**
  * Pins what a domain declares: it describes itself and requires only the domains that were approved, so a new

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Notifications;
 
-use App\Notifications\Dtos\NotificationWatermark;
+use App\Deprecated\Notifications\Dtos\NotificationWatermark;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\TestCase;

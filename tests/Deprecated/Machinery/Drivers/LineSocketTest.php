@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Drivers;
 
-use App\Drivers\Dtos\DriverInput;
-use App\Drivers\Exceptions\LineSocketLost;
-use App\Drivers\Exceptions\LineTooLong;
-use App\Drivers\Support\LineSocket;
+use App\Deprecated\Drivers\Dtos\DriverInput;
+use App\Deprecated\Drivers\Exceptions\LineSocketLost;
+use App\Deprecated\Drivers\Exceptions\LineTooLong;
+use App\Deprecated\Drivers\Support\LineSocket;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

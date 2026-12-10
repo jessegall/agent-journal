@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Deprecated\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

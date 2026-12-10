@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Autoload;
 
-use App\Bus\Contracts\Command;
-use App\Mcp\Tools\JournalTool;
-use App\Mcp\Tools\OverviewReadTool;
-use App\Support\ProjectCode;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Mcp\Tools\JournalTool;
+use App\Deprecated\Mcp\Tools\OverviewReadTool;
+use App\Deprecated\Support\ProjectCode;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Illuminate\Console\Command as ConsoleCommand;

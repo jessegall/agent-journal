@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Http\Pages\RunOutcome\RunOutcomePage;
-use App\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
-use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Enums\RunResultSource;
+use App\Deprecated\Http\Pages\RunOutcome\RunOutcomePage;
+use App\Deprecated\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
+use App\Deprecated\Processes\Enums\RunLogicalResult;
+use App\Deprecated\Processes\Enums\RunResultSource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

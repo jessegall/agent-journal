@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Http\Sharing\OccurrenceSelection;
+use App\Deprecated\Http\Sharing\OccurrenceSelection;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\ChatPanelReader;

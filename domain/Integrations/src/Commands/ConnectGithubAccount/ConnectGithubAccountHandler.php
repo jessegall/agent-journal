@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ConnectGithubAccount;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Concerns\InteractsWithBus;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Generator;

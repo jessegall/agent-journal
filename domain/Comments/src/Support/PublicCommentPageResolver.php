@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Comments\Dtos\Support\CommentCursor;
 use Domain\Comments\Dtos\Support\PublicCommentSelection;
 use Domain\Comments\Models\Comment;

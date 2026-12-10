@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\States\AgentState;
-use App\States\Behaviors\Behaviour;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Behaviors\Behaviour;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations\Resolvers;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
 use Illuminate\Container\Attributes\Scoped;

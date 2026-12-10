@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Actors\ActorReference;
-use App\Bus\Command;
-use App\Installation\Contracts\AppContext;
-use App\Projects\Contracts\RepositoryAccountSource;
-use App\Projects\Data\CloneProgressData;
-use App\Projects\Data\RepositoryAccountData;
-use App\Projects\Data\RepositoryImportData;
-use App\Projects\Data\RepositoryPageData;
-use App\Projects\Data\RepositoryPageInput;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Installation\Contracts\AppContext;
+use App\Deprecated\Projects\Contracts\RepositoryAccountSource;
+use App\Deprecated\Projects\Data\CloneProgressData;
+use App\Deprecated\Projects\Data\RepositoryAccountData;
+use App\Deprecated\Projects\Data\RepositoryImportData;
+use App\Deprecated\Projects\Data\RepositoryPageData;
+use App\Deprecated\Projects\Data\RepositoryPageInput;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Domain\Integrations\Http\Support\LocalGithubLogin;

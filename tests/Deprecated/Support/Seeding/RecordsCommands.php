@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Bus\CommandFrame;
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandEnd;
-use App\Bus\LaravelCommandBus;
-use App\Bus\RegisteredMiddleware;
-use App\States\Engine\Enums\MiddlewareStage;
-use App\Support\CommandRegistry;
+use App\Deprecated\Bus\CommandFrame;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandEnd;
+use App\Deprecated\Bus\LaravelCommandBus;
+use App\Deprecated\Bus\RegisteredMiddleware;
+use App\Deprecated\States\Engine\Enums\MiddlewareStage;
+use App\Deprecated\Support\CommandRegistry;
 use PHPUnit\Framework\Assert;
 use Tests\Deprecated\Support\Bus\CommandRecorder;
 use Tests\Deprecated\Support\Bus\ExpectedCommand;

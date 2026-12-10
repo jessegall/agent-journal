@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Installation\Commands\FactoryReset\FactoryResetCommand;
+use App\Deprecated\Installation\Commands\FactoryReset\FactoryResetCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;

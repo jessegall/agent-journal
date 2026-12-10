@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Profiles\Data\ProfilePageTargetData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Data\ProfileSkillList;

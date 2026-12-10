@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Events\LiveValueInvalidated;
-use App\Support\PageChangeBroadcastLog;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Support\PageChangeBroadcastLog;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Queue\Events\JobProcessing;

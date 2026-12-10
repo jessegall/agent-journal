@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\ServerClock;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;

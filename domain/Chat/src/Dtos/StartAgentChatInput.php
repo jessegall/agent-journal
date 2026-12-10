@@ -6,12 +6,12 @@ namespace Domain\Chat\Dtos;
 
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Dtos\AgentStart;
-use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\DistinctList;
-use App\Data\Attributes\Rules\SelectedFrom;
-use App\Data\Casts\LowercaseCast;
-use App\Drivers\DriverKey;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Data\Attributes\Rules\DistinctList;
+use App\Deprecated\Data\Attributes\Rules\SelectedFrom;
+use App\Deprecated\Data\Casts\LowercaseCast;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;

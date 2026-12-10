@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Settings;
 
-use App\Settings\Dtos\Decimal;
-use App\Settings\Exceptions\DecimalInvalid;
+use App\Deprecated\Settings\Dtos\Decimal;
+use App\Deprecated\Settings\Exceptions\DecimalInvalid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\TestCase;
 

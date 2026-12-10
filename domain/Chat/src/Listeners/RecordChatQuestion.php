@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\Events\Listener;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\Events\Listener;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Questions\Dtos\QuestionNotificationKey;

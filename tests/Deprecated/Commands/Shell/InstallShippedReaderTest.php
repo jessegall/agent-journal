@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
-use App\Shell\Enums\ProposalStatus;
-use App\Shell\Models\RuleProposal;
-use App\Shell\Rules\ShippedReaderCatalogue;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
+use App\Deprecated\Shell\Enums\ProposalStatus;
+use App\Deprecated\Shell\Models\RuleProposal;
+use App\Deprecated\Shell\Rules\ShippedReaderCatalogue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

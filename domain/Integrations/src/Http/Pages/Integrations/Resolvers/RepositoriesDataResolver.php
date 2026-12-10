@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations\Resolvers;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\ScrollPageResolver;
-use App\Http\Pages\PageDataResolver;
-use App\Projects\Data\RepositoryPageData;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Contracts\ScrollPageResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Domain\Integrations\Support\GithubRepositoryClient;

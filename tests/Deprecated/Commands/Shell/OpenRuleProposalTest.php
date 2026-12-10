@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Actors\ActorReference;
-use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
-use App\Shell\Dtos\ProposedRule;
-use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\RuleProposal;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
+use App\Deprecated\Shell\Dtos\ProposedRule;
+use App\Deprecated\Shell\Exceptions\RuleProposalRefused;
+use App\Deprecated\Shell\Models\RuleProposal;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

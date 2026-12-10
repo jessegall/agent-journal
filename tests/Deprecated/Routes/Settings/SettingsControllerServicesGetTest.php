@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Http\Pages\Settings\SettingsPage;
+use App\Deprecated\Http\Pages\Settings\SettingsPage;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\MaxByteCount;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Data\Attributes\Rules\MaxByteCount;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;

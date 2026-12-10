@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Access\Data\SessionAuthorization;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\Data\SessionAuthorization;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Enums\ModelTier;
-use App\Mcp\Concerns\Linkable;
+use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
-use App\Sessions\Data\ProfileDriverDefaultSet;
-use App\Sessions\Data\ProfileSnapshot;
-use App\Sessions\Data\ProfileStartPolicy;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Models\Support\Accessor;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Sessions\Data\ProfileDriverDefaultSet;
+use App\Deprecated\Sessions\Data\ProfileSnapshot;
+use App\Deprecated\Sessions\Data\ProfileStartPolicy;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Concerns\PreventsRevisionUpdates;
 use Domain\Profiles\Dtos\ProfileDefinition;

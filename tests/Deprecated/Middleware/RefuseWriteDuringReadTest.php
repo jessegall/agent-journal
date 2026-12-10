@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Bus\Exceptions\ReadOnlyWriteRefused;
-use App\Bus\Middleware\RefuseWriteDuringRead;
-use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Dtos\SettingReference;
-use App\Settings\Dtos\TextSettingValue;
-use App\Settings\Setting\SettingRegistry;
-use App\Support\Reads\ReadOnlyRange;
+use App\Deprecated\Bus\Exceptions\ReadOnlyWriteRefused;
+use App\Deprecated\Bus\Middleware\RefuseWriteDuringRead;
+use App\Deprecated\Settings\Commands\SetSetting\SetSettingCommand;
+use App\Deprecated\Settings\Dtos\SettingReference;
+use App\Deprecated\Settings\Dtos\TextSettingValue;
+use App\Deprecated\Settings\Setting\SettingRegistry;
+use App\Deprecated\Support\Reads\ReadOnlyRange;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

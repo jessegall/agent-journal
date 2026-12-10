@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 /**
  * The domains a test boots: the domains it names and every domain they require, directly or through another.

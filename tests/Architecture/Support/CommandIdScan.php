@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Contracts\Command;
-use App\Support\Resolver\Contracts\SourcedScope;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Support\Resolver\Contracts\SourcedScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Variable;

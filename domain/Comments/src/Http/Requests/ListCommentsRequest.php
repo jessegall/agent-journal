@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Http\Requests\Concerns\ParsesOptionalInput;
-use App\Http\Requests\RecordTargetRequest;
-use App\Support\IdListPage;
-use App\Support\Reads\Dtos\PageSize;
+use App\Deprecated\Http\Requests\Concerns\ParsesOptionalInput;
+use App\Deprecated\Http\Requests\RecordTargetRequest;
+use App\Deprecated\Support\IdListPage;
+use App\Deprecated\Support\Reads\Dtos\PageSize;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

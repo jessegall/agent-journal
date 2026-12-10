@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use App\Domains\DomainRegistry;
-use App\Mcp\Concerns\Linkable;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\LiveValueMarker;
-use App\Http\LiveEventList;
-use App\Http\Responses\ScrolledList;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Contracts\LiveValueMarker;
+use App\Deprecated\Http\LiveEventList;
+use App\Deprecated\Http\Responses\ScrolledList;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\ChatScrollScopesData;

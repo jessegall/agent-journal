@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Events;
 
-use App\Skills\Enums\SkillAccess;
-use App\Skills\Events\SkillEvent;
+use App\Deprecated\Skills\Enums\SkillAccess;
+use App\Deprecated\Skills\Events\SkillEvent;
 
 /**
  * What a profile's agents get of a skill changed: none, access, or mandatory.

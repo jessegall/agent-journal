@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Bus;
 
-use App\Bus\OutsideCommandAllowance;
+use App\Deprecated\Bus\OutsideCommandAllowance;
 use Closure;
 
 final readonly class CommandAllowance

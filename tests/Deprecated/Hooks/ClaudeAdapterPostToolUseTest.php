@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Hooks;
 
 use App\Agents\Inputs\ToolFinished;
-use App\Drivers\Claude\ClaudeAdapter;
-use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Hooks\Enums\ToolOutcome;
-use App\Drivers\Hooks\GuardedCall;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Deprecated\Drivers\Claude\ClaudeAdapter;
+use App\Deprecated\Drivers\Hooks\Dtos\HookPayload;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Drivers\Hooks\Enums\ToolOutcome;
+use App\Deprecated\Drivers\Hooks\GuardedCall;
+use App\Deprecated\Support\Inputs\Data\HookIdentity;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\ProgramFixture;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Sharing\Exceptions\ShareReadRefused;
-use App\Sharing\Exceptions\UnknownShareRelation;
-use App\Sharing\Support\Share\ShareCursor;
-use App\Sharing\Support\Share\ShareCursorSigner;
-use App\Sharing\Support\Share\ShareLocation;
-use App\Sharing\Support\Share\ShareReadPath;
-use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Sharing\Exceptions\ShareReadRefused;
+use App\Deprecated\Sharing\Exceptions\UnknownShareRelation;
+use App\Deprecated\Sharing\Support\Share\ShareCursor;
+use App\Deprecated\Sharing\Support\Share\ShareCursorSigner;
+use App\Deprecated\Sharing\Support\Share\ShareLocation;
+use App\Deprecated\Sharing\Support\Share\ShareReadPath;
+use App\Deprecated\Sharing\Support\Share\ShareRecordRegistry;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\ShareRegistration\ShareRegistrationDomain;
 use Tests\Deprecated\Support\Sharing\RegistersShareDomains;

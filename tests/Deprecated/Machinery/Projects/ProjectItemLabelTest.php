@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Projects;
 
-use App\Http\ListPage\ProjectItemLabel;
-use App\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Http\ListPage\ProjectItemLabel;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

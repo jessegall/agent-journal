@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainRegistry;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Deprecated\Support\Seeding\StartScenario;
 

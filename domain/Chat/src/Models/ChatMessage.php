@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
-use App\Mcp\Concerns\Linkable;
+use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
-use App\Records\Contracts\AuthoredModel;
-use App\Records\RecordMetadata;
-use App\Support\Data\RecordIdentity;
-use App\Support\IdList;
+use App\Deprecated\Models\Support\Accessor;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\Contracts\AuthoredModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;

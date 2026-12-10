@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Http\Navigation\Layout\Data\LayoutMenuGroupData;
-use App\Http\Navigation\Layout\Data\LayoutMenuItemData;
-use App\Http\Navigation\Layout\Data\RecordMenuReplyData;
-use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Http\Navigation\Support\RecordMenuLoader;
+use App\Deprecated\Http\Navigation\Layout\Data\LayoutMenuGroupData;
+use App\Deprecated\Http\Navigation\Layout\Data\LayoutMenuItemData;
+use App\Deprecated\Http\Navigation\Layout\Data\RecordMenuReplyData;
+use App\Deprecated\Http\Navigation\Layout\Data\RecordMenuTargetData;
+use App\Deprecated\Http\Navigation\Support\RecordMenuLoader;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
-use App\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;

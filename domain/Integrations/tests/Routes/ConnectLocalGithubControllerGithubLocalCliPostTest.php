@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Http\Handover\OneTimeCode;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Tests\Deprecated\Support\DomainBoot;

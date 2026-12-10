@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use App\Http\Pages\ListPage\Contracts\Filter;
+use App\Deprecated\Http\Pages\ListPage\Contracts\Filter;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;

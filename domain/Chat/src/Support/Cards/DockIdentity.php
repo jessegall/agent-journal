@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Models\Support\Contracts\Identifiable;
+use App\Deprecated\Models\Support\Contracts\Identifiable;
 
 /**
  * Which source a placement docks: its registered type and its id, opaque to everyone but its owner.

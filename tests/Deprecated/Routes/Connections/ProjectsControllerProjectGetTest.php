@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Connections;
 
-use App\Http\Layouts\Projects\ProjectsPageLayout;
-use App\Http\Requests\Connections\ProjectsRequest;
-use App\Http\View\Projects\LinkedFolderSection;
-use App\Http\View\Projects\ProjectAgentItem;
+use App\Deprecated\Http\Layouts\Projects\ProjectsPageLayout;
+use App\Deprecated\Http\Requests\Connections\ProjectsRequest;
+use App\Deprecated\Http\View\Projects\LinkedFolderSection;
+use App\Deprecated\Http\View\Projects\ProjectAgentItem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;

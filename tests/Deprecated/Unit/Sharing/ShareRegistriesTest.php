@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Records\Dtos\ShareRecordDefinition;
-use App\Records\Enums\ShareRelationType;
-use App\Sharing\Exceptions\InvalidRecordIdentity;
-use App\Sharing\Exceptions\ShareGatewayInvalid;
-use App\Sharing\Exceptions\ShareRecordInvalid;
-use App\Sharing\Exceptions\UnknownShareGateway;
-use App\Sharing\Exceptions\UnknownShareRecordType;
-use App\Sharing\Exceptions\UnknownShareRelation;
-use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\ShareGatewayRegistry;
+use App\Deprecated\Records\Dtos\ShareRecordDefinition;
+use App\Deprecated\Records\Enums\ShareRelationType;
+use App\Deprecated\Sharing\Exceptions\InvalidRecordIdentity;
+use App\Deprecated\Sharing\Exceptions\ShareGatewayInvalid;
+use App\Deprecated\Sharing\Exceptions\ShareRecordInvalid;
+use App\Deprecated\Sharing\Exceptions\UnknownShareGateway;
+use App\Deprecated\Sharing\Exceptions\UnknownShareRecordType;
+use App\Deprecated\Sharing\Exceptions\UnknownShareRelation;
+use App\Deprecated\Sharing\Support\Share\ShareRecordRegistry;
+use App\Deprecated\Sharing\Support\ShareGatewayRegistry;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\DuplicateShareAlias\DuplicateShareAliasDomain;
 use Tests\Fixtures\Domains\MissingShareCapability\MissingShareCapabilityDomain;

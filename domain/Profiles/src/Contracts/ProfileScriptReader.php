@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Contracts;
 
-use App\Sessions\Exceptions\ProfileMissing;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Exceptions\ProfileMissing;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Dtos\CompiledSource;
 
 /**

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Models;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
-use App\Models\Support\JournalModel;
-use App\Models\Support\Project\ProjectOrGlobalMembership;
-use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Models\Project;
-use App\Records\RecordMetadata;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Contracts\RootModel;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Models\Support\Project\ProjectOrGlobalMembership;
+use App\Deprecated\Projects\Contracts\ProjectOwned;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\Models\Project;
+use App\Deprecated\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;

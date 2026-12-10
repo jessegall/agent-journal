@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Http\Contracts\LiveSubject;
+use App\Deprecated\Http\Contracts\LiveSubject;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;

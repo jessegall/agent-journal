@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
-use App\Sessions\Dtos\SessionOptions;
-use App\Sessions\Models\SessionToken;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Sessions\Commands\OpenSession\OpenSessionCommand;
+use App\Deprecated\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
+use App\Deprecated\Sessions\Dtos\SessionOptions;
+use App\Deprecated\Sessions\Models\SessionToken;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

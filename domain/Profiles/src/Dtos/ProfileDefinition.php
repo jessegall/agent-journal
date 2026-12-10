@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Sessions\Concerns\IncludesProfileContent;
-use App\Sessions\Data\ProfileSnapshot;
-use App\Sessions\Dtos\ProfileContent;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Concerns\IncludesProfileContent;
+use App\Deprecated\Sessions\Data\ProfileSnapshot;
+use App\Deprecated\Sessions\Dtos\ProfileContent;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Records;
 
-use App\Records\Commands\DeliverDueFacts\DeliverDueFactsCommand;
-use App\Records\Enums\FactDeliveryStatus;
-use App\Records\Models\PendingFactDelivery;
+use App\Deprecated\Records\Commands\DeliverDueFacts\DeliverDueFactsCommand;
+use App\Deprecated\Records\Enums\FactDeliveryStatus;
+use App\Deprecated\Records\Models\PendingFactDelivery;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

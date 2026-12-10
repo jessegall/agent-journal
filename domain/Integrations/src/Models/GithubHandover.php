@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
-use App\Actors\ActorReference;
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\Contracts\RootModel;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Attributes\ResolverNarrowing;
+use App\Deprecated\Models\Support\BelongsToOneActor;
+use App\Deprecated\Models\Support\Contracts\RootModel;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Enums\GithubHandoverStatus;
 use Domain\Integrations\Events\GithubHandoverChanged;

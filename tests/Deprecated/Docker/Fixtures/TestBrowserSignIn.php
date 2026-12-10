@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Docker\Fixtures;
 
-use App\Accounts\Enums\SignInMethod;
-use App\Drivers\Contracts\ContainerSignIn;
-use App\Drivers\Dtos\SignInCard;
-use App\Drivers\Dtos\SignInChallenge;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Drivers\Contracts\ContainerSignIn;
+use App\Deprecated\Drivers\Dtos\SignInCard;
+use App\Deprecated\Drivers\Dtos\SignInChallenge;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 
 /**

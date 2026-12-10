@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Projects\Events\ProjectRemovalRequested;
-use App\States\AgentState;
-use App\States\Data\StackTarget;
-use App\States\ProjectState;
-use App\States\StartPayloads\ProjectStart;
-use App\States\StateBuilder;
+use App\Deprecated\Projects\Events\ProjectRemovalRequested;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\ProjectState;
+use App\Deprecated\States\StartPayloads\ProjectStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

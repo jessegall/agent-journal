@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries\Attributes;
 
-use App\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
 use Attribute;
 use Tests\Deprecated\Support\Entries\Contracts\NamesEntry;
 use Tests\Deprecated\Support\Entries\JournalHook;

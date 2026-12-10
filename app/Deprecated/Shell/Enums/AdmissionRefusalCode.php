@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Deprecated\Shell\Enums;
+
+use App\Deprecated\Shell\Enums\UnresolvedType;
+/**
+ * Why a shell line was refused before anything started, as a stable code.
+ *
+ * @deprecated
+ */
+enum AdmissionRefusalCode: string
+{
+    case SyntaxInvalid = 'syntax-invalid';
+    case SyntaxUnsupported = 'syntax-unsupported';
+    case AnalysisLimit = 'analysis-limit';
+    case CommandUnknown = 'command-unknown';
+    case OptionUnknown = 'option-unknown';
+    case UnresolvedExecutable = 'unresolved-executable';
+    case PendingReview = 'pending-review';
+    case ClassRefused = 'class-denied';
+    case CommandRefused = 'command-denied';
+    case OutputHidden = 'output-hidden';
+    case PhaseTiming = 'phase-timing';
+    case RuleConflict = 'rule-conflict';
+    case RuleRevisionChanged = 'rule-revision-changed';
+    case ClassificationUnavailable = 'classification-unavailable';
+    case RunnerUnavailable = 'runner-unavailable';
+
+    public static function ofUnresolved(UnresolvedType $type): self
+    {
+        return match ($type) {
+            UnresolvedType::UnknownOption, UnresolvedType::UnknownWrapperOption => self::OptionUnknown,
+            UnresolvedType::UnresolvedExecutable => self::UnresolvedExecutable,
+            UnresolvedType::PendingReview => self::PendingReview,
+            UnresolvedType::UnsupportedSyntax => self::SyntaxUnsupported,
+            default => self::CommandUnknown,
+        };
+    }
+
+    /**
+     * Whether a refusal with this code holds the work in a command request that names what is owed.
+     */
+    public function shouldOpenRequest(): bool
+    {
+        return in_array($this, [self::CommandUnknown, self::OptionUnknown], true);
+    }
+}

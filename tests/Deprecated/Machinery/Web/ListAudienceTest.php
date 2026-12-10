@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
-use App\Http\Support\ListAudience;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Support\ListAudience;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

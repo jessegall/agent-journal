@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\TransactionResultListener;
-use App\Processes\Events\ProcessRunAdmitted;
-use App\Processes\Events\ProcessRunHeartbeatRecorded;
-use App\Processes\Events\ProcessRunLost;
-use App\Processes\Events\ProcessRunSpawned;
-use App\Processes\Events\ProcessRunWatched;
-use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Bus\Contracts\TransactionResultListener;
+use App\Deprecated\Processes\Events\ProcessRunAdmitted;
+use App\Deprecated\Processes\Events\ProcessRunHeartbeatRecorded;
+use App\Deprecated\Processes\Events\ProcessRunLost;
+use App\Deprecated\Processes\Events\ProcessRunSpawned;
+use App\Deprecated\Processes\Events\ProcessRunWatched;
+use App\Deprecated\Processes\Events\RunOutcomeRecorded;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\OpenProcessCard\OpenProcessCardCommand;
 use Domain\Chat\Commands\PresentProcessCard\PresentProcessCardCommand;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Http;
 
-use App\Http\Middleware\Web\SetupSlideFlash;
+use App\Deprecated\Http\Middleware\Web\SetupSlideFlash;
 use Illuminate\Http\Request;
 use Inertia\ResponseFactory;
 use Symfony\Component\HttpFoundation\Response;

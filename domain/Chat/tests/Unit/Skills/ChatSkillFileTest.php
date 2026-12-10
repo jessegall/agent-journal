@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Skills;
 
-use App\Skills\Conditions\EveryoneSkillCondition;
+use App\Deprecated\Skills\Conditions\EveryoneSkillCondition;
 use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Chat\Tests\TestCase;
 use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Messages;
 
-use App\Actors\AttentionOrigin;
+use App\Deprecated\Actors\AttentionOrigin;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
-use App\Sessions\Data\TurnRequest;
-use App\Sessions\Enums\StartRefusalType;
+use App\Deprecated\Sessions\Data\TurnRequest;
+use App\Deprecated\Sessions\Enums\StartRefusalType;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\CommitsHookRecords;

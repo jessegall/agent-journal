@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Hooks\TestFailure;

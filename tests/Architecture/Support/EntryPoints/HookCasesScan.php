@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Identifier;

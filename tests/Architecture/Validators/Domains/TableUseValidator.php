@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
-use App\Domains\Domain;
-use App\Domains\DomainRegistry;
-use App\Models\Support\Concerns\IsReadOnly;
+use App\Deprecated\Domains\Bootstrappers\MorphAliasesBootstrapper;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Models\Support\Concerns\IsReadOnly;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;

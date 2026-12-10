@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use Domain\Chat\Commands\LeaveDepartingChats\LeaveDepartingChatsCommand;
 use PhpOption\Option;

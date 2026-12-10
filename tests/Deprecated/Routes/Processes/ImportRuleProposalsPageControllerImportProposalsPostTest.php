@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
-use App\Shell\Data\ImportedProposalReceipt;
+use App\Deprecated\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
+use App\Deprecated\Shell\Data\ImportedProposalReceipt;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

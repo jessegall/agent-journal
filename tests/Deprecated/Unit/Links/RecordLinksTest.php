@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Links;
 
-use App\Records\Contracts\RecordRegistry;
-use App\Records\Exceptions\UnknownLinkType;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Exceptions\UnknownLinkType;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\Deprecated\TestCase;

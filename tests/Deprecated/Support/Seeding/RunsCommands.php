@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommittedListenerFailureReporter;
-use App\Bus\JournalCommandDispatcher;
-use App\Bus\RequestKey;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\CommittedListenerFailureReporter;
+use App\Deprecated\Bus\JournalCommandDispatcher;
+use App\Deprecated\Bus\RequestKey;
 use Closure;
 use Illuminate\Support\Str;
 use PhpOption\Option;

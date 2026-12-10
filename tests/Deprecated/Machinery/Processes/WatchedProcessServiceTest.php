@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Processes\Commands\StartProcess\StartProcessCommand;
-use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
-use App\Processes\Enums\LifecycleStatus;
-use App\Processes\Events\ProcessRunConsumed;
-use App\Processes\Watched\WatchedProcessService;
-use App\Projects\CurrentProject;
-use App\Projects\Dtos\ProjectSelection;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Deprecated\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Processes\Events\ProcessRunConsumed;
+use App\Deprecated\Processes\Watched\WatchedProcessService;
+use App\Deprecated\Projects\CurrentProject;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

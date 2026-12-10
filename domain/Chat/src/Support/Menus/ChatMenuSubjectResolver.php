@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Menus;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Messages\Models\Message;
-use App\Records\Contracts\RecordRegistry;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Http\Support\AttachedChatResolver;
-use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

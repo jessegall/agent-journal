@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\VerifyRestoredOutput\VerifyRestoredOutputCommand;
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Models\OutputChunk;
-use App\Processes\Models\SegmentRun;
-use App\Processes\OutputRecorder;
+use App\Deprecated\Processes\Commands\VerifyRestoredOutput\VerifyRestoredOutputCommand;
+use App\Deprecated\Processes\Enums\CaptureStatus;
+use App\Deprecated\Processes\Models\OutputChunk;
+use App\Deprecated\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;

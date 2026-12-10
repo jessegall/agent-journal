@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Access\Data\AccessPolicy;
-use App\Access\Data\ResourceRequest;
-use App\Access\Enums\ResourceType;
-use App\Shell\Enums\ShellAccess;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\Access\Data\ResourceRequest;
+use App\Deprecated\Access\Enums\ResourceType;
+use App\Deprecated\Shell\Enums\ShellAccess;
 use Domain\Profiles\Exceptions\ProfileProposalRefused;
 use ValueError;
 

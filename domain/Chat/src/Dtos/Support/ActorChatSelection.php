@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos\Support;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 
 /**
  * The chats of one actor a caller asks for: the actor, and the words their labels must hold for a search.

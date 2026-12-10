@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\IdList;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Support\IdList;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Resolvers\AnyActorRunsResolver;
 use Illuminate\Support\Collection;

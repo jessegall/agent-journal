@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Agents;
 
 use App\Agents\Contracts\AgentRecordList;
-use App\Http\Layouts\Agents\AgentRecordsPageLayout;
+use App\Deprecated\Http\Layouts\Agents\AgentRecordsPageLayout;
 use Domain\Chat\Http\Support\AgentChatsList;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Commands\PostComment;
 
-use App\Models\Support\Contracts\LockingModel;
-use App\Records\Contracts\Commentable;
-use App\Records\Contracts\RecordRegistry;
-use App\Records\Exceptions\TargetHasNoText;
-use App\Records\Reads\Contracts\TextContent;
-use App\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Models\Support\Contracts\LockingModel;
+use App\Deprecated\Records\Contracts\Commentable;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Exceptions\TargetHasNoText;
+use App\Deprecated\Records\Reads\Contracts\TextContent;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
 use Domain\Comments\Dtos\Support\CommentSubmission;
 use Domain\Comments\Exceptions\TargetNotCommentable;

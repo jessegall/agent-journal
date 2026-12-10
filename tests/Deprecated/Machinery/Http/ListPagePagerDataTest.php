@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Http;
 
-use App\Http\Pages\ListPage\Data\ListPagePagerData;
+use App\Deprecated\Http\Pages\ListPage\Data\ListPagePagerData;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

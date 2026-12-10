@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support\Entries;
 
 use App\Agents\Commands\RecordToolCall\RecordToolCallCommand;
-use App\Mcp\Support\McpCatalogue;
-use App\Mcp\Tools\JournalTool;
+use App\Deprecated\Mcp\Support\McpCatalogue;
+use App\Deprecated\Mcp\Tools\JournalTool;
 use App\Engine\Reflection\Reflector;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Bus\ExpectedCommand;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Access;
 
-use App\Access\Commands\DisableUser\DisableUserCommand;
-use App\Access\Commands\EnableUser\EnableUserCommand;
-use App\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Access\Commands\DisableUser\DisableUserCommand;
+use App\Deprecated\Access\Commands\EnableUser\EnableUserCommand;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

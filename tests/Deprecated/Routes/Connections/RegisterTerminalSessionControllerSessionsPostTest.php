@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Routes\Connections;
 
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Agents\Data\TerminalRegistration;
-use App\Projects\Models\HostMachineFolder;
+use App\Deprecated\Projects\Models\HostMachineFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\RouteCall;

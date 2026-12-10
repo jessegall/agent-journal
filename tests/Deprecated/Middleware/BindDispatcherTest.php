@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Actors\Exceptions\ActorContextMissing;
-use App\Bus\CommandScope;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandDispatcherMissing;
-use App\Bus\Exceptions\CommandNotRegistered;
-use App\Bus\Middleware\AdmitStack;
-use App\Bus\Middleware\BindDispatcher;
-use App\Bus\MiddlewareDeclaration;
+use App\Deprecated\Actors\Exceptions\ActorContextMissing;
+use App\Deprecated\Bus\CommandScope;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Exceptions\CommandDispatcherMissing;
+use App\Deprecated\Bus\Exceptions\CommandNotRegistered;
+use App\Deprecated\Bus\Middleware\AdmitStack;
+use App\Deprecated\Bus\Middleware\BindDispatcher;
+use App\Deprecated\Bus\MiddlewareDeclaration;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Middleware\RecordDispatcher;
 use Tests\Fixtures\Modules\Notes\Middleware\UppercasesText;

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ApplyProfileProposal;
 
-use App\Actors\ActorReference;
-use App\Bus\Attributes\Atomic;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Data\ProfileSnapshot;
-use App\Sessions\Exceptions\ProfileMissing;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Sessions\Contracts\AgentProfileReader;
+use App\Deprecated\Sessions\Data\ProfileSnapshot;
+use App\Deprecated\Sessions\Exceptions\ProfileMissing;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ActivatedProfile;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts\Chat;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Pages\ChildPages\Contracts\ChildPage;
-use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Pages\ChildPages\Contracts\ChildPage;
+use App\Deprecated\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Data\ChatPageTargetData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Http\Pages\Chat\ChatPage;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Mcp;
 
-use App\Domains\DomainRegistry;
-use App\Mcp\Support\ContractSnapshot;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Mcp\Support\ContractSnapshot;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Deprecated\TestCase;
 

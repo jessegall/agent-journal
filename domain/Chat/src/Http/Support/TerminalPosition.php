@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Enums\OutputStream;
 use Domain\Chat\Data\StreamPositionData;
 use Domain\Chat\Enums\TerminalDirection;
 

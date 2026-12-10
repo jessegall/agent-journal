@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Jobs;
 
-use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
 use Domain\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

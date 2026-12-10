@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Skills;
 
-use App\Domains\Domain;
-use App\Domains\DomainRegistry;
-use App\Domains\Exceptions\SkillDeclarationRefused;
-use App\Skills\Contracts\Skill;
-use App\Skills\CoreSkillCatalogue;
-use App\Skills\Dtos\SkillOwner;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Domains\Exceptions\SkillDeclarationRefused;
+use App\Deprecated\Skills\Contracts\Skill;
+use App\Deprecated\Skills\CoreSkillCatalogue;
+use App\Deprecated\Skills\Dtos\SkillOwner;
 use Tests\Fixtures\Domains\FalseSkills\FalseSkillsDomain;
 use Tests\Fixtures\Domains\StraySkills\StraySkillsDomain;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Projects;
 
-use App\Projects\Contracts\CurrentProject;
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Exceptions\ProjectNotSelected;
-use App\Projects\ProjectDestination;
+use App\Deprecated\Projects\Contracts\CurrentProject;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Projects\Exceptions\ProjectNotSelected;
+use App\Deprecated\Projects\ProjectDestination;
 use PhpOption\None;
 use PhpOption\Some;
 use PHPUnit\Framework\TestCase;

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Models\Agent;
-use App\Drivers\DriverKey;
-use App\Projects\Enums\WorkspaceMode;
-use App\Records\Models\NumberGroup;
-use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Records\Models\NumberGroup;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;
 use Domain\Chat\Enums\NumberedName;

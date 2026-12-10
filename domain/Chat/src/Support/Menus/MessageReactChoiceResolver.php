@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Menus;
 
-use App\Http\Navigation\Declarations\RecordMenuChoice;
-use App\Http\Navigation\Layout\Data\MenuDialogData;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Http\Navigation\Declarations\RecordMenuChoice;
+use App\Deprecated\Http\Navigation\Layout\Data\MenuDialogData;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

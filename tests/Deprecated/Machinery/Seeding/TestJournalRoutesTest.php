@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
-use App\Actors\Contracts\CurrentActor;
-use App\Mcp\Servers\JournalServer;
+use App\Deprecated\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Mcp\Servers\JournalServer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;

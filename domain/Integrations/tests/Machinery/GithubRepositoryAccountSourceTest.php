@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Machinery;
 
-use App\Projects\Data\RepositoryData;
-use App\Projects\Data\RepositoryPageData;
-use App\Projects\Data\RepositoryPageInput;
-use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
+use App\Deprecated\Projects\Data\RepositoryData;
+use App\Deprecated\Projects\Data\RepositoryPageData;
+use App\Deprecated\Projects\Data\RepositoryPageInput;
+use App\Deprecated\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Support\GithubRepositoryAccountSource;

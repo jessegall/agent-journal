@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use App\Bus\Dtos\TransactionSetup;
-use App\Bus\Enums\TransactionIsolation;
-use App\Bus\Transaction;
-use App\Support\StackOperationDeadline;
+use App\Deprecated\Bus\Dtos\TransactionSetup;
+use App\Deprecated\Bus\Enums\TransactionIsolation;
+use App\Deprecated\Bus\Transaction;
+use App\Deprecated\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

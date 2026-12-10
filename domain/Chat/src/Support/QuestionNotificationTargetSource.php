@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Inboxes\Models\Inbox;
-use App\Notifications\Contracts\NotificationTargetQuery;
-use App\Notifications\Dtos\NotificationLink;
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\IdList;
+use App\Deprecated\Notifications\Contracts\NotificationTargetQuery;
+use App\Deprecated\Notifications\Dtos\NotificationLink;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Support\IdList;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;

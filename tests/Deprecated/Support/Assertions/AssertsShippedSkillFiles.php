@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions;
 
-use App\Skills\CanonicalRenderer;
-use App\Skills\Contracts\Skill;
-use App\Skills\Dtos\SkillOwner;
-use App\Skills\FileMarkdownExcerptReader;
+use App\Deprecated\Skills\CanonicalRenderer;
+use App\Deprecated\Skills\Contracts\Skill;
+use App\Deprecated\Skills\Dtos\SkillOwner;
+use App\Deprecated\Skills\FileMarkdownExcerptReader;
 
 /**
  * A shipped skill names its Markdown file and renders from it: the text under the file's title as its purpose, when

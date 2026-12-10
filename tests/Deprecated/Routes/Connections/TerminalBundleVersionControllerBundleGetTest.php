@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Connections;
 
-use App\Http\Projects\TerminalBundle;
-use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
-use App\Projects\Models\HostMachineFolder;
+use App\Deprecated\Http\Projects\TerminalBundle;
+use App\Deprecated\Projects\Commands\RemoveProject\RemoveProjectCommand;
+use App\Deprecated\Projects\Models\HostMachineFolder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\RouteCall;

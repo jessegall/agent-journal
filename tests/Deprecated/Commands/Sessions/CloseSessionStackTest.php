@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Records\Exceptions\RecordUnavailable;
-use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
-use App\States\Concerns\ResolvesTargetStacks;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
+use App\Deprecated\States\Concerns\ResolvesTargetStacks;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

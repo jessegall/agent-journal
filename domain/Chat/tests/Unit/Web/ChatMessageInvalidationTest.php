@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Web;
 
-use App\Http\Navigation\Contracts\AgentActivityUpdate;
+use App\Deprecated\Http\Navigation\Contracts\AgentActivityUpdate;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Http\Enums\ChatPageData;

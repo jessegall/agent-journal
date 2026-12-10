@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Sessions\Commands\OpenStopVerification\OpenStopVerificationCommand;
-use App\Sessions\Enums\StopVerificationStatus;
-use App\Sessions\Models\StopVerification;
+use App\Deprecated\Sessions\Commands\OpenStopVerification\OpenStopVerificationCommand;
+use App\Deprecated\Sessions\Enums\StopVerificationStatus;
+use App\Deprecated\Sessions\Models\StopVerification;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

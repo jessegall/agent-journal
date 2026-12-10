@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
-use App\Bus\Command;
-use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\ExternalId;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Data\Attributes\Rules\ExternalId;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;

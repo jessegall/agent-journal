@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Actors\Contracts\ActorVisibility;
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Actors\Contracts\ActorVisibility;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

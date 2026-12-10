@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Ui;
 
-use App\Http\Navigation\Support\DraftBuilderRegistry;
-use App\Support\Exceptions\DraftBuilderMissing;
-use App\Support\Exceptions\DraftBuilderRepeated;
+use App\Deprecated\Http\Navigation\Support\DraftBuilderRegistry;
+use App\Deprecated\Support\Exceptions\DraftBuilderMissing;
+use App\Deprecated\Support\Exceptions\DraftBuilderRepeated;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Deprecated\TestCase;
 

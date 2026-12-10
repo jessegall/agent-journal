@@ -6,12 +6,12 @@ namespace Domain\Scripts\Providers;
 
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\Agent;
-use App\Domains\DomainRegistry;
-use App\Domains\DomainServiceSelection;
-use App\Domains\ScriptClassRegistry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Domains\DomainServiceSelection;
+use App\Deprecated\Domains\ScriptClassRegistry;
 use App\Inboxes\Models\Inbox;
-use App\States\Contracts\ScriptMomentRunner;
-use App\States\NoScriptMomentRunner;
+use App\Deprecated\States\Contracts\ScriptMomentRunner;
+use App\Deprecated\States\NoScriptMomentRunner;
 use Domain\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;

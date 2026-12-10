@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Machinery;
 
-use App\Actors\ActorReference;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permission;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\Permission;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;

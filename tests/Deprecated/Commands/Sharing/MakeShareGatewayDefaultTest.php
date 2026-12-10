@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sharing;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\RequestKey;
-use App\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
-use App\Sharing\Exceptions\GatewayNotSetUp;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
-use App\Sharing\Support\ShareGatewayRegistry;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\RequestKey;
+use App\Deprecated\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
+use App\Deprecated\Sharing\Exceptions\GatewayNotSetUp;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Deprecated\Sharing\Support\ShareGatewayRegistry;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

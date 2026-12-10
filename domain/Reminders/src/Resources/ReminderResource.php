@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Resources;
 
-use App\Actors\ActorReference;
-use App\Actors\Concerns\IncludesActorFields;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Concerns\IncludesActorFields;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Spatie\LaravelData\Attributes\Hidden;

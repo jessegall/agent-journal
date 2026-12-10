@@ -82,7 +82,7 @@ final readonly class DirectFileAccessValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return "Read, list, stat and write files through App\\Support\\Files\\Contracts\\FileService:\n";
+        return "Read, list, stat and write files through App\\Deprecated\\Support\\Files\\Contracts\\FileService:\n";
     }
 
     /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\OutputStream;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;

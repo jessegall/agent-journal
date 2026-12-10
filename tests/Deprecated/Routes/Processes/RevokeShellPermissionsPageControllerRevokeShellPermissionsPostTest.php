@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
-use App\Shell\Data\ShellPattern;
-use App\Shell\Enums\ShellClass;
+use App\Deprecated\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
+use App\Deprecated\Shell\Data\ShellPattern;
+use App\Deprecated\Shell\Enums\ShellClass;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

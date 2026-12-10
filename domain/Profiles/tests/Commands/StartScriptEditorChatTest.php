@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;

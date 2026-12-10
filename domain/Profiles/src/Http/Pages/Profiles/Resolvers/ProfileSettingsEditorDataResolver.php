@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
-use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ModelTier;
 use App\Agents\Resources\ProfileResource;
-use App\Drivers\DriverService;
-use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\PageDataResolver;
-use App\Sessions\Data\ProfileSnapshot;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Drivers\DriverService;
+use App\Deprecated\Http\Pages\ListPage\Data\FormData;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Sessions\Data\ProfileSnapshot;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
@@ -19,9 +18,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Resources\ProfileDraftResource;
-use Domain\Profiles\Support\ProfileSettingsService;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Spatie\LaravelData\Optional;
 

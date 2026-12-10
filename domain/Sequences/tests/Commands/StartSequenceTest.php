@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Models\AgentStackRecord;
-use App\States\Contracts\StateBuilder;
+use App\Deprecated\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;

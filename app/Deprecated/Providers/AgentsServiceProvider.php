@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Deprecated\Providers;
+
+use App\Deprecated\Accounts\AccountSignInService;
+use App\Deprecated\Accounts\Commands\WatchUnwatchedSignIns\WatchUnwatchedSignInsCommand;
+use App\Deprecated\Actors\Contracts\ActorProviderRegistration;
+use App\Agents\AgentActorProvider;
+use App\Agents\AgentAssigneeProvider;
+use App\Agents\AgentCatalogue;
+use App\Agents\AgentContext;
+use App\Agents\AgentVisibility;
+use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
+use App\Agents\Contracts\EditorInboxReader;
+use App\Agents\Models\Agent;
+use App\Agents\NoEditorInboxReader;
+use App\Agents\RequestSession;
+use App\Deprecated\Assignments\AssigneeDefinition;
+use App\Deprecated\Assignments\Contracts\AssignmentRegistration;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Support\ListReadRegistry;
+use App\Inboxes\Contracts\DepartingInboxSource;
+use App\Inboxes\KeptInboxParticipation;
+use App\Deprecated\Providers\Concerns\LoadsCoreRoutes;
+use App\Deprecated\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
+use App\Deprecated\Sessions\Commands\StopIdleDrivers\StopIdleDriversCommand;
+use App\Deprecated\Sessions\Contracts\AgentCallContext;
+use App\Deprecated\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
+use App\Deprecated\Sessions\Contracts\CurrentSession;
+use App\Deprecated\Sessions\Contracts\SessionOriginProvider as ProviderContract;
+use App\Deprecated\Sessions\Exceptions\AgentContextMissing;
+use App\Deprecated\Sessions\SessionOriginProvider;
+use App\Deprecated\Sessions\StartEnvironment;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\ServiceProvider;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Gives each request its own agent context, which only the agent middleware fills; without it, asking for one fails.
+ * A start runs in a plain transaction until another domain supplies a bounded one. Agents are registered as holders
+ * of assigned work.
+ *
+ * @deprecated
+ */
+final class AgentsServiceProvider extends ServiceProvider
+{
+    use LoadsCoreRoutes;
+
+    public function register(): void
+    {
+        $this->bindAgentReads();
+
+        $this->bindSessionContext();
+
+        $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
+        $this->app->scoped(AgentAssigneeProvider::class);
+
+        $this->bindSessionAdmission();
+    }
+
+    public function boot(
+        AssignmentRegistration $assignments,
+        ActorProviderRegistration $actors,
+        Dispatcher $events,
+        ListReadRegistry $lists,
+    ): void {
+        $lists->register(PageData::AgentsList, Agent::class);
+        $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
+
+        $this->registerAgentActors($actors);
+        $this->loadCoreRoutes('agents/agents.php');
+
+        $this->registerAgentAssignments($assignments);
+    }
+
+    /**
+     * The request's session, reading and keeping the agent context in the container.
+     */
+    private static function requestSession(Container $app): RequestSession
+    {
+        return new RequestSession(
+            static fn (): Option => self::agentContextIn($app),
+            static fn (Option $context) => self::keepAgentContext($app, $context),
+        );
+    }
+
+    /**
+     * The agent context the request resolved; none before the agent middleware fills it.
+     *
+     * @return Option<AgentContext>
+     */
+    private static function agentContextIn(Container $app): Option
+    {
+        if (! $app->resolved(AgentContext::class)) {
+            return None::create();
+        }
+
+        return new Some($app->make(AgentContext::class));
+    }
+
+    /**
+     * @param  Option<AgentContext>  $context
+     */
+    private static function keepAgentContext(Container $app, Option $context): void
+    {
+        if ($context->isEmpty()) {
+            $app->forgetInstance(AgentContext::class);
+
+            return;
+        }
+
+        $app->instance(AgentContext::class, $context->get());
+    }
+
+    private function scheduleActivityPruning(Schedule $schedule): void
+    {
+        $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('sign-in watch', new WatchUnwatchedSignInsCommand()),
+        )->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('turn watch', new WatchUnwatchedTurnsCommand()),
+        )->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('departing sessions', new StopDepartingSessionsCommand()),
+        )->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('idle drivers', new StopIdleDriversCommand()),
+        )->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('left behind containers', new RemoveLeftBehindContainersCommand()),
+        )->everyTenMinutes();
+    }
+
+    private function bindAgentReads(): void
+    {
+        $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
+    }
+
+    private function bindSessionContext(): void
+    {
+        $this->app->scoped(RequestSession::class, self::requestSession(...));
+
+        $this->app->alias(RequestSession::class, CurrentSession::class);
+        $this->app->alias(RequestSession::class, AgentCallContext::class);
+        $this->app->bindIf(DepartingInboxSource::class, KeptInboxParticipation::class);
+        $this->app->bindIf(EditorInboxReader::class, NoEditorInboxReader::class);
+    }
+
+    private function bindSessionAdmission(): void
+    {
+        $this->app->bind(ProviderContract::class, SessionOriginProvider::class);
+
+        $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
+    }
+
+    private function registerAgentActors(ActorProviderRegistration $actors): void
+    {
+        $actors->register(Agent::class, AgentActorProvider::class);
+        $actors->registerVisibility(Agent::class, AgentVisibility::class);
+    }
+
+    private function registerAgentAssignments(AssignmentRegistration $assignments): void
+    {
+        $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssigneeProvider::class));
+    }
+}

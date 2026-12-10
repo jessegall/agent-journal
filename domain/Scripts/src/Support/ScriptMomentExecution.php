@@ -6,12 +6,12 @@ namespace Domain\Scripts\Support;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Dtos\AgentText;
-use App\Bus\Contracts\Command;
-use App\Domains\ScriptCatalogue;
-use App\Drivers\Hooks\NativeHookObservation;
-use App\States\Contracts\Events\Event;
-use App\States\Contracts\ScriptMomentRunner;
-use App\States\Engine\Dtos\StepOutcome;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Domains\ScriptCatalogue;
+use App\Deprecated\Drivers\Hooks\NativeHookObservation;
+use App\Deprecated\States\Contracts\Events\Event;
+use App\Deprecated\States\Contracts\ScriptMomentRunner;
+use App\Deprecated\States\Engine\Dtos\StepOutcome;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;

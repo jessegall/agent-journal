@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Records\Contracts\RecordRegistry;
-use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;

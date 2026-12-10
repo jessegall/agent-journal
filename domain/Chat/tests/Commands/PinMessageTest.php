@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Tests\Support\OpensTeamInboxMessage;

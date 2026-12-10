@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Mcp;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Dtos\AgentDispatch;
-use App\Mcp\Tools\DispatchSubagentTool;
+use App\Deprecated\Mcp\Tools\DispatchSubagentTool;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

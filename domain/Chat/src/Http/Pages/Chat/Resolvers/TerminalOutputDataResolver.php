@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Contracts\ScrollPageResolver;
-use App\Http\Pages\PageDataResolver;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\SegmentRun;
-use App\Processes\StoredOutput;
+use App\Deprecated\Http\Contracts\ScrollPageResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\StoredOutput;
 use Domain\Chat\Data\StreamPositionData;
 use Domain\Chat\Data\TerminalFragmentData;
 use Domain\Chat\Data\TerminalLinesPageData;

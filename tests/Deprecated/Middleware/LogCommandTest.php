@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Middleware\LogCommand;
-use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Middleware\LogCommand;
+use App\Deprecated\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
 use Illuminate\Support\Facades\Log;
 use Mockery;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;

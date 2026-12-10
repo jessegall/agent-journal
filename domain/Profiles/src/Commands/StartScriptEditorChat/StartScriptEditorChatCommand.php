@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\StartScriptEditorChat;
 
-use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Profiles\ProfileCommand;
 
 /**

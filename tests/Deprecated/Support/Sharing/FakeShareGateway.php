@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Sharing;
 
-use App\Sharing\Contracts\ShareGateway;
-use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
-use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\Gateways\GatewayEndpoint;
-use App\Sharing\Support\Gateways\GatewayHealth;
-use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupValidator;
+use App\Deprecated\Sharing\Contracts\ShareGateway;
+use App\Deprecated\Sharing\Exceptions\GatewayOpenFailed;
+use App\Deprecated\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Deprecated\Sharing\Support\Gateways\GatewayConfiguration;
+use App\Deprecated\Sharing\Support\Gateways\GatewayEndpoint;
+use App\Deprecated\Sharing\Support\Gateways\GatewayHealth;
+use App\Deprecated\Sharing\Support\Gateways\GatewayOperation;
+use App\Deprecated\Sharing\Support\Gateways\GatewaySetupValidator;
 
 /**
  * A gateway for sharing lifecycle tests: it opens on its configuration's public origin with no process, remembers

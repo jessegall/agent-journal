@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Unit\Events;
 
-use App\Actors\ActorReference;
-use App\Http\Enums\PageData;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Http\Enums\PageData;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Tests\TestCase;

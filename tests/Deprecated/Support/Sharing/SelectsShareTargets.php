@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Sharing;
 
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\Share\ConsumedPreview;
-use App\Sharing\Support\Share\Data\ShareSelectedTarget;
-use App\Sharing\Support\Share\ShareCandidateReader;
-use App\Sharing\Support\Share\ShareLinkedCandidate;
-use App\Support\Data\RecordIdentity;
-use App\Support\ShareRecordCard;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Sharing\Support\Share\ConsumedPreview;
+use App\Deprecated\Sharing\Support\Share\Data\ShareSelectedTarget;
+use App\Deprecated\Sharing\Support\Share\ShareCandidateReader;
+use App\Deprecated\Sharing\Support\Share\ShareLinkedCandidate;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\ShareRecordCard;
 
 /**
  * A preview consumed with one target selected, reached from the source by the target's link, for the tests that make

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Setups;
 
-use App\Setups\Commands\CompleteSetup\CompleteSetupCommand;
-use App\Setups\Commands\RestartSetup\RestartSetupCommand;
-use App\Setups\Enums\SetupStatus;
+use App\Deprecated\Setups\Commands\CompleteSetup\CompleteSetupCommand;
+use App\Deprecated\Setups\Commands\RestartSetup\RestartSetupCommand;
+use App\Deprecated\Setups\Enums\SetupStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\States\Contracts\StateBuilder;
-use App\States\StartPayloads\InboxReading;
+use App\Deprecated\States\Contracts\StateBuilder;
+use App\Deprecated\States\StartPayloads\InboxReading;
 use Domain\Chat\Commands\OpenProcessCard\OpenProcessCardCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Models\ProcessCard;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions;
 
-use App\Http\Contracts\ListSubjectFact;
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Contracts\ListSubjectFact;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
 
 /**
  * Asserts that a fact names exactly the lists it changes, in order, and no other.

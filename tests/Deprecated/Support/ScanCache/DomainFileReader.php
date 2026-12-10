@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\ScanCache;
 
-use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Dtos\Depth;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\FolderWalker;
-use App\Support\Files\RootFolderPathReader;
+use App\Deprecated\Skills\Navigation\Exceptions\FolderClosed;
+use App\Deprecated\Support\Files\Dtos\Depth;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\FolderWalker;
+use App\Deprecated\Support\Files\RootFolderPathReader;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;

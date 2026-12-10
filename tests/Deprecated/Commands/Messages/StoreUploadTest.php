@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Messages;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Messages\Dtos\IncomingFile;
 use App\Messages\Models\Upload;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\FileService;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;

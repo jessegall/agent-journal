@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Support\Registry;
+use App\Deprecated\Support\Registry;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;

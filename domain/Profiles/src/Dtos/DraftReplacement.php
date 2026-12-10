@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\MaxByteCount;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Data\Attributes\Rules\MaxByteCount;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\MapInputName;

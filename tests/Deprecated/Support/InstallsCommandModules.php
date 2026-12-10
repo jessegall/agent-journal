@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Bus\CommandOwner;
-use App\Bus\Contracts\PipelineRunner;
-use App\Bus\MiddlewareDeclaration;
-use App\CoreCommandCatalogue;
-use App\Domains\Domain;
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
-use App\Records\Numbers\NumberedTypeRegistry;
-use App\Support\CommandRegistry;
+use App\Deprecated\Bus\CommandOwner;
+use App\Deprecated\Bus\Contracts\PipelineRunner;
+use App\Deprecated\Bus\MiddlewareDeclaration;
+use App\Deprecated\CoreCommandCatalogue;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Records\Numbers\NumberedTypeRegistry;
+use App\Deprecated\Support\CommandRegistry;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Support\CommandStepLog;

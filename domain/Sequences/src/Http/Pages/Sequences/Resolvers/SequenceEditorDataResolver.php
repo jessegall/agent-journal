@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
-use Domain\Sequences\Models\Sequence;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Optional;

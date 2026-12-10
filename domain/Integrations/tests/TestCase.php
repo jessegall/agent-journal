@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests;
 
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Domain\Integrations\IntegrationsDomain;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

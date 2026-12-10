@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Console\Commands;
 
-use App\Sessions\Support\StartProfileKey;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;

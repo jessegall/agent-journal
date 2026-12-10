@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Support\MarkdownText;
+use App\Deprecated\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Resources\CommentResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

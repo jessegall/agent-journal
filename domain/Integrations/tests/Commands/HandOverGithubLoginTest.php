@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
-use App\Http\UserChannel;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Http\UserChannel;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Enums\CredentialSource;

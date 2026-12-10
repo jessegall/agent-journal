@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Projects\Models\Project;
+use App\Deprecated\Bus\Exceptions\RaisedOutsideUnit;
+use App\Deprecated\Projects\Models\Project;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

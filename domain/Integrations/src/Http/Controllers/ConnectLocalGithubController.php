@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Http\Handover\OneTimeCode;
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Http\Support\LocalGithubLogin;
 use Illuminate\Http\RedirectResponse;

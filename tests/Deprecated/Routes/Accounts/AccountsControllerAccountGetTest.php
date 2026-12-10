@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Http\Layouts\Accounts\AccountsPageLayout;
+use App\Deprecated\Http\Layouts\Accounts\AccountsPageLayout;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;

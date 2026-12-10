@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use App\Bus\AdvisoryLock;
+use App\Deprecated\Bus\AdvisoryLock;
 use Illuminate\Support\Facades\DB;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Database\PostgresLock;

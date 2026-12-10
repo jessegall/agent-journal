@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Docker\Fixtures;
 
-use App\Accounts\Enums\SignInMethod;
-use App\Drivers\Contracts\PastedSignIn;
-use App\Drivers\Dtos\SignInCard;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Drivers\Contracts\PastedSignIn;
+use App\Deprecated\Drivers\Dtos\SignInCard;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 
 /**

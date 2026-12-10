@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SaveProfileDraft;
 
-use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
-use App\Bus\Attributes\Atomic;
-use App\Models\Support\JournalModel;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Enums\ActorAbility;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;

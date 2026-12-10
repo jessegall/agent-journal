@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Domains\ScriptCatalogue;
 use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Dtos\BlockOperand;
 use Domain\Scripts\Dtos\CommandOperand;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\States;
 
-use App\States\Contracts\StateBuilder;
+use App\Deprecated\States\Contracts\StateBuilder;
 use Domain\Sequences\Support\States\SequenceRootState;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;

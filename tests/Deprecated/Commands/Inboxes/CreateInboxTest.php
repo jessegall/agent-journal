@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Inboxes;
 
 use App\Inboxes\Commands\CreateInbox\CreateInboxCommand;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

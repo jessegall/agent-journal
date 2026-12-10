@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Hooks;
 
-use App\Access\Contracts\StackAdmission;
-use App\Access\Dtos\FrameGrant;
-use App\Access\Dtos\TrustedEntryAuthority;
-use App\Access\StateEvents\StateEventScope;
-use App\Actors\Contracts\CurrentActorSetter;
-use App\Actors\SystemActor;
+use App\Deprecated\Access\Contracts\StackAdmission;
+use App\Deprecated\Access\Dtos\FrameGrant;
+use App\Deprecated\Access\Dtos\TrustedEntryAuthority;
+use App\Deprecated\Access\StateEvents\StateEventScope;
+use App\Deprecated\Actors\Contracts\CurrentActorSetter;
+use App\Deprecated\Actors\SystemActor;
 use App\Agents\States\Delivery\StateEventDelivery;
-use App\States\Data\StackTarget;
-use App\States\Engine\Engine\EngineAccess;
-use App\Support\StackOperationDeadline;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Engine\Engine\EngineAccess;
+use App\Deprecated\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Hooks\AfterCommitStateEvent;

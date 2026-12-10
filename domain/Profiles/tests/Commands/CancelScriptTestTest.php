@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Http\Enums\PageData;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Tests\TestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Processes\Enums\Tone;
+use App\Deprecated\Processes\Enums\Tone;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Enums\StateMark;

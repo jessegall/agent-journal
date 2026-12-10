@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Http\Resolvers\Access\SourceRevocationsResolver;
-use App\Sessions\Data\ProcessGrant;
-use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
-use App\Shell\Data\ShellClassSet;
-use App\Shell\Dtos\ShellPermission;
-use App\Shell\Enums\ShellClass;
+use App\Deprecated\Http\Resolvers\Access\SourceRevocationsResolver;
+use App\Deprecated\Sessions\Data\ProcessGrant;
+use App\Deprecated\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
+use App\Deprecated\Shell\Data\ShellClassSet;
+use App\Deprecated\Shell\Dtos\ShellPermission;
+use App\Deprecated\Shell\Enums\ShellClass;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

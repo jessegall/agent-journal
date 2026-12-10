@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\ReadMissedOutputChunks\ReadMissedOutputChunksCommand;
-use App\Processes\Enums\PositionPurpose;
-use App\Processes\Models\ReaderPosition;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\Commands\ReadMissedOutputChunks\ReadMissedOutputChunksCommand;
+use App\Deprecated\Processes\Enums\PositionPurpose;
+use App\Deprecated\Processes\Models\ReaderPosition;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Deprecated\Support\RefreshHookDatabase;

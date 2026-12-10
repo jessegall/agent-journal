@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Http\Models\RequestLogEntry;
-use App\Http\Requests\Log\RequestMask;
+use App\Deprecated\Http\Models\RequestLogEntry;
+use App\Deprecated\Http\Requests\Log\RequestMask;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;

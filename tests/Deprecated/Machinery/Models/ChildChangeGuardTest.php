@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Models;
 
 use App\Agents\Models\AgentSession;
-use App\Models\Support\ChildChangeGuard;
-use App\Models\Support\Exceptions\ChildChangedOutsideParent;
-use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Data\TurnRequest;
-use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
+use App\Deprecated\Models\Support\ChildChangeGuard;
+use App\Deprecated\Models\Support\Exceptions\ChildChangedOutsideParent;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Sessions\Data\TurnRequest;
+use App\Deprecated\Sessions\Enums\SessionTurnStatus;
+use App\Deprecated\Sessions\Models\SessionTurn;
 use Illuminate\Support\Str;
 use Tests\Fixtures\ChildChanges\TurnMadeByHand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

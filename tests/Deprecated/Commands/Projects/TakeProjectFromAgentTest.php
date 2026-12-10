@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
-use App\Projects\Commands\TakeProjectFromAgent\TakeProjectFromAgentCommand;
-use App\Projects\Enums\WorkspaceMode;
-use App\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Deprecated\Projects\Commands\TakeProjectFromAgent\TakeProjectFromAgentCommand;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

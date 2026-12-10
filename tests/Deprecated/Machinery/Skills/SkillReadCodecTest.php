@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Skills;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
-use App\Skills\Enums\ReadEvidence;
-use App\Skills\Events\SkillRead;
-use App\Skills\Models\SkillReadEntry;
-use App\Skills\Support\SkillReadCodec;
-use App\States\Data\ChangeOrigin;
-use App\States\Data\FactAddress;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Skills\Enums\ReadEvidence;
+use App\Deprecated\Skills\Events\SkillRead;
+use App\Deprecated\Skills\Models\SkillReadEntry;
+use App\Deprecated\Skills\Support\SkillReadCodec;
+use App\Deprecated\States\Data\ChangeOrigin;
+use App\Deprecated\States\Data\FactAddress;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

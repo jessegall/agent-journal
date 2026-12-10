@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Controllers;
 
-use App\Http\Controllers\JournalController;
+use App\Deprecated\Http\Controllers\JournalController;
 use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Inertia\Response;
 

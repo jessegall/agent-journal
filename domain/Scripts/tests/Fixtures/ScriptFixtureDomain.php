@@ -6,7 +6,7 @@ namespace Domain\Scripts\Tests\Fixtures;
 
 use Domain\Scripts\Contracts\ScriptKeywordProvider;
 use Domain\Scripts\Contracts\ScriptObjectProvider;
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 final class ScriptFixtureDomain extends Domain implements ScriptKeywordProvider, ScriptObjectProvider
 {

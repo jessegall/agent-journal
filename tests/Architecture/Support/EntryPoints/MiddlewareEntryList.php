@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Bus\CommandFrame;
-use App\Bus\RegisteredMiddleware;
-use App\Support\CommandRegistry;
+use App\Deprecated\Bus\CommandFrame;
+use App\Deprecated\Bus\RegisteredMiddleware;
+use App\Deprecated\Support\CommandRegistry;
 use App\Engine\Reflection\Reflector;
 
 /**

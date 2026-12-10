@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Drivers\DriverKey;
+use App\Deprecated\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;

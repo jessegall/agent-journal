@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\AdmitEditorMessage;
 
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Results\AfterCommit;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Results\AfterCommit;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use Domain\Scripts\Models\ScriptEditor;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resources;
 
-use App\Records\Concerns\IncludesRecordMetadata;
-use App\Records\RecordMetadata;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Records\Concerns\IncludesRecordMetadata;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
+use App\Deprecated\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use Domain\Sequences\Http\Requests\Concerns\ParsesRunsListAddress;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;

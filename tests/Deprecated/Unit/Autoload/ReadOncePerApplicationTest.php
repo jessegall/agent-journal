@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Autoload;
 
-use App\Providers\FilesServiceProvider;
-use App\Support\Bootstrap\Psr4ClassNameReader;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\ProjectCode;
+use App\Deprecated\Providers\FilesServiceProvider;
+use App\Deprecated\Support\Bootstrap\Psr4ClassNameReader;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\ProjectCode;
 use Illuminate\Console\Command;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;

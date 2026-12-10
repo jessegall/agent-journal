@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Shell\Enums\ShellAccess;
+use App\Deprecated\Shell\Enums\ShellAccess;
 use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Enums\ScriptOperandType;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\ClaimWatchedRun\ClaimWatchedRunCommand;
-use App\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
+use App\Deprecated\Processes\Commands\ClaimWatchedRun\ClaimWatchedRunCommand;
+use App\Deprecated\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

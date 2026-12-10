@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Records;
 
-use App\Records\Exceptions\RecordProviderInvalid;
-use App\Records\RecordSummaryRegistry;
+use App\Deprecated\Records\Exceptions\RecordProviderInvalid;
+use App\Deprecated\Records\RecordSummaryRegistry;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;

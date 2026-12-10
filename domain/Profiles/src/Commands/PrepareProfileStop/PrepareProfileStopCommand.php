@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\PrepareProfileStop;
 
-use App\Processes\Dtos\StopPreparationRequest;
-use App\States\Contracts\HookReplyCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Processes\Dtos\StopPreparationRequest;
+use App\Deprecated\States\Contracts\HookReplyCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Profiles\ProfileCommand;
 
 /**

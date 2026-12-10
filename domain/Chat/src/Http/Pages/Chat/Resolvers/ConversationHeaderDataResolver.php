@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\PageDataResolver;
-use App\Resolvers\Accounts\AccountResolver;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Resolvers\Accounts\AccountResolver;
 use Domain\Chat\Data\ConversationHeaderData;
 use Domain\Chat\Http\Support\SelectedChat;
 use Domain\Chat\Models\Chat;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
-use App\Accounts\Enums\SignInStatus;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Deprecated\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use App\Deprecated\Accounts\Enums\SignInStatus;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Resolvers\Accounts\SignInAttemptResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

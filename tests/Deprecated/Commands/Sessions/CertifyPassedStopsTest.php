@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
-use App\Sessions\Enums\StopVerificationStatus;
-use App\States\Engine\Engine\EngineAccess;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
+use App\Deprecated\Sessions\Enums\StopVerificationStatus;
+use App\Deprecated\States\Engine\Engine\EngineAccess;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Engine\RunsEnginePasses;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

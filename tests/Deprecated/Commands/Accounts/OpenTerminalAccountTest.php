@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\OpenTerminalAccount\OpenTerminalAccountCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Accounts\Models\Account;
-use App\Drivers\DriverKey;
+use App\Deprecated\Accounts\Commands\OpenTerminalAccount\OpenTerminalAccountCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Drivers\DriverKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

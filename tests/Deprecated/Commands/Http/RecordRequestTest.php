@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Http;
 
-use App\Http\Commands\RecordRequest\RecordRequestCommand;
-use App\Http\Events\PageDataChanged;
-use App\Http\Models\RequestLogEntry;
-use App\Http\Requests\Log\Dtos\RecordedRequest;
-use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
-use App\Support\Reads\Dtos\ReadCount;
+use App\Deprecated\Http\Commands\RecordRequest\RecordRequestCommand;
+use App\Deprecated\Http\Events\PageDataChanged;
+use App\Deprecated\Http\Models\RequestLogEntry;
+use App\Deprecated\Http\Requests\Log\Dtos\RecordedRequest;
+use App\Deprecated\Http\Requests\Log\Dtos\Support\RequestLogLine;
+use App\Deprecated\Support\Reads\Dtos\ReadCount;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

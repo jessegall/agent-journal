@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Web;
 
 use App\Agents\Events\RunningToolChanged;
-use App\Http\Events\RunningCommandChanged;
-use App\Http\UserChannel;
+use App\Deprecated\Http\Events\RunningCommandChanged;
+use App\Deprecated\Http\UserChannel;
 use App\Inboxes\Models\InboxMember;
-use App\Sessions\Listeners\BroadcastRunningCommand;
+use App\Deprecated\Sessions\Listeners\BroadcastRunningCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageSent;
-use App\Messages\Models\Message;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\Emoji;

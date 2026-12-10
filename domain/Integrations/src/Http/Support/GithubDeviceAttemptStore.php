@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Domain\Integrations\Data\GithubDeviceAttempt;
 use Domain\Integrations\Exceptions\GithubDeviceAttemptsFull;
 use Domain\Integrations\Exceptions\GithubDeviceLocksMissing;

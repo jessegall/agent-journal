@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
-use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Deprecated\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
+use App\Deprecated\Projects\Enums\ProjectWorktreeStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

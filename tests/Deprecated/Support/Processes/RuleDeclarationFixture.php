@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Processes;
 
-use App\Shell\Data\RuleExample;
-use App\Shell\Dtos\ProposedRule;
+use App\Deprecated\Shell\Data\RuleExample;
+use App\Deprecated\Shell\Dtos\ProposedRule;
 
 final class RuleDeclarationFixture
 {

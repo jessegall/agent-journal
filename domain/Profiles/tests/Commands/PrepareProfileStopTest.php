@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Processes\Dtos\StopPreparationRequest;
-use App\Sessions\Support\StartProfileKey;
-use App\States\Dtos\WorkReference;
+use App\Deprecated\Processes\Dtos\StopPreparationRequest;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\States\Dtos\WorkReference;
 use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopCommand;
 use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Scripts\Models\ScriptRun;

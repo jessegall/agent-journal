@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SaveScriptRevision;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Concerns\InteractsWithBus;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;

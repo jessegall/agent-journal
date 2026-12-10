@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Projects\Data\CloneProgressData;
+use App\Deprecated\Projects\Data\CloneProgressData;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;

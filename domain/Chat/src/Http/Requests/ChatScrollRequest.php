@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Http\Requests\Concerns\ParsesOptionalInput;
-use App\Processes\Enums\OutputStream;
+use App\Deprecated\Http\Requests\Concerns\ParsesOptionalInput;
+use App\Deprecated\Processes\Enums\OutputStream;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 

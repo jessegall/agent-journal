@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Fixtures\Docking;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
-use App\Support\IdList;
+use App\Deprecated\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;

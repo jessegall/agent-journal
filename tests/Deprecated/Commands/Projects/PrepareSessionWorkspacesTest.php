@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
-use App\Projects\Commands\PrepareSessionWorkspaces\PrepareSessionWorkspacesCommand;
-use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Deprecated\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Deprecated\Projects\Commands\PrepareSessionWorkspaces\PrepareSessionWorkspacesCommand;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

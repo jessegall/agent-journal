@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Exceptions;
 
-use App\Bus\Contracts\CommandRefusal;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Exceptions\Concerns\ThrowsLater;
+use App\Deprecated\Bus\Contracts\CommandRefusal;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;
 

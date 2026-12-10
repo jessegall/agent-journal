@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Console\Commands;
 
-use App\Bus\ConsoleOwner;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\Deprecated\Bus\ConsoleOwner;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Bus\Exceptions\ConsoleOwnerMissing;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Data\ActivatedProfile;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
-use App\Processes\Data\CleanPreview;
+use App\Deprecated\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
+use App\Deprecated\Processes\Data\CleanPreview;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

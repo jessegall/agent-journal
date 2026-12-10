@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Access;
 
-use App\Access\Commands\DisableUser\DisableUserCommand;
-use App\Actors\ActorReference;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Access\Commands\DisableUser\DisableUserCommand;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Tests\Deprecated\Support\CommitsHookRecords;

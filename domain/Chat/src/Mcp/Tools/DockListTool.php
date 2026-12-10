@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\JournalReadTool;
+use App\Deprecated\Mcp\Data\ToolResult;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\JournalReadTool;
 use Domain\Chat\Support\Docking\DockPager;
 use Domain\Chat\Support\DockRequestValidator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

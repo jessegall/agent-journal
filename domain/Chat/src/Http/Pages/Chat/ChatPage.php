@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Data\RunningCommandData;
-use App\Http\LiveEventList;
-use App\Http\PagePropertySet;
-use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
-use App\Http\Pages\PageObject;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Data\RunningCommandData;
+use App\Deprecated\Http\LiveEventList;
+use App\Deprecated\Http\PagePropertySet;
+use App\Deprecated\Http\Pages\ChildPages\Contracts\ChildPageProvider;
+use App\Deprecated\Http\Pages\PageObject;
 use Domain\Chat\Data\AgentLogLineData;
 use Domain\Chat\Data\ChatMembersData;
 use Domain\Chat\Data\ChatPanelData;

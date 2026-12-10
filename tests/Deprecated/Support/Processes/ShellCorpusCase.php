@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Processes;
 
-use App\Processes\Enums\ShellDialect;
+use App\Deprecated\Processes\Enums\ShellDialect;
 use Spatie\LaravelData\Data;
 use Tests\Deprecated\Support\Processes\ShellCorpusExpectation;
 

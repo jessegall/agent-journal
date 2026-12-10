@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Records\Exceptions\RecordUnavailable;
-use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
-use App\Shell\Commands\ProveReader\ProveReaderCommand;
-use App\Shell\Data\ReaderApproval;
-use App\Shell\Dtos\OwnerApproval;
-use App\Shell\Enums\ProposalStatus;
-use App\Shell\Models\RuleProposal;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
+use App\Deprecated\Shell\Commands\ProveReader\ProveReaderCommand;
+use App\Deprecated\Shell\Data\ReaderApproval;
+use App\Deprecated\Shell\Dtos\OwnerApproval;
+use App\Deprecated\Shell\Enums\ProposalStatus;
+use App\Deprecated\Shell\Models\RuleProposal;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
 use Tests\Deprecated\Support\RefreshHookDatabase;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\Enums\PageData;
-use App\Http\View\Projects\ProjectListItemData;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
-use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Deprecated\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Inertia\Testing\AssertableInertia;

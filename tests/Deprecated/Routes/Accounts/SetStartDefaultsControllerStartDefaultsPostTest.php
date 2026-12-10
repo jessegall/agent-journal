@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
+use App\Deprecated\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;

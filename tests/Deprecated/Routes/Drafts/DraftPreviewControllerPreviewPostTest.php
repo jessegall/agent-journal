@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Drafts;
 
-use App\Http\Navigation\Support\DraftBuilderRegistry;
+use App\Deprecated\Http\Navigation\Support\DraftBuilderRegistry;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Docker;
 
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
-use App\Projects\Dtos\FolderOperation;
-use App\Projects\Enums\ProjectFolderOperationType;
-use App\Projects\Project\ProjectFolderService;
+use App\Deprecated\Projects\Dtos\FolderOperation;
+use App\Deprecated\Projects\Enums\ProjectFolderOperationType;
+use App\Deprecated\Projects\Project\ProjectFolderService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;

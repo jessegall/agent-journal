@@ -6,10 +6,10 @@ namespace Tests\Deprecated\Machinery\Skills;
 
 use App\Agents\Events\ContextStarted;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Skills\Enums\ReadEvidence;
-use App\Skills\Listeners\ClearAgentSkillRead;
-use App\States\Data\StackTarget;
+use App\Deprecated\Drivers\Hooks\Enums\ContextStartType;
+use App\Deprecated\Skills\Enums\ReadEvidence;
+use App\Deprecated\Skills\Listeners\ClearAgentSkillRead;
+use App\Deprecated\States\Data\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

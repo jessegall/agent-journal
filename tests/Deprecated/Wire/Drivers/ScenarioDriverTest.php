@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Wire\Drivers;
 
 use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
-use App\Drivers\Dtos\DriverContext;
-use App\Drivers\Scenario\ScenarioDriver;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Scenario\ScenarioDriver;
 use App\Messages\Models\Message;
-use App\Processes\Enums\LifecycleStatus;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;

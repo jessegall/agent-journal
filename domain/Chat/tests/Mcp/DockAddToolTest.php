@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
-use App\Actors\ActorReference;
-use App\Processes\Enums\OutputStream;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Processes\Enums\OutputStream;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockResult;

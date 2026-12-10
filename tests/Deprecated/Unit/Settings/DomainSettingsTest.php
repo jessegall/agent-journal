@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Settings;
 
-use App\Domains\DomainRegistry;
-use App\Http\Navigation\Contracts\GroupDeclaration;
-use App\Settings\CoreSettingCatalogue;
-use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\Setting\SettingRegistry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Http\Navigation\Contracts\GroupDeclaration;
+use App\Deprecated\Settings\CoreSettingCatalogue;
+use App\Deprecated\Settings\Exceptions\SettingDeclarationInvalid;
+use App\Deprecated\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\BadSettings\BadSettingsDomain;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\AccountSetup;
 
-use App\Http\Pages\Accounts\Setup\AccountPasswordPage;
-use App\Http\Requests\Accounts\Setup\CreateFirstAccountRequest;
+use App\Deprecated\Http\Pages\Accounts\Setup\AccountPasswordPage;
+use App\Deprecated\Http\Requests\Accounts\Setup\CreateFirstAccountRequest;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\StopScriptEditorBinding;
 
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Models\ScriptEditor;

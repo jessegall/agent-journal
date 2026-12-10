@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sharing;
 
-use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
-use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\ShareExpiry;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Sharing\Commands\ExpireShares\ExpireSharesCommand;
+use App\Deprecated\Sharing\Enums\ShareStatus;
+use App\Deprecated\Sharing\Models\Share;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Sharing\Support\ShareExpiry;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Sharing\FakeShareGateway;

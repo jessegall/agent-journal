@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Models;
 
-use App\Actors\ActorReference;
-use App\Models\Support\JournalModel;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Models\Support\JournalModel;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;

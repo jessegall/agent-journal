@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Http\Listeners\BroadcastPageChange;
-use App\Providers\DomainEventServiceProvider;
-use App\Sharing\Events\ShareActivated;
-use App\Sharing\Events\ShareCreated;
-use App\Sharing\Events\ShareExpired;
-use App\Sharing\Events\ShareFailed;
-use App\Sharing\Events\ShareGatewayChanged;
-use App\Sharing\Events\ShareRequested;
-use App\Sharing\Events\ShareRevoked;
-use App\Sharing\Events\ShareScopeChanged;
-use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Http\Listeners\BroadcastPageChange;
+use App\Deprecated\Providers\DomainEventServiceProvider;
+use App\Deprecated\Sharing\Events\ShareActivated;
+use App\Deprecated\Sharing\Events\ShareCreated;
+use App\Deprecated\Sharing\Events\ShareExpired;
+use App\Deprecated\Sharing\Events\ShareFailed;
+use App\Deprecated\Sharing\Events\ShareGatewayChanged;
+use App\Deprecated\Sharing\Events\ShareRequested;
+use App\Deprecated\Sharing\Events\ShareRevoked;
+use App\Deprecated\Sharing\Events\ShareScopeChanged;
+use App\Deprecated\Sharing\Models\Share;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 

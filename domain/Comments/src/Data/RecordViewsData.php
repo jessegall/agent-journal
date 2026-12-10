@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Records\Data\TextSectionPage;
-use App\Support\Data\TextExcerpt;
+use App\Deprecated\Records\Data\TextSectionPage;
+use App\Deprecated\Support\Data\TextExcerpt;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

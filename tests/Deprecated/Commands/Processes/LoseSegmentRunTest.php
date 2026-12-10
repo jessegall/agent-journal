@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\LoseSegmentRun\LoseSegmentRunCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Processes\Commands\LoseSegmentRun\LoseSegmentRunCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

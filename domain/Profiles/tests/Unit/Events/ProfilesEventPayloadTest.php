@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Unit\Events;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;

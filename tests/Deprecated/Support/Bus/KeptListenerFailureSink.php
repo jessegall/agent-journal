@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Bus;
 
-use App\Bus\Contracts\CommittedListenerFailureReporter;
-use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Deprecated\Bus\Contracts\CommittedListenerFailureReporter;
+use App\Deprecated\Bus\Exceptions\CommittedFactListenerFailed;
 use RuntimeException;
 
 /**

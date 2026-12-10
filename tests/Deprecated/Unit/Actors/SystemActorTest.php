@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Actors;
 
-use App\Access\Dtos\OwnerAuthority;
-use App\Access\Models\User;
-use App\Actors\ActorReference;
-use App\Actors\ActorStore;
-use App\Actors\Exceptions\InvalidActorText;
-use App\Actors\SystemActor;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Actors\Exceptions\InvalidActorText;
+use App\Deprecated\Actors\SystemActor;
 use Tests\Deprecated\Support\Exceptions\SimulatedFailure;
 use Tests\Deprecated\TestCase;
 

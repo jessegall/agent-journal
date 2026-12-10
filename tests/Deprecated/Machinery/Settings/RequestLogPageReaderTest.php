@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Settings;
 
-use App\Http\Requests\Log\Data\RequestLogListItemData;
-use App\Http\Requests\Log\Data\RequestLogPageData;
-use App\Http\Requests\Log\Data\RequestLogPageInput;
-use App\Http\Requests\Log\RequestLogPageReader;
+use App\Deprecated\Http\Requests\Log\Data\RequestLogListItemData;
+use App\Deprecated\Http\Requests\Log\Data\RequestLogPageData;
+use App\Deprecated\Http\Requests\Log\Data\RequestLogPageInput;
+use App\Deprecated\Http\Requests\Log\RequestLogPageReader;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

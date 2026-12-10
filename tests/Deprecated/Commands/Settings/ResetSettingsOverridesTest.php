@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Settings;
 
-use App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
-use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
-use App\Settings\Contracts\SettingsCatalogue;
-use App\Settings\Dtos\SubmittedSetting;
-use App\Settings\Enums\SettingSource;
+use App\Deprecated\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
+use App\Deprecated\Settings\Commands\SaveSettings\SaveSettingsCommand;
+use App\Deprecated\Settings\Contracts\SettingsCatalogue;
+use App\Deprecated\Settings\Dtos\SubmittedSetting;
+use App\Deprecated\Settings\Enums\SettingSource;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

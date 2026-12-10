@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Commands\RenameChat\RenameChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Tests\TestCase;

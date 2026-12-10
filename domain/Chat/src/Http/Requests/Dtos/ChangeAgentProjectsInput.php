@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Requests\Dtos;
 
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
-use App\Data\Attributes\Rules\DistinctList;
-use App\Data\Attributes\Rules\SelectedFrom;
-use App\Data\Casts\LowercaseCast;
-use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
+use App\Deprecated\Data\Attributes\Rules\DistinctList;
+use App\Deprecated\Data\Attributes\Rules\SelectedFrom;
+use App\Deprecated\Data\Casts\LowercaseCast;
+use App\Deprecated\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Access\Dtos\OwnerAuthority;
-use App\Actors\Contracts\CurrentActorSetter;
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandBus;
-use App\Domains\DomainRegistry;
-use App\Skills\Commands\CreateSkill\CreateSkillCommand;
-use App\Skills\Commands\RetireSkill\RetireSkillCommand;
-use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Models\Skill;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Actors\Contracts\CurrentActorSetter;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Skills\Commands\CreateSkill\CreateSkillCommand;
+use App\Deprecated\Skills\Commands\RetireSkill\RetireSkillCommand;
+use App\Deprecated\Skills\Data\SkillRevisionResult;
+use App\Deprecated\Skills\Dtos\SectionDraft;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Models\Skill;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

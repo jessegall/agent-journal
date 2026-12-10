@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Deprecated\States;
 
 use App\Messages\Events\MessageSent;
-use App\Sessions\Events\StopHoldReleased;
-use App\States\AgentState;
-use App\States\Data\StackTarget;
-use App\States\StartPayloads\StopHoldStart;
-use App\States\StateBuilder;
-use App\States\StopHoldState;
+use App\Deprecated\Sessions\Events\StopHoldReleased;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\StartPayloads\StopHoldStart;
+use App\Deprecated\States\StateBuilder;
+use App\Deprecated\States\StopHoldState;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

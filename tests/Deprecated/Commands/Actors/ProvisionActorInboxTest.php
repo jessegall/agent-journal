@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Actors;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
-use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Domains\ScriptCatalogue;
-use App\Support\Registry;
+use App\Deprecated\Domains\ScriptCatalogue;
+use App\Deprecated\Support\Registry;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\ScriptContext;

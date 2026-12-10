@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Requests\Scripts;
 
-use App\Http\Requests\Web\TargetFormRequest;
+use App\Deprecated\Http\Requests\Web\TargetFormRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

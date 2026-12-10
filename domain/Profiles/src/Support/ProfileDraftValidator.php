@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;
 use Domain\Scripts\Data\ScriptSource;

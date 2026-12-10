@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support\Seeding;
 
 use App\Agents\Models\AgentSession;
-use App\Skills\Commands\CreateSkill\CreateSkillCommand;
-use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
-use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Dtos\SkillKey;
-use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRevision;
-use App\Skills\SessionSkillService;
-use App\Support\Files\Dtos\FilePath;
+use App\Deprecated\Skills\Commands\CreateSkill\CreateSkillCommand;
+use App\Deprecated\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
+use App\Deprecated\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Dtos\SkillKey;
+use App\Deprecated\Skills\Models\Skill;
+use App\Deprecated\Skills\Models\SkillRevision;
+use App\Deprecated\Skills\SessionSkillService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
 
 /**
  * The journal's skills as a test needs them: made through the skill command and built into a generation through the

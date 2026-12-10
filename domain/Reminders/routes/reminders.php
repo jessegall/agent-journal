@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Reminders\Http\Controllers\RemindersController;
 use Illuminate\Support\Facades\Route;
 

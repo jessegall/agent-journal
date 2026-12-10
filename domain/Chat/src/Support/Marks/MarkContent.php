@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Marks;
 
-use App\Skills\Contracts\SkillCatalogue;
-use App\Skills\Dtos\SkillEntry;
-use App\Skills\FrontMatter;
-use App\Support\MarkdownText;
+use App\Deprecated\Skills\Contracts\SkillCatalogue;
+use App\Deprecated\Skills\Dtos\SkillEntry;
+use App\Deprecated\Skills\FrontMatter;
+use App\Deprecated\Support\MarkdownText;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Data\MarkSubject;

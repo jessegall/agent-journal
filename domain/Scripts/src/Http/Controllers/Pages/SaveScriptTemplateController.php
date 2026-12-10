@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers\Pages;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Http\Requests\Scripts\SaveScriptTemplateRequest;
 use Illuminate\Http\RedirectResponse;

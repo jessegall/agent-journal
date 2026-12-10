@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Notifications;
 
 use App\Messages\Events\NotificationsCancelled;
-use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
-use App\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

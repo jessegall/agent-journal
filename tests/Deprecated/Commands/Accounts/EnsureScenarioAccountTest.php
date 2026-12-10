@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
-use App\Drivers\Scenario\ScenarioDriver;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
+use App\Deprecated\Drivers\Scenario\ScenarioDriver;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Bus;
 
-use App\Bus\CommittedListenerFailureReporter as ProductionListenerFailures;
-use App\Bus\Contracts\CommittedListenerFailureReporter;
-use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Deprecated\Bus\CommittedListenerFailureReporter as ProductionListenerFailures;
+use App\Deprecated\Bus\Contracts\CommittedListenerFailureReporter;
+use App\Deprecated\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Engine\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Settings;
 
-use App\Domains\DomainRegistry;
-use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
-use App\Settings\Contracts\SettingsCatalogue;
-use App\Settings\Dtos\SubmittedSetting;
-use App\Settings\Exceptions\SettingsConflict;
-use App\Settings\SettingValuePresentation;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Settings\Commands\SaveSettings\SaveSettingsCommand;
+use App\Deprecated\Settings\Contracts\SettingsCatalogue;
+use App\Deprecated\Settings\Dtos\SubmittedSetting;
+use App\Deprecated\Settings\Exceptions\SettingsConflict;
+use App\Deprecated\Settings\SettingValuePresentation;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\EditScriptDraft;
 
-use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\ProfileCommand;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Projects;
 
-use App\Access\Contracts\AuthoritySource;
-use App\Access\Dtos\OwnerAuthority;
-use App\Access\Dtos\TrustedEntryAuthority;
-use App\Actors\ActorReference;
-use App\Actors\ActorStore;
-use App\Projects\CurrentProject;
-use App\Projects\Dtos\ProjectSelection;
-use App\States\Data\StackTarget;
+use App\Deprecated\Access\Contracts\AuthoritySource;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Access\Dtos\TrustedEntryAuthority;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Projects\CurrentProject;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\States\Data\StackTarget;
 use RuntimeException;
 use Tests\Deprecated\Support\CountsQueries;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

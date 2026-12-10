@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Bus\Contracts\CommandBus;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;

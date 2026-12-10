@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Setups\Enums\SetupStatus;
-use App\Setups\Models\SetupRun;
+use App\Deprecated\Setups\Enums\SetupStatus;
+use App\Deprecated\Setups\Models\SetupRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;

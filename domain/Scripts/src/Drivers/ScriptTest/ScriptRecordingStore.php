@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Drivers\ScriptTest;
 
-use App\Drivers\Contracts\DriverAdapterRegistry;
-use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry;
+use App\Deprecated\Drivers\Hooks\Dtos\HookPayload;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Exceptions\ScriptInputRefused;

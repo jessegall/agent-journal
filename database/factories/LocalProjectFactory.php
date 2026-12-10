@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Projects\Models\Project;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Deprecated\Projects\Models\Project;
+use App\Deprecated\Resolvers\Projects\ProjectResolver;
 
 /**
  * The journal's own project for the records a factory or a test makes: the one already there, or a new one under the

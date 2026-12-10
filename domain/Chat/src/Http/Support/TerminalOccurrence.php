@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Domain\Chat\Data\TerminalScrollScopeData;
 
 /**

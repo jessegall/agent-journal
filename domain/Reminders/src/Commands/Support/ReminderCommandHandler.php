@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Commands\Support;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 
 /**
  * The base every command handler of Reminders extends.

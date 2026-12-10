@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
-use App\Actors\ActorReference;
-use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordRegistry;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Data\RecordIdentity;
-use App\Support\IdListPage;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\IdListPage;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
 use Domain\Comments\Contracts\CommentSource;

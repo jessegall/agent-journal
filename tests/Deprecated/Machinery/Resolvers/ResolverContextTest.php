@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Resolvers;
 
-use App\Support\Resolver\EntryPath;
-use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\EntryPath;
+use App\Deprecated\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Deprecated\Support\Resolver\ResolverContext;
 use Tests\Fixtures\ScopeSourceValidator\FolderMove;
 use Tests\Fixtures\ScopeSourceValidator\FolderVersion;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

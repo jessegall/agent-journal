@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Actors\ActorReference;
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Accessor;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Resources\ProfileDraftEditResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;

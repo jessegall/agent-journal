@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
-use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Enums\GenerationStatus;
-use App\Skills\Enums\ReadEvidence;
-use App\Skills\Models\SkillGeneration;
-use App\Skills\Models\SkillReadEntry;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
+use App\Deprecated\Skills\Dtos\SectionDraft;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Enums\GenerationStatus;
+use App\Deprecated\Skills\Enums\ReadEvidence;
+use App\Deprecated\Skills\Models\SkillGeneration;
+use App\Deprecated\Skills\Models\SkillReadEntry;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;

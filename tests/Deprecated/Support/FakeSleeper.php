@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Support\Time\Contracts\Sleeper;
+use App\Deprecated\Support\Time\Contracts\Sleeper;
 use Tests\Deprecated\Support\FakeMonotonicClock;
 
 /**

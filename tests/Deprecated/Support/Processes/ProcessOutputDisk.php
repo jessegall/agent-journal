@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Processes;
 
-use App\Processes\OutputRecorder;
+use App\Deprecated\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 
 /**

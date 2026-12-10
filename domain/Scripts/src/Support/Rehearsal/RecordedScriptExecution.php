@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support\Rehearsal;
 
-use App\Access\Data\AccessPolicy;
-use App\States\Engine\Dtos\StepOutcome;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Contracts\ScriptExecution;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\NamedCommand;

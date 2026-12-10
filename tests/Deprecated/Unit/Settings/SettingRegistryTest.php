@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Settings;
 
-use App\Settings\CoreSettingCatalogue;
-use App\Settings\Declarations\SettingGroup;
-use App\Settings\Declarations\StringSetting;
-use App\Settings\Declarations\ToggleGroup;
-use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\Exceptions\SettingHandleUnknown;
-use App\Settings\Setting\SettingRegistry;
+use App\Deprecated\Settings\CoreSettingCatalogue;
+use App\Deprecated\Settings\Declarations\SettingGroup;
+use App\Deprecated\Settings\Declarations\StringSetting;
+use App\Deprecated\Settings\Declarations\ToggleGroup;
+use App\Deprecated\Settings\Exceptions\SettingDeclarationInvalid;
+use App\Deprecated\Settings\Exceptions\SettingHandleUnknown;
+use App\Deprecated\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\SettingDeclaration\GreetingDefinition;
 use Tests\Fixtures\Settings\SettingsList;
 use Tests\Deprecated\TestCase;

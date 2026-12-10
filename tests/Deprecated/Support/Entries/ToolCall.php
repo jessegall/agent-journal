@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries;
 
-use App\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\Command;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Bus\ExpectedCommand;

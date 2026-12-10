@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Sessions\Support\StartProfileKey;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use Inertia\Testing\AssertableInertia;

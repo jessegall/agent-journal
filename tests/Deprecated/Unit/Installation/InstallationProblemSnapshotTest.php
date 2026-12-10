@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Installation;
 
-use App\Installation\Dtos\InstallationProblemSnapshot;
-use App\Installation\Enums\InstallationFaultCode;
-use App\Installation\Enums\InstallationServiceType;
-use App\Installation\Exceptions\InvalidInstallationSnapshot;
+use App\Deprecated\Installation\Dtos\InstallationProblemSnapshot;
+use App\Deprecated\Installation\Enums\InstallationFaultCode;
+use App\Deprecated\Installation\Enums\InstallationServiceType;
+use App\Deprecated\Installation\Exceptions\InvalidInstallationSnapshot;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\TestCase;

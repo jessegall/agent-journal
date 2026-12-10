@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Support\CommandRegistry;
+use App\Deprecated\Support\CommandRegistry;
 
 /**
  * Every command the booted journal registers, each with the one test file it has: for core's

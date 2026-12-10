@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Engine;
 
-use App\Access\Dtos\FrameGrant;
-use App\Actors\ActorReference;
-use App\Actors\ActorStore;
-use App\Actors\SystemActor;
-use App\States\Data\StackTarget;
-use App\States\Engine\Engine\EngineAccess;
-use App\States\Engine\Exceptions\EngineAccessRefused;
+use App\Deprecated\Access\Dtos\FrameGrant;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Actors\SystemActor;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Engine\Engine\EngineAccess;
+use App\Deprecated\States\Engine\Exceptions\EngineAccessRefused;
 use PHPUnit\Framework\TestCase;
 use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
 

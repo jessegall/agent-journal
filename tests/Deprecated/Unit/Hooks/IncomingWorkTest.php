@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Hooks;
 
-use App\States\Exceptions\IncomingWorkFailed;
-use App\States\Exceptions\IncomingWorkRepeated;
-use App\States\IncomingWorkRegistry;
+use App\Deprecated\States\Exceptions\IncomingWorkFailed;
+use App\Deprecated\States\Exceptions\IncomingWorkRepeated;
+use App\Deprecated\States\IncomingWorkRegistry;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Domains\Reviews\Work\ReviewInbox;
 use Tests\Fixtures\Hooks\FailingIncomingWork;

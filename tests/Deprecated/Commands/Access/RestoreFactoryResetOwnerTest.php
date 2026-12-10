@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Access;
 
-use App\Access\Commands\RestoreFactoryResetOwner\RestoreFactoryResetOwnerCommand;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Resolvers\Access\UserResolver;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Access\Commands\RestoreFactoryResetOwner\RestoreFactoryResetOwnerCommand;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Resolvers\Access\UserResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\CommitsHookRecords;

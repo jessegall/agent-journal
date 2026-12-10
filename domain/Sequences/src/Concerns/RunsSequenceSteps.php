@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Concerns;
 
-use App\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\Command;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;

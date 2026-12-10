@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Http\Requests\Agents\StartAgentRequest;
 use Illuminate\Http\RedirectResponse;

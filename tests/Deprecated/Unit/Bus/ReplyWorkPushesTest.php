@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Bus;
 
-use App\Bus\Enums\ResultSlot;
-use App\Bus\EventUnit;
-use App\Bus\Results\ResultFrame;
-use App\Bus\Results\ResultWork;
-use App\States\AgentState;
+use App\Deprecated\Bus\Enums\ResultSlot;
+use App\Deprecated\Bus\EventUnit;
+use App\Deprecated\Bus\Results\ResultFrame;
+use App\Deprecated\Bus\Results\ResultWork;
+use App\Deprecated\States\AgentState;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Answers\MockOrigin;
 use Tests\Fixtures\Bus\Answers\RecordingStatePushOwner;

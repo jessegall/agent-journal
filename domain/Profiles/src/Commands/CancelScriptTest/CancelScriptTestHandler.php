@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\CancelScriptTest;
 
-use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
 use Domain\Scripts\Exceptions\ScriptInputRefused;

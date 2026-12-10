@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
-use App\Settings\Data\SettingsChange;
-use App\Settings\Dtos\GroupReference;
-use App\Settings\Enums\SettingsOutcome;
+use App\Deprecated\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
+use App\Deprecated\Settings\Data\SettingsChange;
+use App\Deprecated\Settings\Dtos\GroupReference;
+use App\Deprecated\Settings\Enums\SettingsOutcome;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

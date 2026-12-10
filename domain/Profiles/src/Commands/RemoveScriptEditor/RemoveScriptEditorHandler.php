@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RemoveScriptEditor;
 
-use App\Models\Support\JournalModel;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;

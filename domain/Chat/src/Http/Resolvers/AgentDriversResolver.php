@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
-use App\Drivers\DriverKey;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

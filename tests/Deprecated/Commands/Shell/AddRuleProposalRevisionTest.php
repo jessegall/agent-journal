@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Actors\ActorReference;
-use App\Shell\Commands\AddRuleProposalRevision\AddRuleProposalRevisionCommand;
-use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
-use App\Shell\Models\RuleProposal;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Shell\Commands\AddRuleProposalRevision\AddRuleProposalRevisionCommand;
+use App\Deprecated\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
+use App\Deprecated\Shell\Models\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

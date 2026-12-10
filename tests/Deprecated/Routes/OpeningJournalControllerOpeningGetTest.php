@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes;
 
-use App\Http\Pages\Login\OpeningJournalPage;
-use App\Http\Responses\Access\SignedInResponse;
+use App\Deprecated\Http\Pages\Login\OpeningJournalPage;
+use App\Deprecated\Http\Responses\Access\SignedInResponse;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

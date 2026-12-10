@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileKeySelection;
 use Domain\Profiles\Models\Profile;
 use PhpOption\Option;

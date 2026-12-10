@@ -6,10 +6,10 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\IdList;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Models\SegmentRun;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;

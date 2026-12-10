@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Support;
 
-use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
+use App\Deprecated\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Engine\Reflection\Reflector;
 use Error;

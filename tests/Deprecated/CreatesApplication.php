@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated;
 
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Tests\Deprecated\Support\HookDatabase;

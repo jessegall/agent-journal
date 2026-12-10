@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Accounts\AccountList;
-use App\Accounts\Models\Account;
-use App\Accounts\Resources\AccountResource;
-use App\Drivers\DriverKey;
-use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
+use App\Deprecated\Accounts\AccountList;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Accounts\Resources\AccountResource;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Http\Resolvers\Accounts\LabelledAccountsResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;

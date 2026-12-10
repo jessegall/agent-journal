@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Installation;
 
-use App\Installation\AppContext;
-use App\Installation\Exceptions\InstallationAddressInvalid;
+use App\Deprecated\Installation\AppContext;
+use App\Deprecated\Installation\Exceptions\InstallationAddressInvalid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Installation\FixedVersion;

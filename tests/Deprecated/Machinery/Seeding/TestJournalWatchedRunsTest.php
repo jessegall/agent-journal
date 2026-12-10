@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Processes\Commands\StartProcess\StartProcessCommand;
-use App\Processes\Enums\RunOrigin;
-use App\Processes\Events\ProcessRunConsumed;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Enums\ShellCommandGroup;
-use App\States\StackTransaction;
+use App\Deprecated\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Deprecated\Processes\Enums\RunOrigin;
+use App\Deprecated\Processes\Events\ProcessRunConsumed;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\States\StackTransaction;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
-use App\Processes\Dtos\SegmentKey;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Contracts\CommandHandler;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\EntryPath;
+use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\EntryPath;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Str;

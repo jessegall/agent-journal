@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\States;
 
-use App\States\AgentStack;
-use App\States\Data\StackTarget;
-use App\States\Exceptions\StackTooDeep;
-use App\States\StartPayloads\OutputStart;
-use App\States\StartPayloads\StopHoldStart;
-use App\States\StateBuilder;
-use App\States\StopHoldState;
+use App\Deprecated\States\AgentStack;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Exceptions\StackTooDeep;
+use App\Deprecated\States\StartPayloads\OutputStart;
+use App\Deprecated\States\StartPayloads\StopHoldStart;
+use App\Deprecated\States\StateBuilder;
+use App\Deprecated\States\StopHoldState;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

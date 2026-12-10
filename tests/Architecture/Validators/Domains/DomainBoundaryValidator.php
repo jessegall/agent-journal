@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Domains\DomainRegistry;
+use App\Deprecated\Domains\DomainRegistry;
 use Domain\Plans\Support\PhaseTiming;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;

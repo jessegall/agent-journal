@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Connections;
 
-use App\Projects\Commands\ReattachProjectFolder\ReattachProjectFolderCommand;
+use App\Deprecated\Projects\Commands\ReattachProjectFolder\ReattachProjectFolderCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

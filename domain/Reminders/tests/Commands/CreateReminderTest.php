@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Commands;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Enums\ReminderStatus;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ReadShownMessages;
 
-use App\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Attributes\Atomic;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;

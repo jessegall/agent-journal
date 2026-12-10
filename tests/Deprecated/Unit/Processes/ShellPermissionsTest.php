@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Sessions\Data\ProcessGrant;
-use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\ShellPattern;
-use App\Shell\Data\ShellPatternSet;
-use App\Shell\Dtos\ShellPermission;
-use App\Shell\Enums\ShellClass;
+use App\Deprecated\Sessions\Data\ProcessGrant;
+use App\Deprecated\Shell\Data\ShellClassSet;
+use App\Deprecated\Shell\Data\ShellPattern;
+use App\Deprecated\Shell\Data\ShellPatternSet;
+use App\Deprecated\Shell\Dtos\ShellPermission;
+use App\Deprecated\Shell\Enums\ShellClass;
 use Tests\Deprecated\TestCase;
 
 /**

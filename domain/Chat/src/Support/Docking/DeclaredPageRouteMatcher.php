@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Navigation\Contracts\AddressRouteMatcher;
-use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\Contracts\AddressRouteMatcher;
+use App\Deprecated\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use Domain\Chat\Support\Cards\DestinationArgument;
 use Domain\Chat\Support\Cards\DockDestination;
 use Illuminate\Routing\Route;

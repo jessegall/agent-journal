@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Settings;
 
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandBus;
-use App\Records\Models\SettingsRecord;
-use App\Settings\Data\SettingsChange;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Records\Models\SettingsRecord;
+use App\Deprecated\Settings\Data\SettingsChange;
 use Closure;
 use PhpOption\Option;
 use Throwable;

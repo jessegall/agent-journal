@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Skills;
 
-use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
+use App\Deprecated\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

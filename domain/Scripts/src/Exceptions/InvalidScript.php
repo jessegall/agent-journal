@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Exceptions;
 
-use App\Bus\Contracts\CommandRefusal;
+use App\Deprecated\Bus\Contracts\CommandRefusal;
 use Domain\Scripts\Data\ScriptDiagnostic;
 use RuntimeException;
 

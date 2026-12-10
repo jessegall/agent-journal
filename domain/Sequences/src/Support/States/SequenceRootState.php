@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support\States;
 
-use App\States\Attributes\StateType;
-use App\States\Contracts\StateBuilder;
-use App\States\Decisions\WorkPush;
-use App\States\Enums\PushMode;
-use App\States\SessionRootState;
-use App\States\StartPayloads\SessionStart;
+use App\Deprecated\States\Attributes\StateType;
+use App\Deprecated\States\Contracts\StateBuilder;
+use App\Deprecated\States\Decisions\WorkPush;
+use App\Deprecated\States\Enums\PushMode;
+use App\Deprecated\States\SessionRootState;
+use App\Deprecated\States\StartPayloads\SessionStart;
 use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceRunResolver;

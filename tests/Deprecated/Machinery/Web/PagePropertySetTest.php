@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Exceptions\DuplicatePageProperty;
-use App\Http\PagePropertySet;
+use App\Deprecated\Http\ChildPages\ChildPageRegistry;
+use App\Deprecated\Http\Exceptions\DuplicatePageProperty;
+use App\Deprecated\Http\PagePropertySet;
 use Tests\Fixtures\PageProperties\NotesPage;
 use Tests\Fixtures\PageProperties\NotesPanel;
 use Tests\Fixtures\PageProperties\TagsPanel;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Records;
 
-use App\Http\Middleware\Support\RecordRequest;
-use App\Http\Models\RequestLogEntry;
-use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Projects\Models\ProjectExportAttempt;
-use App\Records\Commands\PruneModels\PruneModelsCommand;
-use App\Shell\Models\ShellReceipt;
-use App\Support\ReceiptRetention;
+use App\Deprecated\Http\Middleware\Support\RecordRequest;
+use App\Deprecated\Http\Models\RequestLogEntry;
+use App\Deprecated\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Deprecated\Projects\Models\ProjectExportAttempt;
+use App\Deprecated\Records\Commands\PruneModels\PruneModelsCommand;
+use App\Deprecated\Shell\Models\ShellReceipt;
+use App\Deprecated\Support\ReceiptRetention;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

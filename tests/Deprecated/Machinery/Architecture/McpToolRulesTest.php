@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\Command;
-use App\Mcp\Resources\JournalResource;
-use App\Mcp\Tools\JournalReadTool;
-use App\Mcp\Tools\JournalWriteTool;
-use App\Skills\Contracts\Work\StackTransactionRunner;
-use App\States\Contracts\Work\StackEditor;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Mcp\Resources\JournalResource;
+use App\Deprecated\Mcp\Tools\JournalReadTool;
+use App\Deprecated\Mcp\Tools\JournalWriteTool;
+use App\Deprecated\Skills\Contracts\Work\StackTransactionRunner;
+use App\Deprecated\States\Contracts\Work\StackEditor;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
@@ -82,8 +82,8 @@ final class McpToolRulesTest extends TestCase
     {
         $this->assertSame(
             [
-                ['tests/Deprecated/Fixtures/Mcp/Leaky/LeakyReadTool.php:8', 'App\Mcp\Models\RetainedPage'],
-                ['tests/Deprecated/Fixtures/Mcp/Leaky/LeakyReadTool.php:21', 'App\Mcp\Models\RetainedPage'],
+                ['tests/Deprecated/Fixtures/Mcp/Leaky/LeakyReadTool.php:8', 'App\Deprecated\Mcp\Models\RetainedPage'],
+                ['tests/Deprecated/Fixtures/Mcp/Leaky/LeakyReadTool.php:21', 'App\Deprecated\Mcp\Models\RetainedPage'],
             ],
             $this->forbiddenUsesIn(DomainFileReader::in([base_path('tests/Deprecated/Fixtures/Mcp/Leaky')])),
         );

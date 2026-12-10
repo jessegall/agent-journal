@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Casts\StringValueCast;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Casts\StringValueCast;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Resources\ProfileRevisionRetirementResource;

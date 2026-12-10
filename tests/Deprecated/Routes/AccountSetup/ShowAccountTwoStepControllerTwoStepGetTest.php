@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\AccountSetup;
 
-use App\Http\Pages\Accounts\Setup\AccountTwoStepPage;
+use App\Deprecated\Http\Pages\Accounts\Setup\AccountTwoStepPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

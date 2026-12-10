@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use App\Bus\Dtos\TransactionSetup;
-use App\Bus\Enums\TransactionIsolation;
-use App\Bus\EventUnitLifecycle;
-use App\Bus\ListenerRegistry;
-use App\Bus\Results\AfterCommit;
-use App\Bus\Results\ResultFrameFactory;
+use App\Deprecated\Bus\Dtos\TransactionSetup;
+use App\Deprecated\Bus\Enums\TransactionIsolation;
+use App\Deprecated\Bus\EventUnitLifecycle;
+use App\Deprecated\Bus\ListenerRegistry;
+use App\Deprecated\Bus\Results\AfterCommit;
+use App\Deprecated\Bus\Results\ResultFrameFactory;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;

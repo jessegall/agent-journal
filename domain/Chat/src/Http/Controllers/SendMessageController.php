@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\RequestKey;
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\RequestKey;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Data\MessageInput;
 use Illuminate\Http\RedirectResponse;

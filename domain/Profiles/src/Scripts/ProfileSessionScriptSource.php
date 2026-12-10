@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Scripts;
 
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;

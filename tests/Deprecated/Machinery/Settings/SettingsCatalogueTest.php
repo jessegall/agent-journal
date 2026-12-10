@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Settings;
 
-use App\Domains\DomainRegistry;
-use App\Settings\Contracts\SettingsCatalogue;
-use App\Settings\Exceptions\SettingsOwnerUnknown;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Settings\Contracts\SettingsCatalogue;
+use App\Deprecated\Settings\Exceptions\SettingsOwnerUnknown;
 use Tests\Deprecated\Support\CountsQueries;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
@@ -18,7 +18,7 @@ use Tests\Deprecated\TestCase;
  * its type, constraints, default and stored value, invalid stored values marked so they can be reset, and nobody else
  * sees any of it.
  */
-#[TestsMachinery(\App\Settings\Setting\SettingsCatalogue::class)]
+#[TestsMachinery(\App\Deprecated\Settings\Setting\SettingsCatalogue::class)]
 final class SettingsCatalogueTest extends TestCase
 {
     use CountsQueries;

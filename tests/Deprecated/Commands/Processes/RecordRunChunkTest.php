@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Exceptions\ChunkRefused;
-use App\Processes\Exceptions\OutputStorageFailed;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Exceptions\ChunkRefused;
+use App\Deprecated\Processes\Exceptions\OutputStorageFailed;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\File;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

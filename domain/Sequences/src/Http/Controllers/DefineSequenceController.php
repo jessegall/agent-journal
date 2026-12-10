@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
 use Domain\Sequences\Http\Resolvers\SequenceOwnerResolver;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Domains;
 
-use App\Domains\DomainRegistry;
-use App\Domains\Exceptions\DomainCycle;
-use App\Domains\Exceptions\DomainListedTwice;
-use App\Domains\Exceptions\DomainNotFound;
-use App\Domains\Exceptions\DomainRequiresItself;
-use App\Domains\Exceptions\NotADomain;
-use App\Domains\Exceptions\RequiredDomainMissing;
-use App\Domains\Exceptions\RequiredDomainTwice;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Domains\Exceptions\DomainCycle;
+use App\Deprecated\Domains\Exceptions\DomainListedTwice;
+use App\Deprecated\Domains\Exceptions\DomainNotFound;
+use App\Deprecated\Domains\Exceptions\DomainRequiresItself;
+use App\Deprecated\Domains\Exceptions\NotADomain;
+use App\Deprecated\Domains\Exceptions\RequiredDomainMissing;
+use App\Deprecated\Domains\Exceptions\RequiredDomainTwice;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\ClassRequiring\ClassRequiringDomain;
 use Tests\Fixtures\Domains\DoubleRequiring\DoubleRequiringDomain;

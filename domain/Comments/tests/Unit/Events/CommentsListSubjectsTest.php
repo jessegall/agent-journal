@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Unit\Events;
 
-use App\Http\Enums\PageData;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Tests\TestCase;
 use Tests\Deprecated\Support\Assertions\AssertsListSubjects;

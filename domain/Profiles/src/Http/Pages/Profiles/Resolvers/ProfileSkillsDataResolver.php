@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
-use App\Http\View\Skills\SkillItemBuilder;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\View\Skills\SkillItemBuilder;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Domain\Profiles\Data\GivenSkill;
 use Domain\Profiles\Data\ProfileSkillList;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Access\Dtos\StartProfileAuthority;
+use App\Deprecated\Access\Dtos\StartProfileAuthority;
 use App\Agents\Models\Agent;
-use App\Sessions\Contracts\AgentProfileReader;
+use App\Deprecated\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Container;
 
 /**

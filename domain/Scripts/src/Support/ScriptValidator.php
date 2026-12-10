@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Domains\ScriptCatalogue;
 use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;
 use Domain\Scripts\Data\ScriptRange;
 use Domain\Scripts\Data\ScriptSource;

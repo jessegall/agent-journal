@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Actors\ActorReference;
-use App\Http\Enums\PageData;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\LeaveDepartingChats\LeaveDepartingChatsCommand;
 use Domain\Chat\Events\ChatMembersChanged;

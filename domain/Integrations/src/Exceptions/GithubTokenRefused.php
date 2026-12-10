@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Exceptions;
 
-use App\Http\Responses\PlainTextResponse;
-use App\Notifications\Contracts\Refusals\FieldRefusal;
+use App\Deprecated\Http\Responses\PlainTextResponse;
+use App\Deprecated\Notifications\Contracts\Refusals\FieldRefusal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use RuntimeException;

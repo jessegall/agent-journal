@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Skills;
 
-use App\Http\Layouts\Skills\SkillsPageLayout;
-use App\Skills\Shipped\JournalSkill;
+use App\Deprecated\Http\Layouts\Skills\SkillsPageLayout;
+use App\Deprecated\Skills\Shipped\JournalSkill;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support\Seeding;
 
 use App\Agents\Models\AgentStackRecord;
-use App\States\AgentStack;
-use App\States\AgentState;
-use App\States\Contracts\FrameFactory;
-use App\States\Data\StackTarget;
-use App\States\Frames\Frame;
-use App\States\StackRestorer;
+use App\Deprecated\States\AgentStack;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\FrameFactory;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Frames\Frame;
+use App\Deprecated\States\StackRestorer;
 use Illuminate\Contracts\Foundation\Application;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 

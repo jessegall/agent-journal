@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
-use App\Shell\Data\RuleExample;
-use App\Shell\Data\ShellClassSet;
-use App\Shell\Enums\ProposalStatus;
-use App\Shell\Enums\ShellClass;
-use App\Shell\Exceptions\DeclarationInvalid;
-use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\RuleProposal;
-use App\Shell\Models\RuleRevision;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
+use App\Deprecated\Shell\Data\RuleExample;
+use App\Deprecated\Shell\Data\ShellClassSet;
+use App\Deprecated\Shell\Enums\ProposalStatus;
+use App\Deprecated\Shell\Enums\ShellClass;
+use App\Deprecated\Shell\Exceptions\DeclarationInvalid;
+use App\Deprecated\Shell\Models\ClassificationRule;
+use App\Deprecated\Shell\Models\RuleProposal;
+use App\Deprecated\Shell\Models\RuleRevision;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

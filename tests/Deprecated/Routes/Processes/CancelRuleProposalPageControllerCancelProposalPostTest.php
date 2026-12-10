@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
+use App\Deprecated\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

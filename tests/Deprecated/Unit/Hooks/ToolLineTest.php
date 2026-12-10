@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Hooks;
 
-use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\AccessOperationDeclaration;
+use App\Deprecated\Access\Data\ResourceRequest;
+use App\Deprecated\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Dtos\ShownShellLine;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Inputs\Dtos\FileChange;
 use App\Agents\Inputs\Dtos\FileChangeList;
-use App\Shell\Enums\ShellAccess;
-use App\Support\Files\Enums\FileOperation;
+use App\Deprecated\Shell\Enums\ShellAccess;
+use App\Deprecated\Support\Files\Enums\FileOperation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\TestCase;
 

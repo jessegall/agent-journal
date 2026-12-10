@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Bus;
 
-use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Deprecated\Bus\Exceptions\CommittedFactListenerFailed;
 use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;

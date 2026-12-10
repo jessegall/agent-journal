@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
-use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
-use App\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
 use Domain\Chat\ChatDomain;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

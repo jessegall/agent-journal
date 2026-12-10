@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\States\Contracts\Events\RecordedChange;
-use App\States\Data\ChangeOrigin;
+use App\Deprecated\States\Contracts\Events\RecordedChange;
+use App\Deprecated\States\Data\ChangeOrigin;
 use Domain\Chat\Contracts\ProcessCardEvent;
 use Domain\Chat\Enums\RunPresentation;
 

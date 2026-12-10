@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\EventUnitRefused;
-use App\Bus\Middleware\RecordRefusalReceipt;
-use App\Bus\RequestKey;
-use App\Mcp\Exceptions\OperationUnavailable;
-use App\Mcp\Support\OperationResolver;
-use App\Shell\Enums\ReceiptStatus;
-use App\Shell\Exceptions\RefusalReplayed;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Exceptions\EventUnitRefused;
+use App\Deprecated\Bus\Middleware\RecordRefusalReceipt;
+use App\Deprecated\Bus\RequestKey;
+use App\Deprecated\Mcp\Exceptions\OperationUnavailable;
+use App\Deprecated\Mcp\Support\OperationResolver;
+use App\Deprecated\Shell\Enums\ReceiptStatus;
+use App\Deprecated\Shell\Exceptions\RefusalReplayed;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote\IgnoreFailedNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;

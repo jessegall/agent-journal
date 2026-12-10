@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Files\Enums\RootFolderExemption;
+use App\Deprecated\Support\Files\Enums\RootFolderExemption;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
@@ -21,17 +21,17 @@ final readonly class DirectFileAccess
      * The Files area's code that touches the disk, behind the Files contract.
      */
     public const array FILES_AREA = [
-        'app/Support/Files/Enums/EntryType.php',
-        'app/Providers/FilesServiceProvider.php',
-        'app/Support/Files/ClosedFolderList.php',
-        'app/Support/ProjectCode.php',
-        'app/Support/Files/FileContentCache.php',
-        'app/Support/Files/FileService.php',
-        'app/Support/Files/FileWriter.php',
-        'app/Support/Files/FolderWalker.php',
-        'app/Support/Files/PathConfinement.php',
-        'app/Support/Files/RootFolderPathReader.php',
-        'app/Support/Files/Dtos/FileStat.php',
+        'app/Deprecated/Support/Files/Enums/EntryType.php',
+        'app/Deprecated/Providers/FilesServiceProvider.php',
+        'app/Deprecated/Support/Files/ClosedFolderList.php',
+        'app/Deprecated/Support/ProjectCode.php',
+        'app/Deprecated/Support/Files/FileContentCache.php',
+        'app/Deprecated/Support/Files/FileService.php',
+        'app/Deprecated/Support/Files/FileWriter.php',
+        'app/Deprecated/Support/Files/FolderWalker.php',
+        'app/Deprecated/Support/Files/PathConfinement.php',
+        'app/Deprecated/Support/Files/RootFolderPathReader.php',
+        'app/Deprecated/Support/Files/Dtos/FileStat.php',
     ];
 
     /**

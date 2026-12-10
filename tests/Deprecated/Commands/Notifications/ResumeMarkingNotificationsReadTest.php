@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Notifications;
 
-use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadHandler;
-use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
-use App\Notifications\Commands\ResumeMarkingNotificationsRead\ResumeMarkingNotificationsReadCommand;
-use App\Notifications\Dtos\NotificationWatermark;
-use App\Notifications\Jobs\ContinueMarkingNotificationsRead;
+use App\Deprecated\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadHandler;
+use App\Deprecated\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Deprecated\Notifications\Commands\ResumeMarkingNotificationsRead\ResumeMarkingNotificationsReadCommand;
+use App\Deprecated\Notifications\Dtos\NotificationWatermark;
+use App\Deprecated\Notifications\Jobs\ContinueMarkingNotificationsRead;
 use Closure;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

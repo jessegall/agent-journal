@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Console\Commands;
 
-use App\Bus\ConsoleOwner;
-use App\Bus\Contracts\CommandBus;
-use App\Sessions\Support\StartProfileKey;
-use App\Shell\Attributes\DecodesAnyJson;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Exceptions\FileMissing;
-use App\Support\Files\Exceptions\FileUnreadable;
+use App\Deprecated\Bus\ConsoleOwner;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Shell\Attributes\DecodesAnyJson;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Exceptions\FileMissing;
+use App\Deprecated\Support\Files\Exceptions\FileUnreadable;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;

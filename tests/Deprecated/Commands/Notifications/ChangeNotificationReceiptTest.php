@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Notifications;
 
-use App\Notifications\Commands\ChangeNotificationReceipt\ChangeNotificationReceiptCommand;
-use App\Notifications\Enums\ReceiptChange;
+use App\Deprecated\Notifications\Commands\ChangeNotificationReceipt\ChangeNotificationReceiptCommand;
+use App\Deprecated\Notifications\Enums\ReceiptChange;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

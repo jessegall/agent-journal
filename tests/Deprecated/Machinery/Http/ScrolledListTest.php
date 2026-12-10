@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Http;
 
-use App\Http\Contracts\ScrollPageResolver;
-use App\Http\DelayedResolver;
-use App\Http\Responses\ScrolledList;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverContextStack;
+use App\Deprecated\Http\Contracts\ScrollPageResolver;
+use App\Deprecated\Http\DelayedResolver;
+use App\Deprecated\Http\Responses\ScrolledList;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverContextStack;
 use Inertia\ScrollMetadata;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

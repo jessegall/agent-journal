@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Text;
 
-use App\Mcp\Support\Text\TextPreview;
+use App\Deprecated\Mcp\Support\Text\TextPreview;
 use PHPUnit\Framework\TestCase;
 
 /**

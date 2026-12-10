@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Models\ProcessOutput;
-use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Enums\GenerationStatus;
-use App\Skills\Models\SkillGeneration;
+use App\Deprecated\Drivers\Hooks\Enums\ContextStartType;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Models\ProcessOutput;
+use App\Deprecated\Skills\Dtos\SectionDraft;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Enums\GenerationStatus;
+use App\Deprecated\Skills\Models\SkillGeneration;
 use Tests\Deprecated\Support\Agents\TestAgent;
 use Tests\Deprecated\Support\Agents\TestSession;
 use Tests\Deprecated\Support\CommitsHookRecords;

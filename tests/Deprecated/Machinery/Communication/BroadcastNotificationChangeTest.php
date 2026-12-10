@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Communication;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
-use App\Http\UserChannel;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Http\UserChannel;
 use App\Messages\Listeners\BroadcastNotificationChange;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;

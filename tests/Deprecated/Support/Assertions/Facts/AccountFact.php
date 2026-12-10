@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions\Facts;
 
-use App\Accounts\Models\Account;
+use App\Deprecated\Accounts\Models\Account;
 use Tests\Deprecated\Support\Assertions\Contracts\FactScope;
 
 /**

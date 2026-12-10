@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\MoveOutput\MoveOutputCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Exceptions\MoveRefused;
-use App\Processes\Models\ProcessRun;
-use App\States\AgentState;
-use App\States\Contracts\StateBuilder;
-use App\States\StartPayloads\OutputStart;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\MoveOutput\MoveOutputCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Exceptions\MoveRefused;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\StateBuilder;
+use App\Deprecated\States\StartPayloads\OutputStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

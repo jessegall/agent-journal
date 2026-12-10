@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Bus\JournalCommandDispatcher;
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
-use App\Projects\Commands\CreateProject\CreateProjectCommand;
-use App\Projects\Events\ProjectCreated;
-use App\Projects\Models\Project;
+use App\Deprecated\Bus\JournalCommandDispatcher;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Projects\Commands\CreateProject\CreateProjectCommand;
+use App\Deprecated\Projects\Events\ProjectCreated;
+use App\Deprecated\Projects\Models\Project;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

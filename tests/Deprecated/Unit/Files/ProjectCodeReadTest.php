@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Support\Exceptions\CodeReadOutsideProject;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\ProjectCode;
+use App\Deprecated\Support\Exceptions\CodeReadOutsideProject;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\ProjectCode;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 

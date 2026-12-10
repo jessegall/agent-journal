@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartChat;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 

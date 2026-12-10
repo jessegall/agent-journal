@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\TwoFactor;
 
-use App\Http\Pages\Login\AppCodeChallengePage;
+use App\Deprecated\Http\Pages\Login\AppCodeChallengePage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\States\Contracts\StateTypeCatalogue;
-use App\States\StateLoading\RegisteredStateType;
+use App\Deprecated\States\Contracts\StateTypeCatalogue;
+use App\Deprecated\States\StateLoading\RegisteredStateType;
 use App\Engine\Reflection\Reflector;
 
 /**

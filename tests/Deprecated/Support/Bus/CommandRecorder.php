@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support\Bus;
 
 use App\Bus\CommandAuthorizer;
-use App\Bus\CommandCall;
-use App\Bus\Contracts\CommandEnd;
-use App\Bus\Contracts\RequestKey;
-use App\Support\CommandRegistry;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\CommandCall;
+use App\Deprecated\Bus\Contracts\CommandEnd;
+use App\Deprecated\Bus\Contracts\RequestKey;
+use App\Deprecated\Support\CommandRegistry;
+use App\Deprecated\Support\Data\RecordIdentity;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\Reflector;
 use Closure;

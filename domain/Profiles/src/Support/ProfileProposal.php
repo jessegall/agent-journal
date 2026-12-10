@@ -6,7 +6,7 @@ namespace Domain\Profiles\Support;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Enums\ModelTier;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Dtos\ProfileConfiguration;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Dtos\ProposedPolicyOverride;

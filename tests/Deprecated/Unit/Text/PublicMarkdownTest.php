@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Text;
 
-use App\Support\MarkdownText;
+use App\Deprecated\Support\MarkdownText;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
-use App\Domains\DomainAvailability;
+use App\Deprecated\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
+use App\Deprecated\Domains\DomainAvailability;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;

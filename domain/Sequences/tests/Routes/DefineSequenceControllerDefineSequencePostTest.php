@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
-use App\Http\Middleware\Web\SelectProject;
+use App\Deprecated\Http\Middleware\Web\SelectProject;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;

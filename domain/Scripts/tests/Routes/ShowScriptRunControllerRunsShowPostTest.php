@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
-use App\Actors\ActorReference;
-use App\Sessions\Support\StartProfileKey;
-use App\States\Dtos\WorkReference;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\States\Dtos\WorkReference;
 use Domain\Scripts\Models\ScriptRun;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

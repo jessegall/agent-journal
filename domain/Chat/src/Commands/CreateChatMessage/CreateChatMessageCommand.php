@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChatMessage;
 
-use App\Actors\ActorReference;
-use App\Models\Support\Contracts\Identifiable;
-use App\Records\Contracts\AuthoredModel;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Models\Support\Contracts\Identifiable;
+use App\Deprecated\Records\Contracts\AuthoredModel;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 

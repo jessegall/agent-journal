@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\PageDataChanged;
-use App\Http\Models\RequestLogEntry;
-use App\Http\Pages\Settings\SettingsPage;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\PageDataChanged;
+use App\Deprecated\Http\Models\RequestLogEntry;
+use App\Deprecated\Http\Pages\Settings\SettingsPage;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;

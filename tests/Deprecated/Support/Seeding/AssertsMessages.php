@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
-use App\Notifications\Dtos\NotificationTarget;
-use App\Notifications\Enums\NotificationSourceType;
-use App\Notifications\Models\NotificationReceipt;
-use App\Notifications\Models\NotificationScope;
-use App\Notifications\NotificationScopeKeyFactory;
-use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Resolvers\Notifications\RecipientScopeResolver;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
+use App\Deprecated\Notifications\Dtos\NotificationTarget;
+use App\Deprecated\Notifications\Enums\NotificationSourceType;
+use App\Deprecated\Notifications\Models\NotificationReceipt;
+use App\Deprecated\Notifications\Models\NotificationScope;
+use App\Deprecated\Notifications\NotificationScopeKeyFactory;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Resolvers\Notifications\RecipientScopeResolver;
+use App\Deprecated\Support\Data\RecordIdentity;
 use PHPUnit\Framework\Assert;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 

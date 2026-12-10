@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\CreateAccount\CreateAccountCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Drivers\DriverKey;
-use App\Resolvers\Accounts\AccountResolver;
+use App\Deprecated\Accounts\Commands\CreateAccount\CreateAccountCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Resolvers\Accounts\AccountResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

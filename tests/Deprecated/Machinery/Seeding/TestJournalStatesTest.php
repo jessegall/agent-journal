@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Hooks\DriverCapability;
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Providers\DomainEventServiceProvider;
-use App\States\AgentState;
+use App\Deprecated\Drivers\Hooks\DriverCapability;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\Drivers\Hooks\Enums\RewriteSupport;
+use App\Deprecated\Providers\DomainEventServiceProvider;
+use App\Deprecated\States\AgentState;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;

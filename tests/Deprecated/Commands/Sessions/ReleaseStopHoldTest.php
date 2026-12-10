@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
-use App\States\Data\StackTarget;
-use App\States\StartPayloads\StopHoldStart;
-use App\States\StateBuilder;
-use App\States\StopHoldState;
+use App\Deprecated\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\StartPayloads\StopHoldStart;
+use App\Deprecated\States\StateBuilder;
+use App\Deprecated\States\StopHoldState;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Wire\Installation;
 
-use App\Installation\ComposeBudget;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Installation\ComposeBudget;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\Support\RefreshHookDatabase;

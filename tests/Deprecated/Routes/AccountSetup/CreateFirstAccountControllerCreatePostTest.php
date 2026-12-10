@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\AccountSetup;
 
-use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
-use App\Http\Data\AccountDraftData;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
+use App\Deprecated\Http\Data\AccountDraftData;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

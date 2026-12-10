@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Bus;
 
-use App\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\Command;
 use App\Engine\Reflection\Reflector;
 
 /**

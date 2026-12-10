@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Exceptions;
 
-use App\Bus\Contracts\CommandRefusal;
-use App\Support\Exceptions\Concerns\ThrowsLater;
+use App\Deprecated\Bus\Contracts\CommandRefusal;
+use App\Deprecated\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
 /**

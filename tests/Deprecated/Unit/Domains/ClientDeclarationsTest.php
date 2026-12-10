@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Domains;
 
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
-use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Declarations\SidebarGroup;
-use App\Http\Navigation\Exceptions\ClientKeyInvalid;
-use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Support\ClientDeclarationSet;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Http\Navigation\Declarations\SidebarGroup;
+use App\Deprecated\Http\Navigation\Exceptions\ClientKeyInvalid;
+use App\Deprecated\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
+use App\Deprecated\Support\ClientDeclarationSet;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\NavigationChildProvider;

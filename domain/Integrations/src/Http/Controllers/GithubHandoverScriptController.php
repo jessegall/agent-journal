@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Http\Responses\PlainTextResponse;
+use App\Deprecated\Http\Responses\PlainTextResponse;
 use Domain\Integrations\Http\Support\GithubHandoverScript;
 use Illuminate\Http\Response;
 use SensitiveParameter;

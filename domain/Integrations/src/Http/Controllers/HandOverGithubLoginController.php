@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Http\Responses\PlainTextResponse;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Http\Responses\PlainTextResponse;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Http\Requests\HandOverGithubLoginRequest;

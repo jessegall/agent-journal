@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Communication;
 
-use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
-use App\Notifications\Dtos\NotificationReceiptReference;
+use App\Deprecated\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Deprecated\Notifications\Dtos\NotificationReceiptReference;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

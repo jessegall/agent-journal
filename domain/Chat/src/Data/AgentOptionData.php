@@ -8,7 +8,7 @@ use App\Agents\Concerns\IncludesAgentSessionDisplay;
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\AgentAction;

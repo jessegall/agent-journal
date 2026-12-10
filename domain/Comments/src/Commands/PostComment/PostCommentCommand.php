@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Commands\PostComment;
 
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Comments\CommentCommand;
 use Domain\Comments\Dtos\Support\CommentPosition;
 

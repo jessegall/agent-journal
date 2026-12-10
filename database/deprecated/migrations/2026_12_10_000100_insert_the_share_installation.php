@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Sharing\Models\ShareInstallation;
+use App\Deprecated\Sharing\Models\ShareInstallation;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;

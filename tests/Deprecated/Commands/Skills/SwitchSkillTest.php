@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
-use App\Resolvers\Skills\DisabledSkillKeysResolver;
-use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
-use App\Skills\Enums\SkillSwitch;
-use App\Skills\Exceptions\SkillAlwaysOn;
-use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Models\DisabledSkill;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Resolvers\Skills\DisabledSkillKeysResolver;
+use App\Deprecated\Skills\Commands\SwitchSkill\SwitchSkillCommand;
+use App\Deprecated\Skills\Enums\SkillSwitch;
+use App\Deprecated\Skills\Exceptions\SkillAlwaysOn;
+use App\Deprecated\Skills\Exceptions\SkillMissing;
+use App\Deprecated\Skills\Models\DisabledSkill;
 use Illuminate\Support\Facades\Event;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

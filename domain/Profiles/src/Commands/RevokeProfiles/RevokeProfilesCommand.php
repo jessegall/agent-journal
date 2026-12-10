@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RevokeProfiles;
 
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\ProfileCommand;
 
 /**

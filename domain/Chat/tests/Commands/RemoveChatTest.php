@@ -6,9 +6,9 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\Jobs\StopDepartingSession;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Sessions\Jobs\StopDepartingSession;
 use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Jobs\FinishChatRemoval;

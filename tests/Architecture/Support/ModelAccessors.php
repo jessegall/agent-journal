@@ -275,7 +275,7 @@ final class ModelAccessors
 
             if (ModelSections::isAccessor($method) && str_contains($body, 'withoutObjectCaching')) {
                 $faults[] = "{$method->getStartLine()}\taccessor {$name} calls withoutObjectCaching, which "
-                    .'App\\Models\\Support\\Accessor already does';
+                    .'App\Deprecated\Models\Support\Accessor already does';
             }
 
             if (ModelSections::isAccessor($method) && self::readsRows($source, $class, $model, $method, [])) {
@@ -289,7 +289,7 @@ final class ModelAccessors
 
             if (ModelSections::isAccessor($method) && preg_match('/\bAttribute::(get|make|set)\(/', $body) === 1) {
                 $faults[] = "{$method->getStartLine()}\taccessor {$name} is built with Laravel's Attribute: build it with "
-                    .'App\\Models\\Support\\Accessor';
+                    .'App\Deprecated\Models\Support\Accessor';
             }
 
             $isReply = ModelSections::isAccessor($method) || (ModelSections::sectionOf($method, $body) === 'Getters' && ! ModelSections::returnsScalar($method));

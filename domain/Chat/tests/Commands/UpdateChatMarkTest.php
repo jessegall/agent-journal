@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Pages\Enums\Icon;
-use App\Processes\Enums\Tone;
-use App\Skills\Models\SkillReadEntry;
-use App\States\Data\ChangeOrigin;
-use App\States\Data\FactAddress;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Processes\Enums\Tone;
+use App\Deprecated\Skills\Models\SkillReadEntry;
+use App\Deprecated\States\Data\ChangeOrigin;
+use App\Deprecated\States\Data\FactAddress;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;

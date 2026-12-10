@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\AccountSetup;
 
-use App\Http\Pages\Accounts\Setup\AccountScanPage;
+use App\Deprecated\Http\Pages\Accounts\Setup\AccountScanPage;
 use Inertia\Testing\AssertableInertia;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

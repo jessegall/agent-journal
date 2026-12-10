@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Actors\ActorReference;
-use App\Bus\CommandCall;
-use App\Bus\Middleware\LinkCreatedRecord;
-use App\Records\Models\Link;
-use App\Shell\Enums\ShellCommandGroup;
-use App\Shell\Models\ShellCommandClassification;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\CommandCall;
+use App\Deprecated\Bus\Middleware\LinkCreatedRecord;
+use App\Deprecated\Records\Models\Link;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Shell\Models\ShellCommandClassification;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\RunChildDispatch\RunChildDispatchCommand;
 use Tests\Deprecated\Support\Bus\UsesRecordWrites;

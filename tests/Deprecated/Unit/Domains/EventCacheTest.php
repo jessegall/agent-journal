@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Domains;
 
-use App\Bus\Exceptions\InvalidListener;
-use App\Providers\DomainEventServiceProvider;
+use App\Deprecated\Bus\Exceptions\InvalidListener;
+use App\Deprecated\Providers\DomainEventServiceProvider;
 use Tests\Deprecated\Support\SetsEventCachePath;
 use Tests\Deprecated\TestCase;
 

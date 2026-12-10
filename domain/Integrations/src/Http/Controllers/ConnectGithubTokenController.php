@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;

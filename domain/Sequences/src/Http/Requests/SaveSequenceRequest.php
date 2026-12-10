@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests;
 
-use App\Http\Requests\Concerns\ParsesSelectedProject;
-use App\Http\Requests\DataFormRequest;
+use App\Deprecated\Http\Requests\Concerns\ParsesSelectedProject;
+use App\Deprecated\Http\Requests\DataFormRequest;
 use Domain\Sequences\Dtos\SequenceEdit;
 use Illuminate\Container\Attributes\Scoped;
 

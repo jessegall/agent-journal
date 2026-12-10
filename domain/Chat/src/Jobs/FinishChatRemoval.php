@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Jobs;
 
-use App\Bus\JournalCommandDispatcher;
+use App\Deprecated\Bus\JournalCommandDispatcher;
 use Domain\Chat\Commands\FinishChatRemoval\FinishChatRemovalCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;

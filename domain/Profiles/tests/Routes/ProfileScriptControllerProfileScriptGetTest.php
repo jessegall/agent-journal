@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Drivers\DriverService;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Drivers\DriverService;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use ArrayObject;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles\Script\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
 use Illuminate\Container\Attributes\Scoped;
 

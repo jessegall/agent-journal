@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\MarkContextStart;
 
-use App\Bus\Attributes\Atomic;
-use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Drivers\Hooks\Enums\ContextStartType;
 use App\Engine\Pages\Enums\Icon;
-use App\Processes\Enums\Tone;
-use App\States\Data\ChangeOrigin;
-use App\States\Data\FactAddress;
-use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Processes\Enums\Tone;
+use App\Deprecated\States\Data\ChangeOrigin;
+use App\Deprecated\States\Data\FactAddress;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;

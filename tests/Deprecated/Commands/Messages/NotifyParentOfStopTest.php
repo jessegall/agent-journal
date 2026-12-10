@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Messages;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;

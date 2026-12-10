@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Unit\Docking;
 
 use App\Engine\Pages\Enums\Icon;
-use App\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Enums\OutputStream;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Enums\ConsoleStream;

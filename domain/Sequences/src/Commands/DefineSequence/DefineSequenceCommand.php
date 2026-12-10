@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\DefineSequence;
 
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\ProjectTarget;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\ProjectTarget;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\SequenceCommand;
 

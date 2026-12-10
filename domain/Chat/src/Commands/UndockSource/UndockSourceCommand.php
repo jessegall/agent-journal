@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
-use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Models\Support\Contracts\Identifiable;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Models\Support\Contracts\Identifiable;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Support\Cards\DockIdentity;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Reflection;
 
-use App\Projects\Enums\ProjectFolderStatus;
+use App\Deprecated\Projects\Enums\ProjectFolderStatus;
 use App\Engine\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 

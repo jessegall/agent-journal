@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\States\Data\StackTarget;
+use App\Deprecated\States\Data\StackTarget;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 

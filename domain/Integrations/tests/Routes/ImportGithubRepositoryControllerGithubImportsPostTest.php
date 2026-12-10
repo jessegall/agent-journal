@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Tests\Deprecated\Support\DomainBoot;

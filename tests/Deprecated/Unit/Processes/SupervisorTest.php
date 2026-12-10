@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Enums\SegmentEndType;
-use App\Processes\Execution\SpawnedProcess;
+use App\Deprecated\Processes\Enums\SegmentEndType;
+use App\Deprecated\Processes\Execution\SpawnedProcess;
 use Tests\Deprecated\TestCase;
 
 /**

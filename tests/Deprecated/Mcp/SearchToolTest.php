@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\SearchTool;
+use App\Deprecated\Mcp\Tools\SearchTool;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
 use Tests\Deprecated\Support\Entries\ToolCall;

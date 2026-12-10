@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Deprecated\Drivers\Hooks\Enums\ContextStartType;
 use App\Engine\Pages\Enums\Icon;
 use Domain\Chat\Commands\MarkContextStart\MarkContextStartCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Resolvers;
 
-use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Support\Resolver\Enums\ReadLock;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\ContainerBuiltAgentReader;

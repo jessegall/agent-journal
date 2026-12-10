@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Support\Files\Dtos\Depth;
+use App\Deprecated\Support\Files\Dtos\Depth;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\TestCase;

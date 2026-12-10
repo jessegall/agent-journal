@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\OutputsReadTool;
-use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
-use App\Processes\Data\NumberedOutputRead;
-use App\Processes\Data\OutputTail;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessOutput;
+use App\Deprecated\Mcp\Tools\OutputsReadTool;
+use App\Deprecated\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
+use App\Deprecated\Processes\Data\NumberedOutputRead;
+use App\Deprecated\Processes\Data\OutputTail;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Models\ProcessOutput;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
 use Tests\Deprecated\Support\Entries\ToolCall;

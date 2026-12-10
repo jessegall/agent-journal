@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\ChildPages\ChildPagePropertyReader;
-use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Deprecated\Http\ChildPages\ChildPagePropertyReader;
+use App\Deprecated\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 use Inertia\Testing\AssertableInertia;

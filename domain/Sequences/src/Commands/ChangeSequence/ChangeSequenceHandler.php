@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\ChangeSequence;
 
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;

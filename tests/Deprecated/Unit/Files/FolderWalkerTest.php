@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Exceptions\FolderMissing;
-use App\Skills\Navigation\Exceptions\FilePathInvalid;
-use App\Support\Files\Dtos\Depth;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Dtos\FolderEntry;
-use App\Support\Files\Enums\EntryType;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\FolderWalker;
+use App\Deprecated\Skills\Exceptions\FolderMissing;
+use App\Deprecated\Skills\Navigation\Exceptions\FilePathInvalid;
+use App\Deprecated\Support\Files\Dtos\Depth;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Dtos\FolderEntry;
+use App\Deprecated\Support\Files\Enums\EntryType;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\FolderWalker;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Deprecated\TestCase;
 

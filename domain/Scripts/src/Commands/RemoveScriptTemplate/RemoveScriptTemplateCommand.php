@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\RemoveScriptTemplate;
 
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Scripts\ScriptCommand;
 
 /**

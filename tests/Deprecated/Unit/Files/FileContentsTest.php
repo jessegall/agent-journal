@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Dtos\FileStat;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\FileContentCache;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Dtos\FileStat;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\FileContentCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use JsonException;

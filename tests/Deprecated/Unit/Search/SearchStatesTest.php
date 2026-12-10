@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Search;
 
-use App\Actors\ActorReference;
-use App\Search\Dtos\SearchOwner;
-use App\Search\Enums\SearchSurface;
-use App\Search\Exceptions\SearchHandleRefused;
-use App\Search\Exceptions\SearchRestartRequired;
-use App\Search\Exceptions\SearchStateFull;
-use App\Search\SearchStateStore;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Search\Dtos\SearchOwner;
+use App\Deprecated\Search\Enums\SearchSurface;
+use App\Deprecated\Search\Exceptions\SearchHandleRefused;
+use App\Deprecated\Search\Exceptions\SearchRestartRequired;
+use App\Deprecated\Search\Exceptions\SearchStateFull;
+use App\Deprecated\Search\SearchStateStore;
 use Tests\Deprecated\TestCase;
 
 /**

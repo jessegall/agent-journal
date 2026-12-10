@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Engine;
 
-use App\States\Engine\Engine\EnginePass;
+use App\Deprecated\States\Engine\Engine\EnginePass;
 
 /**
  * Runs work inside one engine pass, with the fresh scope a pass of the ticker gives it.

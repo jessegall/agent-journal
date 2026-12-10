@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Bus;
 
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Dtos\GuardedReply;
-use App\States\Engine\Enums\CommandOriginStatus;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\GuardedCommandBus;
+use App\Deprecated\Bus\Dtos\GuardedReply;
+use App\Deprecated\States\Engine\Enums\CommandOriginStatus;
 use Closure;
 use PhpOption\Option;
 use Tests\Deprecated\Support\Exceptions\BusUsedInUnitTest;

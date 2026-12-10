@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support\Rehearsal;
 
-use App\Access\Data\SessionAuthorization;
-use App\Bus\Contracts\Command;
-use App\Domains\ScriptCatalogue;
-use App\Support\CommandRegistry;
+use App\Deprecated\Access\Data\SessionAuthorization;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Domains\ScriptCatalogue;
+use App\Deprecated\Support\CommandRegistry;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;

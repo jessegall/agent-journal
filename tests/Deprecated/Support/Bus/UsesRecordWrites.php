@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Bus;
 
-use App\Actors\ActorReference;
-use App\Bus\CommandCall;
-use App\Bus\CommandScope;
-use App\Bus\MiddlewareDeclaration;
-use App\Projects\Models\Project;
-use App\Records\Contracts\RecordRegistry;
-use App\Shell\Enums\ShellCommandGroup;
-use App\Shell\Models\ShellCommandClassification;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\CommandCall;
+use App\Deprecated\Bus\CommandScope;
+use App\Deprecated\Bus\MiddlewareDeclaration;
+use App\Deprecated\Projects\Models\Project;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Shell\Models\ShellCommandClassification;
 use Closure;
 use Tests\Fixtures\Modules\Notes\Middleware\WriteRecord;
 use Tests\Deprecated\Support\CommitsHookRecords;

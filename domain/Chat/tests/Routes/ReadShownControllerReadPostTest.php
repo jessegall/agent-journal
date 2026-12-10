@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
-use App\Support\IdList;
+use App\Deprecated\Support\IdList;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;

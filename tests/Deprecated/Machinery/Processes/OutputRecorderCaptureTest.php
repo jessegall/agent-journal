@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Processes\Dtos\SegmentEnd;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Exceptions\OutputStorageFailed;
-use App\Processes\ManifestValidator;
-use App\Processes\Models\OutputChunk;
-use App\Processes\Models\SegmentRun;
-use App\Processes\OutputRecorder;
+use App\Deprecated\Processes\Dtos\SegmentEnd;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\CaptureStatus;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Exceptions\OutputStorageFailed;
+use App\Deprecated\Processes\ManifestValidator;
+use App\Deprecated\Processes\Models\OutputChunk;
+use App\Deprecated\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Processes\ProcessOutputDisk;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\MessageReadTool;
+use App\Deprecated\Mcp\Tools\MessageReadTool;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\ShownMessage;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;

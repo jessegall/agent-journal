@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Layouts\Profiles;
 
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
-use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
 use App\Engine\Pages\Enums\Icon;
-use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

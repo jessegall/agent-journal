@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\IntegrationsDomain;

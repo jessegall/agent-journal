@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Seeder;

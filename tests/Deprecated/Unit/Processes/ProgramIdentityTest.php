@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
-use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Dtos\ProgramIdentity;
-use App\Processes\Enums\ShellDialect;
-use App\Shell\Data\ProgramSpelling;
-use App\Shell\Dtos\UnresolvedFact;
-use App\Shell\Enums\UnresolvedType;
-use App\Shell\ProgramNameNormalizer;
+use App\Deprecated\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
+use App\Deprecated\Bus\Pipelines\Support\PipelineRunner;
+use App\Deprecated\Processes\Dtos\ProgramIdentity;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Shell\Data\ProgramSpelling;
+use App\Deprecated\Shell\Dtos\UnresolvedFact;
+use App\Deprecated\Shell\Enums\UnresolvedType;
+use App\Deprecated\Shell\ProgramNameNormalizer;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Support\Syntax\TreeParser;
+use App\Deprecated\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Tests\Deprecated\TestCase;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
-use App\Records\Models\NumberGroup;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\PaginatorResolver;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Records\Models\NumberGroup;
+use App\Deprecated\Support\Resolver\Delegates\CollectionResolver;
+use App\Deprecated\Support\Resolver\Delegates\OneResolver;
+use App\Deprecated\Support\Resolver\Delegates\OptionResolver;
+use App\Deprecated\Support\Resolver\Delegates\PaginatorResolver;
+use App\Deprecated\Support\Resolver\Enums\ReadLock;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;

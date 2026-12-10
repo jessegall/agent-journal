@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Skills;
 
-use App\Models\Support\JournalBuilder;
-use App\Skills\Models\SkillReadEntry;
-use App\Support\Resolver\Contracts\RecordScope;
+use App\Deprecated\Models\Support\JournalBuilder;
+use App\Deprecated\Skills\Models\SkillReadEntry;
+use App\Deprecated\Support\Resolver\Contracts\RecordScope;
 use Illuminate\Database\Eloquent\Model;
 
 /**

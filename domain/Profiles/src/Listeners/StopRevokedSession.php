@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Listeners;
 
-use App\Bus\Contracts\Events\Listener;
-use App\Bus\JournalCommandDispatcher;
-use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
+use App\Deprecated\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\JournalCommandDispatcher;
+use App\Deprecated\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 
 /**

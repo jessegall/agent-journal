@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Drivers\DriverKey;
-use App\Drivers\DriverService;
-use App\Drivers\Scenario\ScenarioDriver;
+use App\Deprecated\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Drivers\DriverService;
+use App\Deprecated\Drivers\Scenario\ScenarioDriver;
 use Illuminate\Database\Seeder;
 
 /**

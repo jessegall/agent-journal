@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Hooks;
 
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\States\Decisions\Exceptions\NoRefusalReason;
-use App\States\Decisions\Exceptions\NoReplacementLine;
-use App\States\Decisions\Refused;
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\States\Decisions\Exceptions\NoRefusalReason;
+use App\Deprecated\States\Decisions\Exceptions\NoReplacementLine;
+use App\Deprecated\States\Decisions\Refused;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 use Tests\Deprecated\Support\TestText;
 use Tests\Deprecated\TestCase;
 

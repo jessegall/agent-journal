@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\EventUnitLifecycle;
-use App\Bus\Exceptions\CommandTransactionMismatch;
-use App\Bus\Exceptions\EventUnitRefused;
-use App\Bus\RequestKey;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\EventUnitLifecycle;
+use App\Deprecated\Bus\Exceptions\CommandTransactionMismatch;
+use App\Deprecated\Bus\Exceptions\EventUnitRefused;
+use App\Deprecated\Bus\RequestKey;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair\RunCommandPairCommand;

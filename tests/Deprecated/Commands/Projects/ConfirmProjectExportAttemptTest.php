@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Http\Handover\OneTimeCode;
-use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
-use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
-use App\Projects\Data\ConfirmedProjectExport;
-use App\Projects\Dtos\ProjectExport;
-use App\Projects\Enums\ProjectExportAttemptStatus;
-use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Project\ProjectExportCatalogue;
-use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
+use App\Deprecated\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Deprecated\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
+use App\Deprecated\Projects\Data\ConfirmedProjectExport;
+use App\Deprecated\Projects\Dtos\ProjectExport;
+use App\Deprecated\Projects\Enums\ProjectExportAttemptStatus;
+use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
+use App\Deprecated\Projects\Project\ProjectExportCatalogue;
+use App\Deprecated\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Deprecated\Resolvers\Projects\ProjectResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

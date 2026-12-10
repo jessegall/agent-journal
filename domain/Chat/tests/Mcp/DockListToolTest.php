@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Mcp\Tools\DockListTool;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;

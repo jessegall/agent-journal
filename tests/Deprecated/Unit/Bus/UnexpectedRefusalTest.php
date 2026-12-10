@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Bus;
 
-use App\Bus\Contracts\Refusals\RefusalMapper;
+use App\Deprecated\Bus\Contracts\Refusals\RefusalMapper;
 use RuntimeException;
 use Tests\Deprecated\TestCase;
 

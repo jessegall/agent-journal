@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries\Attributes;
 
-use App\States\AgentState;
+use App\Deprecated\States\AgentState;
 use Attribute;
 use Tests\Deprecated\Support\Entries\Contracts\NamesEntry;
 

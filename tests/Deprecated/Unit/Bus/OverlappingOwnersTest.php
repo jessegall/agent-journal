@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Bus;
 
-use App\Bus\EventUnit;
-use App\Support\ActiveEventUnitRegistry;
-use App\Support\Exceptions\OverlappingTransactionOwner;
+use App\Deprecated\Bus\EventUnit;
+use App\Deprecated\Support\ActiveEventUnitRegistry;
+use App\Deprecated\Support\Exceptions\OverlappingTransactionOwner;
 use Illuminate\Database\DatabaseManager;
 use Tests\Deprecated\TestCase;
 

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Access\Dtos\ClassFact;
+use App\Deprecated\Access\Dtos\ClassFact;
 use App\Agents\Dtos\AgentText;
-use App\Bus\Dtos\RuleOrigin;
-use App\Bus\Dtos\SyntaxOrigin;
-use App\Shell\Data\ShellClassSet;
-use App\Shell\Dtos\Classification;
-use App\Shell\Dtos\SegmentClassification;
-use App\Shell\Dtos\UnresolvedFact;
-use App\Shell\Enums\OutputRequirement;
-use App\Shell\Enums\ShellClass;
-use App\Shell\Enums\ShellType;
-use App\Shell\Enums\UnresolvedType;
+use App\Deprecated\Bus\Dtos\RuleOrigin;
+use App\Deprecated\Bus\Dtos\SyntaxOrigin;
+use App\Deprecated\Shell\Data\ShellClassSet;
+use App\Deprecated\Shell\Dtos\Classification;
+use App\Deprecated\Shell\Dtos\SegmentClassification;
+use App\Deprecated\Shell\Dtos\UnresolvedFact;
+use App\Deprecated\Shell\Enums\OutputRequirement;
+use App\Deprecated\Shell\Enums\ShellClass;
+use App\Deprecated\Shell\Enums\ShellType;
+use App\Deprecated\Shell\Enums\UnresolvedType;
 use Tests\Deprecated\Support\Processes\ParsesBashLines;
 use Tests\Deprecated\TestCase;
 

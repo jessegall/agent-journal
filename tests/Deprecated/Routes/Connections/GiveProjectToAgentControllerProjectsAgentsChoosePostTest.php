@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Connections;
 
-use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
-use App\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

@@ -6,10 +6,10 @@ namespace Tests\Deprecated\Commands\Drivers;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
-use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\SessionTurn;
+use App\Deprecated\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Sessions\Data\TurnRequest;
+use App\Deprecated\Sessions\Models\SessionTurn;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

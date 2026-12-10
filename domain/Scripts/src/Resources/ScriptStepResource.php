@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resources;
 
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
-use App\States\Engine\Enums\StepStatus;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
+use App\Deprecated\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Models\ScriptRun;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

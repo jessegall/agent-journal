@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sharing;
 
-use App\Actors\ActorReference;
-use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
-use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\AuditPruning;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
+use App\Deprecated\Sharing\Enums\ShareAuditType;
+use App\Deprecated\Sharing\Models\Share;
+use App\Deprecated\Sharing\Models\ShareAudit;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Sharing\Support\AuditPruning;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

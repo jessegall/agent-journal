@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Resolver\Attributes\Scoped as ResolverScoped;
-use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\Delegates\ModelResolverDelegate;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Support\Resolver\Delegates\ModelResolverDelegate;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpParser\Node\Attribute;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Providers;
 
-use App\Http\Enums\PageData;
-use App\Http\Support\ListReadRegistry;
-use App\Projects\Contracts\RepositoryAccountSource;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Support\ListReadRegistry;
+use App\Deprecated\Projects\Contracts\RepositoryAccountSource;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\CredentialService\GithubCredentialClient;

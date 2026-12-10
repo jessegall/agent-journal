@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Http\Requests\RecordTargetRequest;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Http\Requests\RecordTargetRequest;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Dtos\Support\CommentPosition;
 use Domain\Comments\Enums\TextAnchorType;

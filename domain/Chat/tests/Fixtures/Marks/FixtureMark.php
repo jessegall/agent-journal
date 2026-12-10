@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures\Marks;
 
-use App\States\Contracts\Events\Event;
+use App\Deprecated\States\Contracts\Events\Event;
 use Domain\Chat\Contracts\Marks\ChatMark;
 
 /**

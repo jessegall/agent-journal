@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Http\Requests\RenameRequest;
+use App\Deprecated\Http\Requests\RenameRequest;
 use Domain\Chat\Dtos\StartAgentChatInput;
 use Illuminate\Container\Attributes\Scoped;
 

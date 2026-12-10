@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Web;
 
-use App\Domains\DomainEntry;
-use App\Http\Pages\Login\LoginPage;
-use App\Support\ClientDeclarationSet;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Http\Pages\Login\LoginPage;
+use App\Deprecated\Support\ClientDeclarationSet;
 use InvalidArgumentException;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
 use Tests\Deprecated\TestCase;

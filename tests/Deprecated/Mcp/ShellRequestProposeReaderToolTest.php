@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\ShellRequestProposeReaderTool;
-use App\Records\Enums\RecordRole;
-use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
-use App\Shell\Data\ReaderDefinition;
-use App\Shell\Data\RecordRule;
+use App\Deprecated\Mcp\Tools\ShellRequestProposeReaderTool;
+use App\Deprecated\Records\Enums\RecordRole;
+use App\Deprecated\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Deprecated\Shell\Data\ReaderDefinition;
+use App\Deprecated\Shell\Data\RecordRule;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

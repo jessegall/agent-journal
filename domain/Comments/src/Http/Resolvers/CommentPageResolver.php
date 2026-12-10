@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Resolvers;
 
-use App\Support\Data\RecordIdentity;
-use App\Support\IdListPage;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\IdListPage;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Comments\Dtos\Support\CommentPageSelection;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Events\ContextStarted;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use Domain\Chat\Commands\MarkContextStart\MarkContextStartCommand;
 
 /**

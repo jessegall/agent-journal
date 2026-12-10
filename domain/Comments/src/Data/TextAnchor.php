@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Data\Attributes\Rules\ExternalId;
-use App\Support\Text\Data\Section;
-use App\Support\Text\Dtos\TextVersion;
+use App\Deprecated\Data\Attributes\Rules\ExternalId;
+use App\Deprecated\Support\Text\Data\Section;
+use App\Deprecated\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Enums\TextAnchorType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

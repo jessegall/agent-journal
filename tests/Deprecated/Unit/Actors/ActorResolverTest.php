@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Actors;
 
-use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Exceptions\ActorProviderRepeated;
-use App\Actors\SystemActor;
-use App\Actors\SystemActorProvider;
+use App\Deprecated\Actors\Contracts\ActorProviderRegistration;
+use App\Deprecated\Actors\Exceptions\ActorProviderRepeated;
+use App\Deprecated\Actors\SystemActor;
+use App\Deprecated\Actors\SystemActorProvider;
 use Tests\Deprecated\TestCase;
 
 /**

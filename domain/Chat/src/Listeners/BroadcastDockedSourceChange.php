@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Contracts\Events\Listener;
-use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Records\Contracts\RecordChanged;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Bus\Contracts\Events\Listener;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\Records\Contracts\RecordChanged;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Domain\Chat\Events\DockedSourceChanged;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Exceptions\FileJsonInvalid;
-use App\Support\Files\Exceptions\FileMissing;
-use App\Support\Files\Exceptions\FileReadReentered;
-use App\Support\Files\Exceptions\FileUnreadable;
-use App\Support\Files\FileService;
+use App\Deprecated\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Exceptions\FileJsonInvalid;
+use App\Deprecated\Support\Files\Exceptions\FileMissing;
+use App\Deprecated\Support\Files\Exceptions\FileReadReentered;
+use App\Deprecated\Support\Files\Exceptions\FileUnreadable;
+use App\Deprecated\Support\Files\FileService;
 use App\Engine\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Closure;

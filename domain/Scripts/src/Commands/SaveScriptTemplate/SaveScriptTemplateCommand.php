@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\SaveScriptTemplate;
 
-use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\ScriptCommand;
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Access\Dtos\ShellNode;
-use App\Bus\Contracts\CommandClassifier;
-use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Enums\ShellDialect;
-use App\Shell\Enums\ParseOutcome;
-use App\Support\Syntax\TreeParser;
+use App\Deprecated\Access\Dtos\ShellNode;
+use App\Deprecated\Bus\Contracts\CommandClassifier;
+use App\Deprecated\Processes\Dtos\ExecutionContext;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Shell\Enums\ParseOutcome;
+use App\Deprecated\Support\Syntax\TreeParser;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Processes\ShellCorpusCase;
 use Tests\Deprecated\Support\Processes\ShellCorpusManifest;

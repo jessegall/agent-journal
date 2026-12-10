@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\MessageWriteTool;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\MessageWriteTool;
 use App\Messages\MessageSearchAccess;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Setups;
 
-use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
-use App\Setups\Exceptions\SetupRefused;
+use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
+use App\Deprecated\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
+use App\Deprecated\Setups\Exceptions\SetupRefused;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

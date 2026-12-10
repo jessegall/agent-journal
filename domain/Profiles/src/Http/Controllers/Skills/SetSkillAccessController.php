@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers\Skills;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Http\Responses\PageActionResponder;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Http\Requests\Skills\SetSkillAccessRequest;
 use Illuminate\Http\RedirectResponse;

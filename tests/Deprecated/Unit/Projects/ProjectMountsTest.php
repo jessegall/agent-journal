@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Unit\Projects;
 
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Enums\MountType;
-use App\Projects\Dtos\ProjectExport;
-use App\Projects\Dtos\ProjectMountConfiguration;
+use App\Deprecated\Projects\Dtos\ProjectExport;
+use App\Deprecated\Projects\Dtos\ProjectMountConfiguration;
 use Tests\Deprecated\TestCase;
 
 /**

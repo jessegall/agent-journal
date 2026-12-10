@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
-use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Pages\Profiles\Contracts\ProfileRuleSource;
+use App\Deprecated\Sessions\Contracts\AgentProfileReader;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfilePageTargetData;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Models\Profile;

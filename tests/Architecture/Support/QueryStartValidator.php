@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Models\Support\Concerns\BuildsJournalQueries;
-use App\Models\Support\JournalBuilder;
+use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
+use App\Deprecated\Models\Support\Concerns\BuildsJournalQueries;
+use App\Deprecated\Models\Support\JournalBuilder;
 use App\Engine\Reflection\Reflector;
-use App\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
 
 /**

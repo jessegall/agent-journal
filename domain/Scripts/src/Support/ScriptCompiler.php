@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Domains\ScriptCatalogue;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptHandler;
 use Domain\Scripts\Data\ScriptSource;

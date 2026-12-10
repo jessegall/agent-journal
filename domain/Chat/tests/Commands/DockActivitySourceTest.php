@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\ProcessRun;
 use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Models\DockEntry;

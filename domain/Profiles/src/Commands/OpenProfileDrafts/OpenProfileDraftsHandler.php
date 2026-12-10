@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\OpenProfileDrafts;
 
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;

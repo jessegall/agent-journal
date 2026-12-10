@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Resolvers\Sharing\ShareResolver;
-use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
-use App\Sharing\Support\Share\ShareGrant;
-use App\Sharing\Support\Share\ShareToken;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Resolvers\Sharing\ShareResolver;
+use App\Deprecated\Sharing\Enums\ShareStatus;
+use App\Deprecated\Sharing\Models\Share;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Deprecated\Sharing\Support\Share\ShareGrant;
+use App\Deprecated\Sharing\Support\Share\ShareToken;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Assert;
 use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;

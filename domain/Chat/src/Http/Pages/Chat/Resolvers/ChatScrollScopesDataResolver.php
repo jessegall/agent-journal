@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Http\Support\ChatScrollSource;
 use Illuminate\Container\Attributes\Scoped;

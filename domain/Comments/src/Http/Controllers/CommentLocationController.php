@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Controllers;
 
-use App\Records\Contracts\RecordRegistry;
+use App\Deprecated\Records\Contracts\RecordRegistry;
 use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Http\Requests\CommentLocationRequest;
 use Illuminate\Http\JsonResponse;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Hooks;
 
-use App\Access\StateEvents\StateEventScope;
+use App\Deprecated\Access\StateEvents\StateEventScope;
 use App\Agents\States\Delivery\StateEventDelivery;
-use App\Bus\EventUnitLifecycle;
-use App\Bus\ListenerRegistry;
-use App\Domains\DomainRegistry;
-use App\States\Data\StackTarget;
-use App\States\StackTransaction;
+use App\Deprecated\Bus\EventUnitLifecycle;
+use App\Deprecated\Bus\ListenerRegistry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\StackTransaction;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Events\Dispatcher;

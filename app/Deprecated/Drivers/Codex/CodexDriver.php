@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Deprecated\Drivers\Codex;
+
+use App\Engine\Docker\Concerns\NamesItsDockerfile;
+use App\Deprecated\Drivers\Codex\Dtos\CodexRpcLine;
+use App\Deprecated\Drivers\Concerns\RunsInContainers;
+use App\Deprecated\Drivers\Contracts\ContainerDriver;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Dtos\DriverFrame;
+use App\Deprecated\Drivers\Dtos\DriverInput;
+use App\Deprecated\Drivers\Enums\DriverFrameType;
+use App\Deprecated\Drivers\Enums\MarkTone;
+use App\Deprecated\Drivers\Enums\SignInCodeDirection;
+use App\Deprecated\Drivers\Codex\CodexSignIn;
+use App\Deprecated\Drivers\Codex\CodexKeySignIn;
+
+/**
+ * Codex as an agent's driver: its image is the base agent image with Codex and its settings. It answers one message
+ * with exec, with the chosen model and reasoning effort, resuming the agent's latest native session, or, kept between
+ * turns, runs its app server over JSON-RPC on its stdin and stdout; the container is its sandbox.
+ *
+ * @deprecated
+ */
+final readonly class CodexDriver implements ContainerDriver
+{
+    use NamesItsDockerfile;
+    use RunsInContainers;
+
+    /**
+     * The id of the request that opens or resumes a kept Codex's thread.
+     */
+    private const string THREAD_REQUEST = 'thread';
+
+    /**
+     * The id of the request that starts a turn of a kept Codex.
+     */
+    private const string TURN_REQUEST = 'turn';
+
+    /**
+     * A kept Codex asks no approval and runs unsandboxed, as exec does: the container is its sandbox.
+     */
+    private const array UNGUARDED = [
+        'approvalPolicy' => 'never',
+        'sandbox' => 'danger-full-access',
+    ];
+
+    /**
+     * The name of Codex's login file, in its folder and in an account's.
+     */
+    public const string CREDENTIALS_FILE = 'auth.json';
+
+    /**
+     * Where Codex reads its skills inside the agent's container.
+     */
+    public const string SKILLS_FOLDER = '/home/agent/.codex/skills';
+
+    public function key(): DriverKey
+    {
+        return DriverKey::fromString('codex');
+    }
+
+    public function label(): string
+    {
+        return 'Codex';
+    }
+
+    public function accountProvider(): string
+    {
+        return 'OpenAI';
+    }
+
+    public function markUrl(): string
+    {
+        return '/images/drivers/codex.svg';
+    }
+
+    public function markTone(): MarkTone
+    {
+        return MarkTone::CurrentColor;
+    }
+
+    public function signInProtocols(): array
+    {
+        return [
+            new CodexSignIn(),
+            new CodexKeySignIn(),
+        ];
+    }
+
+    public function name(): string
+    {
+        return 'journal-agent-codex';
+    }
+
+    public function dockerfile(): string
+    {
+        return __DIR__.'/resources/Dockerfile';
+    }
+
+    public function credentialsFile(): string
+    {
+        return '/home/agent/.codex/'.self::CREDENTIALS_FILE;
+    }
+
+    public function skillsFolder(): string
+    {
+        return self::SKILLS_FOLDER;
+    }
+
+    /**
+     * Whether its hooks report a skill it loaded: no recorded build of it reports a skill it read.
+     */
+    public function reportsSkillReads(): bool
+    {
+        return false;
+    }
+
+    public function signInCode(): SignInCodeDirection
+    {
+        return SignInCodeDirection::Outgoing;
+    }
+
+    public function models(): array
+    {
+        return [
+            'gpt-6-luna',
+            'gpt-6.1-terra',
+            'gpt-6.2-sol',
+            'gpt-6.2-astra',
+        ];
+    }
+
+    public function efforts(): array
+    {
+        return [
+            'low',
+            'medium',
+            'high',
+        ];
+    }
+
+    public function defaultEffort(): string
+    {
+        return 'medium';
+    }
+
+    public function protocolCommand(DriverContext $context): array
+    {
+        return [
+            'codex',
+            'app-server',
+            '--stdio',
+            '--config',
+            "model_reasoning_effort=\"{$context->effort}\"",
+            '--config',
+            'model_reasoning_summary="detailed"',
+        ];
+    }
+
+    public function open(DriverContext $context): array
+    {
+        return [
+            DriverInput::json([
+                'id' => 'initialize',
+                'method' => 'initialize',
+                'params' => ['clientInfo' => ['name' => 'journal', 'version' => '6']],
+            ]),
+            DriverInput::json(['method' => 'initialized']),
+            $this->threadRequest($context),
+        ];
+    }
+
+    public function prompt(string $prompt, DriverContext $context): DriverInput
+    {
+        return DriverInput::json([
+            'id' => self::TURN_REQUEST,
+            'method' => 'turn/start',
+            'params' => ['threadId' => $context->resumeId, 'input' => [['type' => 'text', 'text' => $prompt]]],
+        ]);
+    }
+
+    public function receive(string $line, DriverContext $context): array
+    {
+        $rpcLine = CodexRpcLine::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
+        $thread = $rpcLine->threadOf(self::THREAD_REQUEST);
+        $turn = $rpcLine->turnOf(self::TURN_REQUEST);
+        $ended = $rpcLine->endedTurn();
+        $summary = $rpcLine->summaryText();
+        $refusal = $rpcLine->refusalOf(self::THREAD_REQUEST)->orElse($rpcLine->refusalOf(self::TURN_REQUEST));
+
+        return match (true) {
+            $thread->isDefined() => [new DriverFrame(DriverFrameType::Ready, $thread->get()->id)],
+            $turn->isDefined() => [new DriverFrame(DriverFrameType::PromptAccepted, $turn->get()->id)],
+            $refusal->isDefined() => [new DriverFrame(DriverFrameType::Failed, $refusal->get())],
+            $summary->isDefined() => [new DriverFrame(DriverFrameType::Thinking, $summary->get())],
+            $ended->isDefined() && $ended->get()->isCompleted() => [new DriverFrame(DriverFrameType::Completed)],
+            $ended->isDefined() => [new DriverFrame(DriverFrameType::Failed, $ended->get()->status)],
+            default => [],
+        };
+    }
+
+    public function interrupt(DriverContext $context, string $providerTurnId): DriverInput
+    {
+        return DriverInput::json([
+            'id' => 'interrupt',
+            'method' => 'turn/interrupt',
+            'params' => ['threadId' => $context->resumeId, 'turnId' => $providerTurnId],
+        ]);
+    }
+
+    /**
+     * The request that resumes the thread an earlier generation ran, or opens the first.
+     */
+    private function threadRequest(DriverContext $context): DriverInput
+    {
+        $method = $context->isResumed ? 'thread/resume' : 'thread/start';
+        $resumed = $context->isResumed ? ['threadId' => $context->resumeId] : [];
+
+        return DriverInput::json([
+            'id' => self::THREAD_REQUEST,
+            'method' => $method,
+            'params' => [...$resumed, 'model' => $context->model, ...self::UNGUARDED],
+        ]);
+    }
+}

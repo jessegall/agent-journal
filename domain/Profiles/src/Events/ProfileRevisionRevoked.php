@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Events;
 
-use App\Sessions\Contracts\SessionRevisionRevoked;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Contracts\SessionRevisionRevoked;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 
 /**
  * A profile's revision was retired exactly: its sessions are refused new turns. Raised once by the retirement's own

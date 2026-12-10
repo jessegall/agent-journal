@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Sessions;
 
-use App\Domains\DomainRegistry;
-use App\Sessions\States\Support\SessionBaseStateFactory;
-use App\States\Concerns\ResolvesTargetStacks;
-use App\Support\Storage\FrameRecord;
-use App\Support\Storage\FrameRecordList;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Sessions\States\Support\SessionBaseStateFactory;
+use App\Deprecated\States\Concerns\ResolvesTargetStacks;
+use App\Deprecated\Support\Storage\FrameRecord;
+use App\Deprecated\Support\Storage\FrameRecordList;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

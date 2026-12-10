@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Http\Pages\PageObject;
-use App\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Http\Pages\PageObject;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
 use PhpParser\Node\Stmt\Class_;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Resource;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Sessions;
 
 use App\Agents\Models\AgentSession;
-use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Data\TurnRequest;
-use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
-use App\Sessions\Models\TurnOriginReceipt;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Sessions\Data\TurnRequest;
+use App\Deprecated\Sessions\Enums\SessionTurnStatus;
+use App\Deprecated\Sessions\Models\SessionTurn;
+use App\Deprecated\Sessions\Models\TurnOriginReceipt;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

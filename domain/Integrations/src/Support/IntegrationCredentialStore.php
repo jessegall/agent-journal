@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Actors\ActorReference;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permission;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\Permission;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialKeyMissing;
 use Domain\Integrations\Exceptions\CredentialUnreadable;

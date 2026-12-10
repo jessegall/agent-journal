@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\AccountSetup;
 
-use App\Access\Exceptions\FirstAccountRefused;
-use App\Http\Pages\Accounts\Setup\AccountWelcomePage;
+use App\Deprecated\Access\Exceptions\FirstAccountRefused;
+use App\Deprecated\Http\Pages\Accounts\Setup\AccountWelcomePage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

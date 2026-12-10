@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Middleware\Web\OpenSetupOnEntry;
-use App\Http\Pages\Home\HomePage;
-use App\Setups\Models\SetupRun;
-use App\Setups\WelcomeSetup;
+use App\Deprecated\Http\Middleware\Web\OpenSetupOnEntry;
+use App\Deprecated\Http\Pages\Home\HomePage;
+use App\Deprecated\Setups\Models\SetupRun;
+use App\Deprecated\Setups\WelcomeSetup;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

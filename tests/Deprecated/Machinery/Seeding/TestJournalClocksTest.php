@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

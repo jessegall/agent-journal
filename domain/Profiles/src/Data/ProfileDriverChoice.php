@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Drivers\Contracts\AgentDriver;
-use App\Drivers\DriverKey;
+use App\Deprecated\Drivers\Contracts\AgentDriver;
+use App\Deprecated\Drivers\DriverKey;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

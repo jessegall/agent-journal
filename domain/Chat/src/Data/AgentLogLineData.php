@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Sessions\Data\TurnFailure;
+use App\Deprecated\Sessions\Data\TurnFailure;
 use Domain\Chat\Enums\AgentLogLineType;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\FinishSegmentRun\FinishSegmentRunCommand;
-use App\Processes\Commands\StartSegmentRun\StartSegmentRunCommand;
-use App\Processes\Dtos\SegmentEnd;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Enums\LifecycleStatus;
+use App\Deprecated\Processes\Commands\FinishSegmentRun\FinishSegmentRunCommand;
+use App\Deprecated\Processes\Commands\StartSegmentRun\StartSegmentRunCommand;
+use App\Deprecated\Processes\Dtos\SegmentEnd;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\CaptureStatus;
+use App\Deprecated\Processes\Enums\LifecycleStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

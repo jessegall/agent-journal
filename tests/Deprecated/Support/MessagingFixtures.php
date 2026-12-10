@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Support\Assign\AssigneeIdentity;
+use App\Deprecated\Support\Assign\AssigneeIdentity;
 use Tests\Deprecated\Support\CommitsHookRecords;
 
 /**

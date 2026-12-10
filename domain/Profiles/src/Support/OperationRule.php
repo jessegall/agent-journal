@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Access\Data\OperationGrant;
-use App\Access\Data\ResourceRequest;
+use App\Deprecated\Access\Data\OperationGrant;
+use App\Deprecated\Access\Data\ResourceRequest;
 
 /**
  * One exact operation a proposal grants, limited to the resources it lists.

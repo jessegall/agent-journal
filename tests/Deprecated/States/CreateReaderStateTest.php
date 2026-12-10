@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Dtos\AgentText;
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
-use App\Processes\Enums\ShellDialect;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
-use App\Shell\Enums\ShellCommandGroup;
-use App\Shell\Events\ShellCommandReaderWritten;
-use App\States\CreateReaderState;
-use App\States\StartPayloads\ReaderStart;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Shell\Events\ShellCommandReaderWritten;
+use App\Deprecated\States\CreateReaderState;
+use App\Deprecated\States\StartPayloads\ReaderStart;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

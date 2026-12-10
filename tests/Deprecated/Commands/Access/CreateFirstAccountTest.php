@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Access;
 
-use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
-use App\Access\Exceptions\FirstAccountRefused;
-use App\Access\Models\User;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Resolvers\Access\UserResolver;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
+use App\Deprecated\Access\Exceptions\FirstAccountRefused;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Resolvers\Access\UserResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

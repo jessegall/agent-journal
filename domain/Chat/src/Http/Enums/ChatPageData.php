@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Enums;
 
-use App\Http\Concerns\NamesPageDataEvents;
-use App\Http\Contracts\LivePageData;
+use App\Deprecated\Http\Concerns\NamesPageDataEvents;
+use App\Deprecated\Http\Contracts\LivePageData;
 
 /**
  * The chat's own data that live props follow by name.

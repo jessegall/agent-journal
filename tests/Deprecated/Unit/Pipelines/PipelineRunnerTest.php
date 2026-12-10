@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Pipelines;
 
-use App\Bus\Pipelines\Exceptions\StepOutOfOrder;
-use App\Bus\Pipelines\Support\BuiltStepCache;
-use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Bus\Pipelines\Support\Step;
+use App\Deprecated\Bus\Pipelines\Exceptions\StepOutOfOrder;
+use App\Deprecated\Bus\Pipelines\Support\BuiltStepCache;
+use App\Deprecated\Bus\Pipelines\Support\PipelineRunner;
+use App\Deprecated\Bus\Pipelines\Support\Step;
 use App\Engine\Reflection\CachedReflectorFactory;
 use Closure;
 use Illuminate\Container\Container;

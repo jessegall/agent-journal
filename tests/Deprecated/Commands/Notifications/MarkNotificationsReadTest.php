@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Notifications;
 
-use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
-use App\Notifications\Dtos\NotificationReceiptReference;
-use App\Notifications\Dtos\NotificationTarget;
-use App\Notifications\Dtos\NotificationWatermark;
-use App\Notifications\Exceptions\NotificationUnavailable;
-use App\Notifications\Models\NotificationReceipt;
-use App\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Deprecated\Notifications\Dtos\NotificationReceiptReference;
+use App\Deprecated\Notifications\Dtos\NotificationTarget;
+use App\Deprecated\Notifications\Dtos\NotificationWatermark;
+use App\Deprecated\Notifications\Exceptions\NotificationUnavailable;
+use App\Deprecated\Notifications\Models\NotificationReceipt;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

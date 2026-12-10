@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Accounts\Models\Account;
-use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Projects\Models\Project;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Projects\Models\Project;
 use Domain\Chat\Http\Controllers\AgentChatsController;
 use Domain\Chat\Http\Controllers\AgentSheetsController;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;

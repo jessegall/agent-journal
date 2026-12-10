@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
-use App\Shell\Enums\ShellCommandGroup;
-use App\Shell\Models\ShellCommandClassification;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Shell\Models\ShellCommandClassification;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Domains\ScriptCatalogue;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Support\Registry;
+use App\Deprecated\Support\Registry;
 use Domain\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use Domain\Scripts\Contracts\ScriptStatement;

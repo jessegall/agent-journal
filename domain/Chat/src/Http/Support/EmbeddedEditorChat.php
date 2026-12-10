@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Agents\Support\EditorInbox;
-use App\Sessions\Contracts\ProfileSettingsReader;
+use App\Deprecated\Sessions\Contracts\ProfileSettingsReader;
 
 /**
  * @deprecated

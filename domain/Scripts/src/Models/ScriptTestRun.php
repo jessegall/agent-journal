@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Access\Data\AccessPolicy;
-use App\Access\Data\SessionAuthorization;
-use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\Access\Data\SessionAuthorization;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ReadOnlyRelation;
-use App\Models\Support\Contracts\RootModel;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Attributes\ReadOnlyRelation;
+use App\Deprecated\Models\Support\Contracts\RootModel;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Settings;
 
-use App\Settings\Declarations\SettingGroup;
-use App\Settings\Declarations\StringSetting;
-use App\Settings\Enums\SettingType;
-use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\SettingKey;
+use App\Deprecated\Settings\Declarations\SettingGroup;
+use App\Deprecated\Settings\Declarations\StringSetting;
+use App\Deprecated\Settings\Enums\SettingType;
+use App\Deprecated\Settings\Exceptions\SettingDeclarationInvalid;
+use App\Deprecated\Settings\SettingKey;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Deprecated\TestCase;
 

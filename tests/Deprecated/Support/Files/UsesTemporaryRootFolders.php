@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Files;
 
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\File;
 
 /**

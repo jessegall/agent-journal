@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\Command;
-use App\Mcp\Support\McpCall;
-use App\Mcp\Tools\JournalTool;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Mcp\Support\McpCall;
+use App\Deprecated\Mcp\Tools\JournalTool;
 use App\Engine\Reflection\AttributeCollection;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;

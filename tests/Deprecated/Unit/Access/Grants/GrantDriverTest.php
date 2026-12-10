@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Access\Grants;
 
-use App\Access\Grants\Dtos\Approval;
-use App\Actors\ActorReference;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Access\Grants\Dtos\Approval;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Some;

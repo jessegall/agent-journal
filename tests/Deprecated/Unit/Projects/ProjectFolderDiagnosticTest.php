@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Projects;
 
-use App\Projects\Enums\ProjectFolderDiagnostic;
+use App\Deprecated\Projects\Enums\ProjectFolderDiagnostic;
 use Tests\Deprecated\TestCase;
 
 /**

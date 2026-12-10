@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\AccountSetup;
 
-use App\Http\Data\AccountDraftData;
-use App\Http\Pages\Accounts\Setup\AccountNamePage;
+use App\Deprecated\Http\Data\AccountDraftData;
+use App\Deprecated\Http\Pages\Accounts\Setup\AccountNamePage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
-use App\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
-use App\Projects\Enums\ProjectWorktreeStatus;
-use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Deprecated\Projects\Commands\RemoveProject\RemoveProjectCommand;
+use App\Deprecated\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
+use App\Deprecated\Projects\Enums\ProjectWorktreeStatus;
+use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;

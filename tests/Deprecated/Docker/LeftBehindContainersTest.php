@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Docker;
 
 use App\Engine\Docker\Contracts\DockerService as Docker;
 use App\Engine\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerService;
-use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
+use App\Deprecated\Drivers\AgentContainerService;
+use App\Deprecated\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;

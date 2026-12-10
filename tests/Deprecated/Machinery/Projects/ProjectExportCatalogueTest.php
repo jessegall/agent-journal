@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Projects;
 
-use App\Projects\Dtos\ProjectExport;
-use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Project\ProjectExportCatalogue;
+use App\Deprecated\Projects\Dtos\ProjectExport;
+use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
+use App\Deprecated\Projects\Project\ProjectExportCatalogue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;
 

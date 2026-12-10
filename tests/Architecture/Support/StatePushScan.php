@@ -6,21 +6,21 @@ namespace Tests\Architecture\Support;
 
 use App\Agents\Models\AgentStackRecord;
 use App\Agents\States\Delivery\StateEventDelivery;
-use App\Bus\Contracts\StatePushOwner;
-use App\Bus\EventUnitLifecycle;
-use App\Bus\Results\ResultWork;
-use App\Drivers\Hooks\Pipes\Answer\SaveCall;
-use App\Providers\HooksServiceProvider;
-use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
-use App\States\AddressedStackPush;
-use App\States\AgentStack;
-use App\States\Contracts\Work\StackEditor;
-use App\States\Contracts\Work\UserStack as UserStackContract;
-use App\States\Engine\Concerns\PushesStates;
-use App\States\Engine\EngineStackPusher;
-use App\States\Engine\StatePush;
-use App\States\StackStatePushService;
-use App\States\UserStack;
+use App\Deprecated\Bus\Contracts\StatePushOwner;
+use App\Deprecated\Bus\EventUnitLifecycle;
+use App\Deprecated\Bus\Results\ResultWork;
+use App\Deprecated\Drivers\Hooks\Pipes\Answer\SaveCall;
+use App\Deprecated\Providers\HooksServiceProvider;
+use App\Deprecated\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
+use App\Deprecated\States\AddressedStackPush;
+use App\Deprecated\States\AgentStack;
+use App\Deprecated\States\Contracts\Work\StackEditor;
+use App\Deprecated\States\Contracts\Work\UserStack as UserStackContract;
+use App\Deprecated\States\Engine\Concerns\PushesStates;
+use App\Deprecated\States\Engine\EngineStackPusher;
+use App\Deprecated\States\Engine\StatePush;
+use App\Deprecated\States\StackStatePushService;
+use App\Deprecated\States\UserStack;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -204,7 +204,7 @@ final readonly class StatePushScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a non state stack push is found and stack machinery passes', ['tests/Deprecated/Fixtures/StatePushes/WritesStack.php'], ['22: Tests\Fixtures\StatePushes\WritesStack::start calls App\Bus\Contracts\StatePushOwner::prepare', '23: Tests\Fixtures\StatePushes\WritesStack::start calls App\Bus\Contracts\StatePushOwner::persistNext', '37: Tests\Fixtures\StatePushes\WritesStack::store calls App\Agents\Models\AgentStackRecord::create', '42: Tests\Fixtures\StatePushes\WritesStack::edit calls App\States\AgentStack::withStateOnTop', '47: Tests\Fixtures\StatePushes\WritesStack::handOff calls with the App\Bus\Contracts\StatePushOwner writing capability'])];
+                return [new FixtureCase('a non state stack push is found and stack machinery passes', ['tests/Deprecated/Fixtures/StatePushes/WritesStack.php'], ['22: Tests\Fixtures\StatePushes\WritesStack::start calls App\Deprecated\Bus\Contracts\StatePushOwner::prepare', '23: Tests\Fixtures\StatePushes\WritesStack::start calls App\Deprecated\Bus\Contracts\StatePushOwner::persistNext', '37: Tests\Fixtures\StatePushes\WritesStack::store calls App\Agents\Models\AgentStackRecord::create', '42: Tests\Fixtures\StatePushes\WritesStack::edit calls App\Deprecated\States\AgentStack::withStateOnTop', '47: Tests\Fixtures\StatePushes\WritesStack::handOff calls with the App\Deprecated\Bus\Contracts\StatePushOwner writing capability'])];
             }
 
             public function test_states_and_stack_machinery_state_location(): void

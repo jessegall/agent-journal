@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners\Marks;
 
-use App\Skills\Events\SkillRead;
-use App\States\Data\FactAddress;
+use App\Deprecated\Skills\Events\SkillRead;
+use App\Deprecated\States\Data\FactAddress;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ActivityMarkType;

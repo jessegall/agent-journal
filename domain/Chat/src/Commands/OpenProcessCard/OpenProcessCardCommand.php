@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\OpenProcessCard;
 
-use App\States\Data\FactAddress;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\States\Data\FactAddress;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
 /**

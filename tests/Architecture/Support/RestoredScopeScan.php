@@ -119,8 +119,8 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
              * The holders whose within() is where the scope is set and restored, each with what it owns.
              */
             private const array OWNERS = [
-                'app/Support/ContainerScope.php' => 'the container\'s instances and bindings for one piece of work',
-                'app/Bus/AdvisoryLock.php' => 'the session\'s lock wait limit while it waits for a session lock',
+                'app/Deprecated/Support/ContainerScope.php' => 'the container\'s instances and bindings for one piece of work',
+                'app/Deprecated/Bus/AdvisoryLock.php' => 'the session\'s lock wait limit while it waits for a session lock',
             ];
 
             public function test_no_code_sets_and_restores_a_holder_by_hand(): void

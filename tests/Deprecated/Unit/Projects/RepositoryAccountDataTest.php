@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Projects;
 
-use App\Projects\Data\RepositoryAccountData;
+use App\Deprecated\Projects\Data\RepositoryAccountData;
 use Spatie\LaravelData\Optional;
 use Tests\Deprecated\TestCase;
 

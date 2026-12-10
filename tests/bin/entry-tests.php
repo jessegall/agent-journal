@@ -10,11 +10,11 @@ declare(strict_types=1);
  *   php -d memory_limit=1G tests/bin/entry-tests.php [--write | --prune], in the app container
  */
 
-use App\Mcp\Support\McpCatalogue;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permission;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Mcp\Support\McpCatalogue;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\Permission;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Router;
 use Tests\Architecture\Support\EntryPoints\EntryAttributeReader;

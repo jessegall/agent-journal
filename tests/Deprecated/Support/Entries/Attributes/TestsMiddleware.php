@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries\Attributes;
 
-use App\Bus\Contracts\CommandMiddleware;
+use App\Deprecated\Bus\Contracts\CommandMiddleware;
 use Attribute;
 use Tests\Deprecated\Support\Entries\Contracts\NamesEntry;
 

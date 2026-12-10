@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

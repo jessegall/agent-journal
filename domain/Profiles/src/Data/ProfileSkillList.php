@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Http\View\Skills\SkillItem;
+use App\Deprecated\Http\View\Skills\SkillItem;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

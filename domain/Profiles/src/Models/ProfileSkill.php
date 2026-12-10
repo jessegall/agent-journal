@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Actors\ActorReference;
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\HasActorColumns;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
-use App\Skills\Dtos\SkillKey;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\HasActorColumns;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Skills\Dtos\SkillKey;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Events\ProfileSkillAccessChanged;
 use Domain\Profiles\Resources\ProfileSkillResource;

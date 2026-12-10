@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\LeaveDepartingChats;
 
-use App\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;

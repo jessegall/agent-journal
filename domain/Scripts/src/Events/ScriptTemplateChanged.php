@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Events;
 
-use App\Http\Contracts\ListSubjectFact;
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
-use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Http\Contracts\ListSubjectFact;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\Support\Data\RecordIdentity;
 
 /**
  * A saved script template changed: the templates list shows it again.

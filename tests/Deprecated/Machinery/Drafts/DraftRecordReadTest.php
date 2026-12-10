@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Drafts;
 
-use App\Http\Drafts\Data\DraftRepliesInput;
-use App\Http\Drafts\DraftRecordRead;
-use App\Http\Navigation\Support\DraftBuilderRegistry;
+use App\Deprecated\Http\Drafts\Data\DraftRepliesInput;
+use App\Deprecated\Http\Drafts\DraftRecordRead;
+use App\Deprecated\Http\Navigation\Support\DraftBuilderRegistry;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

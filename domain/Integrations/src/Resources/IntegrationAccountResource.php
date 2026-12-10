@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
-use App\Actors\ActorReference;
-use App\Actors\Concerns\IncludesActorFields;
-use App\Data\Attributes\Rules\ExternalId;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Concerns\IncludesActorFields;
+use App\Deprecated\Data\Attributes\Rules\ExternalId;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;

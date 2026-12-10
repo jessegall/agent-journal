@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Engine\Pages\Enums\Icon;
-use App\Records\Dtos\RecordStanding;
-use App\Records\Dtos\RecordSummary;
-use App\Records\Dtos\SummaryLine;
+use App\Deprecated\Records\Dtos\RecordStanding;
+use App\Deprecated\Records\Dtos\RecordSummary;
+use App\Deprecated\Records\Dtos\SummaryLine;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockElement;

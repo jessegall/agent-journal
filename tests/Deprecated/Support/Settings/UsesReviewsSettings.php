@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Settings;
 
-use App\Access\AccessConfiguration;
-use App\Domains\Bootstrap\Domain\DomainSwitchSetting;
-use App\Domains\DomainRegistry;
-use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
-use App\Settings\CoreSettingCatalogue;
-use App\Settings\Setting\SettingCommandFactory;
-use App\Settings\Setting\SettingRegistry;
-use App\Support\Files\Contracts\FileService;
+use App\Deprecated\Access\AccessConfiguration;
+use App\Deprecated\Domains\Bootstrap\Domain\DomainSwitchSetting;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
+use App\Deprecated\Settings\CoreSettingCatalogue;
+use App\Deprecated\Settings\Setting\SettingCommandFactory;
+use App\Deprecated\Settings\Setting\SettingRegistry;
+use App\Deprecated\Support\Files\Contracts\FileService;
 use App\Engine\Reflection\CachedReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;

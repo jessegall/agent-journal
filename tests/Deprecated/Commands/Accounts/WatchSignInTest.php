@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
-use App\Accounts\Commands\StartSignIn\StartSignInCommand;
-use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Drivers\DriverKey;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Accounts\Commands\CancelSignIn\CancelSignInCommand;
+use App\Deprecated\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Deprecated\Accounts\Commands\WatchSignIn\WatchSignInCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

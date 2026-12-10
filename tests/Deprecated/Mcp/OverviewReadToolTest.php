@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\OverviewReadTool;
+use App\Deprecated\Mcp\Tools\OverviewReadTool;
 use Tests\Deprecated\Support\Entries\Attributes\Generated;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles\Script;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Enums\PageData;
-use App\Http\PagePropertySet;
-use App\Http\Pages\ChildPages\Data\PagePanelData;
-use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\PageObject;
-use App\Http\ViewerScope;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\ChildPages\ChildPageRegistry;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\PagePropertySet;
+use App\Deprecated\Http\Pages\ChildPages\Data\PagePanelData;
+use App\Deprecated\Http\Pages\ListPage\Data\FormData;
+use App\Deprecated\Http\Pages\PageObject;
+use App\Deprecated\Http\ViewerScope;
 use Domain\Profiles\Data\ProfileLanguageData;
 use Domain\Profiles\Data\ProfileScriptData;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\LatestTestDataResolver;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Mcp\Support\McpCatalogue;
-use App\Mcp\Tools\JournalTool;
-use App\Mcp\Tools\JournalWriteTool;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Mcp\Support\McpCatalogue;
+use App\Deprecated\Mcp\Tools\JournalTool;
+use App\Deprecated\Mcp\Tools\JournalWriteTool;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;

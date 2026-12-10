@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Middleware;
 
-use App\Access\Exceptions\StackLockTimedOut;
-use App\Access\StackAdmission;
-use App\Bus\AdvisoryLock;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Middleware\AdmitStack;
-use App\Support\StackOperationDeadline;
+use App\Deprecated\Access\Exceptions\StackLockTimedOut;
+use App\Deprecated\Access\StackAdmission;
+use App\Deprecated\Bus\AdvisoryLock;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Middleware\AdmitStack;
+use App\Deprecated\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Accounts\Enums\SignInReceiptStatus;
-use App\Http\Enums\PageData;
+use App\Deprecated\Accounts\Enums\SignInReceiptStatus;
+use App\Deprecated\Http\Enums\PageData;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

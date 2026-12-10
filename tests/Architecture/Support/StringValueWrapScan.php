@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\Reflector;
-use App\Support\Values\Contracts\StringValue;
+use App\Deprecated\Support\Values\Contracts\StringValue;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;

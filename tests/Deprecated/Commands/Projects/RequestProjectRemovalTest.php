@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\RequestProjectRemoval\RequestProjectRemovalCommand;
-use App\Projects\Exceptions\ProjectInUse;
-use App\States\Data\StackTarget;
-use App\States\ProjectState;
-use App\States\StartPayloads\ProjectStart;
-use App\States\StateBuilder;
+use App\Deprecated\Projects\Commands\RequestProjectRemoval\RequestProjectRemovalCommand;
+use App\Deprecated\Projects\Exceptions\ProjectInUse;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\ProjectState;
+use App\Deprecated\States\StartPayloads\ProjectStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;

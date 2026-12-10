@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Docker;
 
-use App\Accounts\AgentUserService;
+use App\Deprecated\Accounts\AgentUserService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
-use App\Projects\Project\ProjectFolderService;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permission;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Projects\Project\ProjectFolderService;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\Permission;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;

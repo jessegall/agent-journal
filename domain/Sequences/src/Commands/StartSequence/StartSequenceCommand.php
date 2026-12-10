@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\StartSequence;
 
-use App\Bus\Attributes\NeedsOneSnapshot;
+use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
 use Domain\Sequences\SequenceCommand;
 
 /**

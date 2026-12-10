@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Http\Navigation\Contracts\LiveValueChanged;
-use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
+use App\Deprecated\Http\Navigation\Contracts\LiveValueChanged;
+use App\Deprecated\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use Domain\Chat\Http\Enums\ChatPageData;
 
 /**

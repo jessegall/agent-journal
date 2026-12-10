@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Sequences\Events;
 
 use App\Agents\Contracts\Events\PushesWork;
-use App\States\Data\StackTarget;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Sequences\Models\SequenceRun;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
-use App\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Enums\OutputStream;
 
 /**
  * The stream a console preview was read from.

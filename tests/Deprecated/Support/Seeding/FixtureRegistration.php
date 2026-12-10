@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainEntry;
 use Closure;
 use Tests\Deprecated\Support\Seeding\FixtureRegistry;
 

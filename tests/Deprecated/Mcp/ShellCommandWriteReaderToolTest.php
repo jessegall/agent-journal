@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\ShellCommandWriteReaderTool;
-use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Mcp\Tools\ShellCommandWriteReaderTool;
+use App\Deprecated\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
 use Tests\Deprecated\Support\Entries\ToolCall;

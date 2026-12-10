@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\States;
 
-use App\States\Dtos\ContextReceipt;
+use App\Deprecated\States\Dtos\ContextReceipt;
 use Tests\Deprecated\TestCase;
 
 /**

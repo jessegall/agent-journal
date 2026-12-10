@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Drafts;
 
-use App\Http\Drafts\Data\DraftQuestionsInput;
-use App\Http\Drafts\DraftQuestionsRead;
-use App\Http\Navigation\Support\DraftBuilderRegistry;
+use App\Deprecated\Http\Drafts\Data\DraftQuestionsInput;
+use App\Deprecated\Http\Drafts\DraftQuestionsRead;
+use App\Deprecated\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Messages\Data\DraftQuestionsData;
-use App\Support\Exceptions\DraftBuilderMissing;
+use App\Deprecated\Support\Exceptions\DraftBuilderMissing;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

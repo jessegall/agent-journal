@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Http\Enums\PageData;
-use App\Http\Navigation\Contracts\LiveValueChanged;
-use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Navigation\Contracts\LiveValueChanged;
+use App\Deprecated\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 
 /**
  * The tool call an agent of a chat runs changed: the chat's members read its running command again, and nothing else

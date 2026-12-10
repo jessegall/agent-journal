@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Contracts;
 
-use App\Shell\Enums\ShellAccess;
+use App\Deprecated\Shell\Enums\ShellAccess;
 
 /**
  * Why the caller may not run an instruction of its script: a host action against its host scope, an object read

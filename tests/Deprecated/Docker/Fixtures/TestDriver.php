@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Docker\Fixtures;
 
 use App\Engine\Docker\Concerns\NamesItsDockerfile;
-use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Concerns\ValidatesOfferedSettings;
-use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\DriverKey;
-use App\Drivers\Dtos\DriverContext;
-use App\Drivers\Dtos\DriverFrame;
-use App\Drivers\Dtos\DriverInput;
-use App\Drivers\Enums\MarkTone;
-use App\Drivers\Enums\SignInCodeDirection;
+use App\Deprecated\Drivers\Concerns\RunsInContainers;
+use App\Deprecated\Drivers\Concerns\ValidatesOfferedSettings;
+use App\Deprecated\Drivers\Contracts\ContainerDriver;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Dtos\DriverFrame;
+use App\Deprecated\Drivers\Dtos\DriverInput;
+use App\Deprecated\Drivers\Enums\MarkTone;
+use App\Deprecated\Drivers\Enums\SignInCodeDirection;
 use Tests\Deprecated\Docker\Fixtures\TestSignIn;
 use Tests\Deprecated\Docker\Fixtures\TestBrowserSignIn;
 

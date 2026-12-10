@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Contracts;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 
 /**
  * A step of a sequence run reached or ended.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 /**
  * What a start scenario needs in place before it writes: the domains it uses, the users and agents it takes by name,

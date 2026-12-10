@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Support\Files\Contracts\FileService as FilesContract;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Exceptions\RootFolderUnavailable;
-use App\Support\Files\FileService;
-use App\Support\ProjectCode;
+use App\Deprecated\Support\Files\Contracts\FileService as FilesContract;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Exceptions\RootFolderUnavailable;
+use App\Deprecated\Support\Files\FileService;
+use App\Deprecated\Support\ProjectCode;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\Deprecated\TestCase;
 

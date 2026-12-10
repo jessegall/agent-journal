@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Sharing\Support\Gateways\ChallengeProbe;
-use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
-use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\Gateways\GatewayEndpoint;
-use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\TunlerGateway;
-use App\Sharing\Support\PublicHostValidator;
+use App\Deprecated\Sharing\Exceptions\GatewayOpenFailed;
+use App\Deprecated\Sharing\Support\Gateways\ChallengeProbe;
+use App\Deprecated\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Deprecated\Sharing\Support\Gateways\GatewayConfiguration;
+use App\Deprecated\Sharing\Support\Gateways\GatewayEndpoint;
+use App\Deprecated\Sharing\Support\Gateways\GatewayOperation;
+use App\Deprecated\Sharing\Support\Gateways\TunlerGateway;
+use App\Deprecated\Sharing\Support\PublicHostValidator;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\Factory as Processes;

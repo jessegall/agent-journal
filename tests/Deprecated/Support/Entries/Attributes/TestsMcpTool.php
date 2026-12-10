@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Entries\Attributes;
 
-use App\Mcp\Tools\JournalTool;
+use App\Deprecated\Mcp\Tools\JournalTool;
 use Attribute;
 use Tests\Deprecated\Support\Entries\Contracts\NamesEntry;
 

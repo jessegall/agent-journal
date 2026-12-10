@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Access\AccessConfiguration;
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\AccessConfiguration;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\States\Data\StackTarget;
-use App\Support\Data\RecordIdentity;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Inputs\Data\HookIdentity;
 use Tests\Deprecated\Support\TestId;
 
 /**

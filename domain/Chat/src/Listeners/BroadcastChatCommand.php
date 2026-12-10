@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Agents\Events\RunningToolChanged;
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Many;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Support\Resolver\Attributes\Many;
 use Domain\Chat\Events\ChatCommandChanged;
 use Generator;
 use Illuminate\Support\Collection;

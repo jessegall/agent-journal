@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Domains\ScriptCatalogue;
+use App\Deprecated\Domains\ScriptCatalogue;
 use App\Engine\Reflection\DeclaredType;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Dtos\ObjectRead;

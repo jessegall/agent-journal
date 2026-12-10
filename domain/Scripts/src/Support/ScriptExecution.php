@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Access\Data\AccessPolicy;
-use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\AccessDecision;
-use App\Access\Dtos\AccessOperationDeclaration;
-use App\Actors\Contracts\AgentTextRenderer;
-use App\States\Engine\Dtos\StepOutcome;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\Access\Data\ResourceRequest;
+use App\Deprecated\Access\Dtos\AccessDecision;
+use App\Deprecated\Access\Dtos\AccessOperationDeclaration;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\NamedCommand;

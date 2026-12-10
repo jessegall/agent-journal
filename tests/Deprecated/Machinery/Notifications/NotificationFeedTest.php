@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Notifications;
 
-use App\Notifications\NotificationScopeKeyFactory;
-use App\Notifications\Support\NotificationFeed;
-use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Resolvers\Notifications\RecipientScopeResolver;
+use App\Deprecated\Notifications\NotificationScopeKeyFactory;
+use App\Deprecated\Notifications\Support\NotificationFeed;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Resolvers\Notifications\RecipientScopeResolver;
 use Tests\Fixtures\Notifications\EveryRunTargetVisible;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;

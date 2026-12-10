@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Resolvers;
 
-use App\Records\Contracts\RecordRegistry;
-use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Records\Contracts\RecordRegistry;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Comments\Http\Requests\PostCommentRequest;
 use Illuminate\Container\Attributes\Scoped;
 

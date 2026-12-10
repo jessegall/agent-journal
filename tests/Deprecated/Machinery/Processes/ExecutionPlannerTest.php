@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Processes\Data\ExecutionPlan;
-use App\Processes\Data\PlanStep;
-use App\Processes\Exceptions\ExecutionPlanRefused;
-use App\Processes\ExecutionPlanner;
-use App\Shell\Enums\StepType;
+use App\Deprecated\Processes\Data\ExecutionPlan;
+use App\Deprecated\Processes\Data\PlanStep;
+use App\Deprecated\Processes\Exceptions\ExecutionPlanRefused;
+use App\Deprecated\Processes\ExecutionPlanner;
+use App\Deprecated\Shell\Enums\StepType;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Processes\ClassifiesLines;
 use Tests\Deprecated\Support\RefreshHookDatabase;

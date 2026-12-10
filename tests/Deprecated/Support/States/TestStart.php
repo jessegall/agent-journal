@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\States;
 
-use App\States\Contracts\StartPayload;
-use App\States\Engine\Enums\NoSubject;
-use App\States\References\SubjectReference;
+use App\Deprecated\States\Contracts\StartPayload;
+use App\Deprecated\States\Engine\Enums\NoSubject;
+use App\Deprecated\States\References\SubjectReference;
 
 /**
  * What a test's fixture state starts from: only the subject run it is about, none by default.

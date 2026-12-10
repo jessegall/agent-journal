@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\ServiceReport;
+use App\Deprecated\Http\Requests\Services\Enums\ServiceGroup;
+use App\Deprecated\Http\ServiceReport;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;

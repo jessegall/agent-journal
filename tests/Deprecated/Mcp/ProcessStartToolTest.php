@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\ProcessStartTool;
-use App\Processes\Commands\StartProcess\StartProcessCommand;
-use App\Processes\Data\StartedProcess;
-use App\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Mcp\Tools\ProcessStartTool;
+use App\Deprecated\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Deprecated\Processes\Data\StartedProcess;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
 use Tests\Deprecated\Support\Entries\ToolCall;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Events;
 
-use App\Actors\ActorReference;
-use App\Http\Contracts\ListSubjectFact;
-use App\Http\Navigation\Contracts\ClientUpdate;
-use App\States\Data\StackTarget;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Http\Contracts\ListSubjectFact;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Sequences\Concerns\ChangesSequenceRunList;
 use Domain\Sequences\Contracts\ChatLineSource;
 use Domain\Sequences\Contracts\SequenceRunEvent;

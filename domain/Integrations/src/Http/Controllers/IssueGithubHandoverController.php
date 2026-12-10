@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Http\Handover\OneTimeCode;
-use App\Http\Handover\ScriptLine;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Http\Handover\ScriptLine;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Models\GithubHandover;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainEntry;
 use Tests\Architecture\Validators\Domains\TableUseValidator;
 
 /**
@@ -312,8 +312,8 @@ final readonly class BoundaryValidator
      */
     private static function isCheckedRegistrationSite(string $file): bool
     {
-        return str_ends_with($file, 'app/Domains/Bootstrappers/StatesBootstrapper.php')
-            || str_ends_with($file, 'app/Providers/DomainEventServiceProvider.php');
+        return str_ends_with($file, 'app/Deprecated/Domains/Bootstrappers/StatesBootstrapper.php')
+            || str_ends_with($file, 'app/Deprecated/Providers/DomainEventServiceProvider.php');
     }
 
     /**

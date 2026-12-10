@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Exceptions;
 
-use App\Bus\Contracts\CommandRefusal;
-use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\States\Engine\Enums\RefusalCode;
+use App\Deprecated\Bus\Contracts\CommandRefusal;
+use App\Deprecated\Sharing\Contracts\Refusals\CodedRefusal;
+use App\Deprecated\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 use Throwable;
 

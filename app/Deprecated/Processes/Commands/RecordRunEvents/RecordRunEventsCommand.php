@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Deprecated\Processes\Commands\RecordRunEvents;
+
+use App\Deprecated\Processes\Dtos\RunEventBatch;
+use App\Deprecated\Processes\ProcessCommand;
+
+/**
+ * Applies a batch of a run's spooled events in order, each sequence number once, then assesses the segments that ended
+ * and settles the run's segments when an event ended it; it answers how many events it took.
+ *
+ * @extends ProcessCommand<int>
+ *
+ * @deprecated
+ */
+final readonly class RecordRunEventsCommand extends ProcessCommand
+{
+    /**
+     * @param  RunEventBatch  $batch  the batch as the call sent it, already validated
+     */
+    public function __construct(public string $processRunId, public RunEventBatch $batch) {}
+}

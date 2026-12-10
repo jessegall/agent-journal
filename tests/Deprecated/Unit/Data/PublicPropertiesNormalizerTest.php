@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Data;
 
-use App\Data\Normalizers\PublicPropertiesNormalizer;
-use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\ShareProposalStatus;
+use App\Deprecated\Data\Normalizers\PublicPropertiesNormalizer;
+use App\Deprecated\Sharing\Enums\ShareStatus;
+use App\Deprecated\Sharing\Support\ShareProposalStatus;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests\Skills;
 
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ReplaceScriptEditorChat;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Concerns\InteractsWithBus;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;

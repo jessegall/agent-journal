@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sharing;
 
-use App\Sharing\Commands\ReopenSharedGateways\ReopenSharedGatewaysCommand;
-use App\Sharing\Enums\GatewayOperationType;
-use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Models\ShareGatewayOperation;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Sharing\Commands\ReopenSharedGateways\ReopenSharedGatewaysCommand;
+use App\Deprecated\Sharing\Enums\GatewayOperationType;
+use App\Deprecated\Sharing\Models\Share;
+use App\Deprecated\Sharing\Models\ShareGatewayConfiguration;
+use App\Deprecated\Sharing\Models\ShareGatewayOperation;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

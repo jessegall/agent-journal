@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Machinery;
 
-use App\Records\Models\SettingsRecord;
-use App\Sessions\Support\StartProfileKey;
-use App\Settings\CoreSettingCatalogue;
-use App\Settings\Exceptions\SettingsDocumentInvalid;
-use App\Settings\Setting\SettingRegistry;
+use App\Deprecated\Records\Models\SettingsRecord;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Settings\CoreSettingCatalogue;
+use App\Deprecated\Settings\Exceptions\SettingsDocumentInvalid;
+use App\Deprecated\Settings\Setting\SettingRegistry;
 use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptSource;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

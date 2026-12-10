@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Actors;
 
-use App\Actors\ActorReference;
-use App\Actors\AttentionOrigin;
-use App\Actors\Commands\RequestActorAttention\RequestActorAttentionCommand;
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\AttentionOrigin;
+use App\Deprecated\Actors\Commands\RequestActorAttention\RequestActorAttentionCommand;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Sessions\Models\TurnDispatch;
-use App\States\StartPayloads\InboxReading;
-use App\States\StateBuilder;
+use App\Deprecated\Sessions\Models\TurnDispatch;
+use App\Deprecated\States\StartPayloads\InboxReading;
+use App\Deprecated\States\StateBuilder;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Seeding\StateHandle;

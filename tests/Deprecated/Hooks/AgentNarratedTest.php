@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Hooks;
 
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
-use App\Http\Controllers\Hooks\NarrationController;
+use App\Deprecated\Http\Controllers\Hooks\NarrationController;
 use App\Messages\Models\Message;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\FinishGithubClone;
 
-use App\Bus\Attributes\Atomic;
-use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;

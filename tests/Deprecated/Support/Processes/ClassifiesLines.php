@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Processes;
 
-use App\Bus\Contracts\CommandClassifier;
-use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Enums\ShellDialect;
-use App\Shell\Dtos\Classification;
-use App\Support\Syntax\TreeParser;
+use App\Deprecated\Bus\Contracts\CommandClassifier;
+use App\Deprecated\Processes\Dtos\ExecutionContext;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Shell\Dtos\Classification;
+use App\Deprecated\Support\Syntax\TreeParser;
 
 /**
  * Classifies a bash line as the runner would in the project folder.

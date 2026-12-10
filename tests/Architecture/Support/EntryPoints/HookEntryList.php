@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Drivers\Claude\ClaudeAdapter;
-use App\Drivers\Codex\CodexAdapter;
-use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
-use App\Drivers\Hooks\Enums\HookEvent;
-use App\Http\Controllers\Hooks\NarrationController;
+use App\Deprecated\Drivers\Claude\ClaudeAdapter;
+use App\Deprecated\Drivers\Codex\CodexAdapter;
+use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Http\Controllers\Hooks\NarrationController;
 use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\Support\Entries\JournalHook;
 use Tests\Deprecated\Support\ScanCache\ScanCache;

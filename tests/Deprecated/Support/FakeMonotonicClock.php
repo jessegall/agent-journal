@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Support\Time\Contracts\MonotonicClock;
+use App\Deprecated\Support\Time\Contracts\MonotonicClock;
 
 /**
  * A monotonic clock that moves only when a test moves it.

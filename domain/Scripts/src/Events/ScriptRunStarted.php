@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Events;
 
-use App\States\Contracts\Events\Event;
+use App\Deprecated\States\Contracts\Events\Event;
 
 /**
  * A profile's script run started on the process generation given.

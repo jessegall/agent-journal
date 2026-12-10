@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Setups;
 
-use App\Projects\Enums\ProjectExportAttemptStatus;
-use App\Projects\Models\ProjectExportAttempt;
-use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
-use App\Setups\Exceptions\SetupRefused;
-use App\Setups\Models\SetupRun;
-use App\Setups\WelcomeSetup;
+use App\Deprecated\Projects\Enums\ProjectExportAttemptStatus;
+use App\Deprecated\Projects\Models\ProjectExportAttempt;
+use App\Deprecated\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
+use App\Deprecated\Setups\Exceptions\SetupRefused;
+use App\Deprecated\Setups\Models\SetupRun;
+use App\Deprecated\Setups\WelcomeSetup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

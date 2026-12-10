@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Records\Models\GlobalGroup;
+use App\Deprecated\Records\Models\GlobalGroup;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

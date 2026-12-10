@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
-use App\Processes\Commands\ReassessSegmentOutput\ReassessSegmentOutputCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\RunMode;
-use App\Processes\Exceptions\ReplayRefused;
-use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\ResultReceipt;
-use App\Processes\Models\SegmentRun;
+use App\Deprecated\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
+use App\Deprecated\Processes\Commands\ReassessSegmentOutput\ReassessSegmentOutputCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\RunMode;
+use App\Deprecated\Processes\Exceptions\ReplayRefused;
+use App\Deprecated\Processes\Models\OutputAssessment;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Models\ResultReceipt;
+use App\Deprecated\Processes\Models\SegmentRun;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Deprecated\Support\RefreshHookDatabase;

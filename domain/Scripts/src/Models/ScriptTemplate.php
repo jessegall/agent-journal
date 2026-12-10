@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Actors\ActorReference;
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\Contracts\RootModel;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\BelongsToOneActor;
+use App\Deprecated\Models\Support\Contracts\RootModel;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Events\ScriptTemplateChanged;

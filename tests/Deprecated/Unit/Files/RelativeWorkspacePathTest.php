@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Support\Files\Dtos\RelativeWorkspacePath;
-use App\Support\Files\Exceptions\WorkspacePathRefused;
+use App\Deprecated\Support\Files\Dtos\RelativeWorkspacePath;
+use App\Deprecated\Support\Files\Exceptions\WorkspacePathRefused;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

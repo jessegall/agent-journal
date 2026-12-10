@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes;
 
-use App\Http\Data\LoginInput;
-use App\Http\Pages\Login\LoginPage;
+use App\Deprecated\Http\Data\LoginInput;
+use App\Deprecated\Http\Pages\Login\LoginPage;
 use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;

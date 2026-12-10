@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Contracts;
 
-use App\Actors\ActorReference;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Data\RecordIdentity;
 
 /**
  * A fact of a sequence run that its follower's chat shows: which run, and whose.

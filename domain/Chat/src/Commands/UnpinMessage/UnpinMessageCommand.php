@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UnpinMessage;
 
-use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Chat\ChatCommand;
 
 /**

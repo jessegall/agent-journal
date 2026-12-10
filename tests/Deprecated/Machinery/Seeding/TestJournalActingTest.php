@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Access\AccessConfiguration;
-use App\Access\Dtos\OwnerAuthority;
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
-use App\Actors\Contracts\CurrentActorSetter;
+use App\Deprecated\Access\AccessConfiguration;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Contracts\CurrentActorSetter;
 use App\Agents\AgentContext;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\ShownMessage;
-use App\Projects\CurrentProject;
-use App\Projects\Dtos\ProjectSelection;
-use App\States\Data\StackTarget;
-use App\Support\CommandRegistry;
+use App\Deprecated\Projects\CurrentProject;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\Support\CommandRegistry;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\Seeding\TestJournal;

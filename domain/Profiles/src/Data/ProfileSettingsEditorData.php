@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Http\Pages\ListPage\Data\FormData;
+use App\Deprecated\Http\Pages\ListPage\Data\FormData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;

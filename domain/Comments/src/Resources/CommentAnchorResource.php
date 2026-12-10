@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resources;
 
-use App\Data\Concerns\HydratesComputedModelValue;
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
+use App\Deprecated\Data\Concerns\HydratesComputedModelValue;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Models\Comment;
 use Spatie\LaravelData\Attributes\Computed;

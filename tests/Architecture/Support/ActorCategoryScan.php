@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp;
@@ -237,8 +237,8 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
              * Where a stored type stays allowed, each with why it chooses no behaviour; the list only shrinks.
              */
             private const array ALLOWED = [
-                'app/Sharing/Enums/ShareAuditActor.php' => 'maps the kind of actor to the label an audit line shows',
-                'app/Actors/Enums/ActorAbility.php' => 'maps each kind of actor to the abilities it holds',
+                'app/Deprecated/Sharing/Enums/ShareAuditActor.php' => 'maps the kind of actor to the label an audit line shows',
+                'app/Deprecated/Actors/Enums/ActorAbility.php' => 'maps each kind of actor to the abilities it holds',
             ];
 
             public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void

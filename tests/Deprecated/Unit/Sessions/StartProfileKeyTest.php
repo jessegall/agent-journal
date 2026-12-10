@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sessions;
 
-use App\Sessions\Exceptions\ProfileKeyInvalid;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Exceptions\ProfileKeyInvalid;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

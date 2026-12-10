@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Projects;
 
-use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
-use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
-use App\Projects\Enums\WorkspaceMode;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
+use App\Deprecated\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Deprecated\Projects\Enums\WorkspaceMode;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

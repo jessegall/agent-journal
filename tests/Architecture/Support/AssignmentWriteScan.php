@@ -24,7 +24,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 final readonly class AssignmentWriteScan extends ArchitectureValidator
 {
     public const array MODELS = [
-        'App\\Records\\Models\\AssignmentRecord',
+        'App\Deprecated\Records\Models\AssignmentRecord',
     ];
 
     /**
@@ -32,7 +32,7 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
      */
     private const string ASSIGNMENT_CONTRACTS = 'App\\Assignments\\Contracts\\';
 
-    private const array WRITERS = ['App\\Assignments\\Commands\\Support\\AssignmentCommandHandler'];
+    private const array WRITERS = ['App\Deprecated\Assignments\Commands\Support\AssignmentCommandHandler'];
 
     /**
      * The fields only the models and their writers set.
@@ -152,7 +152,7 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
             /**
              * The files that may write the fields: the assignment models.
              */
-            private const array WRITERS = ['app/Records/Models/AssignmentRecord.php'];
+            private const array WRITERS = ['app/Deprecated/Records/Models/AssignmentRecord.php'];
 
             private const string FIXTURES = 'tests/Deprecated/Fixtures/Assignments/WriteBoundary';
 

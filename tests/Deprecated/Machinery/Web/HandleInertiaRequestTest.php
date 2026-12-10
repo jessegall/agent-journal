@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Middleware\Web\HandleInertiaRequest;
-use App\Http\Pages\AppContext\AppContextData;
+use App\Deprecated\Http\Middleware\Web\HandleInertiaRequest;
+use App\Deprecated\Http\Pages\AppContext\AppContextData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

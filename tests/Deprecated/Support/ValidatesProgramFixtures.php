@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support;
 
 use App\Agents\Contracts\HookInput;
-use App\Drivers\Contracts\DriverCall;
-use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\GuardedCall;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Deprecated\Drivers\Contracts\DriverCall;
+use App\Deprecated\Drivers\Hooks\Dtos\HookPayload;
+use App\Deprecated\Drivers\Hooks\GuardedCall;
+use App\Deprecated\Support\Inputs\Data\HookIdentity;
 use Tests\Deprecated\Support\ProgramFixture;
 use Tests\Deprecated\Support\TestActorFactory;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\States\Decisions\ContextLine;
-use App\States\Decisions\MessageLine;
+use App\Deprecated\States\Decisions\ContextLine;
+use App\Deprecated\States\Decisions\MessageLine;
 use PhpParser\Node;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;

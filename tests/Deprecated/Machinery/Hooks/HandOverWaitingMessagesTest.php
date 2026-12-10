@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Hooks;
 
-use App\Actors\ActorReference;
-use App\Actors\AttentionOrigin;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\AttentionOrigin;
 use App\Agents\Models\PendingAgentMessage;
-use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessage;
-use App\States\AgentState;
-use App\States\StartPayloads\OutputStart;
-use App\States\StateBuilder;
+use App\Deprecated\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessage;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\StartPayloads\OutputStart;
+use App\Deprecated\States\StateBuilder;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

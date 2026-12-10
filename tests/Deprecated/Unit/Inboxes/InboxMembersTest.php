@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Inboxes;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use Illuminate\Validation\ValidationException;
 use Tests\Deprecated\TestCase;

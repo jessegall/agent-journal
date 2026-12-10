@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
-use App\Data\Attributes\Rules\ExternalId;
+use App\Deprecated\Data\Attributes\Rules\ExternalId;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;

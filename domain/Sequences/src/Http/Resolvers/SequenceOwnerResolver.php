@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Resolvers;
 
-use App\Http\Resolvers\Projects\DestinationOwnerResolver;
-use App\Projects\Contracts\ProjectDestination;
+use App\Deprecated\Http\Resolvers\Projects\DestinationOwnerResolver;
+use App\Deprecated\Projects\Contracts\ProjectDestination;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\Option;

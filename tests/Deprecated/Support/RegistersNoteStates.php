@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Domains\Bootstrappers\StatesBootstrapper;
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
-use App\Providers\DomainEventServiceProvider;
+use App\Deprecated\Domains\Bootstrappers\StatesBootstrapper;
+use App\Deprecated\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Providers\DomainEventServiceProvider;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Assertions;
 
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\States\AgentStack;
-use App\States\AgentState;
-use App\States\Contracts\FrameFactory;
-use App\States\Frames\Frame;
-use App\States\HookReply;
-use App\Support\Storage\Data\WalkStep;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\States\AgentStack;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\FrameFactory;
+use App\Deprecated\States\Frames\Frame;
+use App\Deprecated\States\HookReply;
+use App\Deprecated\Support\Storage\Data\WalkStep;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\Assert as PHPUnit;
 use Tests\Deprecated\Support\Assertions\Facts\StateFact;

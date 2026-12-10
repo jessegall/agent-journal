@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Machinery;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
-use App\Http\Listeners\BroadcastPageChange;
-use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Http\UserChannel;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Http\Listeners\BroadcastPageChange;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\Http\UserChannel;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Events\ProfileDraftChanged;
 use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Events\ScriptTestProgressed;

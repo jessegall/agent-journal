@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Access\Dtos\OutputVerdict;
-use App\Access\OutputPolicy;
-use App\Bus\Contracts\CommandClassifier;
-use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Enums\ShellDialect;
-use App\Support\Syntax\TreeParser;
+use App\Deprecated\Access\Dtos\OutputVerdict;
+use App\Deprecated\Access\OutputPolicy;
+use App\Deprecated\Bus\Contracts\CommandClassifier;
+use App\Deprecated\Processes\Dtos\ExecutionContext;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Support\Syntax\TreeParser;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

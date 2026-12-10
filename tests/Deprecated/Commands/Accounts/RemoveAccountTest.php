@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Accounts;
 
-use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
-use App\Accounts\Models\Account;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

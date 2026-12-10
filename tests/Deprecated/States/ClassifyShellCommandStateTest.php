@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Dtos\AgentText;
-use App\Drivers\Hooks\Enums\ReplyType;
-use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
-use App\Processes\Enums\ShellDialect;
-use App\Processes\Events\UnknownShellCommandAdmitted;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Enums\ShellCommandGroup;
-use App\Shell\Events\ShellCommandClassified;
-use App\States\ClassifyShellCommandState;
-use App\States\StartPayloads\ClassifyStart;
+use App\Deprecated\Drivers\Hooks\Enums\ReplyType;
+use App\Deprecated\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Processes\Events\UnknownShellCommandAdmitted;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Shell\Events\ShellCommandClassified;
+use App\Deprecated\States\ClassifyShellCommandState;
+use App\Deprecated\States\StartPayloads\ClassifyStart;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

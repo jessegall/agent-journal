@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartChat;
 
-use App\Actors\ActorReference;
-use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Agents\Enums\ModelTier;
-use App\Bus\Support\Validation\ValidationOnRead;
-use App\Sessions\Data\ProfileDriverDefaultSet;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Sessions\Data\ProfileDriverDefaultSet;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;

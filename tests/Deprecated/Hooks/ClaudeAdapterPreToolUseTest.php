@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Hooks;
 
-use App\Actors\Contracts\AgentTextRenderer;
-use App\Drivers\Claude\ClaudeAdapter;
-use App\Drivers\Hooks\Data\HookResponse;
-use App\Drivers\Hooks\DriverReplyShape;
-use App\Drivers\Hooks\Enums\HookEvent;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Drivers\Claude\ClaudeAdapter;
+use App\Deprecated\Drivers\Hooks\Data\HookResponse;
+use App\Deprecated\Drivers\Hooks\DriverReplyShape;
+use App\Deprecated\Drivers\Hooks\Enums\HookEvent;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\ProgramFixture;

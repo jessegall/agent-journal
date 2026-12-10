@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Access\Models\User;
+use App\Deprecated\Access\Models\User;
 use Illuminate\Database\DatabaseManager;
 use PDO;
 use Tests\Fixtures\Database\RefusedWriteMarker;

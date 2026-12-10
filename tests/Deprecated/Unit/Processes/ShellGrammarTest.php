@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Access\Dtos\ShellNode;
-use App\Processes\Dtos\ShellTree;
-use App\Shell\Enums\AnalysisLimit;
-use App\Shell\Enums\NodeType;
-use App\Shell\Enums\ParseOutcome;
+use App\Deprecated\Access\Dtos\ShellNode;
+use App\Deprecated\Processes\Dtos\ShellTree;
+use App\Deprecated\Shell\Enums\AnalysisLimit;
+use App\Deprecated\Shell\Enums\NodeType;
+use App\Deprecated\Shell\Enums\ParseOutcome;
 use Tests\Deprecated\Support\Processes\ParsesBashLines;
 use Tests\Deprecated\Support\TestText;
 use Tests\Deprecated\TestCase;

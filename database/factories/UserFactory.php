@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
-use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
-use App\Bus\JournalCommandDispatcher;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
+use App\Deprecated\Bus\JournalCommandDispatcher;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
-use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\Layouts\Setups\SetupPageLayout;
-use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
+use App\Deprecated\Http\Layouts\Setups\SetupPageLayout;
+use App\Deprecated\Http\Layouts\Setups\SetupStepPageLayout;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;

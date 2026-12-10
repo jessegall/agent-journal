@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Enums\SessionStatus;
+use App\Deprecated\Drivers\Hooks\Enums\ContextStartType;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Sessions\Enums\SessionStatus;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\Agents\TestAgent;
 use Tests\Deprecated\Support\Agents\TestSession;

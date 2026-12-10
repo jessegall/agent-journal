@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Requests\Scripts;
 
-use App\Http\Requests\DataFormRequest;
+use App\Deprecated\Http\Requests\DataFormRequest;
 use Domain\Scripts\Dtos\ScriptTemplateInput;
 use Illuminate\Container\Attributes\Scoped;
 

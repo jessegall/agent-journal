@@ -6,12 +6,12 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
-use App\Models\Support\Project\ProjectMembership;
-use App\Models\Support\Project\ProjectOrGlobalMembership;
-use App\Projects\Models\HostMachineFolder;
-use App\Projects\Models\ProjectFolder;
-use App\Projects\Models\ProjectWorktree;
-use App\Sessions\Models\SessionProject;
+use App\Deprecated\Models\Support\Project\ProjectMembership;
+use App\Deprecated\Models\Support\Project\ProjectOrGlobalMembership;
+use App\Deprecated\Projects\Models\HostMachineFolder;
+use App\Deprecated\Projects\Models\ProjectFolder;
+use App\Deprecated\Projects\Models\ProjectWorktree;
+use App\Deprecated\Sessions\Models\SessionProject;
 use Domain\Documents\Models\LibraryEntry;
 use Illuminate\Support\Facades\Schema;
 use PhpParser\Node\Arg;
@@ -126,16 +126,16 @@ final readonly class ProjectScopeUseValidator extends ArchitectureValidator
              * The files that call acrossProjects(), each with its reason.
              */
             private const array ACROSS_PROJECTS_CALLERS = [
-                'app/Models/Support/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
-                'app/Resolvers/Sharing/ShareResolver.php' => 'a token opens its share in any project; a public reader is in none',
-                'app/Resolvers/Processes/ProcessRunResolver.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
-                'app/Records/Models/Link.php' => 'a link joins two records wherever they belong, so a group\'s links are read in every project',
+                'app/Deprecated/Models/Support/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
+                'app/Deprecated/Resolvers/Sharing/ShareResolver.php' => 'a token opens its share in any project; a public reader is in none',
+                'app/Deprecated/Resolvers/Processes/ProcessRunResolver.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
+                'app/Deprecated/Records/Models/Link.php' => 'a link joins two records wherever they belong, so a group\'s links are read in every project',
             ];
 
             /**
              * The files the scope is lifted in by name.
              */
-            private const array SCOPE_LIFTERS = ['app/Models/Support/Project/ProjectMembership.php'];
+            private const array SCOPE_LIFTERS = ['app/Deprecated/Models/Support/Project/ProjectMembership.php'];
 
             public function test_every_model_whose_table_names_a_project_reads_through_the_project_scope(): void
             {

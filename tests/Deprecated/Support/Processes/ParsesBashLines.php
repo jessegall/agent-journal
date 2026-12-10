@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Processes;
 
-use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
-use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Dtos\ShellTree;
-use App\Processes\Enums\ShellDialect;
+use App\Deprecated\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
+use App\Deprecated\Bus\Pipelines\Support\PipelineRunner;
+use App\Deprecated\Processes\Dtos\ShellTree;
+use App\Deprecated\Processes\Enums\ShellDialect;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Support\Syntax\TreeParser;
+use App\Deprecated\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Engine;
 
-use App\States\Engine\Engine\AdvisoryEngineLock;
-use App\States\Engine\Engine\EngineConfiguration;
-use App\States\Engine\Exceptions\EngineConnectionLost;
+use App\Deprecated\States\Engine\Engine\AdvisoryEngineLock;
+use App\Deprecated\States\Engine\Engine\EngineConfiguration;
+use App\Deprecated\States\Engine\Exceptions\EngineConnectionLost;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Tests\Deprecated\Support\CommitsHookRecords;

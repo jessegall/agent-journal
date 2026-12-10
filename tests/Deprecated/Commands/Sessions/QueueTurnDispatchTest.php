@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
-use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\TurnDispatch;
+use App\Deprecated\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
+use App\Deprecated\Sessions\Data\TurnRequest;
+use App\Deprecated\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

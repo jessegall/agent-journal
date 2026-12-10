@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Sessions\Data\StopCondition;
-use App\Shell\Enums\ShellAccess;
+use App\Deprecated\Sessions\Data\StopCondition;
+use App\Deprecated\Shell\Enums\ShellAccess;
 use Spatie\LaravelData\Dto;
 
 /**

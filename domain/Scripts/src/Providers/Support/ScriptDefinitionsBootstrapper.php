@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Providers\Support;
 
-use App\Domains\Contracts\DomainBootstrapper;
-use App\Domains\DomainEntry;
+use App\Deprecated\Domains\Contracts\DomainBootstrapper;
+use App\Deprecated\Domains\DomainEntry;
 use Domain\Scripts\Contracts\ScriptKeywordProvider;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry;
 use Domain\Scripts\Contracts\ScriptObjectProvider;

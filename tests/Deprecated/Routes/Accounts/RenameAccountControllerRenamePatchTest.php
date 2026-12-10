@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Accounts;
 
-use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
+use App\Deprecated\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;

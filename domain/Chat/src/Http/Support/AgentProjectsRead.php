@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
-use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
-use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Contracts\AgentCatalogue;
+use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Sessions\Contracts\AgentCatalogue;
 use Domain\Chat\Data\AgentProjectsData;
 
 /**

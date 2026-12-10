@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Command;
-use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
-use App\States\AgentState;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
+use App\Deprecated\States\AgentState;
 use App\Engine\Reflection\Reflector;
-use App\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
@@ -127,7 +127,7 @@ enum FolderType: string
     {
         return match ($this) {
             self::States => 'a state (it extends AgentState)',
-            self::Resolvers => 'a resolver (it implements App\\Support\\Resolver\\Contracts\\Resolver)',
+            self::Resolvers => 'a resolver (it implements App\Deprecated\Support\Resolver\Contracts\Resolver)',
             self::Queries => 'a query',
             self::Actions => 'an action (a final class that is no enum, exception or model)',
             self::Enums => 'an enum',
@@ -138,7 +138,7 @@ enum FolderType: string
             self::Exceptions => 'an exception',
             self::Listeners => 'a listener (it has a handle method)',
             self::Providers => 'a service provider',
-            self::Commands => 'a command (a final readonly class extending App\Bus\Command)',
+            self::Commands => 'a command (a final readonly class extending App\Deprecated\Bus\Command)',
             self::Handlers => 'a handler (a final class with a public handle method)',
             self::CommandMiddleware => 'a command middleware (it implements CommandMiddleware)',
             self::ArtisanCommands => 'an Artisan command (it extends Illuminate\Console\Command)',

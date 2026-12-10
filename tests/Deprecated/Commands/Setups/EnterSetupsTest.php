@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Setups;
 
-use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
-use App\Setups\Enums\SetupStatus;
-use App\Setups\Models\SetupRun;
-use App\Setups\WelcomeSetup;
+use App\Deprecated\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Deprecated\Setups\Enums\SetupStatus;
+use App\Deprecated\Setups\Models\SetupRun;
+use App\Deprecated\Setups\WelcomeSetup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

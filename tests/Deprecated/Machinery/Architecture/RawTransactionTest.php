@@ -18,7 +18,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class RawTransactionTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Run it through App\Bus\Transaction or App\Bus\Contracts\AdvisoryLock instead:';
+    private const string HOW_TO_FIX = 'Run it through App\Deprecated\Bus\Transaction or App\Deprecated\Bus\Contracts\AdvisoryLock instead:';
 
     private const array CALLS = ['transaction', 'beginTransaction', 'commit', 'rollBack', 'transactionLevel'];
 
@@ -27,16 +27,16 @@ final class RawTransactionTest extends TestCase
      * their SQL for them.
      */
     private const array OWNERS = [
-        'app/Bus/Transaction.php',
-        'app/Bus/AdvisoryLock.php',
-        'app/Models/Support/ConnectionControl.php',
+        'app/Deprecated/Bus/Transaction.php',
+        'app/Deprecated/Bus/AdvisoryLock.php',
+        'app/Deprecated/Models/Support/ConnectionControl.php',
     ];
 
     /**
      * Places that write such SQL for a reason the owners do not cover, each with that reason.
      */
     private const array ALLOWED = [
-        'app/Bus/TransactionObserver.php' => 'the bus\'s watch on Laravel\'s transaction manager, which hands each commit on to it',
+        'app/Deprecated/Bus/TransactionObserver.php' => 'the bus\'s watch on Laravel\'s transaction manager, which hands each commit on to it',
     ];
 
     public function test_no_code_outside_the_owners_touches_a_transaction_or_its_sql(): void

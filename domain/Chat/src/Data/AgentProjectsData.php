@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Agents\Resources\AgentProjectResource;
-use App\Projects\Data\ProjectChoiceData;
+use App\Deprecated\Projects\Data\ProjectChoiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

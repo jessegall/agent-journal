@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Exceptions\FolderMissing;
-use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Dtos\Depth;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Dtos\FolderEntry;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Exceptions\FileReadReentered;
-use App\Support\Files\Exceptions\RootFolderUnavailable;
-use App\Support\Files\FileService;
+use App\Deprecated\Skills\Exceptions\FolderMissing;
+use App\Deprecated\Skills\Navigation\Exceptions\FolderClosed;
+use App\Deprecated\Support\Files\Dtos\Depth;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Dtos\FolderEntry;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Exceptions\FileReadReentered;
+use App\Deprecated\Support\Files\Exceptions\RootFolderUnavailable;
+use App\Deprecated\Support\Files\FileService;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Deprecated\TestCase;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use App\Installation\Contracts\AppContext;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Installation\Contracts\AppContext;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 

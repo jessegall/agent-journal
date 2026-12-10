@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Sharing\Models\Share;
+use App\Deprecated\Sharing\Models\Share;
 use App\Engine\Reflection\Reflector;
-use App\Support\Registry;
+use App\Deprecated\Support\Registry;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;

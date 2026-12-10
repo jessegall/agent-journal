@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Data;
 
-use App\Data\Validation\BuiltValueRuleResolver;
+use App\Deprecated\Data\Validation\BuiltValueRuleResolver;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Validation\LinePage;
 use Tests\Fixtures\Validation\ShortLine;

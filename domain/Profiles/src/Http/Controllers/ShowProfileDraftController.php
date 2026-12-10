@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
 use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\ShowProfileDraftPayload;

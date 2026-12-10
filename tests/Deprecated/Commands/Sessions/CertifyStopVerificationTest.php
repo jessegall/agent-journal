@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
-use App\Sessions\Enums\StopVerificationStatus;
-use App\Sessions\Support\Exceptions\StopVerificationMissing;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
+use App\Deprecated\Sessions\Enums\StopVerificationStatus;
+use App\Deprecated\Sessions\Support\Exceptions\StopVerificationMissing;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

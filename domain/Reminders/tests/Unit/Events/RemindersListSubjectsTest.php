@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Unit\Events;
 
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Enums\PageData;
 use Domain\Reminders\Events\ReminderChanged;
 use Domain\Reminders\Tests\TestCase;
 use Tests\Deprecated\Support\Assertions\AssertsListSubjects;

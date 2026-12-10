@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Bus\OutsideCommandAllowance;
-use App\Domains\Contracts\DomainAvailability;
-use App\Domains\DomainRegistry;
+use App\Deprecated\Bus\OutsideCommandAllowance;
+use App\Deprecated\Domains\Contracts\DomainAvailability;
+use App\Deprecated\Domains\DomainRegistry;
 use Illuminate\Database\Seeder;
 
 abstract class OutsideCommandsSeeder extends Seeder

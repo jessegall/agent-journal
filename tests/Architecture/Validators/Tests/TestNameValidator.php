@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
-use App\Drivers\Contracts\DriverAdapterRegistry;
+use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 use PhpParser\Node\Attribute;

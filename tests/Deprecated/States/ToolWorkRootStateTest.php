@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Processes\Events\ProcessOutputNumbered;
-use App\Processes\Models\ProcessRun;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\States\AgentState;
-use App\States\Contracts\StateBuilder;
-use App\States\StartPayloads\OutputStart;
-use App\States\StartPayloads\SessionStart;
-use App\States\ToolWorkRootState;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Processes\Events\ProcessOutputNumbered;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\StateBuilder;
+use App\Deprecated\States\StartPayloads\OutputStart;
+use App\Deprecated\States\StartPayloads\SessionStart;
+use App\Deprecated\States\ToolWorkRootState;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

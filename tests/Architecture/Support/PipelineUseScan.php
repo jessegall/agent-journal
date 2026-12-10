@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Contracts\PipelineDefinition;
+use App\Deprecated\Bus\Contracts\PipelineDefinition;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -25,7 +25,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
  */
 final readonly class PipelineUseScan extends ArchitectureValidator
 {
-    private const string DEFINITION = 'App\\Bus\\Contracts\\PipelineDefinition';
+    private const string DEFINITION = 'App\Deprecated\Bus\Contracts\PipelineDefinition';
 
     // ----------[ Rule ]----------
 

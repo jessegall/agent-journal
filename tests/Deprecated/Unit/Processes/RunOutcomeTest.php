@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Processes;
 
-use App\Processes\Enums\RunLogicalResult;
+use App\Deprecated\Processes\Enums\RunLogicalResult;
 use Tests\Deprecated\TestCase;
 
 /**

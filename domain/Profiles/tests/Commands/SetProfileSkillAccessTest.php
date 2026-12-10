@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Sessions\Exceptions\ProfileMissing;
-use App\Sessions\Support\StartProfileKey;
-use App\Skills\Enums\SkillAccess;
-use App\Skills\Exceptions\SkillAlwaysOn;
+use App\Deprecated\Sessions\Exceptions\ProfileMissing;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Skills\Enums\SkillAccess;
+use App\Deprecated\Skills\Exceptions\SkillAlwaysOn;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

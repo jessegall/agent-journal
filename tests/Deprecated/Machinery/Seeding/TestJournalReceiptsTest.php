@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Dtos\SettingReference;
-use App\Settings\Dtos\TextSettingValue;
-use App\Settings\Setting\SettingRegistry;
-use App\Shell\Enums\ReceiptStatus;
+use App\Deprecated\Settings\Commands\SetSetting\SetSettingCommand;
+use App\Deprecated\Settings\Dtos\SettingReference;
+use App\Deprecated\Settings\Dtos\TextSettingValue;
+use App\Deprecated\Settings\Setting\SettingRegistry;
+use App\Deprecated\Shell\Enums\ReceiptStatus;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;

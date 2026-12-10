@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Bus;
 
-use App\Actors\ActorReference;
-use App\Bus\Command;
-use App\Bus\CommandGrammar;
-use App\Bus\Exceptions\CommandDispatcherMissing;
-use App\Support\PlainValue;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Bus\CommandGrammar;
+use App\Deprecated\Bus\Exceptions\CommandDispatcherMissing;
+use App\Deprecated\Support\PlainValue;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\States\Contracts\Events\Event as JournalEvent;
-use App\Support\Files\FileService;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\States\Contracts\Events\Event as JournalEvent;
+use App\Deprecated\Support\Files\FileService;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Closure;
 use Illuminate\Contracts\Bus\Dispatcher as BusDispatcher;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandBus;
-use App\Skills\Commands\CreateSkill\CreateSkillCommand;
-use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
-use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Exceptions\SkillRevisionConflict;
-use App\Skills\Models\Skill;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Skills\Commands\CreateSkill\CreateSkillCommand;
+use App\Deprecated\Skills\Commands\ReviseSkill\ReviseSkillCommand;
+use App\Deprecated\Skills\Data\SkillRevisionResult;
+use App\Deprecated\Skills\Dtos\SectionDraft;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Exceptions\SkillRevisionConflict;
+use App\Deprecated\Skills\Models\Skill;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\TestId;

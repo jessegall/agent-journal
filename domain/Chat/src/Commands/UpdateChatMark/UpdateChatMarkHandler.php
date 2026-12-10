@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UpdateChatMark;
 
-use App\Bus\Attributes\Atomic;
-use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
 use Domain\Chat\Commands\ReloadChatMessage\ReloadChatMessageCommand;

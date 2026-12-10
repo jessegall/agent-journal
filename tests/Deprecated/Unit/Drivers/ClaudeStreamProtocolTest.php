@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Drivers;
 
-use App\Drivers\Claude\ClaudeDriver;
-use App\Drivers\Dtos\DriverContext;
-use App\Drivers\Enums\DriverFrameType;
+use App\Deprecated\Drivers\Claude\ClaudeDriver;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Enums\DriverFrameType;
 use Tests\Deprecated\Support\Drivers\DriverRecording;
 use Tests\Deprecated\TestCase;
 

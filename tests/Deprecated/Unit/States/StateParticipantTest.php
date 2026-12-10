@@ -6,14 +6,14 @@ namespace Tests\Deprecated\Unit\States;
 
 use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\StopFailed;
-use App\States\Behaviors\Behaviour;
-use App\States\Data\StackTarget;
-use App\States\Decisions\StateReplyDecision;
-use App\States\Declarations\StateMethodRegistry;
-use App\States\RootState;
-use App\States\StartPayloads\SessionStart;
-use App\States\StateBuilder;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Deprecated\States\Behaviors\Behaviour;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Declarations\StateMethodRegistry;
+use App\Deprecated\States\RootState;
+use App\Deprecated\States\StartPayloads\SessionStart;
+use App\Deprecated\States\StateBuilder;
+use App\Deprecated\Support\Inputs\Data\HookIdentity;
 use PHPUnit\Framework\TestCase;
 
 final class StateParticipantTest extends TestCase

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Dtos\ListSubject;
-use App\Http\Enums\PageData;
-use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
 use App\Engine\Pages\Enums\Icon;
-use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
-use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\PageActionData;
-use App\Http\Pages\ListPage\Data\PageActionSetData;
-use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Deprecated\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
+use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanDraftDataResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanReadRunsDataResolver;

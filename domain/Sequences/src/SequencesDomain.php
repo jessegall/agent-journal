@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Sequences;
 
-use App\Domains\Concerns\HasStates;
-use App\Domains\Domain;
-use App\Http\Navigation\Contracts\DraftBuilderProvider;
-use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Domains\Concerns\HasStates;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Http\Navigation\Contracts\DraftBuilderProvider;
+use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
 use App\Engine\Pages\Enums\Icon;
-use App\Mcp\Contracts\McpToolProvider;
-use App\Records\Contracts\BaseStateProvider;
-use App\Records\Contracts\StateProvider;
-use App\Skills\Contracts\SkillProvider;
+use App\Deprecated\Mcp\Contracts\McpToolProvider;
+use App\Deprecated\Records\Contracts\BaseStateProvider;
+use App\Deprecated\Records\Contracts\StateProvider;
+use App\Deprecated\Skills\Contracts\SkillProvider;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\Support\SequenceDraftBuilder;
 use Domain\Sequences\Support\Skills\SequencesSkill;

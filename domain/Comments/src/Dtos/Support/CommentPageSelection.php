@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Dtos\Support;
 
-use App\Support\Data\RecordIdentity;
-use App\Support\IdListPage;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\IdListPage;
 
 /**
  * One page of the comments on a record, after a cursor.

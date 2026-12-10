@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Events;
 
-use App\Accounts\Concerns\ChangesAccountChoices;
+use App\Deprecated\Accounts\Concerns\ChangesAccountChoices;
 use Domain\Integrations\Contracts\IntegrationAccountEvent;
 
 /**

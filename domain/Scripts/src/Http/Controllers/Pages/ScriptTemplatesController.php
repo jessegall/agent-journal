@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers\Pages;
 
-use App\Http\Controllers\JournalController;
+use App\Deprecated\Http\Controllers\JournalController;
 use Domain\Scripts\Http\Pages\ScriptTemplates\ScriptExampleShowPage;
 use Domain\Scripts\Http\Pages\ScriptTemplates\ScriptTemplateShowPage;
 use Domain\Scripts\Http\Pages\ScriptTemplates\ScriptTemplatesIndexPage;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\States\Attributes\StateType;
+use App\Deprecated\States\Attributes\StateType;
 use Illuminate\Support\Str;
 use PhpParser\Node\Attribute;
 use Tests\Architecture\Engine\ArchitectureValidator;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Skills;
 
-use App\Resolvers\Agents\AgentResolver;
-use App\Skills\Enums\ReadEvidence;
-use App\Skills\Events\SkillRead;
-use App\Skills\Models\SkillReadEntry;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Skills\Enums\ReadEvidence;
+use App\Deprecated\Skills\Events\SkillRead;
+use App\Deprecated\Skills\Models\SkillReadEntry;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;

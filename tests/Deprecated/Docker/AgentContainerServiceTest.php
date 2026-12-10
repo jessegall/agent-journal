@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Docker;
 
-use App\Accounts\AccountLoginService;
+use App\Deprecated\Accounts\AccountLoginService;
 use App\Engine\Docker\Dtos\Mount;
-use App\Drivers\Dtos\AgentRun;
-use App\Drivers\Dtos\DriverContext;
-use App\Projects\Dtos\ProjectExport;
-use App\Projects\Dtos\ProjectMountConfiguration;
+use App\Deprecated\Drivers\Dtos\AgentRun;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Projects\Dtos\ProjectExport;
+use App\Deprecated\Projects\Dtos\ProjectMountConfiguration;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;

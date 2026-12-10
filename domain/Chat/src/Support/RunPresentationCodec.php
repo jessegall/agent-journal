@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Bus\Contracts\Events\FactCodec;
-use App\States\Contracts\Events\RecordedChange;
-use App\States\Data\ChangeOrigin;
+use App\Deprecated\Bus\Contracts\Events\FactCodec;
+use App\Deprecated\States\Contracts\Events\RecordedChange;
+use App\Deprecated\States\Data\ChangeOrigin;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Events\RunPresentationChanged;
 

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Sessions\States\ProfileState;
-use App\States\Concerns\ResolvesTargetStacks;
-use App\States\Engine\Enums\NoSubject;
-use App\States\References\SubjectReference;
-use App\States\StateTypeCatalogue;
-use App\Support\Storage\FrameRecord;
-use App\Support\Storage\FrameRecordList;
+use App\Deprecated\Sessions\States\ProfileState;
+use App\Deprecated\States\Concerns\ResolvesTargetStacks;
+use App\Deprecated\States\Engine\Enums\NoSubject;
+use App\Deprecated\States\References\SubjectReference;
+use App\Deprecated\States\StateTypeCatalogue;
+use App\Deprecated\Support\Storage\FrameRecord;
+use App\Deprecated\Support\Storage\FrameRecordList;
 use Carbon\CarbonImmutable;
 
 /**

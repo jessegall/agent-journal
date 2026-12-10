@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\Command;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\ScriptTool;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\ScriptTool;
 use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

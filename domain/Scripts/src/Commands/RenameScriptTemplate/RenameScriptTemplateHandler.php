@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\RenameScriptTemplate;
 
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;

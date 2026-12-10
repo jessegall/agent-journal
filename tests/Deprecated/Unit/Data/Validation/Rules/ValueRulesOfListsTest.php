@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Data\Validation\Rules;
 
-use App\Data\Validation\Rules\AtLeastSumOfRule;
-use App\Data\Validation\Rules\DistinctListRule;
-use App\Data\Validation\Rules\MaxBytesRule;
-use App\Data\Validation\Rules\SelectedFromRule;
-use App\Data\Validation\Rules\StrictlyOrderedRule;
+use App\Deprecated\Data\Validation\Rules\AtLeastSumOfRule;
+use App\Deprecated\Data\Validation\Rules\DistinctListRule;
+use App\Deprecated\Data\Validation\Rules\MaxBytesRule;
+use App\Deprecated\Data\Validation\Rules\SelectedFromRule;
+use App\Deprecated\Data\Validation\Rules\StrictlyOrderedRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Tests\Fixtures\Validation\RankedItem;
 use Tests\Deprecated\TestCase;

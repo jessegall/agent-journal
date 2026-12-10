@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Settings;
 
-use App\Settings\ChoiceOptionList;
-use App\Settings\Declarations\BooleanSetting;
-use App\Settings\Declarations\ChoiceSetting;
-use App\Settings\Declarations\DecimalSetting;
-use App\Settings\Declarations\EnumSetting;
-use App\Settings\Declarations\IntegerSetting;
-use App\Settings\Dtos\Choice;
-use App\Settings\Dtos\Decimal;
-use App\Settings\Enums\SettingType;
-use App\Settings\Exceptions\SettingDeclarationInvalid;
+use App\Deprecated\Settings\ChoiceOptionList;
+use App\Deprecated\Settings\Declarations\BooleanSetting;
+use App\Deprecated\Settings\Declarations\ChoiceSetting;
+use App\Deprecated\Settings\Declarations\DecimalSetting;
+use App\Deprecated\Settings\Declarations\EnumSetting;
+use App\Deprecated\Settings\Declarations\IntegerSetting;
+use App\Deprecated\Settings\Dtos\Choice;
+use App\Deprecated\Settings\Dtos\Decimal;
+use App\Deprecated\Settings\Enums\SettingType;
+use App\Deprecated\Settings\Exceptions\SettingDeclarationInvalid;
 use Closure;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;

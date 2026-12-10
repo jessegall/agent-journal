@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Processes;
 
-use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
-use App\Processes\Data\AdmittedProcessRunData;
-use App\Processes\Data\ProcessRefusalData;
-use App\Processes\Enums\ShellDialect;
-use App\Processes\Events\UnknownShellCommandAdmitted;
-use App\Processes\Models\ProcessRun;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
-use App\Shell\Enums\ShellCommandGroup;
+use App\Deprecated\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Deprecated\Processes\Data\AdmittedProcessRunData;
+use App\Deprecated\Processes\Data\ProcessRefusalData;
+use App\Deprecated\Processes\Enums\ShellDialect;
+use App\Deprecated\Processes\Events\UnknownShellCommandAdmitted;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Deprecated\Shell\Enums\ShellCommandGroup;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

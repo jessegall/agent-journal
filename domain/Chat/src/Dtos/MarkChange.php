@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos;
 
-use App\Actors\ActorReference;
-use App\Models\Support\Contracts\Identifiable;
-use App\States\Data\ChangeOrigin;
-use App\States\Data\FactAddress;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Models\Support\Contracts\Identifiable;
+use App\Deprecated\States\Data\ChangeOrigin;
+use App\Deprecated\States\Data\FactAddress;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Enums\MarkPosition;

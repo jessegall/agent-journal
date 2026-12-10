@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Domains\DomainRegistry;
+use App\Deprecated\Domains\DomainRegistry;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\BoundaryValidator;
@@ -60,7 +60,7 @@ final class BoundaryValidatorTest extends TestCase
     public function test_the_shared_location_can_use_no_domain(): void
     {
         $use = new NameUse(
-            dirname(__DIR__, 2).'/app/Domains/DomainRegistry.php',
+            dirname(__DIR__, 2).'/app/Deprecated/Domains/DomainRegistry.php',
             3,
             'Tests\Fixtures\Boundary\Chat\Message',
             NameType::Type,
@@ -93,7 +93,7 @@ final class BoundaryValidatorTest extends TestCase
             new NameUse(
                 $this->fixtureFolder().'/Plans/UsesAllowed.php',
                 3,
-                'App\Actors\Contracts\Actor',
+                'App\Deprecated\Actors\Contracts\Actor',
                 NameType::Type,
             ),
             new NameUse(

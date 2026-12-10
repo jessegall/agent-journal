@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use App\Http\Exceptions\ConnectionAddressMissing;
-use App\Http\Handover\OneTimeCode;
+use App\Deprecated\Http\Exceptions\ConnectionAddressMissing;
+use App\Deprecated\Http\Handover\OneTimeCode;
 use Domain\Integrations\Http\Resolvers\WaitingHandoverResolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;

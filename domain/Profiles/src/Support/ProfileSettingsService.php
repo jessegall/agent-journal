@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\DriverService;
-use App\Sessions\Data\ProfileDriverDefault;
-use App\Sessions\Data\ProfileSnapshot;
+use App\Deprecated\Drivers\Contracts\ContainerDriver;
+use App\Deprecated\Drivers\DriverService;
+use App\Deprecated\Sessions\Data\ProfileDriverDefault;
+use App\Deprecated\Sessions\Data\ProfileSnapshot;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 

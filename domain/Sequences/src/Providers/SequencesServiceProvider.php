@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Providers;
 
-use App\Domains\ScriptClassRegistry;
-use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
+use App\Deprecated\Domains\ScriptClassRegistry;
+use App\Deprecated\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\NamedSequenceDataResolver;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Actors\Contracts\CurrentActor;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Http\Support\AttachedChatResolver;

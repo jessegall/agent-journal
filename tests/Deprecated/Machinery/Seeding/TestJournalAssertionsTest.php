@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Sessions\Enums\SessionStatus;
+use App\Deprecated\Sessions\Enums\SessionStatus;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Deprecated\Support\Assertions\Assert;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations;
 
-use App\Domains\Domain;
-use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
 use App\Engine\Pages\Enums\Icon;
 
 /**

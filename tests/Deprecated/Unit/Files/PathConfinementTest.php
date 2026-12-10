@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
-use App\Skills\Navigation\Exceptions\LinkLoop;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\Exceptions\FileMissing;
-use App\Support\Files\PathConfinement;
+use App\Deprecated\Skills\Navigation\Exceptions\FolderClosed;
+use App\Deprecated\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
+use App\Deprecated\Skills\Navigation\Exceptions\LinkLoop;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Exceptions\FileMissing;
+use App\Deprecated\Support\Files\PathConfinement;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Deprecated\TestCase;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Installation;
 
-use App\Installation\Commands\FactoryReset\FactoryResetCommand;
-use App\Installation\FactoryResetAccountFile;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Installation\Commands\FactoryReset\FactoryResetCommand;
+use App\Deprecated\Installation\FactoryResetAccountFile;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Session\Session;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;

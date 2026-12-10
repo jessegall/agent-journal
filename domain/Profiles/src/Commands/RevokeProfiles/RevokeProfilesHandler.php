@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RevokeProfiles;
 
-use App\Sessions\Exceptions\ProfileMissing;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Sessions\Exceptions\ProfileMissing;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;

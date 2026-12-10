@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use App\Actors\ActorReference;
-use App\States\Dtos\WorkReference;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\States\Dtos\WorkReference;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Scripts\Dtos\Support\ScriptTriggerSelection;
 use Domain\Scripts\Models\ScriptRun;
 use PhpOption\Option;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Projects\Commands\CreateProject\CreateProjectCommand;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Projects\Commands\CreateProject\CreateProjectCommand;
 use Illuminate\Config\Repository;
 use Illuminate\Database\Seeder;
 

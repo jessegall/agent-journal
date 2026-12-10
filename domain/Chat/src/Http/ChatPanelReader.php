@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
-use App\Http\ReadOnce;
-use App\Http\Sharing\OccurrenceSelection;
+use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Deprecated\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
+use App\Deprecated\Http\ReadOnce;
+use App\Deprecated\Http\Sharing\OccurrenceSelection;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Http\Support\AgentList;

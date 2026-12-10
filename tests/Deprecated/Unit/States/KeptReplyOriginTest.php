@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\States;
 
 use App\Inboxes\Events\InboxOpened;
-use App\States\AgentState;
-use App\States\Decisions\StateReplyDecision;
-use App\States\Exceptions\StateReplyRefused;
-use App\States\KeptReplyOrigin;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Exceptions\StateReplyRefused;
+use App\Deprecated\States\KeptReplyOrigin;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;

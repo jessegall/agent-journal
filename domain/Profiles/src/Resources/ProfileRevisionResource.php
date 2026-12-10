@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resources;
 
-use App\Actors\ActorReference;
-use App\Actors\Concerns\IncludesAuthorFields;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Concerns\IncludesAuthorFields;
 use App\Agents\Enums\ModelTier;
 use App\Agents\Resources\ProfileResource;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Support\Attributes\RelatedResourceOf;
-use App\Models\Support\RelatedResource;
+use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
+use App\Deprecated\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Models\Profile;
 use Spatie\LaravelData\Attributes\Hidden;

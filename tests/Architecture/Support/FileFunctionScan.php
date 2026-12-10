@@ -85,7 +85,7 @@ final readonly class FileFunctionScan extends ArchitectureValidator
     /**
      * The attribute that marks a method whose file access the user settled as outside the root folders.
      */
-    private const string EXEMPTION_MARK = 'App\Shell\Attributes\OutsideTheRootFolder';
+    private const string EXEMPTION_MARK = 'App\Deprecated\Shell\Attributes\OutsideTheRootFolder';
 
     // ----------[ Rule ]----------
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Values;
 
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Values\Concerns\SerializesAsText;
-use App\Support\Values\Contracts\StringValue;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Values\Concerns\SerializesAsText;
+use App\Deprecated\Support\Values\Contracts\StringValue;
 
 /** Identifies the profile whose stored revisions, drafts and settings are managed. 
  * @deprecated

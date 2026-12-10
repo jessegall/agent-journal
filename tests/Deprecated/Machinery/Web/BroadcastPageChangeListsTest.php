@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Web;
 
 use App\Agents\Events\AgentProjectsChanged;
-use App\Http\Contracts\ListAudience;
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
-use App\Http\Listeners\BroadcastPageChange;
-use App\Http\UserChannel;
+use App\Deprecated\Http\Contracts\ListAudience;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Http\Listeners\BroadcastPageChange;
+use App\Deprecated\Http\UserChannel;
 use App\Messages\Contracts\AdmittedAudience;
 use Illuminate\Broadcasting\PrivateChannel;
 use Tests\Fixtures\Web\Lists\FixedAudience;

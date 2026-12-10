@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\States;
 
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\States\ReadMessageState;
-use App\States\StartPayloads\InboxReading;
-use App\States\StateBuilder;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\States\ReadMessageState;
+use App\Deprecated\States\StartPayloads\InboxReading;
+use App\Deprecated\States\StateBuilder;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use Tests\Deprecated\Support\Assertions\StateAssert;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsState;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Actors\ActorReference;
-use App\Skills\Commands\RecordSkillRequest\RecordSkillRequestCommand;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Models\SkillRequest;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Skills\Commands\RecordSkillRequest\RecordSkillRequestCommand;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Models\SkillRequest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Notifications;
 
-use App\Notifications\Commands\OpenNotificationScope\OpenNotificationScopeCommand;
-use App\Notifications\Models\NotificationScope;
+use App\Deprecated\Notifications\Commands\OpenNotificationScope\OpenNotificationScopeCommand;
+use App\Deprecated\Notifications\Models\NotificationScope;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

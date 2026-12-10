@@ -6,9 +6,9 @@ namespace Domain\Profiles\Support;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Enums\ModelTier;
-use App\Drivers\DriverKey;
-use App\Sessions\Data\StopCondition;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Sessions\Data\StopCondition;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 
 /**
  * One profile as a proposal describes it, before its policy is resolved: its key, label, instructions, model

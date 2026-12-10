@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Domains\DomainEntry;
+use App\Deprecated\Domains\DomainEntry;
 use Tests\Deprecated\Support\Exceptions\DomainNotBooted;
 
 /**

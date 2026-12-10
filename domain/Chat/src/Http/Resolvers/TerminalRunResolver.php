@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
-use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Resolvers\Processes\ProcessRunResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
 
 /**

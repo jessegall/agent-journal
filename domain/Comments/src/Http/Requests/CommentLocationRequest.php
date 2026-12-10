@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Http\Requests\DataFormRequest;
+use App\Deprecated\Http\Requests\DataFormRequest;
 use Domain\Comments\Dtos\CommentLocationRead;
 use Illuminate\Container\Attributes\Scoped;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Middleware\Support\RecordRequest;
-use App\Http\Models\RequestLogEntry;
-use App\Http\Requests\Log\RequestMask;
+use App\Deprecated\Http\Middleware\Support\RecordRequest;
+use App\Deprecated\Http\Models\RequestLogEntry;
+use App\Deprecated\Http\Requests\Log\RequestMask;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

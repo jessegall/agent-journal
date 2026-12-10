@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
-use App\Shell\Exceptions\EvidencePermitRefused;
-use App\Shell\Models\EvidencePermit;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
+use App\Deprecated\Shell\Exceptions\EvidencePermitRefused;
+use App\Deprecated\Shell\Models\EvidencePermit;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Processes\ProcessOutputDisk;

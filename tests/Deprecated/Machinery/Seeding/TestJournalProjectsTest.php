@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Seeding;
 
-use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalDataResolver;
-use App\Installation\Contracts\AppContext;
-use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Project\ProjectExportCatalogue;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Deprecated\Http\Pages\Projects\Resolvers\ProjectExportRefusalDataResolver;
+use App\Deprecated\Installation\Contracts\AppContext;
+use App\Deprecated\Projects\Enums\ProjectFolderStatus;
+use App\Deprecated\Projects\Project\ProjectExportCatalogue;
+use App\Deprecated\Resolvers\Projects\ProjectResolver;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\Seeding\TestJournal;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages\ScriptTemplates;
 
-use App\Http\Pages\ListPage\Data\FormData;
+use App\Deprecated\Http\Pages\ListPage\Data\FormData;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoice;
 use Domain\Scripts\Models\ScriptTemplate;

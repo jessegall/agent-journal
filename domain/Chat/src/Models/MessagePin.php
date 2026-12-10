@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Actors\ActorReference;
-use App\Mcp\Concerns\Linkable;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
+use App\Deprecated\Models\Support\BelongsToOneActor;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Events\MessagePinRemoved;
 use Domain\Chat\Models\Concerns\BelongsToChat;

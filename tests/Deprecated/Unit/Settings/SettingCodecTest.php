@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Settings;
 
-use App\Settings\Contracts\Setting;
-use App\Settings\Declarations\ChoiceSetting;
-use App\Settings\Dtos\Choice;
-use App\Settings\Dtos\Decimal;
-use App\Settings\Exceptions\SettingStorageInvalid;
-use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\Setting\SettingCodec;
-use App\Settings\Storage\EncodedValue;
+use App\Deprecated\Settings\Contracts\Setting;
+use App\Deprecated\Settings\Declarations\ChoiceSetting;
+use App\Deprecated\Settings\Dtos\Choice;
+use App\Deprecated\Settings\Dtos\Decimal;
+use App\Deprecated\Settings\Exceptions\SettingStorageInvalid;
+use App\Deprecated\Settings\Exceptions\SettingValueInvalid;
+use App\Deprecated\Settings\Setting\SettingCodec;
+use App\Deprecated\Settings\Storage\EncodedValue;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;

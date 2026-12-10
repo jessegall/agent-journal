@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\NewChat\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
-use App\Records\Models\NumberGroup;
-use App\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Deprecated\Records\Models\NumberGroup;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
 use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Resolvers\NumberGroupResolver;
 use Illuminate\Container\Attributes\Scoped as RequestScope;

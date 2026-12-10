@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Sessions\Data\ProfileSnapshot;
-use App\Sessions\Data\ProfileStartPolicy;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Sessions\Data\ProfileSnapshot;
+use App\Deprecated\Sessions\Data\ProfileStartPolicy;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Spatie\LaravelData\Dto;
 

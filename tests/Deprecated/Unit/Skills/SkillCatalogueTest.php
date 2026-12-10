@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Skills;
 
-use App\Skills\CanonicalRenderer;
-use App\Skills\ConditionTree;
-use App\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
-use App\Skills\Dtos\SkillOwner;
-use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\FileMarkdownExcerptReader;
-use App\Skills\SkillRegistry;
-use App\Skills\Support\SkillCatalogue;
+use App\Deprecated\Skills\CanonicalRenderer;
+use App\Deprecated\Skills\ConditionTree;
+use App\Deprecated\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
+use App\Deprecated\Skills\Dtos\SkillOwner;
+use App\Deprecated\Skills\Exceptions\SkillDeclarationInvalid;
+use App\Deprecated\Skills\FileMarkdownExcerptReader;
+use App\Deprecated\Skills\SkillRegistry;
+use App\Deprecated\Skills\Support\SkillCatalogue;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
 use Tests\Deprecated\TestCase;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Sharing;
 
-use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
-use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\NgrokGateway;
+use App\Deprecated\Sharing\Exceptions\GatewayOpenFailed;
+use App\Deprecated\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Deprecated\Sharing\Support\Gateways\GatewayConfiguration;
+use App\Deprecated\Sharing\Support\Gateways\GatewayOperation;
+use App\Deprecated\Sharing\Support\Gateways\NgrokGateway;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Process\Factory as Processes;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;

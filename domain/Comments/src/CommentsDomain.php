@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
-use App\Domains\Concerns\HasLinkRecords;
-use App\Domains\Domain;
-use App\Records\Contracts\LinkRecordProvider;
-use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Dtos\ShareRecordDefinition;
+use App\Deprecated\Domains\Concerns\HasLinkRecords;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Records\Contracts\LinkRecordProvider;
+use App\Deprecated\Records\Contracts\ShareRecordContributor;
+use App\Deprecated\Records\Dtos\ShareRecordDefinition;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Models\Comment;
-use Domain\Comments\Policies\CommentPolicy;
 use Domain\Comments\Support\CommentRecordProvider;
 use Domain\Comments\Support\CommentShareProvider;
 

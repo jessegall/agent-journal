@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Search;
 
-use App\Domains\DomainRegistry;
+use App\Deprecated\Domains\DomainRegistry;
 use App\Engine\Pages\Enums\Icon;
-use App\Search\Dtos\RefreshCandidateQuery;
-use App\Search\Dtos\SearchBatch;
-use App\Search\Dtos\SearchQuery;
-use App\Search\Exceptions\SearchableInvalid;
-use App\Search\SearchSourceRegistry;
-use App\Support\SearchSource;
+use App\Deprecated\Search\Dtos\RefreshCandidateQuery;
+use App\Deprecated\Search\Dtos\SearchBatch;
+use App\Deprecated\Search\Dtos\SearchQuery;
+use App\Deprecated\Search\Exceptions\SearchableInvalid;
+use App\Deprecated\Search\SearchSourceRegistry;
+use App\Deprecated\Support\SearchSource;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Tasks\TasksDomain;
 use Tests\Fixtures\Domains\Tasks\TasksDomain as PlainTasksDomain;

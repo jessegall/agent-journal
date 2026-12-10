@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Mcp;
 
-use App\Mcp\Tools\RetryProcessTool;
-use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Mcp\Tools\RetryProcessTool;
+use App\Deprecated\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;

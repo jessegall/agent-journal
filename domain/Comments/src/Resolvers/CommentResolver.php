@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Support\Data\RecordIdentity;
-use App\Support\IdListPage;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\PaginatorResolver;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\IdListPage;
+use App\Deprecated\Support\Resolver\Delegates\CollectionResolver;
+use App\Deprecated\Support\Resolver\Delegates\OneResolver;
+use App\Deprecated\Support\Resolver\Delegates\OptionResolver;
+use App\Deprecated\Support\Resolver\Delegates\PaginatorResolver;
+use App\Deprecated\Support\Resolver\Enums\ReadLock;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Dtos\Support\CommentCursor;
 use Domain\Comments\Models\Comment;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Access;
 
-use App\Http\Pages\Resolvers\UserDataResolver;
+use App\Deprecated\Http\Pages\Resolvers\UserDataResolver;
 use Tests\Deprecated\TestCase;
 
 /**

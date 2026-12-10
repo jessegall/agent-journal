@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Scripts;
 
-use App\Access\Data\ResourceRequest;
-use App\Access\Dtos\AccessDecision;
-use App\Access\Dtos\AccessOperationDeclaration;
-use App\Actors\Contracts\AgentTextRenderer;
-use App\Shell\Enums\ShellAccess;
+use App\Deprecated\Access\Data\ResourceRequest;
+use App\Deprecated\Access\Dtos\AccessDecision;
+use App\Deprecated\Access\Dtos\AccessOperationDeclaration;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Shell\Enums\ShellAccess;
 use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;

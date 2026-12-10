@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Listeners;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\TransactionResultListener;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Bus\Contracts\TransactionResultListener;
 use Domain\Scripts\Events\ScriptEditorRemoved;
 
 /**

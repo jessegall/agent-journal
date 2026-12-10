@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\InstallBuiltInProfiles;
 
-use App\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileActivation;

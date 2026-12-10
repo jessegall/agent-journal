@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartAgentChat;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Bus\Concerns\InteractsWithBus;
-use App\Records\Models\GlobalGroup;
-use App\Records\Models\NumberGroup;
-use App\Resolvers\Records\GlobalGroupResolver;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Records\Models\GlobalGroup;
+use App\Deprecated\Records\Models\NumberGroup;
+use App\Deprecated\Resolvers\Records\GlobalGroupResolver;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\NumberedName;

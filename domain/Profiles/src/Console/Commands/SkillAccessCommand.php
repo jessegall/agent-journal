@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Console\Commands;
 
-use App\Bus\ConsoleOwner;
-use App\Bus\Contracts\CommandBus;
-use App\Console\Concerns\PrintsSkillRefusals;
-use App\Sessions\Support\StartProfileKey;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Bus\ConsoleOwner;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Console\Concerns\PrintsSkillRefusals;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Illuminate\Console\Command;
 

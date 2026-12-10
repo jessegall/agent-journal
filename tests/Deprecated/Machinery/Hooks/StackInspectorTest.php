@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Hooks;
 
-use App\States\StackInspector;
+use App\Deprecated\States\StackInspector;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Fixtures\Hooks\SubjectId;
 use Tests\Deprecated\Support\CommittedHookStack;

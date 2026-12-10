@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests;
 
-use App\Http\Requests\Web\TargetFormRequest;
+use App\Deprecated\Http\Requests\Web\TargetFormRequest;
 use Domain\Profiles\Values\ProfileKey;
 use Illuminate\Container\Attributes\Scoped;
 

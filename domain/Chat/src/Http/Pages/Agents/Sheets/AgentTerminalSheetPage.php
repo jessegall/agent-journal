@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Pages\ListPage\Data\PageComponentData;
-use App\Http\PagePropertySet;
+use App\Deprecated\Http\Attributes\DataResolver;
+use App\Deprecated\Http\Pages\ListPage\Data\PageComponentData;
+use App\Deprecated\Http\PagePropertySet;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;

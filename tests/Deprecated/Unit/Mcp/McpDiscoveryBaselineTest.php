@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Mcp;
 
-use App\Domains\DomainRegistry;
-use App\Mcp\Support\McpCatalogue;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Mcp\Support\McpCatalogue;
 use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\TestCase;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Navigation\Support\NavigationBuilder;
-use App\Support\ClientDeclarationSet;
-use App\Support\Declarations\RegisteredNavigation;
+use App\Deprecated\Http\Navigation\Support\NavigationBuilder;
+use App\Deprecated\Support\ClientDeclarationSet;
+use App\Deprecated\Support\Declarations\RegisteredNavigation;
 use Illuminate\Routing\Router;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\TestCase;

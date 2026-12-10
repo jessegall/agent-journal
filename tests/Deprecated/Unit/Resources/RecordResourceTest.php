@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Resources;
 
 use App\Messages\Models\Upload;
-use App\Skills\Models\Skill;
+use App\Deprecated\Skills\Models\Skill;
 use Illuminate\Support\Str;
 use Tests\Deprecated\TestCase;
 

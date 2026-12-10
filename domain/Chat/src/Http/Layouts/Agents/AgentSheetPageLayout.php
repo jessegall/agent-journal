@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts\Agents;
 
-use App\Http\Pages\Agents\AgentGeneralPage;
-use App\Http\Pages\Agents\Data\AgentSheetData;
-use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Deprecated\Http\Pages\Agents\AgentGeneralPage;
+use App\Deprecated\Http\Pages\Agents\Data\AgentSheetData;
+use App\Deprecated\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;

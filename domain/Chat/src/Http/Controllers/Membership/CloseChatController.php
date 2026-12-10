@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers\Membership;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Http\Responses\PageActionResponder;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatInput;
 use Illuminate\Http\RedirectResponse;
 

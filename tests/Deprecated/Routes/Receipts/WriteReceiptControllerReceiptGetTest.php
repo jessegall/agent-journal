@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Receipts;
 
-use App\Accounts\Commands\StartSignIn\StartSignInCommand;
-use App\Accounts\Enums\SignInMethod;
-use App\Drivers\DriverKey;
-use App\Http\Responses\PrivateResponseHeaderSet;
-use App\Models\Support\JournalBuilder;
-use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Deprecated\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Deprecated\Accounts\Enums\SignInMethod;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Http\Responses\PrivateResponseHeaderSet;
+use App\Deprecated\Models\Support\JournalBuilder;
+use App\Deprecated\Resolvers\Shell\ShellReceiptResolver;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

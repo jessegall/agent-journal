@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Bus\Attributes\Atomic;
-use App\Models\Support\JournalModel;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Time\Contracts\ServerClock;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;

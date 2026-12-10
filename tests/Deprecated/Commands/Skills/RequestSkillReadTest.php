@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Skills;
 
-use App\Skills\Commands\RequestSkillRead\RequestSkillReadCommand;
-use App\Skills\Data\RequestedSkillRead;
-use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
-use App\Skills\Enums\GenerationStatus;
-use App\Skills\Exceptions\SkillReadRefused;
-use App\Skills\Models\SkillGeneration;
+use App\Deprecated\Skills\Commands\RequestSkillRead\RequestSkillReadCommand;
+use App\Deprecated\Skills\Data\RequestedSkillRead;
+use App\Deprecated\Skills\Dtos\SectionDraft;
+use App\Deprecated\Skills\Dtos\SkillDraft;
+use App\Deprecated\Skills\Enums\GenerationStatus;
+use App\Deprecated\Skills\Exceptions\SkillReadRefused;
+use App\Deprecated\Skills\Models\SkillGeneration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

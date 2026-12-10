@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Resolvers;
 
-use App\Access\Models\User;
-use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Access\UserResolver;
-use App\Resolvers\Records\AssignmentRecordResolver;
-use App\Support\Resolver\Exceptions\RecordSelectionRefused;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Projects\Exceptions\ModelMissing;
+use App\Deprecated\Resolvers\Access\UserResolver;
+use App\Deprecated\Resolvers\Records\AssignmentRecordResolver;
+use App\Deprecated\Support\Resolver\Exceptions\RecordSelectionRefused;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

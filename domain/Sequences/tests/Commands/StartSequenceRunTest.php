@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Commands;
 
-use App\States\Contracts\StateBuilder;
+use App\Deprecated\States\Contracts\StateBuilder;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;

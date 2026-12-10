@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Illuminate\Database\Seeder;
 

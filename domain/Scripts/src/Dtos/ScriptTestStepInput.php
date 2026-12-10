@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos;
 
-use App\Access\Data\AccessPolicy;
-use App\Access\Data\SessionAuthorization;
-use App\States\Data\StackTarget;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\Access\Data\SessionAuthorization;
+use App\Deprecated\States\Data\StackTarget;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Spatie\LaravelData\Dto;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Notifications;
 
-use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
-use App\Notifications\Enums\NotificationSourceType;
-use App\Notifications\Models\NotificationOccurrence;
-use App\Notifications\Models\NotificationReceipt;
-use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
+use App\Deprecated\Notifications\Enums\NotificationSourceType;
+use App\Deprecated\Notifications\Models\NotificationOccurrence;
+use App\Deprecated\Notifications\Models\NotificationReceipt;
+use App\Deprecated\Processes\Queries\RunNotificationTargetQuery;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

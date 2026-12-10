@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Client;
 
-use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Menu;
-use App\Http\Navigation\Declarations\MenuItem;
-use App\Http\Navigation\Exceptions\ClientResolverInvalid;
-use App\Support\ClientDeclarationSet;
-use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
-use App\Support\Resolver\Contracts\Resolver;
+use App\Deprecated\Http\Navigation\Declarations\DomainClient;
+use App\Deprecated\Http\Navigation\Declarations\Menu;
+use App\Deprecated\Http\Navigation\Declarations\MenuItem;
+use App\Deprecated\Http\Navigation\Exceptions\ClientResolverInvalid;
+use App\Deprecated\Support\ClientDeclarationSet;
+use App\Deprecated\Support\Declarations\Exceptions\InvalidMenuDeclaration;
+use App\Deprecated\Support\Resolver\Contracts\Resolver;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\MenuActionResolver;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\MenuRecordFixture;

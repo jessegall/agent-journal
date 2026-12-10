@@ -40,7 +40,7 @@ final readonly class OldCodeWordsValidator extends ArchitectureValidator
     private const array OTHER_PROGRAMS = [
         'app/Mcp/Support/Frame.php' => 'an MCP client that still sends the initialize of an earlier MCP protocol',
         'app/Agents/Drivers/Codex/CodexSkills.php' => "Codex's own earlier skills folder",
-        'app/Shell/Rules/BuiltIn/PackageShellRuleSet.php' => "npm's --legacy-peer-deps flag",
+        'app/Deprecated/Shell/Rules/BuiltIn/PackageShellRuleSet.php' => "npm's --legacy-peer-deps flag",
     ];
 
     // ----------[ Rule ]----------

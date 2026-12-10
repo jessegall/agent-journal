@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Drivers;
 
-use App\Drivers\Codex\CodexDriver;
-use App\Drivers\Dtos\DriverContext;
-use App\Drivers\Dtos\DriverInput;
-use App\Drivers\Enums\DriverFrameType;
+use App\Deprecated\Drivers\Codex\CodexDriver;
+use App\Deprecated\Drivers\Dtos\DriverContext;
+use App\Deprecated\Drivers\Dtos\DriverInput;
+use App\Deprecated\Drivers\Enums\DriverFrameType;
 use Tests\Deprecated\Support\Drivers\DriverRecording;
 use Tests\Deprecated\TestCase;
 

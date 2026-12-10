@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Actors\ActorReference;
-use App\Projects\Data\RepositoryPageData;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\GithubRepository;
 use Domain\Integrations\Data\GithubRepositoryPage;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Http\Handover\OneTimeCode;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Http\Handover\OneTimeCode;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Http\Requests\HandOverGithubLoginRequest;
 use Illuminate\Container\Attributes\Scoped;
 

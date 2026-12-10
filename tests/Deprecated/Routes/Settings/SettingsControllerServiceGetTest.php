@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Http\Pages\Settings\SettingsPage;
-use App\Http\Requests\Services\Data\ServiceLogData;
+use App\Deprecated\Http\Pages\Settings\SettingsPage;
+use App\Deprecated\Http\Requests\Services\Data\ServiceLogData;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

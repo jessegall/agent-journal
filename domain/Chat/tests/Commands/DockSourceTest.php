@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Command;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\RequestKey;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
-use App\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;

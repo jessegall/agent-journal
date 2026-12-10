@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Actors\Exceptions\CrossOwnerReadRefused;
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Exceptions\CrossOwnerReadRefused;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Sequences\Models\SequenceRun;
 
 /**

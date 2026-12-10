@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
-use App\Actors\ActorReference;
-use App\Bus\Attributes\Atomic;
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Results\AfterCommit;
-use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Results\AfterCommit;
+use App\Deprecated\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;

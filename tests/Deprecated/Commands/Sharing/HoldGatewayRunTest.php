@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sharing;
 
-use App\Resolvers\Sharing\ShareInstallationResolver;
-use App\Sharing\Commands\HoldGatewayRun\HoldGatewayRunCommand;
-use App\Sharing\Exceptions\GatewayRunStale;
-use App\Sharing\Models\ShareInstallation;
+use App\Deprecated\Resolvers\Sharing\ShareInstallationResolver;
+use App\Deprecated\Sharing\Commands\HoldGatewayRun\HoldGatewayRunCommand;
+use App\Deprecated\Sharing\Exceptions\GatewayRunStale;
+use App\Deprecated\Sharing\Models\ShareInstallation;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
-use App\Processes\Enums\RunLogicalResult;
+use App\Deprecated\Processes\Enums\RunLogicalResult;
 
 /**
  * How a shown run stands in the conversation it started from.

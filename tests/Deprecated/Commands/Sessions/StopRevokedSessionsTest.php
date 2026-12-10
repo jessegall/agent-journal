@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Sessions;
 
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
-use App\Sessions\Enums\SessionStatus;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
+use App\Deprecated\Sessions\Enums\SessionStatus;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Settings;
 
-use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
-use App\Settings\Dtos\SubmittedSetting;
+use App\Deprecated\Settings\Commands\SaveSettings\SaveSettingsCommand;
+use App\Deprecated\Settings\Dtos\SubmittedSetting;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;

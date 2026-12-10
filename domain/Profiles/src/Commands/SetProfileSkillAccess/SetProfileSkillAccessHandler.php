@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SetProfileSkillAccess;
 
-use App\Skills\Contracts\SkillCatalogue;
-use App\Skills\Dtos\SkillKey;
-use App\Skills\SwitchableSkillValidator;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Skills\Contracts\SkillCatalogue;
+use App\Deprecated\Skills\Dtos\SkillKey;
+use App\Deprecated\Skills\SwitchableSkillValidator;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;

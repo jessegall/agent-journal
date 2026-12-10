@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Projects;
 
-use App\Access\Contracts\AuthoritySource;
-use App\Access\Dtos\InboxMemberAuthority;
-use App\Access\Dtos\OwnerAuthority;
-use App\Access\Dtos\TrustedEntryAuthority;
-use App\Actors\ActorReference;
-use App\Actors\ActorStore;
-use App\Projects\CurrentProject;
-use App\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Access\Contracts\AuthoritySource;
+use App\Deprecated\Access\Dtos\InboxMemberAuthority;
+use App\Deprecated\Access\Dtos\OwnerAuthority;
+use App\Deprecated\Access\Dtos\TrustedEntryAuthority;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\ActorStore;
+use App\Deprecated\Projects\CurrentProject;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
 use PHPUnit\Framework\TestCase;
 use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
 

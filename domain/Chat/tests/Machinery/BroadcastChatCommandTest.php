@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Agents\Events\RunningToolChanged;
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Enums\PageData;
 use Domain\Chat\Events\ChatCommandChanged;
 use Domain\Chat\Listeners\BroadcastChatCommand;
 use Domain\Chat\Tests\TestCase;

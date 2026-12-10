@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Web;
 
-use App\Http\Sharing\NotificationPanelRead;
-use App\Http\Sharing\NotificationSnapshot;
-use App\Notifications\Models\NotificationScope;
+use App\Deprecated\Http\Sharing\NotificationPanelRead;
+use App\Deprecated\Http\Sharing\NotificationSnapshot;
+use App\Deprecated\Notifications\Models\NotificationScope;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

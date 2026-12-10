@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageRead;
 use Domain\Chat\Events\ChatUnreadChanged;
 use Generator;

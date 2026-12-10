@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Accounts\Models\Account;
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Accounts\Models\Account;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController;

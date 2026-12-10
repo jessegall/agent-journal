@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Commands\Shell;
 
-use App\Projects\Dtos\ProjectSelection;
-use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
-use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
-use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
-use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
-use App\Shell\Data\ProposalReceipt;
-use App\Shell\Dtos\ProposedRule;
-use App\Shell\Enums\ProposalStatus;
-use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\RuleProposal;
+use App\Deprecated\Projects\Dtos\ProjectSelection;
+use App\Deprecated\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
+use App\Deprecated\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Deprecated\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
+use App\Deprecated\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
+use App\Deprecated\Shell\Data\ProposalReceipt;
+use App\Deprecated\Shell\Dtos\ProposedRule;
+use App\Deprecated\Shell\Enums\ProposalStatus;
+use App\Deprecated\Shell\Enums\RequestPauseReason;
+use App\Deprecated\Shell\Exceptions\RuleProposalRefused;
+use App\Deprecated\Shell\Models\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;

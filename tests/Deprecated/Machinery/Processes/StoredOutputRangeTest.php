@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Processes;
 
-use App\Bus\Contracts\CommandBus;
-use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\OutputWindow;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\OutputStream;
-use App\Processes\StoredOutput;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Deprecated\Processes\Dtos\OutputWindow;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\StoredOutput;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

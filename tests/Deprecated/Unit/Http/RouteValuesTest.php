@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Http;
 
-use App\Http\Requests\Agents\AgentsRequest;
-use App\Http\Requests\Web\Exceptions\RouteValueMissing;
-use App\Http\Requests\Web\RouteValueReader;
+use App\Deprecated\Http\Requests\Agents\AgentsRequest;
+use App\Deprecated\Http\Requests\Web\Exceptions\RouteValueMissing;
+use App\Deprecated\Http\Requests\Web\RouteValueReader;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Tests\Deprecated\TestCase;

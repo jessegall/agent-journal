@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Mcp;
 
 use App\Messages\Models\Message;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Domain\Chat\Mcp\Tools\MessageReactionTool;

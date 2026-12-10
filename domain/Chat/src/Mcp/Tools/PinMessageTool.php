@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\JournalWriteTool;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Mcp\Data\ToolResult;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

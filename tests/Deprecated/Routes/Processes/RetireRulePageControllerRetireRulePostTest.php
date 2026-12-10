@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Routes\Processes;
 
-use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;

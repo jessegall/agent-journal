@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Sessions;
 
 use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
-use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
-use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
-use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
-use App\Sessions\Enums\DriverLifecycle;
-use App\Sessions\Exceptions\DriverNotReady;
+use App\Deprecated\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
+use App\Deprecated\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
+use App\Deprecated\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Deprecated\Sessions\Enums\DriverLifecycle;
+use App\Deprecated\Sessions\Exceptions\DriverNotReady;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

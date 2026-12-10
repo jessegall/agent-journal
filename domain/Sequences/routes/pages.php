@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Sequences\Http\Controllers\ChangeSequenceController;
 use Domain\Sequences\Http\Controllers\DefineSequenceController;
 use Domain\Sequences\Http\Controllers\SequenceRunsController;

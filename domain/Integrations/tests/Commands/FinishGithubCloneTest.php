@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Deprecated\Projects\Models\ProjectFolder;
+use App\Deprecated\Resolvers\Projects\ProjectResolver;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Actors\Contracts\Actor;
-use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Models\Project;
+use App\Deprecated\Actors\Contracts\Actor;
+use App\Deprecated\Projects\Contracts\ProjectOwned;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\Models\Project;
 use Database\Factories\LocalProjectFactory;
 
 /**

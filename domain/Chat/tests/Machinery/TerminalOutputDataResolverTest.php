@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
+use App\Deprecated\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Deprecated\Processes\Dtos\SegmentKey;
+use App\Deprecated\Processes\Enums\OutputStream;
+use App\Deprecated\Processes\Models\ProcessRun;
 use Domain\Chat\Data\TerminalLinesPageData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputDataResolver;
 use Domain\Chat\Http\Support\TerminalOccurrence;

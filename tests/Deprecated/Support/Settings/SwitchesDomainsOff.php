@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Settings;
 
-use App\Records\Models\SettingsRecord;
-use App\Settings\Storage\EncodedEntry;
-use App\Settings\Storage\EncodedValue;
+use App\Deprecated\Records\Models\SettingsRecord;
+use App\Deprecated\Settings\Storage\EncodedEntry;
+use App\Deprecated\Settings\Storage\EncodedValue;
 use PhpOption\Option;
 
 /**

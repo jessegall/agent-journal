@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support;
 
 use App\Agents\Events\StateTypesRequested;
-use App\States\AgentState;
-use App\States\StateLoading\RegisteredStateType;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\StateLoading\RegisteredStateType;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

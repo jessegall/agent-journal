@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ApplyProfileSettings;
 
-use App\Bus\Attributes\Atomic;
-use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;

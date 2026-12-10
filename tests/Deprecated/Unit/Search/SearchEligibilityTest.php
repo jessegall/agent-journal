@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Search;
 
-use App\Actors\ActorReference;
-use App\Domains\DomainRegistry;
-use App\Search\Dtos\DiscoveryPage;
-use App\Search\Dtos\ScopeResolution;
-use App\Search\Dtos\SearchReader;
-use App\Search\Enums\ScopeOutput;
-use App\Search\Enums\SearchSurface;
-use App\Search\Exceptions\SearchableMissing;
-use App\Search\SearchSourceCatalogue;
-use App\Search\SearchSourceRegistry;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Search\Dtos\DiscoveryPage;
+use App\Deprecated\Search\Dtos\ScopeResolution;
+use App\Deprecated\Search\Dtos\SearchReader;
+use App\Deprecated\Search\Enums\ScopeOutput;
+use App\Deprecated\Search\Enums\SearchSurface;
+use App\Deprecated\Search\Exceptions\SearchableMissing;
+use App\Deprecated\Search\SearchSourceCatalogue;
+use App\Deprecated\Search\SearchSourceRegistry;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;

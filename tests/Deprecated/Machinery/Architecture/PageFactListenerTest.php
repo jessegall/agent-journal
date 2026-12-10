@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Bus\ListenerOwnership;
-use App\Domains\DomainRegistry;
-use App\Http\Contracts\ListSubjectFact;
-use App\Http\Listeners\BroadcastPageChange;
-use App\Http\Navigation\Contracts\AgentActivityUpdate;
-use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Http\Navigation\Contracts\LiveValueChanged;
-use App\Support\Bootstrap\CoreListenerFolderList;
+use App\Deprecated\Bus\ListenerOwnership;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Http\Contracts\ListSubjectFact;
+use App\Deprecated\Http\Listeners\BroadcastPageChange;
+use App\Deprecated\Http\Navigation\Contracts\AgentActivityUpdate;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\Http\Navigation\Contracts\LiveValueChanged;
+use App\Deprecated\Support\Bootstrap\CoreListenerFolderList;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;

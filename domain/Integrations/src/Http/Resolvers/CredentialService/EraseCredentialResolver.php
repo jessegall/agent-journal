@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Http\Support\CredentialService\GithubCredentialOperator;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\JsonResponse;

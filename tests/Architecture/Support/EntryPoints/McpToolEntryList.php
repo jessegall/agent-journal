@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Mcp\Support\McpCatalogue;
+use App\Deprecated\Mcp\Support\McpCatalogue;
 
 /**
  * Every MCP tool of core and of the booted domains, each tested in the MCP folder of core or of its domain.

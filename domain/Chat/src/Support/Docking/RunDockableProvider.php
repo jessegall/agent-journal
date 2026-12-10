@@ -6,8 +6,8 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
-use App\Processes\Models\ProcessRun;
-use App\Support\IdList;
+use App\Deprecated\Processes\Models\ProcessRun;
+use App\Deprecated\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;

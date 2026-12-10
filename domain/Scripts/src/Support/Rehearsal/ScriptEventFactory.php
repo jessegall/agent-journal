@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support\Rehearsal;
 
-use App\Actors\ActorReference;
-use App\Domains\ScriptCatalogue;
-use App\States\Contracts\Events\Event;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Domains\ScriptCatalogue;
+use App\Deprecated\States\Contracts\Events\Event;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use BackedEnum;
 use DateTimeImmutable;

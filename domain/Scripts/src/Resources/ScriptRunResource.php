@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resources;
 
-use App\Actors\ActorReference;
-use App\Actors\Concerns\IncludesActorFields;
-use App\Records\Concerns\IncludesRecordMetadata;
-use App\Records\RecordMetadata;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Concerns\IncludesActorFields;
+use App\Deprecated\Records\Concerns\IncludesRecordMetadata;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Enums\ScriptRunStatus;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

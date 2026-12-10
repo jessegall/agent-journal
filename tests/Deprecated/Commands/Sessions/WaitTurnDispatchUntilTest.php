@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Sessions;
 
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
-use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Sessions\TurnDispatchResolver;
-use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
-use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\TurnDispatch;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Resolvers\Sessions\TurnDispatchResolver;
+use App\Deprecated\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
+use App\Deprecated\Sessions\Data\TurnRequest;
+use App\Deprecated\Sessions\Models\TurnDispatch;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\TestCase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Mcp\Support\McpCatalogue;
-use App\Mcp\Tools\JournalTool;
-use App\Mcp\Tools\ProcessStartTool;
+use App\Deprecated\Mcp\Support\McpCatalogue;
+use App\Deprecated\Mcp\Tools\JournalTool;
+use App\Deprecated\Mcp\Tools\ProcessStartTool;
 use Illuminate\Support\Str;
 use Tests\Architecture\TestCase;
 use Tests\Fixtures\Mcp\Names\QuestionPostTool;

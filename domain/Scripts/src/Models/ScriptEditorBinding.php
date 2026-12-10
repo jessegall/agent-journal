@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
-use App\Actors\AttentionOrigin;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\AttentionOrigin;
 use App\Agents\Contracts\EditorBinding;
 use App\Agents\Models\Agent;
 use App\Agents\Support\EditorInbox;
 use App\Inboxes\Models\Inbox;
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\JournalModel;
-use App\Records\RecordMetadata;
-use App\Sessions\Models\SessionTurn;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\BelongsToOneActor;
+use App\Deprecated\Models\Support\JournalModel;
+use App\Deprecated\Records\RecordMetadata;
+use App\Deprecated\Sessions\Models\SessionTurn;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
 use Domain\Scripts\Events\ScriptEditorRemoved;

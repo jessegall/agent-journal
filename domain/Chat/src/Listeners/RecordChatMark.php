@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Bus\Attributes\Listeners\Durable;
-use App\Bus\Contracts\Events\DurableListener;
-use App\Skills\Events\SkillRead;
-use App\States\Contracts\Events\RecordedChange;
+use App\Deprecated\Bus\Attributes\Listeners\Durable;
+use App\Deprecated\Bus\Contracts\Events\DurableListener;
+use App\Deprecated\Skills\Events\SkillRead;
+use App\Deprecated\States\Contracts\Events\RecordedChange;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Events\RunPresentationChanged;
 use Domain\Chat\Listeners\Marks\ProcessMarkFactory;

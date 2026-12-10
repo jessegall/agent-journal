@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Models\Support\JournalBuilder;
-use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Enums\ReadLock;
+use App\Deprecated\Models\Support\JournalBuilder;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Support\Resolver\Enums\ReadLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;

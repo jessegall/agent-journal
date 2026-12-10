@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Resolvers\Dtos\Support\ActorSelection;
-use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Resolvers\Dtos\Support\ActorSelection;
+use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\Resolver\ResolverContext;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Models\GithubImport;
 use PhpOption\Option;
 

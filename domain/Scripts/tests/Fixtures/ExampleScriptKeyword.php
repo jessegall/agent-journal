@@ -16,7 +16,7 @@ use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Enums\SyntaxForm;
-use App\States\Engine\Dtos\StepOutcome;
+use App\Deprecated\States\Engine\Dtos\StepOutcome;
 
 final readonly class ExampleScriptKeyword implements ScriptStatement
 {
