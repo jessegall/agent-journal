@@ -904,7 +904,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $resolvers = self::modelResolversIn($tree);
 
         foreach ($tree->files('Resolver') as $file) {
-            foreach ($file->nodesOf(Stmt\Class_::class) as $class) {
+            // Traits read too, such as a handler's shared reading concern.
+            foreach ($file->nodesOf(Stmt\ClassLike::class) as $class) {
                 $this->findCallsIn($class, $resolvers);
             }
         }
@@ -913,7 +914,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     /**
      * @param  list<string>  $resolvers
      */
-    private function findCallsIn(Stmt\Class_ $class, array $resolvers): void
+    private function findCallsIn(Stmt\ClassLike $class, array $resolvers): void
     {
         $typed = [];
 

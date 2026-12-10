@@ -134,7 +134,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function byId(string $id): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->whereKey($id), $id));
+        // Ids are kept in lower case; a command may carry one as a caller wrote it.
+        $key = strtolower($id);
+
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $key) => $query->whereKey($key), $key));
     }
 
     /**
@@ -144,7 +147,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function byIds(array $ids): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->whereKey($ids), $ids));
+        $keys = array_map(strtolower(...), $ids);
+
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->whereKey($keys), $keys));
     }
 
     /**
