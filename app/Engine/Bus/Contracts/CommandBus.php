@@ -13,4 +13,10 @@ use App\Engine\Bus\Command;
 interface CommandBus
 {
     public function dispatch(Command $command): mixed;
+
+    /**
+     * Sends a command once the running command has committed, or at once when none runs: for engine machinery that
+     * hears something inside a command, such as a model being made.
+     */
+    public function dispatchAfterCommit(Command $command): void;
 }

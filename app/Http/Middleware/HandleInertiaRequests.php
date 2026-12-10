@@ -34,6 +34,7 @@ final class HandleInertiaRequests extends Middleware
         'comments.index' => 'Comments',
         'projects.index' => 'Projects',
         'notifications.index' => 'Notifications',
+        'scripts.index' => 'Scripts',
         'settings' => 'Settings',
     ];
 

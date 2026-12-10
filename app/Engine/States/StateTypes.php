@@ -13,6 +13,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Exceptions\StateRefused;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Every state the domains register, by the name each is stored under, with the roots of each actor type and the events
@@ -80,22 +81,12 @@ final readonly class StateTypes
         $hearers = [];
 
         foreach ($this->all() as $class) {
-            if (in_array($event, self::eventsOf($class), true)) {
+            if (self::hears($class, $event)) {
                 $hearers[] = self::nameOfClass($class);
             }
         }
 
         return $hearers;
-    }
-
-    /**
-     * Every event some state hears.
-     *
-     * @return list<class-string>
-     */
-    public function events(): array
-    {
-        return $this->gatheredFrom(self::eventsOf(...));
     }
 
     /**
@@ -138,7 +129,27 @@ final readonly class StateTypes
 
     private static function isRootOf(string $class, Actor $actor): bool
     {
-        return array_any(self::actorTypeOf($class), static fn (string $type): bool => $actor instanceof $type);
+        return array_any(self::actorTypeOf($class), static fn (string $type): bool => self::isOfType($actor, $type));
+    }
+
+    /**
+     * Whether the actor is of the type: an instance of it, or, for an actor known only by its id, a record of it.
+     */
+    private static function isOfType(Actor $actor, string $type): bool
+    {
+        if ($actor instanceof $type) {
+            return true;
+        }
+
+        return is_subclass_of($type, Model::class) && $type::query()->find($actor->getKey()) !== null;
+    }
+
+    /**
+     * Whether the state hears the event: by a method taking it, or one of its parents.
+     */
+    private static function hears(string $class, string $event): bool
+    {
+        return array_any(self::eventsOf($class), static fn (string $heard): bool => is_a($event, $heard, true));
     }
 
     /**

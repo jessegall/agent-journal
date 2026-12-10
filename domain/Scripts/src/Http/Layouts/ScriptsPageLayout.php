@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Http\Layouts;
+
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Scripts\Models\Script;
+use Domain\Scripts\ScriptsDomain;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Every script, newest first: the list every script page shows.
+ *
+ * @extends ListPageLayout<Script>
+ */
+abstract class ScriptsPageLayout extends ListPageLayout
+{
+    public function __construct(protected readonly ScriptsDomain $scripts) {}
+
+    final protected function component(): string
+    {
+        return 'scripts/Index';
+    }
+
+    final protected function title(): string
+    {
+        return 'Scripts';
+    }
+
+    final protected function query(): Builder
+    {
+        return $this->scripts->listQuery();
+    }
+
+    /**
+     * @param  Script  $record
+     */
+    final protected function itemOf(Model $record): ListPageItemData
+    {
+        $href = route('scripts.show', $record->id);
+
+        return new ListPageItemData($record->id, $record->name, null, $href, Icon::Command);
+    }
+
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Command, 'No scripts yet', 'A script runs for every agent: ON a trigger, its statements, END.');
+    }
+
+    final protected function listHref(): string
+    {
+        return route('scripts.index');
+    }
+}

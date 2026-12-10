@@ -5,23 +5,31 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Reflection\Reflector;
+use Illuminate\Contracts\Container\Container;
 
 /**
- * Makes a state from its stored values and reads its values back to store them: the one way a state is built.
+ * Makes a state from its stored values, with what it reads through given by the container, and reads its values back
+ * to store them: the one way a state is built.
  */
 final readonly class StateBuilder
 {
+    private const string ACTOR_ID = 'actorId';
+
+    public function __construct(private Container $container) {}
+
     /**
      * @param  class-string<ActorState>  $class
      * @param  array<string, mixed>  $values
      */
-    public function build(string $class, array $values): ActorState
+    public function build(string $class, array $values, string $actorId): ActorState
     {
-        $state = new $class();
+        $state = $this->container->make($class);
 
         foreach (array_intersect_key($values, $this->valuesOf($state)) as $name => $value) {
             $state->{$name} = $value;
         }
+
+        $state->actorId = $actorId;
 
         return $state;
     }
@@ -34,7 +42,7 @@ final readonly class StateBuilder
         $values = [];
 
         foreach (Reflector::of($state)->properties() as $property) {
-            if ($property->isPublic() && ! $property->isStatic()) {
+            if ($property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID) {
                 $values[$property->name()] = $property->readFrom($state);
             }
         }

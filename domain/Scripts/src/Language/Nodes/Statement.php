@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language\Nodes;
+
+use App\Engine\Bus\Command;
+use App\Engine\States\ContextLine;
+use App\Engine\States\StateAnswer;
+use Domain\Scripts\Language\ScriptRun;
+
+/**
+ * One statement of a handler: what it yields when it runs, and what it refuses when its script is saved.
+ */
+interface Statement
+{
+    /**
+     * @return iterable<ContextLine|StateAnswer|Command>
+     */
+    public function run(ScriptRun $run): iterable;
+
+    /**
+     * Refuses what the journal cannot run, with a ScriptSyntaxError.
+     */
+    public function assertRunnable(): void;
+
+    /**
+     * The fields the statement and the statements inside it read.
+     *
+     * @return list<Operand>
+     */
+    public function operands(): array;
+}

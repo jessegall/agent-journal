@@ -6,10 +6,8 @@ namespace EngineTests;
 
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\States\StateListeners;
 use App\Engine\Testing\EngineTestCase;
 use EngineTests\Fixtures\TestDomain;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -27,7 +25,6 @@ abstract class TestDomainTestCase extends EngineTestCase
         $this->app->instance(DomainRegistry::class, $registry);
         $this->app->instance(HandlerRegistry::class, new HandlerRegistry($registry));
         $this->app->forgetScopedInstances();
-        $this->app->make(StateListeners::class)->listenOn($this->app->make(Dispatcher::class));
 
         Schema::create('engine_shelves', function (Blueprint $table): void {
             $table->ulid('id')->primary();

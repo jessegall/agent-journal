@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language;
+
+/**
+ * One line of a script that holds code: its number in the source, its first word and the rest.
+ */
+final readonly class ScriptLine
+{
+    public function __construct(public int $number, public string $keyword, public string $operand) {}
+
+    public static function of(int $number, string $text): self
+    {
+        $parts = preg_split('/\s+/', $text, 2) ?: [''];
+
+        return new self($number, $parts[0], trim($parts[1] ?? ''));
+    }
+}

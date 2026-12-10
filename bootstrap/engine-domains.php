@@ -16,6 +16,7 @@ use Domain\Projects\ProjectsDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Reminders\RemindersDomain;
 use Domain\Rules\RulesDomain;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Skills\SkillsDomain;
 use Domain\Tasks\TasksDomain;
 
@@ -39,4 +40,5 @@ return [
     DocumentsDomain::class,
     QuestionsDomain::class,
     MemoryDomain::class,
+    ScriptsDomain::class,
 ];

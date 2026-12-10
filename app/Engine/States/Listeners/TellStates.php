@@ -21,6 +21,10 @@ final readonly class TellStates
     {
         $hearers = $this->types->hearersOf($event::class);
 
+        if ($hearers === []) {
+            return;
+        }
+
         foreach (ActorFrame::actorsHolding($hearers) as $actorId) {
             $this->commands->dispatch(new HearEventCommand($actorId, $event));
         }

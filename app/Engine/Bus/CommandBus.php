@@ -40,6 +40,17 @@ final class CommandBus implements CommandBusContract
         private readonly array $middleware,
     ) {}
 
+    public function dispatchAfterCommit(Command $command): void
+    {
+        if ($this->running === null) {
+            $this->dispatch($command);
+
+            return;
+        }
+
+        $this->messages->collect($command);
+    }
+
     /**
      * What the handler gives back: a model as its resource, anything else as it is.
      */

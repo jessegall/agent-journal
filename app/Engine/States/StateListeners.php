@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\RequestContainerListener;
 use App\Engine\States\Listeners\PushRootStates;
 use App\Engine\States\Listeners\TellStates;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Listens for what the states hear: every event some state answers, and the making of every actor type with roots.
+ * Listens for what the states hear: every bus event, told to the stacks whose states hear it, and the making of every
+ * actor type with roots.
  */
 final readonly class StateListeners
 {
@@ -18,9 +20,7 @@ final readonly class StateListeners
 
     public function listenOn(Dispatcher $events): void
     {
-        foreach ($this->types->events() as $event) {
-            $events->listen($event, new RequestContainerListener(TellStates::class));
-        }
+        $events->listen(BusMessage::class, new RequestContainerListener(TellStates::class));
 
         foreach ($this->types->actorTypes() as $actorType) {
             $events->listen("eloquent.created: {$actorType}", new RequestContainerListener(PushRootStates::class));

@@ -17,8 +17,6 @@ use App\Engine\States\StateAnswer;
 #[StateType('shelves.check')]
 final class ShelfCheckState extends ActorState
 {
-    public string $actorId = '';
-
     public string $forbiddenTool = 'Rm';
 
     public int $toolUses = 0;

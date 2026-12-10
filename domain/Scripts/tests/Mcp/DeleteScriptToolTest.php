@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Mcp;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
+use Domain\Scripts\Resources\ScriptResource;
+use Domain\Scripts\ScriptsDomain;
+
+#[Tests(DeleteScriptTool::class)]
+final class DeleteScriptToolTest extends EngineTestCase
+{
+    public function test_the_script_goes(): void
+    {
+        $script = $this->script();
+
+        JournalServer::tool(DeleteScriptTool::class, ['script' => $script->id])->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('scripts', ['id' => $script->id]);
+    }
+
+    private function script(): ScriptResource
+    {
+        return $this->domain(ScriptsDomain::class)->create($this->actor(), new CreateScriptData('Review', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
+    }
+}

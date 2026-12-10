@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language\Nodes;
+
+/**
+ * NOT before a condition.
+ */
+final readonly class Not implements Condition
+{
+    public function __construct(public Condition $condition) {}
+
+    public function holds(array $objects): bool
+    {
+        return ! $this->condition->holds($objects);
+    }
+
+    public function operands(): array
+    {
+        return $this->condition->operands();
+    }
+}

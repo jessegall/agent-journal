@@ -54,6 +54,7 @@ abstract readonly class StackHandler extends CommandHandler
      */
     protected function push(Actor $actor, ActorState $state): Generator
     {
+        $state->actorId = $actor->getKey();
         $entered = $this->walk->enter($state);
         $values = $this->builder->valuesOf($state);
         ActorFrame::pushOn($actor, $this->types->nameOf($state), $values);
@@ -75,7 +76,7 @@ abstract readonly class StackHandler extends CommandHandler
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::stackOf($actor));
 
         foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
-            $root = $this->builder->build($class, []);
+            $root = $this->builder->build($class, [], $actor->getKey());
             $name = $this->types->nameOf($root);
 
             if (in_array($name, $held, true)) {
@@ -93,7 +94,7 @@ abstract readonly class StackHandler extends CommandHandler
     {
         $class = $this->types->classOf($frame->type);
 
-        return $this->builder->build($class, $frame->data);
+        return $this->builder->build($class, $frame->data, $frame->actor_id);
     }
 
     /**

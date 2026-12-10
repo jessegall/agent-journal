@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language\Nodes;
+
+use App\Engine\States\StateAnswer;
+use Domain\Scripts\Language\ScriptRun;
+
+/**
+ * REQUIRE with the condition that must hold, and the condition as it was written: when it does not hold, the hook is
+ * denied.
+ */
+final readonly class RequireStatement implements Statement
+{
+    public function __construct(public Condition $condition, public string $written) {}
+
+    public function run(ScriptRun $run): iterable
+    {
+        if (! $this->condition->holds($run->objects)) {
+            yield StateAnswer::deny("Required: {$this->written}");
+        }
+    }
+
+    public function assertRunnable(): void {}
+
+    public function operands(): array
+    {
+        return $this->condition->operands();
+    }
+}

@@ -19,7 +19,7 @@ final readonly class PushActorStateHandler extends StackHandler
     public function handle(Actor $actor, PushActorStateCommand $command): Generator
     {
         $class = $this->types->classOf($command->type);
-        $state = $this->builder->build($class, $command->values);
+        $state = $this->builder->build($class, $command->values, $actor->getKey());
 
         yield from $this->push($actor, $state);
     }

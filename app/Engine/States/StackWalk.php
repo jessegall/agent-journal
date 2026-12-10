@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Bus\Contracts\BusMessage;
+
 /**
  * Walks an actor's states from the top for one hook or event: each frame's state answers first, then its behaviours in
  * order, and the walk stops after the first frame that allowed or denied.
  */
 final readonly class StackWalk
 {
+    /**
+     * The method a receiver hears every event with.
+     */
+    public const string ANY_EVENT = 'onEvent';
+
     /**
      * @param  list<ActorState>  $states  the stack, top first
      */
@@ -48,10 +55,19 @@ final readonly class StackWalk
         return $result;
     }
 
+    /**
+     * The receiver's method for the input; an event a receiver has no method of its own for reaches its onEvent.
+     */
     private function ask(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
     {
         if (method_exists($receiver, $method)) {
             $this->gather($result, $receiver, $receiver->{$method}($input));
+
+            return;
+        }
+
+        if ($input instanceof BusMessage && method_exists($receiver, self::ANY_EVENT)) {
+            $this->gather($result, $receiver, $receiver->{self::ANY_EVENT}($input));
         }
     }
 

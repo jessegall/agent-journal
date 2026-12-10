@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 
 /**
- * Gives a newly made actor the roots of its type.
+ * Gives a newly made actor the roots of its type, once the command that made it has committed.
  */
 final readonly class PushRootStates
 {
@@ -17,6 +17,6 @@ final readonly class PushRootStates
 
     public function handle(Actor $actor): void
     {
-        $this->commands->dispatch(new PushRootStatesCommand($actor->getKey()));
+        $this->commands->dispatchAfterCommit(new PushRootStatesCommand($actor->getKey()));
     }
 }
