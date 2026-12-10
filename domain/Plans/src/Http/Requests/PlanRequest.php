@@ -18,7 +18,7 @@ final class PlanRequest extends RecordRequest
     /**
      * The plan the address names; not found when it does not exist.
      */
-    public function plan(): Plan
+    public function record(): Plan
     {
         return $this->store(PlansStore::class)->findOrFail($this->recordId());
     }

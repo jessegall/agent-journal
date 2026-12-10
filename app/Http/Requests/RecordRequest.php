@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,6 +13,11 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 abstract class RecordRequest extends FormRequest
 {
+    /**
+     * The record the address names; not found when it does not exist.
+     */
+    abstract public function record(): Model;
+
     /**
      * The id of the record the address names.
      */

@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
@@ -32,13 +34,15 @@ use Spatie\LaravelData\Optional;
  * @property string $source
  */
 #[Table('scripts')]
-final class Script extends RootModel
+final class Script extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
+
+    private const string READER_OWNER = 'Owner';
 
     // ----------[ Constructors ]----------
 
@@ -95,6 +99,16 @@ final class Script extends RootModel
     public function asResource(): ScriptResource
     {
         return ScriptResource::from($this);
+    }
+
+    /**
+     * The script with its owner and its source.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled($this->name)
+            ->withField(self::READER_OWNER, $this->actor_id)
+            ->withBody($this->source);
     }
 
     // ----------[ Asserts ]----------

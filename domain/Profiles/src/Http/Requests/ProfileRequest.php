@@ -18,7 +18,7 @@ final class ProfileRequest extends RecordRequest
     /**
      * The profile the address names; not found when it does not exist.
      */
-    public function profile(): Profile
+    public function record(): Profile
     {
         return $this->store(ProfilesStore::class)->findOrFail($this->recordId());
     }

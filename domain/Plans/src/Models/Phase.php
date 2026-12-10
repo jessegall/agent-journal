@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Http\Data\ReaderLineData;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Events\PhaseCreated;
 use Domain\Plans\Events\PhaseDeleted;
@@ -84,6 +85,16 @@ final class Phase extends ChildModel
         $taskIds = $this->tasks()->inOrder()->pluck('task_id')->all();
 
         return new PhaseResource($this->id, $this->plan_id, $this->position, $this->title, $this->goal, $taskIds);
+    }
+
+    /**
+     * The phase as a line of its plan's reader: its title, noted with its goal and the ids of its tasks.
+     */
+    public function toReaderLine(): ReaderLineData
+    {
+        $taskIds = implode(', ', $this->asResource()->taskIds);
+
+        return new ReaderLineData($this->title, "{$this->goal} Tasks: {$taskIds}");
     }
 
     // ----------[ Relations ]----------

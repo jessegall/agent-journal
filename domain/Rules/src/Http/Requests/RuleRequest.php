@@ -18,7 +18,7 @@ final class RuleRequest extends RecordRequest
     /**
      * The rule the address names; not found when it does not exist.
      */
-    public function rule(): Rule
+    public function record(): Rule
     {
         return $this->store(RulesStore::class)->findOrFail($this->recordId());
     }

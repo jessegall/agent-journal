@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
@@ -34,13 +36,17 @@ use Spatie\LaravelData\Optional;
  * @property DocumentStatus $status
  */
 #[Table('documents')]
-final class Document extends RootModel
+final class Document extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_ABSTRACT = 'Abstract';
 
     /**
      * The values a new row starts with.
@@ -120,6 +126,18 @@ final class Document extends RootModel
     public function asResource(): DocumentResource
     {
         return DocumentResource::from($this);
+    }
+
+    /**
+     * The document with its status, its abstract and its body.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Document {$this->number}")
+            ->withSubtitle($this->title)
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withField(self::READER_ABSTRACT, $this->abstract)
+            ->withBody($this->body);
     }
 
     // ----------[ Asserts ]----------

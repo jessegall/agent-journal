@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages;
 
-use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskRequest;
-use Domain\Tasks\Http\Resolvers\TaskReaderResolver;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,6 +24,6 @@ final class TaskShowPage extends TasksPageLayout
     #[Hidden, FromContainer(TaskRequest::class)]
     public TaskRequest $request;
 
-    #[DataResolver(TaskReaderResolver::class)]
+    #[RecordReader(TaskRequest::class)]
     public RecordReaderData $reader;
 }

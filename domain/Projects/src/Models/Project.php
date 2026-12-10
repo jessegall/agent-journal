@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Events\ProjectCreated;
@@ -31,13 +33,15 @@ use Spatie\LaravelData\Optional;
  * @property string $folder
  */
 #[Table('projects')]
-final class Project extends RootModel
+final class Project extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
+
+    private const string READER_FOLDER = 'Folder';
 
     // ----------[ Constructors ]----------
 
@@ -93,6 +97,16 @@ final class Project extends RootModel
     public function asResource(): ProjectResource
     {
         return ProjectResource::from($this);
+    }
+
+    /**
+     * The project with its folder.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Project {$this->number}")
+            ->withSubtitle($this->name)
+            ->withField(self::READER_FOLDER, $this->folder);
     }
 
     // ----------[ Asserts ]----------

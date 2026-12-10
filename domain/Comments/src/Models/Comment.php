@@ -10,6 +10,8 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentCreated;
@@ -32,13 +34,17 @@ use Spatie\LaravelData\Optional;
  * @property string $record
  */
 #[Table('comments')]
-final class Comment extends RootModel
+final class Comment extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'text';
 
     private const int TEXT_MAX_LENGTH = 4000;
+
+    private const string READER_RECORD = 'Record';
+
+    private const string READER_AUTHOR = 'Author';
 
     // ----------[ Constructors ]----------
 
@@ -94,6 +100,17 @@ final class Comment extends RootModel
     public function asResource(): CommentResource
     {
         return CommentResource::from($this);
+    }
+
+    /**
+     * The comment with the record it is on, its author and its text.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Comment {$this->number}")
+            ->withField(self::READER_RECORD, $this->record)
+            ->withField(self::READER_AUTHOR, $this->actor_id)
+            ->withBody($this->text);
     }
 
     // ----------[ Asserts ]----------

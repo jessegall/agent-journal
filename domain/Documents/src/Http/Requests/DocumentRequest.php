@@ -18,7 +18,7 @@ final class DocumentRequest extends RecordRequest
     /**
      * The document the address names; not found when it does not exist.
      */
-    public function document(): Document
+    public function record(): Document
     {
         return $this->store(DocumentsStore::class)->findOrFail($this->recordId());
     }

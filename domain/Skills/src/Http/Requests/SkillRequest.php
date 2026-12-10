@@ -18,7 +18,7 @@ final class SkillRequest extends RecordRequest
     /**
      * The skill the address names; not found when it does not exist.
      */
-    public function skill(): Skill
+    public function record(): Skill
     {
         return $this->store(SkillsStore::class)->findOrFail($this->recordId());
     }

@@ -18,7 +18,7 @@ final class TaskRequest extends RecordRequest
     /**
      * The task the address names; not found when it does not exist.
      */
-    public function task(): Task
+    public function record(): Task
     {
         return $this->store(TasksStore::class)->findOrFail($this->recordId());
     }

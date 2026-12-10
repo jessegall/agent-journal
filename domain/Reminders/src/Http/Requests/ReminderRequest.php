@@ -18,7 +18,7 @@ final class ReminderRequest extends RecordRequest
     /**
      * The reminder the address names; not found when it does not exist.
      */
-    public function reminder(): Reminder
+    public function record(): Reminder
     {
         return $this->store(RemindersStore::class)->findOrFail($this->recordId());
     }

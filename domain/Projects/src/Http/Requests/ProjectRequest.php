@@ -18,7 +18,7 @@ final class ProjectRequest extends RecordRequest
     /**
      * The project the address names; not found when it does not exist.
      */
-    public function project(): Project
+    public function record(): Project
     {
         return $this->store(ProjectsStore::class)->findOrFail($this->recordId());
     }

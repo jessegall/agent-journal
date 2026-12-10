@@ -18,7 +18,7 @@ final class InboxRequest extends RecordRequest
     /**
      * The inbox the address names; not found when it does not exist.
      */
-    public function inbox(): Inbox
+    public function record(): Inbox
     {
         return $this->store(InboxesStore::class)->findOrFail($this->recordId());
     }

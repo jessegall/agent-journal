@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
@@ -32,13 +34,15 @@ use Spatie\LaravelData\Optional;
  * @property RuleStatus $status
  */
 #[Table('rules')]
-final class Rule extends RootModel
+final class Rule extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'text';
 
     private const int TEXT_MAX_LENGTH = 2000;
+
+    private const string READER_STATUS = 'Status';
 
     /**
      * The values a new row starts with.
@@ -108,6 +112,16 @@ final class Rule extends RootModel
     public function asResource(): RuleResource
     {
         return RuleResource::from($this);
+    }
+
+    /**
+     * The rule with its status and its text.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Rule {$this->number}")
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withBody($this->text);
     }
 
     // ----------[ Asserts ]----------

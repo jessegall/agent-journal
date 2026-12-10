@@ -18,7 +18,7 @@ final class ScriptRequest extends RecordRequest
     /**
      * The script the address names; not found when it does not exist.
      */
-    public function script(): Script
+    public function record(): Script
     {
         return $this->store(ScriptsStore::class)->findOrFail($this->recordId());
     }

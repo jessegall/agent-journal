@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
@@ -34,13 +36,17 @@ use Spatie\LaravelData\Optional;
  * @property NotificationStatus $status
  */
 #[Table('notifications')]
-final class Notification extends RootModel
+final class Notification extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_RECIPIENT = 'Recipient';
 
     /**
      * The values a new row starts with.
@@ -120,6 +126,18 @@ final class Notification extends RootModel
     public function asResource(): NotificationResource
     {
         return NotificationResource::from($this);
+    }
+
+    /**
+     * The notification with its status, its recipient and its text.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Notification {$this->number}")
+            ->withSubtitle($this->title)
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withField(self::READER_RECIPIENT, $this->recipient)
+            ->withBody($this->text);
     }
 
     // ----------[ Asserts ]----------

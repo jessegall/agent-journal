@@ -10,6 +10,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
@@ -37,13 +39,17 @@ use Spatie\LaravelData\Optional;
  * @property QuestionStatus $status
  */
 #[Table('questions')]
-final class Question extends RootModel
+final class Question extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 60;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_ANSWER = 'Answer';
 
     /**
      * The values a new row starts with.
@@ -125,6 +131,18 @@ final class Question extends RootModel
     public function asResource(): QuestionResource
     {
         return QuestionResource::from($this);
+    }
+
+    /**
+     * The question with its status, its answer once it has one, and its context.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Question {$this->number}")
+            ->withSubtitle($this->title)
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withFieldWhenSet(self::READER_ANSWER, $this->answer)
+            ->withBody($this->context);
     }
 
     // ----------[ Asserts ]----------

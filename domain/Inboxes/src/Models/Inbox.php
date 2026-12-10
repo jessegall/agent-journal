@@ -7,6 +7,8 @@ namespace Domain\Inboxes\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Events\InboxCreated;
@@ -28,11 +30,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $label
  */
 #[Table('inboxes')]
-final class Inbox extends RootModel
+final class Inbox extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'label';
+
+    private const string READER_MESSAGES = 'Messages';
+
+    private const string READER_MEMBERS = 'Members';
 
     // ----------[ Constructors ]----------
 
@@ -108,6 +114,19 @@ final class Inbox extends RootModel
     public function asResource(): InboxResource
     {
         return InboxResource::from($this);
+    }
+
+    /**
+     * The inbox with its messages, newest first, and its members.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        $messages = $this->messages()->newestFirst()->get()->map->toReaderLine()->all();
+        $members = $this->members()->get()->map->toReaderLine()->all();
+
+        return RecordReaderData::titled($this->label)
+            ->withSection(self::READER_MESSAGES, $messages)
+            ->withSection(self::READER_MEMBERS, $members);
     }
 
     // ----------[ Relations ]----------

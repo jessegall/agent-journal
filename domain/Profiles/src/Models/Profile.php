@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
@@ -33,13 +35,17 @@ use Spatie\LaravelData\Optional;
  * @property string $brief
  */
 #[Table('profiles')]
-final class Profile extends RootModel
+final class Profile extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
+
+    private const string READER_PROGRAM = 'Program';
+
+    private const string READER_MODEL = 'Model';
 
     // ----------[ Constructors ]----------
 
@@ -105,6 +111,18 @@ final class Profile extends RootModel
     public function asResource(): ProfileResource
     {
         return ProfileResource::from($this);
+    }
+
+    /**
+     * The profile with its program, its model and its brief.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Profile {$this->number}")
+            ->withSubtitle($this->name)
+            ->withField(self::READER_PROGRAM, $this->program)
+            ->withField(self::READER_MODEL, $this->model)
+            ->withBody($this->brief);
     }
 
     // ----------[ Asserts ]----------

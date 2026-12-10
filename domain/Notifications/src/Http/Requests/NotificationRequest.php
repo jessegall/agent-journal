@@ -18,7 +18,7 @@ final class NotificationRequest extends RecordRequest
     /**
      * The notification the address names; not found when it does not exist.
      */
-    public function notification(): Notification
+    public function record(): Notification
     {
         return $this->store(NotificationsStore::class)->findOrFail($this->recordId());
     }

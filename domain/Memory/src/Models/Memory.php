@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
@@ -33,13 +35,17 @@ use Spatie\LaravelData\Optional;
  * @property MemoryStatus $status
  */
 #[Table('memories')]
-final class Memory extends RootModel
+final class Memory extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'text';
 
     private const int TEXT_MAX_LENGTH = 400;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_WEIGHT = 'Weight';
 
     /**
      * The values a new row starts with.
@@ -114,6 +120,17 @@ final class Memory extends RootModel
     public function asResource(): MemoryResource
     {
         return MemoryResource::from($this);
+    }
+
+    /**
+     * The memory with its status, its weight and its text.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Memory {$this->number}")
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withField(self::READER_WEIGHT, (string) $this->weight)
+            ->withBody($this->text);
     }
 
     // ----------[ Asserts ]----------

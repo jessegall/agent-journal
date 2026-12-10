@@ -63,16 +63,6 @@ final readonly class PlansStore
     }
 
     /**
-     * The plan's phases, in order.
-     *
-     * @return Collection<int, Phase>
-     */
-    public function phasesOf(Plan $plan): Collection
-    {
-        return $plan->phases()->inOrder()->get();
-    }
-
-    /**
      * Every plan that holds the task.
      *
      * @return Collection<int, Plan>

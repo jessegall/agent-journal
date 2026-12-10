@@ -18,7 +18,7 @@ final class QuestionRequest extends RecordRequest
     /**
      * The question the address names; not found when it does not exist.
      */
-    public function question(): Question
+    public function record(): Question
     {
         return $this->store(QuestionsStore::class)->findOrFail($this->recordId());
     }

@@ -18,7 +18,7 @@ final class MemoryRequest extends RecordRequest
     /**
      * The memory the address names; not found when it does not exist.
      */
-    public function memory(): Memory
+    public function record(): Memory
     {
         return $this->store(MemoryStore::class)->findOrFail($this->recordId());
     }

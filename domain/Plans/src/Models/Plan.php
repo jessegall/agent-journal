@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
@@ -35,13 +37,17 @@ use Spatie\LaravelData\Optional;
  * @property PlanStatus $status
  */
 #[Table('plans')]
-final class Plan extends RootModel
+final class Plan extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_PHASES = 'Phases';
 
     /**
      * The values a new row starts with.
@@ -139,6 +145,20 @@ final class Plan extends RootModel
     public function asResource(): PlanResource
     {
         return PlanResource::from($this);
+    }
+
+    /**
+     * The plan with its status, its brief and its phases in order.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        $phases = $this->phases()->inOrder()->get()->map->toReaderLine()->all();
+
+        return RecordReaderData::titled("Plan {$this->number}")
+            ->withSubtitle($this->title)
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withBody($this->brief)
+            ->withSection(self::READER_PHASES, $phases);
     }
 
     /**

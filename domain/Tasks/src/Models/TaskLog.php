@@ -6,6 +6,7 @@ namespace Domain\Tasks\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Http\Data\ReaderLineData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Resources\TaskLogResource;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\LaravelData\Optional;
 
 /**
  * A line of a task's log, numbered within its task.
@@ -27,6 +29,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('task_logs')]
 final class TaskLog extends ChildModel
 {
+    private const string IMPORTANT_NOTE = 'important';
+
     protected function casts(): array
     {
         return ['is_important' => 'boolean'];
@@ -54,6 +58,16 @@ final class TaskLog extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The log line as a line of the task's reader, marked when it is important.
+     */
+    public function toReaderLine(): ReaderLineData
+    {
+        $note = $this->is_important ? self::IMPORTANT_NOTE : Optional::create();
+
+        return new ReaderLineData($this->text, $note);
+    }
 
     public function asResource(): TaskLogResource
     {

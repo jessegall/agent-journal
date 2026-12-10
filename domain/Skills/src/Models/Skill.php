@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillCreated;
@@ -33,13 +35,15 @@ use Spatie\LaravelData\Optional;
  * @property string $body
  */
 #[Table('skills')]
-final class Skill extends RootModel
+final class Skill extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
+
+    private const string READER_DESCRIPTION = 'Description';
 
     // ----------[ Constructors ]----------
 
@@ -100,6 +104,17 @@ final class Skill extends RootModel
     public function asResource(): SkillResource
     {
         return SkillResource::from($this);
+    }
+
+    /**
+     * The skill with its description and its body.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Skill {$this->number}")
+            ->withSubtitle($this->name)
+            ->withField(self::READER_DESCRIPTION, $this->description)
+            ->withBody($this->body);
     }
 
     // ----------[ Asserts ]----------

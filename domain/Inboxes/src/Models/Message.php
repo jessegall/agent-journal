@@ -7,6 +7,7 @@ namespace Domain\Inboxes\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Http\Data\ReaderLineData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\UpdateMessageData;
 use Domain\Inboxes\Events\MessageCreated;
@@ -42,7 +43,9 @@ final class Message extends ChildModel
      */
     protected function casts(): array
     {
-        return ['answers_message_id' => OptionCast::class];
+        return [
+            'answers_message_id' => OptionCast::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -138,6 +141,14 @@ final class Message extends ChildModel
     public function asResource(): MessageResource
     {
         return MessageResource::from($this);
+    }
+
+    /**
+     * The message as a line of its inbox's reader: its text, noted with its number.
+     */
+    public function toReaderLine(): ReaderLineData
+    {
+        return new ReaderLineData($this->body, "Message {$this->number}");
     }
 
     // ----------[ Relations ]----------

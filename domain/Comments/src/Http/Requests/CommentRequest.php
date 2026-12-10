@@ -18,7 +18,7 @@ final class CommentRequest extends RecordRequest
     /**
      * The comment the address names; not found when it does not exist.
      */
-    public function comment(): Comment
+    public function record(): Comment
     {
         return $this->store(CommentsStore::class)->findOrFail($this->recordId());
     }

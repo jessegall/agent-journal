@@ -11,6 +11,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
 use Domain\Agents\Events\AgentCreated;
@@ -36,13 +38,19 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $account_id
  */
 #[Table('agents')]
-final class Agent extends RootModel
+final class Agent extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
+
+    private const string READER_DRIVER = 'Driver';
+
+    private const string READER_MODEL = 'Model';
+
+    private const string READER_ACTOR = 'Actor';
 
     /**
      * @return array<string, string>
@@ -119,6 +127,18 @@ final class Agent extends RootModel
     public function asResource(): AgentResource
     {
         return AgentResource::from($this);
+    }
+
+    /**
+     * The agent with its driver, its model and the actor it is the profile of.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Agent {$this->number}")
+            ->withSubtitle($this->name)
+            ->withField(self::READER_DRIVER, $this->driver)
+            ->withField(self::READER_MODEL, $this->model)
+            ->withField(self::READER_ACTOR, $this->actor_id);
     }
 
     // ----------[ Asserts ]----------

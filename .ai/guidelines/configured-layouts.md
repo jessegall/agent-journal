@@ -127,7 +127,7 @@ values. `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `
   sent as the prop `target`, with its tabs from `ChildPageTabData::tabsOf(XShowPage::childPages(), ...)`. A tab's own
   content is one more prop with its own resolver, read only on that tab's page.
 - Each record a page addresses has its own named form request on the `RecordRequest` base: `ProjectRequest` names its
-  route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`project()`), read through
+  route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`record()`, typed as its model), read through
   the domain's store and answered as not found when it does not exist. A page and its resolvers take the request with
   `#[Hidden, FromContainer(ProjectRequest::class)]` and never read the route themselves. A request reads optional input
   only through `ParsesOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
@@ -137,12 +137,15 @@ final class ProjectRequest extends RecordRequest
 {
     protected const string PARAMETER = 'project';
 
-    public function project(): Project
+    public function record(): Project
     {
-        return $this->stores(ProjectsStore::class)->findOrFail($this->recordId());
+        return $this->store(ProjectsStore::class)->findOrFail($this->recordId());
     }
 }
 ```
+- A record that shows in the library's record reader implements `ShowsAsRecordReader` (`toRecordReader()`, built with
+  `RecordReaderData`'s builder); a show page fills its reader with `#[RecordReader(<Model>Request::class)]`, uses
+  `ShowsRecordReader`, and needs no resolver of its own.
 - The page names the component for its slot with `slotComponent()` and the one below its tabs with `tabComponent`,
   as `relativeComponent('<path>')` from its owner's `resources/js` folder.
 

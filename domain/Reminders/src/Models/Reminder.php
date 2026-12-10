@@ -9,6 +9,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
@@ -34,13 +36,17 @@ use Spatie\LaravelData\Optional;
  * @property ReminderStatus $status
  */
 #[Table('reminders')]
-final class Reminder extends RootModel
+final class Reminder extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 400;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_DUE = 'Due';
 
     /**
      * The values a new row starts with.
@@ -118,6 +124,17 @@ final class Reminder extends RootModel
     public function asResource(): ReminderResource
     {
         return ReminderResource::from($this);
+    }
+
+    /**
+     * The reminder with its status and the time it is due.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        return RecordReaderData::titled("Reminder {$this->number}")
+            ->withSubtitle($this->title)
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withField(self::READER_DUE, $this->due_at->toIso8601String());
     }
 
     // ----------[ Asserts ]----------

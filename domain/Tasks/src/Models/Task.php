@@ -10,6 +10,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -39,13 +41,19 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $outcome
  */
 #[Table('tasks')]
-final class Task extends RootModel
+final class Task extends RootModel implements ShowsAsRecordReader
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
+
+    private const string READER_STATUS = 'Status';
+
+    private const string READER_OUTCOME = 'Outcome';
+
+    private const string READER_LOG = 'Log';
 
     /**
      * The values a new row starts with.
@@ -129,6 +137,21 @@ final class Task extends RootModel
     public function asResource(): TaskResource
     {
         return TaskResource::from($this);
+    }
+
+    /**
+     * The task with its brief, its outcome once it has one, and its log in order.
+     */
+    public function toRecordReader(): RecordReaderData
+    {
+        $lines = $this->logs()->inOrder()->get()->map->toReaderLine()->all();
+
+        return RecordReaderData::titled("Task {$this->number}")
+            ->withSubtitle($this->title)
+            ->withField(self::READER_STATUS, $this->status->value)
+            ->withFieldWhenSet(self::READER_OUTCOME, $this->outcome)
+            ->withBody($this->brief)
+            ->withSection(self::READER_LOG, $lines);
     }
 
     // ----------[ Relations ]----------
