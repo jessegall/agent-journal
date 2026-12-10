@@ -41,6 +41,7 @@ use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 use Tools\Refactoring\PHP\Tools\ResolverScopes;
+use Tools\Refactoring\PHP\Tools\ScopedToNarrowings;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
@@ -83,6 +84,7 @@ final class RefactorTools
         'record-tool-fixtures' => RecordToolFixtures::class,
         'remove-methods' => RemoveMethods::class,
         'inverse-relations' => InverseRelations::class,
+        'scoped-to-narrowings' => ScopedToNarrowings::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,
