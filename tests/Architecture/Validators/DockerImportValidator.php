@@ -21,6 +21,8 @@ final readonly class DockerImportValidator extends ArchitectureValidator
 {
     private const string DOCKER_NAMESPACE = 'App\\Docker\\';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'docker-imports:1';

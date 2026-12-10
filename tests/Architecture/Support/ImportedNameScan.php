@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ImportedNameScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'imported-names-1';

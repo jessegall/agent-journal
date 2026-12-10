@@ -4,7 +4,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Unit,Entry,Machinery,Architecture"
+         defaultTestSuite="Unit,Entry,Machinery"
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
@@ -33,6 +33,7 @@
             <directory>tests/Machinery</directory>
             <directory>domain/*/tests/Machinery</directory>
         </testsuite>
+        <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
         </testsuite>

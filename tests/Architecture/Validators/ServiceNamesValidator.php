@@ -33,6 +33,8 @@ final readonly class ServiceNamesValidator extends ArchitectureValidator
 
     private const string SUPPORT_FILE = '~/(?:app|domain/[^/]+/src)/Support/[^/]*ing\.php$~';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'service-names:1';

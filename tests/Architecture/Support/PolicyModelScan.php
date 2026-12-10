@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<array{policy: string, model: string, line: int}> */
 final readonly class PolicyModelScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'policy-model-1';

@@ -22,6 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RelationScopeNameScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'relation-scope-names-1';

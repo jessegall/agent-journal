@@ -20,6 +20,8 @@ final readonly class UndocumentedMutationScan extends ArchitectureValidator
 {
     private const int MOST_LINES = 2;
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'undocumented-mutations-1';

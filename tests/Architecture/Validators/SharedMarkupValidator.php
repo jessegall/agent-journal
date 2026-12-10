@@ -70,6 +70,8 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
 
     private const array VOID = ['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'col', 'wbr', 'path', 'circle'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'shared-markup:1';

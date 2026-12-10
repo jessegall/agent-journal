@@ -27,6 +27,8 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
     private const string LOADER_IMPORT
         = '/import\s*\{[^}]*\b(load|loadAfter)\b[^}]*\}\s*from\s*["\']@(shared|kit)\/loaders["\']/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-component-loads-3';

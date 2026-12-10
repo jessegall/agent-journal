@@ -19,6 +19,8 @@ final class ModelAnswersToAccessors extends RefactorTool implements TakesArgumen
 {
     private const string ACCESSOR = 'App\Models\Support\Accessor';
 
+    // ----------[ Steps ]----------
+
     /**
      * @param  list<string>  $kept  the answers that stay methods, as Class::method
      */

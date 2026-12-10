@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<int> */
 final readonly class PageReadScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-read-refusal-and-header-1';

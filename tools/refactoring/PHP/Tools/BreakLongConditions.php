@@ -22,6 +22,8 @@ final class BreakLongConditions extends RefactorTool
      */
     private const array BREAK_BEFORE = [T_BOOLEAN_AND, T_BOOLEAN_OR, T_LOGICAL_AND, T_LOGICAL_OR, T_COALESCE];
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [$this->breakLines(...)];

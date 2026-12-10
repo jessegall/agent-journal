@@ -25,6 +25,8 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
 
     private const string INSTALLED = 'compose.yaml';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'compose-restart-policy:1';

@@ -37,6 +37,8 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     private const string MASKED = '~("(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)'
         .'|//[^\n]*|/\*.*?\*/~s';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'frontend-delivery:1';

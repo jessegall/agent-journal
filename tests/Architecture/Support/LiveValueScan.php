@@ -34,6 +34,8 @@ final readonly class LiveValueScan extends ArchitectureValidator
 {
     private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'live-values-6';

@@ -22,6 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<int> */
 final readonly class NegatedFilterScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return self::class;

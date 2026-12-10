@@ -40,6 +40,8 @@ final readonly class ModelChangeCallerValidator extends ArchitectureValidator
      */
     private const array MACHINERY = ['App\\Bus\\', 'App\\Models\\Support\\', 'App\\States\\Engine\\'];
 
+    // ----------[ Rule ]----------
+
     /**
      * The facts rest on the models' types, so the key holds a digest of every model file.
      */

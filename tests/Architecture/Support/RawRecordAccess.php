@@ -53,6 +53,8 @@ final readonly class RawRecordAccess extends ArchitectureValidator
         'query',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'raw-row-access-5';

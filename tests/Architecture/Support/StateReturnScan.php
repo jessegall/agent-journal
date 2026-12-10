@@ -31,6 +31,8 @@ final readonly class StateReturnScan extends ArchitectureValidator
 
     public const string BEHAVIOUR_PUSH = 'pushes a state from a behavior';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'state-returns-9';

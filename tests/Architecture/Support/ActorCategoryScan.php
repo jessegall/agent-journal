@@ -55,6 +55,8 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
         'App\\Bus\\Attributes\\AllowsEngine',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'actor-categories-2';
@@ -252,7 +254,7 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
 
             public function test_the_scan_finds_a_choice_on_the_agent_type(): void
             {
-                $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
+                $fixture = dirname(__DIR__, 2).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
 
                 $results = ArchitectureTester::findings(ActorCategoryScan::class, [$fixture]);
 
@@ -262,7 +264,7 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
 
             public function test_the_scan_finds_predicates_that_choose_behaviour_and_leaves_identity_matching(): void
             {
-                $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/ActorChoice.php';
+                $fixture = dirname(__DIR__, 2).'/Fixtures/Architecture/ActorCategory/ActorChoice.php';
                 $results = ArchitectureTester::findings(ActorCategoryScan::class, [$fixture]);
 
                 $this->assertSame(["{$fixture}:13", "{$fixture}:17", "{$fixture}:21", "{$fixture}:26"], self::locationsOf($results));

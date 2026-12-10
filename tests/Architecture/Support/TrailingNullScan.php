@@ -35,6 +35,8 @@ use Tools\Refactoring\PHP\Tools\TrailingNulls;
  */
 final readonly class TrailingNullScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'trailing-null';

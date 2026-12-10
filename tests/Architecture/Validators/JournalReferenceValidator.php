@@ -28,6 +28,8 @@ final readonly class JournalReferenceValidator extends ArchitectureValidator
         '/testdata/',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'journal-references:1';

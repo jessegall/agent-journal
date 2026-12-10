@@ -39,6 +39,8 @@ final readonly class DomainDeclarationValidator extends ArchitectureValidator
         'Providers/AppServiceProvider.php',
     ];
 
+    // ----------[ Rule ]----------
+
     /**
      * Each list left out judges the project: the domain folder is judged, no folder is shared or listed, and the
      * starter-kit files are the ones of app.

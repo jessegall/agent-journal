@@ -24,6 +24,8 @@ final class TestNamesAfterSubjects extends RefactorTool
 {
     private readonly string $root;
 
+    // ----------[ Steps ]----------
+
     public function __construct(private readonly RouteEntryList $entries, private readonly DriverAdapterRegistry $adapters)
     {
         $this->root = dirname(__DIR__, 4);

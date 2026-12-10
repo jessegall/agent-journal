@@ -22,6 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<array{line: int, parent: string, handler: string|null}> */
 final readonly class HandledByScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handled-by-2';

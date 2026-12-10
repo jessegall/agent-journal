@@ -38,6 +38,8 @@ final readonly class RaiseCallerValidator extends ArchitectureValidator
      */
     private string $transactionListenerAttribute;
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  list<string>|null  $transitions  each migrated transition as Class::method, those the project lists
      *                                          when none

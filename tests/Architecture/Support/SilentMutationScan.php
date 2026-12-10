@@ -34,6 +34,8 @@ final readonly class SilentMutationScan extends ArchitectureValidator
 
     private const string RAISE = 'raise';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'silent-mutations-2';

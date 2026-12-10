@@ -32,6 +32,8 @@ final readonly class FluentChainValidator extends ArchitectureValidator
      */
     private const array SCOPE_VERBS = ['runTestHost', 'testHost'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'fluent-chains:1';

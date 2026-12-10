@@ -27,6 +27,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForwardingPipeScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'forwarding-pipes-1';

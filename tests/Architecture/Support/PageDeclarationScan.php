@@ -28,6 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageDeclarationScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-renders-1';
@@ -173,7 +175,7 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, [dirname(__DIR__).'/Fixtures/DeclaredPages']) as $path => $findings) {
+                foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, [dirname(__DIR__, 2).'/Fixtures/DeclaredPages']) as $path => $findings) {
                     foreach ($findings as $finding) {
                         $found[] = [basename($path).":{$finding['line']}", $finding['type']];
                     }

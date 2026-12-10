@@ -22,6 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CallScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'calls-1';

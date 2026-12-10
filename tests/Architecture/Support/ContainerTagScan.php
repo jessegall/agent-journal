@@ -28,6 +28,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ContainerTagScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'container-tags-1';

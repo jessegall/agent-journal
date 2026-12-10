@@ -17,6 +17,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class InterfacesDeclared extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'interfaces-declared-1';

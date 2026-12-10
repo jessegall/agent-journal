@@ -42,6 +42,8 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
      */
     private const array PER_REQUEST_VALUES = [ActorReference::class, CurrentActor::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'binding-rules:2';

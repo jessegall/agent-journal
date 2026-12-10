@@ -38,6 +38,8 @@ final readonly class SupportCodeValidator extends ArchitectureValidator
 
     private const string BESIDE_SOURCE = '#^/([A-Z][A-Za-z]+/)?Exceptions/[A-Z][A-Za-z]+\.php$#';
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string  $supportFolder  the Support folder judged, from the project's folder
      * @param  string  $supportNamespace  its namespace, such as App\Support

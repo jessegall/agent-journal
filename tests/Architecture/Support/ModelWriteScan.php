@@ -118,6 +118,8 @@ final readonly class ModelWriteScan extends ArchitectureValidator
 
     private const array PROCESS_CLASSES = ['Symfony\Component\Process\Process'];
 
+    // ----------[ Rule ]----------
+
     /**
      * Whether the method is one of Eloquent's own writes.
      */

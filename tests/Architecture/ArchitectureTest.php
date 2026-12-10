@@ -7,7 +7,10 @@ namespace Tests\Architecture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RefactorTools;
 
 /**
  * Every architecture rule that judges the project itself, each read from the architecture tester's one walk, which
@@ -15,6 +18,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class ArchitectureTest extends TestCase
 {
+    // Some rules' own tests read the schema, as their old test classes did.
+    use RefreshHookDatabase;
+
     /**
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      */
@@ -79,6 +85,29 @@ final class ArchitectureTest extends TestCase
         }
 
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * @param  class-string<RefactorTool>  $tool
+     */
+    #[DataProvider('tools')]
+    #[TimeLimit(seconds: 60, reason: 'A tool\'s own tests run it over whole trees of fixture files.')]
+    public function test_the_tool_s_own_tests_pass(string $tool): void
+    {
+        $tests = $tool::tests();
+        $failures = $tests === null ? [] : $tests->failures();
+
+        $this->assertSame([], $failures);
+    }
+
+    /**
+     * @return iterable<string, array{class-string<RefactorTool>}>
+     */
+    public static function tools(): iterable
+    {
+        foreach (RefactorTools::ALL as $name => $tool) {
+            yield $name => [$tool];
+        }
     }
 
     /**

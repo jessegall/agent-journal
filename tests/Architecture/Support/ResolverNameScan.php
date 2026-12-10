@@ -48,6 +48,8 @@ final readonly class ResolverNameScan extends ArchitectureValidator
 
     private const array LAZY_TYPES = ['Lazy', 'ClosureLazy', 'InertiaLazy', 'InertiaDeferred'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-names-8';

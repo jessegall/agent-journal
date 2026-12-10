@@ -44,6 +44,8 @@ final readonly class ResolverValueScan extends ArchitectureValidator
         'AlwaysProp',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-values-5';

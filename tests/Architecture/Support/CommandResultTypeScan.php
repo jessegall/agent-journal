@@ -30,6 +30,8 @@ final readonly class CommandResultTypeScan extends ArchitectureValidator
 
     public const string NULLABLE_HANDLER = 'handle() may return null: return an Option of the value';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'command-result-types-1';

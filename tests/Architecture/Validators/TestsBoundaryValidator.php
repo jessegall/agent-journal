@@ -36,6 +36,8 @@ final readonly class TestsBoundaryValidator extends ArchitectureValidator
 
     private NamesUsedAnywhere $names;
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string|null  $root  the folder the paths of the faults count from; the project when none
      * @param  array<string, list<string>>|null  $requirements  each installed domain's name with the names it

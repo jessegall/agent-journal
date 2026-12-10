@@ -36,6 +36,8 @@ final readonly class IdPropertyRuleValidator extends ArchitectureValidator
 
     private const array RULES = [Ulid::class, Uuid::class, ExternalId::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'id-property-rule:1';

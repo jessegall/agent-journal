@@ -45,6 +45,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ResolverOnlyMethodScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-only-methods-4';

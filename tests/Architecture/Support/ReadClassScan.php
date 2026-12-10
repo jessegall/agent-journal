@@ -37,6 +37,8 @@ final readonly class ReadClassScan extends ArchitectureValidator
      */
     private const string NO_READ_FOLDER = '#/(Jobs|Data)/#';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'read-classes-3';

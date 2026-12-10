@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CodedRefusalValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'coded-refusal:1';

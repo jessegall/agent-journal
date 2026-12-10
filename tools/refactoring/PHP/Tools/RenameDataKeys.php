@@ -30,6 +30,8 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
      */
     private const array FILLING_METHODS = ['from', 'collect', 'validateAndCreate', 'optional'];
 
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, array<string, string>>  $renames  class => old key => new key
      */

@@ -35,6 +35,8 @@ final readonly class WireTestsValidator extends ArchitectureValidator
         'tests/Architecture/Validators/WireTestsValidator.php',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'wire-tests:1';

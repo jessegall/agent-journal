@@ -14,6 +14,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class BindingDefinitionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'binding-definitions-1';

@@ -51,6 +51,8 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
         .'|(?<![\w$)\]])(?<![\w$)\]]\s)/(?![/*])(?:\\\\.|\[(?:\\\\.|[^\]\\\\\n])*\]|[^/\\\\\n\[])+/[a-z]*'
         .'|\d[\w.]*|[A-Za-z_$][\w$]*|=>|\?\?|\?\.|\.\.\.|===|!==|&&|\|\||\S~s';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'script-shapes:1';

@@ -42,6 +42,8 @@ final readonly class HttpRequestScan extends ArchitectureValidator
 
     private const string FACADE = 'Illuminate\\Support\\Facades\\Http';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'http-requests-1';

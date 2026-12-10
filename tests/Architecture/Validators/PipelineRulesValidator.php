@@ -53,6 +53,8 @@ final readonly class PipelineRulesValidator extends ArchitectureValidator
 
     private const string FIRST_WORD = '/^[A-Z][a-z]+/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'pipeline-rules:1';

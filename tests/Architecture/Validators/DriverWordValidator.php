@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
-
 /**
  * Claude Code, Codex and the like are drivers, so no name or text calls one a program. Program keeps its own meaning
  * only where it is an operating-system executable: the command classifier (Processes and Shell) and its classifications
@@ -125,6 +124,8 @@ final readonly class DriverWordValidator extends WordLineValidator
      */
     private const string EXECUTABLE_LINE = '/Program(Classifier|Spellings|Identity)\b'
         .'|accounts\\.(claude|codex)_program/';
+
+    // ----------[ Rule ]----------
 
     public function __construct()
     {

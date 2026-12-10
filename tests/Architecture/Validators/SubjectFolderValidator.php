@@ -20,6 +20,8 @@ final readonly class SubjectFolderValidator extends ArchitectureValidator
 {
     private const array FOLDERS = ['Models', 'Enums', 'Attributes'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'subject-folders:1';

@@ -43,6 +43,8 @@ final readonly class OldCodeWordsValidator extends ArchitectureValidator
         'app/Shell/Rules/BuiltIn/PackageShellRuleSet.php' => "npm's --legacy-peer-deps flag",
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'old-code-words:1';

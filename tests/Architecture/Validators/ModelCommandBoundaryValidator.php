@@ -21,6 +21,8 @@ final readonly class ModelCommandBoundaryValidator extends ArchitectureValidator
 
     private const string MODEL_FILE = '~^(?:app/[^/]+|domain/[^/]+/src)/Models/~';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-command-boundary:1';

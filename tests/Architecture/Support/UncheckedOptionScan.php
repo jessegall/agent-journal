@@ -28,6 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UncheckedOptionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'unchecked-option-1';

@@ -30,6 +30,8 @@ final readonly class HookMethodNameScan extends ArchitectureValidator
 {
     private const string INPUTS = 'App\\Agents\\Inputs\\';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'hook-method-names-1';

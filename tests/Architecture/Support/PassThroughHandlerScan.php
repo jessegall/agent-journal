@@ -29,6 +29,8 @@ final readonly class PassThroughHandlerScan extends ArchitectureValidator
      */
     private const array READING_CALLS = ['resolve', 'exists', 'isDefined', 'isEmpty', 'get'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'pass-through-handlers-1';

@@ -36,6 +36,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class SingleKeySpreadValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'single-key-spreads:1';

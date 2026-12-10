@@ -70,6 +70,8 @@ final readonly class StatePushScan extends ArchitectureValidator
 
     private DeclaredTypeReader $types;
 
+    // ----------[ Rule ]----------
+
     public function __construct()
     {
         $this->types = new DeclaredTypeReader(self::replyTypes(...));

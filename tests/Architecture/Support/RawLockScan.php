@@ -24,6 +24,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RawLockScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'raw-locks-1';

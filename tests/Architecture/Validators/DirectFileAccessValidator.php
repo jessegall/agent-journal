@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DirectFileAccessValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'direct-file-access:1';

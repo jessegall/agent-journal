@@ -41,6 +41,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class NameIfConditions extends RefactorTool implements TakesArguments
 {
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, array<int, Question>>  $accepted  the reviewed plan, by file path and start position
      */

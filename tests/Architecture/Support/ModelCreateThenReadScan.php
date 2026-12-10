@@ -34,6 +34,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelCreateThenReadScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-create-then-read';

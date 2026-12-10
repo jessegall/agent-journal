@@ -33,6 +33,8 @@ final readonly class PageRendersByHand extends ArchitectureValidator
      */
     private const string FACTORY = 'inertia';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-renders-by-hand-2';

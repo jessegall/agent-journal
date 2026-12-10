@@ -40,6 +40,8 @@ final readonly class ResolverUseScan extends ArchitectureValidator
 
     private const array READS = ['resolve', 'exists'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-use-2';

@@ -74,6 +74,8 @@ final readonly class EventCallScan extends ArchitectureValidator
         ReceiverOrigin::OtherQuery,
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'event-calls-10';

@@ -20,6 +20,8 @@ final readonly class HandWrittenLinkTypeValidator extends ArchitectureValidator
      */
     private const string HAND_WRITTEN = '/const string LINK_TYPE|\$links->register\(|Relation::morphMap\(\[/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'hand-written-link-type:1';

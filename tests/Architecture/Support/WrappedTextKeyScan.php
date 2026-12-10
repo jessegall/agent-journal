@@ -23,6 +23,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class WrappedTextKeyScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'wrapped-text-key-1';

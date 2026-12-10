@@ -25,6 +25,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class SingleImplementationValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'single-implementations:1';

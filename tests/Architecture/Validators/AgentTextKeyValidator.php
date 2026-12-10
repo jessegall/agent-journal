@@ -34,6 +34,8 @@ final readonly class AgentTextKeyValidator extends ArchitectureValidator
 
     public const string BUILT = 'built';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'agent-text-key:1';

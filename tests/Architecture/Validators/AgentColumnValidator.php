@@ -29,6 +29,8 @@ final readonly class AgentColumnValidator extends ArchitectureValidator
 
     private const string AGENT_COLUMN = '/^(?:[a-z_]+_)?(?:agent|session)_id$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'agent-columns:1';

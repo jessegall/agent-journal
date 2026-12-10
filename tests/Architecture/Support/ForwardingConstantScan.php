@@ -22,6 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForwardingConstantScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'forwarding-constant-1';

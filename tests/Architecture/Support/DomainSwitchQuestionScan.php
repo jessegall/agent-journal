@@ -21,6 +21,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainSwitchQuestionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'domain-switch-check-1';

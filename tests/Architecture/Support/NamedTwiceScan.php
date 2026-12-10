@@ -23,6 +23,8 @@ final readonly class NamedTwiceScan extends ArchitectureValidator
 {
     private const string READER_SUFFIX = 'Called';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'named-twice-3';

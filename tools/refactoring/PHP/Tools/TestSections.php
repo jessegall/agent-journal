@@ -21,36 +21,18 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\TestMoveRefused;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SkipsFailures;
+use Tools\Refactoring\PHP\Support\TestHome;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Lays out the bottom of every validator in two sections: its fixtures() under a Fixtures divider, then its tests()
- * under a Tests divider. Each architecture test under tests/Machinery/Architecture moves into the validator it tests as
- * that tests(): its constants, properties and methods, as written, become an anonymous class extending
- * ArchitectureValidatorTestCase, its class comment the comment of tests(), and its file is deleted. A test that cannot
- * move is printed on stderr with why, and stays.
+ * Lays out the bottom of every class of a test home in two sections: its fixtures() under a Fixtures divider, then its
+ * tests() under a Tests divider. Each old test class of the home moves into the class it tests as that tests(): its
+ * constants, properties and methods, as written, become an anonymous class extending the home's test case, its class
+ * comment the comment of tests(), and its file is deleted. A test that cannot move is printed on stderr with why, and
+ * stays.
  */
-final class ValidatorTestSections extends RefactorTool implements SkipsFailures
+abstract class TestSections extends RefactorTool implements SkipsFailures
 {
-    private const string TESTS_FOLDER = 'tests/Machinery/Architecture';
-
-    private const string TESTS_NAMESPACE = 'Tests\\Machinery\\Architecture';
-
-    /**
-     * The folders of the rules: the validators, and the scans that are rules too.
-     */
-    private const array RULE_FOLDERS = ['tests/Architecture/Validators', 'tests/Architecture/Support'];
-
-    private const string VALIDATORS_NAMESPACE = 'Tests\\Architecture\\Validators';
-
-    private const string SCANS_NAMESPACE = 'Tests\\Architecture\\Support';
-
-    private const string TESTER = 'tests/Architecture/Engine/ArchitectureTester.php';
-
-    private const string TEST_BASE = 'Tests\\Architecture\\TestCase';
-
-    private const string VALIDATOR_TEST_CASE = 'Tests\\Architecture\\Engine\\ArchitectureValidatorTestCase';
-
     private const string FIXTURES_DIVIDER = '    // ----------[ Fixtures ]----------';
 
     private const string TESTS_DIVIDER = '    // ----------[ Tests ]----------';
@@ -77,11 +59,21 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
     private array $testsByValidator = [];
 
     /**
+     * The registry's lists of the classes that hold tests, as text.
+     */
+    private string $registered = '';
+
+    /**
      * The rules the tester only walks that gain tests, so they move into the list of rules it judges.
      *
      * @var list<string>
      */
     private array $promoted = [];
+
+    /**
+     * Where the classes keep their tests and where their old tests come from.
+     */
+    abstract protected function home(): TestHome;
 
     protected function steps(): array
     {
@@ -96,10 +88,14 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
      */
     private function pickTests(CodebaseTree $tree): void
     {
-        $folder = $tree->root().'/'.self::TESTS_FOLDER;
-        $tester = $tree->codeOf($tree->root().'/'.self::TESTER);
+        $folder = $tree->root().'/'.$this->home()->testsFolder;
+        $tester = $tree->codeOf($tree->root().'/'.$this->home()->registry);
+        $this->registered = implode('', array_map(
+            static fn (string $list): string => self::listOf($tester, $list),
+            $this->home()->registryLists,
+        ));
         $tests = array_filter(
-            iterator_to_array($tree->files('namespace '.self::TESTS_NAMESPACE.';'), false),
+            iterator_to_array($tree->files('namespace '.$this->home()->testsNamespace.';'), false),
             static fn (TreeFile $file): bool => dirname($file->path) === $folder,
         );
 
@@ -111,11 +107,11 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
         $class = self::classIn($file);
         $base = $class->extends?->getAttribute('resolvedName')?->toString() ?? '';
 
-        if ($base !== self::TEST_BASE) {
+        if (! in_array($base, $this->home()->bases, true)) {
             throw TestMoveRefused::otherBase($base);
         }
 
-        $validator = self::validatorOf($class, $tester);
+        $validator = $this->validatorOf($class, $tester);
         $short = ClassNameText::shortName($validator);
 
         $declared = $tree->classDeclaration($validator);
@@ -131,10 +127,12 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             throw TestMoveRefused::alreadyHolds($short, 'tests');
         }
 
-        self::assertMovable($class);
+        $this->assertMovable($class);
         $this->testsByValidator[$validator] = $file;
 
-        if (! str_contains(self::listOf($tester, 'VALIDATORS'), "{$short}::class")) {
+        $judged = $this->home()->judgedList;
+
+        if ($judged !== '' && ! str_contains(self::listOf($tester, $judged), " {$short}::class,")) {
             $this->promoted[] = $short;
         }
     }
@@ -168,7 +166,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
      */
     private static function listOf(string $tester, string $name): string
     {
-        $start = strpos($tester, "private const array {$name} = [");
+        $start = strpos($tester, "const array {$name} = [");
 
         if ($start === false) {
             return '';
@@ -187,7 +185,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             static fn (string $validator): string => 'class '.ClassNameText::shortName($validator).' ',
             array_keys($this->testsByValidator),
         );
-        $validators = $this->ruleFiles($tree, ['public function fixtures(', ...$targets]);
+        $validators = $this->ruleFiles($tree, ['class ', ...$targets]);
 
         $this->eachFile($validators, fn (TreeFile $file) => $this->layOut($tree, $file));
         $this->promote($tree);
@@ -201,7 +199,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
      */
     private function ruleFiles(CodebaseTree $tree, array $words): Generator
     {
-        $folders = array_map(static fn (string $folder): string => $tree->root().'/'.$folder, self::RULE_FOLDERS);
+        $folders = array_map(static fn (string $folder): string => $tree->root().'/'.$folder, $this->home()->targetFolders);
 
         foreach ($tree->files($words) as $file) {
             if (in_array(dirname($file->path), $folders, true)) {
@@ -215,9 +213,12 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
      */
     private function promote(CodebaseTree $tree): void
     {
-        $file = $tree->textFile($tree->root().'/'.self::TESTER);
+        if ($this->promoted === []) {
+            return;
+        }
+
+        $file = $tree->textFile($tree->root().'/'.$this->home()->registry);
         $code = $file->committedCode();
-        $rules = self::listOf($code, 'VALIDATORS');
 
         foreach ($this->promoted as $short) {
             $code = str_replace(self::listOf($code, 'FACT_SCANS'), str_replace("        {$short}::class,\n", '', self::listOf($code, 'FACT_SCANS')), $code);
@@ -236,14 +237,21 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
         $code = $tree->codeOf($file->path);
         $fixtures = $class->getMethod('fixtures');
         $tests = $class->getMethod('tests');
+        $isRegistered = str_contains($this->registered, ' '.ClassNameText::shortName($validator).'::class,');
 
-        if ($fixtures === null && $tests === null && $test === null) {
+        if (! $isRegistered && $fixtures === null && $tests === null && $test === null) {
             return;
         }
 
-        $imports = $test === null ? [] : self::importsFor($file, $test, ClassNameText::shortName($validator));
-        $testsText = $test === null ? self::textOf($code, $tests) : self::testsMethodOf($tree, $test);
-        $kept = self::withoutMembers($code, array_values(array_filter([$fixtures, $tests])), $class);
+        $imports = $test === null ? [] : $this->importsFor($file, $test, ClassNameText::shortName($validator));
+        $testsText = $test === null ? self::textOf($code, $tests) : $this->testsMethodOf($tree, $test, $file->path);
+        $kept = self::withoutMembers($code, array_values(array_filter([$fixtures, $tests])), $class, $this->dividers());
+        $first = array_values(array_filter($class->getMethods(), self::isOwnMember(...)))[0] ?? null;
+
+        if ($isRegistered && $first !== null) {
+            $kept['body'] = $this->withBodyDivider($kept['body'], $this->withoutDividers(self::linesOf($code, $first, $first)));
+        }
+
         $tail = self::section(self::FIXTURES_DIVIDER, self::textOf($code, $fixtures))
             .self::section(self::TESTS_DIVIDER, $testsText);
         $laidOut = self::withImports($kept['before'], $imports).rtrim($kept['body'])."\n".$tail.$kept['after'];
@@ -254,6 +262,46 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             $testClass = self::classIn($test)->namespacedName?->toString() ?? '';
             $tree->declaringFileOf($testClass)?->delete();
         }
+    }
+
+    /**
+     * Whether the method is the class's own, not one of its two sections at the bottom.
+     */
+    private static function isOwnMember(ClassMethod $method): bool
+    {
+        return ! in_array($method->name->toString(), ['fixtures', 'tests'], true);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function dividers(): array
+    {
+        return [self::FIXTURES_DIVIDER, self::TESTS_DIVIDER, $this->home()->bodyDivider];
+    }
+
+    /**
+     * The text with no divider line, and no blank line left at its start.
+     */
+    private function withoutDividers(string $text): string
+    {
+        $lines = array_filter(explode("\n", $text), fn (string $line): bool => ! in_array($line, $this->dividers(), true));
+
+        return ltrim(implode("\n", $lines), "\n");
+    }
+
+    /**
+     * The class body with the home's divider above its first method.
+     */
+    private function withBodyDivider(string $body, string $firstMethod): string
+    {
+        $at = strpos($body, $firstMethod);
+
+        if ($at === false) {
+            return $body;
+        }
+
+        return substr($body, 0, $at).$this->home()->bodyDivider."\n\n".substr($body, $at);
     }
 
     // ----------[ The test that moves ]----------
@@ -268,18 +316,19 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
     /**
      * The validator the test tests: the one it names, or among several the one named as the test is.
      */
-    private static function validatorOf(Class_ $class, string $tester): string
+    private function validatorOf(Class_ $class, string $tester): string
     {
         $named = [];
-        $registered = self::listOf($tester, 'VALIDATORS').self::listOf($tester, 'FACT_SCANS');
+        $lists = array_map(static fn (string $list): string => self::listOf($tester, $list), $this->home()->registryLists);
+        $registered = implode('', $lists);
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => $node instanceof Name) as $name) {
             $resolved = $name->getAttribute('resolvedName')?->toString() ?? '';
             $namespace = ClassNameText::namespaceOf($resolved);
-            $isRule = in_array($namespace, [self::VALIDATORS_NAMESPACE, self::SCANS_NAMESPACE], true);
+            $isRule = in_array($namespace, $this->home()->targetNamespaces, true);
             $short = ClassNameText::shortName($resolved);
 
-            if ($isRule && str_contains($registered, "    {$short}::class,")) {
+            if ($isRule && str_contains($registered, " {$short}::class,")) {
                 $named[$resolved] = true;
             }
         }
@@ -295,24 +344,31 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
         }
 
         $stem = substr($class->name?->toString() ?? '', 0, -strlen('Test'));
-        $own = array_values(array_filter($validators, static fn (string $validator): bool => self::isNamedAs($validator, $stem)));
+        $own = array_values(array_filter($validators, fn (string $validator): bool => $this->isNamedAs($validator, $stem)));
 
         return $own[0] ?? throw TestMoveRefused::severalValidators($validators);
     }
 
-    private static function isNamedAs(string $validator, string $stem): bool
+    private function isNamedAs(string $validator, string $stem): bool
     {
         $short = ClassNameText::shortName($validator);
-        $name = substr($short, 0, -strlen(str_ends_with($short, 'Scan') ? 'Scan' : 'Validator'));
         $singular = str_ends_with($stem, 'ies') ? substr($stem, 0, -3).'y' : rtrim($stem, 's');
 
-        return $name === $stem || $name === $singular;
+        foreach ($this->home()->targetSuffixes as $suffix) {
+            $bare = $suffix !== '' && str_ends_with($stem, $suffix) ? substr($stem, 0, -strlen($suffix)) : $stem;
+
+            if (in_array($short, ["{$stem}{$suffix}", "{$singular}{$suffix}", $bare], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
      * Refuses a test that needs what only an application test case has, or whose text would change when indented.
      */
-    private static function assertMovable(Class_ $class): void
+    private function assertMovable(Class_ $class): void
     {
         $methods = array_map(static fn (ClassMethod $method): string => $method->name->toString(), $class->getMethods());
         $properties = [];
@@ -323,7 +379,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             }
         }
 
-        foreach (['setUp', 'tearDown', 'setUpBeforeClass', 'tearDownAfterClass'] as $hook) {
+        foreach (['setUpBeforeClass', 'tearDownAfterClass'] as $hook) {
             if (in_array($hook, $methods, true)) {
                 throw TestMoveRefused::needsTestCase("{$hook}()");
             }
@@ -337,17 +393,17 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
 
         foreach (TreeFile::findIn($class, static fn (Node $node): bool => true) as $node) {
             self::assertAvailable($node, $methods, $properties);
-            self::assertNoNeighbour($node, $own);
+            $this->assertNoNeighbour($node, $own);
         }
     }
 
     /**
      * Refuses a name of another class of the tests' own namespace, which the validator's namespace would not find.
      */
-    private static function assertNoNeighbour(Node $node, string $own): void
+    private function assertNoNeighbour(Node $node, string $own): void
     {
         $resolved = $node instanceof Name ? $node->getAttribute('resolvedName')?->toString() ?? '' : '';
-        $isNeighbour = $resolved !== $own && ClassNameText::namespaceOf($resolved) === self::TESTS_NAMESPACE;
+        $isNeighbour = $resolved !== $own && ClassNameText::namespaceOf($resolved) === $this->home()->testsNamespace;
 
         if ($isNeighbour) {
             throw TestMoveRefused::needsTestCase($resolved);
@@ -373,7 +429,9 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             throw TestMoveRefused::multiLineString($node->getStartLine());
         }
 
-        if ($isOnClass && $node->class->toLowerString() === 'parent') {
+        $isHook = in_array($member, ['setUp', 'tearDown'], true);
+
+        if ($isOnClass && $node->class->toLowerString() === 'parent' && ! $isHook) {
             throw TestMoveRefused::needsTestCase('parent::'.($member ?? ''));
         }
 
@@ -381,7 +439,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             throw TestMoveRefused::needsTestCase("\$this->{$member}");
         }
 
-        $isCall = ($node instanceof MethodCall && $isOnItself) || $isOnClass;
+        $isCall = ($node instanceof MethodCall && $isOnItself) || ($isOnClass && ! $isHook);
 
         if ($isCall && $member !== null && ! self::isAvailableMethod($member, $methods)) {
             throw TestMoveRefused::needsTestCase("{$member}()");
@@ -403,23 +461,52 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
     /**
      * The tests() method that gives the test's members as an anonymous validator test case.
      */
-    private static function testsMethodOf(CodebaseTree $tree, TreeFile $test): string
+    private function testsMethodOf(CodebaseTree $tree, TreeFile $test, string $targetPath): string
     {
         $class = self::classIn($test);
         $code = $tree->codeOf($test->path);
         $first = $class->stmts[0] ?? null;
         $last = $class->stmts[count($class->stmts) - 1] ?? null;
-        $members = $first === null || $last === null ? '' : self::indented(self::linesOf($code, $first, $last), 8);
+        $lines = $first === null || $last === null ? '' : self::linesOf($code, $first, $last);
+        $members = self::indented(self::withFolderKept($lines, $test->path, $targetPath), 8);
         $comment = self::commentOf($class);
 
+        $home = $this->home();
+        $testCase = ClassNameText::shortName($home->testCase);
+        $static = $home->isStatic ? 'static ' : '';
+        $made = $home->isStatic ? 'new class' : 'new class($this)';
+
         return $comment
-            ."    public function tests(): ArchitectureValidatorTestCase\n"
+            ."    public {$static}function tests(): {$testCase}\n"
             ."    {\n"
-            ."        return new class(\$this) extends ArchitectureValidatorTestCase\n"
+            ."        return {$made} extends {$testCase}\n"
             ."        {\n"
             .$members
             ."        };\n"
             ."    }\n";
+    }
+
+    /**
+     * The moved text with each __DIR__ still naming the test's old folder, from the folder it moves to.
+     */
+    private static function withFolderKept(string $text, string $testPath, string $targetPath): string
+    {
+        if (dirname($targetPath) === dirname($testPath)) {
+            return $text;
+        }
+
+        $from = explode('/', trim(dirname($targetPath), '/'));
+        $to = explode('/', trim(dirname($testPath), '/'));
+        $shared = 0;
+
+        while ($shared < min(count($from), count($to)) && $from[$shared] === $to[$shared]) {
+            $shared++;
+        }
+
+        $up = array_fill(0, count($from) - $shared, '..');
+        $relative = implode('/', [...$up, ...array_slice($to, $shared)]);
+
+        return str_replace('__DIR__', "__DIR__.'/{$relative}'", $text);
     }
 
     /**
@@ -489,9 +576,10 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
      * body's first member, the body, and the closing brace with what follows.
      *
      * @param  list<ClassMethod>  $members
+     * @param  list<string>  $dividers
      * @return array{before: string, body: string, after: string}
      */
-    private static function withoutMembers(string $code, array $members, Class_ $class): array
+    private static function withoutMembers(string $code, array $members, Class_ $class, array $dividers): array
     {
         $open = strpos($code, '{', $class->name?->getEndFilePos() ?? $class->getStartFilePos());
         $close = $class->getEndFilePos();
@@ -501,7 +589,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
             $body = str_replace(self::linesOf($code, $member, $member), '', $body);
         }
 
-        foreach ([self::FIXTURES_DIVIDER, self::TESTS_DIVIDER] as $divider) {
+        foreach ($dividers as $divider) {
             $body = str_replace("{$divider}\n", '', $body);
         }
 
@@ -517,11 +605,11 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
      *
      * @return list<string> import lines
      */
-    private static function importsFor(TreeFile $validator, TreeFile $test, string $validatorName): array
+    private function importsFor(TreeFile $validator, TreeFile $test, string $validatorName): array
     {
         $members = self::membersText($test);
         $known = $validator->imports();
-        $lines = ['use '.self::VALIDATOR_TEST_CASE.';'];
+        $lines = ['use '.$this->home()->testCase.';'];
 
         foreach ($test->nodesOf(Use_::class) as $import) {
             foreach ($import->uses as $use) {
@@ -529,7 +617,7 @@ final class ValidatorTestSections extends RefactorTool implements SkipsFailures
                 $short = $use->getAlias()->toString();
                 $isFunction = $import->type === Use_::TYPE_FUNCTION;
 
-                if ($class === self::TEST_BASE || $short === $validatorName || ! self::mentions($members, $short)) {
+                if (in_array($class, $this->home()->bases, true) || $short === $validatorName || ! self::mentions($members, $short)) {
                     continue;
                 }
 

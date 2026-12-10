@@ -35,6 +35,8 @@ use Tools\Refactoring\PHP\Support\TreeTypes;
  */
 final class NameTernaries extends RefactorTool implements TakesArguments
 {
+    // ----------[ Steps ]----------
+
     /**
      * @param  array<string, list<int>>  $locations  the flagged lines, by file path from the project
      * @param  array<string, string>  $names  a name chosen by hand, by "file:line"

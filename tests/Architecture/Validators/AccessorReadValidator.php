@@ -28,6 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class AccessorReadValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'accessor-reads:1';

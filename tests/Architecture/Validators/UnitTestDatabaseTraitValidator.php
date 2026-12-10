@@ -21,6 +21,8 @@ final readonly class UnitTestDatabaseTraitValidator extends ArchitectureValidato
 {
     private const array TRAITS = [RefreshHookDatabase::class, CommitsHookRecords::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'unit-test-database-trait:1';

@@ -40,6 +40,8 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
         'Watches', 'Wraps', 'Writes',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'verb-named-types-2';

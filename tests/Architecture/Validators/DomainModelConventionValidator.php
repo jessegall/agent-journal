@@ -45,6 +45,8 @@ final readonly class DomainModelConventionValidator extends ArchitectureValidato
 
     private const string PROJECT_NAMESPACE = '/^(App|Domain|Tests)\\\\/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'domain-model-convention:1';

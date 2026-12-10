@@ -20,6 +20,8 @@ use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
  */
 final readonly class ModelAccessorValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-accessors:1';

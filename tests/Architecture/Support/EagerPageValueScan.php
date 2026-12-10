@@ -46,6 +46,8 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
         'ScrollProp',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'eager-page-values-1';

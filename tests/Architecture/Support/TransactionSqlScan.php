@@ -21,6 +21,8 @@ final readonly class TransactionSqlScan extends ArchitectureValidator
 {
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'transaction-sql-1';

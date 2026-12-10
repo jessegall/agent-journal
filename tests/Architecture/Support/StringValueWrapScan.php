@@ -27,6 +27,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StringValueWrapScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'string-value-wraps-2';

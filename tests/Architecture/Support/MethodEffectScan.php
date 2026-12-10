@@ -40,6 +40,8 @@ final readonly class MethodEffectScan extends ArchitectureValidator
         'simplePaginate', 'cursorPaginate', 'firstWhere',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'method-effects-1-'.ModelFileList::digest();

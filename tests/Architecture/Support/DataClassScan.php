@@ -28,6 +28,8 @@ final readonly class DataClassScan extends ArchitectureValidator
 
     private const array SUPPORT_FOLDERS = ['Attributes', 'Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers', 'Pipes'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'data-classes-3';

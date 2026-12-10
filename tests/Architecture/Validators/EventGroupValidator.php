@@ -32,6 +32,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class EventGroupValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     /**
      * @param  list<string>  $eventFolders  the folders that hold events; none judges the project's
      * @param  list<string>  $domainEventFolders  the folders that must hold exactly one base; none judges the domains'

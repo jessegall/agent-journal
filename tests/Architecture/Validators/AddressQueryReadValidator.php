@@ -39,6 +39,8 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
         'resources/js/generated/',
     ];
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string|null  $root  the folder the files' paths start from, the project when none
      */

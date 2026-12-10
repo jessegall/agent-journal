@@ -26,6 +26,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ResolverInstantiationScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-instantiation-1';

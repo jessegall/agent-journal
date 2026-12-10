@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelResolverUseScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-resolver-use-1';

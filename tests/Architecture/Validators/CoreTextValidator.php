@@ -31,6 +31,8 @@ final readonly class CoreTextValidator extends ArchitectureValidator
 
     private const string DOMAIN_IMPORT = '/^use Domain\\\\/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'core-text:1';

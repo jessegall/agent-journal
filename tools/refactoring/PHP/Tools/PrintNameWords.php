@@ -24,6 +24,8 @@ final class PrintNameWords extends RefactorTool implements TakesArguments
 {
     private const int EXAMPLE_COUNT = 3;
 
+    // ----------[ Steps ]----------
+
     public function __construct(private readonly string $since, private readonly string $type) {}
 
     public static function fromArguments(array $arguments): static

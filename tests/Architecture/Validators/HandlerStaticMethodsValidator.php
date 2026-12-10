@@ -24,6 +24,8 @@ use Tools\Refactoring\PHP\Tools\HandlerStaticMethods;
  */
 final readonly class HandlerStaticMethodsValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-static-methods:1';

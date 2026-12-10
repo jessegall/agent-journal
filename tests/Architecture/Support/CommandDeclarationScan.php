@@ -40,6 +40,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CommandDeclarationScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'command-declaration-2';

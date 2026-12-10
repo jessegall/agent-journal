@@ -52,6 +52,8 @@ final readonly class TableUseValidator extends ArchitectureValidator
 
     private const string ROOT_MIGRATIONS = 'database/migrations';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'table-use:1';

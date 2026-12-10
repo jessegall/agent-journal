@@ -41,6 +41,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComparedValueScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'compared-values-1';

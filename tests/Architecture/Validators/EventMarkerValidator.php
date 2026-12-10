@@ -31,6 +31,8 @@ final readonly class EventMarkerValidator extends ArchitectureValidator
         'handlers' => ['#/Commands/(\w+/)+\w+Handler\.php$#', CommandHandler::class],
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'event-marker:1';

@@ -49,6 +49,8 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
         Share::class.'::liveFor',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'static-factories-5';

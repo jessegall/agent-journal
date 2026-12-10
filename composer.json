@@ -168,6 +168,10 @@
             "@types:check",
             "@php artisan test --parallel --recreate-databases --runner=Tests\\\\Support\\\\Parallel\\\\CrashTolerantParallelRunner --max-batch-size=100"
         ],
+        "test:architecture": [
+            "Composer\\Config::disableProcessTimeout",
+            "sh tools/container-run.sh queue -- sh tools/architecture-tests.sh tests/Architecture/ArchitectureTest.php"
+        ],
         "test:wire": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/in-docker.php test:wire-inside"

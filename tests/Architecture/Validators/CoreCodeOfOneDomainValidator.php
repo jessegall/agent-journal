@@ -31,6 +31,8 @@ final readonly class CoreCodeOfOneDomainValidator extends ArchitectureValidator
 
     private ProjectRootList $roots;
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string|null  $root  the project folder to judge, the project itself when none is given
      */

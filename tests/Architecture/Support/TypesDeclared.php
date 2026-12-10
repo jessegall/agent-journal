@@ -29,6 +29,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class TypesDeclared extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'types-declared-1';

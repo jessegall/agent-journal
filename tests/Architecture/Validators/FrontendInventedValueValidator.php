@@ -39,6 +39,8 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
     private const string TYPE_LIST = '(?:\s+as\s+[A-Za-z_$][\w$.]*(?:<[^<>]*>)?(?:\[\])*)*';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'frontend-invented-values:1';

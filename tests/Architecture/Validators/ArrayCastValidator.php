@@ -30,6 +30,8 @@ final readonly class ArrayCastValidator extends ArchitectureValidator
     private const string SCALAR_ARRAY = '/^(?:list|array|non-empty-list|non-empty-array)<(?:(?:string|int|array-key), ?)?'
         .'(?:string|int|float|bool|non-empty-string|positive-int|non-negative-int)>(?:\|null)?$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'array-casts:1';

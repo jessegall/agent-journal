@@ -27,6 +27,8 @@ use Tools\Refactoring\PHP\Tools\NameTernaries;
  */
 final readonly class TernaryWorkScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'ternary-work-2';

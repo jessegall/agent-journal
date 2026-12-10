@@ -21,6 +21,8 @@ final readonly class RemovedAuthorizationNameValidator extends ArchitectureValid
         .'|AbilityNotRegistered|ability_type|authorizationOf|operationNamed'
         .'|(?!ActorAbility\b)[A-Z][a-z]+Ability)\b|Attributes\\\\Operation\b/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'removed-authorization-names:1';

@@ -38,6 +38,8 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
     private const string FAULT = 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'optional-input-reads-1';

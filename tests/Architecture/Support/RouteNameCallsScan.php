@@ -33,6 +33,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RouteNameCallsScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'route-name-calls-3';

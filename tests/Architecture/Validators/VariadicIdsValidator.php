@@ -22,6 +22,8 @@ use Tools\Refactoring\PHP\Tools\VariadicIds;
  */
 final readonly class VariadicIdsValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'variadic-ids:1';

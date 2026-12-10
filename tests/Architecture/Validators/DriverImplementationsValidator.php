@@ -34,6 +34,8 @@ final readonly class DriverImplementationsValidator extends ArchitectureValidato
 
     private const array DEPTHS = ['*.php', '*/*.php', '*/*/*.php'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'driver-implementations:1';

@@ -24,6 +24,8 @@ final readonly class PageDataResolverNameScan extends ArchitectureValidator
 
     private const string SUFFIX = 'DataResolver';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-data-resolver-names-1';

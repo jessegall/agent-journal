@@ -21,6 +21,8 @@ final readonly class JournalCallScan extends ArchitectureValidator
 {
     private const string JOURNAL = 'journal';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'journal-calls-1';

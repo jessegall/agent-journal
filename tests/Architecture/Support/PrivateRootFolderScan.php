@@ -27,6 +27,8 @@ final readonly class PrivateRootFolderScan extends ArchitectureValidator
 
     private const string ROOT_FOLDER = 'App\Support\Files\Enums\RootFolder';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'private-rootFolders-1';

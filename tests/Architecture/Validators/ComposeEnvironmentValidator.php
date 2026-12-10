@@ -21,6 +21,8 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
 
     private const string SHARED_ENVIRONMENT = 'x-journal-environment';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'compose-environment:1';

@@ -81,6 +81,8 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
         ~ix
         PATTERN;
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string  $root  the folder the faults' paths start from; none judges the project
      */
@@ -274,7 +276,7 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
 
             public function test_a_raw_button_a_textarea_opened_on_its_line_an_menu_role_and_a_floating_surface_are_caught(): void
             {
-                $root = dirname(__DIR__, 2);
+                $root = dirname(__DIR__, 3);
 
                 $found = self::offendersIn($root, [$root.'/tests/Fixtures/LibraryReuse']);
 
@@ -304,7 +306,7 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
 
             public function test_library_roles_are_caught_on_any_tag_outside_the_library(): void
             {
-                $root = dirname(__DIR__).'/Fixtures/LibraryRoles';
+                $root = dirname(__DIR__, 2).'/Fixtures/LibraryRoles';
                 $found = self::offendersIn($root, [$root.'/domain', $root.'/resources']);
                 $component = 'domain/Notes/resources/js/components/Progress.vue';
 

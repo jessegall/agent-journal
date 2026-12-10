@@ -23,6 +23,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TableModelValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'table-models:1';

@@ -38,13 +38,14 @@ use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 use Tools\Refactoring\PHP\Tools\ResolverScopes;
+use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
 use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
+use Tools\Refactoring\PHP\Tools\ToolTestSections;
 use Tools\Refactoring\PHP\Tools\TrailingNulls;
 use Tools\Refactoring\PHP\Tools\UnreadLoads;
-use Tools\Refactoring\PHP\Tools\ValidatorTestSections;
 use Tools\Refactoring\PHP\Tools\VariadicIds;
 
 /**
@@ -74,7 +75,8 @@ final class RefactorTools
         'test-names-after-subjects' => TestNamesAfterSubjects::class,
         'trailing-nulls' => TrailingNulls::class,
         'tests-into-validators' => TestsIntoValidators::class,
-        'validator-test-sections' => ValidatorTestSections::class,
+        'rule-test-sections' => RuleTestSections::class,
+        'tool-test-sections' => ToolTestSections::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,

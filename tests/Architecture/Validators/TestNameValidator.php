@@ -44,6 +44,8 @@ final readonly class TestNameValidator extends ArchitectureValidator
 
     private const string ATTRIBUTES = 'Tests\\Support\\Entries\\Attributes\\';
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  array<string, string>  $routeTests  the test class each route method's entry name is tested in
      * @param  array<string, string>  $adapterNames  the short class name of the adapter of each hook protocol

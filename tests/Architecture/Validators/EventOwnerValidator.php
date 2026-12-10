@@ -55,6 +55,8 @@ final readonly class EventOwnerValidator extends ArchitectureValidator
      */
     private const array UNSERIALIZABLE = [Model::class, Container::class, Closure::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'event-owner:1';

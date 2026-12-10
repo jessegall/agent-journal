@@ -24,6 +24,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class HttpContainerAccessScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'http-container-access';

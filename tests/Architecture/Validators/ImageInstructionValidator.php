@@ -46,6 +46,8 @@ final readonly class ImageInstructionValidator extends ArchitectureValidator
      */
     private const string PHP_SETTINGS_FOLDER = '.docker/app/php/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'image-instructions:1';

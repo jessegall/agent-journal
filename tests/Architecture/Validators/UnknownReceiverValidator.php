@@ -12,6 +12,8 @@ use Tests\Architecture\Engine\FixtureCase;
  */
 final readonly class UnknownReceiverValidator extends CommandStepGraphValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return self::keyOf('unknown-receiver');

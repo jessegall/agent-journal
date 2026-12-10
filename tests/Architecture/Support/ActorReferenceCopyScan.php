@@ -26,6 +26,8 @@ final readonly class ActorReferenceCopyScan extends ArchitectureValidator
 {
     private DeclaredTypeReader $types;
 
+    // ----------[ Rule ]----------
+
     public function __construct()
     {
         $this->types = new DeclaredTypeReader(fn (array $receivers, string $method) => null);
@@ -78,7 +80,7 @@ final readonly class ActorReferenceCopyScan extends ArchitectureValidator
             public function test_a_reference_given_to_of_is_found_whether_a_variable_or_a_commands_dispatcher_and_an_actor_passes(): void
             {
                 $found = ArchitectureTester::findings(ActorReferenceCopyScan::class,
-                    [dirname(__DIR__).'/Fixtures/ActorReferenceCopies/ActorReferenceCopy.php'],
+                    [dirname(__DIR__, 2).'/Fixtures/ActorReferenceCopies/ActorReferenceCopy.php'],
                 );
 
                 $this->assertSame([18, 26], array_column($found, 'line'));

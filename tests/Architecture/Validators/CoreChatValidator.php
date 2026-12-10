@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CoreChatValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'core-chat:1';

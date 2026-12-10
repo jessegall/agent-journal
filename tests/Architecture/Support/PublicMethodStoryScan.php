@@ -88,6 +88,8 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
 
     private const string TERNARY_CALLS = 'a ternary choosing between calls: name the choice as a private method';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'public-method-stories-5';

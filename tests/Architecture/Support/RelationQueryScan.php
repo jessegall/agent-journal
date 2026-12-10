@@ -36,6 +36,8 @@ final readonly class RelationQueryScan extends ArchitectureValidator
      */
     private const string QUERY_CALL = '/^(where\w*|orWhere\w*|find\w*|first\w*|get|sole|exists|doesntExist|count|sum|max|min|avg|value|pluck|select|latest|oldest|orderBy\w*|limit|take|skip|with\w*|has\w*|create\w*|update\w*|delete|insert\w*|save\w*|lock\w*|locked|cursor|chunk\w*|each\w*|paginate|keys)$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'relation-queries-2';

@@ -22,6 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ClassesDeclared extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'classes-declared-1';

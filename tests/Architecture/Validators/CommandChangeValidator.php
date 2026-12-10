@@ -14,6 +14,8 @@ use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
  */
 final readonly class CommandChangeValidator extends CommandStepGraphValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return self::keyOf('command-change');

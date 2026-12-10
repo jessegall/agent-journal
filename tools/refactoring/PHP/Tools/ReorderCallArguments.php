@@ -17,6 +17,8 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
  */
 final class ReorderCallArguments extends RefactorTool implements TakesArguments
 {
+    // ----------[ Steps ]----------
+
     /**
      * @param  list<int>  $order  the old position of the argument that takes each new position
      */

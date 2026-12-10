@@ -29,6 +29,8 @@ final readonly class ModelReadScan extends ArchitectureValidator
 
     private const string MAKES = '/(self|static)::(create|forceCreate|firstOrCreate|updateOrCreate|insert\w*)\(|->(save\w*|create)\(|new (self|static)\b/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-reads-7';

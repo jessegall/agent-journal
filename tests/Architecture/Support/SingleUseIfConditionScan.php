@@ -37,6 +37,8 @@ use Tools\Refactoring\PHP\Tools\InlineIfConditions;
  */
 final readonly class SingleUseIfConditionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'single-use-if-condition-v1';

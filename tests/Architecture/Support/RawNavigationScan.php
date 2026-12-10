@@ -51,6 +51,8 @@ final readonly class RawNavigationScan extends ArchitectureValidator
         ~xis
         PATTERN;
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'raw-browser-navigation';

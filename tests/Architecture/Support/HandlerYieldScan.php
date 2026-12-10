@@ -36,6 +36,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HandlerYieldScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-yields-2';

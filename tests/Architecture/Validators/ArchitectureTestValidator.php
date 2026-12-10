@@ -47,6 +47,8 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
         'ParserFactory', 'NodeFinder', 'NodeTraverser',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'architecture-test:1';

@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Engine;
+
+use Illuminate\Contracts\Foundation\Application;
+use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
+use ReflectionMethod;
+use Throwable;
+
+/**
+ * The tests a rule or a tool holds in its own file, for what its fixtures cannot say: ArchitectureTest runs every
+ * test_ method of the anonymous class its tests() gives, with setUp() before and tearDown() after each.
+ */
+abstract class OwnTestCase extends Assert
+{
+    use ArchitectureAssertions;
+
+    /**
+     * The application the architecture test runs in, as a test case holds it.
+     */
+    protected readonly Application $app;
+
+    public function __construct()
+    {
+        $this->app = app();
+    }
+
+    /**
+     * Prepares one test; a test class overrides it as it would a test case's.
+     */
+    protected function setUp(): void {}
+
+    /**
+     * Cleans up after one test; a test class overrides it as it would a test case's.
+     */
+    protected function tearDown(): void {}
+
+    /**
+     * Counts assertions a test made by hand; the architecture test that runs the class counts its own.
+     */
+    protected function addToAssertionCount(int $count): void {}
+
+    /**
+     * Runs every test of the class, each data set of a test with a data provider apart, and gives what failed: one
+     * line per failed test, naming it and saying why.
+     *
+     * @return list<string>
+     */
+    public function failures(): array
+    {
+        $failures = [];
+
+        foreach ($this->ownTests() as $method) {
+            foreach ($this->dataSetsOf($method) as $set => $arguments) {
+                try {
+                    $this->setUp();
+                    $method->invokeArgs($this, $arguments);
+                } catch (Throwable $failure) {
+                    $failures[] = "{$method->getName()}{$set}: ".$failure::class.": {$failure->getMessage()}";
+                } finally {
+                    $this->tearDown();
+                }
+            }
+        }
+
+        return $failures;
+    }
+
+    /**
+     * @return list<ReflectionMethod>
+     */
+    private function ownTests(): array
+    {
+        $methods = new ReflectionClass($this)->getMethods(ReflectionMethod::IS_PUBLIC);
+
+        return array_values(array_filter($methods, self::isTest(...)));
+    }
+
+    private static function isTest(ReflectionMethod $method): bool
+    {
+        return str_starts_with($method->getName(), 'test_');
+    }
+
+    /**
+     * Each data set the test runs with, by its name; one set without arguments for a test with no data provider.
+     *
+     * @return array<string, list<mixed>>
+     */
+    private function dataSetsOf(ReflectionMethod $method): array
+    {
+        $providers = $method->getAttributes(DataProvider::class);
+
+        if ($providers === []) {
+            return ['' => []];
+        }
+
+        $sets = [];
+
+        foreach ($providers as $provider) {
+            $name = $provider->newInstance()->methodName();
+
+            foreach (new ReflectionMethod($this, $name)->invoke($this) as $key => $arguments) {
+                $sets[" with data set \"{$key}\""] = array_values($arguments);
+            }
+        }
+
+        return $sets;
+    }
+}

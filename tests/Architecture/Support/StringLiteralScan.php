@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StringLiteralScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'string-literals-1';

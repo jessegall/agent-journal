@@ -34,6 +34,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class StaticCacheScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'static-cache-1';

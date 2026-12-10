@@ -25,6 +25,8 @@ use Tools\Refactoring\PHP\Tools\IdOnlyReads;
  */
 final readonly class IdOnlyReadScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'id-only-reads:1';

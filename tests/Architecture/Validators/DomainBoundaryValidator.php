@@ -45,6 +45,8 @@ final readonly class DomainBoundaryValidator extends ArchitectureValidator
 
     private NamesUsedAnywhere $names;
 
+    // ----------[ Rule ]----------
+
     public function __construct()
     {
         $this->roots = ProjectRootList::fromComposer(base_path('composer.json'));

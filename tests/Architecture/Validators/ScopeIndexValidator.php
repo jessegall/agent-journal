@@ -83,6 +83,8 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
     private const string SQL_INDEX = '/CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+(\w+)\s*'
         .'(?:USING\s+\w+\s*)?\(([^)]*)\)/i';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'scope-indexes:1';

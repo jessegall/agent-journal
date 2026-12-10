@@ -20,6 +20,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RepositoryNameScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'repository-names-1';

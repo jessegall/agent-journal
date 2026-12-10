@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UntypedConstantScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'untyped-constant-1';

@@ -38,6 +38,8 @@ final readonly class ThinControllerScan extends ArchitectureValidator
         Stmt\TryCatch::class,
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'thin-controllers-2';

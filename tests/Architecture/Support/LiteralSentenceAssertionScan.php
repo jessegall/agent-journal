@@ -28,6 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'literal-sentence-assertions-7';

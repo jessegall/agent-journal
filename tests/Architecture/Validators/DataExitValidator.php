@@ -34,6 +34,8 @@ use Tools\Refactoring\PHP\Tools\DataBases;
  */
 final readonly class DataExitValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'data-exits:1';

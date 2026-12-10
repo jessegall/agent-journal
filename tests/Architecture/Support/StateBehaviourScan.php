@@ -28,6 +28,8 @@ final readonly class StateBehaviourScan extends ArchitectureValidator
 
     public const string FINISH_VALIDATION = 'only the stack asks a state if it is finished';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'state-behaviours-3';

@@ -34,6 +34,8 @@ final readonly class TestDatabaseTraitValidator extends ArchitectureValidator
 
     private const string HOOK_TRAIT = 'tests/Support/RefreshHookDatabase.php';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'test-database-traits:1';

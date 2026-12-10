@@ -23,6 +23,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageLayoutNameValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-layout-names:1';

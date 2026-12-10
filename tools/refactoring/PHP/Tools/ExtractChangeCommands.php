@@ -65,6 +65,8 @@ final class ExtractChangeCommands extends RefactorTool
      */
     private array $changes = [];
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

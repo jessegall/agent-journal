@@ -43,6 +43,8 @@ final class ResolverScopes extends RefactorTool
      */
     private array $imports = [];
 
+    // ----------[ Steps ]----------
+
     public function __construct()
     {
         $this->factory = new BuilderFactory();

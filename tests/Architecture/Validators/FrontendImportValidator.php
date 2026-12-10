@@ -38,6 +38,8 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
     private const array SHARED = ['@components', '@layouts', '@shared'];
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string|null  $project  the folder the files' paths start from, the project when none
      * @param  array<string, string>|null  $owners  each owner's key with its script folder, read from the roots file

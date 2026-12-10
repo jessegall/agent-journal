@@ -36,6 +36,8 @@ final readonly class StackWriteScan extends ArchitectureValidator
 
     private const array COLUMNS = ['frames', 'status'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'stack-writes-1';

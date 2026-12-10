@@ -21,6 +21,8 @@ use Throwable;
  */
 final readonly class ExceptionLocationValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'exception-location:1';

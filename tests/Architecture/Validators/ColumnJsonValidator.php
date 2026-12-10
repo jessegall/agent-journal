@@ -31,6 +31,8 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
      */
     private const string CAST_CONTRACT = 'CastsAttributes';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'column-json:1';

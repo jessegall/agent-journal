@@ -13,6 +13,8 @@ use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 /** @extends ArchitectureValidator<string> */
 final readonly class ResolverRelationshipScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-relationship';

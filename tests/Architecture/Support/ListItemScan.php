@@ -29,6 +29,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ListItemScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'list-items-3';

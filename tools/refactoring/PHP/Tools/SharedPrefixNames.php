@@ -21,6 +21,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class SharedPrefixNames extends RefactorTool
 {
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

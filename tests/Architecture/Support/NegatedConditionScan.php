@@ -37,6 +37,8 @@ final readonly class NegatedConditionScan extends ArchitectureValidator
         BinaryOp\GreaterOrEqual::class,
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'negated-condition-1';

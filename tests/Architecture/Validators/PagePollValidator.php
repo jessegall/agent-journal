@@ -27,6 +27,8 @@ final readonly class PagePollValidator extends ArchitectureValidator
 
     private const string LOADER_READ = '/\bload\s*\(/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-polls:1';

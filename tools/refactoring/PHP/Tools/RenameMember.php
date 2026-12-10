@@ -16,6 +16,8 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
  */
 final class RenameMember extends RefactorTool implements TakesArguments
 {
+    // ----------[ Steps ]----------
+
     /**
      * @param  list<list<string>>  $renames
      * @param  list<string>  $with

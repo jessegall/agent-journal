@@ -41,6 +41,8 @@ final readonly class ProjectScopeUseValidator extends ArchitectureValidator
 
     public const string ACROSS = 'across';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'project-scope-use:1';

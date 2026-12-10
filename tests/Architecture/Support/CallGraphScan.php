@@ -33,6 +33,8 @@ final readonly class CallGraphScan extends ArchitectureValidator
     private const string WRITES = '/\$this->(save|saveAndAssert|assertSaved|delete|forceDelete|update|'
         .'increment|decrement|touch)\(|new (self|static)\b|(self|static)::query\(\)->(insert|update|delete|upsert)/';
 
+    // ----------[ Rule ]----------
+
     /**
      * The types a file's calls are read with come from the models, so the key holds a digest of every model file.
      */

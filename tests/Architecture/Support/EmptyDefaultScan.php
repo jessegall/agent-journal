@@ -23,6 +23,8 @@ final readonly class EmptyDefaultScan extends ArchitectureValidator
 
     private const array REQUEST_READS = ['input', 'query', 'route', 'post', 'cookie', 'header'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'empty-defaults-1';

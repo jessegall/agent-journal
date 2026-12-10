@@ -39,6 +39,8 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         'SetupPageLayout' => SetupPageLayout::class,
     ];
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  string|null  $root  the folder the pages' paths start from, the project when none
      * @param  list<string>|null  $coreSources  the folders of the page objects of the core's pages, app when none
@@ -240,7 +242,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         {
             public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void
             {
-                $root = dirname(__DIR__).'/Fixtures/PageLayoutBase';
+                $root = dirname(__DIR__, 2).'/Fixtures/PageLayoutBase';
 
                 $expected = [
                     $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, SetupStepPageLayout::class),

@@ -28,6 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StaticModelCallScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'static-model-calls-1';

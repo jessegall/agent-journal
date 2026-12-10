@@ -17,6 +17,8 @@ final readonly class DomainDatabaseFolderValidator extends ArchitectureValidator
 {
     private const string DATABASE_FILE = '~^(domain/[^/]+/src/Database)/~';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'domain-database-folder:1';

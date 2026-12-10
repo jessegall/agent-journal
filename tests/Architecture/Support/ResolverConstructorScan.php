@@ -20,6 +20,8 @@ final readonly class ResolverConstructorScan extends ArchitectureValidator
 {
     public const string FINDING = 'the constructor is not formatted';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-constructors';

@@ -46,6 +46,8 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
      */
     private const array SETTERS = ['update', 'fill', 'forceFill', 'setAttribute', 'setRawAttributes', 'create'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'assignment-writes-3';

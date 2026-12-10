@@ -67,6 +67,8 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
         'PhpParser\\ParserFactory', 'PhpParser\\NodeFinder', 'PhpParser\\NodeTraverser',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'pure-validator:3';

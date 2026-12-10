@@ -27,6 +27,8 @@ final readonly class ParameterCommentScan extends ArchitectureValidator
 
     private const string DIVIDER = '----------[';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'parameter-comments-1';

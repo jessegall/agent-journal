@@ -35,6 +35,8 @@ final readonly class NestedCallScan extends ArchitectureValidator
      */
     private const string OPTION_METHODS = '/^(map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'nested-calls-1';

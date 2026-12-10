@@ -37,6 +37,8 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
 
     private const array SKIPPED_PATH_PARTS = ['/generated/', '.test.', '/node_modules/'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'screen-texts:1';

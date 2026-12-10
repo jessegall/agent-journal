@@ -110,6 +110,8 @@ final readonly class RawReflectionScan extends ArchitectureValidator
 
     private DeclaredTypeReader $types;
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  list<string>  $wrapperFiles  the files allowed to use native reflection, relative to the project root
      */
@@ -437,7 +439,7 @@ Use a private native handle and a public answer that names no native reflector.'
              */
             private static function isProjectCode(string $path): bool
             {
-                $fixtures = dirname(__DIR__).'/Fixtures/';
+                $fixtures = dirname(__DIR__, 2).'/Fixtures/';
 
                 return ! str_starts_with($path, $fixtures.'RawReflection/') && ! str_starts_with($path, $fixtures.'PureValidators/');
             }
@@ -447,7 +449,7 @@ Use a private native handle and a public answer that names no native reflector.'
              */
             private function findings(RawReflectionScan $scan, string $fixture): array
             {
-                $file = dirname(__DIR__)."/Fixtures/RawReflection/{$fixture}";
+                $file = dirname(__DIR__, 2)."/Fixtures/RawReflection/{$fixture}";
 
                 return array_column(ArchitectureTester::findings($scan, [$file]), 'line');
             }

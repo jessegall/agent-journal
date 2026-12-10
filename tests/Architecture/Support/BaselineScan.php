@@ -26,6 +26,8 @@ final readonly class BaselineScan extends ArchitectureValidator
      */
     private const string BASELINE_FILE = '/baseline[^\/\s]*\.(json|txt)$/i';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'baselines-1';

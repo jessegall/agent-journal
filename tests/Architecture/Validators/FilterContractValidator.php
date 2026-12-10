@@ -21,6 +21,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FilterContractValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'filter-contract:1';

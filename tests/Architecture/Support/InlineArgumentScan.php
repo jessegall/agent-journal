@@ -39,6 +39,8 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
     private const string UNWRAPPED_NEW = 'a new with more than two arguments in a returned or yielded call: wrap one argument per line';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'inline-arguments-3';

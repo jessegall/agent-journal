@@ -27,6 +27,8 @@ final readonly class AgentModelMethodValidator extends ArchitectureValidator
 {
     private const array AGENT_TYPES = [StackTarget::class, AgentContext::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'agent-model-methods:1';

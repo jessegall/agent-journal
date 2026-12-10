@@ -43,6 +43,8 @@ final readonly class RawSqlScan extends ArchitectureValidator
      */
     private const array FACADE_CALLS = ['statement', 'unprepared', 'raw', 'select', 'selectOne', 'insert', 'update', 'delete'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'raw-sql-3';

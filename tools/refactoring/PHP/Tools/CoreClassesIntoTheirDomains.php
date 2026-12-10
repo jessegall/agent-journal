@@ -20,6 +20,8 @@ final class CoreClassesIntoTheirDomains extends RefactorTool
 {
     private const string SHARED_SCOPES = 'Support\\Resolver\\Scopes\\';
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

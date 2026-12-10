@@ -22,6 +22,8 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
 {
     private const string STATIC_CALL = '/\b([A-Z]\w*)::([a-z]\w*)\(/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-sections:1';

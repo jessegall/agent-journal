@@ -44,6 +44,8 @@ final readonly class CommandIdScan extends ArchitectureValidator
 {
     private const string ID_NAME = '/^[a-z][A-Za-z]*Ids?$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'command-ids-3';

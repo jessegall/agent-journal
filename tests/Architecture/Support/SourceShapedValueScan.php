@@ -35,6 +35,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class SourceShapedValueScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'source-shaped-values';

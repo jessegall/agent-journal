@@ -26,6 +26,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<int> */
 final readonly class NullableOptionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return self::class;

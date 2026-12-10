@@ -34,6 +34,8 @@ final readonly class DockerfileCacheValidator extends ArchitectureValidator
         'domain/*/resources/js',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'dockerfile-cache:1';

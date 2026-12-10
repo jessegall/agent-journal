@@ -16,6 +16,8 @@ final class GuidelineCode extends RefactorTool
 {
     private const string BLOCK = '/(<!-- code: (\S+) -->\n```php\n).*?(\n```)/s';
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

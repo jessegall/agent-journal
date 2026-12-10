@@ -16,6 +16,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class LooseDataValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function __construct(private string $folder = '') {}
 
     public function key(): string

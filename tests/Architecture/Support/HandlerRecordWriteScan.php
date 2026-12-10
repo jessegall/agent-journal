@@ -50,6 +50,8 @@ final readonly class HandlerRecordWriteScan extends ArchitectureValidator
 
     public const string INLINE_WRITE = 'yields child commands and also writes a record inline: yield a command for it';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-record-writes-3';

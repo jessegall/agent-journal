@@ -23,6 +23,8 @@ final readonly class PageComponentScan extends ArchitectureValidator
 
     private const string WRITTEN = '/new PageComponentData\(\s*(null|\'[^\']*\')\s*,\s*\'([^\']+)\'\s*\)/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-components-1';

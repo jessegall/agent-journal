@@ -27,6 +27,8 @@ final readonly class PageTextValidator extends ArchitectureValidator
      */
     private const string LABEL_KEYS = 'title|label|placeholder|aria-label|alt|description|heading|hint|aside|message|summary|empty-text|confirm-label|text|send-label|confirmation|guided-way';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-texts:1';

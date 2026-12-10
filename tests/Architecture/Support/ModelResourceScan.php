@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelResourceScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-resource-1';

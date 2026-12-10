@@ -65,6 +65,8 @@ final readonly class CodeReadScan extends ArchitectureValidator
      */
     private const array SCAN_INTERFACES = [FileScan::class, DependentFileScan::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'code-reads-7';

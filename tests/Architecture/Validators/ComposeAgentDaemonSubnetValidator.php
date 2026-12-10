@@ -20,6 +20,8 @@ final readonly class ComposeAgentDaemonSubnetValidator extends ArchitectureValid
 {
     private const string SUBNETS_FLAG = '--default-address-pool=';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'compose-agent-daemon-subnets:1';

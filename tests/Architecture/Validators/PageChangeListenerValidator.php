@@ -21,6 +21,8 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
      */
     private const string LISTENER = '/listen\(\s*[\'"`]\.?page\.changed[\'"`]/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-change-listener:1';

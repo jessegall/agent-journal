@@ -35,6 +35,8 @@ final readonly class ReplyPieceTextScan extends ArchitectureValidator
 {
     private const array REPLY_PIECES = [ContextLine::class, MessageLine::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'answer-part-texts-1';

@@ -20,6 +20,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<string> */
 final readonly class HandlerStepSpacing extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-step-spacing-1';

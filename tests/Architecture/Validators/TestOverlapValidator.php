@@ -43,6 +43,8 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
      */
     public const float OVERLAP_THRESHOLD = 0.8;
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'test-overlap:7';

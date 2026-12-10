@@ -35,6 +35,8 @@ final readonly class HttpOnlyServiceScan extends ArchitectureValidator
 {
     private const string RESPONSES = '#^(Illuminate\\\\Http(?!\\\\Client)|Symfony\\\\Component\\\\HttpFoundation|Inertia)\\\\#';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'http-only-services-3';

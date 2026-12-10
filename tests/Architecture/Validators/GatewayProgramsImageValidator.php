@@ -25,6 +25,8 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
 
     private const string WHOLE_CHECKOUT_COPY = '~^COPY\s+(?:--\S+\s+)*\.\/?\s+\S+~';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'gateway-programs-image:1';

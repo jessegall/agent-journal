@@ -32,6 +32,8 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
     private const string CLAUSE = '/^(where(?!Key(Not)?\b)\w*|orWhere\w*|having\w*|orderBy\w*|latest|oldest|when|unless|join|leftJoin'
         .'|rightJoin|groupBy)$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-clauses:1';

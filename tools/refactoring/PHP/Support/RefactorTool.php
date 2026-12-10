@@ -7,9 +7,10 @@ namespace Tools\Refactoring\PHP\Support;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use ReflectionFunction;
-use Throwable;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Support\ScanCache\ParsedFile;
+use Throwable;
 
 /**
  * A refactor tool: the steps it registers, each changing the shared tree of the whole codebase. The base runs them in
@@ -33,6 +34,15 @@ abstract class RefactorTool
      * @return class-string<ArchitectureValidator<mixed>>|null
      */
     public function rule(): string|null
+    {
+        return null;
+    }
+
+    /**
+     * The tool's own tests, for what its fixtures cannot say; none for a tool without. ArchitectureTest runs them on
+     * demand.
+     */
+    public static function tests(): RefactorToolTestCase|null
     {
         return null;
     }
@@ -106,7 +116,7 @@ abstract class RefactorTool
 
         foreach ($validator->validate($facts) as $finding) {
             $line = is_string($finding) ? $finding : json_encode($finding);
-            fwrite(STDERR, static::class." leaves for ".$rule.": {$line}\n");
+            fwrite(STDERR, static::class.' leaves for '.$rule.": {$line}\n");
         }
     }
 

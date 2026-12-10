@@ -42,6 +42,8 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
      */
     private const array READS = ['query', 'firstOrCreate', 'firstOrNew', 'updateOrCreate'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'constructor-shapes-2';

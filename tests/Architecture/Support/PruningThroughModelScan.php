@@ -25,6 +25,8 @@ final readonly class PruningThroughModelScan extends ArchitectureValidator
 {
     private const string KEEPING_NAME = '/(Retention|Expiry)$/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'pruning-through-models-1';

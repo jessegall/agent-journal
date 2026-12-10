@@ -31,6 +31,8 @@ final readonly class ReadTimeTypeTestScan extends ArchitectureValidator
 {
     private const array TYPE_VALIDATIONS = ['is_subclass_of', 'is_a'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'read-time-type-check-3';

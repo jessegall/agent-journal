@@ -41,6 +41,8 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
         'array_values' => 'values',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'collection-arrays';

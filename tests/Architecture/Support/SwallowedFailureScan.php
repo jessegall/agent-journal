@@ -25,6 +25,8 @@ final readonly class SwallowedFailureScan extends ArchitectureValidator
 {
     private const array INPUT_FAILURES = [JsonException::class, DecryptException::class, CannotCreateData::class, TypeError::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'swallowed-failures-1';

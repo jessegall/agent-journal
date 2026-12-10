@@ -21,6 +21,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FormattedDatesValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'formatted-dates:1';

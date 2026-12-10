@@ -54,6 +54,8 @@ final readonly class ResolverShapeScan extends ArchitectureValidator
 
     private const array READS = ['resolve', 'exists'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'resolver-shapes-11';

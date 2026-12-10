@@ -76,6 +76,8 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
         'App\\Actors\\Contracts\\StoredActor',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'permission-checks-14';

@@ -20,6 +20,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class LockReadScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'lock-reads-1';

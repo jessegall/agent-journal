@@ -31,6 +31,8 @@ final readonly class EnvironmentVariableValidator extends ArchitectureValidator
         ['#^\.docker/.*Dockerfile$#', '/^ARG ([A-Z][A-Z0-9_]*)/m', 'read'],
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'environment-variables:1';

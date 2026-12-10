@@ -40,6 +40,8 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
     private const string NO_SERVICE
         = '#(^|\\\\)Http\\\\|^Illuminate\\\\|^Inertia\\\\|^Spatie\\\\|Bus\\b|\\\\Models\\\\#';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'http-service-queries-3';

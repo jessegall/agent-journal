@@ -30,6 +30,8 @@ final readonly class HandlerNullScan extends ArchitectureValidator
 {
     private const string NULL_GENERATOR = '/@return\s+Generator<[^>]*,\s*null\s*>/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-null-1';

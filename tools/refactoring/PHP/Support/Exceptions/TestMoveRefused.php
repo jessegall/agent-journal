@@ -13,7 +13,7 @@ final class TestMoveRefused extends RuntimeException
 {
     public static function noValidator(): self
     {
-        return new self('it names no validator');
+        return new self('it names no registered rule or tool to move into');
     }
 
     /**
@@ -23,7 +23,7 @@ final class TestMoveRefused extends RuntimeException
     {
         $named = implode(', ', $validators);
 
-        return new self("it names several validators and none by its own name: {$named}");
+        return new self("it names several registered rules or tools and none by its own name: {$named}");
     }
 
     public static function alreadyHolds(string $validator, string $method): self

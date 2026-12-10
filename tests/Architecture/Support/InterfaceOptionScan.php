@@ -25,6 +25,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class InterfaceOptionScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'interface-options-1';

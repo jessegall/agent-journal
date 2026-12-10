@@ -38,6 +38,8 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
      */
     private const array CONTRACT_METHODS = ['asResource', 'handle', '__invoke'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'value-constructors-1';

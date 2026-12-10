@@ -46,6 +46,8 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
         'text',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'shared-prefix-names:1';

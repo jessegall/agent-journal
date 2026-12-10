@@ -24,6 +24,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ClosedHookPointScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'closed-hook-points-2';

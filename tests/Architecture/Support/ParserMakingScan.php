@@ -20,6 +20,8 @@ use Tests\Support\ScanCache\ParsedTreeCache;
  */
 final readonly class ParserMakingScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'parser-making-1';

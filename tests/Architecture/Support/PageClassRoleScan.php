@@ -27,6 +27,8 @@ final readonly class PageClassRoleScan extends ArchitectureValidator
     /** @var list<class-string> */
     private const array PAGE_CLASSES = [PageObject::class, Resolver::class, Data::class, Resource::class, Throwable::class];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'page-class-role';

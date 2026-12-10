@@ -46,6 +46,8 @@ final readonly class BusDispatchScan extends ArchitectureValidator
      */
     private const array RUNNER_NAMESPACES = ['App\\Bus\\', 'App\\States\\', 'App\\Drivers\\Hooks\\'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'bus-dispatch:1';

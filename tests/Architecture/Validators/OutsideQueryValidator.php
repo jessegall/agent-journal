@@ -124,6 +124,8 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
     private const string BUILDER_FILTER = '/^(where|orWhere|orderBy|latest|oldest|select|limit|take|skip|offset|join|leftJoin|rightJoin'
         .'|crossJoin|groupBy|having|with|has|doesntHave|distinct|inRandomOrder|reorder)/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'outside-queries:1';

@@ -25,6 +25,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class JsonDecodeScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'json-decodes-3';

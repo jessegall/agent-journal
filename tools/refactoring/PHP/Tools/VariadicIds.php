@@ -30,6 +30,8 @@ final class VariadicIds extends RefactorTool
 {
     private const string IDLIST_NAMESPACE = 'App\\Support';
 
+    // ----------[ Steps ]----------
+
     protected function steps(): array
     {
         return [

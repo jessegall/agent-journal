@@ -18,6 +18,8 @@ final readonly class ListPageLayoutValidator extends ArchitectureValidator
 {
     private const string OVERRIDE = '~<(?:ListReaderLayout|PageHeader|HeaderActions)\b|\s#(?:top|list|empty)\b~';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'list-page-layout:1';

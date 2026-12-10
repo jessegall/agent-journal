@@ -22,6 +22,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class TestClassMethodScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'test-class-methods';

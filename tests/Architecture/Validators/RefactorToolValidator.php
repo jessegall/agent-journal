@@ -42,6 +42,8 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
      */
     private const array RUNNER_CLASSES = [CodebaseTree::class, Committer::class, Refactorer::class];
 
+    // ----------[ Rule ]----------
+
     public function __construct(private string $root = '') {}
 
     public function key(): string

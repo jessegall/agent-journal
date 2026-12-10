@@ -18,6 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<int> */
 final readonly class AccessNeedleScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'access-needle-2';

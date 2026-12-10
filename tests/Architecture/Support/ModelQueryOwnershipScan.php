@@ -26,6 +26,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelQueryOwnershipScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'model-query-ownership-1';

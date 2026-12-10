@@ -31,6 +31,8 @@ final readonly class MorphKeyScan extends ArchitectureValidator
      */
     public const string KEY_CONSTANT = 'MORPHED_BY';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'morph-keys-1';

@@ -19,6 +19,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class PlacementValidator extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'placement:2';

@@ -30,6 +30,8 @@ final readonly class HookReplyScan extends ArchitectureValidator
 
     private const array REPLY_PIECES = ['MessageLine', 'ContextLine', 'HookAnswer'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'hook-answers-2';

@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends ArchitectureValidator<int> */
 final readonly class InboxOwnershipScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'inbox-ownership-2';

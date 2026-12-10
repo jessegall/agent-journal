@@ -21,6 +21,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StatusNamedStateScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'status-named-state-1';

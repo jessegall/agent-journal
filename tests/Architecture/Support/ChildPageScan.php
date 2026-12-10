@@ -36,6 +36,8 @@ final readonly class ChildPageScan extends ArchitectureValidator
 
     private const array ROUTE_METHODS = ['get', 'post', 'match', 'any'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'child-pages-5';

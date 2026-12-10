@@ -20,6 +20,8 @@ final class PlaceClasses extends RefactorTool
 {
     private readonly string $root;
 
+    // ----------[ Steps ]----------
+
     public function __construct()
     {
         $this->root = dirname(__DIR__, 4);

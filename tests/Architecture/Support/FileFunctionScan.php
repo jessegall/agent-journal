@@ -86,6 +86,8 @@ final readonly class FileFunctionScan extends ArchitectureValidator
      */
     private const string EXEMPTION_MARK = 'App\Shell\Attributes\OutsideTheRootFolder';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'file-functions-3';

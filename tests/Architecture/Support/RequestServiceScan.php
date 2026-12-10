@@ -34,6 +34,8 @@ final readonly class RequestServiceScan extends ArchitectureValidator
 
     private const array VALIDATION_HOOKS = ['after', 'withValidator', 'authorize', 'rules', 'prepareForValidation'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'request-services-3';

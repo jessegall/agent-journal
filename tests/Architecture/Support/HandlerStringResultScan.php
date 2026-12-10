@@ -28,6 +28,8 @@ final readonly class HandlerStringResultScan extends ArchitectureValidator
 
     private const string GENERATOR_RESULT = '/@return\s+Generator<.*,\s*string>\s*$/m';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'handler-string-answer-1';

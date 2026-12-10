@@ -20,6 +20,8 @@ final readonly class SubjectLayoutValidator extends ArchitectureValidator
 {
     public const array TYPES = ['Contracts', 'Enums', 'Data', 'Values', 'Exceptions', 'Pipes', 'Support'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'subject-layout:1';

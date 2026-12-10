@@ -35,6 +35,8 @@ final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
 {
     private const string GUARD_NAME = '/^(require|ensure|check|guard|refuse)[A-Z]/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'throw-only-guards-2';

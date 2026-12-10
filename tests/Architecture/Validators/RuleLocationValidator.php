@@ -23,6 +23,8 @@ final readonly class RuleLocationValidator extends ArchitectureValidator
 
     private const string ATTRIBUTE_FOLDER = 'Data\\Attributes\\Rules';
 
+    // ----------[ Rule ]----------
+
     /**
      * @param  list<string>  $otherOwners  namespaces beside App and the domains that own a Data folder
      */

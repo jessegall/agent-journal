@@ -28,6 +28,8 @@ final readonly class WireArrayScan extends ArchitectureValidator
         'Symfony\\Component\\HttpFoundation\\JsonResponse',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'wire-arrays-3';

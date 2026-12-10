@@ -26,6 +26,8 @@ final readonly class FormattedDateArgumentScan extends ArchitectureValidator
 {
     private const array FORMATTERS = ['toIso8601String', 'toAtomString', 'toDateTimeString'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'formatted-date-arguments-1';

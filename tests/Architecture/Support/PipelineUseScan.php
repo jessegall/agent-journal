@@ -27,6 +27,8 @@ final readonly class PipelineUseScan extends ArchitectureValidator
 {
     private const string DEFINITION = 'App\\Bus\\Contracts\\PipelineDefinition';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'pipeline-uses-1';

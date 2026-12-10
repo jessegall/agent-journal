@@ -26,6 +26,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UnusedChildReplyScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'unused-child-reply-1';

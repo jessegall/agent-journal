@@ -25,6 +25,8 @@ final readonly class ComposeCredentialValidator extends ArchitectureValidator
      */
     private const array CREDENTIAL_HOLDINGS = ['.credentials.env', 'INTEGRATION_CREDENTIALS_KEY', 'credentials-data:'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'compose-credentials:1';

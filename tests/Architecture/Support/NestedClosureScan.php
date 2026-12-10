@@ -35,6 +35,8 @@ use Tools\Refactoring\PHP\Tools\NameClosures;
  */
 final readonly class NestedClosureScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'nested-closures-1';

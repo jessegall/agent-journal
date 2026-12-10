@@ -24,6 +24,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class NamedIfScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'named-if-v4';

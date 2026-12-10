@@ -26,6 +26,8 @@ use Tools\Refactoring\PHP\Tools\CommandParameters;
  */
 final readonly class CommandParameterOrder extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'command-parameter-order:1';

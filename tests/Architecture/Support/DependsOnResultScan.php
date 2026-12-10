@@ -25,6 +25,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DependsOnResultScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'depends-on-result-1';

@@ -67,6 +67,8 @@ final readonly class CommandTestRequestScan extends ArchitectureValidator
         'withoutMiddleware',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'command-test-requests-2';

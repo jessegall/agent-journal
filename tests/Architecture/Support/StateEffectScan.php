@@ -50,6 +50,8 @@ final readonly class StateEffectScan extends ArchitectureValidator
         'system', 'passthru', 'proc_open', 'popen', 'event', 'dispatch',
     ];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'state-effects-3';

@@ -43,6 +43,8 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
     private const string PARAMETER_PREFIX = '/^(?:@[\w$.]+(?:\([^)]*\))?\s*|(?:public|private|protected|readonly|override)\s+)/';
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'frontend-names:1';

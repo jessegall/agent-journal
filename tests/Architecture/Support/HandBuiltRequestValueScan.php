@@ -36,6 +36,8 @@ final readonly class HandBuiltRequestValueScan extends ArchitectureValidator
 
     private const array VALUE_MAKERS = ['from', 'validateAndCreate'];
 
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'hand-built-request-value-4';

@@ -25,6 +25,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RequestScopeScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'request-scope-5';

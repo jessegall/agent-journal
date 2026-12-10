@@ -26,6 +26,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RecordIdentityScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'record-identities-3';

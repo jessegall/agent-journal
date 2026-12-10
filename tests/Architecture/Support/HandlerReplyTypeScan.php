@@ -67,6 +67,8 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
 
     private DeclaredTypeReader $types;
 
+    // ----------[ Rule ]----------
+
     public function __construct()
     {
         $this->types = new DeclaredTypeReader(fn (array $receivers, string $method) => null, $this->valueTypes(...));
@@ -348,7 +350,7 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsInFolders(HandlerReplyTypeScan::class, [dirname(__DIR__).'/Fixtures/HandlerAnswerType']) as $findings) {
+                foreach (ArchitectureTester::findingsInFolders(HandlerReplyTypeScan::class, [dirname(__DIR__, 2).'/Fixtures/HandlerAnswerType']) as $findings) {
                     foreach ($findings as $finding) {
                         $found[] = [$finding['line'], $finding['message']];
                     }
