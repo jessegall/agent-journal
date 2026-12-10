@@ -18,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -85,6 +86,16 @@ class AccountResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return AccountResolver<LengthAwarePaginator<int, Account>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 
     /**

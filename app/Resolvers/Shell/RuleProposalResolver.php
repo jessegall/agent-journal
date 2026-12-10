@@ -14,6 +14,8 @@ use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The RuleProposal records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -78,5 +80,15 @@ class RuleProposalResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 }

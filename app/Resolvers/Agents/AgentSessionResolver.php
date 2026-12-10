@@ -16,6 +16,8 @@ use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The AgentSession records a caller may read: every method reads within them.
@@ -99,6 +101,16 @@ class AgentSessionResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return AgentSessionResolver<LengthAwarePaginator<int, AgentSession>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 
     /**

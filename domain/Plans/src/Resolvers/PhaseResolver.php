@@ -16,6 +16,8 @@ use Domain\Plans\Models\Phase;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The Phase records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -85,6 +87,16 @@ class PhaseResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return PhaseResolver<LengthAwarePaginator<int, Phase>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 
     /**

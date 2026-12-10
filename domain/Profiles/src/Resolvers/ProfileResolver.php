@@ -15,6 +15,8 @@ use Carbon\CarbonImmutable;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The Profile records a caller may read: every method reads within them.
@@ -81,5 +83,15 @@ class ProfileResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ProfileResolver<LengthAwarePaginator<int, Profile>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 }

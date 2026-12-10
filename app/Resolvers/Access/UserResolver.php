@@ -12,6 +12,8 @@ use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The target resolver of the journal's users; who may see a user is decided where the user is shown, never here.
@@ -71,5 +73,15 @@ class UserResolver extends ModelResolver
     public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return UserResolver<LengthAwarePaginator<int, User>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
     }
 }
