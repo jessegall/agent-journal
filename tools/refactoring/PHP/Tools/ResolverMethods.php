@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Narrowing;
@@ -87,6 +90,8 @@ final class ResolverMethods extends RefactorTool
             array_unshift($resolver->stmts, $this->modelClassMethod($file, $model));
         }
 
+        $this->addStaticReads($file, $resolver, $model);
+
         $lines = $this->methodLines($file, $resolver, $model);
         $doc = self::docWith($resolver->getDocComment()?->getText() ?? '', $lines);
 
@@ -149,6 +154,61 @@ final class ResolverMethods extends RefactorTool
     }
 
     /**
+     * The reads by id as methods of the resolver, typed with its class and model, since the editor reads no nested
+     * template in an @method line: one gives TaskResolver<Task>, option TaskResolver<Option<Task>> and collection
+     * TaskResolver<Collection<int, Task>>. A read the resolver declares already is kept.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private function addStaticReads(TreeFile $file, Stmt\Class_ $resolver, string $model): void
+    {
+        $resolverName = $resolver->name?->toString() ?? '';
+        $modelName = $this->docName($file, $model);
+        $reads = [
+            'one' => [OneResolver::class, "{$resolverName}<{$modelName}>", 'The record of the id; a missing one is refused by name.'],
+            'option' => [OptionResolver::class, "{$resolverName}<{$this->docName($file, Option::class)}<{$modelName}>>", 'The record of the id, or none.'],
+            'collection' => [CollectionResolver::class, "{$resolverName}<{$this->docName($file, Collection::class)}<int, {$modelName}>>", 'Every record of the ids, in key order; a missing one is refused by name.'],
+        ];
+        $methods = [];
+
+        foreach ($reads as $name => [$delegate, $type, $summary]) {
+            if ($resolver->getMethod($name) === null) {
+                $methods[] = $this->staticReadOf($file, $name, $delegate, $type, $summary);
+            }
+        }
+
+        $at = $resolver->getMethod('modelClass') === null ? 0 : 1;
+        array_splice($resolver->stmts, $at, 0, $methods);
+    }
+
+    /**
+     * @param  class-string  $delegate
+     */
+    private function staticReadOf(TreeFile $file, string $name, string $delegate, string $type, string $summary): Stmt\ClassMethod
+    {
+        $isMany = $name === 'collection';
+        $parameter = new Node\Param(
+            new Expr\Variable($isMany ? 'ids' : 'id'),
+            null,
+            new Node\Identifier($isMany ? 'string|iterable' : 'string'),
+            variadic: $isMany,
+        );
+        $argument = new Node\Arg(new Expr\Variable($isMany ? 'ids' : 'id'), unpack: $isMany);
+        $read = new Expr\StaticCall(new Node\Name($this->docName($file, $delegate)), 'byId', [$argument]);
+        $delegated = new Expr\StaticCall(new Node\Name('self'), 'delegateTo', [new Node\Arg($read)]);
+        $parameterDoc = $isMany ? "\n     * @param  string|iterable<mixed>  ...\$ids  ids one by one, in lists or in nested lists" : '';
+
+        return $this->factory->method($name)
+            ->makePublic()
+            ->makeStatic()
+            ->addParam($parameter)
+            ->setReturnType('self')
+            ->setDocComment(new Doc("/**\n     * {$summary}\n     *{$parameterDoc}\n     * @return {$type}\n     */"))
+            ->addStmt(new Stmt\Return_($delegated))
+            ->getNode();
+    }
+
+    /**
      * The resolver's @method lines: its reads by id, its chained reads and its model's narrowings, leaving out every
      * name the resolver declares itself.
      *
@@ -158,15 +218,8 @@ final class ResolverMethods extends RefactorTool
     private function methodLines(TreeFile $file, Stmt\Class_ $resolver, string $model): array
     {
         $self = ($resolver->name?->toString() ?? '').self::templatesOf($resolver);
-        $resolverName = $resolver->name?->toString() ?? '';
-        $modelName = $this->docName($file, $model);
-        $option = $this->docName($file, Option::class);
-        $collection = $this->docName($file, Collection::class);
         $lock = $this->docName($file, ReadLock::class);
         $lines = [
-            'one' => "@method static {$resolverName}<{$modelName}> one(string \$id)",
-            'option' => "@method static {$resolverName}<{$option}<{$modelName}>> option(string \$id)",
-            'collection' => "@method static {$resolverName}<{$collection}<int, {$modelName}>> collection(string|iterable<mixed> ...\$ids)",
             'byId' => "@method {$self} byId(string \$id)",
             'byIds' => "@method {$self} byIds(list<string> \$ids)",
             'locked' => "@method {$self} locked({$lock} \$mode = {$lock}::Update)",
