@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
-* @see Http/Controllers/Agents/RenameAgentController.php:17
+* @see Http/Controllers/Agents/RenameAgentController.php:20
 * @route '/agents/{agent}/rename'
 */
 const RenameAgentController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RenameAgentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
-* @see Http/Controllers/Agents/RenameAgentController.php:17
+* @see Http/Controllers/Agents/RenameAgentController.php:20
 * @route '/agents/{agent}/rename'
 */
 RenameAgentController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RenameAgentController.url = (args: { agent: string | number } | [agent: string |
 
 /**
 * @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
-* @see Http/Controllers/Agents/RenameAgentController.php:17
+* @see Http/Controllers/Agents/RenameAgentController.php:20
 * @route '/agents/{agent}/rename'
 */
 RenameAgentController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RenameAgentController.post = (args: { agent: string | number } | [agent: string 
 
 /**
 * @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
-* @see Http/Controllers/Agents/RenameAgentController.php:17
+* @see Http/Controllers/Agents/RenameAgentController.php:20
 * @route '/agents/{agent}/rename'
 */
 const RenameAgentControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RenameAgentControllerForm = (args: { agent: string | number } | [agent: st
 
 /**
 * @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
-* @see Http/Controllers/Agents/RenameAgentController.php:17
+* @see Http/Controllers/Agents/RenameAgentController.php:20
 * @route '/agents/{agent}/rename'
 */
 RenameAgentControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\RetryProviderSessionController::__invoke
-* @see Http/Controllers/Agents/RetryProviderSessionController.php:19
+* @see Http/Controllers/Agents/RetryProviderSessionController.php:21
 * @route '/agents/{agent}/provider-session/retry'
 */
 const RetryProviderSessionController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RetryProviderSessionController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\RetryProviderSessionController::__invoke
-* @see Http/Controllers/Agents/RetryProviderSessionController.php:19
+* @see Http/Controllers/Agents/RetryProviderSessionController.php:21
 * @route '/agents/{agent}/provider-session/retry'
 */
 RetryProviderSessionController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RetryProviderSessionController.url = (args: { agent: string | number } | [agent:
 
 /**
 * @see \App\Http\Controllers\Agents\RetryProviderSessionController::__invoke
-* @see Http/Controllers/Agents/RetryProviderSessionController.php:19
+* @see Http/Controllers/Agents/RetryProviderSessionController.php:21
 * @route '/agents/{agent}/provider-session/retry'
 */
 RetryProviderSessionController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RetryProviderSessionController.post = (args: { agent: string | number } | [agent
 
 /**
 * @see \App\Http\Controllers\Agents\RetryProviderSessionController::__invoke
-* @see Http/Controllers/Agents/RetryProviderSessionController.php:19
+* @see Http/Controllers/Agents/RetryProviderSessionController.php:21
 * @route '/agents/{agent}/provider-session/retry'
 */
 const RetryProviderSessionControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RetryProviderSessionControllerForm = (args: { agent: string | number } | [
 
 /**
 * @see \App\Http\Controllers\Agents\RetryProviderSessionController::__invoke
-* @see Http/Controllers/Agents/RetryProviderSessionController.php:19
+* @see Http/Controllers/Agents/RetryProviderSessionController.php:21
 * @route '/agents/{agent}/provider-session/retry'
 */
 RetryProviderSessionControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

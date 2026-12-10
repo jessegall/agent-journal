@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\RemoveParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:21
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:23
 * @route '/chat/chats/members/remove'
 */
 const RemoveParticipantController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RemoveParticipantController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\RemoveParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:21
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:23
 * @route '/chat/chats/members/remove'
 */
 RemoveParticipantController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RemoveParticipantController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\RemoveParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:21
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:23
 * @route '/chat/chats/members/remove'
 */
 RemoveParticipantController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RemoveParticipantController.post = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\RemoveParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:21
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:23
 * @route '/chat/chats/members/remove'
 */
 const RemoveParticipantControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RemoveParticipantControllerForm = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\RemoveParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:21
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveParticipantController.php:23
 * @route '/chat/chats/members/remove'
 */
 RemoveParticipantControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

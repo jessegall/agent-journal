@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 const SaveScriptRevisionPageController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveScriptRevisionPageController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 SaveScriptRevisionPageController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SaveScriptRevisionPageController.url = (args: { profile: string | number } | [pr
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 SaveScriptRevisionPageController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SaveScriptRevisionPageController.post = (args: { profile: string | number } | [p
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 const SaveScriptRevisionPageControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SaveScriptRevisionPageControllerForm = (args: { profile: string | number }
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 SaveScriptRevisionPageControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

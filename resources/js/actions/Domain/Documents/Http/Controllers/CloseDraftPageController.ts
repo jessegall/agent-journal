@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 const CloseDraftPageController = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CloseDraftPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 CloseDraftPageController.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CloseDraftPageController.url = (args: { document: string | number } | [document:
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 CloseDraftPageController.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CloseDraftPageController.post = (args: { document: string | number } | [document
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 const CloseDraftPageControllerForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CloseDraftPageControllerForm = (args: { document: string | number } | [doc
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 CloseDraftPageControllerForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \Domain\Problems\Http\Controllers\ChangeProblemController::__invoke
-* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:20
+* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:22
 * @route '/problems/action'
 */
 export const change = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ change.definition = {
 
 /**
 * @see \Domain\Problems\Http\Controllers\ChangeProblemController::__invoke
-* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:20
+* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:22
 * @route '/problems/action'
 */
 change.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ change.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Problems\Http\Controllers\ChangeProblemController::__invoke
-* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:20
+* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:22
 * @route '/problems/action'
 */
 change.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ change.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Problems\Http\Controllers\ChangeProblemController::__invoke
-* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:20
+* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:22
 * @route '/problems/action'
 */
 const changeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const changeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \Domain\Problems\Http\Controllers\ChangeProblemController::__invoke
-* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:20
+* @see domain/Problems/src/Http/Controllers/ChangeProblemController.php:22
 * @route '/problems/action'
 */
 changeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ change.form = changeForm
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:23
 * @route '/problems/help'
 */
 export const help = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ help.definition = {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:23
 * @route '/problems/help'
 */
 help.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ help.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:23
 * @route '/problems/help'
 */
 help.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ help.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:23
 * @route '/problems/help'
 */
 const helpForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const helpForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:23
 * @route '/problems/help'
 */
 helpForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -113,7 +113,7 @@ help.form = helpForm
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 export const browserErrors = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -128,7 +128,7 @@ browserErrors.definition = {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 browserErrors.url = (options?: RouteQueryOptions) => {
@@ -137,7 +137,7 @@ browserErrors.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 browserErrors.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -147,7 +147,7 @@ browserErrors.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 const browserErrorsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -157,7 +157,7 @@ const browserErrorsForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 browserErrorsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

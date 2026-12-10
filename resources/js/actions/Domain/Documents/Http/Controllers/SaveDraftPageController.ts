@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 const SaveDraftPageController = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveDraftPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 SaveDraftPageController.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SaveDraftPageController.url = (args: { document: string | number } | [document: 
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 SaveDraftPageController.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SaveDraftPageController.post = (args: { document: string | number } | [document:
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 const SaveDraftPageControllerForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SaveDraftPageControllerForm = (args: { document: string | number } | [docu
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 SaveDraftPageControllerForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

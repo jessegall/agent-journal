@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ReviseRuleProposalPageController::__invoke
-* @see Http/Controllers/ReviseRuleProposalPageController.php:17
+* @see Http/Controllers/ReviseRuleProposalPageController.php:20
 * @route '/processes/proposals/{proposal}/revision'
 */
 const ReviseRuleProposalPageController = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReviseRuleProposalPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ReviseRuleProposalPageController::__invoke
-* @see Http/Controllers/ReviseRuleProposalPageController.php:17
+* @see Http/Controllers/ReviseRuleProposalPageController.php:20
 * @route '/processes/proposals/{proposal}/revision'
 */
 ReviseRuleProposalPageController.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReviseRuleProposalPageController.url = (args: { proposal: string | number } | [p
 
 /**
 * @see \App\Http\Controllers\ReviseRuleProposalPageController::__invoke
-* @see Http/Controllers/ReviseRuleProposalPageController.php:17
+* @see Http/Controllers/ReviseRuleProposalPageController.php:20
 * @route '/processes/proposals/{proposal}/revision'
 */
 ReviseRuleProposalPageController.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ReviseRuleProposalPageController.post = (args: { proposal: string | number } | [
 
 /**
 * @see \App\Http\Controllers\ReviseRuleProposalPageController::__invoke
-* @see Http/Controllers/ReviseRuleProposalPageController.php:17
+* @see Http/Controllers/ReviseRuleProposalPageController.php:20
 * @route '/processes/proposals/{proposal}/revision'
 */
 const ReviseRuleProposalPageControllerForm = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ReviseRuleProposalPageControllerForm = (args: { proposal: string | number 
 
 /**
 * @see \App\Http\Controllers\ReviseRuleProposalPageController::__invoke
-* @see Http/Controllers/ReviseRuleProposalPageController.php:17
+* @see Http/Controllers/ReviseRuleProposalPageController.php:20
 * @route '/processes/proposals/{proposal}/revision'
 */
 ReviseRuleProposalPageControllerForm.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

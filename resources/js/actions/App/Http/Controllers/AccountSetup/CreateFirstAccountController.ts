@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\CreateFirstAccountController::__invoke
-* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:23
+* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:25
 * @route '/account-setup/password'
 */
 const CreateFirstAccountController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateFirstAccountController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\CreateFirstAccountController::__invoke
-* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:23
+* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:25
 * @route '/account-setup/password'
 */
 CreateFirstAccountController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateFirstAccountController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\CreateFirstAccountController::__invoke
-* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:23
+* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:25
 * @route '/account-setup/password'
 */
 CreateFirstAccountController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateFirstAccountController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\AccountSetup\CreateFirstAccountController::__invoke
-* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:23
+* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:25
 * @route '/account-setup/password'
 */
 const CreateFirstAccountControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateFirstAccountControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\AccountSetup\CreateFirstAccountController::__invoke
-* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:23
+* @see Http/Controllers/AccountSetup/CreateFirstAccountController.php:25
 * @route '/account-setup/password'
 */
 CreateFirstAccountControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

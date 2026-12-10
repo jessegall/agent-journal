@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 const OpenDocumentPageController = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ OpenDocumentPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 OpenDocumentPageController.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ OpenDocumentPageController.url = (args: { document: string | number } | [documen
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 OpenDocumentPageController.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ OpenDocumentPageController.post = (args: { document: string | number } | [docume
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 const OpenDocumentPageControllerForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const OpenDocumentPageControllerForm = (args: { document: string | number } | [d
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 OpenDocumentPageControllerForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

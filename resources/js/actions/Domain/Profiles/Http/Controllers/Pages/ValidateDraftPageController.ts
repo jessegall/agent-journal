@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 const ValidateDraftPageController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ValidateDraftPageController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 ValidateDraftPageController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ValidateDraftPageController.url = (args: { profile: string | number } | [profile
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 ValidateDraftPageController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ValidateDraftPageController.post = (args: { profile: string | number } | [profil
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 const ValidateDraftPageControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ValidateDraftPageControllerForm = (args: { profile: string | number } | [p
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 ValidateDraftPageControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

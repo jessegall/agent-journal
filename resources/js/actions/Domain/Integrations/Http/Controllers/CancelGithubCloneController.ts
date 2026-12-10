@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubCloneController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:16
+* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:19
 * @route '/integrations/github/imports/{import}/cancel'
 */
 const CancelGithubCloneController = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelGithubCloneController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubCloneController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:16
+* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:19
 * @route '/integrations/github/imports/{import}/cancel'
 */
 CancelGithubCloneController.url = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelGithubCloneController.url = (args: { import: string | number } | [importPa
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubCloneController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:16
+* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:19
 * @route '/integrations/github/imports/{import}/cancel'
 */
 CancelGithubCloneController.post = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelGithubCloneController.post = (args: { import: string | number } | [importP
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubCloneController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:16
+* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:19
 * @route '/integrations/github/imports/{import}/cancel'
 */
 const CancelGithubCloneControllerForm = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelGithubCloneControllerForm = (args: { import: string | number } | [im
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubCloneController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:16
+* @see domain/Integrations/src/Http/Controllers/CancelGithubCloneController.php:19
 * @route '/integrations/github/imports/{import}/cancel'
 */
 CancelGithubCloneControllerForm.post = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

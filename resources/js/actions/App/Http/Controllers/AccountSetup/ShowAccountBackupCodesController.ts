@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 const ShowAccountBackupCodesController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountBackupCodesController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 ShowAccountBackupCodesController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountBackupCodesController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 ShowAccountBackupCodesController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountBackupCodesController.get = (options?: RouteQueryOptions): RouteDefin
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 ShowAccountBackupCodesController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountBackupCodesController.head = (options?: RouteQueryOptions): RouteDefi
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 const ShowAccountBackupCodesControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountBackupCodesControllerForm = (options?: RouteQueryOptions): Rout
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 ShowAccountBackupCodesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountBackupCodesControllerForm.get = (options?: RouteQueryOptions): RouteF
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountBackupCodesController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountBackupCodesController.php:18
 * @route '/account-setup/two-step/backup-codes'
 */
 ShowAccountBackupCodesControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

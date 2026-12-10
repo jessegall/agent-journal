@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 const CreateReportPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateReportPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 CreateReportPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateReportPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 CreateReportPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateReportPageController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 const CreateReportPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateReportPageControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 CreateReportPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

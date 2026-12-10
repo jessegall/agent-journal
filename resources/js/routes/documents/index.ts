@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 export const panel = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ panel.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 panel.url = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ panel.url = (args: { recordKey: string | number } | [recordKey: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 panel.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ panel.get = (args: { recordKey: string | number } | [recordKey: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 panel.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ panel.head = (args: { recordKey: string | number } | [recordKey: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 const panelForm = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const panelForm = (args: { recordKey: string | number } | [recordKey: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 panelForm.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ panelForm.get = (args: { recordKey: string | number } | [recordKey: string | num
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:19
 * @route '/documents/{recordKey}/panel'
 */
 panelForm.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -100,7 +100,7 @@ panel.form = panelForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 export const reportPanel = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ reportPanel.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 reportPanel.url = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -142,7 +142,7 @@ reportPanel.url = (args: { recordKey: string | number } | [recordKey: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 reportPanel.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -152,7 +152,7 @@ reportPanel.get = (args: { recordKey: string | number } | [recordKey: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 reportPanel.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -162,7 +162,7 @@ reportPanel.head = (args: { recordKey: string | number } | [recordKey: string | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 const reportPanelForm = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -172,7 +172,7 @@ const reportPanelForm = (args: { recordKey: string | number } | [recordKey: stri
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 reportPanelForm.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -182,7 +182,7 @@ reportPanelForm.get = (args: { recordKey: string | number } | [recordKey: string
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:19
 * @route '/reports/{recordKey}/panel'
 */
 reportPanelForm.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -199,7 +199,7 @@ reportPanel.form = reportPanelForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 export const library = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -214,7 +214,7 @@ library.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 library.url = (options?: RouteQueryOptions) => {
@@ -223,7 +223,7 @@ library.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 library.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -233,7 +233,7 @@ library.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 library.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -243,7 +243,7 @@ library.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 const libraryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -253,7 +253,7 @@ const libraryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 libraryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -263,7 +263,7 @@ libraryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:24
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:26
 * @route '/documents'
 */
 libraryForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -280,7 +280,7 @@ library.form = libraryForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 export const document = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -295,7 +295,7 @@ document.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 document.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -322,7 +322,7 @@ document.url = (args: { document: string | number } | [document: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 document.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -332,7 +332,7 @@ document.get = (args: { document: string | number } | [document: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 document.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -342,7 +342,7 @@ document.head = (args: { document: string | number } | [document: string | numbe
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 const documentForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -352,7 +352,7 @@ const documentForm = (args: { document: string | number } | [document: string | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 documentForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -362,7 +362,7 @@ documentForm.get = (args: { document: string | number } | [document: string | nu
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:29
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:31
 * @route '/documents/docs/{document}'
 */
 documentForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -379,7 +379,7 @@ document.form = documentForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 export const documentHistory = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -394,7 +394,7 @@ documentHistory.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 documentHistory.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -421,7 +421,7 @@ documentHistory.url = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 documentHistory.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -431,7 +431,7 @@ documentHistory.get = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 documentHistory.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -441,7 +441,7 @@ documentHistory.head = (args: { document: string | number } | [document: string 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 const documentHistoryForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -451,7 +451,7 @@ const documentHistoryForm = (args: { document: string | number } | [document: st
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 documentHistoryForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -461,7 +461,7 @@ documentHistoryForm.get = (args: { document: string | number } | [document: stri
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:34
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:36
 * @route '/documents/docs/{document}/history'
 */
 documentHistoryForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -478,7 +478,7 @@ documentHistory.form = documentHistoryForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 export const documentLinks = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -493,7 +493,7 @@ documentLinks.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 documentLinks.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -520,7 +520,7 @@ documentLinks.url = (args: { document: string | number } | [document: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 documentLinks.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -530,7 +530,7 @@ documentLinks.get = (args: { document: string | number } | [document: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 documentLinks.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -540,7 +540,7 @@ documentLinks.head = (args: { document: string | number } | [document: string | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 const documentLinksForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -550,7 +550,7 @@ const documentLinksForm = (args: { document: string | number } | [document: stri
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 documentLinksForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -560,7 +560,7 @@ documentLinksForm.get = (args: { document: string | number } | [document: string
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:39
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:41
 * @route '/documents/docs/{document}/links'
 */
 documentLinksForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -577,7 +577,7 @@ documentLinks.form = documentLinksForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 export const documentDetails = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -592,7 +592,7 @@ documentDetails.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 documentDetails.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -619,7 +619,7 @@ documentDetails.url = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 documentDetails.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -629,7 +629,7 @@ documentDetails.get = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 documentDetails.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -639,7 +639,7 @@ documentDetails.head = (args: { document: string | number } | [document: string 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 const documentDetailsForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -649,7 +649,7 @@ const documentDetailsForm = (args: { document: string | number } | [document: st
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 documentDetailsForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -659,7 +659,7 @@ documentDetailsForm.get = (args: { document: string | number } | [document: stri
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:44
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:46
 * @route '/documents/docs/{document}/details'
 */
 documentDetailsForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -676,7 +676,7 @@ documentDetails.form = documentDetailsForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 export const reportLinks = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -691,7 +691,7 @@ reportLinks.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 reportLinks.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -718,7 +718,7 @@ reportLinks.url = (args: { report: string | number } | [report: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 reportLinks.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -728,7 +728,7 @@ reportLinks.get = (args: { report: string | number } | [report: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 reportLinks.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -738,7 +738,7 @@ reportLinks.head = (args: { report: string | number } | [report: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 const reportLinksForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -748,7 +748,7 @@ const reportLinksForm = (args: { report: string | number } | [report: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 reportLinksForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -758,7 +758,7 @@ reportLinksForm.get = (args: { report: string | number } | [report: string | num
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:54
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:56
 * @route '/documents/reports/{report}/links'
 */
 reportLinksForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -775,7 +775,7 @@ reportLinks.form = reportLinksForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 export const reportDetails = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -790,7 +790,7 @@ reportDetails.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 reportDetails.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -817,7 +817,7 @@ reportDetails.url = (args: { report: string | number } | [report: string | numbe
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 reportDetails.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -827,7 +827,7 @@ reportDetails.get = (args: { report: string | number } | [report: string | numbe
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 reportDetails.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -837,7 +837,7 @@ reportDetails.head = (args: { report: string | number } | [report: string | numb
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 const reportDetailsForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -847,7 +847,7 @@ const reportDetailsForm = (args: { report: string | number } | [report: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 reportDetailsForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -857,7 +857,7 @@ reportDetailsForm.get = (args: { report: string | number } | [report: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:59
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:61
 * @route '/documents/reports/{report}/details'
 */
 reportDetailsForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -874,7 +874,7 @@ reportDetails.form = reportDetailsForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 export const revision = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -889,7 +889,7 @@ revision.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revision.url = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions) => {
@@ -915,7 +915,7 @@ revision.url = (args: { document: string | number, revision: string | number } |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revision.get = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -925,7 +925,7 @@ revision.get = (args: { document: string | number, revision: string | number } |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revision.head = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -935,7 +935,7 @@ revision.head = (args: { document: string | number, revision: string | number } 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 const revisionForm = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -945,7 +945,7 @@ const revisionForm = (args: { document: string | number, revision: string | numb
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revisionForm.get = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -955,7 +955,7 @@ revisionForm.get = (args: { document: string | number, revision: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:64
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:66
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revisionForm.head = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -972,7 +972,7 @@ revision.form = revisionForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 export const report = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -987,7 +987,7 @@ report.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 report.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1014,7 +1014,7 @@ report.url = (args: { report: string | number } | [report: string | number ] | s
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 report.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1024,7 +1024,7 @@ report.get = (args: { report: string | number } | [report: string | number ] | s
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 report.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1034,7 +1034,7 @@ report.head = (args: { report: string | number } | [report: string | number ] | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 const reportForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1044,7 +1044,7 @@ const reportForm = (args: { report: string | number } | [report: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 reportForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1054,7 +1054,7 @@ reportForm.get = (args: { report: string | number } | [report: string | number ]
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:49
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:51
 * @route '/documents/reports/{report}'
 */
 reportForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1071,7 +1071,7 @@ report.form = reportForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 export const createDocument = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1086,7 +1086,7 @@ createDocument.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 createDocument.url = (options?: RouteQueryOptions) => {
@@ -1095,7 +1095,7 @@ createDocument.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 createDocument.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1105,7 +1105,7 @@ createDocument.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 const createDocumentForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1115,7 +1115,7 @@ const createDocumentForm = (options?: RouteQueryOptions): RouteFormDefinition<'p
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 createDocumentForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1127,7 +1127,7 @@ createDocument.form = createDocumentForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 export const createReport = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1142,7 +1142,7 @@ createReport.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 createReport.url = (options?: RouteQueryOptions) => {
@@ -1151,7 +1151,7 @@ createReport.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 createReport.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1161,7 +1161,7 @@ createReport.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 const createReportForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1171,7 +1171,7 @@ const createReportForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateReportPageController.php:22
 * @route '/documents/reports'
 */
 createReportForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1183,7 +1183,7 @@ createReport.form = createReportForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 export const openDocument = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1198,7 +1198,7 @@ openDocument.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 openDocument.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1225,7 +1225,7 @@ openDocument.url = (args: { document: string | number } | [document: string | nu
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 openDocument.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1235,7 +1235,7 @@ openDocument.post = (args: { document: string | number } | [document: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 const openDocumentForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1245,7 +1245,7 @@ const openDocumentForm = (args: { document: string | number } | [document: strin
 
 /**
 * @see \Domain\Documents\Http\Controllers\OpenDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/OpenDocumentPageController.php:20
 * @route '/documents/docs/{document}/open'
 */
 openDocumentForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1257,7 +1257,7 @@ openDocument.form = openDocumentForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 export const saveDraft = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1272,7 +1272,7 @@ saveDraft.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 saveDraft.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1299,7 +1299,7 @@ saveDraft.url = (args: { document: string | number } | [document: string | numbe
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 saveDraft.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1309,7 +1309,7 @@ saveDraft.post = (args: { document: string | number } | [document: string | numb
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 const saveDraftForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1319,7 +1319,7 @@ const saveDraftForm = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\SaveDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:20
+* @see domain/Documents/src/Http/Controllers/SaveDraftPageController.php:22
 * @route '/documents/docs/{document}/save'
 */
 saveDraftForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1331,7 +1331,7 @@ saveDraft.form = saveDraftForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 export const closeDraft = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1346,7 +1346,7 @@ closeDraft.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 closeDraft.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1373,7 +1373,7 @@ closeDraft.url = (args: { document: string | number } | [document: string | numb
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 closeDraft.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1383,7 +1383,7 @@ closeDraft.post = (args: { document: string | number } | [document: string | num
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 const closeDraftForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1393,7 +1393,7 @@ const closeDraftForm = (args: { document: string | number } | [document: string 
 
 /**
 * @see \Domain\Documents\Http\Controllers\CloseDraftPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:17
+* @see domain/Documents/src/Http/Controllers/CloseDraftPageController.php:20
 * @route '/documents/docs/{document}/close'
 */
 closeDraftForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1405,7 +1405,7 @@ closeDraft.form = closeDraftForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 export const settleDocument = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1420,7 +1420,7 @@ settleDocument.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 settleDocument.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1447,7 +1447,7 @@ settleDocument.url = (args: { document: string | number } | [document: string | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 settleDocument.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1457,7 +1457,7 @@ settleDocument.post = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 const settleDocumentForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1467,7 +1467,7 @@ const settleDocumentForm = (args: { document: string | number } | [document: str
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 settleDocumentForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1479,7 +1479,7 @@ settleDocument.form = settleDocumentForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 export const recoverDraft = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1494,7 +1494,7 @@ recoverDraft.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 recoverDraft.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1521,7 +1521,7 @@ recoverDraft.url = (args: { document: string | number } | [document: string | nu
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 recoverDraft.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1531,7 +1531,7 @@ recoverDraft.post = (args: { document: string | number } | [document: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 const recoverDraftForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1541,7 +1541,7 @@ const recoverDraftForm = (args: { document: string | number } | [document: strin
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 recoverDraftForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1553,7 +1553,7 @@ recoverDraft.form = recoverDraftForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 export const requestFeedback = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1568,7 +1568,7 @@ requestFeedback.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 requestFeedback.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1595,7 +1595,7 @@ requestFeedback.url = (args: { document: string | number } | [document: string |
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 requestFeedback.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1605,7 +1605,7 @@ requestFeedback.post = (args: { document: string | number } | [document: string 
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 const requestFeedbackForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1615,7 +1615,7 @@ const requestFeedbackForm = (args: { document: string | number } | [document: st
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 requestFeedbackForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1627,7 +1627,7 @@ requestFeedback.form = requestFeedbackForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 export const settleReport = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1642,7 +1642,7 @@ settleReport.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 settleReport.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1669,7 +1669,7 @@ settleReport.url = (args: { report: string | number } | [report: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 settleReport.post = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1679,7 +1679,7 @@ settleReport.post = (args: { report: string | number } | [report: string | numbe
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 const settleReportForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1689,7 +1689,7 @@ const settleReportForm = (args: { report: string | number } | [report: string | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 settleReportForm.post = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

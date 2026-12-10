@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 const ApplyPlanGraphPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApplyPlanGraphPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 ApplyPlanGraphPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApplyPlanGraphPageController.url = (args: { plan: string | number } | [plan: str
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 ApplyPlanGraphPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ApplyPlanGraphPageController.post = (args: { plan: string | number } | [plan: st
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 const ApplyPlanGraphPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ApplyPlanGraphPageControllerForm = (args: { plan: string | number } | [pla
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 ApplyPlanGraphPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

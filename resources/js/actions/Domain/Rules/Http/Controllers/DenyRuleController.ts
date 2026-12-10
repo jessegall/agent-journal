@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\DenyRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:22
+* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:24
 * @route '/rules/{rule}/deny'
 */
 const DenyRuleController = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -16,7 +16,7 @@ DenyRuleController.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\DenyRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:22
+* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:24
 * @route '/rules/{rule}/deny'
 */
 DenyRuleController.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ DenyRuleController.url = (args: { rule: string | number } | [rule: string | numb
 
 /**
 * @see \Domain\Rules\Http\Controllers\DenyRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:22
+* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:24
 * @route '/rules/{rule}/deny'
 */
 DenyRuleController.patch = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -53,7 +53,7 @@ DenyRuleController.patch = (args: { rule: string | number } | [rule: string | nu
 
 /**
 * @see \Domain\Rules\Http\Controllers\DenyRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:22
+* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:24
 * @route '/rules/{rule}/deny'
 */
 const DenyRuleControllerForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const DenyRuleControllerForm = (args: { rule: string | number } | [rule: string 
 
 /**
 * @see \Domain\Rules\Http\Controllers\DenyRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:22
+* @see domain/Rules/src/Http/Controllers/DenyRuleController.php:24
 * @route '/rules/{rule}/deny'
 */
 DenyRuleControllerForm.patch = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

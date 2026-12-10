@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 const RecordBrowserErrorsController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RecordBrowserErrorsController.definition = {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 RecordBrowserErrorsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RecordBrowserErrorsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 RecordBrowserErrorsController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RecordBrowserErrorsController.post = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 const RecordBrowserErrorsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RecordBrowserErrorsControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:22
 * @route '/problems/browser-errors'
 */
 RecordBrowserErrorsControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

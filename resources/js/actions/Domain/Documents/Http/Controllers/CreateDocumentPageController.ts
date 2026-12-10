@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 const CreateDocumentPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateDocumentPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 CreateDocumentPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateDocumentPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 CreateDocumentPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateDocumentPageController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 const CreateDocumentPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateDocumentPageControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \Domain\Documents\Http\Controllers\CreateDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:19
+* @see domain/Documents/src/Http/Controllers/CreateDocumentPageController.php:22
 * @route '/documents/docs'
 */
 CreateDocumentPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

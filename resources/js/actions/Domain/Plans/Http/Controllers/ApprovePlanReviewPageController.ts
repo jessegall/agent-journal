@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 const ApprovePlanReviewPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApprovePlanReviewPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 ApprovePlanReviewPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApprovePlanReviewPageController.url = (args: { plan: string | number } | [plan: 
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 ApprovePlanReviewPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ApprovePlanReviewPageController.post = (args: { plan: string | number } | [plan:
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 const ApprovePlanReviewPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ApprovePlanReviewPageControllerForm = (args: { plan: string | number } | [
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 ApprovePlanReviewPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

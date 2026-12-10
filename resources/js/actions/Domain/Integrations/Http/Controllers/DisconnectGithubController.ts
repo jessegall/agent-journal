@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\DisconnectGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:19
+* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:21
 * @route '/integrations/github/disconnect'
 */
 const DisconnectGithubController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ DisconnectGithubController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\DisconnectGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:19
+* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:21
 * @route '/integrations/github/disconnect'
 */
 DisconnectGithubController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ DisconnectGithubController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\DisconnectGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:19
+* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:21
 * @route '/integrations/github/disconnect'
 */
 DisconnectGithubController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ DisconnectGithubController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \Domain\Integrations\Http\Controllers\DisconnectGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:19
+* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:21
 * @route '/integrations/github/disconnect'
 */
 const DisconnectGithubControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const DisconnectGithubControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \Domain\Integrations\Http\Controllers\DisconnectGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:19
+* @see domain/Integrations/src/Http/Controllers/DisconnectGithubController.php:21
 * @route '/integrations/github/disconnect'
 */
 DisconnectGithubControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

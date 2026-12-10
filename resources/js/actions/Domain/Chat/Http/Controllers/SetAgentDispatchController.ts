@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
-* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:22
 * @route '/chat/agents/dispatch'
 */
 const SetAgentDispatchController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SetAgentDispatchController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
-* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:22
 * @route '/chat/agents/dispatch'
 */
 SetAgentDispatchController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SetAgentDispatchController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
-* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:22
 * @route '/chat/agents/dispatch'
 */
 SetAgentDispatchController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SetAgentDispatchController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
-* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:22
 * @route '/chat/agents/dispatch'
 */
 const SetAgentDispatchControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SetAgentDispatchControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
-* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:22
 * @route '/chat/agents/dispatch'
 */
 SetAgentDispatchControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

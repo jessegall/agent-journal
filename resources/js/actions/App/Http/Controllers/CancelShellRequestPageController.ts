@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CancelShellRequestPageController::__invoke
-* @see Http/Controllers/CancelShellRequestPageController.php:16
+* @see Http/Controllers/CancelShellRequestPageController.php:19
 * @route '/processes/requests/{request}/cancellation'
 */
 const CancelShellRequestPageController = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelShellRequestPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\CancelShellRequestPageController::__invoke
-* @see Http/Controllers/CancelShellRequestPageController.php:16
+* @see Http/Controllers/CancelShellRequestPageController.php:19
 * @route '/processes/requests/{request}/cancellation'
 */
 CancelShellRequestPageController.url = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelShellRequestPageController.url = (args: { request: string | number } | [re
 
 /**
 * @see \App\Http\Controllers\CancelShellRequestPageController::__invoke
-* @see Http/Controllers/CancelShellRequestPageController.php:16
+* @see Http/Controllers/CancelShellRequestPageController.php:19
 * @route '/processes/requests/{request}/cancellation'
 */
 CancelShellRequestPageController.post = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelShellRequestPageController.post = (args: { request: string | number } | [r
 
 /**
 * @see \App\Http\Controllers\CancelShellRequestPageController::__invoke
-* @see Http/Controllers/CancelShellRequestPageController.php:16
+* @see Http/Controllers/CancelShellRequestPageController.php:19
 * @route '/processes/requests/{request}/cancellation'
 */
 const CancelShellRequestPageControllerForm = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelShellRequestPageControllerForm = (args: { request: string | number }
 
 /**
 * @see \App\Http\Controllers\CancelShellRequestPageController::__invoke
-* @see Http/Controllers/CancelShellRequestPageController.php:16
+* @see Http/Controllers/CancelShellRequestPageController.php:19
 * @route '/processes/requests/{request}/cancellation'
 */
 CancelShellRequestPageControllerForm.post = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

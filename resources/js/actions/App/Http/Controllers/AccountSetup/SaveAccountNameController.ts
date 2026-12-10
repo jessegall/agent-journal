@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountNameController::__invoke
-* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:21
 * @route '/account-setup/name'
 */
 const SaveAccountNameController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveAccountNameController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountNameController::__invoke
-* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:21
 * @route '/account-setup/name'
 */
 SaveAccountNameController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveAccountNameController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountNameController::__invoke
-* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:21
 * @route '/account-setup/name'
 */
 SaveAccountNameController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SaveAccountNameController.post = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountNameController::__invoke
-* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:21
 * @route '/account-setup/name'
 */
 const SaveAccountNameControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SaveAccountNameControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountNameController::__invoke
-* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountNameController.php:21
 * @route '/account-setup/name'
 */
 SaveAccountNameControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

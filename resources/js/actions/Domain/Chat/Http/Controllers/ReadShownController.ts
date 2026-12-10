@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ReadShownController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadShownController.php:20
+* @see domain/Chat/src/Http/Controllers/ReadShownController.php:23
 * @route '/chat/messages/read'
 */
 const ReadShownController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReadShownController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadShownController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadShownController.php:20
+* @see domain/Chat/src/Http/Controllers/ReadShownController.php:23
 * @route '/chat/messages/read'
 */
 ReadShownController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ReadShownController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadShownController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadShownController.php:20
+* @see domain/Chat/src/Http/Controllers/ReadShownController.php:23
 * @route '/chat/messages/read'
 */
 ReadShownController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ReadShownController.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadShownController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadShownController.php:20
+* @see domain/Chat/src/Http/Controllers/ReadShownController.php:23
 * @route '/chat/messages/read'
 */
 const ReadShownControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ReadShownControllerForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadShownController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadShownController.php:20
+* @see domain/Chat/src/Http/Controllers/ReadShownController.php:23
 * @route '/chat/messages/read'
 */
 ReadShownControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

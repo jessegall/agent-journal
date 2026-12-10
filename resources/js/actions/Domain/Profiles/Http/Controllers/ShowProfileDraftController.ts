@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:19
+* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:21
 * @route '/profiles/draft/show'
 */
 const ShowProfileDraftController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ShowProfileDraftController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:19
+* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:21
 * @route '/profiles/draft/show'
 */
 ShowProfileDraftController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowProfileDraftController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:19
+* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:21
 * @route '/profiles/draft/show'
 */
 ShowProfileDraftController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ShowProfileDraftController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:19
+* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:21
 * @route '/profiles/draft/show'
 */
 const ShowProfileDraftControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ShowProfileDraftControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:19
+* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:21
 * @route '/profiles/draft/show'
 */
 ShowProfileDraftControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

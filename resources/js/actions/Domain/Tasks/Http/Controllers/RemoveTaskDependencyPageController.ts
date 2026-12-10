@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 const RemoveTaskDependencyPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RemoveTaskDependencyPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 RemoveTaskDependencyPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RemoveTaskDependencyPageController.url = (args: { task: string | number } | [tas
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 RemoveTaskDependencyPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RemoveTaskDependencyPageController.post = (args: { task: string | number } | [ta
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 const RemoveTaskDependencyPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RemoveTaskDependencyPageControllerForm = (args: { task: string | number } 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 RemoveTaskDependencyPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

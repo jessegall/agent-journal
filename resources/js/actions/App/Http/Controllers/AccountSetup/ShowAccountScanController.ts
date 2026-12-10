@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 const ShowAccountScanController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountScanController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 ShowAccountScanController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountScanController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 ShowAccountScanController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountScanController.get = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 ShowAccountScanController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountScanController.head = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 const ShowAccountScanControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountScanControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 ShowAccountScanControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountScanControllerForm.get = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountScanController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountScanController.php:18
 * @route '/account-setup/two-step/scan'
 */
 ShowAccountScanControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

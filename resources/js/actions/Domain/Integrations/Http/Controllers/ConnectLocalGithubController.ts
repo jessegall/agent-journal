@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:21
 * @route '/integrations/github/local-cli'
 */
 const ConnectLocalGithubController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConnectLocalGithubController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:21
 * @route '/integrations/github/local-cli'
 */
 ConnectLocalGithubController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ConnectLocalGithubController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:21
 * @route '/integrations/github/local-cli'
 */
 ConnectLocalGithubController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ConnectLocalGithubController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:21
 * @route '/integrations/github/local-cli'
 */
 const ConnectLocalGithubControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ConnectLocalGithubControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectLocalGithubController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:18
+* @see domain/Integrations/src/Http/Controllers/ConnectLocalGithubController.php:21
 * @route '/integrations/github/local-cli'
 */
 ConnectLocalGithubControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

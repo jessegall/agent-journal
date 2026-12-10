@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:24
+* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:26
 * @route '/integrations/github/handovers'
 */
 const IssueGithubHandoverController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ IssueGithubHandoverController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:24
+* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:26
 * @route '/integrations/github/handovers'
 */
 IssueGithubHandoverController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ IssueGithubHandoverController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:24
+* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:26
 * @route '/integrations/github/handovers'
 */
 IssueGithubHandoverController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ IssueGithubHandoverController.post = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:24
+* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:26
 * @route '/integrations/github/handovers'
 */
 const IssueGithubHandoverControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const IssueGithubHandoverControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:24
+* @see domain/Integrations/src/Http/Controllers/IssueGithubHandoverController.php:26
 * @route '/integrations/github/handovers'
 */
 IssueGithubHandoverControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

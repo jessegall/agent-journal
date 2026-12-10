@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 export const activity = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ activity.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 activity.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ activity.url = (args: { agent: string | number } | [agent: string | number ] | s
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 activity.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ activity.get = (args: { agent: string | number } | [agent: string | number ] | s
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 activity.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ activity.head = (args: { agent: string | number } | [agent: string | number ] | 
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 const activityForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const activityForm = (args: { agent: string | number } | [agent: string | number
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 activityForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ activityForm.get = (args: { agent: string | number } | [agent: string | number ]
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::activity
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:17
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:19
 * @route '/agents/{agent}/activity'
 */
 activityForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -100,7 +100,7 @@ activity.form = activityForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 export const terminal = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ terminal.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 terminal.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -142,7 +142,7 @@ terminal.url = (args: { agent: string | number } | [agent: string | number ] | s
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 terminal.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -152,7 +152,7 @@ terminal.get = (args: { agent: string | number } | [agent: string | number ] | s
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 terminal.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -162,7 +162,7 @@ terminal.head = (args: { agent: string | number } | [agent: string | number ] | 
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 const terminalForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -172,7 +172,7 @@ const terminalForm = (args: { agent: string | number } | [agent: string | number
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 terminalForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -182,7 +182,7 @@ terminalForm.get = (args: { agent: string | number } | [agent: string | number ]
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentSheetsController::terminal
-* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:22
+* @see domain/Chat/src/Http/Controllers/AgentSheetsController.php:24
 * @route '/agents/{agent}/terminal'
 */
 terminalForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 const RequestDocumentFeedbackPageController = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RequestDocumentFeedbackPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 RequestDocumentFeedbackPageController.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RequestDocumentFeedbackPageController.url = (args: { document: string | number }
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 RequestDocumentFeedbackPageController.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RequestDocumentFeedbackPageController.post = (args: { document: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 const RequestDocumentFeedbackPageControllerForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RequestDocumentFeedbackPageControllerForm = (args: { document: string | nu
 
 /**
 * @see \Domain\Documents\Http\Controllers\RequestDocumentFeedbackPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:25
+* @see domain/Documents/src/Http/Controllers/RequestDocumentFeedbackPageController.php:27
 * @route '/documents/docs/{document}/feedback'
 */
 RequestDocumentFeedbackPageControllerForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

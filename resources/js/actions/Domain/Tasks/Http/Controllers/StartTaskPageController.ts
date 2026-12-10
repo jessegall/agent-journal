@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 const StartTaskPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartTaskPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 StartTaskPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StartTaskPageController.url = (args: { task: string | number } | [task: string |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 StartTaskPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StartTaskPageController.post = (args: { task: string | number } | [task: string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 const StartTaskPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StartTaskPageControllerForm = (args: { task: string | number } | [task: st
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 StartTaskPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

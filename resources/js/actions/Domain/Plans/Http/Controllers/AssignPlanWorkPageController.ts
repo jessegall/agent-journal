@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 const AssignPlanWorkPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ AssignPlanWorkPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 AssignPlanWorkPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ AssignPlanWorkPageController.url = (args: { plan: string | number } | [plan: str
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 AssignPlanWorkPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ AssignPlanWorkPageController.post = (args: { plan: string | number } | [plan: st
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 const AssignPlanWorkPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const AssignPlanWorkPageControllerForm = (args: { plan: string | number } | [pla
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 AssignPlanWorkPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

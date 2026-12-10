@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:17
+* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/cancel'
 */
 const CancelGithubDeviceLoginController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelGithubDeviceLoginController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:17
+* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/cancel'
 */
 CancelGithubDeviceLoginController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CancelGithubDeviceLoginController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:17
+* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/cancel'
 */
 CancelGithubDeviceLoginController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CancelGithubDeviceLoginController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:17
+* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/cancel'
 */
 const CancelGithubDeviceLoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CancelGithubDeviceLoginControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \Domain\Integrations\Http\Controllers\CancelGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:17
+* @see domain/Integrations/src/Http/Controllers/CancelGithubDeviceLoginController.php:19
 * @route '/integrations/github/sign-in/cancel'
 */
 CancelGithubDeviceLoginControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

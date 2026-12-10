@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 const ShowAccountEmailController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountEmailController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 ShowAccountEmailController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountEmailController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 ShowAccountEmailController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountEmailController.get = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 ShowAccountEmailController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountEmailController.head = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 const ShowAccountEmailControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountEmailControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 ShowAccountEmailControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountEmailControllerForm.get = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountEmailController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountEmailController.php:18
 * @route '/account-setup/email'
 */
 ShowAccountEmailControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

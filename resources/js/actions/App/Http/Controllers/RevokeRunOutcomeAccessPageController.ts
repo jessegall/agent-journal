@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RevokeRunOutcomeAccessPageController::__invoke
-* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:16
+* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:19
 * @route '/processes/runs/{run}/outcome/revocation'
 */
 const RevokeRunOutcomeAccessPageController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RevokeRunOutcomeAccessPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\RevokeRunOutcomeAccessPageController::__invoke
-* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:16
+* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:19
 * @route '/processes/runs/{run}/outcome/revocation'
 */
 RevokeRunOutcomeAccessPageController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RevokeRunOutcomeAccessPageController.url = (args: { run: string | number } | [ru
 
 /**
 * @see \App\Http\Controllers\RevokeRunOutcomeAccessPageController::__invoke
-* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:16
+* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:19
 * @route '/processes/runs/{run}/outcome/revocation'
 */
 RevokeRunOutcomeAccessPageController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RevokeRunOutcomeAccessPageController.post = (args: { run: string | number } | [r
 
 /**
 * @see \App\Http\Controllers\RevokeRunOutcomeAccessPageController::__invoke
-* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:16
+* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:19
 * @route '/processes/runs/{run}/outcome/revocation'
 */
 const RevokeRunOutcomeAccessPageControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RevokeRunOutcomeAccessPageControllerForm = (args: { run: string | number }
 
 /**
 * @see \App\Http\Controllers\RevokeRunOutcomeAccessPageController::__invoke
-* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:16
+* @see Http/Controllers/RevokeRunOutcomeAccessPageController.php:19
 * @route '/processes/runs/{run}/outcome/revocation'
 */
 RevokeRunOutcomeAccessPageControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

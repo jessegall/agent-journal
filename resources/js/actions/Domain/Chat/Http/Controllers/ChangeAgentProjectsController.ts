@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ChangeAgentProjectsController::__invoke
-* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:17
+* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:20
 * @route '/chat/agents/{agent}/projects'
 */
 const ChangeAgentProjectsController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ChangeAgentProjectsController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChangeAgentProjectsController::__invoke
-* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:17
+* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:20
 * @route '/chat/agents/{agent}/projects'
 */
 ChangeAgentProjectsController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ChangeAgentProjectsController.url = (args: { agent: string | number } | [agent: 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChangeAgentProjectsController::__invoke
-* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:17
+* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:20
 * @route '/chat/agents/{agent}/projects'
 */
 ChangeAgentProjectsController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ChangeAgentProjectsController.post = (args: { agent: string | number } | [agent:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChangeAgentProjectsController::__invoke
-* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:17
+* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:20
 * @route '/chat/agents/{agent}/projects'
 */
 const ChangeAgentProjectsControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ChangeAgentProjectsControllerForm = (args: { agent: string | number } | [a
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChangeAgentProjectsController::__invoke
-* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:17
+* @see domain/Chat/src/Http/Controllers/ChangeAgentProjectsController.php:20
 * @route '/chat/agents/{agent}/projects'
 */
 ChangeAgentProjectsControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

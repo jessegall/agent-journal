@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StopLeftoverProcessesPageController::__invoke
-* @see Http/Controllers/StopLeftoverProcessesPageController.php:16
+* @see Http/Controllers/StopLeftoverProcessesPageController.php:19
 * @route '/processes/runs/{run}/leftovers/stop'
 */
 const StopLeftoverProcessesPageController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StopLeftoverProcessesPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\StopLeftoverProcessesPageController::__invoke
-* @see Http/Controllers/StopLeftoverProcessesPageController.php:16
+* @see Http/Controllers/StopLeftoverProcessesPageController.php:19
 * @route '/processes/runs/{run}/leftovers/stop'
 */
 StopLeftoverProcessesPageController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StopLeftoverProcessesPageController.url = (args: { run: string | number } | [run
 
 /**
 * @see \App\Http\Controllers\StopLeftoverProcessesPageController::__invoke
-* @see Http/Controllers/StopLeftoverProcessesPageController.php:16
+* @see Http/Controllers/StopLeftoverProcessesPageController.php:19
 * @route '/processes/runs/{run}/leftovers/stop'
 */
 StopLeftoverProcessesPageController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StopLeftoverProcessesPageController.post = (args: { run: string | number } | [ru
 
 /**
 * @see \App\Http\Controllers\StopLeftoverProcessesPageController::__invoke
-* @see Http/Controllers/StopLeftoverProcessesPageController.php:16
+* @see Http/Controllers/StopLeftoverProcessesPageController.php:19
 * @route '/processes/runs/{run}/leftovers/stop'
 */
 const StopLeftoverProcessesPageControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StopLeftoverProcessesPageControllerForm = (args: { run: string | number } 
 
 /**
 * @see \App\Http\Controllers\StopLeftoverProcessesPageController::__invoke
-* @see Http/Controllers/StopLeftoverProcessesPageController.php:16
+* @see Http/Controllers/StopLeftoverProcessesPageController.php:19
 * @route '/processes/runs/{run}/leftovers/stop'
 */
 StopLeftoverProcessesPageControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

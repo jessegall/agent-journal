@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 const FinishPlanPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ FinishPlanPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 FinishPlanPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ FinishPlanPageController.url = (args: { plan: string | number } | [plan: string 
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 FinishPlanPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ FinishPlanPageController.post = (args: { plan: string | number } | [plan: string
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 const FinishPlanPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const FinishPlanPageControllerForm = (args: { plan: string | number } | [plan: s
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 FinishPlanPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

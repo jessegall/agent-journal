@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ list.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 list.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ list.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::list
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:24
 * @route '/tasks'
 */
 listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ list.form = listForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 export const task = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ task.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 task.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ task.url = (args: { task: string | number } | [task: string | number ] | string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 task.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ task.get = (args: { task: string | number } | [task: string | number ] | string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 task.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ task.head = (args: { task: string | number } | [task: string | number ] | string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 const taskForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const taskForm = (args: { task: string | number } | [task: string | number ] | s
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 taskForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ taskForm.get = (args: { task: string | number } | [task: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:27
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:29
 * @route '/tasks/{task}'
 */
 taskForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ task.form = taskForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 export const logs = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -196,7 +196,7 @@ logs.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 logs.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -223,7 +223,7 @@ logs.url = (args: { task: string | number } | [task: string | number ] | string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 logs.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -233,7 +233,7 @@ logs.get = (args: { task: string | number } | [task: string | number ] | string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 logs.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -243,7 +243,7 @@ logs.head = (args: { task: string | number } | [task: string | number ] | string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 const logsForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -253,7 +253,7 @@ const logsForm = (args: { task: string | number } | [task: string | number ] | s
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 logsForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -263,7 +263,7 @@ logsForm.get = (args: { task: string | number } | [task: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::logs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs'
 */
 logsForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -280,7 +280,7 @@ logs.form = logsForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 export const proofs = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -295,7 +295,7 @@ proofs.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 proofs.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -322,7 +322,7 @@ proofs.url = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 proofs.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -332,7 +332,7 @@ proofs.get = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 proofs.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -342,7 +342,7 @@ proofs.head = (args: { task: string | number } | [task: string | number ] | stri
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 const proofsForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -352,7 +352,7 @@ const proofsForm = (args: { task: string | number } | [task: string | number ] |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 proofsForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -362,7 +362,7 @@ proofsForm.get = (args: { task: string | number } | [task: string | number ] | s
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::proofs
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:37
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:39
 * @route '/tasks/{task}/proofs'
 */
 proofsForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -379,7 +379,7 @@ proofs.form = proofsForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 export const comments = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -394,7 +394,7 @@ comments.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 comments.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -421,7 +421,7 @@ comments.url = (args: { task: string | number } | [task: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 comments.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -431,7 +431,7 @@ comments.get = (args: { task: string | number } | [task: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 comments.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -441,7 +441,7 @@ comments.head = (args: { task: string | number } | [task: string | number ] | st
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 const commentsForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -451,7 +451,7 @@ const commentsForm = (args: { task: string | number } | [task: string | number ]
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 commentsForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -461,7 +461,7 @@ commentsForm.get = (args: { task: string | number } | [task: string | number ] |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::comments
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:42
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:44
 * @route '/tasks/{task}/comments'
 */
 commentsForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -478,7 +478,7 @@ comments.form = commentsForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 export const brief = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -493,7 +493,7 @@ brief.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 brief.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -520,7 +520,7 @@ brief.url = (args: { task: string | number } | [task: string | number ] | string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 brief.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -530,7 +530,7 @@ brief.get = (args: { task: string | number } | [task: string | number ] | string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 brief.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -540,7 +540,7 @@ brief.head = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 const briefForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -550,7 +550,7 @@ const briefForm = (args: { task: string | number } | [task: string | number ] | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 briefForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -560,7 +560,7 @@ briefForm.get = (args: { task: string | number } | [task: string | number ] | st
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::brief
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:47
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:49
 * @route '/tasks/{task}/brief'
 */
 briefForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -577,7 +577,7 @@ brief.form = briefForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 export const taskExcerpt = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -592,7 +592,7 @@ taskExcerpt.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 taskExcerpt.url = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions) => {
@@ -618,7 +618,7 @@ taskExcerpt.url = (args: { task: string | number, excerpt: string | number } | [
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 taskExcerpt.get = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -628,7 +628,7 @@ taskExcerpt.get = (args: { task: string | number, excerpt: string | number } | [
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 taskExcerpt.head = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -638,7 +638,7 @@ taskExcerpt.head = (args: { task: string | number, excerpt: string | number } | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 const taskExcerptForm = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -648,7 +648,7 @@ const taskExcerptForm = (args: { task: string | number, excerpt: string | number
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 taskExcerptForm.get = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -658,7 +658,7 @@ taskExcerptForm.get = (args: { task: string | number, excerpt: string | number }
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskExcerpt
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:52
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:54
 * @route '/tasks/{task}/brief/{excerpt}'
 */
 taskExcerptForm.head = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -675,7 +675,7 @@ taskExcerpt.form = taskExcerptForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 export const taskEntry = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -690,7 +690,7 @@ taskEntry.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 taskEntry.url = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions) => {
@@ -716,7 +716,7 @@ taskEntry.url = (args: { task: string | number, entry: string | number } | [task
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 taskEntry.get = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -726,7 +726,7 @@ taskEntry.get = (args: { task: string | number, entry: string | number } | [task
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 taskEntry.head = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -736,7 +736,7 @@ taskEntry.head = (args: { task: string | number, entry: string | number } | [tas
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 const taskEntryForm = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -746,7 +746,7 @@ const taskEntryForm = (args: { task: string | number, entry: string | number } |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 taskEntryForm.get = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -756,7 +756,7 @@ taskEntryForm.get = (args: { task: string | number, entry: string | number } | [
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::taskEntry
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:32
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:34
 * @route '/tasks/{task}/logs/{entry}'
 */
 taskEntryForm.head = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -773,7 +773,7 @@ taskEntry.form = taskEntryForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:25
 * @route '/tasks/create'
 */
 export const createTask = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -788,7 +788,7 @@ createTask.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:25
 * @route '/tasks/create'
 */
 createTask.url = (options?: RouteQueryOptions) => {
@@ -797,7 +797,7 @@ createTask.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:25
 * @route '/tasks/create'
 */
 createTask.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -807,7 +807,7 @@ createTask.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:25
 * @route '/tasks/create'
 */
 const createTaskForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -817,7 +817,7 @@ const createTaskForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:25
 * @route '/tasks/create'
 */
 createTaskForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -829,7 +829,7 @@ createTask.form = createTaskForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 export const start = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -844,7 +844,7 @@ start.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 start.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -871,7 +871,7 @@ start.url = (args: { task: string | number } | [task: string | number ] | string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 start.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -881,7 +881,7 @@ start.post = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 const startForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -891,7 +891,7 @@ const startForm = (args: { task: string | number } | [task: string | number ] | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:20
 * @route '/tasks/{task}/start'
 */
 startForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -903,7 +903,7 @@ start.form = startForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 export const block = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -918,7 +918,7 @@ block.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 block.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -945,7 +945,7 @@ block.url = (args: { task: string | number } | [task: string | number ] | string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 block.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -955,7 +955,7 @@ block.post = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 const blockForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -965,7 +965,7 @@ const blockForm = (args: { task: string | number } | [task: string | number ] | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 blockForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -977,7 +977,7 @@ block.form = blockForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 export const cancel = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -992,7 +992,7 @@ cancel.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 cancel.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1019,7 +1019,7 @@ cancel.url = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 cancel.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1029,7 +1029,7 @@ cancel.post = (args: { task: string | number } | [task: string | number ] | stri
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 const cancelForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1039,7 +1039,7 @@ const cancelForm = (args: { task: string | number } | [task: string | number ] |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 cancelForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1051,7 +1051,7 @@ cancel.form = cancelForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 export const finish = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1066,7 +1066,7 @@ finish.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 finish.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1093,7 +1093,7 @@ finish.url = (args: { task: string | number } | [task: string | number ] | strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 finish.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1103,7 +1103,7 @@ finish.post = (args: { task: string | number } | [task: string | number ] | stri
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 const finishForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1113,7 +1113,7 @@ const finishForm = (args: { task: string | number } | [task: string | number ] |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 finishForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1125,7 +1125,7 @@ finish.form = finishForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 export const addWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1140,7 +1140,7 @@ addWait.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 addWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1167,7 +1167,7 @@ addWait.url = (args: { task: string | number } | [task: string | number ] | stri
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 addWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1177,7 +1177,7 @@ addWait.post = (args: { task: string | number } | [task: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 const addWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1187,7 +1187,7 @@ const addWaitForm = (args: { task: string | number } | [task: string | number ] 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 addWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1199,7 +1199,7 @@ addWait.form = addWaitForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 export const removeWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1214,7 +1214,7 @@ removeWait.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 removeWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1241,7 +1241,7 @@ removeWait.url = (args: { task: string | number } | [task: string | number ] | s
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 removeWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1251,7 +1251,7 @@ removeWait.post = (args: { task: string | number } | [task: string | number ] | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 const removeWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1261,7 +1261,7 @@ const removeWaitForm = (args: { task: string | number } | [task: string | number
 
 /**
 * @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/remove'
 */
 removeWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1273,7 +1273,7 @@ removeWait.form = removeWaitForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 export const skipWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1288,7 +1288,7 @@ skipWait.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 skipWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1315,7 +1315,7 @@ skipWait.url = (args: { task: string | number } | [task: string | number ] | str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 skipWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1325,7 +1325,7 @@ skipWait.post = (args: { task: string | number } | [task: string | number ] | st
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 const skipWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1335,7 +1335,7 @@ const skipWaitForm = (args: { task: string | number } | [task: string | number ]
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 skipWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

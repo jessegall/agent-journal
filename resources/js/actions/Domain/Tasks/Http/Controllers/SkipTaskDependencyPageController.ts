@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 const SkipTaskDependencyPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SkipTaskDependencyPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 SkipTaskDependencyPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SkipTaskDependencyPageController.url = (args: { task: string | number } | [task:
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 SkipTaskDependencyPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SkipTaskDependencyPageController.post = (args: { task: string | number } | [task
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 const SkipTaskDependencyPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SkipTaskDependencyPageControllerForm = (args: { task: string | number } | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits/skip'
 */
 SkipTaskDependencyPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

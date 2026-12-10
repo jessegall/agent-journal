@@ -3,7 +3,7 @@ import runs from './runs'
 import draft from './draft'
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 export const templates = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +18,7 @@ templates.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 templates.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ templates.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 templates.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +37,7 @@ templates.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 templates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +47,7 @@ templates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 const templatesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +57,7 @@ const templatesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 templatesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +67,7 @@ templatesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::templates
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts'
 */
 templatesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +84,7 @@ templates.form = templatesForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 export const examples = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -99,7 +99,7 @@ examples.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 examples.url = (options?: RouteQueryOptions) => {
@@ -108,7 +108,7 @@ examples.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 examples.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -118,7 +118,7 @@ examples.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 examples.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -128,7 +128,7 @@ examples.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 const examplesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -138,7 +138,7 @@ const examplesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 examplesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -148,7 +148,7 @@ examplesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::examples
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:16
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/examples'
 */
 examplesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ examples.form = examplesForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 export const example = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -180,7 +180,7 @@ example.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 example.url = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -207,7 +207,7 @@ example.url = (args: { example: string | number } | [example: string | number ] 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 example.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -217,7 +217,7 @@ example.get = (args: { example: string | number } | [example: string | number ] 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 example.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -227,7 +227,7 @@ example.head = (args: { example: string | number } | [example: string | number ]
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 const exampleForm = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -237,7 +237,7 @@ const exampleForm = (args: { example: string | number } | [example: string | num
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 exampleForm.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -247,7 +247,7 @@ exampleForm.get = (args: { example: string | number } | [example: string | numbe
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::example
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:26
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:29
 * @route '/scripts/examples/{example}'
 */
 exampleForm.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -264,7 +264,7 @@ example.form = exampleForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 export const template = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -279,7 +279,7 @@ template.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 template.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -306,7 +306,7 @@ template.url = (args: { template: string | number } | [template: string | number
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 template.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -316,7 +316,7 @@ template.get = (args: { template: string | number } | [template: string | number
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 template.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -326,7 +326,7 @@ template.head = (args: { template: string | number } | [template: string | numbe
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 const templateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -336,7 +336,7 @@ const templateForm = (args: { template: string | number } | [template: string | 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 templateForm.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -346,7 +346,7 @@ templateForm.get = (args: { template: string | number } | [template: string | nu
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController::template
-* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:21
+* @see domain/Scripts/src/Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/templates/{template}'
 */
 templateForm.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -363,7 +363,7 @@ template.form = templateForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:20
 * @route '/scripts/templates'
 */
 export const saveTemplate = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -378,7 +378,7 @@ saveTemplate.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:20
 * @route '/scripts/templates'
 */
 saveTemplate.url = (options?: RouteQueryOptions) => {
@@ -387,7 +387,7 @@ saveTemplate.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:20
 * @route '/scripts/templates'
 */
 saveTemplate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -397,7 +397,7 @@ saveTemplate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:20
 * @route '/scripts/templates'
 */
 const saveTemplateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -407,7 +407,7 @@ const saveTemplateForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see domain/Scripts/src/Http/Controllers/Pages/SaveScriptTemplateController.php:20
 * @route '/scripts/templates'
 */
 saveTemplateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -419,7 +419,7 @@ saveTemplate.form = saveTemplateForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 export const renameTemplate = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -434,7 +434,7 @@ renameTemplate.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 renameTemplate.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -461,7 +461,7 @@ renameTemplate.url = (args: { template: string | number } | [template: string | 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 renameTemplate.post = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -471,7 +471,7 @@ renameTemplate.post = (args: { template: string | number } | [template: string |
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 const renameTemplateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -481,7 +481,7 @@ const renameTemplateForm = (args: { template: string | number } | [template: str
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 renameTemplateForm.post = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -493,7 +493,7 @@ renameTemplate.form = renameTemplateForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:21
 * @route '/scripts/templates/{template}'
 */
 export const removeTemplate = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -508,7 +508,7 @@ removeTemplate.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:21
 * @route '/scripts/templates/{template}'
 */
 removeTemplate.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -535,7 +535,7 @@ removeTemplate.url = (args: { template: string | number } | [template: string | 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:21
 * @route '/scripts/templates/{template}'
 */
 removeTemplate.delete = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -545,7 +545,7 @@ removeTemplate.delete = (args: { template: string | number } | [template: string
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:21
 * @route '/scripts/templates/{template}'
 */
 const removeTemplateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -560,7 +560,7 @@ const removeTemplateForm = (args: { template: string | number } | [template: str
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see domain/Scripts/src/Http/Controllers/Pages/RemoveScriptTemplateController.php:21
 * @route '/scripts/templates/{template}'
 */
 removeTemplateForm.delete = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -577,7 +577,7 @@ removeTemplate.form = removeTemplateForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:21
 * @route '/scripts/{profile}/draft/template'
 */
 export const loadTemplate = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -592,7 +592,7 @@ loadTemplate.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:21
 * @route '/scripts/{profile}/draft/template'
 */
 loadTemplate.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -619,7 +619,7 @@ loadTemplate.url = (args: { profile: string | number } | [profile: string | numb
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:21
 * @route '/scripts/{profile}/draft/template'
 */
 loadTemplate.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -629,7 +629,7 @@ loadTemplate.post = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:21
 * @route '/scripts/{profile}/draft/template'
 */
 const loadTemplateForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -639,7 +639,7 @@ const loadTemplateForm = (args: { profile: string | number } | [profile: string 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/LoadScriptTemplateController.php:21
 * @route '/scripts/{profile}/draft/template'
 */
 loadTemplateForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -651,7 +651,7 @@ loadTemplate.form = loadTemplateForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 export const profileScript = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -666,7 +666,7 @@ profileScript.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 profileScript.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -693,7 +693,7 @@ profileScript.url = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 profileScript.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -703,7 +703,7 @@ profileScript.get = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 profileScript.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -713,7 +713,7 @@ profileScript.head = (args: { profile: string | number } | [profile: string | nu
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 const profileScriptForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -723,7 +723,7 @@ const profileScriptForm = (args: { profile: string | number } | [profile: string
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 profileScriptForm.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -733,7 +733,7 @@ profileScriptForm.get = (args: { profile: string | number } | [profile: string |
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfileScriptController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:16
+* @see domain/Profiles/src/Http/Controllers/ProfileScriptController.php:18
 * @route '/scripts/{profile}'
 */
 profileScriptForm.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -750,7 +750,7 @@ profileScript.form = profileScriptForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 export const validateDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -765,7 +765,7 @@ validateDraft.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 validateDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -792,7 +792,7 @@ validateDraft.url = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 validateDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -802,7 +802,7 @@ validateDraft.post = (args: { profile: string | number } | [profile: string | nu
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 const validateDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -812,7 +812,7 @@ const validateDraftForm = (args: { profile: string | number } | [profile: string
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:26
 * @route '/scripts/{profile}/draft/validate'
 */
 validateDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -824,7 +824,7 @@ validateDraft.form = validateDraftForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:21
 * @route '/scripts/{profile}/draft/edit'
 */
 export const editDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -839,7 +839,7 @@ editDraft.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:21
 * @route '/scripts/{profile}/draft/edit'
 */
 editDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -866,7 +866,7 @@ editDraft.url = (args: { profile: string | number } | [profile: string | number 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:21
 * @route '/scripts/{profile}/draft/edit'
 */
 editDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -876,7 +876,7 @@ editDraft.post = (args: { profile: string | number } | [profile: string | number
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:21
 * @route '/scripts/{profile}/draft/edit'
 */
 const editDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -886,7 +886,7 @@ const editDraftForm = (args: { profile: string | number } | [profile: string | n
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/EditDraftPageController.php:21
 * @route '/scripts/{profile}/draft/edit'
 */
 editDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -898,7 +898,7 @@ editDraft.form = editDraftForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 export const saveRevision = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -913,7 +913,7 @@ saveRevision.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 saveRevision.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -940,7 +940,7 @@ saveRevision.url = (args: { profile: string | number } | [profile: string | numb
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 saveRevision.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -950,7 +950,7 @@ saveRevision.post = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 const saveRevisionForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -960,7 +960,7 @@ const saveRevisionForm = (args: { profile: string | number } | [profile: string 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveScriptRevisionPageController.php:21
 * @route '/scripts/{profile}/draft/publish'
 */
 saveRevisionForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -972,7 +972,7 @@ saveRevision.form = saveRevisionForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:21
 * @route '/scripts/{profile}/draft/test'
 */
 export const testDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -987,7 +987,7 @@ testDraft.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:21
 * @route '/scripts/{profile}/draft/test'
 */
 testDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1014,7 +1014,7 @@ testDraft.url = (args: { profile: string | number } | [profile: string | number 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:21
 * @route '/scripts/{profile}/draft/test'
 */
 testDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1024,7 +1024,7 @@ testDraft.post = (args: { profile: string | number } | [profile: string | number
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:21
 * @route '/scripts/{profile}/draft/test'
 */
 const testDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1034,7 +1034,7 @@ const testDraftForm = (args: { profile: string | number } | [profile: string | n
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/RunScriptTestController.php:21
 * @route '/scripts/{profile}/draft/test'
 */
 testDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1046,7 +1046,7 @@ testDraft.form = testDraftForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:20
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 export const cancelTest = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1061,7 +1061,7 @@ cancelTest.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:20
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 cancelTest.url = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions) => {
@@ -1087,7 +1087,7 @@ cancelTest.url = (args: { profile: string | number, run: string | number } | [pr
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:20
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 cancelTest.post = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1097,7 +1097,7 @@ cancelTest.post = (args: { profile: string | number, run: string | number } | [p
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:20
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 const cancelTestForm = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1107,7 +1107,7 @@ const cancelTestForm = (args: { profile: string | number, run: string | number }
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see domain/Profiles/src/Http/Controllers/Pages/CancelScriptTestController.php:20
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 cancelTestForm.post = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1119,7 +1119,7 @@ cancelTest.form = cancelTestForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:29
 * @route '/scripts/{profile}/draft/save'
 */
 export const saveDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1134,7 +1134,7 @@ saveDraft.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:29
 * @route '/scripts/{profile}/draft/save'
 */
 saveDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1161,7 +1161,7 @@ saveDraft.url = (args: { profile: string | number } | [profile: string | number 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:29
 * @route '/scripts/{profile}/draft/save'
 */
 saveDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1171,7 +1171,7 @@ saveDraft.post = (args: { profile: string | number } | [profile: string | number
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:29
 * @route '/scripts/{profile}/draft/save'
 */
 const saveDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1181,7 +1181,7 @@ const saveDraftForm = (args: { profile: string | number } | [profile: string | n
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveDraftPageController.php:29
 * @route '/scripts/{profile}/draft/save'
 */
 saveDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1193,7 +1193,7 @@ saveDraft.form = saveDraftForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:16
+* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:18
 * @route '/profiles/language'
 */
 export const language = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1208,7 +1208,7 @@ language.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:16
+* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:18
 * @route '/profiles/language'
 */
 language.url = (options?: RouteQueryOptions) => {
@@ -1217,7 +1217,7 @@ language.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:16
+* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:18
 * @route '/profiles/language'
 */
 language.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1227,7 +1227,7 @@ language.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:16
+* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:18
 * @route '/profiles/language'
 */
 const languageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1237,7 +1237,7 @@ const languageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:16
+* @see domain/Profiles/src/Http/Controllers/ReadProfileLanguageController.php:18
 * @route '/profiles/language'
 */
 languageForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

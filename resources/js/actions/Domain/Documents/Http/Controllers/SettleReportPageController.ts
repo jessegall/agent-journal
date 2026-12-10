@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 const SettleReportPageController = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SettleReportPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 SettleReportPageController.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SettleReportPageController.url = (args: { report: string | number } | [report: s
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 SettleReportPageController.post = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SettleReportPageController.post = (args: { report: string | number } | [report: 
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 const SettleReportPageControllerForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SettleReportPageControllerForm = (args: { report: string | number } | [rep
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleReportPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleReportPageController.php:20
 * @route '/documents/reports/{report}/settle'
 */
 SettleReportPageControllerForm.post = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

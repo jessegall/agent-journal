@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 const BlockTaskPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ BlockTaskPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 BlockTaskPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ BlockTaskPageController.url = (args: { task: string | number } | [task: string |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 BlockTaskPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ BlockTaskPageController.post = (args: { task: string | number } | [task: string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 const BlockTaskPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const BlockTaskPageControllerForm = (args: { task: string | number } | [task: st
 
 /**
 * @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:20
 * @route '/tasks/{task}/block'
 */
 BlockTaskPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

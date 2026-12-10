@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 const FinishTaskPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ FinishTaskPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 FinishTaskPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ FinishTaskPageController.url = (args: { task: string | number } | [task: string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 FinishTaskPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ FinishTaskPageController.post = (args: { task: string | number } | [task: string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 const FinishTaskPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const FinishTaskPageControllerForm = (args: { task: string | number } | [task: s
 
 /**
 * @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:20
 * @route '/tasks/{task}/finish'
 */
 FinishTaskPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

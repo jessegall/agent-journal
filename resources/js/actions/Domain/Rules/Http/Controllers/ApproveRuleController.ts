@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\ApproveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:23
+* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:25
 * @route '/rules/{rule}/approve'
 */
 const ApproveRuleController = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -16,7 +16,7 @@ ApproveRuleController.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\ApproveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:23
+* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:25
 * @route '/rules/{rule}/approve'
 */
 ApproveRuleController.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApproveRuleController.url = (args: { rule: string | number } | [rule: string | n
 
 /**
 * @see \Domain\Rules\Http\Controllers\ApproveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:23
+* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:25
 * @route '/rules/{rule}/approve'
 */
 ApproveRuleController.patch = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -53,7 +53,7 @@ ApproveRuleController.patch = (args: { rule: string | number } | [rule: string |
 
 /**
 * @see \Domain\Rules\Http\Controllers\ApproveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:23
+* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:25
 * @route '/rules/{rule}/approve'
 */
 const ApproveRuleControllerForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const ApproveRuleControllerForm = (args: { rule: string | number } | [rule: stri
 
 /**
 * @see \Domain\Rules\Http\Controllers\ApproveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:23
+* @see domain/Rules/src/Http/Controllers/ApproveRuleController.php:25
 * @route '/rules/{rule}/approve'
 */
 ApproveRuleControllerForm.patch = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

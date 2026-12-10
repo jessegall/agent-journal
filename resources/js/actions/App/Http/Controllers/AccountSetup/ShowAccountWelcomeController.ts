@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 const ShowAccountWelcomeController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountWelcomeController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 ShowAccountWelcomeController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountWelcomeController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 ShowAccountWelcomeController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountWelcomeController.get = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 ShowAccountWelcomeController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountWelcomeController.head = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 const ShowAccountWelcomeControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountWelcomeControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 ShowAccountWelcomeControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountWelcomeControllerForm.get = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountWelcomeController::__invoke
-* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountWelcomeController.php:18
 * @route '/account-setup'
 */
 ShowAccountWelcomeControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:20
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
 const ReplaceScriptEditorChatController = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReplaceScriptEditorChatController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:20
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
 ReplaceScriptEditorChatController.url = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ ReplaceScriptEditorChatController.url = (args: { profile: string | number, place
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:20
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
 ReplaceScriptEditorChatController.post = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ ReplaceScriptEditorChatController.post = (args: { profile: string | number, plac
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:20
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
 const ReplaceScriptEditorChatControllerForm = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const ReplaceScriptEditorChatControllerForm = (args: { profile: string | number,
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:20
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
 ReplaceScriptEditorChatControllerForm.post = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

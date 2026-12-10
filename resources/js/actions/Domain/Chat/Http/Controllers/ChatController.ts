@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::index
-* @see domain/Chat/src/Http/Controllers/ChatController.php:22
+* @see domain/Chat/src/Http/Controllers/ChatController.php:24
 * @route '/chats'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ newMethod.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 newMethod.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ newMethod.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::newMethod
-* @see domain/Chat/src/Http/Controllers/ChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ChatController.php:29
 * @route '/chats/new'
 */
 newMethodForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ newMethod.form = newMethodForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 export const chat = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ chat.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 chat.url = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ chat.url = (args: { chat: string | number } | [chat: string | number ] | string 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 chat.get = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -215,7 +215,7 @@ chat.get = (args: { chat: string | number } | [chat: string | number ] | string 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 chat.head = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -225,7 +225,7 @@ chat.head = (args: { chat: string | number } | [chat: string | number ] | string
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 const chatForm = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,7 +235,7 @@ const chatForm = (args: { chat: string | number } | [chat: string | number ] | s
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 chatForm.get = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -245,7 +245,7 @@ chatForm.get = (args: { chat: string | number } | [chat: string | number ] | str
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::chat
-* @see domain/Chat/src/Http/Controllers/ChatController.php:32
+* @see domain/Chat/src/Http/Controllers/ChatController.php:34
 * @route '/chats/{chat}'
 */
 chatForm.head = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -262,7 +262,7 @@ chat.form = chatForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 export const terminal = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ terminal.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 terminal.url = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions) => {
@@ -303,7 +303,7 @@ terminal.url = (args: { chat: string | number, agent: string | number } | [chat:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 terminal.get = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -313,7 +313,7 @@ terminal.get = (args: { chat: string | number, agent: string | number } | [chat:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 terminal.head = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -323,7 +323,7 @@ terminal.head = (args: { chat: string | number, agent: string | number } | [chat
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 const terminalForm = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -333,7 +333,7 @@ const terminalForm = (args: { chat: string | number, agent: string | number } | 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 terminalForm.get = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -343,7 +343,7 @@ terminalForm.get = (args: { chat: string | number, agent: string | number } | [c
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::terminal
-* @see domain/Chat/src/Http/Controllers/ChatController.php:37
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chats/{chat}/agents/{agent}/terminal'
 */
 terminalForm.head = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -360,7 +360,7 @@ terminal.form = terminalForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 export const activity = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -375,7 +375,7 @@ activity.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 activity.url = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions) => {
@@ -401,7 +401,7 @@ activity.url = (args: { chat: string | number, agent: string | number } | [chat:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 activity.get = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -411,7 +411,7 @@ activity.get = (args: { chat: string | number, agent: string | number } | [chat:
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 activity.head = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -421,7 +421,7 @@ activity.head = (args: { chat: string | number, agent: string | number } | [chat
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 const activityForm = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -431,7 +431,7 @@ const activityForm = (args: { chat: string | number, agent: string | number } | 
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 activityForm.get = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -441,7 +441,7 @@ activityForm.get = (args: { chat: string | number, agent: string | number } | [c
 
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::activity
-* @see domain/Chat/src/Http/Controllers/ChatController.php:42
+* @see domain/Chat/src/Http/Controllers/ChatController.php:44
 * @route '/chats/{chat}/agents/{agent}/activity'
 */
 activityForm.head = (args: { chat: string | number, agent: string | number } | [chat: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

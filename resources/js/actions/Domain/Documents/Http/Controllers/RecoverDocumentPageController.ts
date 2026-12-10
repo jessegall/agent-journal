@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 const RecoverDocumentPageController = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RecoverDocumentPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 RecoverDocumentPageController.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RecoverDocumentPageController.url = (args: { document: string | number } | [docu
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 RecoverDocumentPageController.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RecoverDocumentPageController.post = (args: { document: string | number } | [doc
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 const RecoverDocumentPageControllerForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RecoverDocumentPageControllerForm = (args: { document: string | number } |
 
 /**
 * @see \Domain\Documents\Http\Controllers\RecoverDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/RecoverDocumentPageController.php:20
 * @route '/documents/docs/{document}/recover'
 */
 RecoverDocumentPageControllerForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

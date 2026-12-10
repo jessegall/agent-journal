@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 const CommentLocationController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ CommentLocationController.definition = {
 
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 CommentLocationController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CommentLocationController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 CommentLocationController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ CommentLocationController.get = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 CommentLocationController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ CommentLocationController.head = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 const CommentLocationControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const CommentLocationControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 CommentLocationControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ CommentLocationControllerForm.get = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \Domain\Comments\Http\Controllers\CommentLocationController::__invoke
-* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:14
+* @see domain/Comments/src/Http/Controllers/CommentLocationController.php:17
 * @route '/comments/location'
 */
 CommentLocationControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\TransferChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:24
 * @route '/chat/chats/transfer'
 */
 const TransferChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ TransferChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\TransferChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:24
 * @route '/chat/chats/transfer'
 */
 TransferChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TransferChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\TransferChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:24
 * @route '/chat/chats/transfer'
 */
 TransferChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ TransferChatController.post = (options?: RouteQueryOptions): RouteDefinition<'po
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\TransferChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:24
 * @route '/chat/chats/transfer'
 */
 const TransferChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const TransferChatControllerForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\TransferChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/TransferChatController.php:24
 * @route '/chat/chats/transfer'
 */
 TransferChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

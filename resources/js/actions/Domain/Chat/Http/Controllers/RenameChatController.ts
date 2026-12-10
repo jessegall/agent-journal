@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:20
 * @route '/chat/chats/{chat}/rename'
 */
 const RenameChatController = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RenameChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:20
 * @route '/chat/chats/{chat}/rename'
 */
 RenameChatController.url = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RenameChatController.url = (args: { chat: string | number } | [chat: string | nu
 
 /**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:20
 * @route '/chat/chats/{chat}/rename'
 */
 RenameChatController.post = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RenameChatController.post = (args: { chat: string | number } | [chat: string | n
 
 /**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:20
 * @route '/chat/chats/{chat}/rename'
 */
 const RenameChatControllerForm = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RenameChatControllerForm = (args: { chat: string | number } | [chat: strin
 
 /**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:20
 * @route '/chat/chats/{chat}/rename'
 */
 RenameChatControllerForm.post = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

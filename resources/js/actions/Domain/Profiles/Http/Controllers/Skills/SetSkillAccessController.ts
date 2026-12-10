@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 const SetSkillAccessController = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SetSkillAccessController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 SetSkillAccessController.url = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ SetSkillAccessController.url = (args: { skill: string | number, profile: string 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 SetSkillAccessController.post = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ SetSkillAccessController.post = (args: { skill: string | number, profile: string
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 const SetSkillAccessControllerForm = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const SetSkillAccessControllerForm = (args: { skill: string | number, profile: s
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 SetSkillAccessControllerForm.post = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

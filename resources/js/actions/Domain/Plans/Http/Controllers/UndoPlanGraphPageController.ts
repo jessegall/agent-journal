@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 const UndoPlanGraphPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UndoPlanGraphPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 UndoPlanGraphPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ UndoPlanGraphPageController.url = (args: { plan: string | number } | [plan: stri
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 UndoPlanGraphPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ UndoPlanGraphPageController.post = (args: { plan: string | number } | [plan: str
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 const UndoPlanGraphPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const UndoPlanGraphPageControllerForm = (args: { plan: string | number } | [plan
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 UndoPlanGraphPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

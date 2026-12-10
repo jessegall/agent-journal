@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 const AddTaskDependencyPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ AddTaskDependencyPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 AddTaskDependencyPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ AddTaskDependencyPageController.url = (args: { task: string | number } | [task: 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 AddTaskDependencyPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ AddTaskDependencyPageController.post = (args: { task: string | number } | [task:
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 const AddTaskDependencyPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const AddTaskDependencyPageControllerForm = (args: { task: string | number } | [
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:20
 * @route '/tasks/{task}/waits'
 */
 AddTaskDependencyPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

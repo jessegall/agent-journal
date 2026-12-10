@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 const BackupCodeChallengeController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ BackupCodeChallengeController.definition = {
 
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 BackupCodeChallengeController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ BackupCodeChallengeController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 BackupCodeChallengeController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ BackupCodeChallengeController.get = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 BackupCodeChallengeController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ BackupCodeChallengeController.head = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 const BackupCodeChallengeControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const BackupCodeChallengeControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 BackupCodeChallengeControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ BackupCodeChallengeControllerForm.get = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:17
+* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
 * @route '/two-factor-challenge/backup-code'
 */
 BackupCodeChallengeControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

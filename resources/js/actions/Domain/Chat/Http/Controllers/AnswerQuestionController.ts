@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
+* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:22
 * @route '/chat/questions/answer'
 */
 const AnswerQuestionController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ AnswerQuestionController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
+* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:22
 * @route '/chat/questions/answer'
 */
 AnswerQuestionController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AnswerQuestionController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
+* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:22
 * @route '/chat/questions/answer'
 */
 AnswerQuestionController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ AnswerQuestionController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
+* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:22
 * @route '/chat/questions/answer'
 */
 const AnswerQuestionControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const AnswerQuestionControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \Domain\Chat\Http\Controllers\AnswerQuestionController::__invoke
-* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
+* @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:22
 * @route '/chat/questions/answer'
 */
 AnswerQuestionControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

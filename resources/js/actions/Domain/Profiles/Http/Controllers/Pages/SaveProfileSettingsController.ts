@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 const SaveProfileSettingsController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveProfileSettingsController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 SaveProfileSettingsController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SaveProfileSettingsController.url = (args: { profile: string | number } | [profi
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 SaveProfileSettingsController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SaveProfileSettingsController.post = (args: { profile: string | number } | [prof
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 const SaveProfileSettingsControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SaveProfileSettingsControllerForm = (args: { profile: string | number } | 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 SaveProfileSettingsControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

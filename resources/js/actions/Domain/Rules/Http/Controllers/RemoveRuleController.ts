@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:20
 * @route '/rules/{rule}'
 */
 const RemoveRuleController = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ RemoveRuleController.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:20
 * @route '/rules/{rule}'
 */
 RemoveRuleController.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RemoveRuleController.url = (args: { rule: string | number } | [rule: string | nu
 
 /**
 * @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:20
 * @route '/rules/{rule}'
 */
 RemoveRuleController.delete = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -53,7 +53,7 @@ RemoveRuleController.delete = (args: { rule: string | number } | [rule: string |
 
 /**
 * @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:20
 * @route '/rules/{rule}'
 */
 const RemoveRuleControllerForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RemoveRuleControllerForm = (args: { rule: string | number } | [rule: strin
 
 /**
 * @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:20
 * @route '/rules/{rule}'
 */
 RemoveRuleControllerForm.delete = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

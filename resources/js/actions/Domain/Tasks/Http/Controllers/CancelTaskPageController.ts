@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 const CancelTaskPageController = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelTaskPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 CancelTaskPageController.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelTaskPageController.url = (args: { task: string | number } | [task: string 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 CancelTaskPageController.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelTaskPageController.post = (args: { task: string | number } | [task: string
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 const CancelTaskPageControllerForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelTaskPageControllerForm = (args: { task: string | number } | [task: s
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:20
 * @route '/tasks/{task}/cancel'
 */
 CancelTaskPageControllerForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

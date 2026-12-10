@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 const ReassignPlanWorkPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReassignPlanWorkPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 ReassignPlanWorkPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReassignPlanWorkPageController.url = (args: { plan: string | number } | [plan: s
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 ReassignPlanWorkPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ReassignPlanWorkPageController.post = (args: { plan: string | number } | [plan: 
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 const ReassignPlanWorkPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ReassignPlanWorkPageControllerForm = (args: { plan: string | number } | [p
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 ReassignPlanWorkPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 const RenameScriptTemplateController = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RenameScriptTemplateController.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 RenameScriptTemplateController.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RenameScriptTemplateController.url = (args: { template: string | number } | [tem
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 RenameScriptTemplateController.post = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RenameScriptTemplateController.post = (args: { template: string | number } | [te
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 const RenameScriptTemplateControllerForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RenameScriptTemplateControllerForm = (args: { template: string | number } 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
-* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @see domain/Scripts/src/Http/Controllers/Pages/RenameScriptTemplateController.php:22
 * @route '/scripts/templates/{template}/rename'
 */
 RenameScriptTemplateControllerForm.post = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

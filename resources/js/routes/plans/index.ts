@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ list.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 list.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ list.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::list
-* @see domain/Plans/src/Http/Controllers/PlansController.php:20
+* @see domain/Plans/src/Http/Controllers/PlansController.php:22
 * @route '/plans'
 */
 listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ list.form = listForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 export const planTask = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ planTask.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 planTask.url = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ planTask.url = (args: { plan: string | number, task: string | number } | [plan: 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 planTask.get = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,7 +133,7 @@ planTask.get = (args: { plan: string | number, task: string | number } | [plan: 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 planTask.head = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,7 +143,7 @@ planTask.head = (args: { plan: string | number, task: string | number } | [plan:
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 const planTaskForm = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ const planTaskForm = (args: { plan: string | number, task: string | number } | [
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 planTaskForm.get = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ planTaskForm.get = (args: { plan: string | number, task: string | number } | [pl
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planTask
-* @see domain/Plans/src/Http/Controllers/PlansController.php:40
+* @see domain/Plans/src/Http/Controllers/PlansController.php:42
 * @route '/plans/{plan}/tasks/{task}'
 */
 planTaskForm.head = (args: { plan: string | number, task: string | number } | [plan: string | number, task: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -180,7 +180,7 @@ planTask.form = planTaskForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 export const plan = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -195,7 +195,7 @@ plan.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 plan.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -222,7 +222,7 @@ plan.url = (args: { plan: string | number } | [plan: string | number ] | string 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 plan.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -232,7 +232,7 @@ plan.get = (args: { plan: string | number } | [plan: string | number ] | string 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 plan.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -242,7 +242,7 @@ plan.head = (args: { plan: string | number } | [plan: string | number ] | string
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 const planForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -252,7 +252,7 @@ const planForm = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 planForm.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -262,7 +262,7 @@ planForm.get = (args: { plan: string | number } | [plan: string | number ] | str
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::plan
-* @see domain/Plans/src/Http/Controllers/PlansController.php:25
+* @see domain/Plans/src/Http/Controllers/PlansController.php:27
 * @route '/plans/{plan}'
 */
 planForm.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -279,7 +279,7 @@ plan.form = planForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 export const planGraph = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -294,7 +294,7 @@ planGraph.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 planGraph.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -321,7 +321,7 @@ planGraph.url = (args: { plan: string | number } | [plan: string | number ] | st
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 planGraph.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -331,7 +331,7 @@ planGraph.get = (args: { plan: string | number } | [plan: string | number ] | st
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 planGraph.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -341,7 +341,7 @@ planGraph.head = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 const planGraphForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -351,7 +351,7 @@ const planGraphForm = (args: { plan: string | number } | [plan: string | number 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 planGraphForm.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -361,7 +361,7 @@ planGraphForm.get = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraph
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph'
 */
 planGraphForm.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -378,7 +378,7 @@ planGraph.form = planGraphForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 export const planGraphNode = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -393,7 +393,7 @@ planGraphNode.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 planGraphNode.url = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions) => {
@@ -419,7 +419,7 @@ planGraphNode.url = (args: { plan: string | number, node: string | number } | [p
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 planGraphNode.get = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -429,7 +429,7 @@ planGraphNode.get = (args: { plan: string | number, node: string | number } | [p
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 planGraphNode.head = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -439,7 +439,7 @@ planGraphNode.head = (args: { plan: string | number, node: string | number } | [
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 const planGraphNodeForm = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -449,7 +449,7 @@ const planGraphNodeForm = (args: { plan: string | number, node: string | number 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 planGraphNodeForm.get = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -459,7 +459,7 @@ planGraphNodeForm.get = (args: { plan: string | number, node: string | number } 
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::planGraphNode
-* @see domain/Plans/src/Http/Controllers/PlansController.php:30
+* @see domain/Plans/src/Http/Controllers/PlansController.php:32
 * @route '/plans/{plan}/graph/{node}'
 */
 planGraphNodeForm.head = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -476,7 +476,7 @@ planGraphNode.form = planGraphNodeForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 export const phase = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -491,7 +491,7 @@ phase.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 phase.url = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions) => {
@@ -517,7 +517,7 @@ phase.url = (args: { plan: string | number, phase: string | number } | [plan: st
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 phase.get = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -527,7 +527,7 @@ phase.get = (args: { plan: string | number, phase: string | number } | [plan: st
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 phase.head = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -537,7 +537,7 @@ phase.head = (args: { plan: string | number, phase: string | number } | [plan: s
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 const phaseForm = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -547,7 +547,7 @@ const phaseForm = (args: { plan: string | number, phase: string | number } | [pl
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 phaseForm.get = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -557,7 +557,7 @@ phaseForm.get = (args: { plan: string | number, phase: string | number } | [plan
 
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::phase
-* @see domain/Plans/src/Http/Controllers/PlansController.php:35
+* @see domain/Plans/src/Http/Controllers/PlansController.php:37
 * @route '/plans/{plan}/phases/{phase}'
 */
 phaseForm.head = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -574,7 +574,7 @@ phase.form = phaseForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 export const start = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -589,7 +589,7 @@ start.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 start.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -616,7 +616,7 @@ start.url = (args: { plan: string | number } | [plan: string | number ] | string
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 start.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -626,7 +626,7 @@ start.post = (args: { plan: string | number } | [plan: string | number ] | strin
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 const startForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -636,7 +636,7 @@ const startForm = (args: { plan: string | number } | [plan: string | number ] | 
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 startForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -648,7 +648,7 @@ start.form = startForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:25
 * @route '/plans/create'
 */
 export const createPlan = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -663,7 +663,7 @@ createPlan.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:25
 * @route '/plans/create'
 */
 createPlan.url = (options?: RouteQueryOptions) => {
@@ -672,7 +672,7 @@ createPlan.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:25
 * @route '/plans/create'
 */
 createPlan.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -682,7 +682,7 @@ createPlan.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:25
 * @route '/plans/create'
 */
 const createPlanForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -692,7 +692,7 @@ const createPlanForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:25
 * @route '/plans/create'
 */
 createPlanForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -704,7 +704,7 @@ createPlan.form = createPlanForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 export const cancelPlan = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -719,7 +719,7 @@ cancelPlan.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 cancelPlan.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -746,7 +746,7 @@ cancelPlan.url = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 cancelPlan.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -756,7 +756,7 @@ cancelPlan.post = (args: { plan: string | number } | [plan: string | number ] | 
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 const cancelPlanForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -766,7 +766,7 @@ const cancelPlanForm = (args: { plan: string | number } | [plan: string | number
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 cancelPlanForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -778,7 +778,7 @@ cancelPlan.form = cancelPlanForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/suggest'
 */
 export const suggestWaits = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -793,7 +793,7 @@ suggestWaits.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/suggest'
 */
 suggestWaits.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -820,7 +820,7 @@ suggestWaits.url = (args: { plan: string | number } | [plan: string | number ] |
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/suggest'
 */
 suggestWaits.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -830,7 +830,7 @@ suggestWaits.post = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/suggest'
 */
 const suggestWaitsForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -840,7 +840,7 @@ const suggestWaitsForm = (args: { plan: string | number } | [plan: string | numb
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/suggest'
 */
 suggestWaitsForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -852,7 +852,7 @@ suggestWaits.form = suggestWaitsForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 export const applyWaits = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -867,7 +867,7 @@ applyWaits.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 applyWaits.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -894,7 +894,7 @@ applyWaits.url = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 applyWaits.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -904,7 +904,7 @@ applyWaits.post = (args: { plan: string | number } | [plan: string | number ] | 
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 const applyWaitsForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -914,7 +914,7 @@ const applyWaitsForm = (args: { plan: string | number } | [plan: string | number
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApplyPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApplyPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/apply'
 */
 applyWaitsForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -926,7 +926,7 @@ applyWaits.form = applyWaitsForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 export const undoWaits = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -941,7 +941,7 @@ undoWaits.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 undoWaits.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -968,7 +968,7 @@ undoWaits.url = (args: { plan: string | number } | [plan: string | number ] | st
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 undoWaits.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -978,7 +978,7 @@ undoWaits.post = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 const undoWaitsForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -988,7 +988,7 @@ const undoWaitsForm = (args: { plan: string | number } | [plan: string | number 
 
 /**
 * @see \Domain\Plans\Http\Controllers\UndoPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:17
+* @see domain/Plans/src/Http/Controllers/UndoPlanGraphPageController.php:20
 * @route '/plans/{plan}/graph/undo'
 */
 undoWaitsForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1000,7 +1000,7 @@ undoWaits.form = undoWaitsForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 export const assignWork = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1015,7 +1015,7 @@ assignWork.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 assignWork.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1042,7 +1042,7 @@ assignWork.url = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 assignWork.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1052,7 +1052,7 @@ assignWork.post = (args: { plan: string | number } | [plan: string | number ] | 
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 const assignWorkForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1062,7 +1062,7 @@ const assignWorkForm = (args: { plan: string | number } | [plan: string | number
 
 /**
 * @see \Domain\Plans\Http\Controllers\AssignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/AssignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work'
 */
 assignWorkForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1074,7 +1074,7 @@ assignWork.form = assignWorkForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 export const reassignWork = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1089,7 +1089,7 @@ reassignWork.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 reassignWork.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1116,7 +1116,7 @@ reassignWork.url = (args: { plan: string | number } | [plan: string | number ] |
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 reassignWork.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1126,7 +1126,7 @@ reassignWork.post = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 const reassignWorkForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1136,7 +1136,7 @@ const reassignWorkForm = (args: { plan: string | number } | [plan: string | numb
 
 /**
 * @see \Domain\Plans\Http\Controllers\ReassignPlanWorkPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ReassignPlanWorkPageController.php:20
 * @route '/plans/{plan}/work/reassign'
 */
 reassignWorkForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1148,7 +1148,7 @@ reassignWork.form = reassignWorkForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 export const finishPlan = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1163,7 +1163,7 @@ finishPlan.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 finishPlan.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1190,7 +1190,7 @@ finishPlan.url = (args: { plan: string | number } | [plan: string | number ] | s
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 finishPlan.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1200,7 +1200,7 @@ finishPlan.post = (args: { plan: string | number } | [plan: string | number ] | 
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 const finishPlanForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1210,7 +1210,7 @@ const finishPlanForm = (args: { plan: string | number } | [plan: string | number
 
 /**
 * @see \Domain\Plans\Http\Controllers\FinishPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/FinishPlanPageController.php:20
 * @route '/plans/{plan}/finish'
 */
 finishPlanForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1222,7 +1222,7 @@ finishPlan.form = finishPlanForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 export const requestReview = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1237,7 +1237,7 @@ requestReview.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 requestReview.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1264,7 +1264,7 @@ requestReview.url = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 requestReview.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1274,7 +1274,7 @@ requestReview.post = (args: { plan: string | number } | [plan: string | number ]
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 const requestReviewForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1284,7 +1284,7 @@ const requestReviewForm = (args: { plan: string | number } | [plan: string | num
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 requestReviewForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1296,7 +1296,7 @@ requestReview.form = requestReviewForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 export const cancelReview = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1311,7 +1311,7 @@ cancelReview.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 cancelReview.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1338,7 +1338,7 @@ cancelReview.url = (args: { plan: string | number } | [plan: string | number ] |
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 cancelReview.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1348,7 +1348,7 @@ cancelReview.post = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 const cancelReviewForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1358,7 +1358,7 @@ const cancelReviewForm = (args: { plan: string | number } | [plan: string | numb
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 cancelReviewForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1370,7 +1370,7 @@ cancelReview.form = cancelReviewForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 export const approveReview = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1385,7 +1385,7 @@ approveReview.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 approveReview.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1412,7 +1412,7 @@ approveReview.url = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 approveReview.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1422,7 +1422,7 @@ approveReview.post = (args: { plan: string | number } | [plan: string | number ]
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 const approveReviewForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1432,7 +1432,7 @@ const approveReviewForm = (args: { plan: string | number } | [plan: string | num
 
 /**
 * @see \Domain\Plans\Http\Controllers\ApprovePlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/ApprovePlanReviewPageController.php:20
 * @route '/plans/{plan}/review/approve'
 */
 approveReviewForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1444,7 +1444,7 @@ approveReview.form = approveReviewForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanChangesPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:17
+* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:20
 * @route '/plans/{plan}/review/changes'
 */
 export const requestChanges = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1459,7 +1459,7 @@ requestChanges.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanChangesPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:17
+* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:20
 * @route '/plans/{plan}/review/changes'
 */
 requestChanges.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1486,7 +1486,7 @@ requestChanges.url = (args: { plan: string | number } | [plan: string | number ]
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanChangesPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:17
+* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:20
 * @route '/plans/{plan}/review/changes'
 */
 requestChanges.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1496,7 +1496,7 @@ requestChanges.post = (args: { plan: string | number } | [plan: string | number 
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanChangesPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:17
+* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:20
 * @route '/plans/{plan}/review/changes'
 */
 const requestChangesForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1506,7 +1506,7 @@ const requestChangesForm = (args: { plan: string | number } | [plan: string | nu
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanChangesPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:17
+* @see domain/Plans/src/Http/Controllers/RequestPlanChangesPageController.php:20
 * @route '/plans/{plan}/review/changes'
 */
 requestChangesForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

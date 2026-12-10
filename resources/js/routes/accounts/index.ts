@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ accounts.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 accounts.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ accounts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 const accountsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const accountsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 accountsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ accountsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\AccountsController::accounts
-* @see Http/Controllers/AccountsController.php:18
+* @see Http/Controllers/AccountsController.php:20
 * @route '/accounts'
 */
 accountsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ accounts.form = accountsForm
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ newMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 newMethod.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ newMethod.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\AccountsController::newMethod
-* @see Http/Controllers/AccountsController.php:23
+* @see Http/Controllers/AccountsController.php:25
 * @route '/accounts/new'
 */
 newMethodForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ newMethod.form = newMethodForm
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 export const renewal = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ renewal.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 renewal.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ renewal.url = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 renewal.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -215,7 +215,7 @@ renewal.get = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 renewal.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -225,7 +225,7 @@ renewal.head = (args: { account: string | number } | [account: string | number ]
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 const renewalForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,7 +235,7 @@ const renewalForm = (args: { account: string | number } | [account: string | num
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 renewalForm.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -245,7 +245,7 @@ renewalForm.get = (args: { account: string | number } | [account: string | numbe
 
 /**
 * @see \App\Http\Controllers\AccountsController::renewal
-* @see Http/Controllers/AccountsController.php:28
+* @see Http/Controllers/AccountsController.php:30
 * @route '/accounts/{account}/sign-in-again'
 */
 renewalForm.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -262,7 +262,7 @@ renewal.form = renewalForm
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 export const skills = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ skills.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 skills.url = (options?: RouteQueryOptions) => {
@@ -286,7 +286,7 @@ skills.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 skills.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -296,7 +296,7 @@ skills.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 skills.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -306,7 +306,7 @@ skills.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 const skillsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -316,7 +316,7 @@ const skillsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 skillsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -326,7 +326,7 @@ skillsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skills
-* @see Http/Controllers/Skills/SkillsController.php:17
+* @see Http/Controllers/Skills/SkillsController.php:19
 * @route '/skills'
 */
 skillsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -343,7 +343,7 @@ skills.form = skillsForm
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 export const skill = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -358,7 +358,7 @@ skill.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 skill.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -385,7 +385,7 @@ skill.url = (args: { skill: string | number } | [skill: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 skill.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -395,7 +395,7 @@ skill.get = (args: { skill: string | number } | [skill: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 skill.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -405,7 +405,7 @@ skill.head = (args: { skill: string | number } | [skill: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 const skillForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -415,7 +415,7 @@ const skillForm = (args: { skill: string | number } | [skill: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 skillForm.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -425,7 +425,7 @@ skillForm.get = (args: { skill: string | number } | [skill: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::skill
-* @see Http/Controllers/Skills/SkillsController.php:22
+* @see Http/Controllers/Skills/SkillsController.php:24
 * @route '/skills/{skill}'
 */
 skillForm.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -442,7 +442,7 @@ skill.form = skillForm
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOnController.php:20
+* @see Http/Controllers/Skills/TurnSkillOnController.php:22
 * @route '/skills/{skill}/on'
 */
 export const skillOn = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -457,7 +457,7 @@ skillOn.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOnController.php:20
+* @see Http/Controllers/Skills/TurnSkillOnController.php:22
 * @route '/skills/{skill}/on'
 */
 skillOn.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -484,7 +484,7 @@ skillOn.url = (args: { skill: string | number } | [skill: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOnController.php:20
+* @see Http/Controllers/Skills/TurnSkillOnController.php:22
 * @route '/skills/{skill}/on'
 */
 skillOn.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -494,7 +494,7 @@ skillOn.post = (args: { skill: string | number } | [skill: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOnController.php:20
+* @see Http/Controllers/Skills/TurnSkillOnController.php:22
 * @route '/skills/{skill}/on'
 */
 const skillOnForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -504,7 +504,7 @@ const skillOnForm = (args: { skill: string | number } | [skill: string | number 
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOnController.php:20
+* @see Http/Controllers/Skills/TurnSkillOnController.php:22
 * @route '/skills/{skill}/on'
 */
 skillOnForm.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -516,7 +516,7 @@ skillOn.form = skillOnForm
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:21
+* @see Http/Controllers/Skills/TurnSkillOffController.php:23
 * @route '/skills/{skill}/off'
 */
 export const skillOff = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -531,7 +531,7 @@ skillOff.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:21
+* @see Http/Controllers/Skills/TurnSkillOffController.php:23
 * @route '/skills/{skill}/off'
 */
 skillOff.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -558,7 +558,7 @@ skillOff.url = (args: { skill: string | number } | [skill: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:21
+* @see Http/Controllers/Skills/TurnSkillOffController.php:23
 * @route '/skills/{skill}/off'
 */
 skillOff.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -568,7 +568,7 @@ skillOff.post = (args: { skill: string | number } | [skill: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:21
+* @see Http/Controllers/Skills/TurnSkillOffController.php:23
 * @route '/skills/{skill}/off'
 */
 const skillOffForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -578,7 +578,7 @@ const skillOffForm = (args: { skill: string | number } | [skill: string | number
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:21
+* @see Http/Controllers/Skills/TurnSkillOffController.php:23
 * @route '/skills/{skill}/off'
 */
 skillOffForm.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -590,7 +590,7 @@ skillOff.form = skillOffForm
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 export const account = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -605,7 +605,7 @@ account.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 account.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -632,7 +632,7 @@ account.url = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 account.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -642,7 +642,7 @@ account.get = (args: { account: string | number } | [account: string | number ] 
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 account.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -652,7 +652,7 @@ account.head = (args: { account: string | number } | [account: string | number ]
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 const accountForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -662,7 +662,7 @@ const accountForm = (args: { account: string | number } | [account: string | num
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 accountForm.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -672,7 +672,7 @@ accountForm.get = (args: { account: string | number } | [account: string | numbe
 
 /**
 * @see \App\Http\Controllers\AccountsController::account
-* @see Http/Controllers/AccountsController.php:33
+* @see Http/Controllers/AccountsController.php:35
 * @route '/accounts/{account}'
 */
 accountForm.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -689,7 +689,7 @@ account.form = accountForm
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see Http/Controllers/SetStartDefaultsController.php:20
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 export const startDefaults = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -704,7 +704,7 @@ startDefaults.definition = {
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see Http/Controllers/SetStartDefaultsController.php:20
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 startDefaults.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -731,7 +731,7 @@ startDefaults.url = (args: { account: string | number } | [account: string | num
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see Http/Controllers/SetStartDefaultsController.php:20
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 startDefaults.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -741,7 +741,7 @@ startDefaults.post = (args: { account: string | number } | [account: string | nu
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see Http/Controllers/SetStartDefaultsController.php:20
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 const startDefaultsForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -751,7 +751,7 @@ const startDefaultsForm = (args: { account: string | number } | [account: string
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see Http/Controllers/SetStartDefaultsController.php:20
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 startDefaultsForm.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -763,7 +763,7 @@ startDefaults.form = startDefaultsForm
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see Http/Controllers/RenameAccountController.php:20
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 export const rename = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -778,7 +778,7 @@ rename.definition = {
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see Http/Controllers/RenameAccountController.php:20
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 rename.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -805,7 +805,7 @@ rename.url = (args: { account: string | number } | [account: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see Http/Controllers/RenameAccountController.php:20
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 rename.patch = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -815,7 +815,7 @@ rename.patch = (args: { account: string | number } | [account: string | number ]
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see Http/Controllers/RenameAccountController.php:20
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 const renameForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -830,7 +830,7 @@ const renameForm = (args: { account: string | number } | [account: string | numb
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see Http/Controllers/RenameAccountController.php:20
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 renameForm.patch = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -847,7 +847,7 @@ rename.form = renameForm
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see Http/Controllers/StartSignInController.php:20
+* @see Http/Controllers/StartSignInController.php:22
 * @route '/accounts/sign-ins'
 */
 export const startSignIn = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -862,7 +862,7 @@ startSignIn.definition = {
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see Http/Controllers/StartSignInController.php:20
+* @see Http/Controllers/StartSignInController.php:22
 * @route '/accounts/sign-ins'
 */
 startSignIn.url = (options?: RouteQueryOptions) => {
@@ -871,7 +871,7 @@ startSignIn.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see Http/Controllers/StartSignInController.php:20
+* @see Http/Controllers/StartSignInController.php:22
 * @route '/accounts/sign-ins'
 */
 startSignIn.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -881,7 +881,7 @@ startSignIn.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see Http/Controllers/StartSignInController.php:20
+* @see Http/Controllers/StartSignInController.php:22
 * @route '/accounts/sign-ins'
 */
 const startSignInForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -891,7 +891,7 @@ const startSignInForm = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 /**
 * @see \App\Http\Controllers\StartSignInController::__invoke
-* @see Http/Controllers/StartSignInController.php:20
+* @see Http/Controllers/StartSignInController.php:22
 * @route '/accounts/sign-ins'
 */
 startSignInForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -903,7 +903,7 @@ startSignIn.form = startSignInForm
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see Http/Controllers/SignInAgainController.php:20
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 export const signInAgain = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -918,7 +918,7 @@ signInAgain.definition = {
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see Http/Controllers/SignInAgainController.php:20
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 signInAgain.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -945,7 +945,7 @@ signInAgain.url = (args: { account: string | number } | [account: string | numbe
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see Http/Controllers/SignInAgainController.php:20
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 signInAgain.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -955,7 +955,7 @@ signInAgain.post = (args: { account: string | number } | [account: string | numb
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see Http/Controllers/SignInAgainController.php:20
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 const signInAgainForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -965,7 +965,7 @@ const signInAgainForm = (args: { account: string | number } | [account: string |
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see Http/Controllers/SignInAgainController.php:20
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 signInAgainForm.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -977,7 +977,7 @@ signInAgain.form = signInAgainForm
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see Http/Controllers/RemoveAccountController.php:19
+* @see Http/Controllers/RemoveAccountController.php:21
 * @route '/accounts/{account}'
 */
 export const remove = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -992,7 +992,7 @@ remove.definition = {
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see Http/Controllers/RemoveAccountController.php:19
+* @see Http/Controllers/RemoveAccountController.php:21
 * @route '/accounts/{account}'
 */
 remove.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1019,7 +1019,7 @@ remove.url = (args: { account: string | number } | [account: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see Http/Controllers/RemoveAccountController.php:19
+* @see Http/Controllers/RemoveAccountController.php:21
 * @route '/accounts/{account}'
 */
 remove.delete = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1029,7 +1029,7 @@ remove.delete = (args: { account: string | number } | [account: string | number 
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see Http/Controllers/RemoveAccountController.php:19
+* @see Http/Controllers/RemoveAccountController.php:21
 * @route '/accounts/{account}'
 */
 const removeForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1044,7 +1044,7 @@ const removeForm = (args: { account: string | number } | [account: string | numb
 
 /**
 * @see \App\Http\Controllers\RemoveAccountController::__invoke
-* @see Http/Controllers/RemoveAccountController.php:19
+* @see Http/Controllers/RemoveAccountController.php:21
 * @route '/accounts/{account}'
 */
 removeForm.delete = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1061,7 +1061,7 @@ remove.form = removeForm
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:17
+* @see Http/Controllers/SignInChallengeController.php:19
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 export const challenge = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1076,7 +1076,7 @@ challenge.definition = {
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:17
+* @see Http/Controllers/SignInChallengeController.php:19
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 challenge.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1103,7 +1103,7 @@ challenge.url = (args: { attempt: string | number } | [attempt: string | number 
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:17
+* @see Http/Controllers/SignInChallengeController.php:19
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 challenge.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1113,7 +1113,7 @@ challenge.post = (args: { attempt: string | number } | [attempt: string | number
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:17
+* @see Http/Controllers/SignInChallengeController.php:19
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 const challengeForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1123,7 +1123,7 @@ const challengeForm = (args: { attempt: string | number } | [attempt: string | n
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:17
+* @see Http/Controllers/SignInChallengeController.php:19
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 challengeForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1135,7 +1135,7 @@ challenge.form = challengeForm
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:22
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 export const submitCode = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1150,7 +1150,7 @@ submitCode.definition = {
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:22
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 submitCode.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1177,7 +1177,7 @@ submitCode.url = (args: { attempt: string | number } | [attempt: string | number
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:22
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 submitCode.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1187,7 +1187,7 @@ submitCode.post = (args: { attempt: string | number } | [attempt: string | numbe
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:22
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 const submitCodeForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1197,7 +1197,7 @@ const submitCodeForm = (args: { attempt: string | number } | [attempt: string | 
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:22
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 submitCodeForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1209,7 +1209,7 @@ submitCode.form = submitCodeForm
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see Http/Controllers/CancelSignInController.php:19
+* @see Http/Controllers/CancelSignInController.php:21
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 export const cancelSignIn = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1224,7 +1224,7 @@ cancelSignIn.definition = {
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see Http/Controllers/CancelSignInController.php:19
+* @see Http/Controllers/CancelSignInController.php:21
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 cancelSignIn.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1251,7 +1251,7 @@ cancelSignIn.url = (args: { attempt: string | number } | [attempt: string | numb
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see Http/Controllers/CancelSignInController.php:19
+* @see Http/Controllers/CancelSignInController.php:21
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 cancelSignIn.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1261,7 +1261,7 @@ cancelSignIn.post = (args: { attempt: string | number } | [attempt: string | num
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see Http/Controllers/CancelSignInController.php:19
+* @see Http/Controllers/CancelSignInController.php:21
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 const cancelSignInForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1271,7 +1271,7 @@ const cancelSignInForm = (args: { attempt: string | number } | [attempt: string 
 
 /**
 * @see \App\Http\Controllers\CancelSignInController::__invoke
-* @see Http/Controllers/CancelSignInController.php:19
+* @see Http/Controllers/CancelSignInController.php:21
 * @route '/accounts/sign-ins/{attempt}/cancel'
 */
 cancelSignInForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1283,7 +1283,7 @@ cancelSignIn.form = cancelSignInForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 export const profiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1298,7 +1298,7 @@ profiles.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 profiles.url = (options?: RouteQueryOptions) => {
@@ -1307,7 +1307,7 @@ profiles.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 profiles.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1317,7 +1317,7 @@ profiles.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 profiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1327,7 +1327,7 @@ profiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 const profilesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1337,7 +1337,7 @@ const profilesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 profilesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1347,7 +1347,7 @@ profilesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profiles
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:17
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:19
 * @route '/accounts/profiles'
 */
 profilesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1364,7 +1364,7 @@ profiles.form = profilesForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 export const profile = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1379,7 +1379,7 @@ profile.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 profile.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1406,7 +1406,7 @@ profile.url = (args: { profile: string | number } | [profile: string | number ] 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 profile.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1416,7 +1416,7 @@ profile.get = (args: { profile: string | number } | [profile: string | number ] 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 profile.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1426,7 +1426,7 @@ profile.head = (args: { profile: string | number } | [profile: string | number ]
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 const profileForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1436,7 +1436,7 @@ const profileForm = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 profileForm.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1446,7 +1446,7 @@ profileForm.get = (args: { profile: string | number } | [profile: string | numbe
 
 /**
 * @see \Domain\Profiles\Http\Controllers\ProfilesController::profile
-* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:22
+* @see domain/Profiles/src/Http/Controllers/ProfilesController.php:24
 * @route '/accounts/profiles/{profile}'
 */
 profileForm.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1463,7 +1463,7 @@ profile.form = profileForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 export const profileStage = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1478,7 +1478,7 @@ profileStage.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 profileStage.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1505,7 +1505,7 @@ profileStage.url = (args: { profile: string | number } | [profile: string | numb
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 profileStage.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1515,7 +1515,7 @@ profileStage.post = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 const profileStageForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1525,7 +1525,7 @@ const profileStageForm = (args: { profile: string | number } | [profile: string 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/SaveProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/save'
 */
 profileStageForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1537,7 +1537,7 @@ profileStage.form = profileStageForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 export const profileApply = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1552,7 +1552,7 @@ profileApply.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 profileApply.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1579,7 +1579,7 @@ profileApply.url = (args: { profile: string | number } | [profile: string | numb
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 profileApply.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1589,7 +1589,7 @@ profileApply.post = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 const profileApplyForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1599,7 +1599,7 @@ const profileApplyForm = (args: { profile: string | number } | [profile: string 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @see domain/Profiles/src/Http/Controllers/Pages/ApplyProfileSettingsController.php:21
 * @route '/accounts/profiles/{profile}/settings/apply'
 */
 profileApplyForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1611,7 +1611,7 @@ profileApply.form = profileApplyForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 export const skillAccess = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1626,7 +1626,7 @@ skillAccess.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 skillAccess.url = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions) => {
@@ -1652,7 +1652,7 @@ skillAccess.url = (args: { skill: string | number, profile: string | number } | 
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 skillAccess.post = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1662,7 +1662,7 @@ skillAccess.post = (args: { skill: string | number, profile: string | number } |
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 const skillAccessForm = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1672,7 +1672,7 @@ const skillAccessForm = (args: { skill: string | number, profile: string | numbe
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:21
+* @see domain/Profiles/src/Http/Controllers/Skills/SetSkillAccessController.php:23
 * @route '/skills/{skill}/profiles/{profile}'
 */
 skillAccessForm.post = (args: { skill: string | number, profile: string | number } | [skill: string | number, profile: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

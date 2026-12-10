@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 const CancelPlanPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelPlanPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 CancelPlanPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelPlanPageController.url = (args: { plan: string | number } | [plan: string 
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 CancelPlanPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelPlanPageController.post = (args: { plan: string | number } | [plan: string
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 const CancelPlanPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelPlanPageControllerForm = (args: { plan: string | number } | [plan: s
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanPageController.php:20
 * @route '/plans/{plan}/cancel'
 */
 CancelPlanPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

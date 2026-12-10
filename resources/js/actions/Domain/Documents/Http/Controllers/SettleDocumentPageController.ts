@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 const SettleDocumentPageController = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SettleDocumentPageController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 SettleDocumentPageController.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SettleDocumentPageController.url = (args: { document: string | number } | [docum
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 SettleDocumentPageController.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SettleDocumentPageController.post = (args: { document: string | number } | [docu
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 const SettleDocumentPageControllerForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SettleDocumentPageControllerForm = (args: { document: string | number } | 
 
 /**
 * @see \Domain\Documents\Http\Controllers\SettleDocumentPageController::__invoke
-* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:17
+* @see domain/Documents/src/Http/Controllers/SettleDocumentPageController.php:20
 * @route '/documents/docs/{document}/settle'
 */
 SettleDocumentPageControllerForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

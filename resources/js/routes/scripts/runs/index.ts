@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
-* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:18
 * @route '/scripts/runs/show'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
-* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:18
 * @route '/scripts/runs/show'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
-* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:18
 * @route '/scripts/runs/show'
 */
 show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
-* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:18
 * @route '/scripts/runs/show'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Domain\Scripts\Http\Controllers\ShowScriptRunController::__invoke
-* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:16
+* @see domain/Scripts/src/Http/Controllers/ShowScriptRunController.php:18
 * @route '/scripts/runs/show'
 */
 showForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

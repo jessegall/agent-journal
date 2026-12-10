@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 const RequestPlanReviewPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RequestPlanReviewPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 RequestPlanReviewPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RequestPlanReviewPageController.url = (args: { plan: string | number } | [plan: 
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 RequestPlanReviewPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RequestPlanReviewPageController.post = (args: { plan: string | number } | [plan:
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 const RequestPlanReviewPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RequestPlanReviewPageControllerForm = (args: { plan: string | number } | [
 
 /**
 * @see \Domain\Plans\Http\Controllers\RequestPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:21
+* @see domain/Plans/src/Http/Controllers/RequestPlanReviewPageController.php:24
 * @route '/plans/{plan}/review'
 */
 RequestPlanReviewPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

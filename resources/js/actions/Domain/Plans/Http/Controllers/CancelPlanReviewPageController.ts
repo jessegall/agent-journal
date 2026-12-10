@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 const CancelPlanReviewPageController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelPlanReviewPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 CancelPlanReviewPageController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelPlanReviewPageController.url = (args: { plan: string | number } | [plan: s
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 CancelPlanReviewPageController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelPlanReviewPageController.post = (args: { plan: string | number } | [plan: 
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 const CancelPlanReviewPageControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelPlanReviewPageControllerForm = (args: { plan: string | number } | [p
 
 /**
 * @see \Domain\Plans\Http\Controllers\CancelPlanReviewPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:17
+* @see domain/Plans/src/Http/Controllers/CancelPlanReviewPageController.php:20
 * @route '/plans/{plan}/review/withdraw'
 */
 CancelPlanReviewPageControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

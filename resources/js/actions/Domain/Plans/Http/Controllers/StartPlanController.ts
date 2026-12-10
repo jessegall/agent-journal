@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 const StartPlanController = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartPlanController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 StartPlanController.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StartPlanController.url = (args: { plan: string | number } | [plan: string | num
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 StartPlanController.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StartPlanController.post = (args: { plan: string | number } | [plan: string | nu
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 const StartPlanControllerForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StartPlanControllerForm = (args: { plan: string | number } | [plan: string
 
 /**
 * @see \Domain\Plans\Http\Controllers\StartPlanController::__invoke
-* @see domain/Plans/src/Http/Controllers/StartPlanController.php:22
+* @see domain/Plans/src/Http/Controllers/StartPlanController.php:24
 * @route '/plans/{plan}/start'
 */
 StartPlanControllerForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

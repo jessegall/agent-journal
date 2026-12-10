@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\StartAgentChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:21
+* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:23
 * @route '/chat/agents'
 */
 const StartAgentChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartAgentChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartAgentChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:21
+* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:23
 * @route '/chat/agents'
 */
 StartAgentChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StartAgentChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartAgentChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:21
+* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:23
 * @route '/chat/agents'
 */
 StartAgentChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ StartAgentChatController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartAgentChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:21
+* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:23
 * @route '/chat/agents'
 */
 const StartAgentChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const StartAgentChatControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartAgentChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:21
+* @see domain/Chat/src/Http/Controllers/StartAgentChatController.php:23
 * @route '/chat/agents'
 */
 StartAgentChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

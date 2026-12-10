@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Sequences\Http\Controllers\ChangeSequenceController::__invoke
-* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:18
+* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:21
 * @route '/sequences/{sequence}'
 */
 const ChangeSequenceController = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -16,7 +16,7 @@ ChangeSequenceController.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\ChangeSequenceController::__invoke
-* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:18
+* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:21
 * @route '/sequences/{sequence}'
 */
 ChangeSequenceController.url = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ChangeSequenceController.url = (args: { sequence: string | number } | [sequence:
 
 /**
 * @see \Domain\Sequences\Http\Controllers\ChangeSequenceController::__invoke
-* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:18
+* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:21
 * @route '/sequences/{sequence}'
 */
 ChangeSequenceController.patch = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -53,7 +53,7 @@ ChangeSequenceController.patch = (args: { sequence: string | number } | [sequenc
 
 /**
 * @see \Domain\Sequences\Http\Controllers\ChangeSequenceController::__invoke
-* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:18
+* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:21
 * @route '/sequences/{sequence}'
 */
 const ChangeSequenceControllerForm = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const ChangeSequenceControllerForm = (args: { sequence: string | number } | [seq
 
 /**
 * @see \Domain\Sequences\Http\Controllers\ChangeSequenceController::__invoke
-* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:18
+* @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:21
 * @route '/sequences/{sequence}'
 */
 ChangeSequenceControllerForm.patch = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

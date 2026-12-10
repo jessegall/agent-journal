@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:20
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 const RemoveScriptEditorController = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RemoveScriptEditorController.definition = {
 
 /**
 * @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:20
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 RemoveScriptEditorController.url = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ RemoveScriptEditorController.url = (args: { profile: string | number, placement:
 
 /**
 * @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:20
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 RemoveScriptEditorController.post = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ RemoveScriptEditorController.post = (args: { profile: string | number, placement
 
 /**
 * @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:20
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 const RemoveScriptEditorControllerForm = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const RemoveScriptEditorControllerForm = (args: { profile: string | number, plac
 
 /**
 * @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:20
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 RemoveScriptEditorControllerForm.post = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
