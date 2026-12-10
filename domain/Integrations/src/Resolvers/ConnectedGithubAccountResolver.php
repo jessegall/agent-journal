@@ -29,7 +29,11 @@ final class ConnectedGithubAccountResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly IntegrationAccountResolver $account, private readonly ProviderAccountSelection $page,
+        private readonly IntegrationAccountResolver $account,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProviderAccountSelection $page,
 
     ) {}
 

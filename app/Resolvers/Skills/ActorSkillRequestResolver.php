@@ -28,7 +28,11 @@ final class ActorSkillRequestResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly SkillRequestResolver $request, private readonly ActorRequestSelection $page,
+        private readonly SkillRequestResolver $request,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorRequestSelection $page,
 
     ) {}
 

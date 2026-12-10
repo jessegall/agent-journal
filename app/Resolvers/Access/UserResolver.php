@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Access\Concerns\UserResolverIdeSupport;
 use App\Resolvers\Access\Scopes\UserResolverScopes;
 use App\Support\Resolver\ModelResolver;

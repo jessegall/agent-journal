@@ -27,7 +27,11 @@ final class NumberedReportResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly ReportResolver $reports, private readonly ReportNumberSelection $page,
+        private readonly ReportResolver $reports,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ReportNumberSelection $page,
 
     ) {}
 

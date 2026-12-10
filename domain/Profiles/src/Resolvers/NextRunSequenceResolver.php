@@ -29,7 +29,11 @@ final class NextRunSequenceResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ProfileRunResolver $run, private readonly ProfileTriggerSelection $page,
+        private readonly ProfileRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProfileTriggerSelection $page,
 
     ) {}
 

@@ -23,8 +23,6 @@ use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
 
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler

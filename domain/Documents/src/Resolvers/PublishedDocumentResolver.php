@@ -26,7 +26,11 @@ final class PublishedDocumentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Load('currentRevision')]
-        private readonly DocumentResolver $document, private readonly DocumentReferenceSelection $page,
+        private readonly DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly DocumentReferenceSelection $page,
 
     ) {}
 

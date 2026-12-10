@@ -28,7 +28,11 @@ final class TypedLinkResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly LinkResolver $links, private readonly RecordTypeSelection $page,
+        private readonly LinkResolver $links,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordTypeSelection $page,
 
     ) {}
 

@@ -28,7 +28,11 @@ final class MessageWindowInboxResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly InboxResolver $inboxes, private readonly TimeWindowSelection $page,
+        private readonly InboxResolver $inboxes,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly TimeWindowSelection $page,
 
     ) {}
 

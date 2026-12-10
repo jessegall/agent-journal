@@ -28,7 +28,11 @@ final class ShareListPageResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly ShareResolver $shares, private readonly ShareFilterSelection $page,
+        private readonly ShareResolver $shares,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ShareFilterSelection $page,
 
     ) {}
 

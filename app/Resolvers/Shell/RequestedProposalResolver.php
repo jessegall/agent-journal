@@ -29,7 +29,11 @@ final class RequestedProposalResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly RuleProposalResolver $proposal, private readonly ProposalRequestSelection $page,
+        private readonly RuleProposalResolver $proposal,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProposalRequestSelection $page,
 
     ) {}
 

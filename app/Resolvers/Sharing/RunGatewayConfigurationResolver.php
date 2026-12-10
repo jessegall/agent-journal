@@ -28,7 +28,11 @@ final class RunGatewayConfigurationResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('runningEndpoints')]
-        private readonly ShareGatewayConfigurationResolver $configurations, private readonly SupervisorRunSelection $page,
+        private readonly ShareGatewayConfigurationResolver $configurations,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly SupervisorRunSelection $page,
 
     ) {}
 

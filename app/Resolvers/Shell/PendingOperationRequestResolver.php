@@ -27,7 +27,11 @@ final class PendingOperationRequestResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ShellRequestResolver $request, private readonly OperationSelection $page,
+        private readonly ShellRequestResolver $request,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly OperationSelection $page,
 
     ) {}
 

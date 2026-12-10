@@ -28,7 +28,11 @@ final class LatestGithubImportResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly GithubImportResolver $import, private readonly ActorSelection $page,
+        private readonly GithubImportResolver $import,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorSelection $page,
 
     ) {}
 

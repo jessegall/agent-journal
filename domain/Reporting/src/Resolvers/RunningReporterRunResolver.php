@@ -28,7 +28,11 @@ final class RunningReporterRunResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ReporterRunResolver $run, private readonly ActorSelection $page,
+        private readonly ReporterRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorSelection $page,
 
     ) {}
 

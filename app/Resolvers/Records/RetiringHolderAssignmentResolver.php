@@ -29,7 +29,11 @@ final class RetiringHolderAssignmentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Lock]
-        private readonly AssignmentRecordResolver $records, private readonly AssigneeSelection $page,
+        private readonly AssignmentRecordResolver $records,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AssigneeSelection $page,
 
     ) {}
 

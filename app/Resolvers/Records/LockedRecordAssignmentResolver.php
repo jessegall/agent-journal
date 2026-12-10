@@ -29,7 +29,11 @@ final class LockedRecordAssignmentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock]
-        private readonly AssignmentRecordResolver $record, private readonly IdentitySelection $page,
+        private readonly AssignmentRecordResolver $record,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly IdentitySelection $page,
 
     ) {}
 

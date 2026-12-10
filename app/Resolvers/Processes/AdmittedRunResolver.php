@@ -28,7 +28,11 @@ final class AdmittedRunResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ProcessRunResolver $run, private readonly ActorRequestSelection $page,
+        private readonly ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorRequestSelection $page,
 
     ) {}
 
