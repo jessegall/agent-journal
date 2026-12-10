@@ -7,6 +7,7 @@ namespace Domain\Rules;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\CreateRule\CreateRuleHandler;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
@@ -73,6 +74,11 @@ final readonly class RulesDomain implements Domain
     public function recordTypes(): array
     {
         return ['rule' => Rule::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new RuleSearch();
     }
 
     // ----------[ Reads ]----------

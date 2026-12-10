@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace EngineTests\Fixtures;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\NothingToSearch;
 
 /**
  * The engine's own test domain: shelves and their books.
@@ -53,5 +55,10 @@ final readonly class TestDomain implements Domain
     public function recordTypes(): array
     {
         return ['shelf' => Shelf::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new NothingToSearch();
     }
 }

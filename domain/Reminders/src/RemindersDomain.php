@@ -7,6 +7,7 @@ namespace Domain\Reminders;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderHandler;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
@@ -73,6 +74,11 @@ final readonly class RemindersDomain implements Domain
     public function recordTypes(): array
     {
         return ['reminder' => Reminder::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new ReminderSearch();
     }
 
     // ----------[ Reads ]----------

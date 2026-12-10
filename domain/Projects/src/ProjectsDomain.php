@@ -7,6 +7,7 @@ namespace Domain\Projects;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectHandler;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -73,6 +74,11 @@ final readonly class ProjectsDomain implements Domain
     public function recordTypes(): array
     {
         return ['project' => Project::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new ProjectSearch();
     }
 
     // ----------[ Reads ]----------

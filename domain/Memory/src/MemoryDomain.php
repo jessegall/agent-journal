@@ -7,6 +7,7 @@ namespace Domain\Memory;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryHandler;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
@@ -73,6 +74,11 @@ final readonly class MemoryDomain implements Domain
     public function recordTypes(): array
     {
         return ['memory' => Memory::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new MemorySearch();
     }
 
     // ----------[ Reads ]----------

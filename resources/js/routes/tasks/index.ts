@@ -1,0 +1,187 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+index.definition = {
+    methods: ["get","head"],
+    url: '/tasks',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TasksIndexPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TasksIndexPage.php:30
+* @route '/tasks'
+*/
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+index.form = indexForm
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+export const show = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+show.definition = {
+    methods: ["get","head"],
+    url: '/tasks/{task}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+show.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return show.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+show.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+show.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+const showForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+showForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Pages\TaskShowPage::__invoke
+* @see domain/Tasks/src/Http/Pages/TaskShowPage.php:30
+* @route '/tasks/{task}'
+*/
+showForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+show.form = showForm
+
+const tasks = {
+    index: Object.assign(index, index),
+    show: Object.assign(show, show),
+}
+
+export default tasks

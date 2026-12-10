@@ -7,6 +7,7 @@ namespace Domain\Skills;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\CreateSkill\CreateSkillHandler;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
@@ -73,6 +74,11 @@ final readonly class SkillsDomain implements Domain
     public function recordTypes(): array
     {
         return ['skill' => Skill::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new SkillSearch();
     }
 
     // ----------[ Reads ]----------

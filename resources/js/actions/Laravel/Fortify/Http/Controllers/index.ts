@@ -1,4 +1,3 @@
-import AuthenticatedSessionController from './AuthenticatedSessionController'
 import ConfirmedPasswordStatusController from './ConfirmedPasswordStatusController'
 import ConfirmablePasswordController from './ConfirmablePasswordController'
 import TwoFactorAuthenticatedSessionController from './TwoFactorAuthenticatedSessionController'
@@ -9,7 +8,6 @@ import TwoFactorSecretKeyController from './TwoFactorSecretKeyController'
 import RecoveryCodeController from './RecoveryCodeController'
 
 const Controllers = {
-    AuthenticatedSessionController: Object.assign(AuthenticatedSessionController, AuthenticatedSessionController),
     ConfirmedPasswordStatusController: Object.assign(ConfirmedPasswordStatusController, ConfirmedPasswordStatusController),
     ConfirmablePasswordController: Object.assign(ConfirmablePasswordController, ConfirmablePasswordController),
     TwoFactorAuthenticatedSessionController: Object.assign(TwoFactorAuthenticatedSessionController, TwoFactorAuthenticatedSessionController),

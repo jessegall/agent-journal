@@ -6,6 +6,7 @@ namespace App\Engine\Domains\Contracts;
 
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\RootModel;
+use App\Engine\Search\Contracts\SearchProvider;
 
 /**
  * A domain built on the engine: the one class another domain, a page, a listener or a tool touches. It lists by hand
@@ -59,4 +60,9 @@ interface Domain
      * @return array<string, class-string<RootModel>>
      */
     public function recordTypes(): array;
+
+    /**
+     * What finds the domain's records that hold some words.
+     */
+    public function searchProvider(): SearchProvider;
 }

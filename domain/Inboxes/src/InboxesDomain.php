@@ -7,6 +7,7 @@ namespace Domain\Inboxes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberHandler;
 use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -118,6 +119,11 @@ final readonly class InboxesDomain implements Domain
     public function recordTypes(): array
     {
         return ['inbox' => Inbox::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new InboxSearch();
     }
 
     // ----------[ Reads ]----------

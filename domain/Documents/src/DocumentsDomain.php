@@ -7,6 +7,7 @@ namespace Domain\Documents;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentHandler;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
@@ -73,6 +74,11 @@ final readonly class DocumentsDomain implements Domain
     public function recordTypes(): array
     {
         return ['document' => Document::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new DocumentSearch();
     }
 
     // ----------[ Reads ]----------

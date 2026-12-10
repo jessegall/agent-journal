@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects;
+
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\SearchHit;
+use Domain\Projects\Models\Project;
+
+/**
+ * Finds the project records whose name holds the words.
+ */
+final readonly class ProjectSearch implements SearchProvider
+{
+    public function search(string $words, int $limit): array
+    {
+        $projectRecords = Project::query()->matching($words)->limit($limit)->get();
+
+        return array_values($projectRecords->map(self::hitOf(...))->all());
+    }
+
+    private static function hitOf(Project $project): SearchHit
+    {
+        return new SearchHit(RecordReference::of($project), "#{$project->number} {$project->name}", '');
+    }
+}

@@ -198,4 +198,13 @@ final class Plan extends RootModel
     {
         $query->whereHas('phaseTasks', static fn (Builder $places) => $places->where('task_id', $taskId));
     }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $words): void
+    {
+        $query->whereLike('title', '%'.$words.'%');
+    }
 }

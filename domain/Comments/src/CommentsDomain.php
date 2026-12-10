@@ -7,6 +7,7 @@ namespace Domain\Comments;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentHandler;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -73,6 +74,11 @@ final readonly class CommentsDomain implements Domain
     public function recordTypes(): array
     {
         return ['comment' => Comment::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new CommentSearch();
     }
 
     // ----------[ Reads ]----------

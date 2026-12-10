@@ -7,6 +7,7 @@ namespace Domain\Tasks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskHandler;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -82,6 +83,11 @@ final readonly class TasksDomain implements Domain
     public function recordTypes(): array
     {
         return ['task' => Task::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new TaskSearch();
     }
 
     // ----------[ Reads ]----------

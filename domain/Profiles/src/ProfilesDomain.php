@@ -7,6 +7,7 @@ namespace Domain\Profiles;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileHandler;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
@@ -73,6 +74,11 @@ final readonly class ProfilesDomain implements Domain
     public function recordTypes(): array
     {
         return ['profile' => Profile::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new ProfileSearch();
     }
 
     // ----------[ Reads ]----------

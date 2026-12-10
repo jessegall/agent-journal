@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\SearchTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 
@@ -24,6 +25,7 @@ final class JournalServer extends Server
     private const array ENGINE_TOOLS = [
         CreateLinkTool::class,
         DeleteLinkTool::class,
+        SearchTool::class,
     ];
 
     protected string $name = 'Agent Journal';

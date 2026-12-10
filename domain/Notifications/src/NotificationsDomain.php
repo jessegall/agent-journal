@@ -7,6 +7,7 @@ namespace Domain\Notifications;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationHandler;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
@@ -73,6 +74,11 @@ final readonly class NotificationsDomain implements Domain
     public function recordTypes(): array
     {
         return ['notification' => Notification::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new NotificationSearch();
     }
 
     // ----------[ Reads ]----------

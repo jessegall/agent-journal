@@ -152,4 +152,13 @@ final class Inbox extends RootModel
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
     }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $words): void
+    {
+        $query->whereLike('label', '%'.$words.'%');
+    }
 }

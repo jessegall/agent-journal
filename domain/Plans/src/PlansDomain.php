@@ -7,6 +7,7 @@ namespace Domain\Plans;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskHandler;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
@@ -101,6 +102,11 @@ final readonly class PlansDomain implements Domain
     public function recordTypes(): array
     {
         return ['plan' => Plan::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new PlanSearch();
     }
 
     // ----------[ Reads ]----------

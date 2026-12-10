@@ -143,4 +143,13 @@ final class Memory extends RootModel
     {
         $query->orderByDesc('number');
     }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $words): void
+    {
+        $query->whereLike('text', '%'.$words.'%');
+    }
 }

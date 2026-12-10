@@ -7,6 +7,8 @@ namespace Domain\Actors;
 use App\Engine\Actors\Contracts\Actor as ActorContract;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\NothingToSearch;
 use Domain\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Actors\Commands\CreateActor\CreateActorHandler;
 use Domain\Actors\Models\Actor;
@@ -77,5 +79,10 @@ final readonly class ActorsDomain implements Domain
     public function create(ActorContract $actor): ActorResource
     {
         return $this->commands->dispatch(new CreateActorCommand($actor->getKey()));
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new NothingToSearch();
     }
 }

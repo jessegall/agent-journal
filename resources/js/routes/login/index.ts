@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
-* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:58
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:20
 * @route '/login'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -15,8 +15,8 @@ store.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:58
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:20
 * @route '/login'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ store.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:58
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:20
 * @route '/login'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -34,8 +34,8 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:58
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:20
 * @route '/login'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -44,8 +44,8 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 })
 
 /**
-* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:58
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:20
 * @route '/login'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -54,9 +54,3 @@ storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 })
 
 store.form = storeForm
-
-const login = {
-    store: Object.assign(store, store),
-}
-
-export default login

@@ -7,6 +7,7 @@ namespace Domain\Agents;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Agents\Commands\CreateAgent\CreateAgentHandler;
@@ -74,6 +75,11 @@ final readonly class AgentsDomain implements Domain
     public function recordTypes(): array
     {
         return ['agent' => Agent::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new AgentSearch();
     }
 
     // ----------[ Reads ]----------

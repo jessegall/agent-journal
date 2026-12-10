@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills;
+
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\SearchHit;
+use Domain\Skills\Models\Skill;
+
+/**
+ * Finds the skill records whose name holds the words.
+ */
+final readonly class SkillSearch implements SearchProvider
+{
+    public function search(string $words, int $limit): array
+    {
+        $skillRecords = Skill::query()->matching($words)->limit($limit)->get();
+
+        return array_values($skillRecords->map(self::hitOf(...))->all());
+    }
+
+    private static function hitOf(Skill $skill): SearchHit
+    {
+        return new SearchHit(RecordReference::of($skill), "#{$skill->number} {$skill->name}", '');
+    }
+}

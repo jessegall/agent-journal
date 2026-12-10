@@ -7,6 +7,7 @@ namespace Domain\Questions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Search\Contracts\SearchProvider;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionHandler;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -73,6 +74,11 @@ final readonly class QuestionsDomain implements Domain
     public function recordTypes(): array
     {
         return ['question' => Question::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new QuestionSearch();
     }
 
     // ----------[ Reads ]----------

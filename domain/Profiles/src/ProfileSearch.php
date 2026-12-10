@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles;
+
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\SearchHit;
+use Domain\Profiles\Models\Profile;
+
+/**
+ * Finds the profile records whose name holds the words.
+ */
+final readonly class ProfileSearch implements SearchProvider
+{
+    public function search(string $words, int $limit): array
+    {
+        $profileRecords = Profile::query()->matching($words)->limit($limit)->get();
+
+        return array_values($profileRecords->map(self::hitOf(...))->all());
+    }
+
+    private static function hitOf(Profile $profile): SearchHit
+    {
+        return new SearchHit(RecordReference::of($profile), "#{$profile->number} {$profile->name}", '');
+    }
+}
