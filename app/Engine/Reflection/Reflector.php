@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use Error;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
 use App\Engine\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -133,13 +134,25 @@ final class Reflector implements ReflectorContract
 
     /**
      * Whether any autoloader can load a class, interface, trait or enum of this name; nothing is stored for a name that
-     * does not load.
+     * does not load. A type whose parent, interface or trait no longer exists does not load either.
      *
      * @phpstan-assert-if-true class-string $name
      */
     public static function exists(string $name): bool
     {
-        return self::isExistingClass($name) || interface_exists($name) || trait_exists($name);
+        try {
+            return self::isExistingClass($name) || interface_exists($name) || trait_exists($name);
+        } catch (Error $failure) {
+            return self::isMissingType($failure) ? false : throw $failure;
+        }
+    }
+
+    /**
+     * Whether loading a type failed because a type it names does not exist.
+     */
+    private static function isMissingType(Error $failure): bool
+    {
+        return preg_match('/^(Class|Interface|Trait|Enum) "[^"]+" not found$/', $failure->getMessage()) === 1;
     }
 
     /**

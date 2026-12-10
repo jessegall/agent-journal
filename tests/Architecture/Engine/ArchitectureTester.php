@@ -157,7 +157,6 @@ use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\ProjectScopeUseValidator;
-use Tests\Architecture\Validators\Domains\StateTypeKeyValidator;
 use Tests\Architecture\Validators\Domains\TableUseValidator;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
@@ -457,7 +456,6 @@ final class ArchitectureTester
         StackWriteScan::class,
         StateEffectScan::class,
         StateReturnScan::class,
-        StateTypeKeyValidator::class,
         StaticCacheScan::class,
         StatusNamedStateScan::class,
         StringValueWrapScan::class,

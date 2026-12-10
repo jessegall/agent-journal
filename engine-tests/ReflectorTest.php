@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EngineTests;
+
+use App\Engine\Reflection\Reflector;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use EngineTests\Fixtures\Book;
+use EngineTests\Fixtures\OrphanedChild;
+
+#[EngineTest(Reflector::class)]
+final class ReflectorTest extends EngineTestCase
+{
+    public function test_a_class_that_loads_exists(): void
+    {
+        $this->assertTrue(Reflector::exists(Book::class));
+    }
+
+    public function test_a_class_whose_parent_is_gone_does_not_exist(): void
+    {
+        $this->assertFalse(Reflector::exists(OrphanedChild::class));
+    }
+
+    public function test_a_name_no_file_declares_does_not_exist(): void
+    {
+        $this->assertFalse(Reflector::exists('EngineTests\Fixtures\NoSuchClass'));
+    }
+}
