@@ -22,7 +22,9 @@ final class CommentShowPageTest extends EngineTestCase
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('comments/Index')
             ->where('selectedKey', $comment->id)
-            ->where('target.text', 'This needs a test.'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.title', "Comment {$comment->number}")
+            ->where('reader.body', 'This needs a test.'));
     }
 
     public function test_an_unknown_comment_is_not_found(): void

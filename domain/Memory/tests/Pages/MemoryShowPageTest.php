@@ -22,7 +22,9 @@ final class MemoryShowPageTest extends EngineTestCase
         $this->get("/memories/{$memory->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('memories/Index')
             ->where('selectedKey', $memory->id)
-            ->where('target.text', 'Run only the domain tests.'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.fields.1.value', '9')
+            ->where('reader.body', 'Run only the domain tests.'));
     }
 
     public function test_an_unknown_memory_is_not_found(): void

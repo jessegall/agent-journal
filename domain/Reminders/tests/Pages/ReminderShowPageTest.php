@@ -23,7 +23,8 @@ final class ReminderShowPageTest extends EngineTestCase
         $this->get("/reminders/{$reminder->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('reminders/Index')
             ->where('selectedKey', $reminder->id)
-            ->where('target.title', 'Check the release'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Check the release'));
     }
 
     public function test_an_unknown_reminder_is_not_found(): void

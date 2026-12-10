@@ -22,7 +22,9 @@ final class QuestionShowPageTest extends EngineTestCase
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('questions/Index')
             ->where('selectedKey', $question->id)
-            ->where('target.title', 'Which database?'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Which database?')
+            ->where('reader.body', 'Postgres or SQLite.'));
     }
 
     public function test_an_unknown_question_is_not_found(): void

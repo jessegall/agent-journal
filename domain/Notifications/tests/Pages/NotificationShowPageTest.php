@@ -22,7 +22,9 @@ final class NotificationShowPageTest extends EngineTestCase
         $this->get("/notifications/{$notification->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('notifications/Index')
             ->where('selectedKey', $notification->id)
-            ->where('target.title', 'Task 12 is done'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Task 12 is done')
+            ->where('reader.body', 'The worker finished it.'));
     }
 
     public function test_an_unknown_notification_is_not_found(): void

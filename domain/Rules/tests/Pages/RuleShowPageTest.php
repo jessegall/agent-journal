@@ -22,7 +22,8 @@ final class RuleShowPageTest extends EngineTestCase
         $this->get("/rules/{$rule->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('rules/Index')
             ->where('selectedKey', $rule->id)
-            ->where('target.text', 'Write plain English.'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.body', 'Write plain English.'));
     }
 
     public function test_an_unknown_rule_is_not_found(): void

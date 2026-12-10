@@ -24,9 +24,10 @@ final class TaskShowPageTest extends EngineTestCase
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('tasks/Index')
             ->where('selectedKey', $task->id)
-            ->where('target.title', 'Fix the socket')
-            ->has('logs', 1)
-            ->where('logs.0.text', 'Started.'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Fix the socket')
+            ->where('reader.body', 'It drops.')
+            ->where('reader.sections.0.lines.0.text', 'Started.'));
     }
 
     public function test_an_unknown_task_is_not_found(): void

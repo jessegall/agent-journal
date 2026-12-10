@@ -22,7 +22,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('projects/Index')
             ->where('selectedKey', $project->id)
-            ->where('target.name', 'Agent journal'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Agent journal')
+            ->where('reader.fields.0.value', '/Users/someone/projects/agent-journal'));
     }
 
     public function test_an_unknown_project_is_not_found(): void

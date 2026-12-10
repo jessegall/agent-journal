@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
+import Button from "@components/button/Button.vue";
+import Textarea from "@components/form/Textarea.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import WriteChatMessageController from "@/actions/Domain/Chat/Http/Controllers/WriteChatMessageController";
 
@@ -17,8 +19,8 @@ const props = defineProps<{
     composer?: { placeholder: string; send: string };
 }>();
 
-const MARK_LOOK = "text-xs italic text-gray-500";
-const MESSAGE_LOOK = "whitespace-pre-wrap rounded bg-gray-100 px-3 py-2";
+const MARK_LOOK = "text-badge italic text-text-3";
+const MESSAGE_LOOK = "whitespace-pre-wrap rounded-md bg-raised px-3 py-2 text-body text-text";
 
 const form = useForm({ body: "" });
 
@@ -41,18 +43,18 @@ function writeMessage(): void {
                         <li :class="entry.type === 'mark' ? MARK_LOOK : MESSAGE_LOOK">{{ entry.text }}</li>
                     </template>
                 </ol>
-                <form class="flex gap-2 border-t border-gray-200 p-3" @submit.prevent="writeMessage">
-                    <textarea
+                <form class="flex items-end gap-2 border-t border-line p-3" @submit.prevent="writeMessage">
+                    <Textarea
                         v-model="form.body"
                         name="body"
-                        rows="2"
-                        class="flex-1 rounded border border-gray-300 p-2"
+                        :rows="2"
+                        bare
+                        text="body"
+                        class="flex-1"
                         :placeholder="composer.placeholder"
                         @keydown.enter.exact.prevent="writeMessage"
                     />
-                    <button type="submit" class="rounded bg-gray-900 px-4 text-white" :disabled="form.processing">
-                        {{ composer.send }}
-                    </button>
+                    <Button type="submit" variant="primary" :pending="form.processing">{{ composer.send }}</Button>
                 </form>
             </div>
         </template>

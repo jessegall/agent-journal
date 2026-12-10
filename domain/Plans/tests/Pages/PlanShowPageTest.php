@@ -30,9 +30,11 @@ final class PlanShowPageTest extends EngineTestCase
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plans/Index')
             ->where('selectedKey', $plan->id)
-            ->where('target.title', 'Ship it')
-            ->has('phases', 1)
-            ->where('phases.0.taskIds', [$task->id]));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Ship it')
+            ->where('reader.body', 'Release 6.')
+            ->has('reader.sections.0.lines', 1)
+            ->where('reader.sections.0.lines.0.text', 'Build'));
     }
 
     private function plan(): PlanResource

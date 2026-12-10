@@ -22,7 +22,10 @@ final class DocumentShowPageTest extends EngineTestCase
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('documents/Index')
             ->where('selectedKey', $document->id)
-            ->where('target.title', 'Domain blueprint'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.title', "Document {$document->number}")
+            ->where('reader.subtitle', 'Domain blueprint')
+            ->where('reader.body', '# Domain blueprint'));
     }
 
     public function test_an_unknown_document_is_not_found(): void

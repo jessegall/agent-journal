@@ -25,8 +25,9 @@ final class AgentShowPageTest extends EngineTestCase
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('agents/Index')
             ->where('selectedKey', $agent->id)
-            ->where('target.name', 'Ada')
-            ->where('target.number', $agent->number));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.title', "Agent {$agent->number}")
+            ->where('reader.subtitle', 'Ada'));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

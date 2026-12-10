@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+
+/**
+ * A titled part of a record a reader shows, made of lines, such as a task's log.
+ */
+final class ReaderSectionData extends Data
+{
+    /**
+     * @param  list<ReaderLineData>  $lines
+     */
+    public function __construct(
+        public readonly string $title,
+        #[DataCollectionOf(ReaderLineData::class)]
+        public readonly array $lines,
+    ) {}
+}

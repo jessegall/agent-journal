@@ -12,6 +12,7 @@ use App\Http\Data\ListResultsData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\RecordReaderData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -32,6 +33,8 @@ abstract class ListPageLayout
 {
     private const int PAGE_SIZE = 50;
 
+    private const string RECORD_READER_PATH = 'components/reader/RecordReader';
+
     /**
      * Renders one page of the list with its items, pager and frame.
      */
@@ -42,12 +45,17 @@ abstract class ListPageLayout
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
+        $reader = $this->reader($request);
         $props = [
             'results' => new ListResultsData($items, $pager, $total, $total === 0),
-            'frame' => $this->frame(),
+            'frame' => $this->frame($reader),
             'filters' => ListFiltersData::unfiltered($this->listHref()),
             'selectedKey' => $this->selectedKey($request),
         ];
+
+        foreach ($reader as $shown) {
+            $props['reader'] = $shown;
+        }
 
         return $inertia->render($this->component(), [...$props, ...$this->props($request)]);
     }
@@ -105,6 +113,16 @@ abstract class ListPageLayout
     }
 
     /**
+     * The record shown beside the list, drawn by the library's record reader; none for the list alone.
+     *
+     * @return Option<RecordReaderData>
+     */
+    protected function reader(Request $request): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The page's own props, beside the list's.
      *
      * @return array<string, mixed>
@@ -115,11 +133,14 @@ abstract class ListPageLayout
     }
 
     /**
-     * Gives the frame of the list: its title, actions and slot.
+     * Gives the frame of the list: its title, actions and slot, the library's record reader when a record is shown.
+     *
+     * @param  Option<RecordReaderData>  $reader
      */
-    private function frame(): ListFrameData
+    private function frame(Option $reader): ListFrameData
     {
-        $slot = $this->slotComponent()->getOrCall(Optional::create(...));
+        $recordReader = $reader->map(self::recordReaderComponent(...));
+        $slot = $this->slotComponent()->orElse($recordReader)->getOrCall(Optional::create(...));
 
         return new ListFrameData(
             $this->title(),
@@ -132,5 +153,13 @@ abstract class ListPageLayout
             $slot,
             [],
         );
+    }
+
+    /**
+     * The library's component that draws a record reader.
+     */
+    private static function recordReaderComponent(): PageComponentData
+    {
+        return new PageComponentData(null, self::RECORD_READER_PATH);
     }
 }

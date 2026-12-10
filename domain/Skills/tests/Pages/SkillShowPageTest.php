@@ -22,7 +22,10 @@ final class SkillShowPageTest extends EngineTestCase
         $this->get("/skills/{$skill->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('skills/Index')
             ->where('selectedKey', $skill->id)
-            ->where('target.name', 'Messages'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Messages')
+            ->where('reader.fields.0.value', 'Read before answering messages.')
+            ->where('reader.body', '# Messages'));
     }
 
     public function test_an_unknown_skill_is_not_found(): void

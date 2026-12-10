@@ -26,9 +26,11 @@ final class InboxShowPageTest extends EngineTestCase
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')
             ->where('selectedKey', $inbox->id)
-            ->where('target.label', 'Team')
-            ->has('messages', 2)
-            ->where('messages.0.body', 'Second'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.title', 'Team')
+            ->has('reader.sections.0.lines', 2)
+            ->where('reader.sections.0.lines.0.text', 'Second')
+            ->has('reader.sections.1.lines', 1));
         $this->assertDatabaseCount('message_readers', 0);
     }
 

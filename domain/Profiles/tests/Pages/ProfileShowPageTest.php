@@ -22,7 +22,10 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('profiles/Index')
             ->where('selectedKey', $profile->id)
-            ->where('target.name', 'Worker'));
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.subtitle', 'Worker')
+            ->where('reader.fields.0.value', 'claude')
+            ->where('reader.body', 'Write the code the task asks for.'));
     }
 
     public function test_an_unknown_profile_is_not_found(): void
