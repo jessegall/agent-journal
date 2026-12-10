@@ -7,7 +7,6 @@ namespace Tests\Architecture\Support;
 use App\Support\CommandRegistry;
 use Illuminate\Container\Container;
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 use App\Entity;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
@@ -263,7 +262,7 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
                 $throughTargets = array_merge([], ...array_map(self::targetInterfacesOf(...), $interfaces));
                 $foreign = [];
 
-                $bases = [Entity::class, CommandEntity::class];
+                $bases = [Entity::class];
 
                 foreach (array_diff($names, $throughTargets, $bases) as $name) {
                     $isEntity = str_ends_with($name, 'Entity') && ! str_starts_with($name, $subject.'\\');

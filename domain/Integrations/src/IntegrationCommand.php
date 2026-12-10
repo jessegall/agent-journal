@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Integrations domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class IntegrationCommand extends Command implements CommandEntity, IntegrationEntity {}
+abstract readonly class IntegrationCommand extends Command implements IntegrationEntity {}

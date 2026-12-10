@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Actors domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ActorCommand extends Command implements ActorEntity, CommandEntity {}
+abstract readonly class ActorCommand extends Command implements ActorEntity {}

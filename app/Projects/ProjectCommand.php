@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Projects domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ProjectCommand extends Command implements CommandEntity, ProjectEntity {}
+abstract readonly class ProjectCommand extends Command implements ProjectEntity {}

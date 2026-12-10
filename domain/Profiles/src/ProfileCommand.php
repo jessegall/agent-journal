@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Profiles domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ProfileCommand extends Command implements CommandEntity, ProfileEntity {}
+abstract readonly class ProfileCommand extends Command implements ProfileEntity {}
