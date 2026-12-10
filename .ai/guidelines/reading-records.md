@@ -55,8 +55,11 @@ $requests = $this->requests->ofProject($projectId)->createdAfter($since)->newest
 
 ## Narrowings
 
-`php tools/refactor resolver-scopes --apply` writes every narrowing of a resolver from its model; nothing else is in a
-resolver.
+`ModelResolver` answers every narrowing from the resolver's model at run time. `php tools/refactor resolver-methods
+--apply` writes each resolver's `modelClass()`, its typed `one`, `option` and `collection`, and an `@method` line for
+`byId`, `byIds`, `locked`, `ignoringMissing` and every narrowing, typed with the resolver's own class so the editor
+keeps its template. Run it after adding or changing a model scope or relation; nothing else is in a resolver, and no
+trait.
 
 - `byId($id)` and `byIds($ids)` on every resolver: the record the command names.
 - Relations to another root model: `of<Relation>($id)` for a belongsTo, the model holding the key

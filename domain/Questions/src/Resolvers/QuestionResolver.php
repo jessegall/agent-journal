@@ -77,7 +77,7 @@ class QuestionResolver extends ModelResolver
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
-     * @param  string|array<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @param  string|string[]  $ids  ids one by one or in lists
      * @return QuestionResolver<Collection<int, Question>>
      */
     public static function collection(string|array ...$ids): self

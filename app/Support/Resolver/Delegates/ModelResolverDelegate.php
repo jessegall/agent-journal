@@ -63,7 +63,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
     /**
      * The records of these ids, given one by one, in lists or in nested lists.
      *
-     * @param  string|array<mixed>  ...$ids
+     * @param  string|string[]  $ids
      */
     final public static function byId(string|array ...$ids): static
     {

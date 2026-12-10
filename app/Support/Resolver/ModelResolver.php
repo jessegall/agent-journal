@@ -265,7 +265,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * Every record of the ids, in key order; a missing one is refused by name. Ids come one by one, in lists, or in
      * lists of lists, mixed as the caller holds them.
      *
-     * @param  string|array<mixed>  ...$ids
+     * @param  string|string[]  $ids
      * @return ModelResolver<Collection<int, TModel>, TModel>
      */
     public static function collection(string|array ...$ids): self
