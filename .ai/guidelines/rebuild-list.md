@@ -15,9 +15,8 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## Doing
 
-- **States** (task 5394): actor states, any actor in a stack of frames walked per hook until a deny (owner 69452,
-  69506). Then **Scripts**, keeping its syntax (owner 69394), and the frontend wired back onto the component library
-  (owner 69494, 69498).
+- **Frontend**: the rebuilt pages wired back onto the component library and its style, reusing the refactored page
+  objects, data and layouts (owner 69494, 69498).
 
 ## To do
 
@@ -31,13 +30,12 @@ Engine parts, which the new domains stand on:
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
 - **Drivers**, what is left: the Claude and Codex terminal modes, with the terminal installation on a user's machine.
-- **States** (Doing).
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
   helpers of the parts above, rebuilt with the part they serve.
 
 Domains:
 
-- **Integrations**, **Scripts** (keeping its syntax, owner 69394).
+- **Integrations**.
 
 ## Not rebuilt
 
@@ -54,6 +52,8 @@ Domains:
 - **Search** (doc 298), **Sessions** (doc 299), **Settings** (doc 303), **Hooks** (doc 305) and **Shell** with its
   processes (doc 306): engine parts.
 - **Setups** (doc 304): plain app pages that make the first user.
+- **States** (doc 307): the state machine, an engine part; **Scripts** (doc 308): the syntax unchanged, each script run
+  by every agent's Scripts root state.
 - **Sign-in**: a plain HTTP route on Laravel's default login, the signed-in user as the current actor (owner 69414).
 - **Mcp**: `app/Mcp`, the server and the `CommandTool` base.
 
