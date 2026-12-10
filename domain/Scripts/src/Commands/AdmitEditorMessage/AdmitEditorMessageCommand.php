@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\AdmitEditorMessage;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Scripts\ScriptCommand;
 
 /**
@@ -13,7 +12,6 @@ use Domain\Scripts\ScriptCommand;
  *
  * @extends ScriptCommand<null>
  */
-#[HandledBy(AdmitEditorMessageHandler::class)]
 final readonly class AdmitEditorMessageCommand extends ScriptCommand
 {
     public function __construct(

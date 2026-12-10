@@ -8,7 +8,6 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Support\AssignmentResult;
 
 /**
@@ -17,7 +16,6 @@ use App\Support\AssignmentResult;
  *
  * @extends AgentCommand<AssignmentResult>
  */
-#[HandledBy(RetireAgentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Delete)]
 final readonly class RetireAgentCommand extends AgentCommand
 {

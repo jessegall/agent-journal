@@ -6,7 +6,6 @@ namespace App\Projects\Commands\GiveProjectToAgent;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Policies\ConnectionsPolicy;
@@ -19,7 +18,6 @@ use App\Projects\ProjectTarget;
  *
  * @extends ProjectCommand<null>
  */
-#[HandledBy(GiveProjectToAgentHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Edit)]
 final readonly class GiveProjectToAgentCommand extends ProjectCommand implements ProjectTarget
 {

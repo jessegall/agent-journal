@@ -6,7 +6,6 @@ namespace Domain\Problems\Commands\RequestProblemHelp;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Problems\Data\ProblemHelpAddress;
@@ -24,7 +23,6 @@ use Domain\Problems\ProblemCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[HandledBy(RequestProblemHelpHandler::class)]
 #[Authorize(ProblemPolicy::class, AccessType::Edit)]
 final readonly class RequestProblemHelpCommand extends ProblemCommand
 {

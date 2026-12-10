@@ -6,7 +6,6 @@ namespace Domain\Memory\Commands\WeighMemories;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\MemoryCommand;
 use Domain\Memory\Policies\MemoryPolicy;
@@ -19,7 +18,6 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  *
  * @extends MemoryCommand<int>
  */
-#[HandledBy(WeighMemoriesHandler::class)]
 #[Authorize(MemoryPolicy::class, AccessType::Edit)]
 final readonly class WeighMemoriesCommand extends MemoryCommand
 {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordTurnStage;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\Enums\TurnStage;
 
 /**
@@ -13,7 +12,6 @@ use App\Sessions\Enums\TurnStage;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(RecordTurnStageHandler::class)]
 final readonly class RecordTurnStageCommand extends AgentCommand
 {
     public function __construct(

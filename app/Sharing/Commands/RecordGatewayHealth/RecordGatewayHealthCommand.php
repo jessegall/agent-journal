@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\SharingCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Sharing\SharingCommand;
  *
  * @extends SharingCommand<null>
  */
-#[HandledBy(RecordGatewayHealthHandler::class)]
 final readonly class RecordGatewayHealthCommand extends SharingCommand
 {
     public function __construct(

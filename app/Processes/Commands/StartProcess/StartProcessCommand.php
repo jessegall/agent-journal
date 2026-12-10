@@ -6,7 +6,6 @@ namespace App\Processes\Commands\StartProcess;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\StartedProcess;
@@ -25,7 +24,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends ProcessCommand<StartedProcess|ProcessRefusalData>
  */
 #[RetainedActorRequestKey]
-#[HandledBy(StartProcessHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Execute)]
 final readonly class StartProcessCommand extends ProcessCommand
 {

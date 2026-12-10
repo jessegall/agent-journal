@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote;
 
-use App\Bus\Attributes\HandledBy;
 use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
 
 /**
@@ -12,5 +11,6 @@ use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
  *
  * @extends NoteCommand<null>
  */
-#[HandledBy(RenameNoteHandler::class)]
-final readonly class RenameNoteCommand extends NoteCommand {}
+final readonly class RenameNoteCommand extends NoteCommand
+{
+}

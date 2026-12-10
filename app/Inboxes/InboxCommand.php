@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Inboxes domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class InboxCommand extends Command implements CommandEntity, InboxEntity {}
+abstract readonly class InboxCommand extends Command implements InboxEntity {}

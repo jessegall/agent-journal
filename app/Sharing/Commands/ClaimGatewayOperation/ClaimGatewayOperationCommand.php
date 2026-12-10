@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use PhpOption\Option;
@@ -15,14 +14,12 @@ use PhpOption\Option;
  *
  * @extends SharingCommand<ClaimedGatewayOperation>
  */
-#[HandledBy(ClaimGatewayOperationHandler::class)]
 final readonly class ClaimGatewayOperationCommand extends SharingCommand
 {
     public function __construct(
         public string $runId,
         public string|null $operationId = null,
     ) {}
-
     /**
      * The operation the run asks for by id; none when it claims the next one any run may claim.
      *

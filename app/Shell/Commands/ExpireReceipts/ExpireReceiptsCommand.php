@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ExpireReceipts;
 
-use App\Bus\Attributes\HandledBy;
 use App\Shell\ShellCommand;
 
 /**
@@ -13,14 +12,12 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<null>
  */
-#[HandledBy(ExpireReceiptsHandler::class)]
 final readonly class ExpireReceiptsCommand extends ShellCommand
 {
     /**
      * The most receipts one pass expires.
      */
     public const int BATCH_LIMIT = 200;
-
     public function __construct(
         public int $limit = self::BATCH_LIMIT,
     ) {}

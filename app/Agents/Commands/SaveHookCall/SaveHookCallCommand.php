@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SaveHookCall;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 use App\Drivers\Support\Storage\Data\RecordedReply;
 use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Support\Inputs\Data\HookIdentity;
@@ -16,7 +15,6 @@ use App\Support\Inputs\Data\HookIdentity;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(SaveHookCallHandler::class)]
 final readonly class SaveHookCallCommand extends AgentCommand
 {
     /**
@@ -33,7 +31,6 @@ final readonly class SaveHookCallCommand extends AgentCommand
         public string $inputDigest,
         public int|null $contextPercent = null,
     ) {}
-
     /**
      * The hook the call answered.
      */

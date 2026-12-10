@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\ConsumeUpload;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\UploadType;
 
@@ -14,7 +13,6 @@ use Domain\Documents\Enums\UploadType;
  *
  * @extends DocumentCommand<null>
  */
-#[HandledBy(ConsumeUploadHandler::class)]
 final readonly class ConsumeUploadCommand extends DocumentCommand
 {
     public function __construct(public string $uploadId, public UploadType $type) {}

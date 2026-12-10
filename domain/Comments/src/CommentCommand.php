@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Comments;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Comments domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class CommentCommand extends Command implements CommandEntity, CommentEntity {}
+abstract readonly class CommentCommand extends Command implements CommentEntity {}

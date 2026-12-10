@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Notifications\Commands\DeliverNotification;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\NotificationCommand;
 use App\Support\Data\RecordIdentity;
@@ -16,7 +15,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends NotificationCommand<null>
  */
-#[HandledBy(DeliverNotificationHandler::class)]
 final readonly class DeliverNotificationCommand extends NotificationCommand
 {
     /**

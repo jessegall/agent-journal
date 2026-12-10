@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
 use App\Support\Data\RecordIdentity;
@@ -18,7 +17,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[HandledBy(IssueEvidencePermitHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
 final readonly class IssueEvidencePermitCommand extends ShellCommand
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\FadeMemories;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Memory\MemoryCommand;
 
 /**
@@ -13,5 +12,6 @@ use Domain\Memory\MemoryCommand;
  *
  * @extends MemoryCommand<null>
  */
-#[HandledBy(FadeMemoriesHandler::class)]
-final readonly class FadeMemoriesCommand extends MemoryCommand {}
+final readonly class FadeMemoriesCommand extends MemoryCommand
+{
+}

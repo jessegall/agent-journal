@@ -7,7 +7,6 @@ namespace App\Agents\Commands\KeepAgentMessages;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * Keeps the messages the states answered a hook with for the agent's next turn, when that hook leaves the agent idle,
@@ -15,7 +14,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(KeepAgentMessagesHandler::class)]
 final readonly class KeepAgentMessagesCommand extends AgentCommand
 {
     /**

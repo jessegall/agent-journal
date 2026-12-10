@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\LinkSessionOrigin;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -14,7 +13,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(LinkSessionOriginHandler::class)]
 final readonly class LinkSessionOriginCommand extends SessionCommand
 {
     public function __construct(public RecordIdentity $record, public RecordIdentity $origin) {}

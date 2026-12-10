@@ -6,7 +6,6 @@ namespace App\Shell\Commands\ProveReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
 use App\Support\Data\RecordIdentity;
@@ -17,7 +16,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[HandledBy(ProveReaderHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Test, record: 'requestId')]
 final readonly class ProveReaderCommand extends ShellCommand
 {

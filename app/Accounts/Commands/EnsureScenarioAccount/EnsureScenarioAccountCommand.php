@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\EnsureScenarioAccount;
 
 use App\Accounts\AccountCommand;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * A local app gets the Scenario replay account, signed in, so it can always be chosen for testing: run as the journal
@@ -13,5 +12,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AccountCommand<null>
  */
-#[HandledBy(EnsureScenarioAccountHandler::class)]
-final readonly class EnsureScenarioAccountCommand extends AccountCommand {}
+final readonly class EnsureScenarioAccountCommand extends AccountCommand
+{
+}

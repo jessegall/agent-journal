@@ -9,7 +9,6 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
-use App\Bus\Attributes\HandledBy;
 use App\States\Engine\Enums\CommandEffectType;
 
 /**
@@ -17,7 +16,6 @@ use App\States\Engine\Enums\CommandEffectType;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(RecordHeartbeatHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 #[CommandEffectAttribute(CommandEffectType::Recovery)]
 final readonly class RecordHeartbeatCommand extends AgentCommand

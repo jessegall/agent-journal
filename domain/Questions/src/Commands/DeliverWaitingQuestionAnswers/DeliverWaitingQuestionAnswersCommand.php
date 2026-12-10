@@ -6,7 +6,6 @@ namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\HandledBy;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -15,13 +14,10 @@ use Domain\Questions\QuestionCommand;
  *
  * @extends QuestionCommand<int>
  */
-#[HandledBy(DeliverWaitingQuestionAnswersHandler::class)]
 final readonly class DeliverWaitingQuestionAnswersCommand extends QuestionCommand
 {
     public const int BATCH = 50;
-
     public function __construct(public string $agentId) {}
-
     /**
      * The agent the waiting answers are for.
      */

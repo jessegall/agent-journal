@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Commands\RemoveLeftBehindContainers;
 
-use App\Bus\Attributes\HandledBy;
 use App\Drivers\DriverCommand;
 
 /**
@@ -13,5 +12,6 @@ use App\Drivers\DriverCommand;
  *
  * @extends DriverCommand<null>
  */
-#[HandledBy(RemoveLeftBehindContainersHandler::class)]
-final readonly class RemoveLeftBehindContainersCommand extends DriverCommand {}
+final readonly class RemoveLeftBehindContainersCommand extends DriverCommand
+{
+}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Memory domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class MemoryCommand extends Command implements CommandEntity, MemoryEntity {}
+abstract readonly class MemoryCommand extends Command implements MemoryEntity {}

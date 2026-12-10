@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\AdmitTurnDispatch;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * The dispatcher's child admits the turn it holds the claim for, and answers whether its container is to be started
@@ -13,7 +12,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AgentCommand<bool>
  */
-#[HandledBy(AdmitTurnDispatchHandler::class)]
 final readonly class AdmitTurnDispatchCommand extends AgentCommand
 {
     public function __construct(public string $id, public string $claim) {}

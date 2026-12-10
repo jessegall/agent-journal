@@ -6,7 +6,6 @@ namespace Domain\Documents\Commands\EditDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\BodyReplacement;
@@ -22,7 +21,6 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<DraftReference>
  */
-#[HandledBy(EditDocumentHandler::class)]
 #[Authorize(DocumentPolicy::class, AccessType::Edit)]
 final readonly class EditDocumentCommand extends DocumentCommand
 {

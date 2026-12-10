@@ -62,7 +62,7 @@ final readonly class InterfaceLocationValidator extends ArchitectureValidator
 
     /**
      * An entity or a target in the root of its subject, such as app/Projects/ProjectEntity.php or ProjectTarget.php,
-     * or the base Entity and CommandEntity of app and app/Bus.
+     * or the base Entity of app.
      */
     private static function isSubjectRootContract(string $path): bool
     {

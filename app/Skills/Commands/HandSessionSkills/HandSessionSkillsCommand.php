@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\HandSessionSkills;
 
-use App\Bus\Attributes\HandledBy;
 use App\Skills\SkillCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -14,7 +13,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SkillCommand<RecordIdentity>
  */
-#[HandledBy(HandSessionSkillsHandler::class)]
 final readonly class HandSessionSkillsCommand extends SkillCommand
 {
     public function __construct(public string $sessionId) {}

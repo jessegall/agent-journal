@@ -6,7 +6,6 @@ namespace App\Agents\Commands\SetAgentProjects;
 
 use App\Agents\AgentCommand;
 use App\Agents\Data\AgentProjectSetData;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * Gives the agent this set of projects, checking each folder it newly works in; answers whether anything changed.
@@ -14,7 +13,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AgentCommand<bool>
  */
-#[HandledBy(SetAgentProjectsHandler::class)]
 final readonly class SetAgentProjectsCommand extends AgentCommand
 {
     public function __construct(public string $agentId, public AgentProjectSetData $projects) {}

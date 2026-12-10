@@ -6,7 +6,6 @@ namespace App\Shell\Commands\StartSample;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
 use App\Support\Data\RecordIdentity;
@@ -16,7 +15,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[HandledBy(StartSampleHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Test)]
 final readonly class StartSampleCommand extends ShellCommand
 {

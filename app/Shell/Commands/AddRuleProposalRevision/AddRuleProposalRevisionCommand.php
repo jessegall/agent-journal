@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Commands\AddRuleProposalRevision;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\ShellCommand;
 use App\Support\Data\RecordIdentity;
@@ -15,7 +14,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[HandledBy(AddRuleProposalRevisionHandler::class)]
 final readonly class AddRuleProposalRevisionCommand extends ShellCommand
 {
     public function __construct(

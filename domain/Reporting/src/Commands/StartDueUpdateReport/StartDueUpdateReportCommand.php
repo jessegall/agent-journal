@@ -6,7 +6,6 @@ namespace Domain\Reporting\Commands\StartDueUpdateReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\ReportingCommand;
@@ -18,6 +17,5 @@ use Domain\Reporting\ReportingCommand;
  * @extends ReportingCommand<null>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(StartDueUpdateReportHandler::class)]
 #[Authorize(ReporterRunPolicy::class, AccessType::Create)]
 final readonly class StartDueUpdateReportCommand extends ReportingCommand {}

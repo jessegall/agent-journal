@@ -6,7 +6,6 @@ namespace Domain\Chat\Commands\PinMessage;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Inboxes\Policies\InboxPolicy;
 use Domain\Chat\ChatCommand;
@@ -17,7 +16,6 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[RetainedActorRequestKey]
-#[HandledBy(PinMessageHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::PinMessages)]
 final readonly class PinMessageCommand extends ChatCommand
 {

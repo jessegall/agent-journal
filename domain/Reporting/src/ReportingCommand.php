@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Reporting;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Reporting domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ReportingCommand extends Command implements CommandEntity, ReportingEntity {}
+abstract readonly class ReportingCommand extends Command implements ReportingEntity {}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\OpenSession;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\SessionCommand;
 use App\Support\Data\RecordIdentity;
@@ -15,7 +14,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SessionCommand<RecordIdentity>
  */
-#[HandledBy(OpenSessionHandler::class)]
 final readonly class OpenSessionCommand extends SessionCommand
 {
     public function __construct(

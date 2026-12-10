@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Models\Support\Contracts\Identifiable;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Data\RecordIdentity;
@@ -18,7 +17,6 @@ use Domain\Chat\Enums\ChatMessageType;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[HandledBy(CreateChatMessageHandler::class)]
 final readonly class CreateChatMessageCommand extends ChatCommand
 {
     public function __construct(
@@ -27,7 +25,6 @@ final readonly class CreateChatMessageCommand extends ChatCommand
         public ActorReference $author,
         public ChatMessageType $type,
     ) {}
-
     /**
      * The command for a record its sender holds.
      */

@@ -7,7 +7,6 @@ namespace App\Sessions\Commands\OpenStopVerification;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\SessionCommand;
 
@@ -17,7 +16,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(OpenStopVerificationHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OpenStopVerificationCommand extends SessionCommand
 {

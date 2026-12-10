@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\RecordInboxMemberSet;
 
-use App\Bus\Attributes\HandledBy;
 use App\Inboxes\InboxCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Inboxes\InboxCommand;
  *
  * @extends InboxCommand<null>
  */
-#[HandledBy(RecordInboxMemberSetHandler::class)]
 final readonly class RecordInboxMemberSetCommand extends InboxCommand
 {
     public function __construct(public string $inboxId) {}

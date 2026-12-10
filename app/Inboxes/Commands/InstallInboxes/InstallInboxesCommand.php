@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\InstallInboxes;
 
-use App\Bus\Attributes\HandledBy;
 use App\Inboxes\InboxCommand;
 
 /**
@@ -12,5 +11,6 @@ use App\Inboxes\InboxCommand;
  *
  * @extends InboxCommand<null>
  */
-#[HandledBy(InstallInboxesHandler::class)]
-final readonly class InstallInboxesCommand extends InboxCommand {}
+final readonly class InstallInboxesCommand extends InboxCommand
+{
+}

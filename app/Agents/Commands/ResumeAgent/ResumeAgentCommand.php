@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ResumeAgent;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\Data\TurnRequest;
 
 /**
@@ -14,7 +13,6 @@ use App\Sessions\Data\TurnRequest;
  *
  * @extends AgentCommand<TurnRequest>
  */
-#[HandledBy(ResumeAgentHandler::class)]
 final readonly class ResumeAgentCommand extends AgentCommand
 {
     public function __construct(public TurnRequest $request) {}

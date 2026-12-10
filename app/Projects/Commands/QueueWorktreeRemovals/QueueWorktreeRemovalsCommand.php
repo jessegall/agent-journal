@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\QueueWorktreeRemovals;
 
-use App\Bus\Attributes\HandledBy;
 use App\Projects\ProjectCommand;
 
 /**
@@ -13,5 +12,6 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-#[HandledBy(QueueWorktreeRemovalsHandler::class)]
-final readonly class QueueWorktreeRemovalsCommand extends ProjectCommand {}
+final readonly class QueueWorktreeRemovalsCommand extends ProjectCommand
+{
+}

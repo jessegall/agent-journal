@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\FailDeliveries;
 
-use App\Bus\Attributes\HandledBy;
 use App\Messages\MessageCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<null>
  */
-#[HandledBy(FailDeliveriesHandler::class)]
 final readonly class FailDeliveriesCommand extends MessageCommand
 {
     public function __construct(public string $sessionId, public string $turnId) {}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Notifications\Commands\OpenNotificationScope;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Notifications\NotificationCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -15,7 +14,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends NotificationCommand<RecordIdentity>
  */
-#[HandledBy(OpenNotificationScopeHandler::class)]
 final readonly class OpenNotificationScopeCommand extends NotificationCommand
 {
     public function __construct(public ActorReference $recipient, public string $key) {}

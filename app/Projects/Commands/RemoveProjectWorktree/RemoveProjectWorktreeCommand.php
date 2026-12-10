@@ -6,7 +6,6 @@ namespace App\Projects\Commands\RemoveProjectWorktree;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
@@ -17,7 +16,6 @@ use App\Projects\ProjectTarget;
  *
  * @extends ProjectCommand<null>
  */
-#[HandledBy(RemoveProjectWorktreeHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Delete)]
 final readonly class RemoveProjectWorktreeCommand extends ProjectCommand implements ProjectTarget
 {

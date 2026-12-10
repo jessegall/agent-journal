@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\MarkSegmentRunCapture;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\ProcessCommand;
 
@@ -14,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[HandledBy(MarkSegmentRunCaptureHandler::class)]
 final readonly class MarkSegmentRunCaptureCommand extends ProcessCommand
 {
     public function __construct(

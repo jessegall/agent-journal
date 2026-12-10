@@ -7,7 +7,6 @@ namespace App\Sharing\Commands\DisableShareGateway;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
@@ -18,7 +17,6 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
  *
  * @extends SharingCommand<GatewayConfiguration>
  */
-#[HandledBy(DisableShareGatewayHandler::class)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 #[Authorize(SharingPolicy::class, AccessType::EditShares)]
 final readonly class DisableShareGatewayCommand extends SharingCommand

@@ -6,7 +6,6 @@ namespace Domain\Plans\Commands\UnassignPlanWork;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssignmentReference;
@@ -23,7 +22,6 @@ use Domain\Plans\Policies\PlanPolicy;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[HandledBy(UnassignPlanWorkHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class UnassignPlanWorkCommand extends PlanCommand
 {

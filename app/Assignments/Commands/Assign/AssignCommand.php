@@ -10,7 +10,6 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\States\Engine\Enums\CommandEffectType;
@@ -26,7 +25,6 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[HandledBy(AssignHandler::class)]
 #[Authorize(AssignmentPolicy::class, AccessType::Create)]
 #[CommandEffectAttribute(CommandEffectType::AssignmentChange)]
 final readonly class AssignCommand extends AssignmentCommand

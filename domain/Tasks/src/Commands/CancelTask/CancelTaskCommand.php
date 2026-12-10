@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\CancelTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
@@ -21,7 +20,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends TaskCommand<null>
  */
-#[HandledBy(CancelTaskHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
 final readonly class CancelTaskCommand extends TaskCommand
 {

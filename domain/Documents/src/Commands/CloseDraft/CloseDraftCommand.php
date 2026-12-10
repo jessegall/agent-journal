@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CloseDraft;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\CloseCause;
@@ -17,7 +16,6 @@ use Domain\Documents\Enums\CloseCause;
  *
  * @extends DocumentCommand<CloseResult>
  */
-#[HandledBy(CloseDraftHandler::class)]
 final readonly class CloseDraftCommand extends DocumentCommand
 {
     public function __construct(

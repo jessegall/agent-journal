@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordWatchedExec;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[HandledBy(RecordWatchedExecHandler::class)]
 final readonly class RecordWatchedExecCommand extends ProcessCommand
 {
     public function __construct(public string $processRunId, public string $containerId, public string $execId) {}

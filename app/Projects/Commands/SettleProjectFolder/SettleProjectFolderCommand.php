@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\SettleProjectFolder;
 
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\ProjectCommand;
 
@@ -15,7 +14,6 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-#[HandledBy(SettleProjectFolderHandler::class)]
 final readonly class SettleProjectFolderCommand extends ProjectCommand
 {
     public function __construct(public ProjectFolderReceiptData $receipt) {}

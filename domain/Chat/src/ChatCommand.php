@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Chat domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ChatCommand extends Command implements ChatEntity, CommandEntity {}
+abstract readonly class ChatCommand extends Command implements ChatEntity {}

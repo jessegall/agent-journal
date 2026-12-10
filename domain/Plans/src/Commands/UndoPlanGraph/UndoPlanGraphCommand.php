@@ -7,7 +7,6 @@ namespace Domain\Plans\Commands\UndoPlanGraph;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 
@@ -16,7 +15,6 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<null>
  */
-#[HandledBy(UndoPlanGraphHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class UndoPlanGraphCommand extends PlanCommand

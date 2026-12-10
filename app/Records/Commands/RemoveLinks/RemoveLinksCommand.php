@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Records\Commands\RemoveLinks;
 
-use App\Bus\Attributes\HandledBy;
 use App\Records\RecordCommand;
 
 /**
@@ -12,7 +11,6 @@ use App\Records\RecordCommand;
  *
  * @extends RecordCommand<null>
  */
-#[HandledBy(RemoveLinksHandler::class)]
 final readonly class RemoveLinksCommand extends RecordCommand
 {
     /**

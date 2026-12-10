@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RecordSkillRequest;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Skills\SkillCommand;
 
 /**
@@ -14,7 +13,6 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<null>
  */
-#[HandledBy(RecordSkillRequestHandler::class)]
 final readonly class RecordSkillRequestCommand extends SkillCommand
 {
     public function __construct(

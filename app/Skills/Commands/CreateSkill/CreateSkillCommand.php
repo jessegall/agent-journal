@@ -6,7 +6,6 @@ namespace App\Skills\Commands\CreateSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Dtos\SkillKey;
@@ -20,7 +19,6 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
-#[HandledBy(CreateSkillHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::CreateSkills)]
 final readonly class CreateSkillCommand extends SkillCommand
 {

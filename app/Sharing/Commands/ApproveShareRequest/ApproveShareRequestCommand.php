@@ -7,7 +7,6 @@ namespace App\Sharing\Commands\ApproveShareRequest;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\Contracts\ShareScopeCommand;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
@@ -23,7 +22,6 @@ use PhpOption\Some;
  *
  * @extends SharingCommand<ShareSummary>
  */
-#[HandledBy(ApproveShareRequestHandler::class)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 #[Authorize(SharingPolicy::class, AccessType::EditShares)]
 final readonly class ApproveShareRequestCommand extends SharingCommand implements ShareScopeCommand

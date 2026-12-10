@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Installation;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Installation domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class InstallationCommand extends Command implements CommandEntity, InstallationEntity {}
+abstract readonly class InstallationCommand extends Command implements InstallationEntity {}

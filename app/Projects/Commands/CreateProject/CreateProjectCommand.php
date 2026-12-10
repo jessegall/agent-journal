@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\CreateProject;
 
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Models\Project;
 use App\Projects\ProjectCommand;
 use App\Support\Data\RecordIdentity;
@@ -15,14 +14,12 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProjectCommand<RecordIdentity>
  */
-#[HandledBy(CreateProjectHandler::class)]
 final readonly class CreateProjectCommand extends ProjectCommand
 {
     public function __construct(
         public string $key,
         public string $label,
     ) {}
-
     /**
      * The folder name the label asks for.
      */

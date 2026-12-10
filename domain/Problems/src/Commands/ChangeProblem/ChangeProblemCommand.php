@@ -6,7 +6,6 @@ namespace Domain\Problems\Commands\ChangeProblem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Problems\Contracts\ProblemChange;
 use Domain\Problems\Policies\ProblemPolicy;
@@ -19,7 +18,6 @@ use Domain\Problems\ProblemCommand;
  * @extends ProblemCommand<null>
  */
 #[RetainedActorRequestKey]
-#[HandledBy(ChangeProblemHandler::class)]
 #[Authorize(ProblemPolicy::class, AccessType::Edit)]
 final readonly class ChangeProblemCommand extends ProblemCommand
 {

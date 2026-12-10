@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\LeaveDepartingChats;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use Domain\Chat\ChatCommand;
 
 /**
@@ -14,7 +13,6 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[HandledBy(LeaveDepartingChatsHandler::class)]
 final readonly class LeaveDepartingChatsCommand extends ChatCommand
 {
     public function __construct(public ActorReference $departingActor) {}

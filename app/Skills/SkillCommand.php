@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Bus\Command;
-use App\Bus\CommandEntity;
 
 /**
  * The base every command of the Skills domain extends.
@@ -14,4 +13,4 @@ use App\Bus\CommandEntity;
  *
  * @extends Command<TResult>
  */
-abstract readonly class SkillCommand extends Command implements CommandEntity, SkillEntity {}
+abstract readonly class SkillCommand extends Command implements SkillEntity {}

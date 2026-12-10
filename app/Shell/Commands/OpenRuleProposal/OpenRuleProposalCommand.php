@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Commands\OpenRuleProposal;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Shell\Dtos\ProposedRule;
@@ -19,7 +18,6 @@ use PhpOption\Option;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[HandledBy(OpenRuleProposalHandler::class)]
 final readonly class OpenRuleProposalCommand extends ShellCommand implements ProjectTarget
 {
     public function __construct(
@@ -29,12 +27,10 @@ final readonly class OpenRuleProposalCommand extends ShellCommand implements Pro
         public ProposedRule $proposed,
         public string|null $shellRequestId = null,
     ) {}
-
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);
     }
-
     /**
      * The shell request the proposal replies to; none for a proposal made without one.
      *

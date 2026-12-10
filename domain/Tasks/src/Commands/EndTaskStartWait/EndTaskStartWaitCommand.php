@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EndTaskStartWait;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\TaskCommand;
 
@@ -14,7 +13,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[HandledBy(EndTaskStartWaitHandler::class)]
 final readonly class EndTaskStartWaitCommand extends TaskCommand
 {
     public function __construct(public string $taskId, public string $waitId, public TaskStartWaitEnd $reason) {}

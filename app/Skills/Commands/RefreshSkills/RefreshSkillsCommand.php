@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RefreshSkills;
 
-use App\Bus\Attributes\HandledBy;
 use App\Skills\Data\RefreshResult;
 use App\Skills\SkillCommand;
 
@@ -14,5 +13,6 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<RefreshResult>
  */
-#[HandledBy(RefreshSkillsHandler::class)]
-final readonly class RefreshSkillsCommand extends SkillCommand {}
+final readonly class RefreshSkillsCommand extends SkillCommand
+{
+}

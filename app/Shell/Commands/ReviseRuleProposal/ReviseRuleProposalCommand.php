@@ -6,7 +6,6 @@ namespace App\Shell\Commands\ReviseRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Policies\RuleProposalPolicy;
@@ -17,7 +16,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
-#[HandledBy(ReviseRuleProposalHandler::class)]
 #[Authorize(RuleProposalPolicy::class, AccessType::Edit, record: 'proposalId')]
 final readonly class ReviseRuleProposalCommand extends ShellCommand
 {

@@ -6,7 +6,6 @@ namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
-use App\Bus\Attributes\HandledBy;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -14,13 +13,10 @@ use Domain\Questions\QuestionCommand;
  *
  * @extends QuestionCommand<int>
  */
-#[HandledBy(HideLeftInboxNotificationsHandler::class)]
 final readonly class HideLeftInboxNotificationsCommand extends QuestionCommand
 {
     public const int BATCH = 200;
-
     public ActorReference $recipient;
-
     public function __construct(
         ActorIdentity $recipient,
         public string $inboxId,

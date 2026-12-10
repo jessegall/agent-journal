@@ -6,7 +6,6 @@ namespace Domain\Documents\Commands\AppendUpload;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Policies\UploadPolicy;
@@ -14,7 +13,6 @@ use Domain\Documents\Policies\UploadPolicy;
 /**
  * @extends DocumentCommand<null>
  */
-#[HandledBy(AppendUploadHandler::class)]
 #[Authorize(UploadPolicy::class, AccessType::Edit)]
 final readonly class AppendUploadCommand extends DocumentCommand
 {

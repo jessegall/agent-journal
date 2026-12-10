@@ -6,7 +6,6 @@ namespace Domain\Chat\Commands\UndockSource;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Models\Support\Contracts\Identifiable;
@@ -21,7 +20,6 @@ use Domain\Chat\Support\Cards\DockIdentity;
  * @extends ChatCommand<DockResult>
  */
 #[RetainedActorRequestKey]
-#[HandledBy(UndockSourceHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::ChangeDock)]
 final readonly class UndockSourceCommand extends ChatCommand
 {

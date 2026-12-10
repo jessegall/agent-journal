@@ -6,7 +6,6 @@ namespace Domain\Documents\Commands\RecoverDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\DraftTarget;
@@ -21,7 +20,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends DocumentCommand<CloseResult>
  */
-#[HandledBy(RecoverDocumentHandler::class)]
 #[Authorize(DocumentPolicy::class, AccessType::AdministerDocuments)]
 final readonly class RecoverDocumentCommand extends DocumentCommand
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RecordProjectExportPath;
 
-use App\Bus\Attributes\HandledBy;
 use App\Projects\ProjectCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-#[HandledBy(RecordProjectExportPathHandler::class)]
 final readonly class RecordProjectExportPathCommand extends ProjectCommand
 {
     public function __construct(

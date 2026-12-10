@@ -7,7 +7,6 @@ namespace Tests\Fixtures\Modules\Notes\Commands\RoomNote;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
@@ -17,7 +16,6 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  *
  * @extends Command<int>
  */
-#[HandledBy(CapacityNoteHandler::class)]
 #[Authorize(NoteWorkPolicy::class, AccessType::Create)]
 #[ReceiptPartition(['members'])]
 final readonly class CapacityNoteCommand extends Command

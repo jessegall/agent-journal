@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\OpenTerminalAccount;
 
 use App\Accounts\AccountCommand;
-use App\Accounts\Models\Account;
-use App\Bus\Attributes\HandledBy;
 use App\Drivers\DriverKey;
 use App\Support\Data\RecordIdentity;
 
@@ -16,7 +14,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
-#[HandledBy(OpenTerminalAccountHandler::class)]
 final readonly class OpenTerminalAccountCommand extends AccountCommand
 {
     public function __construct(public DriverKey $driver, public string $label) {}

@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Modules\DispatchFixture\Policies\DispatchFixturePolicy;
 
@@ -15,7 +14,6 @@ use Tests\Fixtures\Modules\DispatchFixture\Policies\DispatchFixturePolicy;
  *
  * @extends Command<list<string>>
  */
-#[HandledBy(RunCommandPairHandler::class)]
 #[Authorize(DispatchFixturePolicy::class, AccessType::Edit)]
 final readonly class RunCommandPairCommand extends Command
 {

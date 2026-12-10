@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 
@@ -16,7 +15,6 @@ use App\Sessions\Enums\TurnAdmission;
  *
  * @extends AgentCommand<TurnAdmission>
  */
-#[HandledBy(StartTurnHandler::class)]
 final readonly class StartTurnCommand extends AgentCommand
 {
     public function __construct(public TurnRequest $request) {}

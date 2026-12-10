@@ -6,7 +6,6 @@ namespace App\Accounts\Commands\EndSignIn;
 
 use App\Accounts\AccountCommand;
 use App\Accounts\Enums\SignInStatus;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * Ends a sign-in without signing in, with the reason the user is shown. Only submitting a sign-in code, cancelling and
@@ -14,7 +13,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AccountCommand<null>
  */
-#[HandledBy(EndSignInHandler::class)]
 final readonly class EndSignInCommand extends AccountCommand
 {
     public function __construct(public string $attemptId, public SignInStatus $status, public string $reason) {}

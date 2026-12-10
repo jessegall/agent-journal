@@ -6,7 +6,6 @@ namespace App\Shell\Commands\ClassifyShellCommand;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\ShellCommand;
@@ -17,7 +16,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[HandledBy(ClassifyShellCommandHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ClassifyShellCommandCommand extends ShellCommand
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StartSegmentRun;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[HandledBy(StartSegmentRunHandler::class)]
 final readonly class StartSegmentRunCommand extends ProcessCommand
 {
     public function __construct(

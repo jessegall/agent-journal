@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverQuestion;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -12,7 +11,6 @@ use Domain\Questions\QuestionCommand;
  *
  * @extends QuestionCommand<null>
  */
-#[HandledBy(DeliverQuestionHandler::class)]
 final readonly class DeliverQuestionCommand extends QuestionCommand
 {
     public function __construct(public string $questionId) {}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SettleTurnDispatch;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * After its start the dispatcher's child settles the dispatch: done once the turn left its reservation, else taken
@@ -13,7 +12,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(SettleTurnDispatchHandler::class)]
 final readonly class SettleTurnDispatchCommand extends AgentCommand
 {
     public function __construct(public string $id, public string $claim) {}

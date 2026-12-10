@@ -7,7 +7,6 @@ namespace App\Actors\Commands\RequestActorAttention;
 use App\Actors\ActorCommand;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * Asks an actor to look at what is new for it: a message it was sent, the states' messages kept for it, or a command
@@ -16,7 +15,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends ActorCommand<null>
  */
-#[HandledBy(RequestActorAttentionHandler::class)]
 final readonly class RequestActorAttentionCommand extends ActorCommand
 {
     public function __construct(

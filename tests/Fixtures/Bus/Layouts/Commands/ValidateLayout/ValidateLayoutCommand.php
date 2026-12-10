@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Bus\Layouts\Commands\ValidateLayout;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
@@ -15,7 +14,6 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
-#[HandledBy(ValidateLayoutHandler::class)]
 #[Authorize(FixturePolicy::class, AccessType::Edit)]
 final readonly class ValidateLayoutCommand extends Command
 {

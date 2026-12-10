@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\OpenProfileDrafts;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Profiles\ProfileCommand;
 
 /**
@@ -12,7 +11,6 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<null>
  */
-#[HandledBy(OpenProfileDraftsHandler::class)]
 final readonly class OpenProfileDraftsCommand extends ProfileCommand
 {
     /**
