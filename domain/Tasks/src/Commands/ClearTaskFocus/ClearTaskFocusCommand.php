@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ClearTaskFocus;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -15,7 +12,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[Authorize(TaskPolicy::class, AccessType::View)]
 final readonly class ClearTaskFocusCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}

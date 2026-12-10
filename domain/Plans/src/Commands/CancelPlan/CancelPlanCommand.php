@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CancelPlan;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\PlanCommand;
-use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Cancels a plan with its reason at the revision the caller read, and in the state it read when it names one; its
@@ -16,7 +13,6 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<null>
  */
-#[Authorize(PlanPolicy::class, AccessType::Update)]
 final readonly class CancelPlanCommand extends PlanCommand
 {
     public function __construct(

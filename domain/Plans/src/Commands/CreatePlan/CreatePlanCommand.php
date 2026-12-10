@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CreatePlan;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\PlanCommand;
-use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Creates a planned plan of a project with its title, brief and type and answers its id; it records who created it.
  *
  * @extends PlanCommand<RecordIdentity>
  */
-#[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class CreatePlanCommand extends PlanCommand implements ProjectTarget
 {
     public function __construct(
@@ -29,7 +25,6 @@ final readonly class CreatePlanCommand extends PlanCommand implements ProjectTar
         public string $title,
         public string $brief,
     ) {}
-
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

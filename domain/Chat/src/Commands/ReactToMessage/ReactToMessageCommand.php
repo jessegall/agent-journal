@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ReactToMessage;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
@@ -20,7 +17,6 @@ use Domain\Chat\ChatCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Create)]
 final readonly class ReactToMessageCommand extends ChatCommand
 {
     public function __construct(public string $inboxId, public string $messageId, public string $emoji) {}

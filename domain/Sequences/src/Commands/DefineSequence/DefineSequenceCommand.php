@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\DefineSequence;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Data\SequenceStepData;
-use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\SequenceCommand;
 
 /**
@@ -18,7 +15,6 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<RecordIdentity>
  */
-#[Authorize(SequencePolicy::class, AccessType::Create)]
 final readonly class DefineSequenceCommand extends SequenceCommand implements ProjectTarget
 {
     /**
@@ -29,7 +25,6 @@ final readonly class DefineSequenceCommand extends SequenceCommand implements Pr
         public array $steps,
         public string $ownerKey,
     ) {}
-
     public function owner(): ProjectOwner
     {
         return ProjectOwner::fromKey($this->ownerKey);

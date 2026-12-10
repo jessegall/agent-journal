@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\ReadUnreadMessages;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
 use App\Messages\ShownMessageList;
 
@@ -15,7 +12,6 @@ use App\Messages\ShownMessageList;
  *
  * @extends MessageCommand<ShownMessageList>
  */
-#[Authorize(InboxPolicy::class, AccessType::View)]
 final readonly class ReadUnreadMessagesCommand extends MessageCommand
 {
     public const int LIMIT = 50;

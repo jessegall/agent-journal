@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\SubmitSignInCode;
 
 use App\Accounts\AccountCommand;
-use App\Accounts\Policies\AccountPolicy;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use SensitiveParameter;
 
 /**
@@ -15,7 +12,6 @@ use SensitiveParameter;
  *
  * @extends AccountCommand<null>
  */
-#[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class SubmitSignInCodeCommand extends AccountCommand
 {
     public function __construct(public string $attemptId, #[SensitiveParameter]

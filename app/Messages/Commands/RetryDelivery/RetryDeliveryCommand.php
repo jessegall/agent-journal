@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\RetryDelivery;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
 
 /**
@@ -15,7 +12,6 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<null>
  */
-#[Authorize(InboxPolicy::class, AccessType::Create)]
 final readonly class RetryDeliveryCommand extends MessageCommand
 {
     public function __construct(public string $inboxId, public string $messageId) {}

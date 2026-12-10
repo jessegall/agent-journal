@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RetireSkill;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
 
 /**
@@ -15,7 +12,6 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
-#[Authorize(SkillPolicy::class, AccessType::Update, record: 'skill')]
 final readonly class RetireSkillCommand extends SkillCommand
 {
     public function __construct(

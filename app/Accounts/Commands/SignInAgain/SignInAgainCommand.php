@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\SignInAgain;
 
 use App\Accounts\AccountCommand;
-use App\Accounts\Policies\AccountPolicy;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -16,11 +13,9 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
-#[Authorize(AccountPolicy::class, AccessType::Update)]
 final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand
 {
     public function __construct(public string $accountId) {}
-
     /**
      * The receipt is for the account it signs in again.
      */
@@ -28,7 +23,6 @@ final readonly class SignInAgainCommand extends AccountCommand implements Receip
     {
         return "again:{$accountId}";
     }
-
     public function receiptKey(): string
     {
         return self::receiptKeyFor($this->accountId);

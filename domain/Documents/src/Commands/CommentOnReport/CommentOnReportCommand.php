@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CommentOnReport;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use Domain\Comments\Policies\CommentPolicy;
 use Domain\Documents\DocumentCommand;
 
 /**
  * @extends DocumentCommand<string>
  */
-#[Authorize(CommentPolicy::class, AccessType::Create)]
 final readonly class CommentOnReportCommand extends DocumentCommand
 {
     public function __construct(public string $reportId, public string $body) {}

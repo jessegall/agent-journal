@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BindTaskVerification;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -15,7 +12,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[Authorize(TaskPolicy::class, AccessType::Update)]
 final readonly class BindTaskVerificationCommand extends TaskCommand
 {
     public function __construct(public string $runId, public string $receiptId) {}

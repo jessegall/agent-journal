@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RevokeRunOutcomeAccess;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -15,7 +12,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class RevokeRunOutcomeAccessCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

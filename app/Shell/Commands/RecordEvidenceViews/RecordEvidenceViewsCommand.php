@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Commands\RecordEvidenceViews;
 
 use App\Agents\Dtos\EvidenceRange;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
 
 /**
@@ -15,7 +12,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<int>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class RecordEvidenceViewsCommand extends ShellCommand
 {
     /**

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Notifications\Commands\MarkNotificationsRead;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Dtos\NotificationWatermark;
@@ -18,7 +15,6 @@ use App\Notifications\NotificationCommand;
  *
  * @extends NotificationCommand<bool>
  */
-#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class MarkNotificationsReadCommand extends NotificationCommand
 {
     public function __construct(

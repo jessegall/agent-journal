@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Commands\PostComment;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\CommentCommand;
 use Domain\Comments\Dtos\Support\CommentPosition;
-use Domain\Comments\Policies\CommentPolicy;
 
 /**
  * Leaves a comment about a whole record the actor may read, or about an exact place in one version of its text. The
@@ -17,7 +14,6 @@ use Domain\Comments\Policies\CommentPolicy;
  *
  * @extends CommentCommand<RecordIdentity> the comment's identity
  */
-#[Authorize(CommentPolicy::class, AccessType::Create)]
 final readonly class PostCommentCommand extends CommentCommand
 {
     public function __construct(

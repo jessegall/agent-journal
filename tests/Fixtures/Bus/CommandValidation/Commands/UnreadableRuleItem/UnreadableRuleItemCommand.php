@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\UnreadableRuleItem;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
 /**
  * A command with a validation attribute whose argument no rule can be made of.
  *
  * @extends Command<mixed>
  */
-#[Authorize(FixturePolicy::class, AccessType::Update)]
 final readonly class UnreadableRuleItemCommand extends Command
 {
     public function __construct(

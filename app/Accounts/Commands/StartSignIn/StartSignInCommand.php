@@ -6,9 +6,6 @@ namespace App\Accounts\Commands\StartSignIn;
 
 use App\Accounts\AccountCommand;
 use App\Accounts\Enums\SignInMethod;
-use App\Accounts\Policies\AccountPolicy;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Drivers\DriverKey;
 use App\Support\Data\RecordIdentity;
@@ -18,11 +15,9 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
-#[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class StartSignInCommand extends AccountCommand implements ReceiptCommand
 {
     public function __construct(public DriverKey $driver, public SignInMethod $method) {}
-
     /**
      * The receipt is for the driver whose new account it signs in.
      */
@@ -30,7 +25,6 @@ final readonly class StartSignInCommand extends AccountCommand implements Receip
     {
         return "add:{$driver}";
     }
-
     public function receiptKey(): string
     {
         return self::receiptKeyFor($this->driver->key);

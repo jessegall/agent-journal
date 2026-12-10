@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\SubmitQuestion;
 
 use App\Actors\ActorReference;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
@@ -24,7 +21,6 @@ use Domain\Questions\QuestionCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Create)]
 final readonly class SubmitQuestionCommand extends QuestionCommand implements ProjectTarget
 {
     /**

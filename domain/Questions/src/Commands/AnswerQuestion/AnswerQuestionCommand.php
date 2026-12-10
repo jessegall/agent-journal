@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\AnswerQuestion;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use Domain\Questions\Policies\QuestionPolicy;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -19,7 +16,6 @@ use Domain\Questions\QuestionCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(QuestionPolicy::class, AccessType::Create)]
 final readonly class AnswerQuestionCommand extends QuestionCommand
 {
     public function __construct(

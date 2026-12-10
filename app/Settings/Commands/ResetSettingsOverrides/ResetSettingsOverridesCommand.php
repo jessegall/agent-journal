@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\ResetSettingsOverrides;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Settings\Policies\SettingPolicy;
 use App\Settings\SettingCommand;
 
 /**
@@ -15,7 +12,6 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<int>
  */
-#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class ResetSettingsOverridesCommand extends SettingCommand
 {
     public function __construct(

@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadNumberedOutput;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -17,7 +14,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<NumberedOutputRead>
  */
-#[Authorize(ProcessPolicy::class, AccessType::View)]
 final readonly class ReadNumberedOutputCommand extends ProcessCommand
 {
     public function __construct(public OutputStream $stream, public int $number, public int $lines) {}

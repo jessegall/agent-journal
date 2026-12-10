@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\Reassign;
 
-use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentCommand;
 use App\Assignments\AssignmentGroup;
-use App\Assignments\Policies\AssignmentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssigneeIdentity;
@@ -24,7 +21,6 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(AssignmentPolicy::class, AccessType::Update)]
 final readonly class ReassignCommand extends AssignmentCommand
 {
     public function __construct(

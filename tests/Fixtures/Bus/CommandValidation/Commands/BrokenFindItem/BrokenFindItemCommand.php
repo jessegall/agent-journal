@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\BrokenFindItem;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use Spatie\LaravelData\Attributes\Validation\Exists;
-use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
 /**
  * A command with a rule that reads the database and whose constructor throws when built, since it names no table:
@@ -16,7 +13,6 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
-#[Authorize(FixturePolicy::class, AccessType::View)]
 final readonly class BrokenFindItemCommand extends Command
 {
     public function __construct(

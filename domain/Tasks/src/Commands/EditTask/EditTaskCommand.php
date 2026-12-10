@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EditTask;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -15,7 +12,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<int>
  */
-#[Authorize(TaskPolicy::class, AccessType::Update)]
 final readonly class EditTaskCommand extends TaskCommand
 {
     public function __construct(

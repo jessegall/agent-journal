@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationCommand;
-use Domain\Integrations\Policies\IntegrationPolicy;
 
 /**
  * The owner adds a project from a repository of the connected GitHub account: a managed project folder is asked for
@@ -17,11 +14,9 @@ use Domain\Integrations\Policies\IntegrationPolicy;
  *
  * @extends IntegrationCommand<RecordIdentity>
  */
-#[Authorize(IntegrationPolicy::class, AccessType::Create)]
 final readonly class ImportGithubRepositoryCommand extends IntegrationCommand
 {
     public function __construct(public string $repositoryId, public string $fullName) {}
-
     /**
      * The provider whose account the command works with, read by the account's scope.
      */

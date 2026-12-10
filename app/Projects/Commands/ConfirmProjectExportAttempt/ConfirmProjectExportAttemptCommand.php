@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Projects\Data\ConfirmedProjectExport;
-use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<ConfirmedProjectExport>
  */
-#[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class ConfirmProjectExportAttemptCommand extends ProjectCommand
 {
     public function __construct(public string $attemptId) {}

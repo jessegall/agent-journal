@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\ChooseSetupAction;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
 
 /**
@@ -14,7 +11,6 @@ use App\Setups\SetupCommand;
  *
  * @extends SetupCommand<null>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Update)]
 final readonly class ChooseSetupActionCommand extends SetupCommand
 {
     public function __construct(

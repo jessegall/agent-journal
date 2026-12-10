@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadOutputTail;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Processes\Data\OutputTail;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<OutputTail>
  */
-#[Authorize(ProcessPolicy::class, AccessType::View)]
 final readonly class ReadOutputTailCommand extends ProcessCommand
 {
     public function __construct(

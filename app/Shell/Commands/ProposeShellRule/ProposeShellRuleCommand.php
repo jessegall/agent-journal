@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProposeShellRule;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\ShellCommand;
@@ -17,7 +14,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class ProposeShellRuleCommand extends ShellCommand
 {
     public function __construct(

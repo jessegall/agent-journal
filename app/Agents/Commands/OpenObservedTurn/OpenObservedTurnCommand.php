@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\OpenObservedTurn;
 
 use App\Agents\AgentCommand;
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Sessions\Data\TurnRequest;
 
 /**
@@ -15,7 +12,6 @@ use App\Sessions\Data\TurnRequest;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class OpenObservedTurnCommand extends AgentCommand
 {
     public function __construct(public TurnRequest $request) {}

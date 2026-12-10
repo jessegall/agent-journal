@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\SetSetting;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Settings\Contracts\SettingValue;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\SettingReference;
-use App\Settings\Policies\SettingPolicy;
 use App\Settings\SettingCommand;
 
 /**
@@ -17,7 +14,6 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<SettingsChange>
  */
-#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class SetSettingCommand extends SettingCommand
 {
     public function __construct(

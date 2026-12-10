@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\EnterSetups;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Setups\Data\SetupEntryData;
-use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
 
 /**
@@ -16,5 +13,6 @@ use App\Setups\SetupCommand;
  *
  * @extends SetupCommand<SetupEntryData>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Create)]
-final readonly class EnterSetupsCommand extends SetupCommand {}
+final readonly class EnterSetupsCommand extends SetupCommand
+{
+}

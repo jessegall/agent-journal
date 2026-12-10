@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\SaveSettings;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Settings\Dtos\SubmittedSetting;
-use App\Settings\Policies\SettingPolicy;
 use App\Settings\SettingCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<int>
  */
-#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class SaveSettingsCommand extends SettingCommand
 {
     /**

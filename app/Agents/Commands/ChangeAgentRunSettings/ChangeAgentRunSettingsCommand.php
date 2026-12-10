@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ChangeAgentRunSettings;
 
 use App\Agents\AgentCommand;
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 
 /**
  * The owner runs the agent's session at another model, another effort or both from its next run on; a setting left
@@ -15,7 +12,6 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class ChangeAgentRunSettingsCommand extends AgentCommand
 {
     public function __construct(

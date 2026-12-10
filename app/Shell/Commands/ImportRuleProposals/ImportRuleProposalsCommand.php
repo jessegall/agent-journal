@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ImportRuleProposals;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ImportedProposalReceipt;
 use App\Shell\ShellCommand;
 
@@ -16,7 +13,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ImportedProposalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ImportRuleProposalsCommand extends ShellCommand
 {
     public function __construct(public string $declarations, public string $projectSelectionKey) {}

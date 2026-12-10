@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\ChooseSetupRepository;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
 
 /**
@@ -15,11 +12,9 @@ use App\Setups\SetupCommand;
  *
  * @extends SetupCommand<null>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Update)]
 final readonly class ChooseSetupRepositoryCommand extends SetupCommand
 {
     public const string SELECTED = 'chosen';
-
     public function __construct(
         public string $runId,
         public string $repositoryId,

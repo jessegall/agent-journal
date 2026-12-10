@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\WeighMemories;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\MemoryCommand;
-use Domain\Memory\Policies\MemoryPolicy;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -17,7 +14,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  *
  * @extends MemoryCommand<int>
  */
-#[Authorize(MemoryPolicy::class, AccessType::Update)]
 final readonly class WeighMemoriesCommand extends MemoryCommand
 {
     /**

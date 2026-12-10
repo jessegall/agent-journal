@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ResumeTaskRun;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -19,7 +16,6 @@ use Domain\Tasks\TaskCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(TaskPolicy::class, AccessType::Create, record: 'runId', through: 'hasRun')]
 final readonly class ResumeTaskRunCommand extends TaskCommand
 {
     public function __construct(public string $runId) {}

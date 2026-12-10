@@ -6,10 +6,7 @@ namespace App\Agents\Commands\RestartAgent;
 
 use App\Agents\AgentCommand;
 use App\Agents\Data\AgentProjectChangeData;
-use App\Agents\Enums\AccessType;
 use App\Agents\Enums\RestartSetting;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 
 /**
  * Settings of the agent changed: its running session restarts on them, after the turn it runs stops, or at once when
@@ -17,7 +14,6 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AgentCommand<string>
  */
-#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class RestartAgentCommand extends AgentCommand
 {
     /**

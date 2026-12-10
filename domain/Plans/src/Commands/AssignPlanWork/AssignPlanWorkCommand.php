@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AssignPlanWork;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\PlanCommand;
-use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Gives a plan or phase and every unfinished phase and task under it to one holder, in one repeatable-read transaction.
@@ -22,7 +19,6 @@ use Domain\Plans\Policies\PlanPolicy;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(PlanPolicy::class, AccessType::Update)]
 final readonly class AssignPlanWorkCommand extends PlanCommand
 {
     public function __construct(

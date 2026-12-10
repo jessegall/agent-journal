@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\IssueSetupCommandLine;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -16,7 +13,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SetupCommand<RecordIdentity>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Update)]
 final readonly class IssueSetupCommandLineCommand extends SetupCommand
 {
     public function __construct(

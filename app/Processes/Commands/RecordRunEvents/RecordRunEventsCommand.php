@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordRunEvents;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Processes\Dtos\RunEventBatch;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<int>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class RecordRunEventsCommand extends ProcessCommand
 {
     /**

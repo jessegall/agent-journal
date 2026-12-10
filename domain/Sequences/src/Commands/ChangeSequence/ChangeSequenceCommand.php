@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\ChangeSequence;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use Domain\Sequences\Data\SequenceStepData;
-use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\SequenceCommand;
 
 /**
@@ -15,7 +12,6 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<null>
  */
-#[Authorize(SequencePolicy::class, AccessType::Update)]
 final readonly class ChangeSequenceCommand extends SequenceCommand
 {
     /**

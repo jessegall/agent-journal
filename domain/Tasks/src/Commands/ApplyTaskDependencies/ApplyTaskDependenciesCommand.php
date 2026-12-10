@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use Domain\Tasks\Data\GraphVersion;
 use Domain\Tasks\Data\TaskDependencyPair;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -18,7 +15,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<GraphVersion>
  */
-#[Authorize(TaskPolicy::class, AccessType::Update)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApplyTaskDependenciesCommand extends TaskCommand
 {

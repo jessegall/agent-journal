@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UnpinMessage;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Inboxes\Policies\InboxPolicy;
 use Domain\Chat\ChatCommand;
 
 /**
@@ -16,7 +13,6 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class UnpinMessageCommand extends ChatCommand
 {
     public function __construct(

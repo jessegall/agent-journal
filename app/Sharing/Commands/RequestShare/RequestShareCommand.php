@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RequestShare;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Models\Support\Contracts\Identifiable;
-use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Data\RecordIdentity;
@@ -20,7 +17,6 @@ use App\Support\Data\RecordIdentity;
  * @extends SharingCommand<ShareProposalStatus>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(SharingPolicy::class, AccessType::Create)]
 final readonly class RequestShareCommand extends SharingCommand
 {
     public RecordIdentity $root;

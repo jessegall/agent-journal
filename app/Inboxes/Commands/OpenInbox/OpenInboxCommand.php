@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Actors\ActorReference;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Data\Attributes\Rules\DistinctList;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\InboxCommand;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Support\Data\RecordIdentity;
 
 /**
@@ -24,7 +21,6 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[ReceiptPartition(['members'])]
-#[Authorize(InboxPolicy::class, AccessType::Create, argument: 'members')]
 final readonly class OpenInboxCommand extends InboxCommand
 {
     /**

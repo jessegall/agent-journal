@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SwitchAgent;
 
 use App\Agents\AgentCommand;
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Drivers\DriverKey;
 
 /**
@@ -16,7 +13,6 @@ use App\Drivers\DriverKey;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class SwitchAgentCommand extends AgentCommand
 {
     public function __construct(

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Dtos\ProblemHelpRecipient;
 use Domain\Problems\Dtos\ProblemVersion;
-use Domain\Problems\Policies\ProblemPolicy;
 use Domain\Problems\ProblemCommand;
 
 /**
@@ -23,7 +20,6 @@ use Domain\Problems\ProblemCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(ProblemPolicy::class, AccessType::Update)]
 final readonly class RequestProblemHelpCommand extends ProblemCommand
 {
     public function __construct(

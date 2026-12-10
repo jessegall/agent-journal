@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\SwitchSettingGroup;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Enums\GroupSwitch;
-use App\Settings\Policies\SettingPolicy;
 use App\Settings\SettingCommand;
 
 /**
@@ -17,7 +14,6 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<SettingsChange>
  */
-#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class SwitchSettingGroupCommand extends SettingCommand
 {
     public function __construct(

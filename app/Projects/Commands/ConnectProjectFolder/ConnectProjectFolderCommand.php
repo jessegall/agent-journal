@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ConnectProjectFolder;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 
 /**
@@ -15,14 +12,12 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-#[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class ConnectProjectFolderCommand extends ProjectCommand
 {
     public function __construct(
         public string $exportId,
         public string $label,
     ) {}
-
     /**
      * The export the folder is connected from.
      */

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\LogTaskRun;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Support\Data\RecordIdentity;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -15,7 +12,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<RecordIdentity>
  */
-#[Authorize(TaskPolicy::class, AccessType::Update)]
 final readonly class LogTaskRunCommand extends TaskCommand
 {
     public function __construct(
@@ -23,5 +19,4 @@ final readonly class LogTaskRunCommand extends TaskCommand
         public int $runNumber,
         public string $text,
     ) {}
-
 }

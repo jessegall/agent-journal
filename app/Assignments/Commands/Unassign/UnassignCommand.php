@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\Unassign;
 
-use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentCommand;
 use App\Assignments\AssignmentGroup;
-use App\Assignments\Policies\AssignmentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssignmentReference;
@@ -23,7 +20,6 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(AssignmentPolicy::class, AccessType::Delete)]
 final readonly class UnassignCommand extends AssignmentCommand
 {
     public function __construct(

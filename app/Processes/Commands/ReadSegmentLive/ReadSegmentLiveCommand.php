@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadSegmentLive;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Processes\Data\LiveSegmentInterpretation;
-use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<LiveSegmentInterpretation>
  */
-#[Authorize(ProcessPolicy::class, AccessType::View)]
 final readonly class ReadSegmentLiveCommand extends ProcessCommand
 {
     public function __construct(public string $segmentRunId) {}

@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Commands\StartUpdateReport;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Support\Data\RecordIdentity;
-use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\ReportingCommand;
 
 /**
@@ -18,5 +15,4 @@ use Domain\Reporting\ReportingCommand;
  * @extends ReportingCommand<RecordIdentity>
  */
 #[NeedsOneSnapshot]
-#[Authorize(ReporterRunPolicy::class, AccessType::Create)]
 final readonly class StartUpdateReportCommand extends ReportingCommand {}

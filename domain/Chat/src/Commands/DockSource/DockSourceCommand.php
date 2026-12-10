@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Models\Support\Contracts\Identifiable;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Data\DockResult;
@@ -23,7 +20,6 @@ use Domain\Chat\Support\Cards\DockIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class DockSourceCommand extends ChatCommand
 {
     public DockIdentity $source;

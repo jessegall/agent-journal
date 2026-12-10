@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\SendMessage;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\MessageCommand;
 use App\Support\Data\RecordIdentity;
@@ -22,7 +19,6 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Create)]
 final readonly class SendMessageCommand extends MessageCommand
 {
     public function __construct(

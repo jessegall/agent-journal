@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordAgentStopped;
 
 use App\Agents\AgentCommand;
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\States\Data\StackTarget;
 
@@ -18,7 +15,6 @@ use App\States\Data\StackTarget;
  * @extends AgentCommand<null>
  */
 #[NeedsOneSnapshot]
-#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class RecordAgentStoppedCommand extends AgentCommand
 {
     public function __construct(public string $turnId, public StackTarget $stack) {}

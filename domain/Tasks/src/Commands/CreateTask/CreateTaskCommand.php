@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\CreateTask;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -18,7 +15,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<RecordIdentity>
  */
-#[Authorize(TaskPolicy::class, AccessType::Create)]
 final readonly class CreateTaskCommand extends TaskCommand implements ProjectTarget
 {
     public function __construct(
@@ -26,7 +22,6 @@ final readonly class CreateTaskCommand extends TaskCommand implements ProjectTar
         public string $title,
         public string $brief,
     ) {}
-
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

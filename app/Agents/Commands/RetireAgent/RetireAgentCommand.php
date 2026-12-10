@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RetireAgent;
 
 use App\Agents\AgentCommand;
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Support\AssignmentResult;
 
 /**
@@ -16,7 +13,6 @@ use App\Support\AssignmentResult;
  *
  * @extends AgentCommand<AssignmentResult>
  */
-#[Authorize(AgentPolicy::class, AccessType::Delete)]
 final readonly class RetireAgentCommand extends AgentCommand
 {
     public function __construct(public string $agentId) {}

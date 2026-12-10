@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartAgentChat;
 
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Data\RecordIdentity;
@@ -21,7 +18,6 @@ use Domain\Chat\Dtos\StartAgentChatInput;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(AgentPolicy::class, AccessType::Create)]
 final readonly class StartAgentChatCommand extends ChatCommand
 {
     public function __construct(public StartAgentChatInput $start) {}

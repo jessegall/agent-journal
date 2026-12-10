@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\DenyRule;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
-use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\RuleCommand;
 
 /**
@@ -14,7 +11,6 @@ use Domain\Rules\RuleCommand;
  *
  * @extends RuleCommand<null>
  */
-#[Authorize(RulePolicy::class, AccessType::Update)]
 final readonly class DenyRuleCommand extends RuleCommand
 {
     public function __construct(public string $ruleId) {}

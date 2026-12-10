@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RecordBrowserErrors;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use Domain\Problems\Dtos\BrowserError;
-use Domain\Problems\Policies\ProblemPolicy;
 use Domain\Problems\ProblemCommand;
 
 /**
@@ -16,7 +13,6 @@ use Domain\Problems\ProblemCommand;
  *
  * @extends ProblemCommand<null>
  */
-#[Authorize(ProblemPolicy::class, AccessType::Update)]
 final readonly class RecordBrowserErrorsCommand extends ProblemCommand
 {
     /**

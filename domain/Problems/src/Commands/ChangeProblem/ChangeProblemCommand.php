@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ChangeProblem;
 
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Problems\Contracts\ProblemChange;
-use Domain\Problems\Policies\ProblemPolicy;
 use Domain\Problems\ProblemCommand;
 
 /**
@@ -18,7 +15,6 @@ use Domain\Problems\ProblemCommand;
  * @extends ProblemCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProblemPolicy::class, AccessType::Update)]
 final readonly class ChangeProblemCommand extends ProblemCommand
 {
     public function __construct(
