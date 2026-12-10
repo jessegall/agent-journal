@@ -14,6 +14,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\UseItem;
 use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\ClassRenames;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
 use Tools\Refactoring\PHP\Support\RefactorStep;
@@ -37,8 +38,10 @@ final readonly class MoveClassesStep implements RefactorStep
         $paths = $this->pathMoves($moves);
         $shortNames = array_values(array_unique(array_map(ClassNameText::shortName(...), array_keys($moves))));
 
+        $renames = ClassRenames::of($moves, $paths);
+
         foreach ($tree->files($shortNames) as $file) {
-            $this->rewrite($file, $moves, $paths);
+            $this->rewrite($file, $moves, $renames);
         }
 
         foreach ($moves as $old => $new) {
@@ -65,9 +68,8 @@ final readonly class MoveClassesStep implements RefactorStep
 
     /**
      * @param  array<string, string>  $moves
-     * @param  array<string, string>  $paths
      */
-    private function rewrite(TreeFile $file, array $moves, array $paths): void
+    private function rewrite(TreeFile $file, array $moves, ClassRenames $renames): void
     {
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
         $shortRenames = $this->renameImports($file, $moves);
@@ -78,7 +80,7 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         foreach ($file->nodesOf(String_::class) as $string) {
-            $renamed = ClassNameText::renamedText($string->value, $moves, $paths);
+            $renamed = $renames->renamedText($string->value);
 
             if ($renamed !== $string->value) {
                 $string->value = $renamed;
@@ -88,7 +90,7 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         foreach ($file->find(static fn (Node $node) => $node->getComments() !== []) as $node) {
-            $this->renameComments($file, $node, $moves, $paths, $shortRenames, $namespace, $imported);
+            $this->renameComments($file, $node, $moves, $renames, $shortRenames, $namespace, $imported);
         }
     }
 
@@ -166,7 +168,6 @@ final readonly class MoveClassesStep implements RefactorStep
 
     /**
      * @param  array<string, string>  $moves
-     * @param  array<string, string>  $paths
      * @param  array<string, string>  $shortRenames
      * @param  array<string, string>  $imported
      */
@@ -174,7 +175,7 @@ final readonly class MoveClassesStep implements RefactorStep
         TreeFile $file,
         Node $node,
         array $moves,
-        array $paths,
+        ClassRenames $renames,
         array $shortRenames,
         string $namespace,
         array $imported,
@@ -183,7 +184,7 @@ final readonly class MoveClassesStep implements RefactorStep
         $renamed = [];
 
         foreach ($comments as $comment) {
-            $text = ClassNameText::renamedText($comment->getText(), $moves, $paths);
+            $text = $renames->renamedText($comment->getText());
             $text = ClassNameText::renamedBareNames($text, $shortRenames, $moves, $namespace, $imported);
             $renamed[] = $text === $comment->getText() ? $comment : self::commentLike($comment, $text);
         }

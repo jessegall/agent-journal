@@ -20,7 +20,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Adds a named argument to every new Class(...) that does not pass it yet, for a parameter a class just gained:
  * each argument is Class::parameter=expression, the expression written with fully qualified class names, such as
- * App\Shell\Commands\SaveShellRule\SaveShellRuleCommand::projects=\App\Projects\Dtos\ProjectSelection::all().
+ * App\Deprecated\Shell\Commands\SaveShellRule\SaveShellRuleCommand::projects=\App\Projects\Dtos\ProjectSelection::all().
  */
 final class AddCallArguments extends RefactorTool implements SkipsFailures, TakesArguments
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
-use App\Drivers\Contracts\DriverAdapterRegistry;
+use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;

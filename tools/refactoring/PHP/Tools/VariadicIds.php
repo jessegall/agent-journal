@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
-use App\Support\IdList;
+use App\Deprecated\Support\IdList;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;

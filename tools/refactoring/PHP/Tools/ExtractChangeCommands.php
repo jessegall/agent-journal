@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Command;
-use App\Models\Support\Contracts\RootModel;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Models\Support\Contracts\RootModel;
 use Generator;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;

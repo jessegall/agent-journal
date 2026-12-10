@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use App\Models\Support\Attributes\ReadOnlyRelation;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\Contracts\RootModel;
+use App\Deprecated\Models\Support\Attributes\ReadOnlyRelation;
+use App\Deprecated\Models\Support\BelongsToOneActor;
+use App\Deprecated\Models\Support\Contracts\RootModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -1186,7 +1186,7 @@ final class RelationApi
     private static function actorImports(string $related): array
     {
         if (in_array(BelongsToOneActor::class, class_uses_recursive($related), true)) {
-            return ['App\Actors\ActorReference'];
+            return ['App\Deprecated\Actors\ActorReference'];
         }
 
         return [];

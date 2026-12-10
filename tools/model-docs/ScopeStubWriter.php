@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\Depth;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\Depth;
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;

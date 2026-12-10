@@ -19,7 +19,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class ModelAnswersToAccessors extends RefactorTool implements TakesArguments
 {
-    private const string ACCESSOR = 'App\Models\Support\Accessor';
+    private const string ACCESSOR = 'App\Deprecated\Models\Support\Accessor';
 
     // ----------[ Steps ]----------
 

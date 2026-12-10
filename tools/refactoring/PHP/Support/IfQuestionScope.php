@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use App\States\AgentState;
-use App\States\Contracts\Events\Event;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\Events\Event;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;

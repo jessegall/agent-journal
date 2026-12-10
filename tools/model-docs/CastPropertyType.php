@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Models\Support\Casts\StringValueCast;
+use App\Deprecated\Models\Support\Casts\StringValueCast;
 use App\Engine\Reflection\Reflector;
 use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
