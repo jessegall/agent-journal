@@ -61,8 +61,8 @@ final class RequestLogDataResolver extends PageDataResolver
 
     private function page(RequestLogFilter $filter, string|null $beforeId = null): RequestLogPageData
     {
-        $read = RequestLogEntryResolver::page($filter, $beforeId, self::PAGE_LIMIT + 1)->many();
-        $entries = $read->resolve()->values();
+        $read = RequestLogEntry::query()->tap($filter->filter(...))->olderThan($beforeId)->newestFirst();
+        $entries = $read->limit(self::PAGE_LIMIT + 1)->get()->values();
         $page = [...$entries->take(self::PAGE_LIMIT)->values()];
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 

@@ -11,7 +11,6 @@ use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
 use App\Sharing\Models\Share;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 
 /**
@@ -35,16 +34,6 @@ class ShareResolver extends ModelResolver
     public static function isApprovedMember(RecordIdentity $record): self
     {
         return self::reading(static fn (JournalBuilder $query) => $query->approvingMember($record)->exists());
-    }
-
-    /**
-     * The newest live, unexpired share of the root, if it has one.
-     *
-     * @return ScopedRecordSelection<Share>
-     */
-    public static function liveFor(RecordIdentity $root): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofRoot($root)->liveNow()->newestFirst());
     }
 
     /**

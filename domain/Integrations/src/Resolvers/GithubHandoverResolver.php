@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\Concerns\GithubHandoverResolverIdeSupport;
@@ -32,15 +30,5 @@ class GithubHandoverResolver extends ModelResolver
     protected static function missingInScope(): Exception
     {
         return GithubHandoverRefused::codeUnknown();
-    }
-
-    /**
-     * The live handover waiting on the code of this digest; none when no handover waits on it.
-     *
-     * @return ScopedRecordSelection<GithubHandover>
-     */
-    public static function waitingOn(string $codeDigest): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->waitingOn($codeDigest));
     }
 }

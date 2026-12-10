@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use PhpOption\Option;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
-use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -25,7 +25,8 @@ final class WaitingGithubHandoverResolver extends AbstractResolver
      */
     protected function resolveValue(): GithubHandover
     {
-        $waiting = GithubHandoverResolver::waitingOn($this->codeDigest->resolve())->optional()->resolve();
+        $handovers = GithubHandover::query()->acrossActors()->waitingOn($this->codeDigest->resolve());
+        $waiting = Option::fromValue($handovers->first());
 
         return $waiting->getOrThrow(GithubHandoverRefused::codeUnknown());
     }
