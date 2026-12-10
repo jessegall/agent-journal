@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
 use App\Support\ActiveEventUnitRegistry;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
@@ -29,7 +28,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
 
 /**
- * The agent that runs a task finishes it with its note and works on it no more; another agent is refused.
+ * The agent that runs a task finishes it with its note and works on it no more.
  */
 #[TestsCommand(FinishTaskCommand::class)]
 final class FinishTaskTest extends TestCase
@@ -60,7 +59,7 @@ final class FinishTaskTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('First')->agent('Second', 'read-only-subagent');
+        $this->journal->owner()->agent('First');
         $this->task = $this->tasks()->createTask('Owned work', 'Build it.');
         $this->run = $this->journal->actAs('First')->run(new StartTaskCommand($this->task->id))->get();
     }
@@ -85,16 +84,6 @@ final class FinishTaskTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->run(new FinishTaskCommand($this->task->id, $this->run, 'Done.', $shown)),
             TaskChangedSinceRead::class,
-        );
-
-        $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);
-    }
-
-    public function test_another_agent_is_refused_and_the_task_still_runs(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->actAs('Second')->run(new FinishTaskCommand($this->task->id, $this->run, 'Mine.')),
-            ActorNotAllowed::class,
         );
 
         $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);

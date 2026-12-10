@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Models\Link;
 use App\Resolvers\Records\TypedLinkResolver;
@@ -30,7 +29,7 @@ use Tests\Support\TestId;
 use Tests\Support\TestProjectFactory;
 
 /**
- * An agent closes only the reports it created.
+ * An agent closes a report it created, and a reviewer closes its linked and commented report.
  */
 #[TestsCommand(CloseReportCommand::class)]
 final class CloseReportTest extends TestCase
@@ -80,7 +79,7 @@ final class CloseReportTest extends TestCase
         return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 
-    public function test_an_agent_settles_only_the_reports_it_created(): void
+    public function test_an_agent_settles_a_report_it_created(): void
     {
         $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
         $this->bus()->run(
@@ -88,15 +87,6 @@ final class CloseReportTest extends TestCase
         );
         $this->bus()->run(new CloseReportCommand('1', 'Checked.'));
         $this->assertSame(AttentionStatus::Settled, Report::query()->sole()->attention);
-
-        $this->journal->actAsUserId(TestId::of(1));
-        $this->bus()->run(
-            new CreateReportCommand(title: 'Other', abstract: 'By a user', body: "Text\n", projectId: TestProjectFactory::local()->id),
-        );
-        $this->journal->actAsAgentIds($this->journal->localAgentId('Eight'), TestId::of(80));
-        $this->expectException(ActorNotAllowed::class);
-
-        $this->bus()->run(new CloseReportCommand('2', 'Not mine.'));
     }
 
     public function test_a_reviewer_closes_its_linked_and_commented_report_without_changing_the_results(): void

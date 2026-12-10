@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Messages;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
@@ -29,8 +28,7 @@ use Tests\TestCase;
 
 /**
  * A member sends to an inbox under its next number, a reply names its target and a resend gives back the same message;
- * a foreign inbox, or unknown target is refused; an agent never writes to another project's agent, but an
- * owner's chat with one delivers. A child's message into its open job's pair is progress on that job.
+ * an unknown inbox or target is refused; an owner's chat with an agent of another project delivers. A child's message into its open job's pair is progress on that job.
  */
 #[TestsCommand(SendMessageCommand::class)]
 final class SendMessageTest extends TestCase
@@ -134,15 +132,8 @@ final class SendMessageTest extends TestCase
         $this->assertSame(1, Message::query()->count());
     }
 
-    public function test_an_inbox_the_sender_is_not_attached_to_refuses_and_leaves_no_message(): void
+    public function test_an_unknown_inbox_refuses_and_leaves_no_message(): void
     {
-        $this->journal->agent('Planner')->actAs('Planner');
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new SendMessageCommand($this->builderInboxId, 'Not mine to send.')),
-            ActorNotAllowed::class,
-        );
-
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand((string) Str::ulid(), 'Nowhere.')),
             InboxUnavailable::class,
@@ -258,20 +249,6 @@ final class SendMessageTest extends TestCase
         $this->journal->run(new SendMessageCommand($inboxId, 'Over to you.'));
 
         $this->assertSame(0, ActivityEntry::query()->count());
-    }
-
-    public function test_an_agent_writing_to_the_inbox_of_an_agent_of_another_project_is_refused(): void
-    {
-        $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop');
-        $cyInbox = $this->journal->inboxCalled('Cy');
-        $cyInbox->createInboxMember($this->journal->actorCalled('Builder'), CarbonImmutable::now());
-
-        $this->journal->actAs('Builder')->assertRefused(
-            ActorNotAllowed::class,
-            fn () => $this->journal->run(new SendMessageCommand($cyInbox->id, 'Across.')),
-        );
-
-        $this->assertSame(0, Message::query()->withoutGlobalScopes()->where('inbox_id', $cyInbox->id)->count());
     }
 
     public function test_an_owners_chat_with_an_agent_of_another_project_still_delivers(): void

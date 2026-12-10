@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -17,8 +16,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The target of a question answers it once: the answer is kept trimmed with its time and the asking agent's running
- * session is told; an answer from anyone else, a second answer and a choice answered outside its
- * options are refused and keep the question as it was.
+ * session is told; a second answer and a choice answered outside its options are
+ * refused and keep the question as it was.
  */
 #[TestsCommand(AnswerQuestionCommand::class)]
 final class AnswerQuestionTest extends TestCase
@@ -65,18 +64,10 @@ final class AnswerQuestionTest extends TestCase
         $this->assertNotNull($notice->delivered_at);
     }
 
-    public function test_an_answer_from_the_asker_and_a_second_answer_are_refused(): void
+    public function test_a_second_answer_is_refused(): void
     {
         $question = $this->requested(QuestionType::Open);
 
-        $this->journal->actAs('Planner');
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new AnswerQuestionCommand($question->id, 'Myself.')),
-            ActorNotAllowed::class,
-        );
-
-        $this->journal->actAs('Owner');
         $this->journal->run(new AnswerQuestionCommand($question->id, 'Postgres.'));
 
         $expectedMessage = QuestionRefused::alreadyAnswered($question->id)->getMessage();

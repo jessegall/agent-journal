@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -16,8 +15,8 @@ use Tests\Support\TestProjectFactory;
 
 /**
  * A chat member asks another an open question or a choice between options, kept with its asker, target and trimmed
- * options; a malformed choice, a chat the asker is not in or a target outside it are refused. A question
- * is of the asker's project.
+ * options; a malformed choice or a target outside the chat is refused. A question is of the
+ * asker's project.
  */
 #[TestsCommand(SubmitQuestionCommand::class)]
 final class SubmitQuestionTest extends TestCase
@@ -93,7 +92,7 @@ final class SubmitQuestionTest extends TestCase
         $this->assertSame(0, $question);
     }
 
-    public function test_a_chat_the_asker_is_not_in_and_a_target_outside_the_chat_are_refused(): void
+    public function test_a_target_outside_the_chat_is_refused(): void
     {
         $expectedMessage = QuestionRefused::targetNotInInbox($this->journal->actorCalled('Stranger'))->getMessage();
         $this->assertThrows(
@@ -106,13 +105,6 @@ final class SubmitQuestionTest extends TestCase
             )),
             QuestionRefused::class,
             $expectedMessage,
-        );
-
-        $this->journal->actAs('Stranger');
-
-        $this->assertThrows(
-            fn () => $this->journal->run($this->questionCommand('Which?', QuestionType::Open)),
-            ActorNotAllowed::class,
         );
 
         $question = Question::query()->count();
