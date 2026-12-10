@@ -39,7 +39,7 @@ export default defineConfig({
         // An image build generates the routes with PHP first and builds in Node alone (.docker/app/Dockerfile).
         ...(process.env.WAYFINDER_GENERATED === '1'
             ? []
-            : [wayfinder({ formVariants: true })]),
+            : [wayfinder({ formVariants: true, command: 'php -d memory_limit=512M artisan wayfinder:generate' })]),
     ]),
     resolve: {
         // The generated aliases name paths from the project root.
