@@ -29,8 +29,6 @@ final class CommandBus
         private readonly TargetResolver $targets,
         private readonly MessageCollector $messages,
         private readonly ConnectionInterface $database,
-        private readonly EventDispatcher $events,
-        private readonly JobDispatcher $jobs,
     ) {}
 
     /**
@@ -85,12 +83,16 @@ final class CommandBus
         return $result->getReturn();
     }
 
+    /**
+     * Sends one collected message through the dispatcher bound now, so a test that fakes events after the bus was made
+     * still sees them.
+     */
     private function send(BusMessage $message): void
     {
         match (true) {
             $message instanceof Command => $this->dispatch($message),
-            $message instanceof ShouldQueue => $this->jobs->dispatch($message),
-            default => $this->events->dispatch($message),
+            $message instanceof ShouldQueue => $this->container->make(JobDispatcher::class)->dispatch($message),
+            default => $this->container->make(EventDispatcher::class)->dispatch($message),
         };
     }
 }
