@@ -36,6 +36,7 @@ use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
+use Tools\Refactoring\PHP\Tools\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
@@ -86,6 +87,7 @@ final class RefactorTools
         'record-tool-fixtures' => RecordToolFixtures::class,
         'remove-methods' => RemoveMethods::class,
         'remove-attribute' => RemoveAttribute::class,
+        'remove-interface' => RemoveInterface::class,
         'inverse-relations' => InverseRelations::class,
         'scoped-to-narrowings' => ScopedToNarrowings::class,
         'add-call-arguments' => AddCallArguments::class,
