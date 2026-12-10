@@ -10,7 +10,7 @@ use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\RawRecordAccess;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\TestCase;
-use Tests\Architecture\Validators\TableUseValidator;
+use Tests\Architecture\Validators\Domains\TableUseValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

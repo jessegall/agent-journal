@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\DeclaredName;
-use Tests\Architecture\Validators\FrontendNamesValidator;
+use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;

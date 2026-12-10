@@ -7,8 +7,8 @@ namespace Tests\Machinery\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommentProse;
 use Tests\Architecture\TestCase;
-use Tests\Architecture\Validators\CommentValidator;
-use Tests\Architecture\Validators\ScriptCommentValidator;
+use Tests\Architecture\Validators\Wording\CommentValidator;
+use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Architecture\Validators\FrontendNamesValidator;
-use Tests\Architecture\Validators\PhpNamesValidator;
+use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
+use Tests\Architecture\Validators\Wording\PhpNamesValidator;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

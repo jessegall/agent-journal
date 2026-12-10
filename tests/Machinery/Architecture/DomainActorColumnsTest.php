@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\TestCase;
-use Tests\Architecture\Validators\AgentColumnValidator;
-use Tests\Architecture\Validators\AgentModelMethodValidator;
+use Tests\Architecture\Validators\Domains\AgentColumnValidator;
+use Tests\Architecture\Validators\Models\AgentModelMethodValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**

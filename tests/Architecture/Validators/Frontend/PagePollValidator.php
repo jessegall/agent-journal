@@ -1,0 +1,301 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Frontend;
+
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A browser page that polls the server: usePoll, router.poll, and a timer whose callback, or a function it calls,
+ * reads from the server, repeating when the timer is setInterval or reaches another timer. Each finding is the line.
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class PagePollValidator extends ArchitectureValidator
+{
+    private const string POLL = '/\busePoll\b|\brouter\s*\.\s*poll\b/';
+
+    private const string TIMER = '/\b(setInterval|setTimeout)\s*\(/';
+
+    private const string READ = '/\brouter\s*\.\s*(?:reload|visit|get)\s*\(/';
+
+    private const string LOADER_READ = '/\bload\s*\(/';
+
+    private const string LISTENER = '/\baddEventListener\s*\(|\bconnection\s*\.\s*bind\s*\(/';
+
+    private const array PAGE_EVENTS = ['focus', 'visibilitychange'];
+
+    // ----------[ Rule ]----------
+
+    public function key(): string
+    {
+        return 'page-polls:1';
+    }
+
+    public function fileNames(): array
+    {
+        return ['*.js', '*.jsx', '*.ts', '*.tsx', '*.vue'];
+    }
+
+    public function paths(): array
+    {
+        return [base_path('resources/js'), base_path('domain')];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        if (str_ends_with($file->path, '.test.ts') || str_ends_with($file->path, '.test.js')) {
+            return [];
+        }
+
+        $script = self::scriptOf($file->code, str_ends_with($file->path, '.vue'));
+        $code = self::codeOf($script);
+        $lines = [];
+
+        foreach (self::offsets($code, $script) as $offset) {
+            $lines[] = (string) (substr_count(substr($code, 0, $offset), "\n") + 1);
+        }
+
+        return $lines;
+    }
+
+    public function message(): string
+    {
+        return 'Let the server tell the page what changed instead of polling for it.';
+    }
+
+    /**
+     * The script text of the file, with everything else blanked so every offset stays the same.
+     */
+    private static function scriptOf(string $source, bool $isVue): string
+    {
+        if (! $isVue) {
+            return $source;
+        }
+
+        self::regexMatchAll('~<script\b[^>]*>(.*?)</script>~s', $source, $scripts, PREG_OFFSET_CAPTURE);
+        $code = self::blank($source);
+
+        foreach ($scripts[1] as [$script, $offset]) {
+            $code = substr_replace($code, $script, $offset, strlen($script));
+        }
+
+        return $code;
+    }
+
+    /**
+     * The script code with every comment and string blanked, so a word inside one never counts.
+     */
+    private static function codeOf(string $source): string
+    {
+        return self::regexReplaceCallback(
+            <<<'PATTERN'
+            ~//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`~s
+            PATTERN,
+            fn (array $match) => self::blank($match[0]),
+            $source,
+        );
+    }
+
+    private static function blank(string $text): string
+    {
+        return self::regexReplace('/[^\n]/', ' ', $text);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function offsets(string $code, string $script): array
+    {
+        self::regexMatchAll(self::POLL, $code, $polls, PREG_OFFSET_CAPTURE);
+        self::regexMatchAll(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
+        $offsets = [...array_column($polls[0], 1), ...self::listenerOffsets($code, $script)];
+
+        foreach ($timers[0] as $index => [$timer, $offset]) {
+            $callback = self::argument(substr($code, $offset + strlen($timer)));
+
+            $repeats = $timers[1][$index][0] === 'setInterval'
+                || self::reaches($callback, $code, [self::TIMER], []);
+            $reads = $repeats ? [self::READ, self::LOADER_READ] : [self::READ];
+
+            if (self::reaches($callback, $code, $reads, [])) {
+                $offsets[] = $offset;
+            }
+        }
+
+        return $offsets;
+    }
+
+    /**
+     * Where a focus or visibility listener, or a callback bound to the live connection, reads the server.
+     *
+     * @return list<int>
+     */
+    private static function listenerOffsets(string $code, string $script): array
+    {
+        self::regexMatchAll(self::LISTENER, $code, $listeners, PREG_OFFSET_CAPTURE);
+        $offsets = [];
+
+        foreach ($listeners[0] as [$listener, $offset]) {
+            $after = $offset + strlen($listener);
+            $named = self::regexMatch('/^\s*["\'`]([\w-]+)/', substr($script, $after), $name) === 1;
+            $event = $named ? $name[1] : '';
+            $isConnection = str_contains($listener, 'bind');
+
+            if (! $isConnection && ! in_array($event, self::PAGE_EVENTS, true)) {
+                continue;
+            }
+
+            $first = self::argument(substr($code, $after));
+            $callback = self::argument(substr($code, $after + strlen($first) + 1));
+
+            if (self::reaches($callback, $code, [self::READ, self::LOADER_READ], [])) {
+                $offsets[] = $offset;
+            }
+        }
+
+        return $offsets;
+    }
+
+    /**
+     * The first argument or the body at the start of a function.
+     */
+    private static function argument(string $code): string
+    {
+        $depth = 0;
+        $length = strlen($code);
+
+        for ($offset = 0; $offset < $length; $offset++) {
+            $character = $code[$offset];
+
+            if ($depth === 0 && str_contains(',)}]', $character)) {
+                return substr($code, 0, $offset);
+            }
+
+            $depth += (int) str_contains('({[', $character) - (int) str_contains(')}]', $character);
+        }
+
+        return $code;
+    }
+
+    /**
+     * @param  list<string>  $reads
+     * @param  list<string>  $seen
+     */
+    private static function reaches(string $body, string $code, array $reads, array $seen): bool
+    {
+        if (array_any($reads, fn (string $read) => self::regexMatch($read, $body) === 1)) {
+            return true;
+        }
+
+        self::regexMatchAll('/\b([\w$]+)\s*(?=\()/', $body, $calls);
+        $names = $calls[1];
+
+        if (self::regexMatch('/^\s*([\w$]+)\s*$/', $body, $callback) === 1) {
+            $names[] = $callback[1];
+        }
+
+        foreach ($names as $name) {
+            if (in_array($name, $seen, true)) {
+                continue;
+            }
+
+            $quoted = self::regexQuote($name, '/');
+            $function = '/\bfunction\s+'.$quoted.'\s*\([^)]*\)[^{]*\{/';
+
+            if (self::regexMatch($function, $code, $definition, PREG_OFFSET_CAPTURE) !== 1) {
+                continue;
+            }
+
+            [$opening, $offset] = $definition[0];
+            $declared = self::argument(substr($code, $offset + strlen($opening)));
+
+            if (self::reaches($declared, $code, $reads, [...$seen, $name])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The rule's own tests.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'polls and timed page reads are found in core and domains',
+                        ['tests/Fixtures/PagePolls'],
+                        ['3', '7', '1', '5', '10'],
+                    ),
+                    new FixtureCase(
+                        'listeners that reload the page outside its live props are found',
+                        ['tests/Fixtures/PagePollListeners'],
+                        ['5', '6', '10'],
+                    ),
+                ];
+            }
+
+            public function test_browser_pages_do_not_poll_for_server_data(): void
+            {
+                $root = base_path();
+                $folders = [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')];
+
+                $this->assertNoResults($this->findingsIn($root, $folders));
+            }
+
+            public function test_polls_and_timed_page_reads_are_found_in_core_and_domains(): void
+            {
+                $root = base_path('tests/Fixtures/PagePolls');
+
+                $this->assertSame(
+                    [
+                        'domain/Notes/resources/js/Notes.vue:3',
+                        'domain/Notes/resources/js/Notes.vue:7',
+                        'resources/js/Refresh.ts:1',
+                        'resources/js/Refresh.ts:10',
+                        'resources/js/Refresh.ts:5',
+                    ],
+                    $this->findingsIn($root, [$root]),
+                );
+            }
+
+            /**
+             * Each poll under the folders as "file:line", the file read from the root.
+             *
+             * @param  list<string>  $folders
+             * @return list<string>
+             */
+            private function findingsIn(string $root, array $folders): array
+            {
+                $findings = [];
+
+                foreach (ArchitectureTester::findingsByFile(PagePollValidator::class, $folders) as $path => $lines) {
+                    foreach ($lines as $line) {
+                        $findings[] = substr($path, strlen($root) + 1).":{$line}";
+                    }
+                }
+
+                sort($findings);
+
+                return $findings;
+            }
+        };
+    }
+}

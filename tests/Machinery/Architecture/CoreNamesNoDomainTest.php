@@ -10,7 +10,7 @@ use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\CoreDomainText;
 use Tests\Architecture\Support\IdentifierScan;
 use Tests\Architecture\TestCase;
-use Tests\Architecture\Validators\CoreNamesDomainValidator;
+use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 

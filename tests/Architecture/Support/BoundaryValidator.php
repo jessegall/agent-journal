@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Domains\DomainEntry;
-use Tests\Architecture\Validators\TableUseValidator;
+use Tests\Architecture\Validators\Domains\TableUseValidator;
 
 /**
  * Judges name uses against the domain each file belongs to and the domains it declares it requires: a domain may use

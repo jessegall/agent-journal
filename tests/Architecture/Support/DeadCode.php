@@ -10,7 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Validators\DeadCodeValidator;
+use Tests\Architecture\Validators\Domains\DeadCodeValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 

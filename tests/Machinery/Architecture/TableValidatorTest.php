@@ -10,7 +10,7 @@ use Tests\Architecture\Support\TableUse;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
 use Tests\Architecture\TestCase;
-use Tests\Architecture\Validators\TableUseValidator;
+use Tests\Architecture\Validators\Domains\TableUseValidator;
 use Tests\Fixtures\Boundary\Tables\Tasks\Models\Task;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
