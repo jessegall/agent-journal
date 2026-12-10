@@ -10,6 +10,7 @@ use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignInPageController;
 use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Middleware\SendToSetupWithoutUser;
+use App\Http\Pages\NotFoundPage;
 use App\Http\Pages\SettingsPage;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
@@ -22,3 +23,4 @@ Route::get('/setup', SetupPageController::class)->middleware('guest')->name('set
 Route::post('/setup', CreateFirstUserController::class)->middleware('guest')->name('setup.store');
 Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
+Route::fallback(NotFoundPage::class)->middleware('auth');

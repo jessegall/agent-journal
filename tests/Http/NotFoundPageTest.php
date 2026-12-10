@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Http\Pages\NotFoundPage;
+use App\Models\User;
+use EngineTests\Fixtures\Shelf;
+use EngineTests\TestDomainTestCase;
+use Illuminate\Support\Facades\Route;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(NotFoundPage::class)]
+final class NotFoundPageTest extends TestDomainTestCase
+{
+    public function test_an_address_with_no_page_shows_the_not_found_page_with_a_way_home(): void
+    {
+        $this->actingAs($this->signedInUser())
+            ->get('/no-such-page')
+            ->assertNotFound()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('errors/NotFound')
+                ->where('homeUrl', '/')
+                ->has('navigation'));
+    }
+
+    public function test_a_record_that_does_not_exist_shows_the_not_found_page_naming_the_record(): void
+    {
+        Route::middleware(['web', 'auth'])->get('/shelves/{id}', $this->showShelf(...));
+        $expected = 'This shelf does not exist, or it was deleted.';
+
+        $this->withExceptionHandling()
+            ->actingAs($this->signedInUser())
+            ->get('/shelves/unknown')
+            ->assertNotFound()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('errors/NotFound')
+                ->where('text', $expected));
+    }
+
+    public function test_a_guest_is_sent_to_sign_in(): void
+    {
+        $this->withExceptionHandling()->get('/no-such-page')->assertRedirect('/login');
+    }
+
+    /**
+     * Shows a shelf by its id, failing when it does not exist.
+     */
+    private function showShelf(string $id): Shelf
+    {
+        return Shelf::query()->findOrFail($id);
+    }
+
+    /**
+     * A user who signed in.
+     */
+    private function signedInUser(): User
+    {
+        $user = new User();
+        $user->name = 'Ada';
+        $user->email = 'ada@example.com';
+        $user->password = 'secret-words';
+        $user->save();
+
+        return $user;
+    }
+}

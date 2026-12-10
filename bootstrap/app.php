@@ -5,9 +5,13 @@ declare(strict_types=1);
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Pages\NotFoundPage;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /*
  * The app as the engine runs it: each domain listed in config/journal.php brings its own routes, listeners and
@@ -27,5 +31,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trimStrings(except: [HookController::isHookCall(...)]);
         $middleware->convertEmptyStringsToNull(except: [HookController::isHookCall(...)]);
     })
-    ->withExceptions(function (Exceptions $exceptions): void {})
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // A page whose record does not exist shows the not-found page; a machine client keeps the plain answer.
+        $exceptions->render(function (NotFoundHttpException $notFound, Request $request) {
+            $missing = $notFound->getPrevious();
+
+            if (! $missing instanceof ModelNotFoundException || $request->expectsJson()) {
+                return null;
+            }
+
+            return app(NotFoundPage::class)->forMissingRecord($request, $missing);
+        });
+    })
     ->create();
