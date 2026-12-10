@@ -8,7 +8,7 @@ use App\Drivers\AgentImageService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Docker\DockerTestCase;
+use Tests\Deprecated\Docker\DockerTestCase;
 
 /**
  * An agent image is the base agent Dockerfile with the driver's steps at its marker, built on the real agent daemon.

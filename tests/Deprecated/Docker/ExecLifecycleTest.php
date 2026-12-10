@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Docker\DockerTestCase;
+use Tests\Deprecated\Docker\DockerTestCase;
 
 /**
  * A watched command runs in the shipped agent image as one docker exec in its own process group, which it names on

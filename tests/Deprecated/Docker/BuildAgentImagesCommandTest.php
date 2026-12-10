@@ -8,7 +8,7 @@ use App\Drivers\AgentImageService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Docker\DockerTestCase;
+use Tests\Deprecated\Docker\DockerTestCase;
 
 /**
  * The updater's image step builds every driver's agent image on the real agent daemon, so a sign-in finds it built.

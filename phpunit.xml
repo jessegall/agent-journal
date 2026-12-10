@@ -21,19 +21,19 @@
         </testsuite>
         <!-- The old code's suites below run only when named by their testsuite option. -->
         <testsuite name="Unit">
-            <directory>tests/Unit</directory>
+            <directory>tests/Deprecated/Unit</directory>
             <directory>domain/*/tests/Unit</directory>
             <exclude>domain/Actors/tests</exclude>
             <exclude>domain/Inboxes/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
-            <directory>tests/Commands</directory>
-            <directory>tests/States</directory>
-            <directory>tests/Routes</directory>
-            <directory>tests/Mcp</directory>
-            <directory>tests/Middleware</directory>
-            <directory>tests/Reads</directory>
-            <directory>tests/Hooks</directory>
+            <directory>tests/Deprecated/Commands</directory>
+            <directory>tests/Deprecated/States</directory>
+            <directory>tests/Deprecated/Routes</directory>
+            <directory>tests/Deprecated/Mcp</directory>
+            <directory>tests/Deprecated/Middleware</directory>
+            <directory>tests/Deprecated/Reads</directory>
+            <directory>tests/Deprecated/Hooks</directory>
             <directory>domain/*/tests/Commands</directory>
             <directory>domain/*/tests/States</directory>
             <directory>domain/*/tests/Routes</directory>
@@ -44,7 +44,7 @@
             <exclude>domain/Inboxes/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">
-            <directory>tests/Machinery</directory>
+            <directory>tests/Deprecated/Machinery</directory>
             <directory>domain/*/tests/Machinery</directory>
         </testsuite>
         <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->
@@ -53,11 +53,11 @@
         </testsuite>
         <!-- What crosses the wire between the journal and the programs it starts: run with test:wire. -->
         <testsuite name="Wire">
-            <directory>tests/Wire</directory>
+            <directory>tests/Deprecated/Wire</directory>
         </testsuite>
         <!-- The journal's Docker against the real agent daemon: run with test:docker. -->
         <testsuite name="Docker">
-            <directory>tests/Docker</directory>
+            <directory>tests/Deprecated/Docker</directory>
         </testsuite>
     </testsuites>
     <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->

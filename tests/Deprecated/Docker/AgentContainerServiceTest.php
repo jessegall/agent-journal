@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
 use Tests\Deprecated\Docker\Fixtures\TestSignIn;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Docker\DockerTestCase;
+use Tests\Deprecated\Docker\DockerTestCase;
 
 /**
  * Starting a generation of an agent's driver: its provider answers on the generation's socket, its account's login and
