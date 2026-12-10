@@ -13,6 +13,7 @@ use Domain\Skills\SkillsDomain;
 use Domain\Reminders\RemindersDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Rules\RulesDomain;
 use Domain\Tasks\TasksDomain;
@@ -27,6 +28,7 @@ return [
     TasksDomain::class,
     PlansDomain::class,
     RulesDomain::class,
+    NotificationsDomain::class,
     ProjectsDomain::class,
     CommentsDomain::class,
     RemindersDomain::class,

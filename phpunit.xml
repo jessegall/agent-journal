@@ -29,6 +29,7 @@
             <directory>domain/Reminders/tests</directory>
             <directory>domain/Comments/tests</directory>
             <directory>domain/Projects/tests</directory>
+            <directory>domain/Notifications/tests</directory>
             <directory>domain/Tasks/tests</directory>
         </testsuite>
         <!-- The app's own parts beside the engine: sign-in. -->
@@ -53,6 +54,7 @@
             <exclude>domain/Reminders/tests</exclude>
             <exclude>domain/Comments/tests</exclude>
             <exclude>domain/Projects/tests</exclude>
+            <exclude>domain/Notifications/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
@@ -82,6 +84,7 @@
             <exclude>domain/Reminders/tests</exclude>
             <exclude>domain/Comments/tests</exclude>
             <exclude>domain/Projects/tests</exclude>
+            <exclude>domain/Notifications/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">

@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Notifications\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
+use Domain\Notifications\Data\CreateNotificationData;
+use Domain\Notifications\Events\NotificationCreated;
+use Domain\Notifications\Exceptions\NotificationRefused;
+
+#[Tests(CreateNotificationCommand::class)]
+final class CreateNotificationTest extends EngineTestCase
+{
+    public function test_a_notification_gets_the_next_number(): void
+    {
+        $this->recordEvents();
+        $actor = $this->actor()->getKey();
+
+        $first = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $second = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+
+        $this->assertSame('Task 12 is done', $first->title);
+        $this->assertSame($first->number + 1, $second->number);
+        $this->assertRaised(NotificationCreated::class, fn (NotificationCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_blank_title_is_refused(): void
+    {
+        $command = new CreateNotificationCommand($this->actor()->getKey(), new CreateNotificationData('  ', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'));
+
+        $this->assertThrows(fn () => $this->dispatch($command), NotificationRefused::class);
+        $this->assertDatabaseCount('notifications', 0);
+    }
+}

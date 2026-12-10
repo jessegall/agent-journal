@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Notifications\Http\Layouts;
+
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Notifications\Models\Notification;
+use Domain\Notifications\NotificationsDomain;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Every notification, newest number first: the list every notification page shows.
+ *
+ * @extends ListPageLayout<Notification>
+ */
+abstract class NotificationsPageLayout extends ListPageLayout
+{
+    public function __construct(protected readonly NotificationsDomain $notifications) {}
+
+    final protected function component(): string
+    {
+        return 'notifications/Index';
+    }
+
+    final protected function title(): string
+    {
+        return 'Notifications';
+    }
+
+    final protected function query(): Builder
+    {
+        return $this->notifications->listQuery();
+    }
+
+    /**
+     * @param  Notification  $record
+     */
+    final protected function itemOf(Model $record): ListPageItemData
+    {
+        $href = route('notifications.show', $record->id);
+        $label = "#{$record->number} {$record->title}";
+
+        return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Activity);
+    }
+
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Activity, 'No notifications yet', 'A notification tells an actor what happened while they were away.');
+    }
+
+    final protected function listHref(): string
+    {
+        return route('notifications.index');
+    }
+}

@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Notifications\Resources;
+
+use Domain\Notifications\Enums\NotificationStatus;
+use Spatie\LaravelData\Data;
+
+/**
+ * A notification as it is sent out.
+ */
+final class NotificationResource extends Data
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly string $actorId,
+        public readonly int $number,
+        public readonly string $title,
+        public readonly string $text,
+        public readonly string $recipient,
+        public readonly NotificationStatus $status,
+    ) {}
+}

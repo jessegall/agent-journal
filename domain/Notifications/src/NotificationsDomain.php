@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Notifications;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\Domain;
+use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
+use Domain\Notifications\Commands\CreateNotification\CreateNotificationHandler;
+use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
+use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationHandler;
+use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
+use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationHandler;
+use Domain\Notifications\Data\CreateNotificationData;
+use Domain\Notifications\Data\UpdateNotificationData;
+use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
+use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
+use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
+use Domain\Notifications\Models\Notification;
+use Domain\Notifications\Resources\NotificationResource;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
+/**
+ * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it. The one way in for every other part.
+ */
+final readonly class NotificationsDomain implements Domain
+{
+    public function __construct(private CommandBus $commands) {}
+
+    // ----------[ Registration ]----------
+
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            CreateNotificationHandler::class,
+            UpdateNotificationHandler::class,
+            DeleteNotificationHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [
+            CreateNotificationTool::class,
+            UpdateNotificationTool::class,
+            DeleteNotificationTool::class,
+        ];
+    }
+
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [dirname(__DIR__).'/routes/web.php'];
+    }
+
+    public function recordTypes(): array
+    {
+        return ['notification' => Notification::class];
+    }
+
+    // ----------[ Reads ]----------
+
+    /**
+     * @return Option<Notification>
+     */
+    public function find(string $id): Option
+    {
+        return Notification::findById($id);
+    }
+
+    public function findOrFail(string $id): Notification
+    {
+        return Notification::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * Every notification, newest number first, for a list page to page.
+     *
+     * @return Builder<Notification>
+     */
+    public function listQuery(): Builder
+    {
+        return Notification::query()->newestNumberFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    public function create(Actor $actor, CreateNotificationData $data): NotificationResource
+    {
+        return $this->commands->dispatch(new CreateNotificationCommand($actor->getKey(), $data));
+    }
+
+    public function update(Actor $actor, string $notificationId, UpdateNotificationData $data): NotificationResource
+    {
+        return $this->commands->dispatch(new UpdateNotificationCommand($actor->getKey(), $notificationId, $data));
+    }
+
+    public function delete(Actor $actor, string $notificationId): void
+    {
+        $this->commands->dispatch(new DeleteNotificationCommand($actor->getKey(), $notificationId));
+    }
+}
