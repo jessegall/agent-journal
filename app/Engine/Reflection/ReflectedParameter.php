@@ -129,6 +129,21 @@ final class ReflectedParameter
     }
 
     /**
+     * The declared type's name when it is the given class or one of its subclasses; none for any other or no type.
+     *
+     * @template TClass of object
+     *
+     * @param  class-string<TClass>  $class
+     * @return Option<class-string<TClass>>
+     */
+    public function typeAssignableTo(string $class): Option
+    {
+        $name = $this->type()->map(static fn (DeclaredType $declared): string => $declared->name());
+
+        return $name->filter(static fn (string $type): bool => Reflector::isTypeAssignableTo($type, $class));
+    }
+
+    /**
      * The attributes the parameter carries.
      */
     private function declaredAttributes(): DeclarationAttributeCollection

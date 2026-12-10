@@ -55,10 +55,8 @@ final readonly class ScriptRun
      */
     private static function argumentOf(ReflectedParameter $parameter, array $values, array $rest): mixed
     {
-        $type = $parameter->type()->map(static fn ($declared): string => $declared->name())->getOrElse('');
-
-        if ($type !== '' && Reflector::isTypeAssignableTo($type, Data::class)) {
-            return $type::from($rest);
+        foreach ($parameter->typeAssignableTo(Data::class) as $dataClass) {
+            return $dataClass::from($rest);
         }
 
         return $values[$parameter->name()] ?? null;

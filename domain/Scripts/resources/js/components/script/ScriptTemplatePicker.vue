@@ -4,7 +4,7 @@ import ListSkeleton from "@components/list/ListSkeleton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceList from "./ChoiceList.vue";
-import PagerStep from "@components/list/PagerStep.vue";
+import SavedTemplatesPager from "./SavedTemplatesPager.vue";
 import type { SavedTemplatesData, ScriptTemplateChoice } from "@generated/types/scripts";
 import type { TemplateInsertion } from "@generated/types/scripts";
 import { router, useProp } from "@inertiajs/vue3";
@@ -77,22 +77,9 @@ onMounted(() => searchFor(""));
                     @search="searchFor"
                 />
             </template>
-            <div v-if="saved" class="flex justify-between">
-                <PagerStep
-                    v-if="saved.saved.meta.prev_page_url"
-                    :href="saved.saved.meta.prev_page_url"
-                    :only="['savedTemplates']"
-                    preserve-state
-                    preserve-errors
-                >{{ texts.previousTemplates }}</PagerStep>
-                <PagerStep
-                    v-if="saved.saved.meta.next_page_url"
-                    :href="saved.saved.meta.next_page_url"
-                    :only="['savedTemplates']"
-                    preserve-state
-                    preserve-errors
-                >{{ texts.nextTemplates }}</PagerStep>
-            </div>
+            <template v-if="saved">
+                <SavedTemplatesPager :meta="saved.saved.meta" :texts="texts" />
+            </template>
         </div>
         <template #footer>
             <Button

@@ -5,9 +5,10 @@ import ListBox from "@components/list/ListBox.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { optionIdIn } from "@components/list/optionIds";
+import { narrowedSections } from "./choiceSections";
+import type { ChoiceOption, ChoiceSection } from "./choiceSections";
 
-export type ChoiceOption<Value> = { value: Value; label: string; detail?: string; disabled?: boolean };
-export type ChoiceSection<Value> = { label?: string; options: readonly ChoiceOption<Value>[] };
+export type { ChoiceOption, ChoiceSection };
 
 /**
  * A list to choose one option from, each ending in a switch that is on for the chosen one, in titled sections with an
@@ -40,22 +41,10 @@ let searchTimer: number | undefined;
 
 const allOptions = computed(() => props.sections.flatMap((section) => section.options));
 const shownSections = computed(() => {
-    const query = words.value.trim().toLowerCase();
+    const query = props.searchesItself ? words.value.trim().toLowerCase() : "";
 
-    if (!props.searchesItself || query === "") {
-        return props.sections.filter((section) => section.options.length > 0);
-    }
-
-    return props.sections
-        .map((section) => ({ ...section, options: section.options.filter((option) => matches(option, query)) }))
-        .filter((section) => section.options.length > 0);
+    return props.sections.flatMap((section) => narrowedSections(section, query));
 });
-
-function matches(option: ChoiceOption<Value>, query: string): boolean {
-    const text = `${option.label} ${option.detail ?? ""}`.toLowerCase();
-
-    return text.includes(query);
-}
 
 function optionId(option: ChoiceOption<Value>): string {
     return optionIdIn(listId, allOptions.value, option.value);

@@ -9,6 +9,7 @@ import { useKeyedForm } from "@shared/keyedPost";
 import { computed, ref } from "vue";
 import ScriptPlaySetup from "./ScriptPlaySetup.vue";
 import ScriptPlaybackPanel from "./ScriptPlaybackPanel.vue";
+import ScriptTestExpectation from "./ScriptTestExpectation.vue";
 import type { ScriptExample, ScriptScenario, ScriptTestRunData } from "@generated/types/scripts";
 
 const props = defineProps<{
@@ -88,6 +89,10 @@ function cancel(address: string): void {
     );
 }
 
+function stepOf(result: ScriptTestRunData["results"][number]): ScriptTestRunData["scenario"]["steps"][number] | undefined {
+    return run.value?.scenario.steps[result.ordinal - 1];
+}
+
 function receiptStatus(admitted: boolean, response: boolean | null): string {
     if (!admitted) return say("testRefused");
     if (response === null) return say("testNoResponse");
@@ -149,7 +154,9 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
             <template v-if="isRunning">
                 <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
                     <p role="status">{{ texts.testRunning }}</p>
-                    <Button v-if="run.cancelAddress" size="sm" variant="bordered" @click="cancel(run.cancelAddress)">{{ texts.cancel }}</Button>
+                    <template v-if="run.cancelAddress">
+                        <Button size="sm" variant="bordered" @click="cancel(run.cancelAddress)">{{ texts.cancel }}</Button>
+                    </template>
                 </div>
             </template>
             <template v-if="run.isCancelled">
@@ -179,12 +186,8 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
                                 <span class="text-text-3">{{ texts.testGot }}</span> {{ result.commands.join(", ") }} ·
                                 {{ result.exitCode }}
                             </p>
-                            <template v-if="run.scenario.steps[result.ordinal - 1]?.expectsOutcome">
-                                <p>
-                                    <span class="text-text-3">{{ texts.testExpected }}</span>
-                                    {{ run.scenario.steps[result.ordinal - 1].expectedCommands.join(", ") }} ·
-                                    {{ run.scenario.steps[result.ordinal - 1].expectedExit }}
-                                </p>
+                            <template v-if="stepOf(result)?.expectsOutcome">
+                                <ScriptTestExpectation :step="stepOf(result)!" :texts="texts" />
                             </template>
                             <template v-if="result.receipts.length">
                                 <ul class="text-text-3" :aria-label="texts.testCaptured">
