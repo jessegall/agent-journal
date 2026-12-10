@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Data;
 
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -19,5 +20,7 @@ final class UpdateSkillData extends Data
         #[Max(400)]
         public readonly string|Optional $description = new Optional(),
         public readonly string|Optional $body = new Optional(),
+        #[MapInputName('required')]
+        public readonly bool|Optional $isRequired = new Optional(),
     ) {}
 }

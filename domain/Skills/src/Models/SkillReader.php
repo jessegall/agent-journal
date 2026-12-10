@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use Domain\Skills\Resources\SkillReaderResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * An actor who has read a skill.
+ *
+ * @property string $id
+ * @property string $skill_id
+ * @property string $actor_id
+ */
+#[Table('skill_readers')]
+final class SkillReader extends ChildModel
+{
+    public const string CREATED_AT = 'read_at';
+
+    public const string|null UPDATED_AT = null;
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its skill.
+     */
+    public static function create(Skill $skill, Actor $actor): self
+    {
+        $reader = new self();
+        $reader->skill_id = $skill->id;
+        $reader->actor_id = $actor->getKey();
+        $reader->save();
+
+        return $reader;
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): SkillReaderResource
+    {
+        return SkillReaderResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Skill, $this>
+     */
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Skill::class, 'skill_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the reads of the actor.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, Actor $actor): void
+    {
+        $query->where('actor_id', $actor->getKey());
+    }
+}

@@ -18,5 +18,6 @@ final class CreateSkillData extends Data
         #[Max(400)]
         public readonly string $description,
         public readonly string $body,
+        public readonly bool $isRequired = false,
     ) {}
 }

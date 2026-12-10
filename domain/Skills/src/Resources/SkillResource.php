@@ -24,5 +24,6 @@ final class SkillResource extends Resource
         public readonly string $name,
         public readonly string $description,
         public readonly string $body,
+        public readonly bool $isRequired,
     ) {}
 }

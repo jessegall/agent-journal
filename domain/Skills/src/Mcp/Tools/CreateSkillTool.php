@@ -27,6 +27,7 @@ final class CreateSkillTool extends CommandTool
             'name' => $schema->string()->description('The skill\'s short name.')->required(),
             'description' => $schema->string()->description('When to read it, in one line.')->required(),
             'body' => $schema->string()->description('The instructions, in Markdown.')->required(),
+            'required' => $schema->boolean()->description('Whether every agent must read it before it uses its writing tools.'),
         ];
     }
 
@@ -38,7 +39,13 @@ final class CreateSkillTool extends CommandTool
         $name = $request->string('name')->toString();
         $description = $request->string('description')->toString();
         $body = $request->string('body')->toString();
-        $data = CreateSkillData::validateAndCreate(['name' => $name, 'description' => $description, 'body' => $body]);
+        $isRequired = $request->boolean('required');
+        $data = CreateSkillData::validateAndCreate([
+            'name' => $name,
+            'description' => $description,
+            'body' => $body,
+            'isRequired' => $isRequired,
+        ]);
 
         return new CreateSkillCommand($actor->getKey(), $data);
     }

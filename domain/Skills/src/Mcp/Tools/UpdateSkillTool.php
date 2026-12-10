@@ -28,6 +28,7 @@ final class UpdateSkillTool extends CommandTool
             'name' => $schema->string()->description('The skill\'s short name.'),
             'description' => $schema->string()->description('When to read it, in one line.'),
             'body' => $schema->string()->description('The instructions, in Markdown.'),
+            'required' => $schema->boolean()->description('Whether every agent must read it before it uses its writing tools.'),
         ];
     }
 
@@ -36,7 +37,7 @@ final class UpdateSkillTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $changes = $request->only(['name', 'description', 'body']);
+        $changes = $request->only(['name', 'description', 'body', 'required']);
         $data = UpdateSkillData::validateAndCreate($changes);
 
         return new UpdateSkillCommand($actor->getKey(), $request->string('skill')->toString(), $data);

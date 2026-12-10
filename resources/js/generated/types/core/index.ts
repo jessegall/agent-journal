@@ -453,6 +453,7 @@ readonly retry: string,
 readonly signOut: PageActionData,
 };
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
+export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type ViewerData = {
 readonly type: string,

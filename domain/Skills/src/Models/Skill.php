@@ -18,12 +18,14 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
+use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -36,6 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property string $name
  * @property string $description
  * @property string $body
+ * @property bool $is_required
  */
 #[Table('skills')]
 final class Skill extends RootModel implements ListedRecord, ReadableRecord
@@ -47,6 +50,22 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
     private const int NAME_MAX_LENGTH = 120;
 
     private const string READER_DESCRIPTION = 'Description';
+
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_required' => false,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_required' => 'boolean',
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -64,6 +83,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
         $skill->name = $label;
         $skill->description = $data->description;
         $skill->body = $data->body;
+        $skill->is_required = $data->isRequired;
         $skill->save();
         $skill->raise(new SkillCreated($skill->id, $skill->number));
 
@@ -90,8 +110,25 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
             $this->body = $data->body;
         }
 
+        if (! $data->isRequired instanceof Optional) {
+            $this->is_required = $data->isRequired;
+        }
+
         $this->save();
         $this->raise(new SkillUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Records that the actor read the skill; nothing for an actor who read it already.
+     */
+    public function read(Actor $actor): void
+    {
+        if ($this->isReadBy($actor)) {
+            return;
+        }
+
+        SkillReader::create($this, $actor);
+        $this->raise(new SkillRead($this->id, $actor->getKey()));
     }
 
     public function delete(): bool
@@ -100,6 +137,16 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
         $this->raise(new SkillDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor has read the skill.
+     */
+    public function isReadBy(Actor $actor): bool
+    {
+        return $this->readers()->ofActor($actor)->exists();
     }
 
     // ----------[ Getters ]----------
@@ -143,7 +190,39 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<SkillReader, $this>
+     */
+    public function readers(): HasMany
+    {
+        return $this->hasMany(SkillReader::class);
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the skills every agent must read.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function required(Builder $query): void
+    {
+        $query->where('is_required', true);
+    }
+
+    /**
+     * Orders the skills by number, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestNumberFirst(Builder $query): void
+    {
+        $query->orderBy('number');
+    }
 
     /**
      * Orders the skills by number, newest first.

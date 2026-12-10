@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\States;
+
+use App\Engine\Drivers\HookCall;
+use App\Engine\Settings\Settings;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\RootState;
+use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Behaviours\ToolUseCountdown;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolUseCounter;
+use Domain\Actors\Models\Actor;
+use Domain\Skills\Events\SkillRead;
+use Domain\Skills\Models\Skill;
+use Domain\Skills\SkillsStore;
+
+/**
+ * Names the skills an agent must read when a session starts, and holds its tools that may change something, after a
+ * few more uses, until it has read each of them in that session.
+ */
+#[RootState(Actor::class)]
+#[StateType('skills.root')]
+final class SkillsRootState extends ActorState implements ToolUseCounter
+{
+    public const string TOOL_USES_BEFORE_LOADING = 'skills.tool_uses_before_loading';
+
+    private const string REFUSAL = 'A skill you must read is waiting: read it with skills_read before you go on.';
+
+    /**
+     * The ids of the skills the agent read in this session.
+     *
+     * @var list<string>
+     */
+    public array $readSkillIds = [];
+
+    /**
+     * The tools the agent used while a skill it must read was unread.
+     */
+    public int $toolUses = 0;
+
+    public function __construct(private readonly SkillsStore $skills, private readonly Settings $settings) {}
+
+    /**
+     * The countdown that holds the agent's tools while a skill it must read is unread.
+     *
+     * @return list<ToolUseCountdown>
+     */
+    public function behaviours(): array
+    {
+        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_LOADING);
+
+        return [new ToolUseCountdown($this, $limit, self::REFUSAL)];
+    }
+
+    /**
+     * Whether a skill the agent must read is still unread in this session.
+     */
+    public function isCounting(): bool
+    {
+        return $this->unreadSkills() !== [];
+    }
+
+    /**
+     * The tools the agent used while a skill it must read was unread.
+     */
+    public function countedToolUses(): int
+    {
+        return $this->toolUses;
+    }
+
+    /**
+     * Counts one more tool use while a skill is unread.
+     */
+    public function countToolUse(): void
+    {
+        $this->toolUses++;
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Forgets what the agent read and gives one context line per skill it must read.
+     *
+     * @return iterable<ContextLine>
+     */
+    public function onSessionStarted(HookCall $call): iterable
+    {
+        $this->readSkillIds = [];
+        $this->toolUses = 0;
+
+        foreach ($this->unreadSkills() as $skill) {
+            yield new ContextLine("Skill {$skill->number} ({$skill->name}) is required: read it with skills_read, id {$skill->id}.");
+        }
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Keeps a skill the agent read, and starts the count again once none waits.
+     *
+     * @return iterable<never>
+     */
+    public function onSkillRead(SkillRead $event): iterable
+    {
+        if ($event->readerId === $this->actorId) {
+            $this->readSkillIds[] = $event->skillId;
+        }
+
+        if (! $this->isCounting()) {
+            $this->toolUses = 0;
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The skills that must be read and are not read yet in this session.
+     *
+     * @return list<Skill>
+     */
+    private function unreadSkills(): array
+    {
+        $required = $this->skills->requiredSkills();
+
+        return $required->reject($this->isRead(...))->values()->all();
+    }
+
+    /**
+     * Whether the agent read the skill in this session.
+     */
+    private function isRead(Skill $skill): bool
+    {
+        return in_array($skill->id, $this->readSkillIds, true);
+    }
+}

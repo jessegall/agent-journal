@@ -24,6 +24,15 @@ final class UpdateSkillToolTest extends EngineTestCase
         $this->assertDatabaseHas('skills', ['id' => $skill->id, 'body' => '# Messages, revised']);
     }
 
+    public function test_a_skill_becomes_required(): void
+    {
+        $skill = $this->skill();
+
+        JournalServer::tool(UpdateSkillTool::class, ['skill' => $skill->id, 'required' => true])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('skills', ['id' => $skill->id, 'is_required' => true]);
+    }
+
     private function skill(): SkillResource
     {
         return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));

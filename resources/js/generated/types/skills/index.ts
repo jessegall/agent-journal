@@ -3,6 +3,12 @@ export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
 readonly body: string,
+readonly isRequired: boolean,
+};
+export type SkillReaderResource = {
+readonly id: string,
+readonly skillId: string,
+readonly actorId: string,
 };
 export type SkillResource = {
 readonly id: string,
@@ -11,6 +17,7 @@ readonly number: number,
 readonly name: string,
 readonly description: string,
 readonly body: string,
+readonly isRequired: boolean,
 };
 export type SkillShowPage = {
 reader: RecordReaderData,
@@ -35,4 +42,5 @@ export type UpdateSkillData = {
 readonly name?: string,
 readonly description?: string,
 readonly body?: string,
+readonly isRequired?: boolean,
 };

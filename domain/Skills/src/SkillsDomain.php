@@ -8,14 +8,20 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillHandler;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillHandler;
+use Domain\Skills\Commands\ReadSkill\ReadSkillHandler;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillHandler;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
+use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\States\SkillsRootState;
 
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
@@ -26,13 +32,14 @@ final readonly class SkillsDomain implements Domain
 
     public function requires(): array
     {
-        return [];
+        return [ActorsDomain::class];
     }
 
     public function handlers(): array
     {
         return [
             CreateSkillHandler::class,
+            ReadSkillHandler::class,
             UpdateSkillHandler::class,
             DeleteSkillHandler::class,
         ];
@@ -42,6 +49,7 @@ final readonly class SkillsDomain implements Domain
     {
         return [
             CreateSkillTool::class,
+            ReadSkillTool::class,
             UpdateSkillTool::class,
             DeleteSkillTool::class,
         ];
@@ -74,12 +82,19 @@ final readonly class SkillsDomain implements Domain
 
     public function settings(): array
     {
-        return [];
+        return [
+            new SettingDeclaration(
+                SkillsRootState::TOOL_USES_BEFORE_LOADING,
+                'Tool uses an agent may make before it reads a skill it must read',
+                SettingType::Number,
+                3,
+            ),
+        ];
     }
 
     public function states(): array
     {
-        return [];
+        return [SkillsRootState::class];
     }
 
     /**

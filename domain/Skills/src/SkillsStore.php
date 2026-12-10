@@ -8,12 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -53,6 +55,16 @@ final readonly class SkillsStore
         return Skill::query()->newestNumberFirst();
     }
 
+    /**
+     * The skills every agent must read, oldest number first.
+     *
+     * @return Collection<int, Skill>
+     */
+    public function requiredSkills(): Collection
+    {
+        return Skill::query()->required()->oldestNumberFirst()->get();
+    }
+
     // ----------[ Writes ]----------
 
     /**
@@ -69,6 +81,14 @@ final readonly class SkillsStore
     public function update(Actor $actor, string $skillId, UpdateSkillData $data): SkillResource
     {
         return $this->commands->dispatch(new UpdateSkillCommand($actor->getKey(), $skillId, $data));
+    }
+
+    /**
+     * Records the actor as a reader of the skill and gives back its resource.
+     */
+    public function read(Actor $actor, string $skillId): SkillResource
+    {
+        return $this->commands->dispatch(new ReadSkillCommand($actor->getKey(), $skillId));
     }
 
     /**
