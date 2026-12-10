@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
+use App\Drivers\Claude\ContextWindow;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Exceptions\PromptRefused;
 use App\Engine\Drivers\Contracts\DriverEvents;
@@ -112,6 +113,31 @@ final class TerminalDriverTest extends EngineTestCase
 
         $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
         $this->assertTrue($program->terminals[0]->isClosed);
+    }
+
+    public function test_its_image_reports_the_tokens_in_use_with_the_window_the_driver_set(): void
+    {
+        $transcript = '[{"type":"assistant","message":{"usage":{"input_tokens":10,"cache_read_input_tokens":90}}}]';
+        $reader = base_path('app/Drivers/Claude/resources/context-usage.jq');
+
+        $usage = Process::env(['JOURNAL_CONTEXT_WINDOW' => '200000'])
+            ->input($transcript)
+            ->run(['jq', '-c', '-f', $reader])
+            ->throw()
+            ->output();
+
+        $this->assertSame(['tokens' => 100, 'window' => 200_000], json_decode($usage, true));
+    }
+
+    public function test_a_start_tells_the_program_its_model_s_context_window(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $events = new RecordedEvents();
+
+        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+        $run->send('Reply with exactly the word: apple');
+
+        $this->assertSame('200000', $program->launches[0]->environment[ContextWindow::VARIABLE] ?? null);
     }
 
     public function test_its_image_trusts_the_folder_the_program_works_in(): void

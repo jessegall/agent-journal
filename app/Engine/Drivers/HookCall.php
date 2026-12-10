@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A hook a program called: its event, such as PreToolUse, the tool it is about when it is about one, the shell command
@@ -12,6 +14,20 @@ use PhpOption\Option;
  */
 final readonly class HookCall
 {
+    /**
+     * The payload keys the hook relay adds with what the driver's context reader found.
+     */
+    private const string CONTEXT_TOKENS = 'journal_context_tokens';
+
+    private const string CONTEXT_WINDOW = 'journal_context_window';
+
+    /**
+     * The payload key and value a session start carries when it follows a compaction.
+     */
+    private const string SESSION_SOURCE = 'source';
+
+    private const string COMPACTION_SOURCE = 'compact';
+
     /**
      * @param  Option<ShellCall>  $shell
      * @param  array<string, mixed>  $payload
@@ -50,8 +66,36 @@ final readonly class HookCall
     /**
      * The stop-hook flag the program sent; false when it sent none.
      */
-    public function isAfterRefusedStop(): mixed
+    public function isAfterRefusedStop(): bool
     {
-        return $this->payload['stop_hook_active'] ?? false;
+        return ($this->payload['stop_hook_active'] ?? null) === true;
+    }
+
+    /**
+     * How full the agent's context is, in whole percent of its window; none when the call carries no token count or
+     * no window.
+     *
+     * @return Option<int>
+     */
+    public function contextPercent(): Option
+    {
+        $tokens = $this->payload[self::CONTEXT_TOKENS] ?? null;
+        $window = $this->payload[self::CONTEXT_WINDOW] ?? null;
+
+        if (! is_int($tokens) || ! is_int($window) || $window <= 0) {
+            return None::create();
+        }
+
+        $percent = intdiv($tokens * 100, $window);
+
+        return Some::create($percent);
+    }
+
+    /**
+     * Whether the call starts a session again right after its context was compacted.
+     */
+    public function isAfterCompaction(): bool
+    {
+        return ($this->payload[self::SESSION_SOURCE] ?? null) === self::COMPACTION_SOURCE;
     }
 }
