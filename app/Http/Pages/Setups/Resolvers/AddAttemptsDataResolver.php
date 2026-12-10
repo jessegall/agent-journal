@@ -9,8 +9,7 @@ use App\Accounts\Models\SignInAttempt;
 use App\Http\Pages\PageDataResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Container\Attributes\Scoped as ContainerScoped;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -18,14 +17,14 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @extends PageDataResolver<list<SignInAttemptData>>
  */
-#[ContainerScoped]
+#[Scoped]
 final class AddAttemptsDataResolver extends PageDataResolver
 {
     /**
      * @param  SignInAttemptResolver<Collection<int, SignInAttempt>>  $attempts
      */
     public function __construct(
-        #[Many, Scoped(SignInAttemptResolver::SHOWN_NOW)]
+        #[Many]
         private readonly SignInAttemptResolver $attempts,
     ) {}
 
@@ -34,6 +33,8 @@ final class AddAttemptsDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        return array_map(SignInAttemptData::fromAttempt(...), array_values($this->attempts->resolve()->all()));
+        $attempts = $this->attempts->shownNow()->resolve()->all();
+
+        return array_map(SignInAttemptData::fromAttempt(...), array_values($attempts));
     }
 }

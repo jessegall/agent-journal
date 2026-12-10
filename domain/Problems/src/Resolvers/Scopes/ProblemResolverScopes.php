@@ -10,6 +10,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Enums\ProblemSeverity;
 
 /**
  * The narrowings of ProblemResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
@@ -56,9 +57,34 @@ trait ProblemResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->scopes(['ignoredBy' => [$owner]]), $owner));
     }
 
+    public function open(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['open' => []])));
+    }
+
+    public function shownTo(ActorReference $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->scopes(['shownTo' => [$owner]]), $owner));
+    }
+
+    public function hiddenFrom(ActorReference $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->scopes(['hiddenFrom' => [$owner]]), $owner));
+    }
+
     public function withIgnoresBy(ActorReference $owner): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->scopes(['withIgnoresBy' => [$owner]]), $owner));
+    }
+
+    public function ofSeverity(ProblemSeverity $severity): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ProblemSeverity $severity) => $query->scopes(['ofSeverity' => [$severity]]), $severity));
+    }
+
+    public function closedSince(CarbonImmutable $time, bool $isBefore): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $time, bool $isBefore) => $query->scopes(['closedSince' => [$time, $isBefore]]), $time, $isBefore));
     }
 
     public function handedTo(ActorReference $recipient): static
@@ -71,9 +97,19 @@ trait ProblemResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $message) => $query->scopes(['withMessage' => [$message]]), $message));
     }
 
+    public function selectHandoffMessage(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['selectHandoffMessage' => []])));
+    }
+
     public function newestFirst(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+    }
+
+    public function latestClosedFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['latestClosedFirst' => []])));
     }
 
     public function createdBefore(CarbonImmutable $moment): static

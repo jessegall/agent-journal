@@ -11,8 +11,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Resolvers\Accounts\AccountSessionUsageResolver;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Container\Attributes\Scoped as ContainerScoped;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -20,14 +19,14 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @extends PageDataResolver<list<AccountSummaryData>>
  */
-#[ContainerScoped]
+#[Scoped]
 final class AddRecordsDataResolver extends PageDataResolver
 {
     /**
      * @param  AccountResolver<Collection<int, Account>>  $accounts
      */
     public function __construct(
-        #[Many, Scoped(AccountResolver::BY_LABEL)]
+        #[Many]
         private readonly AccountResolver $accounts,
         private readonly AccountList $list,
     ) {}
@@ -37,7 +36,7 @@ final class AddRecordsDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $accounts = array_values($this->accounts->resolve()->all());
+        $accounts = array_values($this->accounts->byLabel()->resolve()->all());
         $sessions = AccountSessionUsageResolver::of(array_column($accounts, 'id'))->resolve();
 
         return $this->list->recordsOf($accounts, $sessions);

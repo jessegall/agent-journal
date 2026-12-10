@@ -347,7 +347,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function open(Builder $query): void
     {
         $query->where('status', ProblemStatus::Open->value);
@@ -358,7 +358,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function shownTo(Builder $query, ActorReference $owner): void
     {
         $query->whereDoesntHave('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsDigest());
@@ -369,7 +369,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function hiddenFrom(Builder $query, ActorReference $owner): void
     {
         $query->whereHas('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsDigest());
@@ -391,7 +391,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofSeverity(Builder $query, ProblemSeverity $severity): void
     {
         $query->where('observation->severity', $severity->value);
@@ -402,7 +402,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function closedSince(Builder $query, CarbonImmutable $time, bool $isBefore): void
     {
         $query->where('closed_at', $isBefore ? '<' : '>=', $time);
@@ -438,7 +438,7 @@ final class Problem extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function selectHandoffMessage(Builder $query): void
     {
         $query->addSelect($this->qualifyColumn('*'))->selectSub($this->handoffMessage(), 'handoff_message');
@@ -474,7 +474,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function latestClosedFirst(Builder $query): void
     {
         $query->orderByDesc('closed_at')->orderByDesc('id');

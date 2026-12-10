@@ -251,7 +251,7 @@ final readonly class LiveValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[Resolver] names no live events']])];
+                return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[DataResolver] names no live events']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

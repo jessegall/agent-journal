@@ -8,6 +8,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
 use App\Http\Responses\PrivateResponseHeaderSet;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -52,7 +53,8 @@ final class WriteReceiptControllerReceiptGetTest extends GuardedRouteEntryTestCa
             new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken),
             $key,
         ));
-        ShellReceiptResolver::withRequestKey($key)->one()->resolve()->expire();
+        $receipt = ShellReceiptResolver::withScope(fn (JournalBuilder $query) => $query->withRequestKey($key))->one();
+        $receipt->resolve()->expire();
 
         $this->actingAs($this->journal->ownerUser())
             ->getJson(route('writes.receipt', ['key' => $key]))

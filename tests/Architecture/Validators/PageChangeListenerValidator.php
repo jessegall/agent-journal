@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class PageChangeListenerValidator extends ArchitectureValidator
 {
     /**
-     * A listen call on page.changed, with or without the leading dot.
+     * A listen call on page.changed, with or without the leading dot, on a channel or on the user's channel.
      */
-    private const string LISTENER = '/listen\(\s*[\'"`]\.?page\.changed[\'"`]/';
+    private const string LISTENER = '/(?:listen|listenOnUserChannel)\(\s*[\'"`]\.?page\.changed[\'"`]/';
 
     // ----------[ Rule ]----------
 
@@ -82,7 +82,17 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a page change listener is found by file and line with or without its dot', ['tests/Fixtures/PageChangeListeners'], ['tests/Fixtures/PageChangeListeners/declaredListener.ts:2', 'tests/Fixtures/PageChangeListeners/declaredListener.ts:3'])];
+                return [
+                    new FixtureCase(
+                        'a page change listener is found by file and line with or without its dot',
+                        ['tests/Fixtures/PageChangeListeners'],
+                        [
+                            'tests/Fixtures/PageChangeListeners/declaredListener.ts:2',
+                            'tests/Fixtures/PageChangeListeners/declaredListener.ts:3',
+                            'tests/Fixtures/PageChangeListeners/declaredListener.ts:5',
+                        ],
+                    ),
+                ];
             }
         };
     }

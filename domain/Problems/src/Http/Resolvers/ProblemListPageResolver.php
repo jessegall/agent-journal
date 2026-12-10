@@ -7,10 +7,8 @@ namespace Domain\Problems\Http\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Problems\Dtos\ProblemHistoryView;
 use Domain\Problems\Dtos\ProblemView;
 use Domain\Problems\Dtos\Support\ProblemListSelection;
@@ -28,12 +26,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 final class ProblemListPageResolver extends AbstractResolver
 {
     /**
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $shown
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $shownOfSeverity
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $hidden
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $hiddenOfSeverity
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $cleared
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $fixed
+     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $problems
      */
     public function __construct(
 
@@ -41,60 +34,8 @@ final class ProblemListPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(
-            ProblemResolver::ACTIVE,
-            ProblemResolver::SHOWN_TO,
-            ProblemResolver::SELECT_HANDOFF_MESSAGE,
-            ProblemResolver::NEWEST_FIRST,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $shown,
-
-        #[Paged, Scoped(
-            ProblemResolver::ACTIVE,
-            ProblemResolver::SHOWN_TO,
-            ProblemResolver::OF_SEVERITY,
-            ProblemResolver::SELECT_HANDOFF_MESSAGE,
-            ProblemResolver::NEWEST_FIRST,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $shownOfSeverity,
-
-        #[Paged, Scoped(
-            ProblemResolver::ACTIVE,
-            ProblemResolver::HIDDEN_FROM,
-            ProblemResolver::SELECT_HANDOFF_MESSAGE,
-            ProblemResolver::NEWEST_FIRST,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $hidden,
-
-        #[Paged, Scoped(
-            ProblemResolver::ACTIVE,
-            ProblemResolver::HIDDEN_FROM,
-            ProblemResolver::OF_SEVERITY,
-            ProblemResolver::SELECT_HANDOFF_MESSAGE,
-            ProblemResolver::NEWEST_FIRST,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $hiddenOfSeverity,
-
-        #[Paged, Scoped(
-            ProblemResolver::CLOSED_AS_CLEARED,
-            ProblemResolver::SELECT_HANDOFF_MESSAGE,
-            ProblemResolver::LATEST_CLOSED_FIRST,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $cleared,
-
-        #[Paged, Scoped(
-            ProblemResolver::CLOSED_AS_FIXED,
-            ProblemResolver::CLOSED_SINCE,
-            ProblemResolver::SELECT_HANDOFF_MESSAGE,
-            ProblemResolver::LATEST_CLOSED_FIRST,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $fixed,
+        #[Paged]
+        private readonly ProblemResolver $problems,
 
     ) {}
 
@@ -119,7 +60,9 @@ final class ProblemListPageResolver extends AbstractResolver
      */
     protected function resolveValue(): LengthAwarePaginator
     {
-        return $this->listOf($this->selection->section)->resolve();
+        $list = $this->listOf($this->selection->section);
+
+        return $list->onPage($this->selection->page)->selectHandoffMessage()->resolve();
     }
 
     private static function of(ProblemListSelection $selection): self
@@ -134,13 +77,36 @@ final class ProblemListPageResolver extends AbstractResolver
      */
     private function listOf(ProblemSection $section): ProblemResolver
     {
-        $isOfSeverity = $this->selection->severity !== null;
+        $owner = $this->selection->owner;
 
         return match ($section) {
-            ProblemSection::Open => $isOfSeverity ? $this->shownOfSeverity : $this->shown,
-            ProblemSection::Ignored => $isOfSeverity ? $this->hiddenOfSeverity : $this->hidden,
-            ProblemSection::Cleared => $this->cleared,
-            ProblemSection::Fixed => $this->fixed,
+            ProblemSection::Open => $this->ofChosenSeverity($this->problems->active()->shownTo($owner))->newestFirst(),
+            ProblemSection::Ignored => $this->ofChosenSeverity($this->problems->active()->hiddenFrom($owner))
+                ->newestFirst(),
+            ProblemSection::Cleared => $this->problems->closedAsCleared()->latestClosedFirst(),
+            ProblemSection::Fixed => $this->closedAtChosenTime($this->problems->closedAsFixed())->latestClosedFirst(),
         };
+    }
+
+    /**
+     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $problems
+     * @return ProblemResolver<LengthAwarePaginator<int, Problem>>
+     */
+    private function ofChosenSeverity(ProblemResolver $problems): ProblemResolver
+    {
+        $severity = $this->selection->severity;
+
+        return $severity === null ? $problems : $problems->ofSeverity($severity);
+    }
+
+    /**
+     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $problems
+     * @return ProblemResolver<LengthAwarePaginator<int, Problem>>
+     */
+    private function closedAtChosenTime(ProblemResolver $problems): ProblemResolver
+    {
+        $time = $this->selection->time;
+
+        return $time === null ? $problems : $problems->closedSince($time, $this->selection->isBefore);
     }
 }

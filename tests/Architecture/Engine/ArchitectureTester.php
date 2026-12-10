@@ -183,6 +183,7 @@ use Tests\Architecture\Validators\ArchitectureTestValidator;
 use Tests\Architecture\Validators\ArrayCastValidator;
 use Tests\Architecture\Validators\AuthoredModelValidator;
 use Tests\Architecture\Validators\BindingRulesValidator;
+use Tests\Architecture\Validators\BroadPageChangeValidator;
 use Tests\Architecture\Validators\CodedRefusalValidator;
 use Tests\Architecture\Validators\ColumnJsonValidator;
 use Tests\Architecture\Validators\CommandChangeValidator;
@@ -426,6 +427,7 @@ final class ArchitectureTester
         OptionalInterfaceScan::class,
         PackageTestSuiteValidator::class,
         PageChangeListenerValidator::class,
+        BroadPageChangeValidator::class,
         PageClassRoleScan::class,
         PageComponentLoadScan::class,
         PageComponentFileScan::class,

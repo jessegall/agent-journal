@@ -9,7 +9,6 @@ use App\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Events\ChatCommandChanged;
 use Generator;
 use Illuminate\Support\Collection;
@@ -27,14 +26,14 @@ final readonly class BroadcastChatCommand implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(InboxResolver::ATTACHED_TO, 'agent')]
+        #[Many]
         private InboxResolver $inboxes,
 
     ) {}
 
     public function handle(RunningToolChanged $change): Generator
     {
-        foreach ($this->inboxes->resolve() as $inbox) {
+        foreach ($this->inboxes->attachedTo($change->agent())->resolve() as $inbox) {
             yield new ChatCommandChanged($inbox->id);
         }
     }

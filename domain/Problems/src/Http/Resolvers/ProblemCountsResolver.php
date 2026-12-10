@@ -30,8 +30,7 @@ use PhpOption\Option;
 final class ProblemCountsResolver extends AbstractResolver
 {
     /**
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $errors
-     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $warnings
+     * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $open
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $cleared
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $fixed
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $ignored

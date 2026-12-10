@@ -161,6 +161,20 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * This paged reader reading the given page instead of the one the request asks for.
+     */
+    final public function onPage(RecordPage $page): static
+    {
+        $delegate = $this->delegate->getOrElse(null);
+
+        if (! $delegate instanceof PaginatorResolver) {
+            return $this;
+        }
+
+        return clone ($this->unread(), ['delegate' => Some::create($delegate->onPage($page))]);
+    }
+
+    /**
      * This reader narrowed to the records with the ids, which the command names.
      *
      * @param  list<string>  $ids
