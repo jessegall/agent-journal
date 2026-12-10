@@ -8,7 +8,8 @@ use App\Http\Enums\Icon;
 use Spatie\LaravelData\Data;
 
 /**
- * One item of a list page: its key, its label, the line under it, the address it opens and its icon.
+ * One item of a list page: its key, its label, the line under it, the address it opens, its icon and the mark beside
+ * it, such as busy or done.
  */
 final class ListPageItemData extends Data
 {
@@ -18,5 +19,7 @@ final class ListPageItemData extends Data
         public readonly string|null $line,
         public readonly string $href,
         public readonly Icon $icon,
+        public readonly string|null $mark = null,
+        public readonly string|null $markLabel = null,
     ) {}
 }

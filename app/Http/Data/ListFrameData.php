@@ -4,15 +4,30 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
- * What a list page shows around its items: its title and the notice of an empty list.
+ * What a list page shows around its items: its title, its actions and views, a note, the notice of an empty list or of
+ * a list not started, and the components it names for its items and for the record beside the list.
  */
 final class ListFrameData extends Data
 {
+    /**
+     * @param  list<PageLinkData>  $views
+     * @param  list<array<string, mixed>>  $forms
+     */
     public function __construct(
         public readonly string $title,
+        public readonly PageActionSetData $actions,
+        #[DataCollectionOf(PageLinkData::class)]
+        public readonly array $views,
+        public readonly string|null $note,
         public readonly PageNoticeData $empty,
+        public readonly PageNoticeData|Optional $start,
+        public readonly PageComponentData|Optional $itemComponent,
+        public readonly PageComponentData|Optional $slotComponent,
+        public readonly array $forms,
     ) {}
 }

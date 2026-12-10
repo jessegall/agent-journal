@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use App\Http\Enums\Icon;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+
+/**
+ * An action a page offers: its label and icon, and what it does, a route it visits or the dialog it opens, with the
+ * options behind its caret.
+ */
+final class PageActionData extends Data
+{
+    /**
+     * @param  list<PageActionData>  $options
+     * @param  list<string>  $only
+     */
+    public function __construct(
+        public readonly string $label,
+        public readonly Icon|null $icon,
+        public readonly string|null $href,
+        public readonly string|null $dialog,
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $options,
+        public readonly bool $isDrafted,
+        public readonly string|null $optionsLabel,
+        public readonly array $only,
+    ) {}
+}

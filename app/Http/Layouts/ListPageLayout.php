@@ -15,6 +15,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Inertia\Response;
 use Inertia\ResponseFactory;
+use Spatie\LaravelData\Optional;
+use PhpOption\Option;
+use PhpOption\None;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\PageActionSetData;
 
 /**
  * A list page of a rebuilt domain, drawn by the Vue ListPageLayout. A page names its component, its title, the query
@@ -36,8 +41,8 @@ abstract class ListPageLayout
 
         $props = [
             'results' => new ListResultsData($items, $pager, $total, $total === 0),
-            'frame' => new ListFrameData($this->title(), $this->emptyNotice()),
-            'filters' => new ListFiltersData($this->listHref()),
+            'frame' => $this->frame(),
+            'filters' => ListFiltersData::unfiltered($this->listHref()),
             'selectedKey' => $this->selectedKey($request),
         ];
 
@@ -79,6 +84,16 @@ abstract class ListPageLayout
     }
 
     /**
+     * The component the page names for the record beside the list; none for the list alone.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function slotComponent(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The page's own props, beside the list's.
      *
      * @return array<string, mixed>
@@ -86,5 +101,22 @@ abstract class ListPageLayout
     protected function props(Request $request): array
     {
         return [];
+    }
+
+    private function frame(): ListFrameData
+    {
+        $slot = $this->slotComponent()->getOrCall(Optional::create(...));
+
+        return new ListFrameData(
+            $this->title(),
+            PageActionSetData::none(),
+            [],
+            null,
+            $this->emptyNotice(),
+            Optional::create(),
+            Optional::create(),
+            $slot,
+            [],
+        );
     }
 }
