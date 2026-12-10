@@ -20,10 +20,8 @@ use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
 use Domain\Memory\Events\MemoryWeighed;
-use Domain\Memory\Policies\MemoryPolicy;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -43,7 +41,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(MemoryPolicy::class)]
 final class Memory extends JournalModel implements Numbered, RootModel
 {
     use BelongsToOneActor;

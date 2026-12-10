@@ -15,4 +15,5 @@ use Domain\Tasks\TaskCommand;
 final readonly class RecordTaskStartWaitCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}
+
 }

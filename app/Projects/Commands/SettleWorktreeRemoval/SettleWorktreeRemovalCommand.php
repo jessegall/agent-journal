@@ -20,6 +20,7 @@ final readonly class SettleWorktreeRemovalCommand extends ProjectCommand impleme
         public bool $isRemoved,
         public string|null $diagnostic = null,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

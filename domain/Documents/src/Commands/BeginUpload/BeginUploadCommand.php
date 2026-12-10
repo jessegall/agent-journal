@@ -20,12 +20,14 @@ final readonly class BeginUploadCommand extends DocumentCommand implements Proje
      * The most bytes a text upload holds in all.
      */
     public const int BYTE_LIMIT = UploadLimit::Total->value;
+
     public function __construct(
         public string $projectId,
         public UploadType $type,
         public int $bytes,
         public string $digest,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

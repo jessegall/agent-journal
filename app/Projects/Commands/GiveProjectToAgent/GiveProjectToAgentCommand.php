@@ -22,6 +22,7 @@ final readonly class GiveProjectToAgentCommand extends ProjectCommand implements
         public string $agentId,
         public WorkspaceMode $mode,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

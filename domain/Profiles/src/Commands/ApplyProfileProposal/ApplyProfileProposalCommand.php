@@ -22,6 +22,7 @@ final readonly class ApplyProfileProposalCommand extends ProfileCommand
         public ProfileProposal $proposal,
         public DraftExpectation $drafts = new DraftExpectation(),
     ) {}
+
     /**
      * The keys of the profiles the proposal changes: the one its settings amend, or each it proposes.
      *

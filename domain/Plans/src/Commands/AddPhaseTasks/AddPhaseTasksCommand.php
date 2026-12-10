@@ -14,6 +14,7 @@ use Domain\Plans\PlanCommand;
 final readonly class AddPhaseTasksCommand extends PlanCommand
 {
     public const int MAX_TASKS = 100;
+
     /**
      * @param  list<string>  $taskIds
      */

@@ -15,6 +15,7 @@ use App\Setups\SetupCommand;
 final readonly class ChooseSetupRepositoryCommand extends SetupCommand
 {
     public const string SELECTED = 'chosen';
+
     public function __construct(
         public string $runId,
         public string $repositoryId,

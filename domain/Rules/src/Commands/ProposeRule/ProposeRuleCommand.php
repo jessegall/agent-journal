@@ -23,10 +23,12 @@ final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTa
         public string $reason,
         public string|null $replacesRuleId = null,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);
     }
+
     /**
      * The id of the rule this one would replace, none when it replaces no rule.
      *

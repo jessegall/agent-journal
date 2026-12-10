@@ -17,7 +17,9 @@ use Domain\Questions\QuestionCommand;
 final readonly class DeliverWaitingQuestionAnswersCommand extends QuestionCommand
 {
     public const int BATCH = 50;
+
     public function __construct(public string $agentId) {}
+
     /**
      * The agent the waiting answers are for.
      */

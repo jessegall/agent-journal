@@ -17,10 +17,8 @@ use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountConnected;
 use Domain\Integrations\Events\IntegrationAccountDisconnected;
-use Domain\Integrations\Policies\IntegrationPolicy;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -42,7 +40,6 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(IntegrationPolicy::class)]
 final class IntegrationAccount extends JournalModel implements RootModel
 {
     use BelongsToOneActor;

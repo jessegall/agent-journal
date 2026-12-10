@@ -22,6 +22,7 @@ final readonly class RegisterUserCommand extends AccessCommand
      * The trusted work the console runs the command as, which may open the new account's inbox.
      */
     public const string WORK = 'user registration';
+
     public function __construct(
         public string $name,
         public string $email,

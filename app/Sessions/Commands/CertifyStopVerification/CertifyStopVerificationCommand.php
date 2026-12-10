@@ -19,6 +19,7 @@ final readonly class CertifyStopVerificationCommand extends SessionCommand
         public string $sessionId,
         public string $stopId,
     ) {}
+
     public function stop(): StopIdentity
     {
         return new StopIdentity($this->sessionId, $this->stopId);

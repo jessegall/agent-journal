@@ -28,11 +28,9 @@ use Domain\Profiles\Events\ProfileRetired;
 use Domain\Profiles\Events\ProfileRevisionUsed;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
-use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Scripts\Dtos\CompiledSource;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -65,7 +63,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ProfilePolicy::class)]
 final class Profile extends JournalModel implements RootModel
 {
     use Linkable;

@@ -18,6 +18,7 @@ final readonly class SaveFrameTimesCommand extends AgentCommand
      * The maintenance capability under which the engine settles the times of many frames at once.
      */
     public const string CLEANUP_SCOPE = 'engine.timing';
+
     /**
      * @param  list<FrameSettlement>  $settlements
      */

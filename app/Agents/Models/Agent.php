@@ -24,7 +24,6 @@ use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Concerns\Api\AgentRelationApi;
-use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentProjectResource;
 use App\Agents\Resources\AgentResource;
 use App\Agents\Support\EditorInbox;
@@ -64,7 +63,6 @@ use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -141,7 +139,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(AgentPolicy::class)]
 class Agent extends JournalModel implements
     Assignee,
     DefaultInboxHolder,

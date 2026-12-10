@@ -16,7 +16,6 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
-use App\Processes\Policies\ProcessPolicy;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\RecordMetadata;
@@ -32,7 +31,6 @@ use App\Shell\Models\Concerns\Api\ShellRequestRelationApi;
 use App\Shell\Resources\ShellRequestResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -78,7 +76,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ProcessPolicy::class)]
 final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
 {
     use HasActorColumns;

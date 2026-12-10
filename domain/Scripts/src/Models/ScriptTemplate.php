@@ -14,10 +14,8 @@ use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Events\ScriptTemplateChanged;
-use Domain\Scripts\Policies\ScriptTemplatePolicy;
 use Domain\Scripts\Resources\ScriptTemplateResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -33,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ScriptTemplatePolicy::class)]
 final class ScriptTemplate extends JournalModel implements RootModel
 {
     use BelongsToOneActor;

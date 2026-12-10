@@ -20,6 +20,7 @@ final readonly class ClaimGatewayOperationCommand extends SharingCommand
         public string $runId,
         public string|null $operationId = null,
     ) {}
+
     /**
      * The operation the run asks for by id; none when it claims the next one any run may claim.
      *

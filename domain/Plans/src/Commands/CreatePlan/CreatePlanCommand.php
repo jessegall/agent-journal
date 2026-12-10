@@ -25,6 +25,7 @@ final readonly class CreatePlanCommand extends PlanCommand implements ProjectTar
         public string $title,
         public string $brief,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

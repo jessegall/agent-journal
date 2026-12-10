@@ -20,6 +20,7 @@ final readonly class CreateProjectCommand extends ProjectCommand
         public string $key,
         public string $label,
     ) {}
+
     /**
      * The folder name the label asks for.
      */

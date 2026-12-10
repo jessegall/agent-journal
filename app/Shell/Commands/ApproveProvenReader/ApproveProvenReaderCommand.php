@@ -20,6 +20,7 @@ final readonly class ApproveProvenReaderCommand extends ShellCommand
      * The work the journal approves a proven reader under, as itself.
      */
     public const string APPROVAL_ENTRY = 'proven reader approval';
+
     public function __construct(
         public string $requestId,
         public string $readerRevisionId,

@@ -25,6 +25,7 @@ final readonly class DefineSequenceCommand extends SequenceCommand implements Pr
         public array $steps,
         public string $ownerKey,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::fromKey($this->ownerKey);

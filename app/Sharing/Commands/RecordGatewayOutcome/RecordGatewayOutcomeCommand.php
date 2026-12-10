@@ -23,6 +23,7 @@ final readonly class RecordGatewayOutcomeCommand extends SharingCommand
         public int $endpointVersion,
         public string $leaseToken,
     ) {}
+
     /**
      * What became of the claimed operation, reported under the run, endpoint version and lease it was claimed with.
      */

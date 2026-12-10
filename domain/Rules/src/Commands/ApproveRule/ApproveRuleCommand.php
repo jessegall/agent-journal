@@ -19,6 +19,7 @@ final readonly class ApproveRuleCommand extends RuleCommand implements ProjectTa
      * @param  string  $ownerKey  the proposal's own project id, or the Global key to approve it for every project
      */
     public function __construct(public string $ruleId, public string $ownerKey) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::fromKey($this->ownerKey);

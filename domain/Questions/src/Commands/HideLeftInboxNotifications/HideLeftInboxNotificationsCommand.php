@@ -16,7 +16,9 @@ use Domain\Questions\QuestionCommand;
 final readonly class HideLeftInboxNotificationsCommand extends QuestionCommand
 {
     public const int BATCH = 200;
+
     public ActorReference $recipient;
+
     public function __construct(
         ActorIdentity $recipient,
         public string $inboxId,

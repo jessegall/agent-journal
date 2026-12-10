@@ -21,10 +21,12 @@ final readonly class RecordProblemChangeCommand extends ProblemCommand
         public string|null $problemId = null,
         public string|null $label = null,
     ) {}
+
     public static function of(ProblemTransition $transition): self
     {
         return new self($transition->type, $transition->problemId, $transition->label);
     }
+
     /**
      * The change as the problem change model takes it.
      */

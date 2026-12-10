@@ -20,11 +20,9 @@ use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
 use App\Skills\Models\Concerns\Api\SkillRelationApi;
-use App\Skills\Policies\SkillPolicy;
 use App\Skills\Resources\SkillResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -55,7 +53,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(SkillPolicy::class)]
 final class Skill extends JournalModel implements Numbered, RootModel
 {
     use HasNumber;

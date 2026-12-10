@@ -17,6 +17,7 @@ use App\Projects\ProjectTarget;
 final readonly class MarkRunsStaleCommand extends ProcessCommand implements ProjectTarget
 {
     public function __construct(public string $projectId, public string $reason) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

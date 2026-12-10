@@ -17,6 +17,7 @@ use Domain\Documents\Dtos\DraftTarget;
 final readonly class CloseDocumentCommand extends DocumentCommand
 {
     public function __construct(public DraftTarget $draft) {}
+
     /**
      * The number or id of the document the draft belongs to.
      */

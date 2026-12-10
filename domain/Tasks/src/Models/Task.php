@@ -61,13 +61,11 @@ use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Models\Concerns\PagesTaskActivity;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\OrderedRecordIdList;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -134,7 +132,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(TaskPolicy::class)]
 #[UseFactory(TaskFactory::class)]
 final class Task extends JournalModel implements
     Assignable,

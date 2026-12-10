@@ -17,6 +17,7 @@ use App\Projects\ProjectTarget;
 final readonly class RemoveProjectCommand extends ProjectCommand implements ProjectTarget
 {
     public function __construct(public string $projectId) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

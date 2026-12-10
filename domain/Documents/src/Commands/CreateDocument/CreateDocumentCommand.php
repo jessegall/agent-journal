@@ -21,6 +21,7 @@ use Domain\Documents\DocumentCommand;
 final readonly class CreateDocumentCommand extends DocumentCommand implements ProjectTarget
 {
     public const int MOST_LINKS = 50;
+
     /**
      * @param  list<RecordIdentity>  $relatedRecords  the records it is about, linked with it or not created at all
      */
@@ -34,6 +35,7 @@ final readonly class CreateDocumentCommand extends DocumentCommand implements Pr
         public array $relatedRecords = [],
         public string|null $uploadId = null,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::fromKey($this->ownerKey);

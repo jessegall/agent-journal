@@ -23,7 +23,6 @@ use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Concerns\Api\ProjectRelationApi;
-use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Resources\ProjectResource;
 use App\Records\Models\Link;
 use App\Records\RecordMetadata;
@@ -43,7 +42,6 @@ use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -118,7 +116,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ConnectionsPolicy::class)]
 final class Project extends JournalModel implements RootModel
 {
     use Linkable;

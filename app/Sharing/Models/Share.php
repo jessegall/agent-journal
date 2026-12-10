@@ -36,7 +36,6 @@ use App\Sharing\Events\ShareScopeChanged;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
 use App\Sharing\Models\Concerns\Api\ShareRelationApi;
-use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
@@ -51,7 +50,6 @@ use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -104,7 +102,6 @@ use PhpOption\Some;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(SharingPolicy::class)]
 #[Hidden(['token_digest', 'token_ciphertext'])]
 final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOwned, RootModel
 {

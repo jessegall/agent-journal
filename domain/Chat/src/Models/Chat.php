@@ -11,7 +11,6 @@ use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
-use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Models\Support\Attributes\ReadOnlyRelation;
@@ -30,7 +29,6 @@ use Domain\Chat\Resources\ChatResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -85,7 +83,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(InboxPolicy::class)]
 final class Chat extends Inbox implements RootModel
 {
     use ChatRelationApi;

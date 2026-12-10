@@ -7,7 +7,6 @@ namespace App\Agents\Models;
 use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityLevel;
 use App\Agents\Enums\ActivityType;
-use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Resources\ActivityEntryResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\Prunable;
@@ -23,7 +22,6 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
@@ -47,7 +45,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @mixin \Eloquent
  */
 #[Table('activity_entries')]
-#[UsePolicy(ActivityPolicy::class)]
 final class ActivityEntry extends JournalModel implements ProjectOwned, Prunable, RootModel
 {
     use HasActorColumns;

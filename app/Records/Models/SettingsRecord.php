@@ -12,12 +12,10 @@ use App\Records\Events\SettingsRevised;
 use App\Records\RecordMetadata;
 use App\Records\Resources\SettingsRecordResource;
 use App\Records\Support\Casts\SettingsDocumentCast;
-use App\Settings\Policies\SettingPolicy;
 use App\Support\Storage\SettingsDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -32,7 +30,6 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('settings_records')]
-#[UsePolicy(SettingPolicy::class)]
 final class SettingsRecord extends JournalModel implements RootModel
 {
     use Linkable;

@@ -31,6 +31,7 @@ final readonly class ObserveProblemCommand extends ProblemCommand
         public string|null $runCommand = null,
         public string|null $targetRelease = null,
     ) {}
+
     /**
      * The command that records the observation.
      */
@@ -49,6 +50,7 @@ final readonly class ObserveProblemCommand extends ProblemCommand
             $observation->targetRelease,
         );
     }
+
     /**
      * The subject whose active problem the observation goes on.
      */
@@ -56,6 +58,7 @@ final readonly class ObserveProblemCommand extends ProblemCommand
     {
         return $this->problemSubject;
     }
+
     /**
      * The problem as it was seen.
      */

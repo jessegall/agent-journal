@@ -18,6 +18,7 @@ final readonly class ConnectProjectFolderCommand extends ProjectCommand
         public string $exportId,
         public string $label,
     ) {}
+
     /**
      * The export the folder is connected from.
      */

@@ -18,6 +18,7 @@ use App\Support\Data\RecordIdentity;
 final readonly class StartSignInCommand extends AccountCommand implements ReceiptCommand
 {
     public function __construct(public DriverKey $driver, public SignInMethod $method) {}
+
     /**
      * The receipt is for the driver whose new account it signs in.
      */
@@ -25,6 +26,7 @@ final readonly class StartSignInCommand extends AccountCommand implements Receip
     {
         return "add:{$driver}";
     }
+
     public function receiptKey(): string
     {
         return self::receiptKeyFor($this->driver->key);

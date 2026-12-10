@@ -19,4 +19,5 @@ final readonly class FinishTaskCommand extends TaskCommand
         public string $note,
         public int|null $expectedRevision = null,
     ) {}
+
 }

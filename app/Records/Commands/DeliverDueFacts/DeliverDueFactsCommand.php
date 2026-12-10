@@ -18,6 +18,7 @@ final readonly class DeliverDueFactsCommand extends RecordCommand
      * The most deliveries one pass hands over.
      */
     public const int BATCH_LIMIT = 100;
+
     public function __construct(
         public int $limit = self::BATCH_LIMIT,
     ) {}

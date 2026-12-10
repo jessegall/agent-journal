@@ -14,6 +14,7 @@ use App\Projects\ProjectTarget;
 final readonly class TakeProjectFromAgentCommand extends ProjectCommand implements ProjectTarget
 {
     public function __construct(public string $projectId, public string $agentId) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

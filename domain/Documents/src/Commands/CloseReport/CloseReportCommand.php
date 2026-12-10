@@ -18,6 +18,7 @@ final readonly class CloseReportCommand extends DocumentCommand
         public string $reportReference,
         public string $reason,
     ) {}
+
     /**
      * The report's id or number, as the reference names it.
      */

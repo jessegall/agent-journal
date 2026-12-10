@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use Domain\Documents\Exceptions\ReportMissing;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -39,6 +38,7 @@ use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Concerns\Api\ReportRelationApi;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
 use Domain\Documents\Models\Concerns\HasPublicationText;
@@ -46,10 +46,8 @@ use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
 use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
-use Domain\Documents\Policies\ReportPolicy;
 use Domain\Documents\Resources\ReportResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -85,7 +83,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ReportPolicy::class)]
 final class Report extends JournalModel implements
     Commentable,
     EventSource,

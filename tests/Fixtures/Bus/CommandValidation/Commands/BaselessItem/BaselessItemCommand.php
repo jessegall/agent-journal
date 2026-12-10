@@ -16,10 +16,12 @@ use App\Bus\Exceptions\CommandDispatcherMissing;
 final readonly class BaselessItemCommand implements Command
 {
     public function __construct() {}
+
     public function actor(): ActorReference
     {
         throw CommandDispatcherMissing::forCommand(self::class);
     }
+
     public function withDispatcher(ActorReference $dispatcher): static
     {
         return $this;

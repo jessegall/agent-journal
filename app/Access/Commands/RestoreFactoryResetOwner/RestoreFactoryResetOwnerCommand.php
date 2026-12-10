@@ -20,6 +20,7 @@ final readonly class RestoreFactoryResetOwnerCommand extends AccessCommand
      * The trusted work the console runs the command as, which may open the account's inbox.
      */
     public const string WORK = 'factory reset restore';
+
     public function __construct(
         public string $userId,
         public string $name,

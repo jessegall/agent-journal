@@ -15,12 +15,10 @@ use App\Setups\Dtos\Support\SetupStep;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Events\SetupChanged;
 use App\Setups\Exceptions\SetupRefused;
-use App\Setups\Policies\SetupsPolicy;
 use App\Setups\Resources\SetupRunResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -47,7 +45,6 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('setup_runs')]
-#[UsePolicy(SetupsPolicy::class)]
 final class SetupRun extends JournalModel implements RootModel
 {
     use BelongsToOneActor;

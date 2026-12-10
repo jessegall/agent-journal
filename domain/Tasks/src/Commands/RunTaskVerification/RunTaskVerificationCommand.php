@@ -21,4 +21,5 @@ final readonly class RunTaskVerificationCommand extends TaskCommand
         public int $runNumber,
         public string $operation,
     ) {}
+
 }

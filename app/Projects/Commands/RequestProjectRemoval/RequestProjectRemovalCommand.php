@@ -19,6 +19,7 @@ final readonly class RequestProjectRemovalCommand extends ProjectCommand impleme
     public function __construct(
         public string $projectId,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);

@@ -25,6 +25,7 @@ final readonly class CreateChatMessageCommand extends ChatCommand
         public ActorReference $author,
         public ChatMessageType $type,
     ) {}
+
     /**
      * The command for a record its sender holds.
      */

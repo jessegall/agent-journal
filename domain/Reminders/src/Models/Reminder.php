@@ -16,10 +16,8 @@ use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderChanged;
 use Domain\Reminders\Events\ReminderFinished;
 use Domain\Reminders\Exceptions\ReminderEnded;
-use Domain\Reminders\Policies\ReminderPolicy;
 use Domain\Reminders\Resources\ReminderResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -35,7 +33,6 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ReminderPolicy::class)]
 final class Reminder extends JournalModel implements RootModel
 {
     use BelongsToOneActor;

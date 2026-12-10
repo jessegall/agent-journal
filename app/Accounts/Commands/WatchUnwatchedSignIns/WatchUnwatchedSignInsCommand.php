@@ -17,6 +17,7 @@ final readonly class WatchUnwatchedSignInsCommand extends AccountCommand
      * The most sign-ins one pass watches again.
      */
     public const int BATCH_LIMIT = 100;
+
     public function __construct(
         public int $limit = self::BATCH_LIMIT,
     ) {}

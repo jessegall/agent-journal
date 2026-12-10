@@ -16,7 +16,9 @@ use App\Bus\Exceptions\CommandDispatcherMissing;
 final class LooseItemCommand implements Command
 {
     private ActorReference|null $dispatcher = null;
+
     public function __construct() {}
+
     public function actor(): ActorReference
     {
         if ($this->dispatcher === null) {
@@ -25,6 +27,7 @@ final class LooseItemCommand implements Command
 
         return $this->dispatcher;
     }
+
     public function withDispatcher(ActorReference $dispatcher): static
     {
         $copy = clone $this;

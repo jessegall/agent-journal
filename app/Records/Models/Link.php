@@ -21,14 +21,12 @@ use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Concerns\RaisesEvents;
 use App\Records\Events\LinkRemoved;
 use App\Records\Models\Concerns\Api\LinkRelationApi;
-use App\Records\Policies\RecordLinkPolicy;
 use App\Sharing\Models\ShareMember;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -55,7 +53,6 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @mixin \Eloquent
  */
 #[Table('links')]
-#[UsePolicy(RecordLinkPolicy::class)]
 final class Link extends MorphPivot implements EventSource, Identifiable, LockingModel, ProjectOwned, RootModel
 {
     use BuildsJournalQueries;

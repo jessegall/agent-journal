@@ -16,6 +16,7 @@ final readonly class AppendUploadCommand extends DocumentCommand
      * The most bytes one chunk of a text upload holds.
      */
     public const int CHUNK_BYTE_LIMIT = UploadLimit::Chunk->value;
+
     public function __construct(
         public string $uploadId,
         public int $index,

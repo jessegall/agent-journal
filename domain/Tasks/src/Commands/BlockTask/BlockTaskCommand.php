@@ -19,4 +19,5 @@ final readonly class BlockTaskCommand extends TaskCommand
         public int $runNumber,
         public string $reason,
     ) {}
+
 }

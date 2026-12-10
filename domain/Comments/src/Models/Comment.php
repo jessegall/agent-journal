@@ -23,11 +23,9 @@ use Domain\Comments\Dtos\Support\CommentSubmission;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
-use Domain\Comments\Policies\CommentPolicy;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -53,7 +51,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(CommentPolicy::class)]
 final class Comment extends JournalModel implements RootModel, Shareable
 {
     use CommentRelationApi;

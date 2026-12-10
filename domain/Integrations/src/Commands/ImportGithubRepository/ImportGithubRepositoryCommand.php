@@ -17,6 +17,7 @@ use Domain\Integrations\IntegrationCommand;
 final readonly class ImportGithubRepositoryCommand extends IntegrationCommand
 {
     public function __construct(public string $repositoryId, public string $fullName) {}
+
     /**
      * The provider whose account the command works with, read by the account's scope.
      */

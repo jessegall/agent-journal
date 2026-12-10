@@ -16,6 +16,7 @@ use App\Support\Data\RecordIdentity;
 final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand
 {
     public function __construct(public string $accountId) {}
+
     /**
      * The receipt is for the account it signs in again.
      */
@@ -23,6 +24,7 @@ final readonly class SignInAgainCommand extends AccountCommand implements Receip
     {
         return "again:{$accountId}";
     }
+
     public function receiptKey(): string
     {
         return self::receiptKeyFor($this->accountId);

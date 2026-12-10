@@ -24,11 +24,9 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionRequested;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Concerns\Api\QuestionRelationApi;
-use Domain\Questions\Policies\QuestionPolicy;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,7 +60,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(QuestionPolicy::class)]
 final class Question extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {
     use Linkable;

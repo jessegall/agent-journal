@@ -27,10 +27,12 @@ final readonly class OpenRuleProposalCommand extends ShellCommand implements Pro
         public ProposedRule $proposed,
         public string|null $shellRequestId = null,
     ) {}
+
     public function owner(): ProjectOwner
     {
         return ProjectOwner::forProject($this->projectId);
     }
+
     /**
      * The shell request the proposal replies to; none for a proposal made without one.
      *

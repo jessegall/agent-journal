@@ -25,13 +25,11 @@ use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\Concerns\Api\RuleProposalRelationApi;
-use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -66,7 +64,6 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(RuleProposalPolicy::class)]
 final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
 {
     use FindsForUpdate;

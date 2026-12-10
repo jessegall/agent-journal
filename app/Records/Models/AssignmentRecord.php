@@ -6,7 +6,6 @@ namespace App\Records\Models;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Policies\AssignmentPolicy;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Attributes\ResolverNarrowing;
@@ -31,7 +30,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
@@ -49,7 +47,6 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  * @mixin \Eloquent
  */
 #[Table('assignments')]
-#[UsePolicy(AssignmentPolicy::class)]
 final class AssignmentRecord extends MorphPivot implements EventSource, Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;

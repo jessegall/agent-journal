@@ -15,6 +15,7 @@ use App\Setups\SetupCommand;
 final readonly class ConfirmSetupFolderCommand extends SetupCommand
 {
     public const string CONNECTED = 'connected';
+
     public function __construct(
         public string $runId,
         public int $revision,

@@ -15,4 +15,5 @@ use Domain\Tasks\TaskCommand;
 final readonly class FocusTaskCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}
+
 }

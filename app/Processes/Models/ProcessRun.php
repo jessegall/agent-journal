@@ -45,7 +45,6 @@ use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
 use App\Processes\Models\Concerns\Api\ProcessRunRelationApi;
-use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\Resources\ProcessRunResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
@@ -57,7 +56,6 @@ use App\Shell\Models\EvidenceRead;
 use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -147,7 +145,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ProcessRunPolicy::class)]
 final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {
     use BelongsToOneActor;

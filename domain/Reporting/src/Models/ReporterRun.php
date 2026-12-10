@@ -13,10 +13,8 @@ use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Enums\ReporterRunStatus;
 use Domain\Reporting\Events\ReporterRunFiled;
-use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\Resources\ReporterRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -36,7 +34,6 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(ReporterRunPolicy::class)]
 final class ReporterRun extends JournalModel implements RootModel
 {
     use Linkable;

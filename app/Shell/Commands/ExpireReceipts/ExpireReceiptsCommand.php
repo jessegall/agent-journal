@@ -18,6 +18,7 @@ final readonly class ExpireReceiptsCommand extends ShellCommand
      * The most receipts one pass expires.
      */
     public const int BATCH_LIMIT = 200;
+
     public function __construct(
         public int $limit = self::BATCH_LIMIT,
     ) {}

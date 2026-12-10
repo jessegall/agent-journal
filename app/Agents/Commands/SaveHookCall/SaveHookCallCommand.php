@@ -31,6 +31,7 @@ final readonly class SaveHookCallCommand extends AgentCommand
         public string $inputDigest,
         public int|null $contextPercent = null,
     ) {}
+
     /**
      * The hook the call answered.
      */

@@ -21,4 +21,5 @@ final readonly class CancelTaskCommand extends TaskCommand
         public int|null $expectedRevision = null,
         public int|null $expectedRunNumber = null,
     ) {}
+
 }

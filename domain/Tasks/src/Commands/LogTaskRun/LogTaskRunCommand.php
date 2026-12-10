@@ -19,4 +19,5 @@ final readonly class LogTaskRunCommand extends TaskCommand
         public int $runNumber,
         public string $text,
     ) {}
+
 }
