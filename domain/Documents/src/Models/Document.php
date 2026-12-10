@@ -454,6 +454,18 @@ final class Document extends JournalModel implements
         return $this->revisions()->closed()->exists();
     }
 
+    /**
+     * The refusal of a reference no record of this type has: by its number, or by its id.
+     */
+    public static function missingWithReference(int|string $reference): DocumentMissing
+    {
+        if (is_int($reference)) {
+            return DocumentMissing::numbered($reference);
+        }
+
+        return DocumentMissing::identified($reference);
+    }
+
     // ----------[ Scopes ]----------
 
     /**

@@ -5,8 +5,10 @@ namespace Domain\Documents\Resolvers\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Scopes\ClosureScope;
+use App\Support\Resolver\Scopes\RefusingClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
+use Domain\Documents\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
 /**
  * The narrowings of ReportResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
@@ -44,7 +46,7 @@ trait ReportResolverScopes
     }
     public function withReference(int|string $reference): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference));
+        return $this->within(new RefusingClosureScope(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference), static fn() => Report::missingWithReference($reference)));
     }
     public function oldestFirst(): static
     {

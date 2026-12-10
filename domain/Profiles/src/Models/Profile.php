@@ -315,6 +315,14 @@ final class Profile extends JournalModel implements RootModel
         }
     }
 
+    /**
+     * The refusal of a profile key no profile has.
+     */
+    public static function missingWithKey(StartProfileKey $key): ProfileMissing
+    {
+        return ProfileMissing::for($key);
+    }
+
     // ----------[ Scopes ]----------
 
     /**

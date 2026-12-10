@@ -11,6 +11,7 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ClosureScope;
+use App\Support\Resolver\Scopes\RefusingClosureScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Support\Str;
 use PhpParser\BuilderFactory;
@@ -48,6 +49,11 @@ final class ResolverScopes extends RefactorTool
     private BuilderFactory $factory;
 
     private CodebaseTree $tree;
+
+    /**
+     * The model of the resolver being written.
+     */
+    private string $model = '';
 
     /**
      * The classes the trait in hand imports, by short name.
@@ -90,6 +96,7 @@ final class ResolverScopes extends RefactorTool
     {
         $class = $resolver->namespacedName?->toString() ?? '';
         $model = $this->modelClassOf($class);
+        $this->model = $model ?? '';
         $scopes = $model === null ? [] : array_values(array_filter($this->scopesOf($model, $model), self::isResolverNarrowing(...)));
         $relations = $model === null ? [] : $this->relationNarrowingsOf($model);
 
@@ -379,6 +386,15 @@ final class ResolverScopes extends RefactorTool
         ];
         $closure = new Expr\ArrowFunction(['static' => true, 'params' => $parameters, 'expr' => $call]);
         $scoped = new Expr\New_($this->nameFor(ClosureScope::class), [new Node\Arg($closure), ...$arguments]);
+        $refusal = 'missing'.ucfirst($scope->name->toString());
+
+        // A model that names the refusal for finding nothing by this scope gives it, such as DocumentMissing.
+        if ($this->methodNamed($this->model, $refusal) !== null) {
+            $refused = new Expr\StaticCall($this->nameFor($this->model), $refusal, $arguments);
+            $refusing = new Expr\ArrowFunction(['static' => true, 'expr' => $refused]);
+            $scoped = new Expr\New_($this->nameFor(RefusingClosureScope::class), [new Node\Arg($scoped), new Node\Arg($refusing)]);
+        }
+
         $narrowed = new Expr\MethodCall(new Expr\Variable('this'), 'within', [new Node\Arg($scoped)]);
 
         $method = $this->factory->method($scope->name->toString())

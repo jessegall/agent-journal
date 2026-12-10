@@ -6,7 +6,9 @@ namespace Domain\Documents\Resolvers\Scopes;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Scopes\ClosureScope;
+use App\Support\Resolver\Scopes\RefusingClosureScope;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Models\Document;
 /**
  * The narrowings of DocumentResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -36,7 +38,7 @@ trait DocumentResolverScopes
     }
     public function withReference(int|string $reference): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference));
+        return $this->within(new RefusingClosureScope(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference), static fn() => Document::missingWithReference($reference)));
     }
     public function oldestFirst(): static
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use Domain\Documents\Exceptions\ReportMissing;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -248,6 +249,18 @@ final class Report extends JournalModel implements
     public function isFiled(): bool
     {
         return $this->filed_at !== null;
+    }
+
+    /**
+     * The refusal of a reference no record of this type has: by its number, or by its id.
+     */
+    public static function missingWithReference(int|string $reference): ReportMissing
+    {
+        if (is_int($reference)) {
+            return ReportMissing::numbered($reference);
+        }
+
+        return ReportMissing::identified($reference);
     }
 
     // ----------[ Scopes ]----------
