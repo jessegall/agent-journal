@@ -1,13 +1,16 @@
 # The rebuild: every part is rewritten on the engine, one at a time
 
 The journal is being rewritten from scratch, part by part, on the new engine (`app/Engine`), by the Domain blueprint
-(journal doc 281). Each part is rebuilt as a domain in `domain/<Name>` beside its old code, which stays where it is,
-marked `@deprecated`, until nothing uses it and it is deleted. Doc 282 is the first worked domain (Inboxes).
+(journal doc 281). Doc 282 is the first worked domain (Inboxes).
 
+- Every class of the old code carries `@deprecated` in its doc comment (page data resolvers aside). New code never uses
+  a file marked `@deprecated`.
+- A part is rebuilt by first deleting its old code outright (classes, tables, routes, tools, tests), then writing its
+  new domain in `domain/<Name>` from scratch. Nothing is copied or adapted from the old; what used it stays broken
+  until it is rebuilt in turn.
 - Work only on the part under Doing, unless the owner names another.
 - Write a part's own document first, the way doc 282 is written, and build nothing before the owner says to start.
-- Nothing new uses `@deprecated` code. When a part is done, move it to Done and the next one the owner picks to Doing.
-- Keep this list current in the same change that starts or finishes a part.
+- When a part is done, move it to Done and the next one the owner picks to Doing, in the same change.
 
 ## Doing
 
