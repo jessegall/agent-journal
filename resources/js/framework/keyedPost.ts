@@ -1,7 +1,6 @@
 import type { FormDataConvertible, HttpExceptionResponse, RequestPayload, UrlMethodPair } from "@inertiajs/core";
-import { useForm, useHttp } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { computed, effectScope, ref, shallowRef } from "vue";
-import { receipt } from "@generated/routes/writes";
 
 /**
  * What a keyed write settled as, told once when it finishes: accepted, refused with its field or refusal code, a
@@ -87,15 +86,11 @@ class SubmissionEvidence {
     }
 }
 
-async function readReceipt(key: string): Promise<ReceiptStatus | null> {
-    let status: ReceiptStatus | null = null;
-    await useHttp({}).get(receipt.url(key), {
-        onSuccess: (body, response) => {
-            status = decodeReceipt(response.status, body);
-        },
-    });
-
-    return status;
+/**
+ * The engine keeps no receipts yet, so an earlier request's fate cannot be read and the guard stays.
+ */
+async function readReceipt(_key: string): Promise<ReceiptStatus | null> {
+    return null;
 }
 
 function createKeyedForm() {

@@ -13,6 +13,10 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class AccountLogins
 {
+    private const string SESSIONS_FOLDER = 'sessions';
+
+    private const int SHARED_FOLDER_MODE = 0777;
+
     public function __construct(
         private Filesystem $files,
         #[Config('journal.accounts.root')]
@@ -22,6 +26,19 @@ final readonly class AccountLogins
     public function holds(string $accountId, AccountProvider $provider): bool
     {
         return $this->files->exists($this->loginPathOf($accountId, $provider));
+    }
+
+    /**
+     * The account's folder of session transcripts, made on first use and open to the agents' user, so a run resumes a
+     * session an earlier container of the same account wrote.
+     */
+    public function sessionsPathOf(string $accountId): string
+    {
+        $path = "{$this->root}/{$accountId}/".self::SESSIONS_FOLDER;
+        $this->files->ensureDirectoryExists($path);
+        $this->files->chmod($path, self::SHARED_FOLDER_MODE);
+
+        return $path;
     }
 
     public function loginPathOf(string $accountId, AccountProvider $provider): string

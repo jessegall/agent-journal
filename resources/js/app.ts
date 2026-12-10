@@ -4,19 +4,10 @@ import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@/echo";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
-import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
-import SetupLayout from "@layouts/SetupLayout.vue";
-import { followProjectChoice } from "@/composables/useProject";
+import JournalLayout from "@layouts/JournalLayout.vue";
 
-/**
- * The pages that sit outside the app shell: signing in.
- */
-// Sign-in and the first account's steps come before anyone has signed in: they draw the setup frame alone, with no
-// shell and no live connection.
-const PAGE_PREFIXES_WITHOUT_SHELL = ["login/", "account/"];
-
-// A setup's steps fill the whole window in their own frame, without the sidebar, but keep the live connection.
-const SETUP_STEP_PREFIX = "setups/";
+// Signing in and the first-run setup come before anyone has signed in: they draw no frame.
+const PAGE_PREFIXES_WITHOUT_FRAME = ["login/", "setups/"];
 
 // Every page is a controller's page object drawn by a Vue file under a pages folder, core's or a domain's, found by
 // its path under that folder.
@@ -37,15 +28,12 @@ if (!import.meta.env.SSR) {
     if (import.meta.env.DEV) {
         watchRequestBursts();
     }
-    followProjectChoice();
 }
 
 function layoutOf(name: string): DefineComponent | null {
-    if (PAGE_PREFIXES_WITHOUT_SHELL.some((prefix) => name.startsWith(prefix))) return null;
+    if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;
 
-    return name.startsWith(SETUP_STEP_PREFIX)
-        ? (SetupLayout as DefineComponent)
-        : (AppSidebarLayout as DefineComponent);
+    return JournalLayout as DefineComponent;
 }
 
 void createInertiaApp({

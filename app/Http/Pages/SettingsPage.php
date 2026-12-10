@@ -13,8 +13,10 @@ use Inertia\ResponseFactory;
  */
 final readonly class SettingsPage
 {
+    private const string TITLE = 'Settings';
+
     public function __invoke(Settings $settings, ResponseFactory $inertia): Response
     {
-        return $inertia->render('settings/Index', ['settings' => $settings->all()]);
+        return $inertia->render('settings/Index', ['title' => self::TITLE, 'settings' => $settings->all()]);
     }
 }

@@ -10,7 +10,7 @@ use App\Http\Controllers\SignIn\SignInPageController;
 use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Middleware\SendToSetupWithoutUser;
 use App\Http\Pages\SettingsPage;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', SignInPageController::class)->middleware(['guest', SendToSetupWithoutUser::class])->name('login');
@@ -19,4 +19,5 @@ Route::post('/logout', SignOutController::class)->middleware('auth')->name('logo
 Route::get('/settings', SettingsPage::class)->middleware('auth')->name('settings');
 Route::get('/setup', SetupPageController::class)->middleware('guest')->name('setup');
 Route::post('/setup', CreateFirstUserController::class)->middleware('guest')->name('setup.store');
-Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([ValidateCsrfToken::class])->name('hooks');
+Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
+Route::redirect('/', '/chats')->name('home');

@@ -21,6 +21,17 @@ enum AccountProvider: string
     }
 
     /**
+     * Where the provider's program keeps its sessions' transcripts, which a later run resumes from.
+     */
+    public function sessionsPlace(): string
+    {
+        return match ($this) {
+            self::Claude => '/home/agent/.claude/projects',
+            self::Codex => '/home/agent/.codex/sessions',
+        };
+    }
+
+    /**
      * Where the program reads its login inside its container.
      */
     public function loginPlace(): string

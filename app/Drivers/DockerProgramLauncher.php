@@ -32,6 +32,11 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
     private const string CONTAINER_PREFIX = 'journal-run-';
 
+    /**
+     * The host name the agent image's hook relay reaches the journal at.
+     */
+    private const string JOURNAL_HOST = 'journal';
+
     private const int SHARED_FOLDER_MODE = 0777;
 
     public function __construct(
@@ -41,6 +46,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private AccountLogins $logins,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
     ) {}
 
     public function launch(ProgramStart $start): ProgramConnection
@@ -62,6 +69,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             name: self::CONTAINER_PREFIX.$launchId,
             command: self::COMMAND,
             environment: $start->environment,
+            hosts: [self::JOURNAL_HOST => $this->journalAddress],
             mounts: [$stdio, ...$this->loginMountsOf($start)],
             workingFolder: $start->workingDirectory,
         );
@@ -71,7 +79,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
-     * The account's login, mounted read-only where the program reads it; none when the start names no account.
+     * The account's login, mounted read-only where the program reads it, and its sessions' transcripts beside it; none
+     * when the start names no account.
      *
      * @return list<Mount>
      */
@@ -86,7 +95,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $account = Account::findById($start->accountId)->getOrThrow($missing);
         $account->assertFor($provider);
         $loginPath = $this->logins->loginPathOf($account->id, $provider);
+        $sessionsPath = $this->logins->sessionsPathOf($account->id);
 
-        return [new Mount($loginPath, $provider->loginPlace(), true)];
+        return [new Mount($loginPath, $provider->loginPlace(), true), new Mount($sessionsPath, $provider->sessionsPlace(), false)];
     }
 }

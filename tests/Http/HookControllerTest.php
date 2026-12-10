@@ -9,6 +9,8 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Router;
 
 #[Tests(HookController::class)]
 final class HookControllerTest extends EngineTestCase
@@ -41,6 +43,13 @@ final class HookControllerTest extends EngineTestCase
         $this->assertDatabaseHas('processes', ['command' => 'echo hello', 'output' => 'hello', 'state' => 'finished']);
         $this->assertDatabaseHas('processes', ['command' => 'echo hello', 'output' => 'hello
 ', 'state' => 'finished']);
+    }
+
+    public function test_a_hook_call_skips_the_forgery_check_tests_never_run(): void
+    {
+        $route = $this->app->make(Router::class)->getRoutes()->getByName('hooks');
+
+        $this->assertContains(PreventRequestForgery::class, $route->excludedMiddleware());
     }
 
     public function test_an_unknown_token_is_refused(): void

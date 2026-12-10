@@ -12,6 +12,11 @@ use Illuminate\Http\Request;
  */
 final class ChatShowPage extends ChatsPageLayout
 {
+    /**
+     * The texts of the box a message is written in.
+     */
+    private const array COMPOSER = ['placeholder' => 'Write a message', 'send' => 'Send'];
+
     protected function selectedKey(Request $request): string|null
     {
         return $this->inboxId($request);
@@ -19,7 +24,9 @@ final class ChatShowPage extends ChatsPageLayout
 
     protected function props(Request $request): array
     {
-        return ['entries' => $this->chats->entriesOf($this->inboxId($request))];
+        $entries = $this->chats->entriesOf($this->inboxId($request));
+
+        return ['entries' => $entries, 'composer' => self::COMPOSER];
     }
 
     private function inboxId(Request $request): string

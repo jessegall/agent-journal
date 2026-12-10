@@ -1,5 +1,6 @@
 import Agents from './Agents'
 import Inboxes from './Inboxes'
+import Chat from './Chat'
 import Tasks from './Tasks'
 import Plans from './Plans'
 import Rules from './Rules'
@@ -16,6 +17,7 @@ import Memory from './Memory'
 const Domain = {
     Agents: Object.assign(Agents, Agents),
     Inboxes: Object.assign(Inboxes, Inboxes),
+    Chat: Object.assign(Chat, Chat),
     Tasks: Object.assign(Tasks, Tasks),
     Plans: Object.assign(Plans, Plans),
     Rules: Object.assign(Rules, Rules),

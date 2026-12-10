@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Deprecated\Support\Octane\RequestEventContainer;
 use App\Deprecated\Support\Octane\RequestTimeLimit;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\OperationReleased;
@@ -75,7 +74,6 @@ return [
         RequestReceived::class => [
             ...Octane::prepareApplicationForNextOperation(),
             ...Octane::prepareApplicationForNextRequest(),
-            RequestEventContainer::class,
             RequestTimeLimit::class,
         ],
 
@@ -89,7 +87,6 @@ return [
 
         TaskReceived::class => [
             ...Octane::prepareApplicationForNextOperation(),
-            RequestEventContainer::class,
             //
         ],
 
@@ -99,7 +96,6 @@ return [
 
         TickReceived::class => [
             ...Octane::prepareApplicationForNextOperation(),
-            RequestEventContainer::class,
             //
         ],
 
