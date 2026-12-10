@@ -418,7 +418,23 @@ final class RenameNames extends RefactorTool implements TakesArguments
                     $this->receiverCase('LocalFromCall', 'a call on a local given by a typed return is renamed'),
                     $this->receiverCase('UniqueUnknown', 'an unknown receiver is renamed when one class has it'),
                     $this->receiverCase('SharedUnknown', 'an unknown receiver is left when classes share it'),
+                    $this->enumCase(),
                 ];
+            }
+
+            /**
+             * A case renaming an enum and the members that spell its word in one run, so the file that imports the enum
+             * has its tree and its names changed together.
+             */
+            private function enumCase(): ToolFixtureCase
+            {
+                $path = self::RECEIVER_FIXTURES.'/EnumAndMembers';
+                $tool = RenameNames::fromArguments(['--map=kind:sort', '--path='.$path]);
+
+                return new ToolFixtureCase('an enum and the members spelling its word are renamed in one run', $tool, [
+                    "{$path}/Caller.php",
+                    "{$path}/Target/Kind.php",
+                ]);
             }
 
             /**

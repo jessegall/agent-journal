@@ -11,7 +11,9 @@ use PhpParser\NodeFinder;
 use RuntimeException;
 use Tests\Architecture\Support\PromotedParameters;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Exceptions\RenamePositionMissing;
 use Tools\Refactoring\PHP\Support\RefactorStep;
+use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Renames a class member and its references, or a variable within a folder, file or function, by the rules in
@@ -103,14 +105,91 @@ final readonly class RenameMembersStep implements RefactorStep
             $this->report($rename, $changes);
         }
 
-        // Every edit spells an old name, so only the files that spell one are read again.
+        // Every edit spells an old name, so only the files that spell one are read again. The edits go into the tree,
+        // never into the text, so a step after this one can still change the tree.
         foreach ($tree->files($names) as $file) {
             $edits = $editsByFile[substr($file->path, strlen($this->root) + 1)] ?? null;
 
             if ($edits !== null) {
-                $file->rewriteText(self::applied($file->committedCode(), $edits));
+                self::editTree($file, $edits);
             }
         }
+    }
+
+    /**
+     * Makes the edits in the file's working tree: each names a variable or an identifier by the place it was parsed at,
+     * or a stretch of a doc comment.
+     *
+     * @param  list<array{int, int, string}>  $edits
+     */
+    private static function editTree(TreeFile $file, array $edits): void
+    {
+        $unique = [];
+
+        foreach ($edits as $edit) {
+            $unique[$edit[0]] = $edit;
+        }
+
+        krsort($unique);
+        $named = $file->find(static fn (Node $node): bool => $node instanceof Node\Identifier || $node instanceof Node\Expr\Variable);
+        $nodeAt = [];
+
+        foreach ($named as $node) {
+            $nodeAt[$node->getStartFilePos().':'.$node->getEndFilePos()] = $node;
+        }
+
+        $docs = [];
+
+        foreach ($file->find(static fn (Node $node): bool => $node->getDocComment() !== null) as $node) {
+            $docs[] = $node;
+        }
+
+        foreach ($unique as [$start, $end, $text]) {
+            $node = $nodeAt[$start.':'.$end] ?? null;
+            $name = ltrim($text, '$');
+
+            if ($node instanceof Node\Expr\Variable) {
+                $node->name = $name;
+            } elseif ($node instanceof Node\Identifier) {
+                $node->name = $name;
+            } else {
+                self::editDocument($docs, $start, $end, $text);
+            }
+        }
+
+        $file->markChanged();
+    }
+
+    /**
+     * Replaces the stretch of the doc comment that holds the positions.
+     *
+     * @param  list<Node>  $owners  the nodes that carry a doc comment
+     */
+    private static function editDocument(array $owners, int $start, int $end, string $text): void
+    {
+        foreach ($owners as $owner) {
+            $document = $owner->getDocComment();
+
+            if ($document === null || $document->getStartFilePos() > $start || $document->getEndFilePos() < $end) {
+                continue;
+            }
+
+            $offset = $start - $document->getStartFilePos();
+            $edited = substr($document->getText(), 0, $offset).$text.substr($document->getText(), $offset + $end - $start + 1);
+            $owner->setDocComment(new Doc(
+                $edited,
+                $document->getStartLine(),
+                $document->getStartFilePos(),
+                $document->getStartTokenPos(),
+                $document->getEndLine(),
+                $document->getEndFilePos(),
+                $document->getEndTokenPos(),
+            ));
+
+            return;
+        }
+
+        throw RenamePositionMissing::between($start, $end);
     }
 
     /**
@@ -1061,33 +1140,6 @@ final readonly class RenameMembersStep implements RefactorStep
     private static function declaringType(Node $node): string
     {
         return self::enclosingClass($node) ?? '';
-    }
-
-    /**
-     * The code with the edits made, last first so the earlier offsets still hold.
-     *
-     * @param  list<array{int, int, string}>  $edits
-     */
-    private static function applied(string $source, array $edits): string
-    {
-        $unique = [];
-
-        foreach ($edits as $edit) {
-            $unique[$edit[0]] = $edit;
-        }
-
-        krsort($unique);
-        $code = $source;
-
-        $edited = $code;
-
-        foreach ($unique as [$start, $end, $text]) {
-            // a declared property's name spans its $, which the new name keeps
-            $sigil = $edited[$start] === '$' && ! str_starts_with($text, '$') ? '$' : '';
-            $edited = substr($edited, 0, $start).$sigil.$text.substr($edited, $end + 1);
-        }
-
-        return $edited;
     }
 
     /**
