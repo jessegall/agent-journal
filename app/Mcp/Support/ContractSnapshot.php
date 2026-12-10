@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Servers\JournalServer;
 use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Enums\ProtocolVersion;
@@ -19,8 +18,6 @@ final readonly class ContractSnapshot
 
     public function render(): string
     {
-        $profiles = $this->toolProfiles();
-
         $versions = $this->protocolVersions();
 
         sort($versions);
@@ -30,7 +27,7 @@ final readonly class ContractSnapshot
         $sorted = self::sorted([
             'contract_version' => JournalServer::contractVersion(),
             'protocol_versions' => $versions,
-            'profiles' => $profiles,
+            'tools' => $this->catalogue->toolDefinitionsFor(),
             'resources' => $this->catalogue->resourceDefinitions(),
             'refusal_codes' => $refusals,
         ]);
@@ -58,18 +55,6 @@ final readonly class ContractSnapshot
         $initialize = ProtocolVersion::initializeSupported();
 
         return array_unique([...$supported, ...$initialize]);
-    }
-
-    /** @return array<string, array<string, array<string, mixed>>> */
-    private function toolProfiles(): array
-    {
-        $profiles = [];
-
-        foreach (DiscoveryProfile::cases() as $profile) {
-            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor();
-        }
-
-        return $profiles;
     }
 
     /** @phpstan-assert-if-true array<array-key, mixed> $node */

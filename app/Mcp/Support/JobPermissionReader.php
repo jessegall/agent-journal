@@ -9,7 +9,6 @@ use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\JournalReadTool;
 use App\Mcp\Tools\JournalTool;
 
@@ -26,13 +25,6 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
         }
 
         return $this->allowsWrite($tool);
-    }
-
-    public function profileKey(): string
-    {
-        return $this->actors->startProfileAuthority()->map(
-            fn (StartProfileAuthority $authority) => $authority->profileKey(),
-        )->getOrElse(DiscoveryProfile::Agent->value);
     }
 
     private function allowsWrite(JournalTool $tool): bool
