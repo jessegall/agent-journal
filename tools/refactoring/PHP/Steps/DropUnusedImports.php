@@ -130,18 +130,17 @@ final readonly class DropUnusedImports implements RefactorStep
     }
 
     /**
-     * Takes the empty import out of the statements that hold it.
+     * Takes the empty import out of the statements that hold it: the file's own, or a namespace's. A namespace a step
+     * replaced is no longer the import's parent attribute, so each namespace of the file is searched.
      */
     private static function removeStatement(TreeFile $file, Use_ $import): void
     {
-        $parent = $import->getAttribute('parent');
+        $isOther = static fn (Node $statement) => $statement !== $import;
 
-        if ($parent instanceof Namespace_) {
-            $parent->stmts = array_values(array_filter($parent->stmts, static fn (Node $statement) => $statement !== $import));
-
-            return;
+        foreach ($file->nodesOf(Namespace_::class) as $namespace) {
+            $namespace->stmts = array_values(array_filter($namespace->stmts, $isOther));
         }
 
-        $file->statements = array_values(array_filter($file->statements, static fn (Node $statement) => $statement !== $import));
+        $file->statements = array_values(array_filter($file->statements, $isOther));
     }
 }
