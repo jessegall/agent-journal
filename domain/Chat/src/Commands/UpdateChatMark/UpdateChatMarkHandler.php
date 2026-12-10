@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -33,17 +32,17 @@ use PhpOption\Some;
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements ActiveChatHandler, ContinuesGracefully
+final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements ActiveChatHandler
 {
     /**
-     * @param  ChatResolver<Chat>  $chat
+     * @param  ChatResolver<Option<Chat>>  $chat
      * @param  ChatResolver<Option<Chat>>  $holder
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Lock]
         private ChatResolver $chat,
 
         #[Optional]
@@ -110,7 +109,14 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      */
     private function shownMark(MarkChange $change, string $inboxId): Option
     {
-        $chat = $this->chat->attachedTo($change->address->recipient)->forInbox($inboxId)->active()->resolve();
+        $found = $this->chat->attachedTo($change->address->recipient)->forInbox($inboxId)->active()->resolve();
+
+        // A mark can arrive for a chat that was just removed; then it shows nothing.
+        if ($found->isEmpty()) {
+            return None::create();
+        }
+
+        $chat = $found->get();
         $existing = $chat->markOf($change->source);
 
         if ($existing->isEmpty()) {
