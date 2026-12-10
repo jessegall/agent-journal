@@ -31,6 +31,7 @@ use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PlaceClasses;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
+use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
@@ -79,6 +80,7 @@ final class RefactorTools
         'rule-test-sections' => RuleTestSections::class,
         'tool-test-sections' => ToolTestSections::class,
         'record-tool-fixtures' => RecordToolFixtures::class,
+        'remove-methods' => RemoveMethods::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,

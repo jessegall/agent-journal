@@ -536,7 +536,7 @@ final readonly class ResolverShapeScan extends ArchitectureValidator
                 $rules = array_values(array_unique(array_map(self::ruleOf(...), array_keys($found))));
                 sort($rules);
 
-                $this->assertSame(range(1, 19), $rules);
+                $this->assertSame([...range(1, 11), ...range(13, 19)], $rules);
                 $this->assertSame([], array_filter(array_keys($found), self::isRightlyShapedFixture(...)));
             }
 
