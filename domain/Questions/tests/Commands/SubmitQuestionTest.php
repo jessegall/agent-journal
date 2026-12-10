@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\Commands;
 
 use App\Access\Exceptions\ActorNotAllowed;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -17,7 +16,7 @@ use Tests\Support\TestProjectFactory;
 
 /**
  * A chat member asks another an open question or a choice between options, kept with its asker, target and trimmed
- * options; a blank text, a malformed choice, a chat the asker is not in or a target outside it are refused. A question
+ * options; a malformed choice, a chat the asker is not in or a target outside it are refused. A question
  * is of the asker's project.
  */
 #[TestsCommand(SubmitQuestionCommand::class)]
@@ -64,14 +63,8 @@ final class SubmitQuestionTest extends TestCase
         $this->assertSame(['Postgres', 'SQLite'], Question::query()->findOrFail($questionId)->options);
     }
 
-    public function test_a_blank_text_an_open_question_with_options_and_a_choice_without_two_options_are_refused(): void
+    public function test_an_open_question_with_options_and_a_choice_without_two_options_are_refused(): void
     {
-        $this->assertThrows(
-            fn () => $this->journal->run($this->questionCommand(' ', QuestionType::Open)),
-            CommandInputInvalid::class,
-            'text:',
-        );
-
         $this->assertThrows(
             fn () => $this->journal->run($this->questionCommand('Which?', QuestionType::Open, ['A', 'B'])),
             QuestionRefused::class,

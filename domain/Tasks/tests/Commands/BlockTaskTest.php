@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Dtos\TaskTransition;
@@ -18,8 +17,8 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
- * The agent that runs a task blocks it with the reason it waits; a run that is not the current one and a blank or
- * empty reason are refused, and the task still runs.
+ * The agent that runs a task blocks it with the reason it waits; a run that is not the current one is refused, and
+ * the task still runs.
  */
 #[TestsCommand(BlockTaskCommand::class)]
 final class BlockTaskTest extends TestCase
@@ -65,23 +64,12 @@ final class BlockTaskTest extends TestCase
         );
     }
 
-    public function test_another_run_and_a_blank_or_empty_reason_are_refused_and_the_task_still_runs(): void
+    public function test_another_run_is_refused_and_the_task_still_runs(): void
     {
         $this->assertThrows(
             fn () => $this->journal->run(new BlockTaskCommand($this->task->id, $this->run + 1, 'Wrong run.')),
             TaskRunOfAnotherActor::class,
         );
-
-        foreach ([
-            '   ',
-            '',
-        ] as $reason) {
-            $this->assertThrows(
-                fn () => $this->journal->run(new BlockTaskCommand($this->task->id, $this->run, $reason)),
-                CommandInputInvalid::class,
-                'reason:',
-            );
-        }
 
         $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);
     }

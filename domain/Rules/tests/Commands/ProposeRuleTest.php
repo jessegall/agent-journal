@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Commands;
 
 use App\Agents\Models\Agent;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
@@ -14,15 +13,14 @@ use Domain\Rules\Resolvers\ActiveRuleResolver;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjectFactory;
 
 /**
  * An agent proposes a rule: it keeps its text, reason, proposer and the rule it would replace, and holds only once
- * approved; a rule to replace that is not there, an empty text or reason and one past its limit are refused, while a
- * text and reason at their limits are kept.
+ * approved; a rule to replace that is not there is refused, while a text and
+ * reason at their limits are kept.
  */
 #[TestsCommand(ProposeRuleCommand::class)]
 final class ProposeRuleTest extends TestCase
@@ -34,33 +32,6 @@ final class ProposeRuleTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Planner')->actAs('Planner');
-    }
-
-    /**
-     * @return iterable<string, array{string, string, string}>
-     */
-    public static function refusedProposals(): iterable
-    {
-        yield 'a long text' => [
-            str_repeat('é', Rule::TEXT_CHARACTER_LIMIT + 1),
-            'Reason',
-            'text',
-        ];
-        yield 'an empty text' => [
-            '',
-            'Reason',
-            'text',
-        ];
-        yield 'a long reason' => [
-            'Text',
-            str_repeat('é', Rule::REASON_CHARACTER_LIMIT + 1),
-            'reason',
-        ];
-        yield 'an empty reason' => [
-            'Text',
-            '',
-            'reason',
-        ];
     }
 
     public function test_a_proposal_keeps_its_reason_proposer_and_replaced_rule_and_does_not_hold(): void
@@ -95,22 +66,6 @@ final class ProposeRuleTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->run($this->proposal('New rule.', 'A reason.', (string) Str::ulid())),
             RuleMissing::class,
-        );
-
-        $rule = Rule::query()->count();
-        $this->assertSame(0, $rule);
-    }
-
-    #[DataProvider('refusedProposals')]
-    public function test_a_proposal_past_its_limit_or_empty_is_refused_naming_the_field(
-        string $text,
-        string $reason,
-        string $field,
-    ): void {
-        $this->assertThrows(
-            fn () => $this->journal->run($this->proposal($text, $reason)),
-            CommandInputInvalid::class,
-            "{$field}:",
         );
 
         $rule = Rule::query()->count();

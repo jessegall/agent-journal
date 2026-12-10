@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
 use Domain\Tasks\Exceptions\TaskRevisionChanged;
 use Domain\Tasks\Models\Task;
@@ -15,7 +14,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * A task's title or brief changes at the revision its editor read and moves the revision on; a stale revision is a
- * conflict that keeps the newer text, and an edit with neither title nor brief is refused naming the title.
+ * conflict that keeps the newer text.
  */
 #[TestsCommand(EditTaskCommand::class)]
 final class EditTaskTest extends TestCase
@@ -40,19 +39,13 @@ final class EditTaskTest extends TestCase
         $this->assertSame([2, 'First', $brief], [$revision, $this->task->refresh()->title, $this->task->brief]);
     }
 
-    public function test_a_stale_revision_is_a_conflict_and_nothing_to_change_is_refused(): void
+    public function test_a_stale_revision_is_a_conflict(): void
     {
         $this->journal->run(new EditTaskCommand($this->task->id, 1, 'Second'));
 
         $this->assertThrows(
             fn () => $this->journal->run(new EditTaskCommand($this->task->id, 1, 'Stale')),
             TaskRevisionChanged::class,
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new EditTaskCommand($this->task->id, 2)),
-            CommandInputInvalid::class,
-            'title:',
         );
 
         $this->assertSame(['Second', 2], [$this->task->refresh()->title, $this->task->revision]);

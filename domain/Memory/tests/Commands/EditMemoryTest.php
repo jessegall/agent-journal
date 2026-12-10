@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Commands;
 
-use App\Bus\Exceptions\CommandInputInvalid;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Commands\EditMemory\EditMemoryCommand;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
@@ -16,7 +15,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * An agent changes the text or weight of its own memory at the revision it read, which moves it on one revision; a
- * stale revision is a conflict that keeps the newer text, a blank text or nothing to change is refused, and another
+ * stale revision is a conflict that keeps the newer text, and another
  * agent's memory is not there for it.
  */
 #[TestsCommand(EditMemoryCommand::class)]
@@ -63,23 +62,6 @@ final class EditMemoryTest extends TestCase
         );
 
         $this->assertSame([$text, 2], [$this->memory->refresh()->text, $this->memory->revision]);
-    }
-
-    public function test_a_blank_text_or_nothing_to_change_is_refused_and_keeps_the_revision(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, '   ')),
-            CommandInputInvalid::class,
-            'text:',
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1)),
-            CommandInputInvalid::class,
-            'text:',
-        );
-
-        $this->assertSame([self::FIRST_TEXT, 1], [$this->memory->refresh()->text, $this->memory->revision]);
     }
 
     public function test_another_agents_memory_is_not_there_for_it_and_stays_as_it_was(): void

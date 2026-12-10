@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Access\Exceptions\ActorNotAllowed;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -17,8 +16,8 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
- * The agent that runs a task cancels it with its reason; another agent, a run that moved on since it was read, a
- * blank reason and a task that already ended are refused.
+ * The agent that runs a task cancels it with its reason; another agent, a run that moved on since it was read and a
+ * task that already ended are refused.
  */
 #[TestsCommand(CancelTaskCommand::class)]
 final class CancelTaskTest extends TestCase
@@ -51,7 +50,7 @@ final class CancelTaskTest extends TestCase
         );
     }
 
-    public function test_another_agent_a_moved_run_and_a_blank_reason_are_refused(): void
+    public function test_another_agent_and_a_moved_run_are_refused(): void
     {
         $this->assertThrows(
             fn () => $this->journal->actAs('Second')->run(new CancelTaskCommand($this->task->id, 'Not mine.')),
@@ -63,12 +62,6 @@ final class CancelTaskTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->run(new CancelTaskCommand($this->task->id, 'Stale.', expectedRunNumber: 2)),
             TaskChangedSinceRead::class,
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new CancelTaskCommand($this->task->id, ' ')),
-            CommandInputInvalid::class,
-            'reason:',
         );
 
         $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);

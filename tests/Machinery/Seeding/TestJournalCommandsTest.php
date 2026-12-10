@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Exceptions\InboxUnavailable;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Setting\SettingRegistry;
+use Illuminate\Support\Str;
 use LogicException;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
@@ -53,8 +54,8 @@ final class TestJournalCommandsTest extends TestCase
         $this->journal->owner();
 
         $this->journal->assertRefused(
-            CommandInputInvalid::class,
-            fn () => $this->journal->run(new SendMessageCommand('inbox', '   ')),
+            InboxUnavailable::class,
+            fn () => $this->journal->run(new SendMessageCommand((string) Str::ulid(), 'Nowhere.')),
         );
         $this->journal->runUnkeyed(
             new SetSettingCommand(

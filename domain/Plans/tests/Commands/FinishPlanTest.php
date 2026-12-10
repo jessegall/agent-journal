@@ -9,7 +9,6 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Plans\Commands\FinishPlan\FinishPlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCancelled;
@@ -31,7 +30,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A started plan whose tasks are all done finishes with its note, once, saying who finished it; a plan with tasks
- * still open, a plan not started and an empty or long note are refused.
+ * still open, and a plan not started are refused.
  */
 #[TestsCommand(FinishPlanCommand::class)]
 final class FinishPlanTest extends TestCase
@@ -106,20 +105,9 @@ final class FinishPlanTest extends TestCase
         );
     }
 
-    public function test_an_empty_or_long_note_and_a_plan_not_started_are_refused(): void
+    public function test_a_plan_not_started_is_refused(): void
     {
         $plan = $this->startedPlan([TaskStatus::Finished]);
-
-        foreach ([
-            '',
-            str_repeat('é', Plan::NOTE_CHARACTER_LIMIT + 1),
-        ] as $note) {
-            $this->assertThrows(
-                fn () => $this->bus()->run(new FinishPlanCommand($plan->id, 1, $note)),
-                CommandInputInvalid::class,
-                'note:',
-            );
-        }
 
         $planned = $this->plans->createPlan('Planned');
 

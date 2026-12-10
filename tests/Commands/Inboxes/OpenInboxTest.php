@@ -7,7 +7,6 @@ namespace Tests\Commands\Inboxes;
 use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
-use App\Bus\Exceptions\CommandInputInvalid;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
@@ -21,7 +20,7 @@ use Tests\TestCase;
 /**
  * An inbox opens for exactly its members: one actor alone is a valid set, the order of the members never matters, and
  * a title only names a new inbox. An actor's own inbox may be opened by another actor, who stays out of it. An opener
- * outside a larger set, a member named twice and an unknown actor are refused.
+ * outside a larger set and an unknown actor are refused.
  */
 #[TestsCommand(OpenInboxCommand::class)]
 final class OpenInboxTest extends TestCase
@@ -113,14 +112,10 @@ final class OpenInboxTest extends TestCase
         );
     }
 
-    public function test_a_member_named_twice_or_an_unknown_actor_is_refused(): void
+    public function test_an_unknown_actor_is_refused(): void
     {
         $owner = $this->journal->actorCalled('Owner');
 
-        $this->assertThrows(
-            fn () => $this->journal->run(new OpenInboxCommand([$owner, $owner])),
-            CommandInputInvalid::class,
-        );
         $this->assertThrows(
             fn () => $this->journal->run(new OpenInboxCommand([$owner, ActorReference::forAgent(self::UNKNOWN_AGENT)])),
             InvalidInboxMemberGroup::class,

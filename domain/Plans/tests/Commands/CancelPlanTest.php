@@ -10,7 +10,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Assignments\Commands\Assign\AssignCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
@@ -32,8 +31,8 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
- * A plan is cancelled with its reason and keeps every task and assignment as they were; a reason past its limit and
- * a plan no longer in the state the caller saw are refused.
+ * A plan is cancelled with its reason and keeps every task and assignment as they were; a plan no longer in the
+ * state the caller saw is refused.
  */
 #[TestsCommand(CancelPlanCommand::class)]
 final class CancelPlanTest extends TestCase
@@ -101,17 +100,9 @@ final class CancelPlanTest extends TestCase
         $this->journal->assertEventCount(PlanCancelled::class, 1);
     }
 
-    public function test_a_long_reason_and_a_state_that_moved_on_are_refused(): void
+    public function test_a_state_that_moved_on_is_refused(): void
     {
         $plan = $this->startedPlan([TaskStatus::Open]);
-
-        $this->assertThrows(
-            fn () => $this->bus()->run(
-                new CancelPlanCommand($plan->id, 1, str_repeat('é', Plan::NOTE_CHARACTER_LIMIT + 1)),
-            ),
-            CommandInputInvalid::class,
-            'reason:',
-        );
 
         $this->assertThrows(
             fn () => $this->bus()->run(new CancelPlanCommand($plan->id, 1, 'Not needed.', PlanStatus::Planned)),

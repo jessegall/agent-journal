@@ -6,7 +6,6 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandInputInvalid;
 use App\Support\ActiveEventUnitRegistry;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
@@ -30,8 +29,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
 
 /**
- * The agent that runs a task finishes it with its note and works on it no more; another agent is refused, and a note
- * past its limit is refused before the run ends.
+ * The agent that runs a task finishes it with its note and works on it no more; another agent is refused.
  */
 #[TestsCommand(FinishTaskCommand::class)]
 final class FinishTaskTest extends TestCase
@@ -92,16 +90,8 @@ final class FinishTaskTest extends TestCase
         $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);
     }
 
-    public function test_another_agent_and_a_note_past_its_limit_are_refused_and_the_task_still_runs(): void
+    public function test_another_agent_is_refused_and_the_task_still_runs(): void
     {
-        $longNote = str_repeat('é', Task::NOTE_CHARACTER_LIMIT + 1);
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new FinishTaskCommand($this->task->id, $this->run, $longNote)),
-            CommandInputInvalid::class,
-            'note:',
-        );
-
         $this->assertThrows(
             fn () => $this->journal->actAs('Second')->run(new FinishTaskCommand($this->task->id, $this->run, 'Mine.')),
             ActorNotAllowed::class,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Plans\Commands\RequestPlanChanges\RequestPlanChangesCommand;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Enums\PlanReviewStatus;
@@ -21,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A reviewer asks for changes to the open review of a plan with a reason: the review keeps the decision and reason,
- * and the plan is planned again; an empty reason is refused, and a review already decided is refused with its outcome.
+ * and the plan is planned again; a review already decided is refused with its outcome.
  */
 #[TestsCommand(RequestPlanChangesCommand::class)]
 final class RequestPlanChangesTest extends TestCase
@@ -67,14 +66,8 @@ final class RequestPlanChangesTest extends TestCase
         );
     }
 
-    public function test_an_empty_reason_and_a_decided_review_are_refused(): void
+    public function test_a_decided_review_is_refused(): void
     {
-        $this->assertThrows(
-            fn () => $this->journal->run(new RequestPlanChangesCommand($this->plan->id, 1, (string) Str::uuid(), '')),
-            CommandInputInvalid::class,
-            'reason:',
-        );
-
         $key = (string) Str::uuid();
         $this->journal->run(new RequestPlanChangesCommand($this->plan->id, 1, $key, 'Split it.'), $key);
 

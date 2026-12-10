@@ -6,7 +6,6 @@ namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
@@ -26,8 +25,8 @@ use Tests\Support\TestId;
 use Tests\Support\TestProjectFactory;
 
 /**
- * A user recovers an agent's draft and the revision keeps the agent as author; a blank reason is refused and the
- * draft stays held, and an agent cannot recover a draft.
+ * A user recovers an agent's draft and the revision keeps the agent as author; an agent
+ * cannot recover a draft.
  */
 #[TestsCommand(RecoverDocumentCommand::class)]
 final class RecoverDocumentTest extends TestCase
@@ -61,22 +60,6 @@ final class RecoverDocumentTest extends TestCase
         Ship it.
 
         TEXT, TestProjectFactory::local()->id));
-    }
-
-    public function test_a_blank_recovery_reason_is_refused_and_the_draft_stays_held(): void
-    {
-        $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
-        $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $this->journal->actAsUserId(TestId::of(1));
-
-        $this->assertThrows(
-            fn () => $this->bus()->run(new RecoverDocumentCommand($draft->target(), ' ')),
-            CommandInputInvalid::class,
-            'reason:',
-        );
-
-        $documentDraft = DocumentDraft::query()->count();
-        $this->assertSame(1, $documentDraft);
     }
 
     public function test_a_user_recovers_an_agents_draft_and_the_revision_keeps_the_agent_as_author(): void

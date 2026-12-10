@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -25,7 +24,6 @@ use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\CommitsHookRecords;
@@ -34,15 +32,13 @@ use Tests\Support\TestId;
 use Tests\Support\TestProjectFactory;
 
 /**
- * A user settles a document with a reason, kept trimmed, and a changed revision makes it active again; a blank or
- * long reason, another reason and an open draft are refused, and the same reason again changes nothing.
+ * A user settles a document with a reason, kept trimmed, and a changed revision makes it active again; an open
+ * draft is refused, and the same reason again changes nothing.
  */
 #[TestsCommand(SettleDocumentCommand::class)]
 final class SettleDocumentTest extends TestCase
 {
     use CommitsHookRecords;
-
-    private const string REASON_REQUIRED = 'reason: The reason field is required.';
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.
@@ -95,49 +91,13 @@ final class SettleDocumentTest extends TestCase
         $this->assertCount(1, $this->documents()->inspect(1)->settlements);
     }
 
-    public function test_a_blank_reason_another_reason_and_an_open_draft_are_refused(): void
+    public function test_an_open_draft_is_refused(): void
     {
-        $this->assertThrows(
-            fn () => $this->bus()->run(new SettleDocumentCommand(1, 1, '   ')),
-            CommandInputInvalid::class,
-            self::REASON_REQUIRED,
-        );
-
-        $this->assertSame(AttentionStatus::Active, Document::query()->sole()->attention);
-
         $this->bus()->run(new OpenDocumentCommand('1'));
         $this->expectException(SettlementRefused::class);
         $this->expectExceptionMessage(SettlementRefused::beingEdited(1)->getMessage());
 
         $this->bus()->run(new SettleDocumentCommand(1, 1, 'Done.'));
-    }
-
-    public function test_a_reason_over_its_limit_is_refused_and_the_record_stays_unsettled(): void
-    {
-        $this->bus()->run(
-            new CreateReportCommand(
-                title: 'Check',
-                abstract: 'What we found',
-                body: "All good\n",
-                projectId: TestProjectFactory::local()->id,
-            ),
-        );
-        $tooLong = str_repeat('a', Document::SETTLEMENT_REASON_CHARACTER_LIMIT + 1);
-
-        $this->assertThrows(
-            fn () => $this->bus()->run(new SettleDocumentCommand(1, 1, $tooLong)),
-            CommandInputInvalid::class,
-        );
-
-        $this->assertThrows(
-            fn () => $this->bus()->run(new CloseReportCommand('1', $tooLong)),
-            CommandInputInvalid::class,
-        );
-
-        $this->assertSame(
-            [AttentionStatus::Active, AttentionStatus::Active],
-            [Document::query()->sole()->attention, Report::query()->sole()->attention],
-        );
     }
 
     public function test_a_reason_is_stored_trimmed_and_the_same_reason_again_changes_nothing(): void

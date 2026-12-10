@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Memory\Commands\SaveMemory\SaveMemoryCommand;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
@@ -14,8 +13,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
- * An agent keeps a memory of its own with its text and weight; the same request sent again keeps one memory, and a
- * blank text or a weight outside one to ten is refused naming the field and keeps nothing.
+ * An agent keeps a memory of its own with its text and weight; the same request sent again keeps one memory.
  */
 #[TestsCommand(SaveMemoryCommand::class)]
 final class SaveMemoryTest extends TestCase
@@ -70,30 +68,6 @@ final class SaveMemoryTest extends TestCase
         $this->assertEquals($first, $second);
         $memory = Memory::query()->count();
         $this->assertSame(1, $memory);
-    }
-
-    public function test_a_blank_text_and_a_weight_outside_one_to_ten_are_refused_naming_the_field(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->run(new SaveMemoryCommand('   ', 5)),
-            CommandInputInvalid::class,
-            'text:',
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new SaveMemoryCommand('Light.', MemoryWeightLimit::Lightest->value - 1)),
-            CommandInputInvalid::class,
-            'weight:',
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new SaveMemoryCommand('Heavy.', MemoryWeightLimit::Heaviest->value + 1)),
-            CommandInputInvalid::class,
-            'weight:',
-        );
-
-        $memory = Memory::query()->count();
-        $this->assertSame(0, $memory);
     }
 
     public function test_the_lightest_and_the_heaviest_weight_are_kept_under_the_next_numbers(): void

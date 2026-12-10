@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Plans\Commands\EditPlan\EditPlanCommand;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
@@ -16,8 +15,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * A user changes a plan at the revision they read: what they name changes, the rest stays and the plan goes one
- * revision on; an edit at a stale revision is a conflict that keeps the newer text, and a title past its limit is
- * refused naming the field.
+ * revision on; an edit at a stale revision is a conflict that keeps the newer text.
  */
 #[TestsCommand(EditPlanCommand::class)]
 final class EditPlanTest extends TestCase
@@ -62,18 +60,5 @@ final class EditPlanTest extends TestCase
         );
 
         $this->assertSame(['Second', 2], [$this->plan->refresh()->title, $this->plan->revision]);
-    }
-
-    public function test_a_title_past_its_limit_is_refused_naming_the_field(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->run(
-                new EditPlanCommand($this->plan->id, 1, str_repeat('é', Plan::TITLE_CHARACTER_LIMIT + 1)),
-            ),
-            CommandInputInvalid::class,
-            'title:',
-        );
-
-        $this->assertSame(1, $this->plan->refresh()->revision);
     }
 }

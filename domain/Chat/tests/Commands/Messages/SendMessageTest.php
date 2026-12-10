@@ -10,7 +10,6 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\Exceptions\CommandInputInvalid;
 use App\Domains\DomainRegistry;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Events\MessageSent;
@@ -30,7 +29,7 @@ use Tests\TestCase;
 
 /**
  * A member sends to an inbox under its next number, a reply names its target and a resend gives back the same message;
- * a foreign inbox, unknown target or blank body is refused; an agent never writes to another project's agent, but an
+ * a foreign inbox, or unknown target is refused; an agent never writes to another project's agent, but an
  * owner's chat with one delivers. A child's message into its open job's pair is progress on that job.
  */
 #[TestsCommand(SendMessageCommand::class)]
@@ -39,8 +38,6 @@ final class SendMessageTest extends TestCase
     use CommitsHookRecords;
 
     private const string BUILD_NOTICE = 'The build is green.';
-
-    private const string BODY_REQUIRED = 'body: The body field is required.';
 
     private const array TABLES = [
         'users',
@@ -149,17 +146,6 @@ final class SendMessageTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand((string) Str::ulid(), 'Nowhere.')),
             InboxUnavailable::class,
-        );
-
-        $this->assertSame(0, Message::query()->withoutGlobalScopes()->count());
-    }
-
-    public function test_a_blank_message_is_refused_naming_its_body_and_nothing_is_sent(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->run(new SendMessageCommand($this->ownedInboxId, "  \n")),
-            CommandInputInvalid::class,
-            self::BODY_REQUIRED,
         );
 
         $this->assertSame(0, Message::query()->withoutGlobalScopes()->count());

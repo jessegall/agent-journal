@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Reminders\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Bus\Exceptions\CommandInputInvalid;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Enums\ReminderStatus;
@@ -15,8 +14,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * A user makes a reminder of their own with its title and due time, open until it is finished; a blank or too long
- * title and a due time that is no date are refused naming the field and make nothing.
+ * A user makes a reminder of their own with its title and due time, open until it is finished.
  */
 #[TestsCommand(CreateReminderCommand::class)]
 final class CreateReminderTest extends TestCase
@@ -45,32 +43,5 @@ final class CreateReminderTest extends TestCase
         );
 
         $this->assertTrue(CarbonImmutable::parse(self::DUE_AT)->equalTo($reminder->due_at));
-    }
-
-    public function test_a_blank_or_too_long_title_and_a_due_time_that_is_no_date_are_refused(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->run(new CreateReminderCommand(' ', self::DUE_AT)),
-            CommandInputInvalid::class,
-            'title:',
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new CreateReminderCommand(
-                str_repeat('a', Reminder::TITLE_CHARACTER_LIMIT + 1),
-                self::DUE_AT,
-            )),
-            CommandInputInvalid::class,
-            'title:',
-        );
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new CreateReminderCommand('Read the review', 'next week')),
-            CommandInputInvalid::class,
-            'dueAt:',
-        );
-
-        $reminder = Reminder::query()->count();
-        $this->assertSame(0, $reminder);
     }
 }

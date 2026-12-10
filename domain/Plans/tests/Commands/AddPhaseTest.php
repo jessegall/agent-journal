@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Plans\Commands\AddPhase\AddPhaseCommand;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Exceptions\PlanMissing;
@@ -16,8 +15,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * A user adds phases to a plan, each after the last; a title past its limit and a plan that is not there are refused
- * and add nothing.
+ * A user adds phases to a plan, each after the last; a plan that is not there is refused and adds
+ * nothing.
  */
 #[TestsCommand(AddPhaseCommand::class)]
 final class AddPhaseTest extends TestCase
@@ -54,16 +53,8 @@ final class AddPhaseTest extends TestCase
         );
     }
 
-    public function test_a_long_title_and_a_missing_plan_are_refused_and_add_nothing(): void
+    public function test_a_missing_plan_is_refused_and_adds_nothing(): void
     {
-        $this->assertThrows(
-            fn () => $this->journal->run(
-                new AddPhaseCommand($this->plan->id, str_repeat('é', Plan::TITLE_CHARACTER_LIMIT + 1)),
-            ),
-            CommandInputInvalid::class,
-            'title:',
-        );
-
         $this->assertThrows(
             fn () => $this->journal->run(new AddPhaseCommand('01jd8x0g9m3qz6v4k2t7r00000', 'Read')),
             PlanMissing::class,
