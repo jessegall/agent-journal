@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Http\Live\LiveGroup;
+use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
 use Attribute;
+use Closure;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Auth\Guard;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
+use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
@@ -34,12 +39,14 @@ final readonly class DataResolver implements InjectsPropertyValue
         DeferProp::class,
         OnceProp::class,
         AlwaysProp::class,
+        LiveProp::class,
     ];
 
     /**
      * @param  class-string<PageResolver<mixed>>  $resolver
+     * @param  list<class-string>  $invalidatedBy  the event groups whose changes reload a LiveProp
      */
-    public function __construct(public string $resolver) {}
+    public function __construct(public string $resolver, public array $invalidatedBy = []) {}
 
     /**
      * The property's value, or the prop that reads it when Inertia asks.
@@ -58,6 +65,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             DeferProp::class => new DeferProp($read),
             OnceProp::class => new OnceProp($read),
             AlwaysProp::class => new AlwaysProp($read),
+            LiveProp::class => $this->liveProp($read),
             default => $read(),
         };
     }
@@ -68,6 +76,28 @@ final readonly class DataResolver implements InjectsPropertyValue
     public function shouldBeReplacedWhenPresentInPayload(): bool
     {
         return true;
+    }
+
+    /**
+     * A prop reloaded whenever one of its event groups changes, heard on the viewer's channel.
+     */
+    private function liveProp(Closure $read): LiveProp
+    {
+        $guard = Container::getInstance()->make(Guard::class);
+        $channel = ViewerChannel::of((string) $guard->id());
+        $events = array_map(self::broadcastNameOf(...), $this->invalidatedBy);
+
+        return new LiveProp($read, $events, $channel);
+    }
+
+    /**
+     * The name an event group is broadcast as, with the dot that makes Echo match it exactly.
+     *
+     * @param  class-string  $group
+     */
+    private static function broadcastNameOf(string $group): string
+    {
+        return '.'.LiveGroup::nameOf($group);
     }
 
     /**

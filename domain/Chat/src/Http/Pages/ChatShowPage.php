@@ -7,9 +7,12 @@ namespace Domain\Chat\Http\Pages;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Concerns\SelectsRecord;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\ChatsPageLayout;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatEntriesResolver;
+use Domain\Inboxes\Events\InboxEvent;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -37,8 +40,9 @@ final class ChatShowPage extends ChatsPageLayout
     /**
      * @var list<ChatEntryData>
      */
-    #[DataResolver(ChatEntriesResolver::class), DataCollectionOf(ChatEntryData::class)]
-    public array $entries;
+    #[DataResolver(ChatEntriesResolver::class, invalidatedBy: [InboxEvent::class, ChatEvent::class])]
+    #[DataCollectionOf(ChatEntryData::class)]
+    public LiveProp|array $entries;
 
     /**
      * @var array{placeholder: string, send: string}
