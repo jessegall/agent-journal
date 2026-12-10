@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * A command or event of the Profiles domain.
  */
-interface ProfileEntity extends Entity {}
+interface ProfileEntity {}

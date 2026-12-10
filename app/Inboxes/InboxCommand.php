@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class InboxCommand extends Command implements InboxEntity {}
+abstract readonly class InboxCommand extends Command {}

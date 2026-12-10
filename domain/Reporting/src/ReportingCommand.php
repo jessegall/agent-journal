@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ReportingCommand extends Command implements ReportingEntity {}
+abstract readonly class ReportingCommand extends Command {}

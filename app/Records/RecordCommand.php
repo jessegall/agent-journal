@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class RecordCommand extends Command implements RecordEntity {}
+abstract readonly class RecordCommand extends Command {}

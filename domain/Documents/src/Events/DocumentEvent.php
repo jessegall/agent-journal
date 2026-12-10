@@ -10,4 +10,4 @@ use Domain\Documents\DocumentEntity;
 /**
  * A fact about documents and reports: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface DocumentEvent extends DocumentEntity, Event {}
+interface DocumentEvent extends Event {}

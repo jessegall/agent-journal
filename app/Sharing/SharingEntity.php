@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Sharing domain: its commands and events. Only classes inside App\Sharing implement it.
  */
-interface SharingEntity extends Entity {}
+interface SharingEntity {}

@@ -10,7 +10,7 @@ use Domain\Sequences\SequenceEntity;
 /**
  * A step of a sequence run reached or ended.
  */
-interface SequenceStepEvent extends SequenceEntity, SequenceRunEvent
+interface SequenceStepEvent extends SequenceRunEvent
 {
     public ActorReference $follower { get; }
 

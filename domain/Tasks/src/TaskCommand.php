@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class TaskCommand extends Command implements TaskEntity {}
+abstract readonly class TaskCommand extends Command {}

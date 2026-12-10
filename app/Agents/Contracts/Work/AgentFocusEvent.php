@@ -11,7 +11,7 @@ use App\Support\Data\RecordIdentity;
 /**
  * A change to what an agent focuses on: every event of it implements this, so a listener typed on it receives them all.
  */
-interface AgentFocusEvent extends AgentEntity, Event
+interface AgentFocusEvent extends Event
 {
     public string $agentId { get; }
 

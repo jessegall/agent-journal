@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ReminderCommand extends Command implements ReminderEntity {}
+abstract readonly class ReminderCommand extends Command {}

@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class AccountCommand extends Command implements AccountEntity {}
+abstract readonly class AccountCommand extends Command {}

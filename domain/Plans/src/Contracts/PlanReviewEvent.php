@@ -10,7 +10,7 @@ use Domain\Plans\PlanEntity;
 /**
  * A step of a plan review: requested, decided or cancelled.
  */
-interface PlanReviewEvent extends Event, PlanEntity
+interface PlanReviewEvent extends Event
 {
     public string $planId { get; }
 

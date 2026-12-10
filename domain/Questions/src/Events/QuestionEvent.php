@@ -10,7 +10,7 @@ use Domain\Questions\QuestionEntity;
 /**
  * A fact about a question: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface QuestionEvent extends Event, QuestionEntity
+interface QuestionEvent extends Event
 {
     public string $questionId { get; }
 }

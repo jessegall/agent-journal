@@ -7,4 +7,4 @@ namespace Domain\Scripts\Events;
 use App\States\Contracts\Events\Event;
 use Domain\Scripts\ScriptEntity;
 
-interface ScriptTemplateEvent extends Event, ScriptEntity {}
+interface ScriptTemplateEvent extends Event {}

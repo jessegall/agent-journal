@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ActorCommand extends Command implements ActorEntity {}
+abstract readonly class ActorCommand extends Command {}

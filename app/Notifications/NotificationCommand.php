@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class NotificationCommand extends Command implements NotificationEntity {}
+abstract readonly class NotificationCommand extends Command {}

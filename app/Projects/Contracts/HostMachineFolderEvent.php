@@ -12,7 +12,7 @@ use DateTimeImmutable;
  * A fact about a folder linked from another machine: every event of that subject implements it, so a listener typed
  * on it receives them all.
  */
-interface HostMachineFolderEvent extends Event, ProjectEntity
+interface HostMachineFolderEvent extends Event
 {
     public string $folderId { get; }
 

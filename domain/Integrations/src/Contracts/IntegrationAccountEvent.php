@@ -13,7 +13,7 @@ use Domain\Integrations\IntegrationEntity;
  * A fact about a connected account: every event of that subject implements it, so a listener typed on it listens to
  * all, and the pages that show the account read it again.
  */
-interface IntegrationAccountEvent extends ClientUpdate, IntegrationEntity, IntegrationEvent, ListSubjectFact
+interface IntegrationAccountEvent extends ClientUpdate, IntegrationEvent, ListSubjectFact
 {
     public string $accountId { get; }
 }

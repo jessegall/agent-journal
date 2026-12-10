@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Projects subject: its commands and events. Only classes inside App\Projects implement it.
  */
-interface ProjectEntity extends Entity {}
+interface ProjectEntity {}

@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class AgentCommand extends Command implements AgentEntity {}
+abstract readonly class AgentCommand extends Command {}

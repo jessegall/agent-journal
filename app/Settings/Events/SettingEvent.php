@@ -10,4 +10,4 @@ use App\States\Contracts\Events\Event;
 /**
  * A fact about settings: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface SettingEvent extends Event, SettingEntity {}
+interface SettingEvent extends Event {}

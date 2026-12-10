@@ -10,7 +10,7 @@ use Domain\Documents\DocumentEntity;
 /**
  * A change to a text upload: every event of it implements this, so a listener typed on it receives them all.
  */
-interface TextUploadEvent extends DocumentEntity, Event
+interface TextUploadEvent extends Event
 {
     public string $uploadId { get; }
 }

@@ -9,4 +9,4 @@ use Domain\Tasks\TaskEntity;
 /**
  * A task's run ended: the task finished, was blocked or was cancelled.
  */
-interface TaskRunEndEvent extends TaskEntity, TaskStateEvent {}
+interface TaskRunEndEvent extends TaskStateEvent {}

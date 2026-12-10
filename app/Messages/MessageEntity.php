@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Messages domain: its commands and events. Only classes inside App\Messages implement it.
  */
-interface MessageEntity extends Entity {}
+interface MessageEntity {}

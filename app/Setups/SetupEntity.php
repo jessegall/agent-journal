@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Setups domain: its commands and events. Only classes inside App\Setups implement it.
  */
-interface SetupEntity extends Entity {}
+interface SetupEntity {}

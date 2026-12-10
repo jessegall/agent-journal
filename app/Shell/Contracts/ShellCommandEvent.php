@@ -10,7 +10,7 @@ use App\Shell\ShellEntity;
 /**
  * Something that happened to one shell command line the agent ran: its classification or the reader written for it.
  */
-interface ShellCommandEvent extends ShellEntity, ShellEvent
+interface ShellCommandEvent extends ShellEvent
 {
     public string|null $projectId { get; }
 

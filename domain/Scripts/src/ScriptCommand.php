@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ScriptCommand extends Command implements ScriptEntity {}
+abstract readonly class ScriptCommand extends Command {}

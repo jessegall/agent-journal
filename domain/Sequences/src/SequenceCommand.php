@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class SequenceCommand extends Command implements SequenceEntity {}
+abstract readonly class SequenceCommand extends Command {}

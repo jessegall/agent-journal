@@ -10,4 +10,4 @@ use App\States\Contracts\Events\Event;
 /**
  * Something happened to a notification or its receipt.
  */
-interface NotificationEvent extends Event, NotificationEntity {}
+interface NotificationEvent extends Event {}

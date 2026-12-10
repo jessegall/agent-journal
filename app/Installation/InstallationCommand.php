@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class InstallationCommand extends Command implements InstallationEntity {}
+abstract readonly class InstallationCommand extends Command {}

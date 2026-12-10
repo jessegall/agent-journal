@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Documents domain: its commands and events. Only classes inside Domain\Documents implement it.
  */
-interface DocumentEntity extends Entity {}
+interface DocumentEntity {}

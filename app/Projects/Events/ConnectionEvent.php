@@ -12,7 +12,7 @@ use DateTimeImmutable;
  * A fact about one project, at the moment it happened: every event of that subject implements it, so a listener typed
  * on it receives them all.
  */
-interface ConnectionEvent extends Event, ProjectEntity
+interface ConnectionEvent extends Event
 {
     public string $projectId { get; }
 

@@ -10,7 +10,7 @@ use Domain\Tasks\TaskEntity;
 /**
  * A fact about tasks and their runs: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface TaskEvent extends Event, TaskEntity
+interface TaskEvent extends Event
 {
     public string $taskId { get; }
 }

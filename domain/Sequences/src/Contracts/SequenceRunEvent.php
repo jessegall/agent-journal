@@ -10,7 +10,7 @@ use Domain\Sequences\SequenceEntity;
 /**
  * A fact about one run of a sequence: it started, reached or ended a step, or ended.
  */
-interface SequenceRunEvent extends Event, SequenceEntity
+interface SequenceRunEvent extends Event
 {
     public string $runId { get; }
 }

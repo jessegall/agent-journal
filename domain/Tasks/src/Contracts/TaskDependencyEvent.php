@@ -10,7 +10,7 @@ use Domain\Tasks\TaskEntity;
 /**
  * A change to what a task waits on.
  */
-interface TaskDependencyEvent extends Event, TaskEntity
+interface TaskDependencyEvent extends Event
 {
     public string $taskId { get; }
 }

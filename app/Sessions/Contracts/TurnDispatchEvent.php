@@ -11,7 +11,7 @@ use App\States\Contracts\Events\Event;
  * A fact about the dispatch of one turn request: every event of that subject implements it, so a listener typed on it
  * receives them all.
  */
-interface TurnDispatchEvent extends Event, SessionEntity
+interface TurnDispatchEvent extends Event
 {
     public string $requestId { get; }
 }

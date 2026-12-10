@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class MessageCommand extends Command implements MessageEntity {}
+abstract readonly class MessageCommand extends Command {}

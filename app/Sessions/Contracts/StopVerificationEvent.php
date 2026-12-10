@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A change to a stop attempt: every event of it implements this, so a listener typed on it receives them all.
  */
-interface StopVerificationEvent extends Event, SessionEntity
+interface StopVerificationEvent extends Event
 {
     public string $attemptId { get; }
 }

@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class QuestionCommand extends Command implements QuestionEntity {}
+abstract readonly class QuestionCommand extends Command {}

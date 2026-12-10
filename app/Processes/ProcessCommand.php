@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ProcessCommand extends Command implements ProcessEntity {}
+abstract readonly class ProcessCommand extends Command {}

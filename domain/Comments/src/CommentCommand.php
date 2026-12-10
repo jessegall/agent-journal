@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class CommentCommand extends Command implements CommentEntity {}
+abstract readonly class CommentCommand extends Command {}

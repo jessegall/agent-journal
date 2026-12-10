@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Shell domain: its commands and events. Only classes inside App\Shell implement it.
  */
-interface ShellEntity extends Entity {}
+interface ShellEntity {}

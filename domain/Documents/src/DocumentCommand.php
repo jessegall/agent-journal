@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class DocumentCommand extends Command implements DocumentEntity {}
+abstract readonly class DocumentCommand extends Command {}

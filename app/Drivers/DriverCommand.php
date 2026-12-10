@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class DriverCommand extends Command implements DriverEntity {}
+abstract readonly class DriverCommand extends Command {}

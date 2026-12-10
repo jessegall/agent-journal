@@ -13,7 +13,7 @@ use Domain\Tasks\TaskEntity;
  * A task moved into another state: started, finished, blocked or cancelled.
  */
 #[TransactionListenerConsent]
-interface TaskStateEvent extends Event, TaskEntity
+interface TaskStateEvent extends Event
 {
     public string $taskId { get; }
 

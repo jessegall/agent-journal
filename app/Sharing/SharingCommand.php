@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class SharingCommand extends Command implements SharingEntity {}
+abstract readonly class SharingCommand extends Command {}

@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Integrations domain: its commands and events. Only classes inside Domain\Integrations implement it.
  */
-interface IntegrationEntity extends Entity {}
+interface IntegrationEntity {}

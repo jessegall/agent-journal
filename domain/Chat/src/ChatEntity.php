@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Chat domain: its commands and events. Only classes inside Domain\Chat implement it.
  */
-interface ChatEntity extends Entity {}
+interface ChatEntity {}

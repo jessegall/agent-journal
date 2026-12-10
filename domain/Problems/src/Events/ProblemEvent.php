@@ -10,4 +10,4 @@ use Domain\Problems\ProblemEntity;
 /**
  * A fact about problems: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface ProblemEvent extends Event, ProblemEntity {}
+interface ProblemEvent extends Event {}

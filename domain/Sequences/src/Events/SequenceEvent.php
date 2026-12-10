@@ -10,4 +10,4 @@ use Domain\Sequences\SequenceEntity;
 /**
  * A fact about sequences and their runs: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface SequenceEvent extends Event, SequenceEntity {}
+interface SequenceEvent extends Event {}

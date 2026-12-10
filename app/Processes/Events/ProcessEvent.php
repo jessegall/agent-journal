@@ -11,4 +11,4 @@ use App\States\Contracts\Events\Event;
  * A fact about process runs and command rules: every event of that subject implements it, so a listener typed on it receives
  * them all.
  */
-interface ProcessEvent extends Event, ProcessEntity {}
+interface ProcessEvent extends Event {}

@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Scripts domain: its commands and events. Only classes inside App\Scripts implement it.
  */
-interface ScriptEntity extends Entity {}
+interface ScriptEntity {}

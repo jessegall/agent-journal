@@ -10,7 +10,7 @@ use Domain\Plans\PlanEntity;
 /**
  * A fact about plans, their phases and reviews: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface PlanEvent extends Event, PlanEntity
+interface PlanEvent extends Event
 {
     public string $planId { get; }
 }

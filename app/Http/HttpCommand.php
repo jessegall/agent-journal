@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class HttpCommand extends Command implements HttpEntity {}
+abstract readonly class HttpCommand extends Command {}

@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A change to a notification receipt: every event of it implements this, so a listener typed on it receives them all.
  */
-interface NotificationReceiptEvent extends Event, NotificationEntity
+interface NotificationReceiptEvent extends Event
 {
     public string $receiptId { get; }
 }

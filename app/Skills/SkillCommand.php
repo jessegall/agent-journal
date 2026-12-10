@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class SkillCommand extends Command implements SkillEntity {}
+abstract readonly class SkillCommand extends Command {}

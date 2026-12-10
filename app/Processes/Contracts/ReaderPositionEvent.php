@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A change to a reader position: every event of it implements this, so a listener typed on it receives them all.
  */
-interface ReaderPositionEvent extends Event, ProcessEntity
+interface ReaderPositionEvent extends Event
 {
     public string $positionId { get; }
 }

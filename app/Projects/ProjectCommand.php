@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ProjectCommand extends Command implements ProjectEntity {}
+abstract readonly class ProjectCommand extends Command {}

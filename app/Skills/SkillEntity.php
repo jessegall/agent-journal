@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Skills domain: its commands and events. Only classes inside App\Skills implement it.
  */
-interface SkillEntity extends Entity {}
+interface SkillEntity {}

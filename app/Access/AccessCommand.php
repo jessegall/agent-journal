@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class AccessCommand extends Command implements AccessEntity {}
+abstract readonly class AccessCommand extends Command {}

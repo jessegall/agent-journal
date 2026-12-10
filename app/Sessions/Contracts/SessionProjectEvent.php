@@ -8,7 +8,7 @@ use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionEvent;
 use App\Sessions\SessionEntity;
 
-interface SessionProjectEvent extends SessionEntity, SessionEvent
+interface SessionProjectEvent extends SessionEvent
 {
     public string $sessionId { get; }
 

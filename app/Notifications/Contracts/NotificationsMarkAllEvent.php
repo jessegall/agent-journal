@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A step of marking every notification read: started, advanced or finished.
  */
-interface NotificationsMarkAllEvent extends Event, NotificationEntity
+interface NotificationsMarkAllEvent extends Event
 {
     public string $scopeId { get; }
 }

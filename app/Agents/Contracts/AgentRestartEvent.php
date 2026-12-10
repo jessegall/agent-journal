@@ -11,7 +11,7 @@ use App\Records\Contracts\RecordChanged;
 /**
  * A fact about a restart of an agent's running session, which changes the restart's own record.
  */
-interface AgentRestartEvent extends AgentEntity, AgentEvent, RecordChanged
+interface AgentRestartEvent extends AgentEvent, RecordChanged
 {
     public string $restartId { get; }
 

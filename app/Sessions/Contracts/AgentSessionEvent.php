@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A change to a agent session: every event of it implements this, so a listener typed on it receives them all.
  */
-interface AgentSessionEvent extends SessionEntity, SessionFact
+interface AgentSessionEvent extends SessionFact
 {
     public string $sessionId { get; }
 }

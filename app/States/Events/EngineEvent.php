@@ -11,4 +11,4 @@ use App\States\StateEntity;
  * A fact about the engine and its ticks: every event of that subject implements it, so a listener typed on it receives them
  * all.
  */
-interface EngineEvent extends Event, StateEntity {}
+interface EngineEvent extends Event {}

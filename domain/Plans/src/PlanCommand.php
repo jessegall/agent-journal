@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class PlanCommand extends Command implements PlanEntity {}
+abstract readonly class PlanCommand extends Command {}

@@ -7,7 +7,7 @@ namespace Domain\Scripts\Events;
 use App\States\Contracts\Events\Event;
 use Domain\Scripts\ScriptEntity;
 
-interface ScriptTestEvent extends Event, ScriptEntity
+interface ScriptTestEvent extends Event
 {
     public string $runId { get; }
 }

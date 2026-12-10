@@ -9,4 +9,4 @@ use App\Entity;
 /**
  * Belongs to the Tasks domain: its commands and events. Only classes inside Domain\Tasks implement it.
  */
-interface TaskEntity extends Entity {}
+interface TaskEntity {}

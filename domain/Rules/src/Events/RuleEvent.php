@@ -10,7 +10,7 @@ use Domain\Rules\RuleEntity;
 /**
  * A fact about project rules: every event of that subject implements it, so a listener typed on it receives them all.
  */
-interface RuleEvent extends Event, RuleEntity
+interface RuleEvent extends Event
 {
     public string $ruleId { get; }
 }

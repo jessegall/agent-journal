@@ -11,7 +11,7 @@ use Domain\Tasks\TaskEntity;
 /**
  * A fact about an agent's wait to start a task.
  */
-interface StartWaitEvent extends Event, TaskEntity
+interface StartWaitEvent extends Event
 {
     public string $waitId { get; }
 

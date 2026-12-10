@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class ProfileCommand extends Command implements ProfileEntity {}
+abstract readonly class ProfileCommand extends Command {}

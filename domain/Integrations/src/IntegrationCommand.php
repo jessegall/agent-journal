@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class IntegrationCommand extends Command implements IntegrationEntity {}
+abstract readonly class IntegrationCommand extends Command {}

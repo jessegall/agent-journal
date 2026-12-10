@@ -10,7 +10,7 @@ use Domain\Documents\DocumentEntity;
 /**
  * A fact about one open draft of a document, named by that draft's id, so a reader follows its own draft alone.
  */
-interface DraftEvent extends DocumentEntity, Event
+interface DraftEvent extends Event
 {
     public string $documentId { get; }
 

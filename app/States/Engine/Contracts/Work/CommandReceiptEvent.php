@@ -10,7 +10,7 @@ use App\States\StateEntity;
 /**
  * A change to a command receipt: every event of it implements this, so a listener typed on it receives them all.
  */
-interface CommandReceiptEvent extends Event, StateEntity
+interface CommandReceiptEvent extends Event
 {
     public string $receiptId { get; }
 

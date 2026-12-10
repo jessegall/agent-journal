@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 /**
  * An event about one session's skills: every one of them names the session.
  */
-interface SkillSessionEvent extends Event, SkillEntity
+interface SkillSessionEvent extends Event
 {
     public string $sessionId { get; }
 }

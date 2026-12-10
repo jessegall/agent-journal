@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class MemoryCommand extends Command implements MemoryEntity {}
+abstract readonly class MemoryCommand extends Command {}

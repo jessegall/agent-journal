@@ -13,4 +13,4 @@ use App\Bus\Command;
  *
  * @extends Command<TResult>
  */
-abstract readonly class SessionCommand extends Command implements SessionEntity {}
+abstract readonly class SessionCommand extends Command {}

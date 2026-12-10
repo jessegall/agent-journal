@@ -10,4 +10,4 @@ use Domain\Profiles\ProfileEntity;
 /**
  * Something happened to a profile or a run of one.
  */
-interface ProfileEvent extends Event, ProfileEntity {}
+interface ProfileEvent extends Event {}

@@ -10,7 +10,7 @@ use Domain\Scripts\ScriptEntity;
 /**
  * A script editor was removed: its binding is retired, and the agent that edited through it is no longer needed.
  */
-final readonly class ScriptEditorRemoved implements Event, ScriptEntity
+final readonly class ScriptEditorRemoved implements Event
 {
     public function __construct(public string $bindingId, public string $agentId) {}
 }

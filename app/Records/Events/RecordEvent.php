@@ -10,4 +10,4 @@ use App\States\Contracts\Events\Event;
 /**
  * Something happened to a record, its numbers or its settings.
  */
-interface RecordEvent extends Event, RecordEntity {}
+interface RecordEvent extends Event {}

@@ -10,7 +10,7 @@ use Domain\Scripts\ScriptEntity;
 /**
  * A script editor's binding changed: its save grant, its idle deadline, or it stopped or was removed.
  */
-final readonly class ScriptEditorBindingChanged implements Event, ScriptEntity
+final readonly class ScriptEditorBindingChanged implements Event
 {
     public function __construct(public string $bindingId, public string $sourceKey) {}
 }

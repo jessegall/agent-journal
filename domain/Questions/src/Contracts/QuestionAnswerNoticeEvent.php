@@ -10,7 +10,7 @@ use Domain\Questions\QuestionEntity;
 /**
  * A change to a question's answer notice: every event of it implements this, so a listener typed on it receives them all.
  */
-interface QuestionAnswerNoticeEvent extends Event, QuestionEntity
+interface QuestionAnswerNoticeEvent extends Event
 {
     public string $noticeId { get; }
 
