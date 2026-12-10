@@ -176,7 +176,8 @@ final class RenameNames extends RefactorTool implements TakesArguments
     {
         $shortName = ltrim((string) preg_replace('/^.*::|\(\)$/', '', $declared->name), '$');
         $renamed = $this->replacedWord($shortName);
-        $file = (string) preg_replace('/:\d+$/', '', $declared->location);
+        $location = (string) preg_replace('/:\d+$/', '', $declared->location);
+        $file = str_starts_with($location, $this->root.'/') ? substr($location, strlen($this->root) + 1) : $location;
         $isType = in_array($declared->declarationType, self::TYPE_KINDS, true);
         $movedTo = ClassNameText::namespaceOf($declared->owner).'\\'.$renamed;
 
