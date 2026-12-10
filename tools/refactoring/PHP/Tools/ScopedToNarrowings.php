@@ -30,6 +30,7 @@ use PhpParser\Node\Stmt;
 use ReflectionFunction;
 use ReflectionProperty;
 use RuntimeException;
+use Throwable;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
@@ -113,7 +114,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
             try {
                 $this->moveClass($file, $class, $name);
-            } catch (RuntimeException $left) {
+            } catch (Throwable $left) {
                 $this->leftClasses[$name] = true;
                 fwrite(STDERR, "{$name} left: {$left->getMessage()}\n");
             }
@@ -254,7 +255,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             return $this->closureNarrowingOf($scope, $model);
         }
 
-        $source = property_exists($scope, 'source') ? $scope->source : null;
+        $hasSource = property_exists($scope, 'source') && new ReflectionProperty($scope, 'source')->isPublic();
+        $source = $hasSource ? $scope->source : null;
 
         if (! $source instanceof Bind || $scope->predicate() === '') {
             throw new RuntimeException(class_basename($scope).' reads no value by a path');
