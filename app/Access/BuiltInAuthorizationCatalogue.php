@@ -14,6 +14,7 @@ use App\Access\Enums\AuthorizationType;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Inboxes\Policies\InboxPolicy;
+use App\Messages\Policies\MessagePolicy;
 use App\Mcp\Tools\MessageReadUnreadTool;
 use App\Mcp\Tools\MessageSendTool;
 use App\Mcp\Tools\OverviewReadTool;
@@ -91,6 +92,7 @@ final class BuiltInAuthorizationCatalogue
             new PolicyGrant(AgentPolicy::class, AccessType::Edit),
             new PolicyGrant(InboxPolicy::class, AccessType::Read),
             new PolicyGrant(InboxPolicy::class, AccessType::Create),
+            new PolicyGrant(MessagePolicy::class, AccessType::Create),
         ];
 
         foreach ($definitions as $definition) {

@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
+use App\Messages\Policies\MessagePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 /**
  * @property string $id
@@ -64,6 +66,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(MessagePolicy::class)]
 final class Message extends JournalModel implements AuthoredModel
 {
     use Linkable;

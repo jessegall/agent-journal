@@ -145,6 +145,7 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function registerMessagePolicies(PolicyCatalogue $policies): void
     {
         $policies->register('Core', new PolicyDefinition(InboxPolicy::class, InboxPolicy::ACCESSES));
+        $policies->register('Core', new PolicyDefinition(MessagePolicy::class, MessagePolicy::ACCESSES));
     }
 
     private function registerDestinations(DestinationRegistry $destinations, ActorTypeRegistry $actorTypes): void
