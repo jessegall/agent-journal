@@ -28,6 +28,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use ReflectionFunction;
+use ReflectionMethod;
+use ReflectionNamedType;
 use ReflectionProperty;
 use RuntimeException;
 use Throwable;
@@ -158,11 +160,20 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             return;
         }
 
-        foreach ($changes as [$parameter, $calls, $reads]) {
-            foreach ($reads as [$read, $input]) {
-                $file->replace($read, $this->narrowed($read, $calls, $input));
-            }
+        // Every read is narrowed before any is replaced, so a class that cannot move is left untouched.
+        $replacements = [];
 
+        foreach ($changes as [, $calls, $reads]) {
+            foreach ($reads as [$read, $input]) {
+                $replacements[] = [$read, $this->narrowed($read, $calls, $input)];
+            }
+        }
+
+        foreach ($replacements as [$read, $narrowed]) {
+            $file->replace($read, $narrowed);
+        }
+
+        foreach ($changes as [$parameter]) {
             self::dropScopeAttributes($parameter);
         }
 
@@ -316,7 +327,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      * Each read of the parameter, $this->name for a constructor parameter or $name for a method's own, with the
      * variable of what the method that reads it is handed.
      *
-     * @return list<array{Expr, Expr\Variable}>
+     * @return list<array{Expr, Expr\Variable|null}>
      */
     private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter): array
     {
@@ -334,24 +345,23 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             foreach ($found as $read) {
                 $reads[] = [$read, self::inputOf($method, $name)];
             }
+
         }
 
         return $reads;
     }
 
     /**
-     * The variable of what the method is handed: its first parameter, which is not the resolver itself.
+     * The variable of what the method is handed: its first parameter, which is not the resolver itself; none for a
+     * method handed nothing, which can still take narrowings that read no value.
      */
-    private static function inputOf(Stmt\ClassMethod $method, string $resolver): Expr\Variable
+    private static function inputOf(Stmt\ClassMethod $method, string $resolver): Expr\Variable|null
     {
         $first = $method->params[0] ?? null;
         $name = $first === null ? '' : self::nameOf($first);
+        $type = $first?->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($first->type) : '';
 
-        if ($name === '' || $name === $resolver) {
-            throw new RuntimeException("{$method->name} reads a scoped resolver but is handed nothing to read its values from");
-        }
-
-        return new Expr\Variable($name);
+        return $name === '' || $name === $resolver ? null : new Expr\Variable($name, ['holderClass' => $type]);
     }
 
     /**
@@ -359,7 +369,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      *
      * @param  list<array{string, list<mixed>}>  $calls
      */
-    private function narrowed(Expr $read, array $calls, Expr\Variable $input): Expr
+    private function narrowed(Expr $read, array $calls, Expr\Variable|null $input): Expr
     {
         $narrowed = clone $read;
 
@@ -371,16 +381,14 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         return $narrowed;
     }
 
-    private function expressionOf(mixed $value, Expr\Variable $input): Expr
+    private function expressionOf(mixed $value, Expr\Variable|null $input): Expr
     {
+        if (is_array($value) && isset($value['path']) && $input === null) {
+            throw new RuntimeException('a read takes a value from what its method is handed, and the method is handed nothing');
+        }
+
         if (is_array($value) && isset($value['path'])) {
-            $fetched = $input;
-
-            foreach ($value['path'] as $property) {
-                $fetched = new Expr\PropertyFetch($fetched, $property);
-            }
-
-            return $fetched;
+            return self::fetchOf($input, $value['path']);
         }
 
         if (is_object($value)) {
@@ -388,6 +396,41 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         }
 
         return $this->factory->val($value);
+    }
+
+    /**
+     * The value along the path, read the way the resolver read it: a word the holder has a method of is called
+     * ($command->actor()), any other is its property.
+     *
+     * @param  list<string>  $path
+     */
+    private static function fetchOf(Expr\Variable $input, array $path): Expr
+    {
+        $fetched = clone $input;
+        $holder = $input->getAttribute('holderClass', '');
+
+        foreach ($path as $word) {
+            $isGetter = $holder !== '' && method_exists($holder, $word);
+            $fetched = $isGetter ? new Expr\MethodCall($fetched, $word) : new Expr\PropertyFetch($fetched, $word);
+            $holder = self::nextHolderOf($holder, $word, $isGetter);
+        }
+
+        return $fetched;
+    }
+
+    /**
+     * The class of the value a word of the path reads, as declared; empty when it is no class.
+     */
+    private static function nextHolderOf(string $holder, string $word, bool $isGetter): string
+    {
+        $hasProperty = $holder !== '' && property_exists($holder, $word);
+        $type = match (true) {
+            $isGetter => new ReflectionMethod($holder, $word)->getReturnType(),
+            $hasProperty => new ReflectionProperty($holder, $word)->getType(),
+            default => null,
+        };
+
+        return $type instanceof ReflectionNamedType && ! $type->isBuiltin() ? $type->getName() : '';
     }
 
     private static function hasScopeAttributes(Node\Param $parameter): bool
