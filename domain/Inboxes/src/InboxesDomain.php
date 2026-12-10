@@ -8,7 +8,10 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberHandler;
 use Domain\Inboxes\Commands\CreateInbox\CreateInboxHandler;
 use Domain\Inboxes\Commands\CreateMessage\CreateMessageHandler;
@@ -31,6 +34,7 @@ use Domain\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
 use Domain\Inboxes\Mcp\Tools\UpdateInboxTool;
 use Domain\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Inboxes\Models\Inbox;
+use Domain\Inboxes\States\InboxesRootState;
 
 /**
  * The Inboxes domain: inboxes, their members and their messages.
@@ -41,7 +45,7 @@ final readonly class InboxesDomain implements Domain
 
     public function requires(): array
     {
-        return [];
+        return [ActorsDomain::class];
     }
 
     public function handlers(): array
@@ -104,12 +108,19 @@ final readonly class InboxesDomain implements Domain
 
     public function settings(): array
     {
-        return [];
+        return [
+            new SettingDeclaration(
+                InboxesRootState::TOOL_USES_BEFORE_READING,
+                'Tool uses an agent may make before it reads a message waiting for it',
+                SettingType::Number,
+                3,
+            ),
+        ];
     }
 
     public function states(): array
     {
-        return [];
+        return [InboxesRootState::class];
     }
 
     /**
