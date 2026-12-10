@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use PhpParser\Node;
 use PhpParser\Node\Attribute;
+use PhpParser\NodeFinder;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -17,7 +19,9 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
 /**
  * Takes every use of an attribute class off the classes that carry it, and the imports left unused:
  *
- *   php tools/refactor remove-attribute App\\Some\\Attribute [--apply]
+ *   php tools/refactor remove-attribute App\\Some\\Attribute [--folder=Commands] [--apply]
+ *
+ * --folder takes them off only the classes whose path holds a folder of that name.
  */
 final class RemoveAttribute extends RefactorTool implements TakesArguments
 {
@@ -25,14 +29,24 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
 
     /**
      * @param  list<string>  $attributes  the attribute classes to take off
+     * @param  string  $folder  a folder name a class's path must hold, or every class when empty
      */
-    public function __construct(private readonly array $attributes) {}
+    public function __construct(private readonly array $attributes, private readonly string $folder = '') {}
 
     public static function fromArguments(array $arguments): static
     {
-        $attributes = array_map(static fn (string $argument) => ltrim(trim($argument), '\\'), $arguments);
+        $folder = '';
+        $attributes = [];
 
-        return new self(array_values(array_filter($attributes)));
+        foreach ($arguments as $argument) {
+            if (str_starts_with($argument, '--folder=')) {
+                $folder = substr($argument, 9);
+            } elseif (trim($argument) !== '' && ! str_starts_with($argument, '--')) {
+                $attributes[] = ltrim(trim($argument), '\\');
+            }
+        }
+
+        return new self($attributes, $folder);
     }
 
     protected function steps(): array
@@ -49,7 +63,9 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
             $short = ClassNameText::shortName($attribute);
 
             foreach ($tree->nodesOf(ClassLike::class, $short) as [$file, $class]) {
-                if (self::takeOff($class, $attribute)) {
+                $isOutside = $this->folder !== '' && ! str_contains($file->path, '/'.$this->folder.'/');
+
+                if (! $isOutside && self::takeOff($class, $attribute)) {
                     $file->markChanged();
                 }
             }
@@ -57,14 +73,27 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Takes the attribute off the class, dropping a group left empty; whether the class carried it.
+     * Takes the attribute off the class and everything in it that carries attributes (its properties, constructor
+     * parameters, methods and constants), dropping a group left empty; whether anything carried it.
      */
     private static function takeOff(ClassLike $class, string $attribute): bool
     {
         $isCarried = false;
+        $holders = new NodeFinder()->find([$class], static fn (Node $node) => property_exists($node, 'attrGroups'));
+
+        foreach ($holders as $holder) {
+            $isCarried = self::takeOffNode($holder, $attribute) || $isCarried;
+        }
+
+        return $isCarried;
+    }
+
+    private static function takeOffNode(Node $holder, string $attribute): bool
+    {
+        $isCarried = false;
         $kept = [];
 
-        foreach ($class->attrGroups as $group) {
+        foreach ($holder->attrGroups as $group) {
             $others = array_values(array_filter(
                 $group->attrs,
                 static fn (Attribute $each) => CodebaseTree::resolvedNameOf($each->name) !== $attribute,
@@ -77,7 +106,7 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
             }
         }
 
-        $class->attrGroups = $kept;
+        $holder->attrGroups = $kept;
 
         return $isCarried;
     }
