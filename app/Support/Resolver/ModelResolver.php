@@ -131,6 +131,19 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * This reader narrowed by one of its model's narrowings, which the resolver's @method lines name:
+     * $this->tasks->ofNumberGroup($command->numberGroupId). An unknown name is refused.
+     *
+     * @param  list<mixed>  $arguments
+     */
+    public function __call(string $name, array $arguments): static
+    {
+        $scope = ResolverNarrowings::scopeOf(static::modelClass(), $name, $arguments);
+
+        return $this->within($scope);
+    }
+
+    /**
      * This reader narrowed to the record with the id, which the command names: $this->inbox->byId($command->inboxId).
 
      */

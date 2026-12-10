@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\RefactorTools\ResolverScopes;
+namespace Tests\Fixtures\RefactorTools\ResolverMethods;
 
 use App\Support\Resolver\ModelResolver;
-use Tests\Fixtures\RefactorTools\ResolverScopes\Scopes\MemoResolverScopes;
 
 /**
  * The resolver of the memo model, which does not use a scopes trait yet.
@@ -16,7 +15,6 @@ use Tests\Fixtures\RefactorTools\ResolverScopes\Scopes\MemoResolverScopes;
  */
 final class MemoResolver extends ModelResolver
 {
-    use MemoResolverScopes;
     public static function modelClass(): string
     {
         return Memo::class;
