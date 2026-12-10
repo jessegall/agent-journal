@@ -42,16 +42,6 @@ trait BuildsJournalQueries
     }
 
     /**
-     * How a read of this model locks its records: for update, unless the model needs another lock.
-     *
-     * @param  JournalBuilder<static>  $query
-     */
-    public function lock(JournalBuilder $query): void
-    {
-        $query->lockForUpdate();
-    }
-
-    /**
      * @param  QueryBuilder  $query
      * @return JournalBuilder<static>
      */
@@ -59,7 +49,7 @@ trait BuildsJournalQueries
     {
         app(HandlerQueryGuard::class)->validate($this);
 
-        $builder = new JournalBuilder($query, $this->lock(...));
+        $builder = new JournalBuilder($query);
 
         foreach ($this->readLocks as $lock) {
             $builder->locked($lock);

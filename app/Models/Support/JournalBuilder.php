@@ -9,7 +9,6 @@ use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Enums\ChildChange;
 use App\Support\IdListPage;
 use App\Support\Resolver\Enums\ReadLock;
-use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
@@ -48,10 +47,7 @@ class JournalBuilder extends Builder
      */
     private Option $readLock;
 
-    /**
-     * @param  Closure(JournalBuilder<TModel>): void  $lock
-     */
-    public function __construct(QueryBuilder $query, private readonly Closure $lock)
+    public function __construct(QueryBuilder $query)
     {
         parent::__construct($query);
 
@@ -59,8 +55,7 @@ class JournalBuilder extends Builder
     }
 
     /**
-     * The records this query finds, locked until the transaction ends: for update as their model locks them, or in the
-     * other mode asked for. The one way a journal read locks.
+     * The records this query finds, locked until the transaction ends: for update, or in the other mode asked for. The one way a journal read locks.
      *
      * @return $this
      */
@@ -72,9 +67,7 @@ class JournalBuilder extends Builder
             return $this->lock($mode->value);
         }
 
-        ($this->lock)($this);
-
-        return $this;
+        return $this->lockForUpdate();
     }
 
     /**
