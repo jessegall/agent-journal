@@ -6,6 +6,9 @@ namespace App\Drivers;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
+use App\Engine\Docker\LoggingDockerService;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +26,8 @@ final class DriverServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(DriverRegistry::class, $this->registry(...));
+        $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
+        $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);
     }
 
     private function registry(Application $app): DriverRegistry

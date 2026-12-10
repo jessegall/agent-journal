@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Engine\Docker\Contracts\DockerImage;
+use App\Engine\Docker\Dtos\DockerfileImage;
+use Illuminate\Filesystem\Filesystem;
+
+/**
+ * The agent image of a provider: the base recipe every agent shares with the provider's own steps put in at its
+ * marker, written with the files beside both recipes into a build folder named for what it holds.
+ */
+final readonly class AgentImages
+{
+    private const string DRIVER_MARKER = '# driver';
+
+    private const string IMAGE_PREFIX = 'journal-agent-';
+
+    public function __construct(private Filesystem $files) {}
+
+    public function imageFor(string $provider): DockerImage
+    {
+        $base = __DIR__.'/resources';
+        $own = __DIR__.'/'.ucfirst($provider).'/resources';
+        $contents = [...$this->filesIn($base), ...$this->filesIn($own)];
+        $contents['Dockerfile'] = $this->recipeOf($base, $own);
+        $folder = storage_path('app/agent-images/'.$provider.'/'.self::digestOf($contents));
+
+        $this->files->ensureDirectoryExists($folder);
+
+        foreach ($contents as $name => $text) {
+            $this->files->put("{$folder}/{$name}", $text);
+        }
+
+        return new DockerfileImage(self::IMAGE_PREFIX.$provider, "{$folder}/Dockerfile");
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function filesIn(string $folder): array
+    {
+        $contents = [];
+
+        foreach ($this->files->files($folder) as $file) {
+            $contents[$file->getFilename()] = $this->files->get($file->getPathname());
+        }
+
+        return $contents;
+    }
+
+    private function recipeOf(string $base, string $own): string
+    {
+        $steps = trim($this->files->get("{$own}/Dockerfile"));
+
+        return str_replace(self::DRIVER_MARKER, $steps, $this->files->get("{$base}/Dockerfile"));
+    }
+
+    /**
+     * @param  array<string, string>  $contents
+     */
+    private static function digestOf(array $contents): string
+    {
+        ksort($contents);
+        $lines = array_map(static fn (string $name, string $text): string => $name.' '.hash('sha256', $text), array_keys($contents), $contents);
+
+        return substr(hash('sha256', implode("\n", $lines)), 0, 16);
+    }
+}

@@ -17,13 +17,18 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final readonly class AnswerMessage implements ShouldQueue
 {
+    /**
+     * Where an agent works inside its container until projects give it one: the agent image's scratch folder.
+     */
+    private const string WORKING_FOLDER = '/projects/scratch';
+
     public function __construct(public string $agentId, public string $inboxId, public string $messageId) {}
 
     public function handle(AgentsDomain $agents, InboxesDomain $inboxes, Sessions $sessions): void
     {
         $agent = $agents->findOrFail($this->agentId);
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $settings = new SessionSettings($agent->driver, $agent->model, storage_path('agents'));
+        $settings = new SessionSettings($agent->driver, $agent->model, self::WORKING_FOLDER);
 
         $answer = $sessions->ask($agent->actor(), $settings, $message->body);
 

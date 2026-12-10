@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Exceptions;
+
+use RuntimeException;
+
+/**
+ * A program whose socket never opened.
+ */
+final class ProgramUnreachable extends RuntimeException
+{
+    public static function at(string $socketPath): self
+    {
+        return new self("The program's socket at {$socketPath} did not open.");
+    }
+}
