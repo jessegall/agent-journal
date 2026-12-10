@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\ActorRecordSelection;
@@ -29,8 +28,8 @@ final class ReservedExportResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(GithubImportResolver::OWNED_BY), Scoped(GithubImportResolver::PENDING_EXPORTS)]
-        private readonly GithubImportResolver $imports,
+        #[Many]
+        private readonly GithubImportResolver $imports, private readonly ActorRecordSelection $page,
 
     ) {}
 
@@ -46,7 +45,7 @@ final class ReservedExportResolver extends AbstractResolver
         $selection = new ActorRecordSelection($owner, $flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -54,7 +53,7 @@ final class ReservedExportResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        $exports = $this->imports->resolve()->pluck('export_id')->unique();
+        $exports = $this->imports->ownedBy($this->page->actor)->pendingExports($this->page->ids)->resolve()->pluck('export_id')->unique();
 
         return array_values($exports->all());
     }

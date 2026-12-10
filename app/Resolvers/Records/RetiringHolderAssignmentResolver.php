@@ -10,7 +10,6 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -30,9 +29,7 @@ final class RetiringHolderAssignmentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Lock]
-        #[Scoped(AssignmentRecordResolver::OLDEST_FIRST)]
-        #[Scoped(AssignmentRecordResolver::HELD_FOR_RETIREMENT, 'assignee')]
-        private readonly AssignmentRecordResolver $records,
+        private readonly AssignmentRecordResolver $records, private readonly AssigneeSelection $page,
 
     ) {}
 
@@ -44,7 +41,7 @@ final class RetiringHolderAssignmentResolver extends AbstractResolver
         $selection = new AssigneeSelection($holder);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,6 +49,6 @@ final class RetiringHolderAssignmentResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->records->resolve()->keyBy('id');
+        return $this->records->oldestFirst()->heldForRetirement($this->page->assignee)->resolve()->keyBy('id');
     }
 }

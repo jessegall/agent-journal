@@ -8,7 +8,6 @@ use App\Resolvers\Dtos\Support\TokenDigestSelection;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -27,8 +26,8 @@ final class TokenShareResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ShareResolver::ACROSS_PROJECTS), Scoped(ShareResolver::OPENED_BY_DIGEST)]
-        private readonly ShareResolver $share,
+        #[Optional]
+        private readonly ShareResolver $share, private readonly TokenDigestSelection $page,
 
     ) {}
 
@@ -40,7 +39,7 @@ final class TokenShareResolver extends AbstractResolver
         $selection = new TokenDigestSelection($digest);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -48,6 +47,6 @@ final class TokenShareResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->share->resolve();
+        return $this->share->acrossProjects()->openedByDigest($this->page->digest)->resolve();
     }
 }

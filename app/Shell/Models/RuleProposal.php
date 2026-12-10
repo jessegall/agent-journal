@@ -313,7 +313,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function requestedInProject(
         Builder $query,
         string $projectId,

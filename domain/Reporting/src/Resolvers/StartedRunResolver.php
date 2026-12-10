@@ -7,7 +7,6 @@ namespace Domain\Reporting\Resolvers;
 use App\Records\Dtos\Support\MomentSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
@@ -28,8 +27,8 @@ final class StartedRunResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ReporterRunResolver::STARTED_SINCE)]
-        private readonly ReporterRunResolver $run,
+        #[Optional]
+        private readonly ReporterRunResolver $run, private readonly MomentSelection $page,
 
     ) {}
 
@@ -41,11 +40,11 @@ final class StartedRunResolver extends AbstractResolver
         $selection = new MomentSelection($moment);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): bool
     {
-        return $this->run->exists();
+        return $this->run->startedSince($this->page->moment)->exists();
     }
 }

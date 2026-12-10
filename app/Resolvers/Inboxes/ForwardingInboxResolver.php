@@ -9,7 +9,6 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +27,8 @@ final class ForwardingInboxResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(InboxResolver::FORWARDING_FOR)]
-        private readonly InboxResolver $inbox,
+        #[Optional]
+        private readonly InboxResolver $inbox, private readonly ActorSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class ForwardingInboxResolver extends AbstractResolver
         $selection = new ActorSelection($actor);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class ForwardingInboxResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->inbox->resolve();
+        return $this->inbox->forwardingFor($this->page->actor)->resolve();
     }
 }

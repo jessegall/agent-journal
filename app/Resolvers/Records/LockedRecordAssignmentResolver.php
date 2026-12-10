@@ -10,7 +10,6 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -29,8 +28,8 @@ final class LockedRecordAssignmentResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(AssignmentRecordResolver::FOR_RECORD)]
-        private readonly AssignmentRecordResolver $record,
+        #[Optional, Lock]
+        private readonly AssignmentRecordResolver $record, private readonly IdentitySelection $page,
 
     ) {}
 
@@ -42,7 +41,7 @@ final class LockedRecordAssignmentResolver extends AbstractResolver
         $selection = new IdentitySelection($record);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +49,6 @@ final class LockedRecordAssignmentResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->record->resolve();
+        return $this->record->forRecord($this->page->record)->resolve();
     }
 }

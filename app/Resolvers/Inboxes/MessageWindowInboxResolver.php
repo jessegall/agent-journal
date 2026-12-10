@@ -8,7 +8,6 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Dtos\Support\TimeWindowSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
@@ -28,8 +27,8 @@ final class MessageWindowInboxResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(InboxResolver::WITH_MESSAGES_SENT_BETWEEN)]
-        private readonly InboxResolver $inboxes,
+        #[Many]
+        private readonly InboxResolver $inboxes, private readonly TimeWindowSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class MessageWindowInboxResolver extends AbstractResolver
         $selection = new TimeWindowSelection($from, $until);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class MessageWindowInboxResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->inboxes->resolve();
+        return $this->inboxes->withMessagesSentBetween($this->page->from, $this->page->until)->resolve();
     }
 }

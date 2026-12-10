@@ -7,6 +7,7 @@ namespace App\Shell\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -407,7 +408,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withOperation(Builder $query, string $operation): void
     {
         $query->where('operation', $operation);
@@ -436,7 +437,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('id');
@@ -445,7 +446,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function stillOpen(Builder $query): void
     {
         $query->whereNotIn('status', [

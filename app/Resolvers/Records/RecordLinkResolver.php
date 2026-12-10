@@ -8,7 +8,6 @@ use App\Records\Models\Link;
 use App\Resolvers\Dtos\Support\RecordSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,8 +27,8 @@ final class RecordLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::SHOWN_FOR, 'record')]
-        private readonly LinkResolver $links,
+        #[Many]
+        private readonly LinkResolver $links, private readonly RecordSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class RecordLinkResolver extends AbstractResolver
         $selection = new RecordSelection($record);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class RecordLinkResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->links->resolve();
+        return $this->links->shownFor($this->page->record)->resolve();
     }
 }

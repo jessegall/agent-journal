@@ -317,7 +317,7 @@ final class Report extends JournalModel implements
      * @param  Builder<self>  $query
      * @param  array<array-key, int>|Builder<covariant Model>|Closure  $numbers
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withAnyNumber(Builder $query, array|Builder|Closure $numbers): void
     {
         $query->whereIn('number', $numbers);

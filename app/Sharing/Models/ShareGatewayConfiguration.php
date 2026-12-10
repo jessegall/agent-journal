@@ -288,7 +288,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function havingOpenEndpointsOf(Builder $query, string $runId): void
     {
         $query->whereHas('endpoints', static fn (Builder $endpoint) => $endpoint->ofRun($runId)->open());

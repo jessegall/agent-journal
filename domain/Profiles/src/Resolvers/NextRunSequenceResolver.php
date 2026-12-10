@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileTriggerSelection;
@@ -30,11 +29,7 @@ final class NextRunSequenceResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ProfileRunResolver::OF_WORK)]
-        #[Scoped(ProfileRunResolver::OWNED_BY)]
-        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
-        #[Scoped(ProfileRunResolver::NEWEST_SEQUENCE_FIRST)]
-        private readonly ProfileRunResolver $run,
+        private readonly ProfileRunResolver $run, private readonly ProfileTriggerSelection $page,
 
     ) {}
 
@@ -46,12 +41,12 @@ final class NextRunSequenceResolver extends AbstractResolver
         $selection = new ProfileTriggerSelection($actor, $work->key, '');
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): int
     {
-        return $this->run->resolve()->map(self::sequenceAfter(...))->getOrElse(1);
+        return $this->run->ofWork($this->page->work)->ownedBy($this->page->actor)->acrossActors()->newestSequenceFirst()->resolve()->map(self::sequenceAfter(...))->getOrElse(1);
     }
 
     private static function sequenceAfter(ProfileRun $run): int

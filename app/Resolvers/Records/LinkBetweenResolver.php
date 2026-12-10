@@ -8,7 +8,6 @@ use App\Records\Models\Link;
 use App\Resolvers\Dtos\Support\RecordPairSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,8 +27,8 @@ final class LinkBetweenResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::BETWEEN, 'first', 'second')]
-        private readonly LinkResolver $links,
+        #[Many]
+        private readonly LinkResolver $links, private readonly RecordPairSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class LinkBetweenResolver extends AbstractResolver
         $selection = new RecordPairSelection($first, $second);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class LinkBetweenResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->links->resolve();
+        return $this->links->between($this->page->first, $this->page->second)->resolve();
     }
 }

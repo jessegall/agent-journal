@@ -8,7 +8,6 @@ use App\Resolvers\Dtos\Support\OperationSelection;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,10 +27,7 @@ final class PendingOperationRequestResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ShellRequestResolver::STILL_OPEN)]
-        #[Scoped(ShellRequestResolver::NEWEST_FIRST)]
-        #[Scoped(ShellRequestResolver::WITH_OPERATION)]
-        private readonly ShellRequestResolver $request,
+        private readonly ShellRequestResolver $request, private readonly OperationSelection $page,
 
     ) {}
 
@@ -43,7 +39,7 @@ final class PendingOperationRequestResolver extends AbstractResolver
         $selection = new OperationSelection($operation);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -51,6 +47,6 @@ final class PendingOperationRequestResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->request->resolve();
+        return $this->request->stillOpen()->newestFirst()->withOperation($this->page->operation)->resolve();
     }
 }

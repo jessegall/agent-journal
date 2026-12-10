@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileTriggerSelection;
@@ -32,18 +31,11 @@ final class ContinuedRunResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ProfileRunResolver::OF_WORK)]
-        #[Scoped(ProfileRunResolver::OWNED_BY)]
-        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
-        #[Scoped(ProfileRunResolver::UNDER_TRIGGER)]
         private readonly ProfileRunResolver $started,
 
         #[Optional]
-        #[Scoped(ProfileRunResolver::OF_WORK)]
-        #[Scoped(ProfileRunResolver::OWNED_BY)]
-        #[Scoped(ProfileRunResolver::UNFINISHED)]
-        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
         private readonly ProfileRunResolver $unfinished,
+        private readonly ProfileTriggerSelection $page,
 
     ) {}
 
@@ -55,7 +47,7 @@ final class ContinuedRunResolver extends AbstractResolver
         $selection = new ProfileTriggerSelection($actor, $work->key, $reference);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -63,6 +55,6 @@ final class ContinuedRunResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->started->resolve()->orElse($this->unfinished->resolve());
+        return $this->started->ofWork($this->page->work)->ownedBy($this->page->actor)->acrossActors()->underTrigger($this->page->reference)->resolve()->orElse($this->unfinished->ofWork($this->page->work)->ownedBy($this->page->actor)->unfinished()->acrossActors()->resolve());
     }
 }

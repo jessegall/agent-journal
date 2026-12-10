@@ -493,7 +493,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withMessagesSentBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
     {
         $query->whereHas('messages', static fn (Builder $messages) => $messages->sentBetween($from, $until))
@@ -505,7 +505,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function forwardingFor(Builder $query, ActorReference $actor): void
     {
         $query->forwarding()->attachedTo($actor)->oldestFirst();

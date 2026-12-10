@@ -6,7 +6,6 @@ namespace Domain\Documents\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Documents\Dtos\Support\ReportNumberSelection;
@@ -27,8 +26,8 @@ final class NumberedReportResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ReportResolver::SHARED_PUBLISHED), Scoped(ReportResolver::WITH_ANY_NUMBER)]
-        private readonly ReportResolver $reports,
+        #[Many]
+        private readonly ReportResolver $reports, private readonly ReportNumberSelection $page,
 
     ) {}
 
@@ -42,7 +41,7 @@ final class NumberedReportResolver extends AbstractResolver
         $selection = new ReportNumberSelection($numbers);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +49,6 @@ final class NumberedReportResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->reports->resolve();
+        return $this->reports->sharedPublished()->withAnyNumber($this->page->numbers)->resolve();
     }
 }

@@ -105,7 +105,7 @@ final class ScriptEditor extends Agent implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function dueScriptEditor(Builder $query, CarbonImmutable $now, int $limit): void
     {
         $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([

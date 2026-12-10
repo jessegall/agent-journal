@@ -126,7 +126,7 @@ final class ReporterRun extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function startedSince(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('created_at', '>=', $moment);

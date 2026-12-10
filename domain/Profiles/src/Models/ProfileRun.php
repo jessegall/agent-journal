@@ -6,6 +6,7 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
@@ -245,7 +246,7 @@ final class ProfileRun extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofWork(Builder $query, string $work): void
     {
         $query->where('work', $work);
@@ -256,7 +257,7 @@ final class ProfileRun extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function underTrigger(Builder $query, string $reference): void
     {
         $query->where('trigger_reference', $reference);
@@ -267,7 +268,7 @@ final class ProfileRun extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function unfinished(Builder $query): void
     {
         $query->whereIn('status', ProfileRunStatus::unfinished());
@@ -313,7 +314,7 @@ final class ProfileRun extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function newestSequenceFirst(Builder $query): void
     {
         $query->orderByDesc('sequence');

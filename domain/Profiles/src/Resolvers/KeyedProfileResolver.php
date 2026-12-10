@@ -6,12 +6,10 @@ namespace Domain\Profiles\Resolvers;
 
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileKeySelection;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 
 /**
  * The profile of this key; an unknown key is refused as a missing profile.
@@ -27,8 +25,7 @@ final class KeyedProfileResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new ProfileScope())]
-        private readonly ProfileResolver $profile,
+        private readonly ProfileResolver $profile, private readonly ProfileKeySelection $page,
 
     ) {}
 
@@ -40,11 +37,11 @@ final class KeyedProfileResolver extends AbstractResolver
         $selection = new ProfileKeySelection($key);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): Profile
     {
-        return $this->profile->resolve();
+        return $this->profile->withKey($this->page->profile)->resolve();
     }
 }

@@ -6,7 +6,6 @@ namespace Domain\Rules\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Rules\Models\Rule;
@@ -26,7 +25,7 @@ final class ActiveRuleResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(RuleResolver::REMINDED_OLDEST_FIRST)]
+        #[Many]
         private readonly RuleResolver $rules,
 
     ) {}
@@ -44,6 +43,6 @@ final class ActiveRuleResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->rules->resolve()->all());
+        return array_values($this->rules->remindedOldestFirst()->resolve()->all());
     }
 }

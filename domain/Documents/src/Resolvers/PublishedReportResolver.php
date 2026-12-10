@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Documents\Dtos\Support\DocumentReferenceSelection;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\Scopes\ReportReferenceScope;
 
 /**
  * The shared, published report a reference names, by number or id; a reference no such report has is refused as a missing report.
@@ -26,8 +24,7 @@ final class PublishedReportResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new ReportReferenceScope('reference')), Scoped(ReportResolver::SHARED_PUBLISHED)]
-        private readonly ReportResolver $report,
+        private readonly ReportResolver $report, private readonly DocumentReferenceSelection $page,
 
     ) {}
 
@@ -40,11 +37,11 @@ final class PublishedReportResolver extends AbstractResolver
         $selection = new DocumentReferenceSelection($text);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): Report
     {
-        return $this->report->resolve();
+        return $this->report->withReference($this->page->reference)->sharedPublished()->resolve();
     }
 }

@@ -364,7 +364,7 @@ final class Profile extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function unretired(Builder $query): void
     {
         $query->whereNull('retired_at');
@@ -384,7 +384,7 @@ final class Profile extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listed(Builder $query): void
     {
         $systemKeys = array_map(strval(...), ProfileBase::systemKeys());
@@ -397,7 +397,7 @@ final class Profile extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listPage(Builder $query): void
     {
         $query->listed()->inKeyOrder()->limit(self::LIST_LIMIT)->with('skillAccesses');

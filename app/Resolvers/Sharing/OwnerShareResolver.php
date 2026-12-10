@@ -7,9 +7,7 @@ namespace App\Resolvers\Sharing;
 use App\Resolvers\Dtos\Support\OwnerShareSelection;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +26,8 @@ final class OwnerShareResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind, Scoped(ShareResolver::GRANTED_BY_OWNER)]
-        private readonly ShareResolver $share,
+        #[Optional]
+        private readonly ShareResolver $share, private readonly OwnerShareSelection $page,
 
     ) {}
 
@@ -41,7 +39,7 @@ final class OwnerShareResolver extends AbstractResolver
         $selection = new OwnerShareSelection($userId, $shareId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +47,6 @@ final class OwnerShareResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->share->resolve();
+        return $this->share->grantedByOwner($this->page->userId)->byId($this->page->shareId)->resolve();
     }
 }
