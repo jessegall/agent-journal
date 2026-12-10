@@ -266,8 +266,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             return $this->closureNarrowingOf($scope, $model);
         }
 
-        $hasSource = property_exists($scope, 'source') && new ReflectionProperty($scope, 'source')->isPublic();
-        $source = $hasSource ? $scope->source : null;
+        $source = property_exists($scope, 'source') ? new ReflectionProperty($scope, 'source')->getValue($scope) : null;
 
         if (! $source instanceof Bind || $scope->predicate() === '') {
             throw new RuntimeException(class_basename($scope).' reads no value by a path');
