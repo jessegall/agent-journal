@@ -107,6 +107,11 @@ trait UserResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window) => $query->presentAt($observedAt, $window), $observedAt, $window));
     }
 
+    public function withEmail(string $email): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $email) => $query->withEmail($email), $email));
+    }
+
     public function enabled(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->enabled()));

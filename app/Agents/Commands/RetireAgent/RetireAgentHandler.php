@@ -27,8 +27,6 @@ use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Collection;
 
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 /**

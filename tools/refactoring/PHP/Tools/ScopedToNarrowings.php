@@ -515,7 +515,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         $type = CodebaseTree::resolvedNameOf($first->type);
 
-        return new Expr\Variable(self::nameOf($first), ['holderClass' => $type, 'handedTo' => $method->name->toString()]);
+        return new Expr\Variable(self::nameOf($first), [
+            'holderClass' => $type,
+            'handedTo' => $method->name->toString(),
+        ]);
     }
 
     /**

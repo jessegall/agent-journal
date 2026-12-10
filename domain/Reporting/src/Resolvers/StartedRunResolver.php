@@ -28,7 +28,11 @@ final class StartedRunResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ReporterRunResolver $run, private readonly MomentSelection $page,
+        private readonly ReporterRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly MomentSelection $page,
 
     ) {}
 

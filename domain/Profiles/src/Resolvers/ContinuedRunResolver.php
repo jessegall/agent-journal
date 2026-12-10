@@ -35,6 +35,9 @@ final class ContinuedRunResolver extends AbstractResolver
 
         #[Optional]
         private readonly ProfileRunResolver $unfinished,
+
+        // ----------[ Dependencies ]----------
+
         private readonly ProfileTriggerSelection $page,
 
     ) {}

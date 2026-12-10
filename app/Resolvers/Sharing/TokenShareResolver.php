@@ -27,7 +27,11 @@ final class TokenShareResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ShareResolver $share, private readonly TokenDigestSelection $page,
+        private readonly ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly TokenDigestSelection $page,
 
     ) {}
 

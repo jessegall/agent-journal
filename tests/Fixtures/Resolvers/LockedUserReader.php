@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 
 /**
- * Reads one user by id and one through a scope maker, each marked locked().
+ * Reads one user by id and one optional user by id, each marked locked().
  */
 final readonly class LockedUserReader
 {
@@ -17,8 +17,8 @@ final readonly class LockedUserReader
         return UserResolver::one($id)->locked()->resolve();
     }
 
-    public function userWithEmail(string $email): User
+    public function optionalUserWithId(string $id): User
     {
-        return UserResolver::withEmail($email)->locked()->one()->resolve();
+        return UserResolver::option($id)->locked()->resolve()->get();
     }
 }

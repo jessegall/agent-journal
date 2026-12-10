@@ -28,7 +28,11 @@ final class LinkBetweenResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly LinkResolver $links, private readonly RecordPairSelection $page,
+        private readonly LinkResolver $links,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordPairSelection $page,
 
     ) {}
 

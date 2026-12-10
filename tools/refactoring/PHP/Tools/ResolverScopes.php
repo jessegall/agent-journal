@@ -109,9 +109,11 @@ final class ResolverScopes extends RefactorTool
      */
     private function addTrait(string $path, string $trait, array $statements): void
     {
-        $written = $this->tree->declaringFileOf($trait)?->code;
+        // The trait as it stands may be laid out by the formatters, so its tree is compared, never its text.
+        $written = $this->tree->declaringFileOf($trait);
+        $printer = new Standard();
 
-        if ($written === new Standard()->prettyPrintFile($statements)."\n") {
+        if ($written !== null && $printer->prettyPrintFile($written->statements) === $printer->prettyPrintFile($statements)) {
             return;
         }
 

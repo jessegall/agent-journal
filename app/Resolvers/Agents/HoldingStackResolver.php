@@ -29,7 +29,11 @@ final class HoldingStackResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly AgentStackRecordResolver $records, private readonly StateTypeSelection $page,
+        private readonly AgentStackRecordResolver $records,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly StateTypeSelection $page,
 
     ) {}
 

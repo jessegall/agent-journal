@@ -25,7 +25,11 @@ final class KeyedProfileResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        private readonly ProfileResolver $profile, private readonly ProfileKeySelection $page,
+        private readonly ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProfileKeySelection $page,
 
     ) {}
 

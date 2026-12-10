@@ -24,7 +24,11 @@ final class PublishedReportResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        private readonly ReportResolver $report, private readonly DocumentReferenceSelection $page,
+        private readonly ReportResolver $report,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly DocumentReferenceSelection $page,
 
     ) {}
 

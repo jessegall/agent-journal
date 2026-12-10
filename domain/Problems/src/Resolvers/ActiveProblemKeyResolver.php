@@ -27,7 +27,11 @@ final class ActiveProblemKeyResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly ProblemResolver $problems, private readonly ProblemKeySelection $page,
+        private readonly ProblemResolver $problems,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProblemKeySelection $page,
 
     ) {}
 

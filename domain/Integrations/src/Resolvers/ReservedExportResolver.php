@@ -29,7 +29,11 @@ final class ReservedExportResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly GithubImportResolver $imports, private readonly ActorRecordSelection $page,
+        private readonly GithubImportResolver $imports,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorRecordSelection $page,
 
     ) {}
 

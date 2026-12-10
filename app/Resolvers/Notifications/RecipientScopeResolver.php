@@ -28,7 +28,11 @@ final class RecipientScopeResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly NotificationScopeResolver $scope, private readonly RecipientScopeSelection $page,
+        private readonly NotificationScopeResolver $scope,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecipientScopeSelection $page,
 
     ) {}
 

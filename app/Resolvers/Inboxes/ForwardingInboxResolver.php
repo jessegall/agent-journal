@@ -28,7 +28,11 @@ final class ForwardingInboxResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly InboxResolver $inbox, private readonly ActorSelection $page,
+        private readonly InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorSelection $page,
 
     ) {}
 

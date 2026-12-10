@@ -28,7 +28,11 @@ final class HeldMemoryResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        private readonly MemoryResolver $memories, private readonly ActorSelection $page,
+        private readonly MemoryResolver $memories,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorSelection $page,
 
     ) {}
 

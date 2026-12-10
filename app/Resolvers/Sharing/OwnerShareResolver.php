@@ -27,7 +27,11 @@ final class OwnerShareResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ShareResolver $share, private readonly OwnerShareSelection $page,
+        private readonly ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly OwnerShareSelection $page,
 
     ) {}
 
