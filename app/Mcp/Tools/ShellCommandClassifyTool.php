@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
@@ -37,12 +38,16 @@ final class ShellCommandClassifyTool extends JournalWriteTool
         ];
     }
 
+    public function __construct(private readonly CurrentProject $projects) {}
+
     protected function command(ToolArgumentSet $arguments): ClassifyShellCommandCommand
     {
         $program = $arguments->text('program');
         $group = $arguments->enum('group', ShellCommandGroup::class);
 
-        return new ClassifyShellCommandCommand(program: $program, group: $group);
+        $projects = $this->projects->selection();
+
+        return new ClassifyShellCommandCommand(program: $program, group: $group, projects: $projects);
     }
 
     /**

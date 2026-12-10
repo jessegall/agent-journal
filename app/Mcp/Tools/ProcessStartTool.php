@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
@@ -32,6 +33,8 @@ final class ProcessStartTool extends JournalWriteTool
 {
     public const string NAME = 'start_process';
 
+    public function __construct(private readonly CurrentProject $projects) {}
+
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
@@ -56,7 +59,7 @@ final class ProcessStartTool extends JournalWriteTool
         $group = $arguments->enum('group', ShellCommandGroup::class);
         $reader = $arguments->optionalData('reader', ReaderDefinition::class);
 
-        return new StartProcessCommand(line: $line, name: $name, group: $group, folder: $folder, reader: $reader);
+        return new StartProcessCommand(line: $line, name: $name, group: $group, folder: $folder, reader: $reader, projects: $this->projects->selection());
     }
 
     /**

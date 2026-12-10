@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\SaveShellRule;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -27,5 +28,6 @@ final readonly class SaveShellRuleCommand extends ShellCommand
         public ProposedRule $proposed,
         public int $expectedActiveRevision,
         public string $reason,
+        public ProjectSelection $projects,
     ) {}
 }

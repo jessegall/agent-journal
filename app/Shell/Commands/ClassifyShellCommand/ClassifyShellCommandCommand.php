@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ClassifyShellCommand;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -21,5 +22,5 @@ use App\Support\Data\RecordIdentity;
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ClassifyShellCommandCommand extends ShellCommand
 {
-    public function __construct(public ShellCommandGroup $group, public string $program) {}
+    public function __construct(public ShellCommandGroup $group, public string $program, public ProjectSelection $projects) {}
 }

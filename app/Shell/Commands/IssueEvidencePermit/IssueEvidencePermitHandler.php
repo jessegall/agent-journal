@@ -16,7 +16,6 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Shell\Dtos\PermitLimit;
 use App\Shell\Models\EvidencePermit;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 
@@ -31,7 +30,6 @@ final readonly class IssueEvidencePermitHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new SelectedProjectScope())]
         private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
@@ -52,7 +50,7 @@ final readonly class IssueEvidencePermitHandler implements CommandHandler
 
         $limits = new PermitLimit($command->byteCap, $command->secondsCap, $command->minutesValid);
 
-        $project = $this->project->resolve();
+        $project = $this->project->selectedBy($command->projects)->resolve();
 
         return $this->issueEvidencePermit($project, $command->line, $command->workingFolder, $runner, $limits);
     }

@@ -20,7 +20,6 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalValidator;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use Generator;
 
 /**
@@ -39,7 +38,6 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new SelectedProjectScope())]
         private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
@@ -57,7 +55,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
      */
     public function handle(ImportRuleProposalsCommand $command): Generator
     {
-        $project = $this->project->resolve();
+        $project = $this->project->selectedBy($command->projects)->resolve();
 
         $declared = $this->declarations->read($command->declarations);
 

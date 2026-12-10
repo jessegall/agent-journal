@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Concerns;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Access\Dtos\AccessAdmissionResult;
 use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Access\Dtos\AdmittedRun;
@@ -55,6 +56,7 @@ trait AdmitsShellRuns
         string $line,
         ExecutionContext $context,
         string $requestKey,
+        ProjectSelection $projects,
     ): ShellRunAdmission {
         $tree = $this->syntax->parse($line, $context->dialect);
 
@@ -250,6 +252,7 @@ trait AdmitsShellRuns
         ShellTree $tree,
         Classification $classification,
         ExecutionContext $context,
+        ProjectSelection $projects,
     ): array {
         $requests = [];
 
@@ -268,6 +271,7 @@ trait AdmitsShellRuns
                 line: $tree->source,
                 workingFolder: $context->workingFolder,
                 reason: RequestPauseReason::ReaderRequired,
+                projects: $projects,
             );
         }
 
@@ -369,9 +373,10 @@ trait AdmitsShellRuns
         ExecutionContext $context,
         ActorReference $actor,
         string $requestKey,
+        ProjectSelection $projects,
     ): ShellRunAdmission {
         $plan = ExecutionPlan::ofLine($tree);
-        $requests = $this->readerRequestsOf($tree, $classification, $context);
+        $requests = $this->readerRequestsOf($tree, $classification, $context, $projects);
         $policy = $this->permissions->forActor($actor);
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
 
@@ -542,7 +547,7 @@ trait AdmitsShellRuns
             return ShellRunAdmission::decided($refused);
         }
 
-        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
+        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey, $projects);
     }
 
     private function hasNoTimedCapacity(Classification $classification): bool

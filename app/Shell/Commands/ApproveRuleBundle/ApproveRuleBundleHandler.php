@@ -15,7 +15,6 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use Generator;
 
 /**
@@ -33,7 +32,6 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new SelectedProjectScope())]
         private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
@@ -51,7 +49,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     {
         $bundle = $this->installedBundle($command);
 
-        $project = $this->project->resolve();
+        $project = $this->project->selectedBy($command->projects)->resolve();
 
         $existing = $project->approvalOf($bundle);
         $approval = $existing->getOrCall(fn (): ModuleRuleBundle => $project->createModuleRuleBundle($bundle, $command->actor()));

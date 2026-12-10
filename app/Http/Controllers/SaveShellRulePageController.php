@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\EditRuleDeclarationRequest;
 use App\Http\Resolvers\SentRuleDeclarationResolver;
@@ -18,6 +19,7 @@ final readonly class SaveShellRulePageController
         EditRuleDeclarationRequest $form,
         SentRuleDeclarationResolver $sent,
         ReviewResponder $review,
+        CurrentProject $projects,
     ): RedirectResponse {
         $declaration = $sent->resolve();
         $revision = $form->expectedRevision();
@@ -28,6 +30,7 @@ final readonly class SaveShellRulePageController
             $declaration->proposed,
             $revision,
             $reason,
+            $projects->selection(),
         ));
     }
 }

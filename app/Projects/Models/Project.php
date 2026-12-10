@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
+use App\Projects\Dtos\ProjectSelection;
+use App\Projects\Enums\ProjectSelectionType;
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
@@ -406,6 +408,23 @@ final class Project extends JournalModel implements RootModel
     protected function withKey(Builder $query, string $key): void
     {
         $query->where('key', $key);
+    }
+
+    /**
+     * The project a selection names; the local project when it names every project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope, ResolverNarrowing]
+    protected function selectedBy(Builder $query, ProjectSelection $selection): void
+    {
+        if ($selection->type === ProjectSelectionType::All) {
+            $query->where('key', self::localKey());
+
+            return;
+        }
+
+        $query->whereKey($selection->projectId());
     }
 
     /**

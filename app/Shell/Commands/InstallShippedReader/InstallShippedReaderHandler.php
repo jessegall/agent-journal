@@ -92,6 +92,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
             line: $invocation,
             workingFolder: $command->folder,
             reason: RequestPauseReason::ReaderRequired,
+            projects: $command->projects,
         );
     }
 

@@ -19,7 +19,6 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalValidator;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use Generator;
 
 #[Atomic]
@@ -34,7 +33,6 @@ final readonly class SaveShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new SelectedProjectScope())]
         private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
@@ -88,7 +86,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         }
 
         $this->validations->assertCanBeProposed($rule, false);
-        $project = $this->project->resolve();
+        $project = $this->project->selectedBy($command->projects)->resolve();
 
         return new OpenRuleProposalCommand($project->id, $command->requestId, $command->actor(), $proposed);
     }
