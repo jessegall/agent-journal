@@ -20,5 +20,7 @@ final class CreateAgentData extends Data
         public readonly string $driver = 'claude.stream-json',
         #[Max(64)]
         public readonly string $model = 'haiku',
+        #[Max(26)]
+        public readonly string $accountId = '',
     ) {}
 }

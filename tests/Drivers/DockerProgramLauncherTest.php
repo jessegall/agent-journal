@@ -21,7 +21,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->app->instance(DockerService::class, $docker);
         config(['journal.accounts.driver_stdio_root' => $root]);
 
-        $start = new ProgramStart('claude', ['--print', '--model', 'haiku'], '/projects/scratch');
+        $start = new ProgramStart('claude', ['--print', '--model', 'haiku'], '/projects/scratch', '');
         $this->app->make(DockerProgramLauncher::class)->launch($start);
 
         $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());

@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $name
  * @property string $driver
  * @property string $model
+ * @property string $account_id
  */
 #[Table('agents')]
 final class Agent extends RootModel
@@ -50,6 +51,7 @@ final class Agent extends RootModel
         $agent->name = $name;
         $agent->driver = $data->driver;
         $agent->model = $data->model;
+        $agent->account_id = $data->accountId;
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 

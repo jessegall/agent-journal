@@ -7,6 +7,10 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Drivers\Accounts\AccountLogins;
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\ProgramStart;
@@ -32,6 +36,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private DockerService $docker,
         private AgentImages $images,
         private Filesystem $files,
+        private AccountLogins $logins,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
     ) {}
@@ -47,16 +52,36 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $this->files->ensureDirectoryExists($folder);
         $this->files->put("{$folder}/argv.json", $argv);
 
-        $mount = new Mount($folder, Mount::DRIVER_STDIO_FOLDER, false);
+        $stdio = new Mount($folder, Mount::DRIVER_STDIO_FOLDER, false);
         $containerStart = new ContainerStart(
             image: $image->name(),
             name: self::CONTAINER_PREFIX.$launchId,
             command: self::COMMAND,
-            mounts: [$mount],
+            mounts: [$stdio, ...$this->loginMountsOf($start)],
             workingFolder: $start->workingDirectory,
         );
         $container = $this->docker->startContainer($containerStart);
 
         return new SocketConnection("{$folder}/stdio.sock", $this->docker, $container->id);
+    }
+
+    /**
+     * The account's login, mounted read-only where the program reads it; none when the start names no account.
+     *
+     * @return list<Mount>
+     */
+    private function loginMountsOf(ProgramStart $start): array
+    {
+        if ($start->accountId === '') {
+            return [];
+        }
+
+        $provider = AccountProvider::from($start->program);
+        $missing = AccountRefused::loginMissing($start->accountId, $start->program);
+        $account = Account::findById($start->accountId)->getOrThrow($missing);
+        $account->assertFor($provider);
+        $loginPath = $this->logins->loginPathOf($account->id, $provider);
+
+        return [new Mount($loginPath, $provider->loginPlace(), true)];
     }
 }

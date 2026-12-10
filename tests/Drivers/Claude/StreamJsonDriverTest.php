@@ -26,7 +26,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $events = new HeardEvents();
         $driver = new StreamJsonDriver($program);
 
-        $run = $driver->start(new DriverStart('haiku', '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStart('', 'haiku', '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Reply with exactly the word: banana');
         $run->send('Count slowly from 1 to 200, one number per line.');
@@ -42,9 +42,9 @@ final class StreamJsonDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($program);
-        $driver->start(new DriverStart('haiku', '/work', None::create(), self::SESSION), new HeardEvents());
+        $driver->start(new DriverStart('', 'haiku', '/work', None::create(), self::SESSION), new HeardEvents());
 
-        $driver->start(new DriverStart('haiku', '/work', new Some(self::SESSION), 'unused'), new HeardEvents());
+        $driver->start(new DriverStart('', 'haiku', '/work', new Some(self::SESSION), 'unused'), new HeardEvents());
 
         $this->assertSame(['--resume', self::SESSION], array_slice($program->launches[1]->arguments, -2));
     }

@@ -28,7 +28,7 @@ final readonly class AnswerMessage implements ShouldQueue
     {
         $agent = $agents->findOrFail($this->agentId);
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $settings = new SessionSettings($agent->driver, $agent->model, self::WORKING_FOLDER);
+        $settings = new SessionSettings($agent->driver, $agent->account_id, $agent->model, self::WORKING_FOLDER);
 
         $answer = $sessions->ask($agent->actor(), $settings, $message->body);
 

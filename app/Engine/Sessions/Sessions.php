@@ -25,7 +25,13 @@ final readonly class Sessions
     {
         $resumed = $this->providerSessionOf($agent, $settings->driver);
         $newSessionId = (string) Str::uuid();
-        $start = new DriverStart($settings->model, $settings->workingDirectory, $resumed, $newSessionId);
+        $start = new DriverStart(
+            $settings->accountId,
+            $settings->model,
+            $settings->workingDirectory,
+            $resumed,
+            $newSessionId,
+        );
         $collector = new TurnCollector();
 
         $run = $this->drivers->driverFor($settings->driver)->start($start, $collector);
