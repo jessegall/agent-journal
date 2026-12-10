@@ -6,6 +6,7 @@ namespace Tests\Commands\Shell;
 
 use App\Agents\Models\Agent;
 use App\Processes\Models\ReaderRevision;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -53,6 +54,7 @@ final class ProposeReaderTest extends TestCase
             line: self::OPERATION,
             workingFolder: '/projects/acme',
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
         $this->journal->actAs('Test agent')->run(
             new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclaration::proposedVerify()),

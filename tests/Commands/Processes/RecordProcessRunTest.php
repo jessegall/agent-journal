@@ -10,6 +10,7 @@ use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Models\ProcessRun;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -26,13 +27,14 @@ final class RecordProcessRunTest extends TestCase
         $this->journal->owner()->agent('Builder');
         $this->journal->runAs(
             'Builder',
-            new RecordProcessRunCommand(line: 'cat composer.json', dialect: ShellDialect::Bash, folder: '.', requestKey: 'one-key'),
+            new RecordProcessRunCommand(line: 'cat composer.json', dialect: ShellDialect::Bash, folder: '.', requestKey: 'one-key', projectSelectionKey: ProjectSelection::all()->key()),
         );
         $command = new RecordProcessRunCommand(
             line: 'cat package.json',
             dialect: ShellDialect::Bash,
             folder: '.',
             requestKey: 'one-key',
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
 
         $admission = $this->journal->runAs('Builder', $command)->get();
@@ -48,6 +50,7 @@ final class RecordProcessRunTest extends TestCase
             dialect: ShellDialect::Bash,
             folder: '.',
             requestKey: 'unknown-program',
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
 
         $admission = $this->journal->runAs('Builder', $command)->get();
@@ -64,13 +67,14 @@ final class RecordProcessRunTest extends TestCase
         $this->journal->owner()->agent('Builder')->observeEvents(UnknownShellCommandAdmitted::class);
         $this->journal->runAs(
             'Builder',
-            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script),
+            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script, projectSelectionKey: ProjectSelection::all()->key()),
         );
         $command = new RecordProcessRunCommand(
             line: 'acme-counter --count 15',
             dialect: ShellDialect::Bash,
             folder: '.',
             requestKey: 'classified-program',
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
 
         $this->journal->runAs('Builder', $command);
@@ -86,6 +90,7 @@ final class RecordProcessRunTest extends TestCase
             dialect: ShellDialect::Bash,
             folder: '.',
             requestKey: 'dynamic-word',
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
 
         $admission = $this->journal->runAs('Builder', $command)->get();
@@ -147,7 +152,7 @@ final class RecordProcessRunTest extends TestCase
 
     private function outcomeOf(string $line, string $folder, string $key): AdmittedProcessRunData|ProcessRefusalData
     {
-        $command = new RecordProcessRunCommand(line: $line, dialect: ShellDialect::Bash, folder: $folder, requestKey: $key);
+        $command = new RecordProcessRunCommand(line: $line, dialect: ShellDialect::Bash, folder: $folder, requestKey: $key, projectSelectionKey: ProjectSelection::all()->key());
 
         return $this->journal->runAs('Builder', $command)->get()->outcome;
     }

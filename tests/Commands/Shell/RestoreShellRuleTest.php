@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\RestoreShellRule\RestoreShellRuleCommand;
 use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
@@ -77,7 +78,7 @@ final class RestoreShellRuleTest extends TestCase
         )->ownedBy(RuleScope::project(), 1);
         $proposed = AcmeDeclaration::proposed($rule);
 
-        $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed');
+        $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed', projectSelectionKey: ProjectSelection::all()->key());
 
         return $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($save)->get();
     }

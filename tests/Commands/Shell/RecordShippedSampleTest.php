@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Shell;
 
 use App\Processes\Models\ProcessRun;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
@@ -36,6 +37,7 @@ final class RecordShippedSampleTest extends TestCase
             line: $reader->invocation,
             workingFolder: base_path(),
             reason: RequestPauseReason::ReaderRequired,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
         $this->journal->asOwner(new ProposeShellRuleCommand($requestId, 'shipped', $reader->proposalReplacing($core)));
         $sample = $reader->samples()[0];

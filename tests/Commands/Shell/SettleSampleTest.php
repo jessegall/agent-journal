@@ -9,6 +9,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -56,6 +57,7 @@ final class SettleSampleTest extends TestCase
             line: 'acme verify',
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
         $this->journal->runAsStart(
             $this->start,

@@ -10,6 +10,7 @@ use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
@@ -47,7 +48,7 @@ final class StartProcessTest extends TestCase
 
         $number = $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'cat composer.json', name: $name, group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'cat composer.json', name: $name, group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         )->get()->output;
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
@@ -66,7 +67,7 @@ final class StartProcessTest extends TestCase
 
         $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'acme-counter', name: 'count', group: ShellCommandGroup::Script, folder: null, reader: $reader),
+            new StartProcessCommand(line: 'acme-counter', name: 'count', group: ShellCommandGroup::Script, folder: null, reader: $reader, projectSelectionKey: ProjectSelection::all()->key()),
         );
 
         $classification = ShellCommandClassification::query()->acrossProjects()->where(
@@ -82,7 +83,7 @@ final class StartProcessTest extends TestCase
 
         $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'acme-counter --count 15', name: 'count to fifteen', group: ShellCommandGroup::Script),
+            new StartProcessCommand(line: 'acme-counter --count 15', name: 'count to fifteen', group: ShellCommandGroup::Script, projectSelectionKey: ProjectSelection::all()->key()),
         );
 
         $classification = ShellCommandClassification::query()->acrossProjects()->where(
@@ -98,7 +99,7 @@ final class StartProcessTest extends TestCase
 
         $number = $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         )->get()->output;
         $run = $this->journal->runOfOutput($number);
 
@@ -114,7 +115,7 @@ final class StartProcessTest extends TestCase
 
         $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         );
     }
 
@@ -126,7 +127,7 @@ final class StartProcessTest extends TestCase
 
         $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'cat composer.json && wc -l composer.json', name: 'count composer lines', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'cat composer.json && wc -l composer.json', name: 'count composer lines', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         );
     }
 
@@ -137,7 +138,7 @@ final class StartProcessTest extends TestCase
         $read = 'cat composer.json';
         $started = $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: "{$read} | wc -l", name: 'read the composer file', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: "{$read} | wc -l", name: 'read the composer file', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         )->get();
         $run = $this->journal->runOfOutput($started->output);
 
@@ -156,7 +157,7 @@ final class StartProcessTest extends TestCase
 
         $started = $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: $line, name: 'shout the home folder', group: ShellCommandGroup::Script),
+            new StartProcessCommand(line: $line, name: 'shout the home folder', group: ShellCommandGroup::Script, projectSelectionKey: ProjectSelection::all()->key()),
         )->get();
         $run = $this->journal->runOfOutput($started->output);
 
@@ -171,7 +172,7 @@ final class StartProcessTest extends TestCase
 
         $this->journal->runAs(
             'Chat',
-            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         );
     }
 

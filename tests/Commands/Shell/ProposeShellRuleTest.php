@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Shell;
 
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Data\ArgumentGrammar;
@@ -139,6 +140,7 @@ final class ProposeShellRuleTest extends TestCase
             line: 'acme verify',
             workingFolder: self::FOLDER,
             reason: $reason,
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
 
         return $this->journal->runAsAgentId($agentId, $command)->id;

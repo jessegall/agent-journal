@@ -37,7 +37,7 @@ final class WatchedProcessServiceTest extends TestCase
         $this->journal->sessionOf('Builder')->runIn('container-1');
         $this->number = $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'sleep 300', name: 'wait five minutes', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'sleep 300', name: 'wait five minutes', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         )->get()->output;
     }
 

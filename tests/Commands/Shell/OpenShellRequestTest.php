@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
@@ -78,6 +79,7 @@ final class OpenShellRequestTest extends TestCase
                 line: 'acme verify --all',
                 workingFolder: $folder,
                 reason: RequestPauseReason::UnknownCommand,
+                projectSelectionKey: ProjectSelection::all()->key(),
             ),
         )->id;
     }

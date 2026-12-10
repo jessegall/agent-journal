@@ -122,7 +122,7 @@ final class ApproveRuleProposalTest extends TestCase
     {
         $this->journal->project('Shop');
         $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
-            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
+            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed', projectSelectionKey: ProjectSelection::all()->key()),
         );
         $proposal = RuleProposal::query()->latest('id')->firstOrFail();
         $shop = ProjectSelection::of($this->journal->projectCalled('Shop')->id);

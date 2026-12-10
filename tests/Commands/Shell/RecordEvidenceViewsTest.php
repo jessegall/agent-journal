@@ -13,6 +13,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\RecordEvidenceViews\RecordEvidenceViewsCommand;
@@ -56,6 +57,7 @@ final class RecordEvidenceViewsTest extends TestCase
             line: self::OPERATION,
             workingFolder: '/projects/acme',
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
         $this->journal->actAs('Test agent')->run(
             new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclaration::proposedVerify()),

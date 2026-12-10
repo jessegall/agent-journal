@@ -9,6 +9,7 @@ use App\Agents\Dtos\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Enums\ShellDialect;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\ShellCommandReaderWritten;
@@ -42,11 +43,12 @@ final class CreateReaderStateTest extends TestCase
             dialect: ShellDialect::Bash,
             folder: '.',
             requestKey: 'unknown-run',
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
         $this->journal->runAs('Builder', $line);
         $this->journal->runAs(
             'Builder',
-            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection),
+            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection, projectSelectionKey: ProjectSelection::all()->key()),
         );
     }
 

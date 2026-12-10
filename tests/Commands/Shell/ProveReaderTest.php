@@ -10,6 +10,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
@@ -113,6 +114,7 @@ final class ProveReaderTest extends TestCase
                 line: 'acme verify',
                 workingFolder: sys_get_temp_dir(),
                 reason: RequestPauseReason::ReaderRequired,
+                projectSelectionKey: ProjectSelection::all()->key(),
             ))->get()->id;
         $this->journal->runAsStart(
             $this->start,

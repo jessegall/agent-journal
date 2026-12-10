@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Projects\Dtos\ProjectSelection;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
@@ -67,7 +68,7 @@ final class SaveShellRuleTest extends TestCase
 
     public function test_saving_a_validation_without_a_request_is_refused(): void
     {
-        $save = new SaveShellRuleCommand('save-1', AcmeDeclaration::proposedVerify(), 0, 'trusted');
+        $save = new SaveShellRuleCommand('save-1', AcmeDeclaration::proposedVerify(), 0, 'trusted', projectSelectionKey: ProjectSelection::all()->key());
 
         $this->assertThrows(
             fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($save),
@@ -93,7 +94,7 @@ final class SaveShellRuleTest extends TestCase
     {
         $this->journal->project('Shop')->idleAgent('Cy', 'agent', 'Shop');
         $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
-            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
+            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed', projectSelectionKey: ProjectSelection::all()->key()),
         );
         $this->assertSame(1, ClassificationRule::query()->count());
 
@@ -113,7 +114,7 @@ final class SaveShellRuleTest extends TestCase
         )->ownedBy(RuleScope::project(), 1);
         $proposed = AcmeDeclaration::proposed($rule);
 
-        $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed');
+        $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed', projectSelectionKey: ProjectSelection::all()->key());
 
         return $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($save)->get();
     }

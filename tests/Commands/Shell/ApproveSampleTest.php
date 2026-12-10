@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Shell;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -49,6 +50,7 @@ final class ApproveSampleTest extends TestCase
             line: 'acme verify',
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
         $this->journal->runAsStart(
             $this->start,
@@ -76,6 +78,7 @@ final class ApproveSampleTest extends TestCase
             line: 'acme verify --all',
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
         $rule = AcmeDeclaration::verify()->toArray();
         $rule['classes'] = ['classes' => []];

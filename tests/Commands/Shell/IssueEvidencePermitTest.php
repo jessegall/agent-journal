@@ -6,6 +6,7 @@ namespace Tests\Commands\Shell;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Models\EvidencePermit;
@@ -64,7 +65,7 @@ final class IssueEvidencePermitTest extends TestCase
         $agent = $this->agent();
         $this->journal->owner();
 
-        return $this->journal->run(new IssueEvidencePermitCommand($line, $this->folder, $agent))->get()->id;
+        return $this->journal->run(new IssueEvidencePermitCommand($line, $this->folder, $agent, projectSelectionKey: ProjectSelection::all()->key()))->get()->id;
     }
 
     private function agent(): ActorReference

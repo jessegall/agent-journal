@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeRuleDeclaration\ProposeRuleDeclarationCommand;
 use App\Shell\Data\RuleExample;
@@ -44,6 +45,7 @@ final class ProposeRuleDeclarationTest extends TestCase
             line: 'acme verify',
             workingFolder: '/projects/acme',
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
 
         $receipt = $this->journal->runAsStart($this->start, new ProposeRuleDeclarationCommand(

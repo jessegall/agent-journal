@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Data\RuleExample;
 use App\Shell\Declarations\Data\RuleDeclaration;
@@ -29,6 +30,7 @@ trait HoldsShellRequests
             line: 'acme verify',
             workingFolder: base_path(),
             reason: RequestPauseReason::UnknownCommand,
+            projectSelectionKey: ProjectSelection::all()->key(),
         ))->get()->id;
     }
 

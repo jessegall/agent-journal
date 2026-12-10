@@ -23,6 +23,7 @@ use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
+use App\Projects\Dtos\ProjectSelection;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
@@ -80,7 +81,7 @@ trait ArrangesProcessRuns
         }
 
         config(['journal.processes.runner' => true]);
-        $command = new RecordProcessRunCommand(ShellDialect::Bash, $line, base_path(), "process-{$name}");
+        $command = new RecordProcessRunCommand(ShellDialect::Bash, $line, base_path(), "process-{$name}", projectSelectionKey: ProjectSelection::all()->key());
         $recorded = $this->run($command)->get();
         $this->processRunIds[$name] = $recorded->outcome->runId;
 
