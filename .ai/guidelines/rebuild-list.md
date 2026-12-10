@@ -15,7 +15,7 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## Doing
 
-- **Tasks**: the next domain, by the owner's order of work (69349: one by one, each whole, bare minimum).
+- **Reminders**, **Comments**, **Sequences**, **Profiles** and **Skills**: the next simple domains, one by one.
 
 ## To do
 
@@ -36,14 +36,16 @@ Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
 Domains:
 
-- **Chat**, **Comments**, **Documents**, **Integrations**, **Memory**, **Plans**, **Profiles**,
-  **Questions**, **Reminders**, **Rules**, **Scripts**, **Sequences**.
+- **Chat**, **Integrations**, **Scripts** (keeping its syntax, owner 69394).
 
 ## Not rebuilt
 
 - **Problems** and **Reporting** (owner 69351, 69353): deleted outright.
 
 ## Done
+
+- **Tasks** (doc 284), **Plans** (doc 285, with the listener that drops a deleted task), **Rules** (doc 286),
+  **Memory** (doc 287), **Questions** (doc 288) and **Documents** (doc 289).
 
 - **Actors**: the engine's `Actor` contract and stand-in, and the Actors domain (create).
 - **Inboxes** (doc 282): inboxes, members, messages, readers and uploads, with their pages and MCP tools.
