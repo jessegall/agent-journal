@@ -84,6 +84,18 @@ describe("useLiveConnection", () => {
         shell.unmount();
     });
 
+    it("recovers the page when the connection was lost before its first sign-in finished", () => {
+        const shell = mountShell();
+
+        opened[0].handlers.onLost();
+        expect(closeProtectedView).toHaveBeenCalledOnce();
+        opened[0].handlers.onSubscribed();
+
+        expect(recover).toHaveBeenCalledExactlyOnceWith(window.location.href);
+        expect(reconcileNotifications).toHaveBeenCalledOnce();
+        shell.unmount();
+    });
+
     it("shows a refused channel sign-in and opens the connection again on Retry", () => {
         const shell = mountShell();
 

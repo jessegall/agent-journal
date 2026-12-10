@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Access\Models\User;
+use App\Models\Support\JournalBuilder;
+use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Resolvers\LockedUserReader;
@@ -44,6 +46,17 @@ final class ResolverTest extends TestCase
 
         $reads = array_column(DB::getQueryLog(), 'query');
         $this->assertCount(2, array_filter($reads, self::isLockedRead(...)));
+    }
+
+    public function test_a_resolver_narrowed_after_it_was_read_reads_its_own_records(): void
+    {
+        [, $second] = User::factory()->count(2)->create();
+        $users = UserResolver::manyInScope(static fn (JournalBuilder $query) => $query);
+        $users->resolve();
+
+        $narrowed = $users->byId($second->id)->resolve();
+
+        $this->assertSame([$second->id], $narrowed->pluck('id')->all());
     }
 
     private static function isLockedRead(string $query): bool

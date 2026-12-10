@@ -4,8 +4,9 @@
  * reply that lands after the form is gone changes nothing, and two tabs keep separate attempt ids.
  *
  *   JOURNAL_URL=http://localhost:54700 JOURNAL_EMAIL=ada@example.test JOURNAL_PASSWORD=... \
- *       DEVICE_PAGE_URL=http://localhost:54700/... node --experimental-strip-types tools/device-attempt-walk/walk.ts
- *   DEVICE_PAGE_URL is a page that offers "Sign in with GitHub" because no GitHub account is connected yet.
+ *       DEVICE_PAGE_URL=http://localhost:54700/connections/projects node --experimental-strip-types tools/device-attempt-walk/walk.ts
+ *   DEVICE_PAGE_URL is the Projects page; its Add project dialog offers "Sign in with GitHub" while no GitHub account
+ *   is connected and GITHUB_OAUTH_CLIENT_ID is set.
  */
 import assert from "node:assert/strict";
 import { type Browser, chromium, type Page, type Request, type Route } from "playwright";
@@ -64,6 +65,8 @@ async function stubDevice(
 
 async function openForm(page: Page): Promise<void> {
     await page.goto(devicePage);
+    await page.getByRole("button", { name: "Add project" }).first().click();
+    await page.locator('[data-way="repository"]').first().click();
     await page.locator('[data-option="sign-in"]').click();
     await page.getByText("Waiting for GitHub…").waitFor({ state: "visible" });
 }
@@ -149,6 +152,8 @@ async function walkCancelDuringRetry(browser: Browser, errors: string[]): Promis
 
 /** The address of a link on the page that leads to another page, taken in the app by clicking it. */
 async function leaveByLink(page: Page): Promise<void> {
+    await page.getByRole("button", { name: "Close" }).first().click();
+    await page.locator("[data-add-project-dialog]").waitFor({ state: "detached" });
     const here = new URL(page.url()).pathname;
     const target = await page.evaluate((current) => {
         const links = [...document.querySelectorAll<HTMLAnchorElement>("a[href^='/']")];

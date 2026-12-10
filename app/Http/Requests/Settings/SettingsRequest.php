@@ -14,6 +14,12 @@ final class SettingsRequest extends FormRequest
 {
     use ParsesRouteValue;
 
+    /** The section of the services and their logs. */
+    public const string SERVICES = 'services';
+
+    /** The section of the request log. */
+    public const string REQUEST_LOG = 'request-log';
+
     /**
      * The request of the log the address opens beside the list, when it names one.
      */
@@ -41,6 +47,16 @@ final class SettingsRequest extends FormRequest
         }
 
         return $this->routeText('section');
+    }
+
+    public function isServicesOpen(): bool
+    {
+        return $this->section() === self::SERVICES;
+    }
+
+    public function isRequestLogOpen(): bool
+    {
+        return $this->section() === self::REQUEST_LOG;
     }
 
     /**

@@ -16,6 +16,6 @@ final class OwnerSeeder extends Seeder
 {
     public function run(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new EnsureInstallationOwnerCommand('owner@journal.local', 'password', 'Owner'));
+        $commands->run('installation owner', new EnsureInstallationOwnerCommand('owner@journal.local', 'password', 'Owner'));
     }
 }

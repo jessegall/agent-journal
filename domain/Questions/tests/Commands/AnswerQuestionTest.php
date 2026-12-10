@@ -45,6 +45,16 @@ final class AnswerQuestionTest extends TestCase
         $this->assertNotNull($question->answered_at);
     }
 
+    public function test_the_question_named_is_answered_when_its_inbox_holds_an_earlier_one(): void
+    {
+        $earlier = $this->requested(QuestionType::Open);
+        $named = $this->requested(QuestionType::Choice, ['Postgres', 'SQLite'], 'Engine');
+
+        $this->journal->run(new AnswerQuestionCommand($named->id, 'Postgres'));
+
+        $this->assertSame(['Postgres', null], [$named->refresh()->answer, $earlier->refresh()->answer]);
+    }
+
     public function test_the_asking_agents_running_session_is_notified_of_the_answer_once_it_is_kept(): void
     {
         $question = $this->requested(QuestionType::Open);
@@ -103,11 +113,11 @@ final class AnswerQuestionTest extends TestCase
     /**
      * @param  list<string>  $options
      */
-    private function requested(QuestionType $type, array $options = []): Question
+    private function requested(QuestionType $type, array $options = [], string $name = 'Database'): Question
     {
         return $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->createQuestion(
-                'Database',
+                $name,
                 $this->journal->sharedInboxOf('Owner', 'Planner'),
                 'Planner',
                 'Owner',

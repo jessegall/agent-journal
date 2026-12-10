@@ -2222,7 +2222,7 @@ readonly startAccountId: string | null,
 readonly startAccountLabel: string | null,
 readonly hasStartDefault: boolean,
 };
-export type StartPreflightRefusal ='driver-not-containable' | 'no-host';
+export type StartPreflightRefusal = 'driver-not-containable' | 'no-host';
 export type StartRefusalType = 'model-required' | 'default-unavailable' | 'driver-required' | 'driver-unsupported' | 'account-container-unsupported' | 'capability-unsupported' | 'context-failed' | 'container-unavailable' | 'image-unverified';
 export type StartRemedyType = 'choose-model' | 'choose-driver' | 'choose-account' | 'review-configuration' | 'retry-start' | 'connect-host' | 'start-new-session' | 'choose-session' | 'operator-instruction';
 export type StartUnavailableReason = 'no-account' | 'needs-sign-in' | 'maintenance' | 'chosen-account-missing' | 'chosen-account-changed';

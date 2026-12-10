@@ -22,6 +22,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Data\AgentLogLineData;
 use Domain\Chat\Data\ChatMembersData;
 use Domain\Chat\Data\ConversationHeaderData;
+use Domain\Chat\Http\ChatLiveEventList;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatDebugLinesDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatMembersDataResolver;
@@ -72,19 +73,19 @@ final class NewChatPage extends PageObject
         public readonly LiveProp|ConversationHeaderData $conversation,
         #[DataResolver(
             ChatMembersDataResolver::class,
-            invalidatedBy: [PageData::ChatMembers],
+            invalidatedBy: ChatLiveEventList::CHAT_MEMBERS,
             subjectRequest: ChatRequest::class,
         )]
         public readonly LiveProp|ChatMembersData|null $members,
         #[DataResolver(
             ChatUnreadCountDataResolver::class,
-            invalidatedBy: [PageData::ChatUnread],
+            invalidatedBy: ChatLiveEventList::CHAT_UNREAD,
             subjectRequest: ChatRequest::class,
         )]
         public readonly LiveProp|int|null $unreadCount,
         #[DataResolver(
             ChatRunningCommandDataResolver::class,
-            invalidatedBy: [PageData::ChatCommand],
+            invalidatedBy: ChatLiveEventList::CHAT_COMMAND,
             subjectRequest: ChatRequest::class,
         )]
         public readonly LiveProp|RunningCommandData|null $runningCommand,

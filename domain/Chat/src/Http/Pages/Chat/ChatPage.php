@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RunningCommandData;
-use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
 use App\Http\PagePropertySet;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
@@ -62,19 +61,19 @@ class ChatPage extends PageObject implements ChildPageProvider
         public readonly LiveProp|ConversationHeaderData $conversation,
         #[DataResolver(
             ChatMembersDataResolver::class,
-            invalidatedBy: [PageData::ChatMembers],
+            invalidatedBy: ChatLiveEventList::CHAT_MEMBERS,
             subjectRequest: ChatRequest::class,
         )]
         public readonly LiveProp|ChatMembersData|null $members,
         #[DataResolver(
             ChatUnreadCountDataResolver::class,
-            invalidatedBy: [PageData::ChatUnread],
+            invalidatedBy: ChatLiveEventList::CHAT_UNREAD,
             subjectRequest: ChatRequest::class,
         )]
         public readonly LiveProp|int|null $unreadCount,
         #[DataResolver(
             ChatRunningCommandDataResolver::class,
-            invalidatedBy: [PageData::ChatCommand],
+            invalidatedBy: ChatLiveEventList::CHAT_COMMAND,
             subjectRequest: ChatRequest::class,
         )]
         public readonly LiveProp|RunningCommandData|null $runningCommand,

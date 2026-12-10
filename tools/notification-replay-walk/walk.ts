@@ -1,5 +1,5 @@
 /**
- * Walks bell recovery with history page two merged and a later unseen receipt whose id and version lie above
+ * Walks bell recovery with history page two merged and a later unseen receipt whose sequence and version lie above
  * 9007199254740993: the new head appears once, page two stays, the count is right and Mark all read posts `through`
  * as the exact decimal string. The seeded receipt counter must already be past RECEIPT_ABOVE (default 9007199254740993).
  *
@@ -9,7 +9,7 @@
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { chromium, type Page } from "playwright";
-import { assertCleanConsole, base, ownerPage, partialResponseFor, required } from "../walk-session/session.ts";
+import { assertCleanConsole, base, LiveSocket, ownerPage, partialResponseFor, required } from "../walk-session/session.ts";
 
 const notifyCommand = required("NOTIFY_COMMAND");
 const above = BigInt(process.env.RECEIPT_ABOVE ?? "9007199254740993");
@@ -40,17 +40,17 @@ async function waitForUnread(page: Page, count: number): Promise<void> {
     );
 }
 
-type Head = { title: string; through: string; version: string; id: string };
+type Head = { title: string; through: string; version: string; sequence: string };
 
 /** The newest receipt of a head answer, read from its raw text so a number above 2^53 is not rounded. */
 function headOf(text: string): Head {
     const through = text.match(/"through":"(\d+)"/)?.[1];
     const version = text.match(/"version":"(\d+)"/)?.[1];
-    const id = text.match(/"items":\[\{[^}]*?"id":"(\d+)"/)?.[1];
-    assert.ok(through && version && id, "The head carries its through, version and receipt id as decimal strings.");
+    const sequence = text.match(/"items":\[\{[^}]*?"sequence":(\d+)/)?.[1];
+    assert.ok(through && version && sequence, "The head carries its through, version and newest sequence in full digits.");
     const parsed = JSON.parse(text) as { props: { notificationHead: { items: { title: string }[] } } };
 
-    return { title: parsed.props.notificationHead.items[0].title, through, version, id };
+    return { title: parsed.props.notificationHead.items[0].title, through, version, sequence };
 }
 
 const browser = await chromium.launch();
@@ -58,6 +58,7 @@ const errors: string[] = [];
 
 try {
     const page = await ownerPage(browser, errors);
+    const live = await LiveSocket.follow(page);
     await page.goto(`${base}/`);
     await page.getByRole("button", { name: /^Notifications/ }).first().click();
     await page.getByRole("heading", { name: "Notifications" }).waitFor();
@@ -69,14 +70,14 @@ try {
     assert.ok(merged.length > 0, "History page two is merged into the list.");
     const before = (await unreadOf(page)) ?? 0;
 
-    await page.context().setOffline(true);
+    await live.lose();
     execSync(notifyCommand, { stdio: "inherit" });
     const headAnswer = partialResponseFor(page, "notificationHead");
-    await page.context().setOffline(false);
+    await live.restore();
     const head = headOf(await (await headAnswer).text());
 
     assert.ok(BigInt(head.version) > above, "The new receipt's version is above the largest safe number.");
-    assert.ok(BigInt(head.id) > above, "The new receipt's id is above the largest safe number.");
+    assert.ok(BigInt(head.sequence) > above, "The new receipt's sequence is above the largest safe number.");
     await waitForUnread(page, before + 1);
     assert.equal(await unreadOf(page), before + 1, "The count rises by the one new receipt.");
 

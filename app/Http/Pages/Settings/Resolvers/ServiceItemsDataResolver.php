@@ -22,7 +22,7 @@ final class ServiceItemsDataResolver extends PageDataResolver
 
     protected function resolveValue(): ServicesPageData|null
     {
-        if ($this->settings->section() !== ServiceSummaryDataResolver::SECTION) {
+        if (! $this->settings->isServicesOpen()) {
             return null;
         }
 

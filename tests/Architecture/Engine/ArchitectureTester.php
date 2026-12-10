@@ -62,6 +62,7 @@ use Tests\Architecture\Support\HttpServiceQueryScan;
 use Tests\Architecture\Support\IdOnlyReadScan;
 use Tests\Architecture\Support\ImportedNameScan;
 use Tests\Architecture\Support\InboxOwnershipScan;
+use Tests\Architecture\Support\InertiaHeaderScan;
 use Tests\Architecture\Support\InlineArgumentScan;
 use Tests\Architecture\Support\InterfaceOptionScan;
 use Tests\Architecture\Support\InterfacesDeclared;
@@ -394,6 +395,7 @@ final class ArchitectureTester
         IdPropertyRuleValidator::class,
         ImageInstructionValidator::class,
         InboxOwnershipScan::class,
+        InertiaHeaderScan::class,
         InterfaceLocationValidator::class,
         JournalModelValidator::class,
         JournalReferenceValidator::class,

@@ -73,6 +73,9 @@ async function walkLostReply(
     const card = openCard(page, control(page));
     await card.waitFor({ state: "visible" });
     const answer = await answerOf(card);
+    // Earlier walks leave answered cards with the same answer, so only the answers shown since this send count.
+    const shown = page.locator("p").filter({ hasText: `Answer: ${answer}` });
+    const shownBefore = await shown.count();
     await send(card, answer);
 
     await card.getByText(AWAITING).waitFor({ state: "visible" });
@@ -83,17 +86,17 @@ async function walkLostReply(
     await changeDraft(card);
     assert.equal(sent.length, 1, `${describe}: editing the draft sends nothing either.`);
 
+    const replayed = page.waitForResponse((response) => ANSWER_PATH.test(new URL(response.url()).pathname));
     await card.getByRole("button", { name: "Check result" }).click();
-    await card.getByRole("button", { name: "Check result" }).waitFor({ state: "hidden" });
-    await page.locator("p").filter({ hasText: `Answer: ${answer}` }).first().waitFor({ state: "visible" });
+    await replayed;
+    await shown.nth(shownBefore).waitFor({ state: "visible" });
 
     assert.deepEqual(receiptKeys, [sent[0].key], `${describe}: Check result asks the receipt of the original key.`);
     assert.equal(sent.length, 2, `${describe}: Check result replays the answer once.`);
     assert.equal(sent[1].key, sent[0].key, `${describe}: the replay keeps the Idempotency-Key.`);
     assert.equal(sent[1].body, sent[0].body, `${describe}: the replay keeps the original body, not the edited draft.`);
 
-    const shown = page.locator("p").filter({ hasText: `Answer: ${answer}` });
-    assert.equal(await shown.count(), 1, `${describe}: the answer appears once.`);
+    assert.equal(await shown.count(), shownBefore + 1, `${describe}: the answer appears once.`);
     assert.equal(await page.getByText(AWAITING).count(), 0, `${describe}: the wait notice is gone.`);
     await page.context().close();
 }

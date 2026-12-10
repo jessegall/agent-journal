@@ -3,7 +3,7 @@
  * records console and page errors, and a wait for one Inertia response by address and by prefetch.
  */
 import assert from "node:assert/strict";
-import { type Browser, type Page, type Response } from "playwright";
+import { type Browser, type Page, type Response, type WebSocketRoute } from "playwright";
 
 export const base = process.env.JOURNAL_URL ?? "http://localhost:54700";
 
@@ -63,6 +63,43 @@ export function partialResponseFor(page: Page, prop: string): Promise<Response> 
 
         return response.request().method() === "GET" && only.split(",").includes(prop);
     });
+}
+
+/**
+ * The page's live socket, routed so a walk can lose it: going offline alone leaves an open socket alive.
+ * Follow it before the visit that opens the socket.
+ */
+export class LiveSocket {
+    private readonly sockets: WebSocketRoute[] = [];
+    private readonly page: Page;
+
+    private constructor(page: Page) {
+        this.page = page;
+    }
+
+    static async follow(page: Page): Promise<LiveSocket> {
+        const live = new LiveSocket(page);
+        await page.routeWebSocket(/\/app\//, (socket) => live.keep(socket));
+
+        return live;
+    }
+
+    /** Takes the page offline and closes its open sockets, as a lost network does. */
+    async lose(): Promise<void> {
+        await this.page.context().setOffline(true);
+        const open = this.sockets.splice(0);
+        await Promise.all(open.map((socket) => socket.close()));
+    }
+
+    /** Brings the page online, so its socket connects and subscribes again. */
+    async restore(): Promise<void> {
+        await this.page.context().setOffline(false);
+    }
+
+    private keep(socket: WebSocketRoute): void {
+        socket.connectToServer();
+        this.sockets.push(socket);
+    }
 }
 
 /** Fails the walk when any scenario left an error in the console. */

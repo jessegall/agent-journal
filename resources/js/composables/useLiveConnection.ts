@@ -27,17 +27,21 @@ export class LiveConnectionState {
 
     private hasSubscribed = false;
 
+    private isClosedByLoss = false;
+
     /**
-     * The channel is signed in to; whether it was signed in to before, so this is a reconnect.
+     * The channel is signed in to; whether the page must be read again: on a reconnect, or after a loss that closed
+     * the view before the first sign-in finished.
      */
     subscribed(): boolean {
         this.generation.value++;
         this.stage.value = "subscribed";
 
-        const isReconnect = this.hasSubscribed;
+        const needsRecovery = this.hasSubscribed || this.isClosedByLoss;
         this.hasSubscribed = true;
+        this.isClosedByLoss = false;
 
-        return isReconnect;
+        return needsRecovery;
     }
 
     /**
@@ -45,6 +49,7 @@ export class LiveConnectionState {
      */
     lost(): void {
         this.stage.value = "connecting";
+        this.isClosedByLoss = true;
         closeProtectedView();
     }
 
@@ -58,6 +63,7 @@ export class LiveConnectionState {
 
     changeViewer(): void {
         this.hasSubscribed = false;
+        this.isClosedByLoss = false;
         this.restart();
     }
 }
@@ -109,10 +115,10 @@ export function useLiveConnection(): void {
             onInboxAccessEnded: whileCurrent(notifyInboxAccessEnded),
             onRunningCommand: whileCurrent(notifyRunningCommand),
             onSubscribed: whileCurrent(() => {
-                const isReconnect = state.subscribed();
+                const needsRecovery = state.subscribed();
                 followNotificationsConnection();
 
-                if (isReconnect) {
+                if (needsRecovery) {
                     recover(window.location.href);
                     reconcileNotifications();
                 }

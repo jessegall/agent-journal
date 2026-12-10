@@ -8,6 +8,8 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
+use PhpParser\Node\Param;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\Process;
@@ -37,6 +39,9 @@ final class PageSelectionScan implements DependentFileScan
 
     public const string UNRESOLVED = 'unresolved selection';
 
+    /** The page a file the app shell mounts reads on: every one. */
+    private const string EVERY_PAGE = '*';
+
     private const string SCANNER = 'tools/refactoring/page-selections.ts';
 
     private const string ANALYSIS = 'tools/refactoring/pageSelections.ts';
@@ -46,7 +51,15 @@ final class PageSelectionScan implements DependentFileScan
 
     private PageDeclarationIndex $index;
 
-    /** @var array<string, array{selections: list<array<string, mixed>>, unresolved: list<array<string, mixed>>, reads: array<string, list<string>>, pages: list<string>}> */
+    /**
+     * @var array<string, array{
+     *     selections: list<array<string, mixed>>,
+     *     unresolved: list<array<string, mixed>>,
+     *     provided: list<array{key: string, keys: list<string>, keyFamilies: list<string>, pages: list<string>}>,
+     *     reads: array<string, list<string>>,
+     *     pages: list<string>,
+     * }>
+     */
     private array $frontend;
 
     /** @var array<string, list<string>> */
@@ -54,6 +67,9 @@ final class PageSelectionScan implements DependentFileScan
 
     /** @var array<string, list<string>>|null */
     private array|null $findings = null;
+
+    /** @var array<string, list<array{keys: list<string>, keyFamilies: list<string>, pages: list<string>}>> */
+    private array $provided = [];
 
     /**
      * @param  list<string>  $files  the frontend files judged
@@ -68,7 +84,8 @@ final class PageSelectionScan implements DependentFileScan
      */
     public static function sources(): array
     {
-        $scripts = Finder::create()->files()->in([resource_path('js'), ...DomainFileReader::domainFolders('resources/js')])
+        $scripts = Finder::create()->files()
+            ->in([resource_path('js'), ...DomainFileReader::domainFolders('resources/js')])
             ->name(['*.ts', '*.vue'])
             ->notName(['*.test.ts', '*.spec.ts', '*.d.ts'])
             ->exclude(['generated', 'routes', 'actions', 'wayfinder', 'testing']);
@@ -120,6 +137,7 @@ final class PageSelectionScan implements DependentFileScan
         $this->index = new PageDeclarationIndex($this->backend);
         $this->frontend = $this->scanFrontend();
         $readsByPage = $this->readsByPage();
+        $this->provided = $this->providedByKey();
         $this->findings = [];
 
         foreach ($this->files as $path) {
@@ -165,6 +183,18 @@ final class PageSelectionScan implements DependentFileScan
         $line = $selection['line'];
         $pages = $selection['pages'];
         $found = [];
+        [$injectedKeys, $injectedFamilies, $providerPages] = $this->providedTo($selection);
+        $declaringPages = array_values(array_unique([...$pages, ...$providerPages]));
+        $selection['keys'] = array_values(array_unique([...$selection['keys'], ...$injectedKeys]));
+        $selection['keyFamilies'] = array_values(array_unique([...$selection['keyFamilies'], ...$injectedFamilies]));
+
+        foreach ($selection['dataFields'] as $typedField) {
+            $written = $this->index->dataFieldAt($typedField);
+
+            if ($written === null) {
+                $found[] = "{$line}\t".self::UNKNOWN_KEY.": no server Data field {$typedField} holds prop names";
+            }
+        }
 
         foreach ($selection['keyFamilies'] as $family) {
             if ($this->index->familyAt($family) === null) {
@@ -174,7 +204,7 @@ final class PageSelectionScan implements DependentFileScan
 
         foreach ($selection['keys'] as $key) {
             $root = explode('.', $key)[0];
-            $declared = $this->index->rootsNamed($root, $pages);
+            $declared = $this->index->rootsNamed($root, $declaringPages);
 
             if ($declared === []) {
                 $found[] = "{$line}\t".self::UNKNOWN_KEY.": no page declares {$root}";
@@ -182,7 +212,8 @@ final class PageSelectionScan implements DependentFileScan
                 continue;
             }
 
-            $this->linked[$path] = [...($this->linked[$path] ?? []), ...array_map(fn (PageRoot $root) => $root->file, $declared)];
+            $declaringFiles = array_map(fn (PageRoot $root) => $root->file, $declared);
+            $this->linked[$path] = [...($this->linked[$path] ?? []), ...$declaringFiles];
 
             if (in_array($selection['trigger'], self::READ_TRIGGERS, true)) {
                 continue;
@@ -202,12 +233,45 @@ final class PageSelectionScan implements DependentFileScan
                 ...$this->treeFindings($path, $line, $declared[0], $reads[$root] ?? []),
             ];
 
-            if (count($selection['keys']) > 1 && ! $this->isReadOnPages($root, $pages, $readsByPage)) {
+            $alongside = $this->index->pagesAlongside($declaringPages);
+
+            if (count($selection['keys']) > 1 && ! $this->isReadOnPages($root, $alongside, $readsByPage)) {
                 $found[] = "{$line}\t".self::EXCESS_SELECTION.": {$root} ({$declared[0]->location()})";
             }
         }
 
         return $found;
+    }
+
+    /**
+     * The names the provide calls on the selection's pages give under the keys it injects, such as a host's prop, with
+     * the pages those providers serve: a record's show lists the props of every tab it draws.
+     *
+     * @param  array<string, mixed>  $selection
+     * @return array{list<string>, list<string>, list<string>}
+     */
+    private function providedTo(array $selection): array
+    {
+        $pages = $this->index->pagesAlongside($selection['pages']);
+        $keys = [];
+        $families = [];
+        $providerPages = [];
+
+        foreach ($selection['injected'] as $key) {
+            foreach ($this->provided[$key] ?? [] as $provider) {
+                $served = $this->index->pagesAlongside($provider['pages']);
+
+                if (array_intersect($served, $pages) === []) {
+                    continue;
+                }
+
+                $keys = [...$keys, ...$provider['keys']];
+                $families = [...$families, ...$provider['keyFamilies']];
+                $providerPages = [...$providerPages, ...$served];
+            }
+        }
+
+        return [$keys, $families, $providerPages];
     }
 
     /**
@@ -255,7 +319,8 @@ final class PageSelectionScan implements DependentFileScan
     private static function namesIn(string $file): array
     {
         $parsed = ParsedFile::fromCode($file, (string) file_get_contents($file));
-        $names = array_map(fn (Name $name) => $name->toString(), NodeIndex::findInstanceOf($parsed->statements, Name::class));
+        $nodes = NodeIndex::findInstanceOf($parsed->statements, Name::class);
+        $names = array_map(fn (Name $name) => $name->toString(), $nodes);
 
         return array_values(array_unique($names));
     }
@@ -302,11 +367,27 @@ final class PageSelectionScan implements DependentFileScan
             $isNested = $type instanceof Name || ($type instanceof Identifier && $type->toString() === 'array');
 
             if ($isNested && $param->var instanceof Variable && is_string($param->var->name)) {
-                $fields[$param->var->name] = $param->getStartLine();
+                $fields[self::sentNameOf($param) ?? $param->var->name] = $param->getStartLine();
             }
         }
 
         return $fields;
+    }
+
+    /** The name a #[MapName('items')] field travels under to the page. */
+    private static function sentNameOf(Param $param): string|null
+    {
+        foreach ($param->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $name = $attribute->name->getLast() === 'MapName' ? ($attribute->args[0]->value ?? null) : null;
+
+                if ($name instanceof String_) {
+                    return $name->value;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -315,13 +396,31 @@ final class PageSelectionScan implements DependentFileScan
      */
     private function isReadOnPages(string $root, array $pages, array $readsByPage): bool
     {
-        foreach ($pages as $page) {
+        foreach ([...$pages, self::EVERY_PAGE] as $page) {
             if (isset($readsByPage[$page][$root])) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * What every file provides to the components under it, by the provide key.
+     *
+     * @return array<string, list<array{keys: list<string>, keyFamilies: list<string>, pages: list<string>}>>
+     */
+    private function providedByKey(): array
+    {
+        $byKey = [];
+
+        foreach ($this->frontend as $report) {
+            foreach ($report['provided'] as $provided) {
+                $byKey[$provided['key']][] = $provided;
+            }
+        }
+
+        return $byKey;
     }
 
     /**
@@ -342,7 +441,15 @@ final class PageSelectionScan implements DependentFileScan
         return $byPage;
     }
 
-    /** @return array<string, array{selections: list<array<string, mixed>>, unresolved: list<array<string, mixed>>, reads: array<string, list<string>>, pages: list<string>}> */
+    /**
+     * @return array<string, array{
+     *     selections: list<array<string, mixed>>,
+     *     unresolved: list<array<string, mixed>>,
+     *     provided: list<array{key: string, keys: list<string>, keyFamilies: list<string>, pages: list<string>}>,
+     *     reads: array<string, list<string>>,
+     *     pages: list<string>,
+     * }>
+     */
     private function scanFrontend(): array
     {
         $process = new Process(['node', '--experimental-strip-types', self::SCANNER, '--stdin'], base_path());

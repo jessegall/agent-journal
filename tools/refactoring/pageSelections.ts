@@ -12,27 +12,69 @@ export type Selection = {
     trigger: string;
     keys: string[];
     keyFamilies: string[];
+    /** Names a server Data field holds, as Type.field; *.field when the server value's type is not written. */
+    dataFields: string[];
+    /** The provide keys whose provided names the selection reads, as file#constant. */
+    injected: string[];
     isExcept: boolean;
     destination: string | null;
     pages: string[];
 };
 export type UnresolvedSelection = { line: number; trigger: string; reason: string };
+/** The names a file provides to the components under it, by the provide key they are provided under. */
+export type ProvidedNames = { key: string; keys: string[]; keyFamilies: string[]; pages: string[] };
 /** The fields a file reads of each prop it shows; "*" when it uses the whole value. */
 export type PropReads = Record<string, string[]>;
-export type FileSelections = { selections: Selection[]; unresolved: UnresolvedSelection[]; reads: PropReads; pages: string[] };
+export type FileSelections = {
+    selections: Selection[];
+    unresolved: UnresolvedSelection[];
+    provided: ProvidedNames[];
+    reads: PropReads;
+    pages: string[];
+};
 export type Alias = [prefix: string, folder: string];
 
 /** The pages a component mounted by the app shell reaches: all of them. */
 export const EVERY_PAGE = "*";
 
-type KeySet = { keys: Set<string>; families: Set<string>; unresolved: string[]; forwarded: Set<string> };
-type Found = { line: number; trigger: string; selected: KeySet; isExcept: boolean; destination: string | null };
+type KeySet = {
+    keys: Set<string>;
+    families: Set<string>;
+    fields: Set<string>;
+    injected: Set<string>;
+    unresolved: string[];
+    forwarded: Set<string>;
+};
+/** One selection; isAnswerRead when its success callback reads the props it asked for off the answer. */
+type Found = {
+    line: number;
+    trigger: string;
+    selected: KeySet;
+    isExcept: boolean;
+    destination: string | null;
+    isAnswerRead?: boolean;
+};
 type Imported = { path: string | null; module: string; name: string };
 type Importers = { imported: Set<string>; registered: Set<string> };
-type Wrapper = { name: string; params: string[] };
+type Wrapper = { name: string; params: string[]; defaults: Map<string, ts.Expression> };
+/** One selection a wrapper function makes from one of its parameters, or from a field of it. */
+type WrapperUse = {
+    index: number;
+    field: string | null;
+    trigger: string;
+    isExcept: boolean;
+    fallback: { value: ts.Expression; module: Module } | null;
+};
 /** A local holding a prop through useProp, and how many .value reads stand between the local and the prop in a script. */
 type PropBinding = { key: string; valueSteps: number };
-type Scope = { module: Module; modules: Map<string, Module>; params: string[]; wrapper: Wrapper | null };
+type Scope = {
+    module: Module;
+    modules: Map<string, Module>;
+    params: string[];
+    paramTypes: Map<string, string>;
+    /** The named functions around the selection, innermost last. */
+    wrappers: Wrapper[];
+};
 type TemplateNode = {
     type: number;
     tag?: string;
@@ -56,24 +98,36 @@ type Module = {
     imports: Map<string, Imported>;
     reexports: Map<string, Imported>;
     constants: Map<string, ts.Expression>;
+    functions: Map<string, ts.FunctionDeclaration>;
+    typeAliases: Map<string, ts.TypeNode>;
+    injectors: Map<string, string>;
     pushes: Map<string, ts.Expression[]>;
     props: Set<string>;
+    propTypes: Map<string, string>;
     propsObjects: Set<string>;
     propBindings: Map<string, PropBinding>;
     reads: Map<string, Set<string>>;
     routerNames: Set<string>;
     routerMethods: Map<string, string>;
     found: Found[];
+    provided: { key: string; selected: KeySet }[];
     forwardedProps: Map<string, boolean>;
-    wrapperFunctions: Map<string, number>;
+    wrapperFunctions: Map<string, WrapperUse[]>;
 };
 
 const ROUTER_METHODS = new Set(["reload", "visit", "get"]);
 const DATA_COMPONENTS = new Set(["InfiniteScroll", "WhenVisible", "Deferred"]);
 const VALUE_WRAPPERS = new Set(["computed", "ref", "shallowRef", "toValue", "unref", "readonly"]);
+/** Array methods whose callback's return is what the call holds, or whose callback reads one element. */
+const MAPPING_METHODS = new Set(["map", "flatMap"]);
+const ELEMENT_METHODS = new Set(["map", "flatMap", "find", "filter", "some", "every", "forEach"]);
 const PAGE_FILE = /(?:^|\/)resources\/js\/(?:[^/]+\/)?pages\/(.+)\.vue$/;
 const ROUTE_MODULE = /^(?:@generated\/routes|@\/routes|@\/actions)\/(.+)$/;
+const GENERATED_TYPES = /^@\/?generated\/types(?:\/|$)/;
 const APP_ENTRY = /(?:^|\/)resources\/js\/app\.ts$/;
+const RELOAD_OPTIONS = "ReloadOptions";
+const PICKS_RELOAD_OPTIONS = /Pick<\s*ReloadOptions\b/;
+const PROVIDE_TRIGGER = "provide:";
 const WRAPPER_ROUNDS = 6;
 const GLOB_EDGE = "glob";
 
@@ -100,10 +154,11 @@ export function aliasesOf(tsconfig: { compilerOptions: { paths: Record<string, s
 }
 
 function countWrappers(modules: Map<string, Module>): number {
-    return [...modules.values()].reduce(
-        (count, module) => count + module.forwardedProps.size + module.wrapperFunctions.size,
-        0,
-    );
+    return [...modules.values()].reduce((count, module) => {
+        const uses = [...module.wrapperFunctions.values()].reduce((sum, list) => sum + list.length, 0);
+
+        return count + module.forwardedProps.size + uses;
+    }, 0);
 }
 
 function moduleOf(path: string, code: string, sources: Record<string, string>, aliases: Alias[]): Module {
@@ -114,14 +169,19 @@ function moduleOf(path: string, code: string, sources: Record<string, string>, a
         imports: new Map(),
         reexports: new Map(),
         constants: new Map(),
+        functions: new Map(),
+        typeAliases: new Map(),
+        injectors: new Map(),
         pushes: new Map(),
         props: new Set(),
+        propTypes: new Map(),
         propsObjects: new Set(),
         propBindings: new Map(),
         reads: new Map(),
         routerNames: new Set(),
         routerMethods: new Map(),
         found: [],
+        provided: [],
         forwardedProps: new Map(),
         wrapperFunctions: new Map(),
     };
@@ -146,6 +206,8 @@ function moduleOf(path: string, code: string, sources: Record<string, string>, a
 function collectDeclarations(module: Module, source: ts.SourceFile, sources: Record<string, string>, aliases: Alias[]) {
     for (const statement of source.statements) {
         if (ts.isExportDeclaration(statement)) collectReexports(module, statement, sources, aliases);
+        if (ts.isTypeAliasDeclaration(statement)) module.typeAliases.set(statement.name.text, statement.type);
+        if (ts.isFunctionDeclaration(statement) && statement.name) declareFunction(module, statement, statement.name.text);
         if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
         const specifier = statement.moduleSpecifier.text;
         const path = resolveImport(module.path, specifier, sources, aliases);
@@ -171,6 +233,17 @@ function collectDeclarations(module: Module, source: ts.SourceFile, sources: Rec
         if (ts.isCallExpression(node)) collectPush(module, node);
         ts.forEachChild(node, declare);
     });
+}
+
+/** A function of the file by name; one that only returns an inject() reads the names provided under its key. */
+function declareFunction(module: Module, node: ts.FunctionDeclaration, name: string): void {
+    module.functions.set(name, node);
+    const returned = node.body?.statements.find(ts.isReturnStatement)?.expression;
+    const call = returned === undefined ? undefined : unwrap(returned);
+    if (call === undefined || !ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) return;
+    if (call.expression.text !== "inject" || call.arguments[0] === undefined) return;
+    const key = call.arguments[0];
+    if (ts.isIdentifier(key)) module.injectors.set(name, `${module.path}#${key.text}`);
 }
 
 /** A barrel's export from another file: kept as an import edge, and by its exported name to follow it. */
@@ -204,6 +277,13 @@ function definitionOf(imported: Imported | undefined, modules: Map<string, Modul
     }
 
     return null;
+}
+
+/** The module and name a name of this module stands for: its own declaration, or the one its import ends at. */
+function declarationOf(name: string, module: Module, modules: Map<string, Module>): [Module, string] {
+    const imported = module.imports.get(name);
+
+    return imported === undefined ? [module, name] : (definitionOf(imported, modules) ?? [module, name]);
 }
 
 /** only.push("problemConsole"): what a list built step by step can hold. */
@@ -284,11 +364,54 @@ function usedPropOf(expression: ts.Expression): string | null {
  */
 function collectReads(module: Module, node: ts.Node, unwrappedSteps: number): void {
     const read = readOf(module, node, unwrappedSteps);
-    if (read !== null) {
-        const fields = module.reads.get(read.key) ?? new Set<string>();
-        module.reads.set(read.key, fields.add(fieldAfter(read.value)));
+    if (read !== null) addRead(module, read.key, fieldAfter(read.value));
+    if (ts.isElementAccessExpression(node) && isPropsOwner(module, node.expression)) {
+        namesOfIndex(node.argumentExpression).forEach((key) => addRead(module, key, fieldAfter(node)));
+    }
+    const isUnpacked = ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name) && node.initializer;
+    if (isUnpacked && isPropsOwner(module, node.initializer) && ts.isObjectBindingPattern(node.name)) {
+        node.name.elements.forEach((element) => addRead(module, (element.propertyName ?? element.name).getText(), "*"));
     }
     ts.forEachChild(node, (child) => collectReads(module, child, unwrappedSteps));
+}
+
+function isPropsOwner(module: Module, owner: ts.Expression): boolean {
+    const isPropsObject = ts.isIdentifier(owner) && module.propsObjects.has(owner.text);
+
+    return isPropsObject || (ts.isPropertyAccessExpression(owner) && owner.name.text === "props");
+}
+
+/**
+ * The prop names an index can hold: a string, or a parameter typed as a few of them, such as
+ * page.props[name] with name: "problemConsole" | "problemHistory".
+ */
+function namesOfIndex(index: ts.Expression): string[] {
+    if (ts.isStringLiteral(index)) return [index.text];
+    if (!ts.isIdentifier(index)) return [];
+    const parameter = parameterNamed(index);
+    const type = parameter?.type;
+    const literals = type === undefined ? [] : ts.isUnionTypeNode(type) ? [...type.types] : [type];
+
+    return literals.flatMap((literal) =>
+        ts.isLiteralTypeNode(literal) && ts.isStringLiteral(literal.literal) ? [literal.literal.text] : [],
+    );
+}
+
+/** The parameter of an enclosing function an identifier names. */
+function parameterNamed(name: ts.Identifier): ts.ParameterDeclaration | undefined {
+    for (let node: ts.Node | undefined = name.parent; node !== undefined; node = node.parent) {
+        const parameter = ts.isFunctionLike(node)
+            ? node.parameters.find((candidate) => candidate.name.getText() === name.text)
+            : undefined;
+        if (parameter !== undefined) return parameter;
+    }
+
+    return undefined;
+}
+
+function addRead(module: Module, key: string, field: string): void {
+    const fields = module.reads.get(key) ?? new Set<string>();
+    module.reads.set(key, fields.add(field));
 }
 
 function readOf(module: Module, node: ts.Node, unwrappedSteps: number): { key: string; value: ts.Expression } | null {
@@ -339,21 +462,43 @@ function declareProps(module: Module, call: ts.CallExpression): void {
     if (!ts.isIdentifier(call.expression) || call.expression.text !== "defineProps") return;
     const declared = call.typeArguments?.[0] ?? call.arguments[0];
     if (declared === undefined) return;
-    const members = ts.isTypeLiteralNode(declared)
-        ? declared.members
-        : ts.isObjectLiteralExpression(declared)
-          ? declared.properties
-          : ts.isArrayLiteralExpression(declared)
-            ? []
-            : [];
-    for (const member of members) {
-        if (member.name && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))) {
+    const parts = ts.isIntersectionTypeNode(declared) ? [...declared.types] : [declared];
+    for (const part of parts) {
+        const members = ts.isTypeLiteralNode(part) ? part.members : ts.isObjectLiteralExpression(part) ? part.properties : [];
+        for (const member of members) {
+            if (!member.name || !(ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))) continue;
             module.props.add(member.name.text);
+            const type = ts.isPropertySignature(member) ? typeNameOf(member.type) : null;
+            if (type !== null) module.propTypes.set(member.name.text, type);
         }
+        pickedNamesOf(part).forEach((name) => module.props.add(name));
     }
     if (ts.isArrayLiteralExpression(declared)) {
         declared.elements.filter(ts.isStringLiteral).forEach((element) => module.props.add(element.text));
     }
+}
+
+/** The prop names a Pick of a page type keeps: graph and target for Pick<PlanGraphPage, "graph" | "target">. */
+function pickedNamesOf(part: ts.Node): string[] {
+    const isPick = ts.isTypeReferenceNode(part) && ts.isIdentifier(part.typeName) && part.typeName.text === "Pick";
+    const picked = isPick ? part.typeArguments?.[1] : undefined;
+    if (picked === undefined) return [];
+    const names = ts.isUnionTypeNode(picked) ? [...picked.types] : [picked];
+
+    return names.flatMap((name) =>
+        ts.isLiteralTypeNode(name) && ts.isStringLiteral(name.literal) ? [name.literal.text] : [],
+    );
+}
+
+/** The named type a declaration holds, past null, undefined and an array: ChatScrollScopeData for `X | null`. */
+function typeNameOf(type: ts.TypeNode | undefined): string | null {
+    if (type === undefined) return null;
+    if (ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName)) return type.typeName.text;
+    if (ts.isArrayTypeNode(type)) return typeNameOf(type.elementType);
+    if (!ts.isUnionTypeNode(type)) return null;
+    const named = type.types.map(typeNameOf).filter((name): name is string => name !== null);
+
+    return named.length === 1 ? named[0] : null;
 }
 
 function resolveImport(from: string, specifier: string, sources: Record<string, string>, aliases: Alias[]): string | null {
@@ -371,34 +516,78 @@ function resolveImport(from: string, specifier: string, sources: Record<string, 
 
 function inspect(module: Module, modules: Map<string, Module>): void {
     module.found = [];
-    const scope: Scope = { module, modules, params: [], wrapper: null };
+    module.provided = [];
+    const scope = wrapperScope(module, modules);
     module.scripts.forEach(({ source, offset }) => inspectNode(source, scope, modules, source, offset));
     module.reads = new Map();
     module.scripts.forEach(({ source }) => collectReads(module, source, 0));
     module.template.forEach((node) => inspectElement(node, module, modules));
+    // A registered or answered prop counts as read whole only where no field of it is read already.
+    module.found.filter((found) => found.trigger === "useProp" || found.isAnswerRead).forEach((found) => {
+        [...found.selected.keys].filter((key) => !module.reads.has(key)).forEach((key) => addRead(module, key, "*"));
+    });
 }
 
 function inspectNode(node: ts.Node, scope: Scope, modules: Map<string, Module>, source: ts.SourceFile, offset: number) {
     const inner = ts.isFunctionLike(node) ? functionScopeOf(node, scope) : scope;
     if (ts.isCallExpression(node)) {
         const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1 + offset;
-        const found = selectionOfCall(node, inner, modules, line);
-        if (found !== null) record(scope.module, found, inner);
+        selectionsOfCall(node, inner, modules, line).forEach((found) => record(scope.module, found, inner));
     }
     ts.forEachChild(node, (child) => inspectNode(child, inner, modules, source, offset));
 }
 
-/** A function sees its own parameters and those around it; a named one becomes the wrapper its selections forward. */
+/**
+ * A function sees its own parameters and those around it, with their written types; a named one becomes the wrapper
+ * its selections forward. A callback of an array method reads one element of the array it is called on.
+ */
 function functionScopeOf(node: ts.SignatureDeclaration, scope: Scope): Scope {
     const params = node.parameters.map((parameter) => parameter.name.getText());
+    const paramTypes = new Map(scope.paramTypes);
+    const defaults = new Map<string, ts.Expression>();
+    for (const parameter of node.parameters) {
+        const name = parameter.name.getText();
+        const type = typeNameOf(parameter.type) ?? elementTypeOf(node, scope);
+        if (type !== null) paramTypes.set(name, type);
+        if (parameter.initializer) defaults.set(name, parameter.initializer);
+    }
+    typedLocalsOf(node).forEach((type, local) => paramTypes.set(local, type));
     const name = functionNameOf(node);
 
     return {
         module: scope.module,
         modules: scope.modules,
         params: [...scope.params, ...params],
-        wrapper: name === null ? scope.wrapper : { name, params },
+        paramTypes,
+        wrappers: name === null ? scope.wrappers : [...scope.wrappers, { name, params, defaults }],
     };
+}
+
+/** The locals a function declares with a written type, such as const scope: ChatScrollScopeData | undefined = …. */
+function typedLocalsOf(node: ts.SignatureDeclaration): Map<string, string> {
+    const locals = new Map<string, string>();
+    const body = ts.isFunctionLike(node) && "body" in node ? (node.body as ts.Node | undefined) : undefined;
+    if (body === undefined) return locals;
+    ts.forEachChild(body, function visit(child: ts.Node): void {
+        if (ts.isFunctionLike(child)) return;
+        const type = ts.isVariableDeclaration(child) ? typeNameOf(child.type) : null;
+        if (type !== null && ts.isVariableDeclaration(child) && ts.isIdentifier(child.name)) {
+            locals.set(child.name.text, type);
+        }
+        ts.forEachChild(child, visit);
+    });
+
+    return locals;
+}
+
+/** The element type of the array an array method's callback is called on: ChatRead for reads.flatMap((read) => …). */
+function elementTypeOf(node: ts.SignatureDeclaration, scope: Scope): string | null {
+    const call = node.parent;
+    if (!call || !ts.isCallExpression(call) || call.arguments[0] !== node) return null;
+    const callee = call.expression;
+    if (!ts.isPropertyAccessExpression(callee) || !ELEMENT_METHODS.has(callee.name.text)) return null;
+
+    return ts.isIdentifier(callee.expression) ? (scope.paramTypes.get(callee.expression.text) ?? null) : null;
 }
 
 function functionNameOf(node: ts.SignatureDeclaration): string | null {
@@ -408,54 +597,102 @@ function functionNameOf(node: ts.SignatureDeclaration): string | null {
     return parent && ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name) ? parent.name.text : null;
 }
 
-/** Keeps a selection; one whose names come from a parameter or a prop makes its function or component a wrapper. */
+/**
+ * Keeps a selection; one whose names come from a parameter, or a field of one, makes its function a wrapper, and one
+ * whose names come from a prop makes its component one. A provide() keeps what it provides apart.
+ */
 function record(module: Module, found: Found, scope: Scope): void {
-    const forwarded = [...found.selected.forwarded];
-    const wrapper = scope.wrapper;
-    const param = forwarded.find((name) => wrapper?.params.includes(name));
-    if (param !== undefined && wrapper !== null) {
-        module.wrapperFunctions.set(wrapper.name, wrapper.params.indexOf(param));
-
-        return;
+    let isForwarded = false;
+    for (const name of [...found.selected.forwarded]) {
+        const [param, field = null] = name.split(".");
+        const wrapper = scope.wrappers.findLast((candidate) => candidate.params.includes(param));
+        if (wrapper === undefined) continue;
+        const value = wrapper.defaults.get(param);
+        const fallback = value === undefined ? null : { value, module };
+        const use = { index: wrapper.params.indexOf(param), field, trigger: found.trigger, isExcept: found.isExcept, fallback };
+        const known = module.wrapperFunctions.get(wrapper.name) ?? [];
+        if (!known.some((other) => sameUse(use, other))) module.wrapperFunctions.set(wrapper.name, [...known, use]);
+        found.selected.forwarded.delete(name);
+        isForwarded = true;
     }
-    const prop = forwarded.find((name) => module.props.has(name));
+    const prop = [...found.selected.forwarded].find((name) => module.props.has(name));
     if (prop !== undefined) {
         module.forwardedProps.set(prop, found.isExcept);
+        found.selected.forwarded.delete(prop);
+        isForwarded = true;
+    }
+    if (isForwarded && isEmpty(found.selected)) return;
+    if (found.trigger.startsWith(PROVIDE_TRIGGER)) {
+        module.provided.push({ key: found.trigger.slice(PROVIDE_TRIGGER.length), selected: found.selected });
 
         return;
     }
     module.found.push(found);
 }
 
-function selectionOfCall(call: ts.CallExpression, scope: Scope, modules: Map<string, Module>, line: number): Found | null {
+function sameUse(first: WrapperUse, second: WrapperUse): boolean {
+    return first.index === second.index && first.field === second.field && first.trigger === second.trigger;
+}
+
+function isEmpty(set: KeySet): boolean {
+    const sizes = [set.keys, set.families, set.fields, set.injected, set.forwarded].map((part) => part.size);
+
+    return sizes.every((size) => size === 0) && set.unresolved.length === 0;
+}
+
+function selectionsOfCall(call: ts.CallExpression, scope: Scope, modules: Map<string, Module>, line: number): Found[] {
     const module = scope.module;
     const callee = call.expression;
     const method = routerMethodOf(callee, module);
     if (method !== null) {
         const options = call.arguments[{ reload: 0, visit: 1, get: 2 }[method] ?? 0];
         const destination = method === "reload" ? null : destinationOf(call.arguments[0], module);
+        const found = options === undefined ? null : optionSelection(options, scope, `router.${method}`, line, destination);
 
-        return options === undefined ? null : optionSelection(options, scope, `router.${method}`, line, destination);
+        return found === null ? [] : [found];
     }
-    if (!ts.isIdentifier(callee)) return null;
+    if (isReloadFunction(callee, scope) && call.arguments[0]) {
+        const found = optionSelection(call.arguments[0], scope, `${callee.getText()}()`, line, null);
+
+        return found === null ? [] : [found];
+    }
+    if (!ts.isIdentifier(callee)) return [];
     const imported = module.imports.get(callee.text);
     const exported = imported?.name ?? callee.text;
+    const named = (trigger: string, selected: KeySet): Found[] => [
+        { line, trigger, selected, isExcept: false, destination: null },
+    ];
     if (imported?.module === "@inertiajs/vue3" && exported === "usePoll" && call.arguments[1]) {
-        return optionSelection(call.arguments[1], scope, "usePoll", line, null);
-    }
-    if (exported === "useProp" && call.arguments[0]) {
-        return { line, trigger: "useProp", selected: keysOf(call.arguments[0], scope), isExcept: false, destination: null };
-    }
-    if (exported === "usePanelVisit" && call.arguments[0]) {
-        return { line, trigger: "usePanelVisit", selected: keysOf(call.arguments[0], scope), isExcept: false, destination: null };
-    }
-    if (exported === "useOccurrence" && call.arguments[0]) {
-        return { line, trigger: "useOccurrence", selected: familiesOf(keysOf(call.arguments[0], scope)), isExcept: false, destination: null };
-    }
-    const index = wrapperIndexOf(callee.text, module, modules);
-    if (index === null || call.arguments[index] === undefined) return null;
+        const found = optionSelection(call.arguments[1], scope, "usePoll", line, null);
 
-    return { line, trigger: `${callee.text}()`, selected: keysOf(call.arguments[index], scope), isExcept: false, destination: null };
+        return found === null ? [] : [found];
+    }
+    if (exported === "useProp" && call.arguments[0]) return named("useProp", keysOf(call.arguments[0], scope));
+    if (exported === "usePanelVisit" && call.arguments[0]) return named("usePanelVisit", keysOf(call.arguments[0], scope));
+    if (exported === "useOccurrence" && call.arguments[0]) {
+        return named("useOccurrence", familiesOf(keysOf(call.arguments[0], scope)));
+    }
+    if (exported === "provide" && imported?.module === "vue" && call.arguments[1] && ts.isIdentifier(call.arguments[0])) {
+        const [owner, key] = declarationOf(call.arguments[0].text, module, modules);
+
+        return named(`${PROVIDE_TRIGGER}${owner.path}#${key}`, keysOf(call.arguments[1], scope));
+    }
+
+    return wrapperUsesOf(callee.text, module, modules).flatMap((use): Found[] => {
+        const argument = call.arguments[use.index];
+        const value = argument ?? use.fallback?.value;
+        if (value === undefined) return [];
+        const valueScope = argument === undefined && use.fallback ? wrapperScope(use.fallback.module, modules) : scope;
+        const selected = use.field === null ? keysOf(value, valueScope) : keysOfField(value, use.field, valueScope);
+        const isKept = use.trigger === "useProp" || use.trigger.startsWith(PROVIDE_TRIGGER);
+        const trigger = isKept ? use.trigger : `${callee.text}()`;
+
+        return [{ line, trigger, selected, isExcept: use.isExcept, destination: null }];
+    });
+}
+
+function wrapperScope(module: Module, modules: Map<string, Module>): Scope {
+    return { module, modules, params: [], paramTypes: new Map(), wrappers: [] };
 }
 
 function routerMethodOf(callee: ts.Expression, module: Module): string | null {
@@ -465,11 +702,51 @@ function routerMethodOf(callee: ts.Expression, module: Module): string | null {
     return module.routerNames.has(callee.expression.text) && ROUTER_METHODS.has(callee.name.text) ? callee.name.text : null;
 }
 
-function wrapperIndexOf(name: string, module: Module, modules: Map<string, Module>): number | null {
-    if (module.wrapperFunctions.has(name)) return module.wrapperFunctions.get(name) ?? null;
+/**
+ * A call of a function whose type takes reload options: a parameter or a local typed as one, or a function that
+ * returns one, such as the chat's batched reload.
+ */
+function isReloadFunction(callee: ts.Expression, scope: Scope): boolean {
+    if (!ts.isIdentifier(callee)) return false;
+    const typed = scope.paramTypes.get(callee.text);
+    if (typed !== undefined) return isReloadFunctionType(typed, scope.module, scope.modules);
+    const constant = scope.module.constants.get(callee.text);
+    if (constant === undefined) return false;
+    const declaration = constant.parent;
+    const written = ts.isVariableDeclaration(declaration) ? typeNameOf(declaration.type) : null;
+    if (written !== null) return isReloadFunctionType(written, scope.module, scope.modules);
+    const inner = unwrap(constant);
+    if (!ts.isCallExpression(inner) || !ts.isIdentifier(inner.expression)) return false;
+    const [owner, name] = declarationOf(inner.expression.text, scope.module, scope.modules);
+    const returned = typeNameOf(owner.functions.get(name)?.type);
+
+    return returned !== null && isReloadFunctionType(returned, owner, scope.modules);
+}
+
+/** A function type alias whose first parameter is reload options: (read: ChatRead) => void. */
+function isReloadFunctionType(name: string, module: Module, modules: Map<string, Module>): boolean {
+    const [owner, declared] = declarationOf(name, module, modules);
+    const type = owner.typeAliases.get(declared);
+    if (type === undefined || !ts.isFunctionTypeNode(type)) return false;
+    const parameter = typeNameOf(type.parameters[0]?.type);
+
+    return parameter !== null && isReloadOptionsType(parameter, owner, modules);
+}
+
+/** Inertia's ReloadOptions, or a type alias that picks its only from them. */
+function isReloadOptionsType(name: string, module: Module, modules: Map<string, Module>): boolean {
+    if (name === RELOAD_OPTIONS) return true;
+    const [owner, declared] = declarationOf(name, module, modules);
+    const type = owner.typeAliases.get(declared);
+
+    return type !== undefined && PICKS_RELOAD_OPTIONS.test(type.getText());
+}
+
+function wrapperUsesOf(name: string, module: Module, modules: Map<string, Module>): WrapperUse[] {
+    if (module.wrapperFunctions.has(name)) return module.wrapperFunctions.get(name) ?? [];
     const definition = definitionOf(module.imports.get(name), modules);
 
-    return definition === null ? null : (definition[0].wrapperFunctions.get(definition[1]) ?? null);
+    return definition === null ? [] : (definition[0].wrapperFunctions.get(definition[1]) ?? []);
 }
 
 /** The generated route a visit or link goes to, as module.export, when its address comes from one. */
@@ -504,10 +781,30 @@ function optionSelection(
               : null;
         if (value === null) continue;
 
-        return { line, trigger, selected: keysOf(value, scope), isExcept: name === "except", destination };
+        const isExcept = name === "except";
+
+        return { line, trigger, selected: keysOf(value, scope), isExcept, destination, isAnswerRead: isAnswerRead(object) };
     }
 
     return null;
+}
+
+/** Whether a visit's onSuccess reads the answer's props, as useProblems does with visit.props as Replies. */
+function isAnswerRead(options: ts.ObjectLiteralExpression): boolean {
+    const callback = options.properties.find(
+        (property): property is ts.PropertyAssignment =>
+            ts.isPropertyAssignment(property) && property.name.getText() === "onSuccess",
+    )?.initializer;
+    if (callback === undefined || !ts.isFunctionLike(callback) || callback.parameters.length === 0) return false;
+    const answer = callback.parameters[0].name.getText();
+    let isRead = false;
+    ts.forEachChild(callback, function visit(node: ts.Node): void {
+        const isProps = ts.isPropertyAccessExpression(node) && node.name.text === "props";
+        if (isProps && ts.isIdentifier(node.expression) && node.expression.text === answer) isRead = true;
+        ts.forEachChild(node, visit);
+    });
+
+    return isRead;
 }
 
 function objectOf(expression: ts.Expression, module: Module, seen = new Set<string>()): ts.ObjectLiteralExpression | null {
@@ -517,6 +814,19 @@ function objectOf(expression: ts.Expression, module: Module, seen = new Set<stri
     const constant = module.constants.get(inner.text);
 
     return constant ? objectOf(constant, module, seen.add(inner.text)) : null;
+}
+
+/** The object literal a name holds, here or in the file that exports it, with the module it is written in. */
+function objectWithModuleOf(expression: ts.Expression, scope: Scope): [ts.ObjectLiteralExpression, Module] | null {
+    const local = objectOf(expression, scope.module);
+    if (local !== null) return [local, scope.module];
+    const inner = unwrap(expression);
+    if (!ts.isIdentifier(inner)) return null;
+    const [owner, name] = declarationOf(inner.text, scope.module, scope.modules);
+    const constant = owner.constants.get(name);
+    const object = constant === undefined ? null : objectOf(constant, owner);
+
+    return object === null ? null : [object, owner];
 }
 
 function unwrap(expression: ts.Expression): ts.Expression {
@@ -534,7 +844,14 @@ function unwrap(expression: ts.Expression): ts.Expression {
 }
 
 function emptyKeys(): KeySet {
-    return { keys: new Set(), families: new Set(), unresolved: [], forwarded: new Set() };
+    return {
+        keys: new Set(),
+        families: new Set(),
+        fields: new Set(),
+        injected: new Set(),
+        unresolved: [],
+        forwarded: new Set(),
+    };
 }
 
 function merged(sets: KeySet[]): KeySet {
@@ -542,6 +859,8 @@ function merged(sets: KeySet[]): KeySet {
     for (const set of sets) {
         set.keys.forEach((key) => result.keys.add(key));
         set.families.forEach((family) => result.families.add(family));
+        set.fields.forEach((field) => result.fields.add(field));
+        set.injected.forEach((key) => result.injected.add(key));
         set.forwarded.forEach((name) => result.forwarded.add(name));
         result.unresolved.push(...set.unresolved);
     }
@@ -587,6 +906,9 @@ function keysOf(expression: ts.Expression, scope: Scope, seen = new Set<string>(
     }
     if (ts.isBinaryExpression(inner)) return keysOfBinary(inner, scope, seen);
     if (ts.isArrowFunction(inner) || ts.isFunctionExpression(inner)) return keysOfFunction(inner, scope, seen);
+    if (ts.isNewExpression(inner) && inner.expression.getText() === "Set" && inner.arguments?.[0]) {
+        return keysOf(inner.arguments[0], scope, seen);
+    }
     if (ts.isCallExpression(inner)) return keysOfCall(inner, scope, seen);
     if (ts.isIdentifier(inner)) return keysOfName(inner, scope, seen);
     if (ts.isPropertyAccessExpression(inner)) return keysOfProperty(inner, scope, seen);
@@ -628,25 +950,50 @@ function keysOfBinary(expression: ts.BinaryExpression, scope: Scope, seen: Set<s
 }
 
 function keysOfFunction(
-    expression: ts.ArrowFunction | ts.FunctionExpression,
+    expression: ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration,
     scope: Scope,
     seen: Set<string>,
 ): KeySet {
-    if (!ts.isBlock(expression.body)) return keysOf(expression.body, scope, seen);
+    const inner = functionScopeOf(expression, { ...scope, wrappers: [] });
+    const body = expression.body;
+    if (body === undefined) return emptyKeys();
+    if (!ts.isBlock(body)) return keysOf(body, inner, seen);
     const returned: ts.Expression[] = [];
-    ts.forEachChild(expression.body, function collect(node: ts.Node): void {
+    ts.forEachChild(body, function collect(node: ts.Node): void {
         if (ts.isFunctionLike(node)) return;
         if (ts.isReturnStatement(node) && node.expression) returned.push(node.expression);
         ts.forEachChild(node, collect);
     });
 
-    return merged(returned.map((value) => keysOf(value, scope, seen)));
+    return merged(returned.map((value) => keysOf(value, inner, seen)));
 }
 
+/**
+ * The names a call holds: a value wrapper's argument, an array's mapped names, a local function's returns, or the
+ * names provided under the key a function injects.
+ */
 function keysOfCall(expression: ts.CallExpression, scope: Scope, seen: Set<string>): KeySet {
     const callee = expression.expression;
     if (ts.isIdentifier(callee) && VALUE_WRAPPERS.has(callee.text) && expression.arguments[0]) {
         return keysOf(expression.arguments[0], scope, seen);
+    }
+    const [callback] = expression.arguments;
+    const isMapping = ts.isPropertyAccessExpression(callee) && MAPPING_METHODS.has(callee.name.text);
+    if (isMapping && callback && (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) {
+        return keysOfFunction(callback, scope, seen);
+    }
+    if (!ts.isIdentifier(callee)) return unresolvedKeys(expression);
+    const [owner, name] = declarationOf(callee.text, scope.module, scope.modules);
+    const injected = owner.injectors.get(name);
+    if (injected !== undefined) {
+        const result = emptyKeys();
+        result.injected.add(injected);
+
+        return result;
+    }
+    const local = scope.module.functions.get(callee.text);
+    if (local !== undefined && !seen.has(callee.text)) {
+        return keysOfFunction(local, scope, new Set(seen).add(callee.text));
     }
 
     return unresolvedKeys(expression);
@@ -671,12 +1018,16 @@ function keysOfName(name: ts.Identifier, scope: Scope, seen: Set<string>): KeySe
     const definition = definitionOf(module.imports.get(name.text), scope.modules);
     const exported = definition?.[0].constants.get(definition[1]);
     if (definition !== null && exported !== undefined) {
-        return keysOf(exported, { module: definition[0], modules: scope.modules, params: [], wrapper: null }, seen);
+        return keysOf(exported, wrapperScope(definition[0], scope.modules), seen);
     }
 
     return unresolvedKeys(name);
 }
 
+/**
+ * The names a field of a value holds: a field of a generated server Data type, a field of a parameter forwarded to
+ * the wrapper's callers, a field of a known object, or a field of a value the server sent.
+ */
 function keysOfProperty(expression: ts.PropertyAccessExpression, scope: Scope, seen: Set<string>): KeySet {
     if (expression.name.text === "value") return keysOf(expression.expression, scope, seen);
     const owner = expression.expression;
@@ -686,13 +1037,74 @@ function keysOfProperty(expression: ts.PropertyAccessExpression, scope: Scope, s
 
         return result;
     }
-    const object = objectOf(owner, scope.module);
-    const property = object?.properties.find(
-        (candidate): candidate is ts.PropertyAssignment =>
-            ts.isPropertyAssignment(candidate) && candidate.name.getText() === expression.name.text,
-    );
 
-    return property ? keysOf(property.initializer, scope, seen) : unresolvedKeys(expression);
+    return keysOfField(owner, expression.name.text, scope, seen);
+}
+
+function keysOfField(value: ts.Expression, field: string, scope: Scope, seen = new Set<string>()): KeySet {
+    const owner = unwrap(value);
+    const result = emptyKeys();
+    const type = typeOfValue(owner, scope);
+    if (type !== null && isReloadOptionsType(type, scope.module, scope.modules)) return result;
+    if (type !== null && isGeneratedType(type, scope.module)) {
+        result.fields.add(`${type}.${field}`);
+
+        return result;
+    }
+    if (ts.isIdentifier(owner) && scope.params.includes(owner.text)) {
+        result.forwarded.add(`${owner.text}.${field}`);
+
+        return result;
+    }
+    const found = objectWithModuleOf(owner, scope);
+    const property = found?.[0].properties.find(
+        (candidate): candidate is ts.PropertyAssignment =>
+            ts.isPropertyAssignment(candidate) && candidate.name.getText() === field,
+    );
+    if (found !== null && property !== undefined) {
+        return keysOf(property.initializer, wrapperScope(found[1], scope.modules), seen);
+    }
+    if (isServerValue(owner, scope, new Set())) {
+        result.fields.add(`*.${field}`);
+
+        return result;
+    }
+
+    return unresolvedKeys(ts.isPropertyAccessExpression(value.parent) ? value.parent : value);
+}
+
+/** The written type of a parameter or a prop, or of props.x. */
+function typeOfValue(owner: ts.Expression, scope: Scope): string | null {
+    if (ts.isIdentifier(owner)) {
+        return scope.paramTypes.get(owner.text) ?? scope.module.propTypes.get(owner.text) ?? null;
+    }
+    const isPropsField = ts.isPropertyAccessExpression(owner) && ts.isIdentifier(owner.expression);
+    if (isPropsField && scope.module.propsObjects.has((owner.expression as ts.Identifier).text)) {
+        return scope.module.propTypes.get(owner.name.text) ?? null;
+    }
+
+    return null;
+}
+
+function isGeneratedType(type: string, module: Module): boolean {
+    return GENERATED_TYPES.test(module.imports.get(type)?.module ?? "");
+}
+
+/** A value read off the props the server sent: props.agent.tabs.find(…), or a local holding one. */
+function isServerValue(expression: ts.Expression, scope: Scope, seen: Set<string>): boolean {
+    const inner = unwrap(expression);
+    if (ts.isPropertyAccessExpression(inner) || ts.isElementAccessExpression(inner)) {
+        return isServerValue(inner.expression, scope, seen);
+    }
+    if (ts.isCallExpression(inner)) return isServerValue(inner.expression, scope, seen);
+    if (!ts.isIdentifier(inner) || seen.has(inner.text)) return false;
+    const module = scope.module;
+    if (module.propsObjects.has(inner.text) || module.props.has(inner.text) || module.propBindings.has(inner.text)) {
+        return true;
+    }
+    const constant = module.constants.get(inner.text);
+
+    return constant !== undefined && isServerValue(constant, scope, new Set(seen).add(inner.text));
 }
 
 function inspectElement(node: TemplateNode, module: Module, modules: Map<string, Module>): void {
@@ -701,7 +1113,7 @@ function inspectElement(node: TemplateNode, module: Module, modules: Map<string,
     for (const prop of node.props ?? []) {
         if (prop.exp) collectTemplateReads(module, prop.exp.content);
     }
-    const scope: Scope = { module, modules, params: [], wrapper: null };
+    const scope = wrapperScope(module, modules);
     const props = node.props ?? [];
     const tag = node.tag ?? "";
     const isLink = tag === "Link" || (tag === "component" && bindingText(props, "is")?.includes("Link") === true);
@@ -779,7 +1191,7 @@ function collectTemplateReads(module: Module, text: string): void {
 
 function inspectHandler(text: string, line: number, module: Module, modules: Map<string, Module>): void {
     const source = ts.createSourceFile("handler.ts", text, ts.ScriptTarget.Latest, true);
-    inspectNode(source, { module, modules, params: [], wrapper: null }, modules, source, line - 1);
+    inspectNode(source, wrapperScope(module, modules), modules, source, line - 1);
 }
 
 function importersOf(modules: Map<string, Module>): Map<string, Importers> {
@@ -822,7 +1234,13 @@ function pagesOf(path: string, importers: Map<string, Importers>): string[] {
 function reportOf(module: Module, importers: Map<string, Importers>): FileSelections {
     const pages = pagesOf(module.path, importers);
     const reads = Object.fromEntries([...module.reads].map(([key, fields]) => [key, [...fields].sort()]));
-    const report: FileSelections = { selections: [], unresolved: [], reads, pages };
+    const provided = module.provided.map(({ key, selected }) => ({
+        key,
+        keys: [...selected.keys].sort(),
+        keyFamilies: [...selected.families].sort(),
+        pages,
+    }));
+    const report: FileSelections = { selections: [], unresolved: [], provided, reads, pages };
     for (const found of [...module.found].sort((first, second) => first.line - second.line)) {
         const { line, trigger, selected } = found;
         report.selections.push({
@@ -830,6 +1248,8 @@ function reportOf(module: Module, importers: Map<string, Importers>): FileSelect
             trigger,
             keys: [...selected.keys].sort(),
             keyFamilies: [...selected.families].sort(),
+            dataFields: [...selected.fields].sort(),
+            injected: [...selected.injected].sort(),
             isExcept: found.isExcept,
             destination: found.destination,
             pages,

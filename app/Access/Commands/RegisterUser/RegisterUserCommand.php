@@ -6,6 +6,7 @@ namespace App\Access\Commands\RegisterUser;
 
 use App\Access\AccessCommand;
 use App\Bus\Attributes\HandledBy;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Support\Data\RecordIdentity;
 use SensitiveParameter;
 
@@ -15,6 +16,7 @@ use SensitiveParameter;
  *
  * @extends AccessCommand<RecordIdentity>
  */
+#[NeedsOneSnapshot]
 #[HandledBy(RegisterUserHandler::class)]
 final readonly class RegisterUserCommand extends AccessCommand
 {

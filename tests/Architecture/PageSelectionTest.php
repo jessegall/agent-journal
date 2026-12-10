@@ -17,6 +17,15 @@ final class PageSelectionTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/NativeDelivery/Selections';
 
+    #[TimeLimit(seconds: 60, reason: 'It reads every Vue and TypeScript file of core and the domains.')]
+    public function test_selected_page_values_can_load_independently(): void
+    {
+        $sources = PageSelectionScan::sources();
+        $scan = new PageSelectionScan($sources, PageSelectionScan::backendSources());
+
+        $this->assertNoFindings(ArchitectureTester::findingsByFile($scan, $sources));
+    }
+
     public function test_a_selected_leaf_whose_resolver_builds_the_whole_tree_is_reported(): void
     {
         $found = self::findingsIn('WholeTree', ['pages/TestsBadge.vue', 'pages/LatestBadge.vue']);

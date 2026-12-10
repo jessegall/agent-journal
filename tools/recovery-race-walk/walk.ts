@@ -9,7 +9,7 @@
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { chromium, type Browser, type Page, type Route } from "playwright";
-import { assertCleanConsole, base, ownerPage, required } from "../walk-session/session.ts";
+import { assertCleanConsole, base, LiveSocket, ownerPage, required } from "../walk-session/session.ts";
 
 const RECOVERY_HEADER = "x-journal-recovery";
 
@@ -44,6 +44,7 @@ async function hidden(page: Page): Promise<void> {
 
 async function twoRecoveriesScenario(browser: Browser, errors: string[]): Promise<void> {
     const page = await ownerPage(browser, errors);
+    const live = await LiveSocket.follow(page);
     await page.goto(pageOfA);
     await page.locator("main").waitFor({ state: "visible" });
 
@@ -64,15 +65,15 @@ async function twoRecoveriesScenario(browser: Browser, errors: string[]): Promis
         held.push(route);
     });
 
-    await page.context().setOffline(true);
+    await live.lose();
     await hidden(page);
-    await page.context().setOffline(false);
+    await live.restore();
     await until(() => held.length >= 1, "the first recovery visit");
     assert.equal(await showsContent(page), false, "Content stays hidden while the first recovery waits.");
 
-    await page.context().setOffline(true);
+    await live.lose();
     await page.waitForTimeout(500);
-    await page.context().setOffline(false);
+    await live.restore();
     await until(() => held.length >= 2, "the second recovery visit");
     const first = held[0].request().headers()[RECOVERY_HEADER];
     const second = held[1].request().headers()[RECOVERY_HEADER];
@@ -98,14 +99,27 @@ async function twoRecoveriesScenario(browser: Browser, errors: string[]): Promis
     await page.context().close();
 }
 
+/** Waits until the page shows the task's own detail, whose heading line is "Task <number>". */
+async function detailShown(page: Page, task: string): Promise<void> {
+    await page.waitForFunction(
+        (heading) => (document.querySelector("main") as HTMLElement | null)?.innerText.split("\n").some((line) => line.trim() === heading),
+        `Task ${task}`,
+    );
+}
+
+function linesOf(text: string): string[] {
+    return text.split("\n").map((line) => line.trim()).filter((line) => line !== "");
+}
+
 async function purgedVisitScenario(browser: Browser, errors: string[]): Promise<void> {
     const page = await ownerPage(browser, errors);
     await page.goto(pageOfB);
+    await detailShown(page, taskB);
     const textOfB = await page.locator("main").innerText();
     await page.goto(pageOfA);
-    await page.locator("main").waitFor({ state: "visible" });
-    const textOfA = await page.locator("main").innerText();
-    const onlyInB = textOfB.split("\n").map((line) => line.trim()).filter((line) => line !== "" && !textOfA.includes(line));
+    await detailShown(page, taskA);
+    const linesOfA = new Set(linesOf(await page.locator("main").innerText()));
+    const onlyInB = linesOf(textOfB).filter((line) => !linesOfA.has(line));
     assert.ok(onlyInB.length > 0, "Task B shows something task A does not.");
 
     const held: Route[] = [];
@@ -132,10 +146,10 @@ async function purgedVisitScenario(browser: Browser, errors: string[]): Promise<
 
     const pathOfA = new URL(pageOfA).pathname;
     assert.equal(new URL(page.url()).pathname, pathOfA, "The older visit does not move the page.");
-    await page.locator("main").waitFor({ state: "visible" });
-    const shown = await page.locator("main").innerText();
+    await detailShown(page, taskA);
+    const shown = new Set(linesOf(await page.locator("main").innerText()));
     for (const line of onlyInB) {
-        assert.ok(!shown.includes(line), `Nothing of the older visit shows: "${line}".`);
+        assert.ok(!shown.has(line), `Nothing of the older visit shows: "${line}".`);
     }
 
     await page.unroute(pageOfB);

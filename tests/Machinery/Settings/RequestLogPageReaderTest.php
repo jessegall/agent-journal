@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Settings;
 
-use App\Http\Pages\Settings\Resolvers\RequestLogDataResolver;
 use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
+use App\Http\Requests\Log\RequestLogPageReader;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
@@ -16,8 +16,8 @@ use Tests\TestCase;
  * The request log reads newest first and keeps only what its filters ask for, counting the whole log beside the
  * matching requests.
  */
-#[TestsMachinery(RequestLogDataResolver::class)]
-final class RequestLogDataResolverTest extends TestCase
+#[TestsMachinery(RequestLogPageReader::class)]
+final class RequestLogPageReaderTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -46,8 +46,23 @@ final class RequestLogDataResolverTest extends TestCase
     {
         $page = $this->read(['statusClass' => 4]);
 
-        $this->assertSame(['/no-such-page'], array_map(fn (RequestLogListItemData $record) => $record->path, $page->items));
+        $paths = array_map(fn (RequestLogListItemData $record) => $record->path, $page->items);
+
+        $this->assertSame(['/no-such-page'], $paths);
         $this->assertSame([2, 1], [$page->total, $page->matching]);
+    }
+
+    public function test_an_older_page_reads_on_from_its_cursor(): void
+    {
+        $newest = $this->read([])->items[0]->id;
+        $input = RequestLogPageInput::validateAndCreate(['beforeId' => $newest]);
+
+        $page = $this->app->make(RequestLogPageReader::class)->older($input);
+
+        $paths = array_map(fn (RequestLogListItemData $record) => $record->path, $page->items);
+
+        $this->assertSame(['/login'], $paths);
+        $this->assertNull($page->nextBeforeId);
     }
 
     /**
@@ -57,6 +72,6 @@ final class RequestLogDataResolverTest extends TestCase
     {
         $input = RequestLogPageInput::validateAndCreate($filters);
 
-        return $this->app->make(RequestLogDataResolver::class)->olderPage($input);
+        return $this->app->make(RequestLogPageReader::class)->newest($input);
     }
 }

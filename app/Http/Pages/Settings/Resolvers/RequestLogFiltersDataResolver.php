@@ -25,7 +25,7 @@ final class RequestLogFiltersDataResolver extends PageDataResolver
 
     protected function resolveValue(): RequestLogPageInput|null
     {
-        if ($this->settings->section() !== RequestLogDataResolver::SECTION) {
+        if (! $this->settings->isRequestLogOpen()) {
             return null;
         }
 

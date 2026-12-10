@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ImportRuleProposalsPageController::__invoke
-* @see app/Http/Controllers/ImportRuleProposalsPageController.php:16
+* @see app/Http/Controllers/ImportRuleProposalsPageController.php:17
 * @route '/processes/proposals/import'
 */
 const ImportRuleProposalsPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ImportRuleProposalsPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ImportRuleProposalsPageController::__invoke
-* @see app/Http/Controllers/ImportRuleProposalsPageController.php:16
+* @see app/Http/Controllers/ImportRuleProposalsPageController.php:17
 * @route '/processes/proposals/import'
 */
 ImportRuleProposalsPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ImportRuleProposalsPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ImportRuleProposalsPageController::__invoke
-* @see app/Http/Controllers/ImportRuleProposalsPageController.php:16
+* @see app/Http/Controllers/ImportRuleProposalsPageController.php:17
 * @route '/processes/proposals/import'
 */
 ImportRuleProposalsPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ImportRuleProposalsPageController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\ImportRuleProposalsPageController::__invoke
-* @see app/Http/Controllers/ImportRuleProposalsPageController.php:16
+* @see app/Http/Controllers/ImportRuleProposalsPageController.php:17
 * @route '/processes/proposals/import'
 */
 const ImportRuleProposalsPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ImportRuleProposalsPageControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \App\Http\Controllers\ImportRuleProposalsPageController::__invoke
-* @see app/Http/Controllers/ImportRuleProposalsPageController.php:16
+* @see app/Http/Controllers/ImportRuleProposalsPageController.php:17
 * @route '/processes/proposals/import'
 */
 ImportRuleProposalsPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

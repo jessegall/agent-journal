@@ -792,6 +792,24 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Accounts\\Data\\AccountHeaderData",
+        "owner": "core",
+        "symbol": "AccountHeaderData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Data\\AccountSessionUsageData",
+        "owner": "core",
+        "symbol": "AccountSessionUsageData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Data\\StartAccountData",
+        "owner": "core",
+        "symbol": "StartAccountData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountBackupCodesPage",
         "owner": "core",
         "symbol": "AccountBackupCodesPage",
@@ -1383,24 +1401,6 @@
         "class": "App\\Http\\View\\Accounts\\AccountListItemData",
         "owner": "core",
         "symbol": "AccountListItemData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Accounts\\Data\\AccountHeaderData",
-        "owner": "core",
-        "symbol": "AccountHeaderData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Accounts\\Data\\AccountSessionUsageData",
-        "owner": "core",
-        "symbol": "AccountSessionUsageData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Accounts\\Data\\StartAccountData",
-        "owner": "core",
-        "symbol": "StartAccountData",
         "module": "generated/types/core/index.ts"
     },
     {

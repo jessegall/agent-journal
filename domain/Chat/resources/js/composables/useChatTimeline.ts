@@ -1,7 +1,7 @@
 import { type ChatReload, useChatReload } from "./useChatReload";
 import { router, usePage } from "@inertiajs/vue3";
 import type { InfiniteScrollRef } from "@inertiajs/core";
-import type { ChatItemsPageData } from "@generated/types/chat";
+import type { ChatItemsPageData, ChatScrollScopeData } from "@generated/types/chat";
 import type { ChatConversation } from "./useChatWindow";
 import type { ScrollReadFailureData } from "@generated/types/chat";
 import { onInboxAccessEnded } from "@shared/inboxAccess";
@@ -86,7 +86,7 @@ export function useChatTimeline(
     }
 
     function seed(at?: ChatReadingPosition): void {
-        const scope = registration.scope.value;
+        const scope: ChatScrollScopeData | undefined = registration.scope.value;
 
         if (scope === undefined || reading.value) return;
 
@@ -170,7 +170,7 @@ export function useChatTimeline(
     }
 
     function review(): void {
-        const scope = registration.scope.value;
+        const scope: ChatScrollScopeData | undefined = registration.scope.value;
         const shown = history.value;
         const ids = entries.value.slice(-retainedLimit).map((entry) => entry.id);
 

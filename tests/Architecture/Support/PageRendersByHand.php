@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\PageObject;
+use App\Support\Reflection\Reflector;
 use Inertia\Inertia;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -16,11 +18,15 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Where a file renders a page past JournalController::renderPage, by line: Inertia's render called, a page object
@@ -135,18 +141,55 @@ final readonly class PageRendersByHand extends ArchitectureValidator
     // ----------[ Tests ]----------
 
     /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
+     * A controller renders a page only through JournalController::renderPage: it never calls Inertia's render, builds
+     * a page object, returns one or assembles extra props, and no page object overrides toResponse.
      */
     public function tests(): ArchitectureValidatorTestCase
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            private const string HOW_TO_FIX = 'Extend JournalController and return '
+                .'$this->renderPage(XPage::class, ...$payload):';
+
             /**
              * @return list<FixtureCase>
              */
             public function fixtures(): array
             {
                 return [new FixtureCase('a render call a built page object and a page object return of any page are found and render page is not', ['tests/Fixtures/PageActions/Controllers'], [12, 14, 19, 25, 17, 22])];
+            }
+
+            #[TimeLimit(seconds: 15, reason: 'It reads every controller file.')]
+            public function test_every_controller_renders_its_page_through_render_page(): void
+            {
+                $folders = [base_path('app/Http/Controllers'), ...DomainFileReader::domainFolders('src/Http/Controllers')];
+                $renders = array_filter(ArchitectureTester::findingsInFolders(PageRendersByHand::class, $folders));
+                $base = Reflector::of(JournalController::class)->fileName()->get();
+                unset($renders[$base]);
+
+                $this->assertNoResults(array_keys($renders), self::HOW_TO_FIX);
+            }
+
+            public function test_no_page_object_overrides_to_response(): void
+            {
+                $folders = [base_path('app/Http/Pages'), ...DomainFileReader::domainFolders('src/Http/Pages')];
+                $overrides = array_filter(ScanCache::findingsInFolders(new PageResponseOverrideScan(), $folders));
+
+                $this->assertNoResults(self::faultLines($overrides), self::HOW_TO_FIX);
+            }
+
+            public function test_a_page_that_overrides_to_response_is_found_and_a_page_with_a_declared_title_passes(): void
+            {
+                $folder = base_path('tests/Fixtures/NativeDelivery');
+                $rendering = "{$folder}/RenderingPage.php";
+                $declared = "{$folder}/DeclaredPage.php";
+
+                $found = ArchitectureTester::findingsByFile(PageRendersByHand::class, [$rendering, $declared]);
+
+                $this->assertArrayHasKey($rendering, $found);
+                $this->assertSame([22], $found[$rendering]);
+                $this->assertArrayHasKey($declared, $found);
+                $this->assertSame([], $found[$declared]);
             }
         };
     }

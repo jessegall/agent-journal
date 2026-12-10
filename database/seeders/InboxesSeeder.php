@@ -12,6 +12,6 @@ final class InboxesSeeder extends Seeder
 {
     public function run(JournalCommandDispatcher $dispatchers): void
     {
-        $dispatchers->run(new InstallInboxesCommand());
+        $dispatchers->run('inbox install', new InstallInboxesCommand());
     }
 }

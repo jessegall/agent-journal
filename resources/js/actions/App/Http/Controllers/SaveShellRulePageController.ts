@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SaveShellRulePageController::__invoke
-* @see app/Http/Controllers/SaveShellRulePageController.php:17
+* @see app/Http/Controllers/SaveShellRulePageController.php:18
 * @route '/processes/rules/save'
 */
 const SaveShellRulePageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveShellRulePageController.definition = {
 
 /**
 * @see \App\Http\Controllers\SaveShellRulePageController::__invoke
-* @see app/Http/Controllers/SaveShellRulePageController.php:17
+* @see app/Http/Controllers/SaveShellRulePageController.php:18
 * @route '/processes/rules/save'
 */
 SaveShellRulePageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveShellRulePageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SaveShellRulePageController::__invoke
-* @see app/Http/Controllers/SaveShellRulePageController.php:17
+* @see app/Http/Controllers/SaveShellRulePageController.php:18
 * @route '/processes/rules/save'
 */
 SaveShellRulePageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SaveShellRulePageController.post = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\SaveShellRulePageController::__invoke
-* @see app/Http/Controllers/SaveShellRulePageController.php:17
+* @see app/Http/Controllers/SaveShellRulePageController.php:18
 * @route '/processes/rules/save'
 */
 const SaveShellRulePageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SaveShellRulePageControllerForm = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \App\Http\Controllers\SaveShellRulePageController::__invoke
-* @see app/Http/Controllers/SaveShellRulePageController.php:17
+* @see app/Http/Controllers/SaveShellRulePageController.php:18
 * @route '/processes/rules/save'
 */
 SaveShellRulePageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

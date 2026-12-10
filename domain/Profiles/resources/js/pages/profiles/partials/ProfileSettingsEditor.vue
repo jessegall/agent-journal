@@ -140,7 +140,7 @@ function reload(): void {
     const previous = active.value;
     const local = form.value;
     router.reload({
-        only: ["shown", "editor", "skills"],
+        only: ["target", "editor", "skills"],
         preserveErrors: true,
         onSuccess: () => {
             const next = draftOf(props.editor);
@@ -204,7 +204,7 @@ function stage(then?: () => void): void {
             onRefused: refused,
             onUncertain: uncertain,
         },
-        ["shown", "editor", "skills"],
+        ["target", "editor", "skills"],
     );
 }
 
@@ -224,7 +224,7 @@ function applyStaged(): void {
             onRefused: refused,
             onUncertain: uncertain,
         },
-        ["shown", "editor", "skills"],
+        ["target", "editor", "skills"],
     );
 }
 

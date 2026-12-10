@@ -23,6 +23,6 @@ final class ScenarioAccountSeeder extends Seeder
             return;
         }
 
-        $commands->run(new EnsureScenarioAccountCommand());
+        $commands->run('scenario account', new EnsureScenarioAccountCommand());
     }
 }

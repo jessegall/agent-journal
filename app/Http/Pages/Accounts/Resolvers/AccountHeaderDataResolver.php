@@ -7,6 +7,7 @@ namespace App\Http\Pages\Accounts\Resolvers;
 use App\Accounts\AccountList;
 use App\Http\Pages\Accounts\Data\AccountHeaderData;
 use App\Http\Pages\PageDataResolver;
+use App\Http\Resolvers\Accounts\AccountPageTargetResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -21,22 +22,15 @@ final class AccountHeaderDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly AccountList $list,
-        private readonly PageAccountReader $reader,
+        private readonly AccountPageTargetResolver $account,
     ) {}
 
     protected function resolveValue(): AccountHeaderData
     {
-        $account = $this->reader->account();
-        $resource = $account->asResource();
+        $account = $this->account->resolve();
 
         return AccountHeaderData::from([
-            'id' => $resource->id,
-            'driver' => $resource->driver,
-            'label' => $resource->label,
-            'nameRevision' => $resource->nameRevision,
-            'isStartDefault' => $resource->isStartDefault,
-            'startModel' => $resource->startModel,
-            'startEffort' => $resource->startEffort,
+            'record' => $account->asResource(),
             'signIn' => $this->list->methodOf($account),
             'status' => $this->list->statusOf($account),
             'expiresAt' => null,

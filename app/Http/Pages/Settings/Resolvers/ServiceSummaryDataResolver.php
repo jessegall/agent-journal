@@ -18,13 +18,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ServiceSummaryDataResolver extends PageDataResolver
 {
-    public const string SECTION = 'services';
-
     public function __construct(private readonly SettingsRequest $settings, private readonly ServiceReport $reports) {}
 
     protected function resolveValue(): ServiceSummaryData|null
     {
-        if ($this->settings->section() !== self::SECTION) {
+        if (! $this->settings->isServicesOpen()) {
             return null;
         }
 
