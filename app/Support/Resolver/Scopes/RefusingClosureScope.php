@@ -6,6 +6,8 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
+use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ResolverContext;
 use Closure;
 use Exception;
@@ -17,9 +19,17 @@ use Exception;
 final readonly class RefusingClosureScope implements RefusingSourcedScope
 {
     /**
+     * The narrowing takes its values as given, so it reads none from what the method is handed.
+     */
+    public ScopeSource $source;
+
+    /**
      * @param  Closure(): Exception  $refusal
      */
-    public function __construct(private ClosureScope $narrowing, private Closure $refusal) {}
+    public function __construct(private ClosureScope $narrowing, private Closure $refusal)
+    {
+        $this->source = new EntryPath();
+    }
 
     public function predicate(): string
     {
