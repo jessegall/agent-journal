@@ -18,6 +18,9 @@ use Laravel\Mcp\Server\Tool;
  */
 abstract class CommandTool extends Tool
 {
+    /**
+     * Runs the tool's command as the current actor and answers with what it gave back.
+     */
     final public function handle(Request $request, CurrentActor $current, CommandBus $commands): Response
     {
         $command = $this->commandFor($request, $current->actor());
@@ -26,5 +29,8 @@ abstract class CommandTool extends Tool
         return Response::json($result);
     }
 
+    /**
+     * The command a call of the tool runs, built from its input.
+     */
     abstract protected function commandFor(Request $request, Actor $actor): Command;
 }

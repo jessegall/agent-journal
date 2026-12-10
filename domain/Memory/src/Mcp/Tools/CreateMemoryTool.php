@@ -18,6 +18,9 @@ final class CreateMemoryTool extends CommandTool
 {
     protected string $name = 'memories_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateMemoryTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the memory.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $text = $request->string('text')->toString();

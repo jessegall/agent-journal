@@ -18,6 +18,9 @@ final class UpdateScriptTool extends CommandTool
 {
     protected string $name = 'scripts_update';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class UpdateScriptTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: updates the script.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['name', 'source']);

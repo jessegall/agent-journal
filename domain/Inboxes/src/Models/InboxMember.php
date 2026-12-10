@@ -59,6 +59,8 @@ final class InboxMember extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the memberships of the actor.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

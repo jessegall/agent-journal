@@ -19,6 +19,9 @@ final class UpdateMemoryTool extends CommandTool
 {
     protected string $name = 'memories_update';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -29,6 +32,9 @@ final class UpdateMemoryTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that updates the memory.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['text', 'weight', 'status']);

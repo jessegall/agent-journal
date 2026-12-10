@@ -14,6 +14,9 @@ enum PlanStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
+    /**
+     * Whether the status is one a plan ends in.
+     */
     public function isEnded(): bool
     {
         return $this === self::Completed || $this === self::Cancelled;

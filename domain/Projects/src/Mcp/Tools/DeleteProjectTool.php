@@ -17,6 +17,9 @@ final class DeleteProjectTool extends CommandTool
 {
     protected string $name = 'projects_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteProjectTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the project.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteProjectCommand($actor->getKey(), $request->string('project')->toString());

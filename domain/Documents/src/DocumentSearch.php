@@ -21,6 +21,9 @@ final readonly class DocumentSearch implements SearchProvider
         return array_values($documentRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a document.
+     */
     private static function hitOf(Document $document): SearchHit
     {
         return new SearchHit(RecordReference::of($document), "#{$document->number} {$document->title}", $document->status->value);

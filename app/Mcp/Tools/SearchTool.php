@@ -19,6 +19,9 @@ final class SearchTool extends Tool
 
     protected string $name = 'search';
 
+    /**
+     * Finds the records that match the words and gives them as hits.
+     */
     public function handle(Request $request, Search $search): Response
     {
         $words = $request->string('words')->toString();
@@ -27,6 +30,9 @@ final class SearchTool extends Tool
         return Response::json(array_map(self::hitOf(...), $hits));
     }
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -35,6 +41,8 @@ final class SearchTool extends Tool
     }
 
     /**
+     * Gives a hit as its record, title and line.
+     *
      * @return array{record: string, title: string, line: string}
      */
     private static function hitOf(SearchHit $hit): array

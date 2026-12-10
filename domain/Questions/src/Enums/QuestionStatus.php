@@ -13,6 +13,9 @@ enum QuestionStatus: string
     case Answered = 'answered';
     case Withdrawn = 'withdrawn';
 
+    /**
+     * Whether the question has ended.
+     */
     public function isEnded(): bool
     {
         return $this === self::Answered || $this === self::Withdrawn;

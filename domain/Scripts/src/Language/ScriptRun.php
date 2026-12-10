@@ -48,6 +48,8 @@ final readonly class ScriptRun
     }
 
     /**
+     * The value for a command parameter: a Data parameter built from the unnamed values, or the named one.
+     *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $rest
      */
@@ -63,6 +65,8 @@ final readonly class ScriptRun
     }
 
     /**
+     * The constructor parameters of the command class.
+     *
      * @return list<ReflectedParameter>
      */
     private static function parametersOf(string $class): array

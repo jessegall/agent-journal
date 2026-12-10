@@ -15,6 +15,8 @@ use Domain\Scripts\Language\ScriptRun;
 interface Statement
 {
     /**
+     * Runs the statement and gives what it says to the agent or does.
+     *
      * @return iterable<ContextLine|StateAnswer|Command>
      */
     public function run(ScriptRun $run): iterable;

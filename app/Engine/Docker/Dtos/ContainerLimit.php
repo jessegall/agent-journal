@@ -12,6 +12,9 @@ final class ContainerLimit extends Dto
 
     public function __construct(public readonly int $nanoCpus, public readonly int $memoryBytes) {}
 
+    /**
+     * The limit for this many CPU cores and this much memory, in Docker's units.
+     */
     public static function of(float $cores, int $memory): self
     {
         return self::from(['nanoCpus' => (int) round($cores * self::UNITS), 'memoryBytes' => $memory * self::UNITS]);

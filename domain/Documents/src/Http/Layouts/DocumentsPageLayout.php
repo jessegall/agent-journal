@@ -27,6 +27,9 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return 'documents/Index';
     }
 
+    /**
+     * The heading of the documents page.
+     */
     final protected function title(): string
     {
         return 'Documents';
@@ -38,6 +41,8 @@ abstract class DocumentsPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a document.
+     *
      * @param  Document  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Documents);
     }
 
+    /**
+     * The notice shown while there are no documents.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Documents, 'No documents yet', 'A document holds a design, a spec or any knowledge worth keeping.');

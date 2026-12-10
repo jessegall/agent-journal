@@ -18,6 +18,9 @@ final readonly class StateListeners
 {
     public function __construct(private StateTypes $types) {}
 
+    /**
+     * Registers the listeners that tell states about events and push root states.
+     */
     public function listenOn(Dispatcher $events): void
     {
         $events->listen(BusMessage::class, new RequestContainerListener(TellStates::class));

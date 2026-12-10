@@ -15,6 +15,8 @@ final readonly class Handler
     public function __construct(public string $trigger, public bool $isEvent, public array $statements) {}
 
     /**
+     * The operands of every statement in the handler.
+     *
      * @return list<Operand>
      */
     public function operands(): array

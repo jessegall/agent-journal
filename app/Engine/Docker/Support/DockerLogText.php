@@ -12,6 +12,9 @@ final readonly class DockerLogText
 {
     private const int HEADER_BYTES = 8;
 
+    /**
+     * The text of a log body, without the frame headers Docker may put on it.
+     */
     public static function of(string $body): string
     {
         if (! self::startsWithFrame($body)) {
@@ -21,6 +24,9 @@ final readonly class DockerLogText
         return self::readFrames($body);
     }
 
+    /**
+     * Whether the body begins with a stream frame header.
+     */
     private static function startsWithFrame(string $body): bool
     {
         return strlen($body) >= self::HEADER_BYTES
@@ -28,6 +34,9 @@ final readonly class DockerLogText
             && substr($body, 1, 3) === "\x00\x00\x00";
     }
 
+    /**
+     * The text of every frame in the body.
+     */
     private static function readFrames(string $body): string
     {
         $text = '';

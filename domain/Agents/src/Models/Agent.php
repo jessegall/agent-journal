@@ -71,6 +71,9 @@ final class Agent extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the agent's name and raises the update.
+     */
     public function updateWith(UpdateAgentData $data): void
     {
         $name = trim($data->name);
@@ -113,6 +116,9 @@ final class Agent extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a name that is empty or too long.
+     */
     private static function assertValidName(string $name): void
     {
         if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH) {
@@ -120,6 +126,9 @@ final class Agent extends RootModel
         }
     }
 
+    /**
+     * Refuses an actor that is an agent already.
+     */
     private static function assertActorFree(Actor $actor): void
     {
         if (self::query()->withActor($actor)->exists()) {
@@ -150,6 +159,8 @@ final class Agent extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the agent of the actor.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -159,6 +170,8 @@ final class Agent extends RootModel
     }
 
     /**
+     * Keeps the agents of the actors.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -168,6 +181,8 @@ final class Agent extends RootModel
     }
 
     /**
+     * Orders the agents by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -177,6 +192,8 @@ final class Agent extends RootModel
     }
 
     /**
+     * Keeps the agents whose name holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

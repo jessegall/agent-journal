@@ -16,6 +16,8 @@ final readonly class Search
     public function __construct(private DomainRegistry $domains) {}
 
     /**
+     * The records that match the words, grouped by the domains that offer them.
+     *
      * @return list<SearchHit>
      */
     public function find(string $words, int $limit = 20): array
@@ -43,6 +45,8 @@ final readonly class Search
     }
 
     /**
+     * The hits of one domain for the words.
+     *
      * @return list<SearchHit>
      */
     private static function hitsOf(Domain $domain, string $words, int $limit): array

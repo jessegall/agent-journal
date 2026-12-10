@@ -24,11 +24,15 @@ final readonly class AnswerMessage implements ShouldQueue
 
     public function __construct(public string $agentId, public string $inboxId, public string $messageId) {}
 
+    /**
+     * Has the agent answer the message in a session of its own.
+     */
     public function handle(AgentsDomain $agents, InboxesDomain $inboxes, Sessions $sessions): void
     {
         $agent = $agents->findOrFail($this->agentId);
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $subject = "inbox:{$this->inboxId}";
+
         $settings = new SessionSettings(
             $agent->driver,
             $agent->account_id,

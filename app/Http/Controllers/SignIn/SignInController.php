@@ -17,6 +17,9 @@ final readonly class SignInController
 {
     public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
 
+    /**
+     * Signs the user in, refusing wrong credentials.
+     */
     public function __invoke(SignInRequest $request): RedirectResponse
     {
         if (! $this->guard->attempt($request->credentials(), $request->shouldRemember())) {

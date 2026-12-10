@@ -36,6 +36,9 @@ final class ChatMark extends RootModel
 
     // ----------[ Constructors ]----------
 
+    /**
+     * Creates the chat mark of the actor in an inbox.
+     */
     public static function create(Actor $actor, CreateChatMarkData $data): self
     {
         $mark = new self();
@@ -80,6 +83,8 @@ final class ChatMark extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the marks of the inbox, earliest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

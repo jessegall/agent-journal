@@ -56,6 +56,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private string $journalAddress,
     ) {}
 
+    /**
+     * Starts the program in a Docker container and gives the connection to it.
+     */
     public function launch(ProgramStart $start): ProgramConnection
     {
         $image = $this->images->imageFor($start->program);

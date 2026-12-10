@@ -21,6 +21,9 @@ final readonly class ProfileSearch implements SearchProvider
         return array_values($profileRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a profile.
+     */
     private static function hitOf(Profile $profile): SearchHit
     {
         return new SearchHit(RecordReference::of($profile), "#{$profile->number} {$profile->name}", '');

@@ -24,6 +24,9 @@ final class NotificationShowPage extends NotificationsPageLayout
         return ['target' => $notification->asResource()];
     }
 
+    /**
+     * The id of the notification in the address.
+     */
     private function notificationId(Request $request): string
     {
         return (string) $request->route('notification');

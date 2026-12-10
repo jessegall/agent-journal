@@ -17,6 +17,9 @@ final readonly class IfStatement implements Statement
      */
     public function __construct(public Condition $condition, public array $then, public array $otherwise) {}
 
+    /**
+     * Runs the statements of the branch the condition chooses.
+     */
     public function run(ScriptRun $run): iterable
     {
         $chosen = $this->otherwise;
@@ -48,6 +51,8 @@ final readonly class IfStatement implements Statement
     }
 
     /**
+     * The statements of both branches.
+     *
      * @return list<Statement>
      */
     private function statements(): array

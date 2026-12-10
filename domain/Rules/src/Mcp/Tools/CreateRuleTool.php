@@ -18,6 +18,9 @@ final class CreateRuleTool extends CommandTool
 {
     protected string $name = 'rules_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class CreateRuleTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the rule.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $text = $request->string('text')->toString();

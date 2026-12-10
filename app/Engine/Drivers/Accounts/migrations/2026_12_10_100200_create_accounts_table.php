@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the accounts table.
+     */
     public function up(): void
     {
         Schema::create('accounts', function (Blueprint $table): void {

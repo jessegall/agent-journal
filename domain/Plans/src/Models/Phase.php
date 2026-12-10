@@ -97,6 +97,8 @@ final class Phase extends ChildModel
     }
 
     /**
+     * The phase's task places.
+     *
      * @return HasMany<PhaseTask, $this>
      */
     public function tasks(): HasMany
@@ -106,6 +108,9 @@ final class Phase extends ChildModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Fails when the plan holds the task already.
+     */
     private function assertNotPlanned(Plan $plan, string $taskId): void
     {
         if ($plan->holds($taskId)) {
@@ -116,6 +121,8 @@ final class Phase extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the phases by position.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

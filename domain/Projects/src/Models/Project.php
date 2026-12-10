@@ -55,6 +55,9 @@ final class Project extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the project by the given values and raises its update event.
+     */
     public function updateWith(UpdateProjectData $data): void
     {
         if (! $data->name instanceof Optional) {
@@ -87,6 +90,9 @@ final class Project extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a name that is empty or too long.
+     */
     private static function assertValidName(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::NAME_MAX_LENGTH) {
@@ -109,6 +115,8 @@ final class Project extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the projects by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -118,6 +126,8 @@ final class Project extends RootModel
     }
 
     /**
+     * Keeps the projects whose name holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

@@ -11,6 +11,9 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
  */
 final class SetupClosed extends AccessDeniedHttpException
 {
+    /**
+     * Refuses because the journal has its first user already.
+     */
     public static function firstUserExists(): self
     {
         return new self('The journal has its first user already.');

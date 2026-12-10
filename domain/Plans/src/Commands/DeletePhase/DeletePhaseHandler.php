@@ -11,6 +11,9 @@ use Domain\Plans\Models\Phase;
 #[Handles(DeletePhaseCommand::class)]
 final readonly class DeletePhaseHandler extends CommandHandler
 {
+    /**
+     * Deletes the phase.
+     */
     public function handle(Phase $phase): void
     {
         $phase->delete();

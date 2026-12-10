@@ -96,6 +96,8 @@ final readonly class ScriptsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The script with the id, or none.
+     *
      * @return Option<Script>
      */
     public function find(string $id): Option
@@ -113,6 +115,9 @@ final readonly class ScriptsDomain implements Domain
         return Script::query()->newestFirst()->get()->all();
     }
 
+    /**
+     * The script with the id; fails when there is none.
+     */
     public function findOrFail(string $id): Script
     {
         return Script::query()->withId($id)->firstOrFail();
@@ -130,16 +135,25 @@ final readonly class ScriptsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a script.
+     */
     public function create(Actor $actor, CreateScriptData $data): ScriptResource
     {
         return $this->commands->dispatch(new CreateScriptCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the script.
+     */
     public function update(Actor $actor, string $scriptId, UpdateScriptData $data): ScriptResource
     {
         return $this->commands->dispatch(new UpdateScriptCommand($actor->getKey(), $scriptId, $data));
     }
 
+    /**
+     * Deletes the script.
+     */
     public function delete(Actor $actor, string $scriptId): void
     {
         $this->commands->dispatch(new DeleteScriptCommand($actor->getKey(), $scriptId));

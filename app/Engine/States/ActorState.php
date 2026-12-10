@@ -36,6 +36,8 @@ abstract class ActorState extends StateReceiver
     // ----------[ Lifecycle ]----------
 
     /**
+     * What the state yields when it is pushed onto a stack.
+     *
      * @return iterable<mixed>
      */
     public function onEnter(): iterable
@@ -44,6 +46,8 @@ abstract class ActorState extends StateReceiver
     }
 
     /**
+     * What the state yields when it is removed from a stack.
+     *
      * @return iterable<mixed>
      */
     public function onExit(): iterable

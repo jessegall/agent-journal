@@ -18,6 +18,9 @@ final readonly class CreateFirstUserController
 {
     public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
 
+    /**
+     * Creates the first user and signs them in, refusing once a user exists.
+     */
     public function __invoke(CreateFirstUserRequest $request): RedirectResponse
     {
         if (User::query()->exists()) {

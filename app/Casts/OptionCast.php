@@ -52,6 +52,9 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
         return Option::fromValue($value);
     }
 
+    /**
+     * Gives the plain value of an Option for output.
+     */
     public function transform(DataProperty $property, mixed $value, TransformationContext $context): mixed
     {
         return self::plainValueOf($value);

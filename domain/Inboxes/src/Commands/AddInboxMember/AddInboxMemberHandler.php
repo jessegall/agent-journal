@@ -12,6 +12,9 @@ use Domain\Inboxes\Models\Inbox;
 #[Handles(AddInboxMemberCommand::class)]
 final readonly class AddInboxMemberHandler extends CommandHandler
 {
+    /**
+     * Adds the actor to the inbox's members.
+     */
     public function handle(Inbox $inbox, Actor $member): Inbox
     {
         $inbox->addMember($member);

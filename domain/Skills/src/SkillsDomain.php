@@ -94,6 +94,8 @@ final readonly class SkillsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The skill with the id, if there is one.
+     *
      * @return Option<Skill>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class SkillsDomain implements Domain
         return Skill::findById($id);
     }
 
+    /**
+     * Gives the skill with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Skill
     {
         return Skill::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class SkillsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a skill for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateSkillData $data): SkillResource
     {
         return $this->commands->dispatch(new CreateSkillCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the skill and gives back its resource.
+     */
     public function update(Actor $actor, string $skillId, UpdateSkillData $data): SkillResource
     {
         return $this->commands->dispatch(new UpdateSkillCommand($actor->getKey(), $skillId, $data));
     }
 
+    /**
+     * Deletes the skill.
+     */
     public function delete(Actor $actor, string $skillId): void
     {
         $this->commands->dispatch(new DeleteSkillCommand($actor->getKey(), $skillId));

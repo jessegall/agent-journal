@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class PropertyMissing extends RuntimeException
 {
+    /**
+     * Refuses a class that has no such property.
+     */
     public static function on(string $class, string $property): self
     {
         return new self("The class {$class} has no property \${$property}.");

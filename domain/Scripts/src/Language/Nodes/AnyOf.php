@@ -9,6 +9,9 @@ namespace Domain\Scripts\Language\Nodes;
  */
 final readonly class AnyOf extends ConditionGroup
 {
+    /**
+     * Whether at least one condition holds.
+     */
     public function holds(array $objects): bool
     {
         foreach ($this->conditions as $condition) {

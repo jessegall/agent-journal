@@ -18,6 +18,8 @@ final class BuildStep extends Dto
     public function __construct(public readonly string|null $error = null) {}
 
     /**
+     * Throws when Docker reported an error for this step.
+     *
      * @throws ImageBuildFailed when Docker reported this step's error
      */
     public function assertSucceeded(DockerImage $image): void
@@ -27,6 +29,9 @@ final class BuildStep extends Dto
         }
     }
 
+    /**
+     * The build step Docker reported on one line of its output.
+     */
     public static function stepOf(string $line): self
     {
         return self::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));

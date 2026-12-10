@@ -17,6 +17,9 @@ final class DeleteAgentTool extends CommandTool
 {
     protected string $name = 'agents_delete';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteAgentTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that deletes the agent.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteAgentCommand($actor->getKey(), $request->string('agent')->toString());

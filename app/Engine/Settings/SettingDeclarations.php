@@ -16,6 +16,8 @@ final readonly class SettingDeclarations
     public function __construct(private DomainRegistry $domains) {}
 
     /**
+     * The declaration of the setting, none when no domain declares it.
+     *
      * @return Option<SettingDeclaration>
      */
     public function find(string $key): Option
@@ -26,6 +28,8 @@ final readonly class SettingDeclarations
     }
 
     /**
+     * Every declared setting, by key.
+     *
      * @return array<string, SettingDeclaration>
      */
     public function all(): array
@@ -37,6 +41,8 @@ final readonly class SettingDeclarations
     }
 
     /**
+     * The settings one domain declares.
+     *
      * @return list<SettingDeclaration>
      */
     private static function settingsOf(Domain $domain): array

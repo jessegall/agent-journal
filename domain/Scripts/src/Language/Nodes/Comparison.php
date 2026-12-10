@@ -11,6 +11,9 @@ final readonly class Comparison implements Condition
 {
     public function __construct(public Operand $left, public bool $isEqual, public Operand $right) {}
 
+    /**
+     * Whether the two operands are equal or unequal, as written.
+     */
     public function holds(array $objects): bool
     {
         $isSame = $this->left->valueIn($objects) === $this->right->valueIn($objects);

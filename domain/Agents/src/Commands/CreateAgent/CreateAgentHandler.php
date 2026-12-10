@@ -13,6 +13,9 @@ use Domain\Agents\Models\Agent;
 #[Handles(CreateAgentCommand::class)]
 final readonly class CreateAgentHandler extends CommandHandler
 {
+    /**
+     * Creates the agent for the actor with the next number.
+     */
     public function handle(Actor $participant, CreateAgentData $data): Agent
     {
         return Agent::create($participant, $data);

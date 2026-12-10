@@ -73,6 +73,9 @@ final class Plan extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the plan to the given values.
+     */
     public function updateWith(UpdatePlanData $data): void
     {
         if (! $data->title instanceof Optional) {
@@ -116,6 +119,9 @@ final class Plan extends RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the plan holds the task in one of its phases.
+     */
     public function holds(string $taskId): bool
     {
         return $this->phaseTasks()->withTask($taskId)->exists();
@@ -128,6 +134,9 @@ final class Plan extends RootModel
         return PlanResource::from($this);
     }
 
+    /**
+     * The plan's number.
+     */
     public function number(): int
     {
         return $this->number;
@@ -136,6 +145,8 @@ final class Plan extends RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The plan's phases.
+     *
      * @return HasMany<Phase, $this>
      */
     public function phases(): HasMany
@@ -144,6 +155,8 @@ final class Plan extends RootModel
     }
 
     /**
+     * The plan's task places across all its phases.
+     *
      * @return HasMany<PhaseTask, $this>
      */
     public function phaseTasks(): HasMany
@@ -153,6 +166,9 @@ final class Plan extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Fails when the plan has ended and the status differs.
+     */
     private function assertMayMoveTo(PlanStatus $status): void
     {
         if ($this->status->isEnded() && $status !== $this->status) {
@@ -160,6 +176,9 @@ final class Plan extends RootModel
         }
     }
 
+    /**
+     * Fails unless the plan holds the task.
+     */
     private function assertHolds(string $taskId): void
     {
         if (! $this->holds($taskId)) {
@@ -192,6 +211,8 @@ final class Plan extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the plans newest number first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -201,6 +222,8 @@ final class Plan extends RootModel
     }
 
     /**
+     * Keeps the plans that hold the task.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -210,6 +233,8 @@ final class Plan extends RootModel
     }
 
     /**
+     * Keeps the plans whose title holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

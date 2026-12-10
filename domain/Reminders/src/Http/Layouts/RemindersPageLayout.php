@@ -27,6 +27,9 @@ abstract class RemindersPageLayout extends ListPageLayout
         return 'reminders/Index';
     }
 
+    /**
+     * The heading of the reminders page.
+     */
     final protected function title(): string
     {
         return 'Reminders';
@@ -38,6 +41,8 @@ abstract class RemindersPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a reminder.
+     *
      * @param  Reminder  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class RemindersPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Reminder);
     }
 
+    /**
+     * The notice shown while there are no reminders.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Reminder, 'No reminders yet', 'A reminder tells you what to do when its time comes.');

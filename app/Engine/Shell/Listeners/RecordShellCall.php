@@ -18,6 +18,9 @@ final readonly class RecordShellCall
 {
     public function __construct(private CommandBus $commands, private Processes $processes) {}
 
+    /**
+     * Records the shell calls of a hook, creating a process before a tool runs and finishing it afterwards.
+     */
     public function handle(HookCalled $call): void
     {
         foreach ($call->shell as $shell) {
@@ -29,11 +32,17 @@ final readonly class RecordShellCall
         }
     }
 
+    /**
+     * Creates the process of the shell call.
+     */
     private function create(HookCalled $call, ShellCall $shell): void
     {
         $this->commands->dispatch(new CreateProcessCommand($call->actorId, $call->runId, $shell));
     }
 
+    /**
+     * Finishes the processes of the shell call.
+     */
     private function finish(HookCalled $call, ShellCall $shell): void
     {
         foreach ($this->processes->findByToolCall($call->runId, $shell->toolCallId) as $process) {

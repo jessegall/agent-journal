@@ -12,6 +12,9 @@ enum DocumentStatus: string
     case Open = 'open';
     case Settled = 'settled';
 
+    /**
+     * Whether the document has ended.
+     */
     public function isEnded(): bool
     {
         return false;

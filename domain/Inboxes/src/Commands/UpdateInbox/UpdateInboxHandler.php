@@ -12,6 +12,9 @@ use Domain\Inboxes\Models\Inbox;
 #[Handles(UpdateInboxCommand::class)]
 final readonly class UpdateInboxHandler extends CommandHandler
 {
+    /**
+     * Updates the inbox.
+     */
     public function handle(Inbox $inbox, UpdateInboxData $data): Inbox
     {
         $inbox->updateWith($data);

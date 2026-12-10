@@ -27,6 +27,9 @@ final class ContainerInspection extends Dto
         public readonly array $mounts = [],
     ) {}
 
+    /**
+     * Whether the container is running.
+     */
     public function isRunning(): bool
     {
         return $this->state->isRunning;
@@ -43,6 +46,9 @@ final class ContainerInspection extends Dto
         return $digest !== null && $this->matchesStart($digest);
     }
 
+    /**
+     * Whether the container is still what the digest describes.
+     */
     public function matchesStart(string $digest): bool
     {
         return $this->hasLabel(ContainerDescriptor::LABEL, $digest)

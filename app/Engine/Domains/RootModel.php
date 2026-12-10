@@ -13,7 +13,7 @@ use PhpOption\Option;
  */
 abstract class RootModel extends DomainModel
 {
-    // ----------[ Constructors ]----------
+    // ----------[ Queries ]----------
 
     /**
      * The root with this id, locked for the running command; refused when there is none.
@@ -22,8 +22,6 @@ abstract class RootModel extends DomainModel
     {
         return new static()->newQuery()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
-
-    // ----------[ Queries ]----------
 
     /**
      * The root with this id; none when there is none.
@@ -40,6 +38,8 @@ abstract class RootModel extends DomainModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the query to the record with the id.
+     *
      * @param  Builder<static>  $query
      */
     #[Scope]

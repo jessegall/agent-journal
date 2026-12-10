@@ -14,6 +14,8 @@ use App\Engine\Drivers\ShellCall;
 final readonly class HookObject
 {
     /**
+     * The hook call's values as the object hook.
+     *
      * @return array<string, mixed>
      */
     public static function of(HookCall $call): array

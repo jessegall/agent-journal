@@ -12,6 +12,9 @@ use Domain\Memory\Models\Memory;
 #[Handles(UpdateMemoryCommand::class)]
 final readonly class UpdateMemoryHandler extends CommandHandler
 {
+    /**
+     * Updates the memory with the given changes.
+     */
     public function handle(Memory $memory, UpdateMemoryData $data): Memory
     {
         $memory->updateWith($data);

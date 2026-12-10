@@ -27,6 +27,9 @@ abstract class NotificationsPageLayout extends ListPageLayout
         return 'notifications/Index';
     }
 
+    /**
+     * The heading of the notifications page.
+     */
     final protected function title(): string
     {
         return 'Notifications';
@@ -38,6 +41,8 @@ abstract class NotificationsPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a notification.
+     *
      * @param  Notification  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class NotificationsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Activity);
     }
 
+    /**
+     * The notice shown while there are no notifications.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Activity, 'No notifications yet', 'A notification tells an actor what happened while they were away.');

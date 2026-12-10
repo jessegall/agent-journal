@@ -31,6 +31,9 @@ final class ConditionParser
 
     private function __construct(private readonly int $line) {}
 
+    /**
+     * The condition a text on the script line writes.
+     */
     public static function parse(string $text, int $line): Condition
     {
         $parser = new self($line);
@@ -52,6 +55,9 @@ final class ConditionParser
         return new self($line)->operandOf(trim($text));
     }
 
+    /**
+     * Reads conditions joined by OR.
+     */
     private function anyOf(): Condition
     {
         $conditions = [$this->allOf()];
@@ -68,6 +74,9 @@ final class ConditionParser
         return new AnyOf($conditions);
     }
 
+    /**
+     * Reads conditions joined by AND.
+     */
     private function allOf(): Condition
     {
         $conditions = [$this->unary()];
@@ -84,6 +93,9 @@ final class ConditionParser
         return new AllOf($conditions);
     }
 
+    /**
+     * Reads a negation, a condition in parentheses or a comparison.
+     */
     private function unary(): Condition
     {
         if ($this->current() === 'NOT') {
@@ -103,6 +115,9 @@ final class ConditionParser
         return $this->comparison();
     }
 
+    /**
+     * Reads an operand, and a comparison with a second one when an operator follows.
+     */
     private function comparison(): Condition
     {
         $left = $this->nextOperand();
@@ -117,6 +132,9 @@ final class ConditionParser
         return new Comparison($left, $operator === '==', $this->nextOperand());
     }
 
+    /**
+     * Reads the operand at the current token and moves past it.
+     */
     private function nextOperand(): Operand
     {
         $token = $this->current();
@@ -130,6 +148,9 @@ final class ConditionParser
         return $this->operandOf($token);
     }
 
+    /**
+     * The operand a token writes: a field path or a literal.
+     */
     private function operandOf(string $token): Operand
     {
         if (preg_match('~^[A-Za-z_]\w*(\.\w+)*$~D', $token) === 1 && ! in_array($token, [
@@ -147,6 +168,9 @@ final class ConditionParser
         return Operand::literal(json_decode($token, true));
     }
 
+    /**
+     * Moves past the token; fails when another stands there.
+     */
     private function expect(string $token): void
     {
         if ($this->current() !== $token) {
@@ -156,12 +180,17 @@ final class ConditionParser
         $this->position++;
     }
 
+    /**
+     * The token being read, or an empty text at the end.
+     */
     private function current(): string
     {
         return $this->tokens[$this->position] ?? '';
     }
 
     /**
+     * The tokens of the condition text.
+     *
      * @return list<string>
      */
     private function tokensOf(string $text): array

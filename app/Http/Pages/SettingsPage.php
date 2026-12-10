@@ -15,6 +15,9 @@ final readonly class SettingsPage
 {
     private const string TITLE = 'Settings';
 
+    /**
+     * Shows the settings page with every setting.
+     */
     public function __invoke(Settings $settings, ResponseFactory $inertia): Response
     {
         return $inertia->render('settings/Index', ['title' => self::TITLE, 'settings' => $settings->all()]);

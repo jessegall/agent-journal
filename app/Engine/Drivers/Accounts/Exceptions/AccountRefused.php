@@ -16,11 +16,17 @@ final class AccountRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * Refuses an account whose folder holds no login of the provider.
+     */
     public static function loginMissing(string $accountId, string $provider): self
     {
         return new self('account.login_missing', "No {$provider} login lies in the folder of account {$accountId}.");
     }
 
+    /**
+     * Refuses an account that is not a login for the program.
+     */
     public static function providerMismatch(string $accountId, string $program): self
     {
         return new self('account.provider_mismatch', "Account {$accountId} is not a login for {$program}.");

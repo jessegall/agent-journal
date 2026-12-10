@@ -21,6 +21,9 @@ final class TurnCollector implements DriverEvents
 
     public bool $isCompleted = false;
 
+    /**
+     * Keeps the text of the last output that ends the turn, and whether the turn completed.
+     */
     public function output(DriverOutput $output): void
     {
         if ($output->type === DriverOutputType::Text) {
@@ -31,13 +34,22 @@ final class TurnCollector implements DriverEvents
         $this->isCompleted = $output->type === DriverOutputType::TurnCompleted;
     }
 
+    /**
+     * Answers a hook call with no decision.
+     */
     public function hook(HookCall $call): HookAnswer
     {
         return new HookAnswer(HookDecision::Neutral, '');
     }
 
+    /**
+     * Does nothing when the driver ends.
+     */
     public function ended(DriverExit $exit): void {}
 
+    /**
+     * The answer the turn gave.
+     */
     public function answer(): SessionAnswer
     {
         return new SessionAnswer($this->finalText, $this->isCompleted);

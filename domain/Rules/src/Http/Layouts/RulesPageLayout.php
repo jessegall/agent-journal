@@ -27,6 +27,9 @@ abstract class RulesPageLayout extends ListPageLayout
         return 'rules/Index';
     }
 
+    /**
+     * The heading of the rules page.
+     */
     final protected function title(): string
     {
         return 'Rules';
@@ -38,6 +41,8 @@ abstract class RulesPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a rule.
+     *
      * @param  Rule  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class RulesPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Rules);
     }
 
+    /**
+     * The notice shown while there are no rules.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Rules, 'No rules yet', 'A rule holds for every agent once it is active.');

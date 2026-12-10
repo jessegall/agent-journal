@@ -12,6 +12,9 @@ use Domain\Comments\Models\Comment;
 #[Handles(UpdateCommentCommand::class)]
 final readonly class UpdateCommentHandler extends CommandHandler
 {
+    /**
+     * Updates the comment with the new values.
+     */
     public function handle(Comment $comment, UpdateCommentData $data): Comment
     {
         $comment->updateWith($data);

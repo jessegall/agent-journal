@@ -12,6 +12,9 @@ enum MemoryStatus: string
     case Active = 'active';
     case Faded = 'faded';
 
+    /**
+     * Whether the memory has ended.
+     */
     public function isEnded(): bool
     {
         return false;

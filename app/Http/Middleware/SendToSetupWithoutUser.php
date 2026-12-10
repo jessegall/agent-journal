@@ -20,6 +20,8 @@ final readonly class SendToSetupWithoutUser
     public function __construct(private Redirector $redirect) {}
 
     /**
+     * Sends every request to the setup page while the journal has no user.
+     *
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response

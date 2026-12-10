@@ -54,6 +54,8 @@ final class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * Gives the navigation links whose routes exist.
+     *
      * @return list<NavigationLinkData>
      */
     private function navigation(): array
@@ -63,6 +65,9 @@ final class HandleInertiaRequests extends Middleware
         return array_values(array_map($this->linkTo(...), array_keys($routes), $routes));
     }
 
+    /**
+     * Makes a navigation link to the route with its label.
+     */
     private function linkTo(string $route, string $label): NavigationLinkData
     {
         return new NavigationLinkData($label, $this->urls->route($route));

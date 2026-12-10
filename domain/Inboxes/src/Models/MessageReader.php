@@ -59,6 +59,8 @@ final class MessageReader extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the reads of the actor.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

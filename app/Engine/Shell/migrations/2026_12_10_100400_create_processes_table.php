@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the processes table.
+     */
     public function up(): void
     {
         Schema::create('processes', function (Blueprint $table): void {

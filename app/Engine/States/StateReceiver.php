@@ -16,6 +16,8 @@ abstract class StateReceiver
     // ----------[ Hooks ]----------
 
     /**
+     * What the state yields when a session starts.
+     *
      * @return iterable<mixed>
      */
     public function onSessionStarted(HookCall $call): iterable
@@ -24,6 +26,8 @@ abstract class StateReceiver
     }
 
     /**
+     * What the state yields when a prompt is submitted.
+     *
      * @return iterable<mixed>
      */
     public function onPromptSubmitted(HookCall $call): iterable
@@ -32,6 +36,8 @@ abstract class StateReceiver
     }
 
     /**
+     * What the state yields when a tool is requested.
+     *
      * @return iterable<mixed>
      */
     public function onToolRequested(HookCall $call): iterable
@@ -40,6 +46,8 @@ abstract class StateReceiver
     }
 
     /**
+     * What the state yields when a tool has finished.
+     *
      * @return iterable<mixed>
      */
     public function onToolFinished(HookCall $call): iterable
@@ -48,6 +56,8 @@ abstract class StateReceiver
     }
 
     /**
+     * What the state yields when a stop is requested.
+     *
      * @return iterable<mixed>
      */
     public function onStopRequested(HookCall $call): iterable
@@ -56,6 +66,8 @@ abstract class StateReceiver
     }
 
     /**
+     * What the state yields when a session ends.
+     *
      * @return iterable<mixed>
      */
     public function onSessionEnded(HookCall $call): iterable

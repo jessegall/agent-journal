@@ -20,6 +20,9 @@ final readonly class HooksDriver implements Driver
 
     public function __construct(private ProgramLauncher $launcher) {}
 
+    /**
+     * Starts a run of Claude Code that reports through its hooks.
+     */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         return new HooksRun($this->launcher, $start, $events);

@@ -18,6 +18,8 @@ final readonly class StateBuilder
     public function __construct(private Container $container) {}
 
     /**
+     * Builds the state of this class from its saved values.
+     *
      * @param  class-string<ActorState>  $class
      * @param  array<string, mixed>  $values
      */
@@ -35,6 +37,8 @@ final readonly class StateBuilder
     }
 
     /**
+     * The public values of the state, by name.
+     *
      * @return array<string, mixed>
      */
     public function valuesOf(ActorState $state): array

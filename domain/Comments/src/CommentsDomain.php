@@ -94,6 +94,8 @@ final readonly class CommentsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * Finds the comment with the id, if there is one.
+     *
      * @return Option<Comment>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class CommentsDomain implements Domain
         return Comment::findById($id);
     }
 
+    /**
+     * Gives the comment with the id, refusing when there is none.
+     */
     public function findOrFail(string $id): Comment
     {
         return Comment::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class CommentsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates the comment.
+     */
     public function create(Actor $actor, CreateCommentData $data): CommentResource
     {
         return $this->commands->dispatch(new CreateCommentCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the comment.
+     */
     public function update(Actor $actor, string $commentId, UpdateCommentData $data): CommentResource
     {
         return $this->commands->dispatch(new UpdateCommentCommand($actor->getKey(), $commentId, $data));
     }
 
+    /**
+     * Deletes the comment.
+     */
     public function delete(Actor $actor, string $commentId): void
     {
         $this->commands->dispatch(new DeleteCommentCommand($actor->getKey(), $commentId));

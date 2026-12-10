@@ -17,6 +17,9 @@ final class MessageCollector
      */
     private array $messages = [];
 
+    /**
+     * Keeps a message to send after the command commits.
+     */
     public function collect(BusMessage $message): void
     {
         $this->messages[] = $message;

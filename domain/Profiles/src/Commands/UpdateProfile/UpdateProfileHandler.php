@@ -12,6 +12,9 @@ use Domain\Profiles\Models\Profile;
 #[Handles(UpdateProfileCommand::class)]
 final readonly class UpdateProfileHandler extends CommandHandler
 {
+    /**
+     * Updates the profile with the given changes.
+     */
     public function handle(Profile $profile, UpdateProfileData $data): Profile
     {
         $profile->updateWith($data);

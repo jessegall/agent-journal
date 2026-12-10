@@ -27,6 +27,9 @@ abstract class QuestionsPageLayout extends ListPageLayout
         return 'questions/Index';
     }
 
+    /**
+     * The heading of the questions page.
+     */
     final protected function title(): string
     {
         return 'Questions';
@@ -38,6 +41,8 @@ abstract class QuestionsPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a question.
+     *
      * @param  Question  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class QuestionsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Speech);
     }
 
+    /**
+     * The notice shown while there are no questions.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Speech, 'No questions yet', 'A question waits here until it is answered.');

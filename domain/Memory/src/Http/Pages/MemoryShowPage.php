@@ -24,6 +24,9 @@ final class MemoryShowPage extends MemoryPageLayout
         return ['target' => $memory->asResource()];
     }
 
+    /**
+     * The id of the memory in the address.
+     */
     private function memoryId(Request $request): string
     {
         return (string) $request->route('memory');

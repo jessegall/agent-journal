@@ -62,6 +62,8 @@ final class HandlerRegistry
     public function __construct(private readonly DomainRegistry $domains) {}
 
     /**
+     * The handler class of a command.
+     *
      * @param  class-string<Command>  $command
      * @return class-string<CommandHandler>
      */
@@ -71,6 +73,8 @@ final class HandlerRegistry
     }
 
     /**
+     * Every handler by the command it handles, found once.
+     *
      * @return array<class-string<Command>, class-string<CommandHandler>>
      */
     private function all(): array
@@ -95,6 +99,8 @@ final class HandlerRegistry
     }
 
     /**
+     * The command a handler handles, read from its attribute.
+     *
      * @param  class-string<CommandHandler>  $handler
      * @return class-string<Command>
      */

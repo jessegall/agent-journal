@@ -18,6 +18,9 @@ final class CreateTaskTool extends CommandTool
 {
     protected string $name = 'tasks_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateTaskTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the task.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $title = $request->string('title')->toString();

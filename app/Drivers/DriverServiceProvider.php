@@ -34,6 +34,9 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);
     }
 
+    /**
+     * Makes the registry of the drivers.
+     */
     private function registry(Application $app): DriverRegistry
     {
         return new DriverRegistry($app, self::DRIVERS);

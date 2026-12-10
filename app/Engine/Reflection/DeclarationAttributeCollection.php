@@ -86,6 +86,8 @@ final class DeclarationAttributeCollection
     }
 
     /**
+     * Builds the entries that match the type in the given way.
+     *
      * @template A of object
      *
      * @param  class-string<A>  $type
@@ -104,6 +106,8 @@ final class DeclarationAttributeCollection
     }
 
     /**
+     * The entries of the declaration that match the type, kept once for each way of matching.
+     *
      * @template A of object
      *
      * @param  class-string<A>  $type
@@ -124,6 +128,8 @@ final class DeclarationAttributeCollection
     }
 
     /**
+     * The attributes the declaration carries, read once.
+     *
      * @return list<AttributeOccurrence>
      */
     private function occurrences(): array
@@ -135,6 +141,8 @@ final class DeclarationAttributeCollection
     }
 
     /**
+     * Makes the occurrence of one attribute the declaration carries.
+     *
      * @param  ReflectionAttribute<object>  $attribute
      */
     private function occurrenceOf(ReflectionAttribute $attribute): AttributeOccurrence

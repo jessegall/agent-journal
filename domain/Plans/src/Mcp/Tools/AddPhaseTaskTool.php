@@ -17,6 +17,9 @@ final class AddPhaseTaskTool extends CommandTool
 {
     protected string $name = 'phases_add_task';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class AddPhaseTaskTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: adds the task to the phase.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new AddPhaseTaskCommand($actor->getKey(), $request->string('plan')->toString(), $request->string('phase')->toString(), $request->string('task')->toString());

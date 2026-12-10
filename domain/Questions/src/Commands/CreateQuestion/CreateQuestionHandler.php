@@ -13,6 +13,9 @@ use Domain\Questions\Models\Question;
 #[Handles(CreateQuestionCommand::class)]
 final readonly class CreateQuestionHandler extends CommandHandler
 {
+    /**
+     * Creates the question with the next number.
+     */
     public function handle(Actor $actor, CreateQuestionData $data): Question
     {
         return Question::create($actor, $data);

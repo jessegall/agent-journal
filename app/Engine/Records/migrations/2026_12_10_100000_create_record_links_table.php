@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the record_links table.
+     */
     public function up(): void
     {
         Schema::create('record_links', function (Blueprint $table): void {

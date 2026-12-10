@@ -14,6 +14,9 @@ final readonly class RunStatement implements Statement
 {
     public function __construct(public string $key) {}
 
+    /**
+     * Gives nothing, as RUN is not available yet.
+     */
     public function run(ScriptRun $run): iterable
     {
         return [];

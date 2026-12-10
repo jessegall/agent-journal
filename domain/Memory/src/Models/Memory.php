@@ -71,6 +71,9 @@ final class Memory extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the memory by the given values and raises its update event.
+     */
     public function updateWith(UpdateMemoryData $data): void
     {
         if (! $data->text instanceof Optional) {
@@ -108,6 +111,9 @@ final class Memory extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a change of status when the memory has ended.
+     */
     private function assertMayMoveTo(MemoryStatus $status): void
     {
         if ($this->status->isEnded() && $status !== $this->status) {
@@ -115,6 +121,9 @@ final class Memory extends RootModel
         }
     }
 
+    /**
+     * Refuses a text that is empty or too long.
+     */
     private static function assertValidText(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::TEXT_MAX_LENGTH) {
@@ -137,6 +146,8 @@ final class Memory extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the memories by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -146,6 +157,8 @@ final class Memory extends RootModel
     }
 
     /**
+     * Keeps the memories whose text holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

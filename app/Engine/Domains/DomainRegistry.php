@@ -17,6 +17,9 @@ final readonly class DomainRegistry
      */
     public function __construct(private array $classes) {}
 
+    /**
+     * The registry of the domains the bootstrap file lists.
+     */
     public static function fromBootstrap(string $basePath): self
     {
         /**

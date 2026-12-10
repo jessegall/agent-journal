@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class ActorRefused extends RuntimeException
 {
+    /**
+     * Refuses a command run by an actor of the wrong kind.
+     */
     public static function notOfKind(string $command, string $kind): self
     {
         return new self("{$command} is run only by an actor of the kind {$kind}.");

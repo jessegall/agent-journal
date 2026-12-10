@@ -25,6 +25,9 @@ final class PhaseTask extends ChildModel
 {
     // ----------[ Constructors ]----------
 
+    /**
+     * Places the task at the position in the phase.
+     */
     public static function create(Phase $phase, string $taskId, int $position): self
     {
         $place = new self();
@@ -57,6 +60,8 @@ final class PhaseTask extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the places that hold the task.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -66,6 +71,8 @@ final class PhaseTask extends ChildModel
     }
 
     /**
+     * Orders the places by position.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

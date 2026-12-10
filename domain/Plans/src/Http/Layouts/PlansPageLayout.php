@@ -27,6 +27,9 @@ abstract class PlansPageLayout extends ListPageLayout
         return 'plans/Index';
     }
 
+    /**
+     * The title of the plans list.
+     */
     final protected function title(): string
     {
         return 'Plans';
@@ -38,6 +41,8 @@ abstract class PlansPageLayout extends ListPageLayout
     }
 
     /**
+     * The list item for a plan, linking to its page.
+     *
      * @param  Plan  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class PlansPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Plan);
     }
 
+    /**
+     * The notice shown while there are no plans.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Plan, 'No plans yet', 'A plan orders tasks into phases toward one goal.');

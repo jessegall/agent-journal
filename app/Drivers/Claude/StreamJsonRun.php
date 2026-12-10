@@ -57,6 +57,8 @@ final class StreamJsonRun extends JsonLinesRun
     }
 
     /**
+     * Reads the program's JSON lines until one of the given type comes, then stops.
+     *
      * @return iterable<JsonLine>
      */
     private function linesUntil(string $type): iterable
@@ -76,6 +78,9 @@ final class StreamJsonRun extends JsonLinesRun
         }
     }
 
+    /**
+     * Delivers the text blocks of an assistant line as output.
+     */
     private function deliverText(JsonLine $line): void
     {
         foreach ($line->lines('message', 'content') as $block) {
@@ -85,6 +90,9 @@ final class StreamJsonRun extends JsonLinesRun
         }
     }
 
+    /**
+     * Delivers the result line as the turn's completed or failed output.
+     */
     private function deliverResult(JsonLine $line): void
     {
         $type = $line->isTrue('is_error') ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
@@ -93,6 +101,8 @@ final class StreamJsonRun extends JsonLinesRun
     }
 
     /**
+     * Gives a control request of the given subtype.
+     *
      * @return array<string, mixed>
      */
     private static function controlRequest(string $subtype): array

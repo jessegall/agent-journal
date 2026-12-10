@@ -18,6 +18,9 @@ final class CreateProjectTool extends CommandTool
 {
     protected string $name = 'projects_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateProjectTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the project.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $name = $request->string('name')->toString();

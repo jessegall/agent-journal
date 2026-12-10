@@ -29,31 +29,49 @@ final class ScriptsRootState extends ActorState
 
     // ----------[ Hooks ]----------
 
+    /**
+     * Runs the scripts that handle the hook when a session starts.
+     */
     public function onSessionStarted(HookCall $call): iterable
     {
         return $this->runHook(HookMoment::SessionStarted, $call);
     }
 
+    /**
+     * Runs the scripts that handle the hook when a prompt is submitted.
+     */
     public function onPromptSubmitted(HookCall $call): iterable
     {
         return $this->runHook(HookMoment::PromptSubmitted, $call);
     }
 
+    /**
+     * Runs the scripts that handle the hook when a tool is requested.
+     */
     public function onToolRequested(HookCall $call): iterable
     {
         return $this->runHook(HookMoment::ToolRequested, $call);
     }
 
+    /**
+     * Runs the scripts that handle the hook when a tool finishes.
+     */
     public function onToolFinished(HookCall $call): iterable
     {
         return $this->runHook(HookMoment::ToolFinished, $call);
     }
 
+    /**
+     * Runs the scripts that handle the hook when a stop is requested.
+     */
     public function onStopRequested(HookCall $call): iterable
     {
         return $this->runHook(HookMoment::StopRequested, $call);
     }
 
+    /**
+     * Runs the scripts that handle the hook when a session ends.
+     */
     public function onSessionEnded(HookCall $call): iterable
     {
         return $this->runHook(HookMoment::SessionEnded, $call);
@@ -62,6 +80,8 @@ final class ScriptsRootState extends ActorState
     // ----------[ Events ]----------
 
     /**
+     * Runs the scripts that handle the event.
+     *
      * @return iterable<mixed>
      */
     public function onEvent(BusMessage $event): iterable
@@ -74,6 +94,8 @@ final class ScriptsRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
+     * Runs the scripts for the hook moment and for any hook.
+     *
      * @return iterable<mixed>
      */
     private function runHook(HookMoment $moment, HookCall $call): iterable
@@ -85,6 +107,8 @@ final class ScriptsRootState extends ActorState
     }
 
     /**
+     * Runs every saved script for the trigger with the objects.
+     *
      * @param  array<string, mixed>  $objects
      * @return iterable<mixed>
      */

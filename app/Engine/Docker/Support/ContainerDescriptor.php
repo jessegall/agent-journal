@@ -40,6 +40,9 @@ final readonly class ContainerDescriptor
         private array $mounts,
     ) {}
 
+    /**
+     * Describes what a start asks for.
+     */
     public static function ofStart(ContainerStart $start): self
     {
         $mounts = array_map(self::requestedMount(...), $start->mounts);
@@ -47,6 +50,9 @@ final readonly class ContainerDescriptor
         return self::described($start->image, $start->command, (string) $start->workingFolder, $start->labels, $mounts);
     }
 
+    /**
+     * Describes what Docker reports of a container.
+     */
     public static function ofInspection(ContainerInspection $inspection): self
     {
         $config = $inspection->config;
@@ -66,6 +72,9 @@ final readonly class ContainerDescriptor
         return $digest === $this->digest() || $digest === $withoutFolder->digest();
     }
 
+    /**
+     * The digest of the description.
+     */
     public function digest(): string
     {
         $described = [
@@ -80,6 +89,8 @@ final readonly class ContainerDescriptor
     }
 
     /**
+     * The description of an image, command, folder, labels and mounts, with the compared labels sorted.
+     *
      * @param  list<string>  $command
      * @param  array<string, string>  $labels
      * @param  list<string>  $mounts
@@ -98,11 +109,17 @@ final readonly class ContainerDescriptor
         return new self($image, $command, $workingFolder, $declaredLabels, $mounts);
     }
 
+    /**
+     * Whether the label counts toward what describes a container.
+     */
     private static function isComparedLabel(string $key): bool
     {
         return str_starts_with($key, self::LABEL_PREFIX) && $key !== self::LABEL;
     }
 
+    /**
+     * The mount a start asks for, as one line to compare.
+     */
     private static function requestedMount(Mount $mount): string
     {
         $source = $mount->type === MountType::Tmpfs ? '' : $mount->source;
@@ -112,6 +129,8 @@ final readonly class ContainerDescriptor
     }
 
     /**
+     * The mount Docker reports, as one line to compare.
+     *
      * @param  array<string, mixed>  $reported
      */
     private static function reportedMount(array $reported): string

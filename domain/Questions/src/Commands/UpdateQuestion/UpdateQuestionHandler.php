@@ -12,6 +12,9 @@ use Domain\Questions\Models\Question;
 #[Handles(UpdateQuestionCommand::class)]
 final readonly class UpdateQuestionHandler extends CommandHandler
 {
+    /**
+     * Updates the question with the given changes.
+     */
     public function handle(Question $question, UpdateQuestionData $data): Question
     {
         $question->updateWith($data);

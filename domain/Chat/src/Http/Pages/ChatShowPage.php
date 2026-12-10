@@ -35,6 +35,9 @@ final class ChatShowPage extends ChatsPageLayout
         ];
     }
 
+    /**
+     * The id of the inbox the route names.
+     */
     private function inboxId(Request $request): string
     {
         return (string) $request->route('inbox');

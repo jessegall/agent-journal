@@ -12,6 +12,9 @@ use Domain\Inboxes\Models\Inbox;
  */
 final class MessageNumberAllocator
 {
+    /**
+     * The number for the inbox's next message.
+     */
     public static function next(Inbox $inbox): int
     {
         return (int) $inbox->messages()->max('number') + 1;

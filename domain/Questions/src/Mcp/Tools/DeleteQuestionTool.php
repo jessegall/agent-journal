@@ -17,6 +17,9 @@ final class DeleteQuestionTool extends CommandTool
 {
     protected string $name = 'questions_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteQuestionTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the question.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteQuestionCommand($actor->getKey(), $request->string('question')->toString());

@@ -33,6 +33,9 @@ abstract class ChatsPageLayout extends ListPageLayout
         return 'chat/Index';
     }
 
+    /**
+     * The title of the chats list.
+     */
     final protected function title(): string
     {
         return 'Chats';
@@ -44,6 +47,8 @@ abstract class ChatsPageLayout extends ListPageLayout
     }
 
     /**
+     * Draws an inbox as a chat list item with its label.
+     *
      * @param  Inbox  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -53,6 +58,9 @@ abstract class ChatsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $record->label, null, $href, Icon::Speech);
     }
 
+    /**
+     * The notice shown when there are no chats.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Speech, 'No chats yet', 'A chat is an inbox drawn as a conversation.');

@@ -36,6 +36,9 @@ final class Script extends RootModel
 
     // ----------[ Constructors ]----------
 
+    /**
+     * Creates the script with the actor as its owner.
+     */
     public static function create(Actor $actor, CreateScriptData $data): self
     {
         $name = trim($data->name);
@@ -54,6 +57,9 @@ final class Script extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the script to the given values.
+     */
     public function updateWith(UpdateScriptData $data): void
     {
         if (! $data->name instanceof Optional) {
@@ -87,6 +93,9 @@ final class Script extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Fails when the name is empty or too long.
+     */
     private static function assertValidName(string $name): void
     {
         if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH) {
@@ -109,6 +118,8 @@ final class Script extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the scripts newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -118,6 +129,8 @@ final class Script extends RootModel
     }
 
     /**
+     * Keeps the scripts whose name holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

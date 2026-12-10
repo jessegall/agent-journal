@@ -69,6 +69,9 @@ final class Rule extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the rule by the given values and raises its update event.
+     */
     public function updateWith(UpdateRuleData $data): void
     {
         if (! $data->text instanceof Optional) {
@@ -102,6 +105,9 @@ final class Rule extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a change of status when the rule has ended.
+     */
     private function assertMayMoveTo(RuleStatus $status): void
     {
         if ($this->status->isEnded() && $status !== $this->status) {
@@ -109,6 +115,9 @@ final class Rule extends RootModel
         }
     }
 
+    /**
+     * Refuses a text that is empty or too long.
+     */
     private static function assertValidText(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::TEXT_MAX_LENGTH) {
@@ -131,6 +140,8 @@ final class Rule extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the rules by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -140,6 +151,8 @@ final class Rule extends RootModel
     }
 
     /**
+     * Keeps the rules whose text holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

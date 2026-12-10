@@ -13,6 +13,9 @@ use Domain\Profiles\Models\Profile;
 #[Handles(CreateProfileCommand::class)]
 final readonly class CreateProfileHandler extends CommandHandler
 {
+    /**
+     * Creates the profile with the next number.
+     */
     public function handle(Actor $actor, CreateProfileData $data): Profile
     {
         return Profile::create($actor, $data);

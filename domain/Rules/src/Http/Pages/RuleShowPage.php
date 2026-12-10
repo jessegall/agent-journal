@@ -24,6 +24,9 @@ final class RuleShowPage extends RulesPageLayout
         return ['target' => $rule->asResource()];
     }
 
+    /**
+     * The id of the rule in the address.
+     */
     private function ruleId(Request $request): string
     {
         return (string) $request->route('rule');

@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class AttributeTypeUnexpected extends RuntimeException
 {
+    /**
+     * Refuses an attribute built as a class that is not the requested type.
+     */
     public static function for(string $attribute, string $type): self
     {
         return new self("The attribute {$attribute} was built as a class that is no {$type}.");

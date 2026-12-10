@@ -19,6 +19,9 @@ final class UpdateTaskTool extends CommandTool
 {
     protected string $name = 'tasks_update';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -30,6 +33,9 @@ final class UpdateTaskTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that updates the task.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['title', 'brief', 'status', 'outcome']);

@@ -24,6 +24,9 @@ final class ScriptShowPage extends ScriptsPageLayout
         return ['target' => $script->asResource()];
     }
 
+    /**
+     * The id of the script in the address.
+     */
     private function scriptId(Request $request): string
     {
         return (string) $request->route('script');

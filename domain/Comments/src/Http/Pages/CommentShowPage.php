@@ -24,6 +24,9 @@ final class CommentShowPage extends CommentsPageLayout
         return ['target' => $comment->asResource()];
     }
 
+    /**
+     * The id of the comment the route names.
+     */
     private function commentId(Request $request): string
     {
         return (string) $request->route('comment');

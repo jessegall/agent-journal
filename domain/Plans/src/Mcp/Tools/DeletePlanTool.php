@@ -17,6 +17,9 @@ final class DeletePlanTool extends CommandTool
 {
     protected string $name = 'plans_delete';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeletePlanTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: deletes the plan.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeletePlanCommand($actor->getKey(), $request->string('plan')->toString());

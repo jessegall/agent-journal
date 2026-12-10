@@ -22,7 +22,14 @@ use Illuminate\Database\Eloquent\Builder;
 #[Table('agent_sessions')]
 final class AgentSession extends RootModel
 {
-    // ----------[ Constructors ]----------
+    // ----------[ Getters ]----------
+
+    public function asResource(): AgentSessionResource
+    {
+        return AgentSessionResource::from($this);
+    }
+
+    // ----------[ Queries ]----------
 
     /**
      * The actor's session on this driver, made or moved to the provider session the last run reported.
@@ -38,16 +45,11 @@ final class AgentSession extends RootModel
         return $session;
     }
 
-    // ----------[ Getters ]----------
-
-    public function asResource(): AgentSessionResource
-    {
-        return AgentSessionResource::from($this);
-    }
-
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the sessions to those of the actor.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -57,6 +59,8 @@ final class AgentSession extends RootModel
     }
 
     /**
+     * Limits the sessions to those on the driver.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

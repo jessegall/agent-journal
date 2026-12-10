@@ -17,6 +17,9 @@ final class DeleteDocumentTool extends CommandTool
 {
     protected string $name = 'documents_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteDocumentTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the document.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteDocumentCommand($actor->getKey(), $request->string('document')->toString());

@@ -11,6 +11,9 @@ use Domain\Reminders\Models\Reminder;
 #[Handles(DeleteReminderCommand::class)]
 final readonly class DeleteReminderHandler extends CommandHandler
 {
+    /**
+     * Deletes the reminder.
+     */
     public function handle(Reminder $reminder): void
     {
         $reminder->delete();

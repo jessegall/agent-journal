@@ -15,6 +15,9 @@ final readonly class UpdateSettingHandler extends CommandHandler
 {
     public function __construct(private SettingDeclarations $declarations) {}
 
+    /**
+     * Stores the value of the setting.
+     */
     public function handle(UpdateSettingCommand $command): SettingValue
     {
         $declaration = $this->declarations->find($command->key)->getOrThrow(SettingRefused::undeclared($command->key));

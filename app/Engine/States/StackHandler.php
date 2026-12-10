@@ -23,6 +23,8 @@ abstract readonly class StackHandler extends CommandHandler
     ) {}
 
     /**
+     * Walks the actor's stack with the input and gives back what its states yield.
+     *
      * @return Generator<int, BusMessage, mixed, WalkResult>
      */
     protected function walkStack(Actor $actor, string $method, object $input): Generator
@@ -90,6 +92,9 @@ abstract readonly class StackHandler extends CommandHandler
         }
     }
 
+    /**
+     * The state a frame holds, built from its saved values.
+     */
     protected function stateOf(ActorFrame $frame): ActorState
     {
         $class = $this->types->classOf($frame->type);

@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class MountsRefused extends RuntimeException
 {
+    /**
+     * Fails for a container that did not get exactly its mounts.
+     */
     public static function forContainer(string $name): self
     {
         return new self("The container {$name} did not get exactly the mounts it was given, so it was removed before it started.");

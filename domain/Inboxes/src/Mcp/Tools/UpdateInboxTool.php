@@ -18,6 +18,9 @@ final class UpdateInboxTool extends CommandTool
 {
     protected string $name = 'inboxes_update';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class UpdateInboxTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: updates the inbox.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $data = UpdateInboxData::validateAndCreate(['label' => $request->string('label')->toString()]);

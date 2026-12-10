@@ -48,16 +48,25 @@ final class ReflectedParameter
         return Some::create($class->getName());
     }
 
+    /**
+     * The name of the parameter.
+     */
     public function name(): string
     {
         return $this->parameter->getName();
     }
 
+    /**
+     * The position of the parameter, counted from zero.
+     */
     public function position(): int
     {
         return $this->parameter->getPosition();
     }
 
+    /**
+     * Whether the parameter may be left out.
+     */
     public function isOptional(): bool
     {
         return $this->parameter->isOptional();
@@ -71,16 +80,25 @@ final class ReflectedParameter
         return $this->parameter->allowsNull();
     }
 
+    /**
+     * Whether the parameter takes any number of values.
+     */
     public function isVariadic(): bool
     {
         return $this->parameter->isVariadic();
     }
 
+    /**
+     * Whether the parameter is passed by reference.
+     */
     public function isPassedByReference(): bool
     {
         return $this->parameter->isPassedByReference();
     }
 
+    /**
+     * Whether the parameter declares a default value.
+     */
     public function hasDefaultValue(): bool
     {
         return $this->parameter->isDefaultValueAvailable();
@@ -110,11 +128,17 @@ final class ReflectedParameter
         return $this->type = $this->declaredType($type);
     }
 
+    /**
+     * The attributes the parameter carries.
+     */
     private function declaredAttributes(): DeclarationAttributeCollection
     {
         return $this->declaredAttributes;
     }
 
+    /**
+     * Whether the type has been read.
+     */
     private function hasReadType(): bool
     {
         return isset($this->type);

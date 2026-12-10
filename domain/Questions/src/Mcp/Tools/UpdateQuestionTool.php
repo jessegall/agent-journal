@@ -19,6 +19,9 @@ final class UpdateQuestionTool extends CommandTool
 {
     protected string $name = 'questions_update';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -30,6 +33,9 @@ final class UpdateQuestionTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that updates the question.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['title', 'context', 'answer', 'status']);

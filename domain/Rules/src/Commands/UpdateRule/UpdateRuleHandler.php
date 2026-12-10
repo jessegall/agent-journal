@@ -12,6 +12,9 @@ use Domain\Rules\Models\Rule;
 #[Handles(UpdateRuleCommand::class)]
 final readonly class UpdateRuleHandler extends CommandHandler
 {
+    /**
+     * Updates the rule with the given changes.
+     */
     public function handle(Rule $rule, UpdateRuleData $data): Rule
     {
         $rule->updateWith($data);

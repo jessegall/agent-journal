@@ -17,6 +17,9 @@ final class DeleteNotificationTool extends CommandTool
 {
     protected string $name = 'notifications_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteNotificationTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the notification.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteNotificationCommand($actor->getKey(), $request->string('notification')->toString());

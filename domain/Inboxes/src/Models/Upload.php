@@ -101,6 +101,8 @@ final class Upload extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the uploads with the ids.
+     *
      * @param  Builder<self>  $query
      * @param  list<string>  $ids
      */

@@ -27,6 +27,8 @@ final class ListPagePagerData extends Data
     ) {}
 
     /**
+     * Makes the pager of a list page from its paginator.
+     *
      * @param  LengthAwarePaginator<int, mixed>  $paginator
      */
     public static function fromPaginator(LengthAwarePaginator $paginator): self

@@ -18,6 +18,9 @@ final readonly class RemoveDeletedTask
 {
     public function __construct(private PlansDomain $plans, private CurrentActor $current) {}
 
+    /**
+     * Removes a deleted task from every plan that holds it.
+     */
     public function handle(TaskDeleted $event): void
     {
         $actor = $this->current->actor();
@@ -27,6 +30,9 @@ final readonly class RemoveDeletedTask
         }
     }
 
+    /**
+     * Removes the task from the plan.
+     */
     private function removeFrom(Plan $plan, string $taskId, Actor $actor): void
     {
         $this->plans->removeTask($actor, $plan->id, $taskId);

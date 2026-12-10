@@ -17,6 +17,9 @@ final class AddInboxMemberTool extends CommandTool
 {
     protected string $name = 'inboxes_add_member';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class AddInboxMemberTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: adds the actor to the inbox.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new AddInboxMemberCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('member')->toString());

@@ -15,6 +15,9 @@ final readonly class RequireStatement implements Statement
 {
     public function __construct(public Condition $condition, public string $written) {}
 
+    /**
+     * Denies the hook when the condition does not hold.
+     */
     public function run(ScriptRun $run): iterable
     {
         if (! $this->condition->holds($run->objects)) {

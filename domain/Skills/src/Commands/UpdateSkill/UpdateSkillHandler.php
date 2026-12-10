@@ -12,6 +12,9 @@ use Domain\Skills\Models\Skill;
 #[Handles(UpdateSkillCommand::class)]
 final readonly class UpdateSkillHandler extends CommandHandler
 {
+    /**
+     * Updates the skill with the given changes.
+     */
     public function handle(Skill $skill, UpdateSkillData $data): Skill
     {
         $skill->updateWith($data);

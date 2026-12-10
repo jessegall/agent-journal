@@ -11,6 +11,9 @@ use LogicException;
  */
 final class ParameterNotNative extends LogicException
 {
+    /**
+     * Refuses a parameter that is not PHP's own reflection of it.
+     */
     public static function of(object $parameter): self
     {
         $type = $parameter::class;

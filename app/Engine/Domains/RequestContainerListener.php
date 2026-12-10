@@ -18,6 +18,9 @@ final readonly class RequestContainerListener
      */
     public function __construct(private string $listener) {}
 
+    /**
+     * Makes the listener and hands it the event.
+     */
     public function __invoke(object $event): void
     {
         $listener = Container::getInstance()->make($this->listener);

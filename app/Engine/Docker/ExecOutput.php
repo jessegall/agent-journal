@@ -25,6 +25,8 @@ final readonly class ExecOutput
     ) {}
 
     /**
+     * Reads up to the byte limit of the run's output.
+     *
      * @throws ExecStreamFailed
      */
     public function read(int $byteLimit): string
@@ -40,11 +42,17 @@ final readonly class ExecOutput
         return $this->received->read(max(1, $byteLimit));
     }
 
+    /**
+     * Whether the output is closed and all of it has been read.
+     */
     public function hasEnded(): bool
     {
         return $this->isClosed() && $this->received->getSize() === 0;
     }
 
+    /**
+     * Whether Docker has closed the output.
+     */
     private function isClosed(): bool
     {
         return $this->exchange->getState() !== PromiseInterface::PENDING;
@@ -73,12 +81,17 @@ final readonly class ExecOutput
         }
     }
 
+    /**
+     * Whether nothing waits to be read while the output is still open.
+     */
     private function needsBytes(): bool
     {
         return $this->received->getSize() === 0 && ! $this->isClosed();
     }
 
     /**
+     * Whether the reply is a failure instead of a response.
+     *
      * @phpstan-assert-if-true Throwable $reply
      */
     private static function isTransferFailure(mixed $reply): bool

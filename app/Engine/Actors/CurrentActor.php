@@ -15,6 +15,9 @@ final class CurrentActor implements CurrentActorContract
 {
     private Actor|null $actor = null;
 
+    /**
+     * The actor acting now, a fresh one until another is set.
+     */
     public function actor(): Actor
     {
         return $this->actor ??= KeyedActor::fresh();

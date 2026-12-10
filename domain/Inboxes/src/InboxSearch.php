@@ -21,6 +21,9 @@ final readonly class InboxSearch implements SearchProvider
         return array_values($inboxRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * The search hit for an inbox.
+     */
     private static function hitOf(Inbox $inbox): SearchHit
     {
         return new SearchHit(RecordReference::of($inbox), $inbox->label, '');

@@ -27,6 +27,9 @@ abstract class SkillsPageLayout extends ListPageLayout
         return 'skills/Index';
     }
 
+    /**
+     * The heading of the skills page.
+     */
     final protected function title(): string
     {
         return 'Skills';
@@ -38,6 +41,8 @@ abstract class SkillsPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a skill.
+     *
      * @param  Skill  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class SkillsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, null, $href, Icon::Skills);
     }
 
+    /**
+     * The notice shown while there are no skills.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Skills, 'No skills yet', 'A skill tells an agent how to do one kind of work.');

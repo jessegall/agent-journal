@@ -55,6 +55,8 @@ final class SourceNodeAttributeValidator
     }
 
     /**
+     * Whether the replies hold an answer for the attribute.
+     *
      * @param  array<array-key, mixed>  $replies
      */
     private function hasAttributeReply(string $attribute, array $replies): bool

@@ -27,6 +27,9 @@ abstract class ScriptsPageLayout extends ListPageLayout
         return 'scripts/Index';
     }
 
+    /**
+     * The title of the scripts list.
+     */
     final protected function title(): string
     {
         return 'Scripts';
@@ -38,6 +41,8 @@ abstract class ScriptsPageLayout extends ListPageLayout
     }
 
     /**
+     * The list item for a script, linking to its page.
+     *
      * @param  Script  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -47,6 +52,9 @@ abstract class ScriptsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $record->name, null, $href, Icon::Command);
     }
 
+    /**
+     * The notice shown while there are no scripts.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Command, 'No scripts yet', 'A script runs for every agent: ON a trigger, its statements, END.');

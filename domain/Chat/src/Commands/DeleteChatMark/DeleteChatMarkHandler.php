@@ -11,6 +11,9 @@ use Domain\Chat\Models\ChatMark;
 #[Handles(DeleteChatMarkCommand::class)]
 final readonly class DeleteChatMarkHandler extends CommandHandler
 {
+    /**
+     * Deletes the chat mark.
+     */
     public function handle(ChatMark $mark): void
     {
         $mark->delete();

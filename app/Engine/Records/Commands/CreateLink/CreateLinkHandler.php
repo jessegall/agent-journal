@@ -13,6 +13,9 @@ use App\Engine\Records\RecordReference;
 #[Handles(CreateLinkCommand::class)]
 final readonly class CreateLinkHandler extends CommandHandler
 {
+    /**
+     * Creates a link between the two records for the actor.
+     */
     public function handle(Actor $actor, CreateLinkCommand $command): Link
     {
         $source = RecordReference::fromText($command->source);

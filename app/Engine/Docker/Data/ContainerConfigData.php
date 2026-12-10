@@ -34,6 +34,9 @@ final class ContainerConfigData extends Data
         public readonly HostConfigData $hostConfig,
     ) {}
 
+    /**
+     * The configuration Docker is asked to create a container from for the start.
+     */
     public static function fromStart(ContainerStart $start): self
     {
         $labels = (object) $start->labels;

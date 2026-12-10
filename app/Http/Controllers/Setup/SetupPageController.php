@@ -15,6 +15,9 @@ use Inertia\ResponseFactory;
  */
 final readonly class SetupPageController
 {
+    /**
+     * Shows the first-user form, or goes to sign-in once a user exists.
+     */
     public function __invoke(ResponseFactory $inertia, Redirector $redirect): Response|RedirectResponse
     {
         if (User::query()->exists()) {

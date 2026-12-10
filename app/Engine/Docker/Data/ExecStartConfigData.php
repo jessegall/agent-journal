@@ -20,11 +20,17 @@ final class ExecStartConfigData extends Data
         public readonly bool $hasTerminal = false,
     ) {}
 
+    /**
+     * The start of a run whose output is read.
+     */
     public static function attached(): self
     {
         return new self(false);
     }
 
+    /**
+     * The start of a run that goes on without its output being read.
+     */
     public static function detached(): self
     {
         return new self(true);

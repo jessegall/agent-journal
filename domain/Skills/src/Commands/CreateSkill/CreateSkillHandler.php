@@ -13,6 +13,9 @@ use Domain\Skills\Models\Skill;
 #[Handles(CreateSkillCommand::class)]
 final readonly class CreateSkillHandler extends CommandHandler
 {
+    /**
+     * Creates the skill with the next number.
+     */
     public function handle(Actor $actor, CreateSkillData $data): Skill
     {
         return Skill::create($actor, $data);

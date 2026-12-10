@@ -27,6 +27,9 @@ abstract class TasksPageLayout extends ListPageLayout
         return 'tasks/Index';
     }
 
+    /**
+     * The heading of the tasks page.
+     */
     final protected function title(): string
     {
         return 'Tasks';
@@ -38,6 +41,8 @@ abstract class TasksPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a task.
+     *
      * @param  Task  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class TasksPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Tasks);
     }
 
+    /**
+     * The notice shown while there are no tasks.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Tasks, 'No tasks yet', 'A task is one unit of work, logged as it goes.');

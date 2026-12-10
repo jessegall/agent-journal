@@ -14,12 +14,17 @@ final readonly class Operand
      */
     private function __construct(public mixed $literal, public array $path) {}
 
+    /**
+     * An operand that is the given value.
+     */
     public static function literal(mixed $value): self
     {
         return new self($value, []);
     }
 
     /**
+     * An operand that reads the field at the path.
+     *
      * @param  list<string>  $path
      */
     public static function field(array $path): self
@@ -27,6 +32,9 @@ final readonly class Operand
         return new self(null, $path);
     }
 
+    /**
+     * Whether the operand reads a field.
+     */
     public function isField(): bool
     {
         return $this->path !== [];

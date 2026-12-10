@@ -19,6 +19,9 @@ final class UpdateNotificationTool extends CommandTool
 {
     protected string $name = 'notifications_update';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -30,6 +33,9 @@ final class UpdateNotificationTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that updates the notification.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['title', 'text', 'recipient', 'status']);

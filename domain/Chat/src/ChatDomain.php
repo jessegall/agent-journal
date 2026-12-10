@@ -116,11 +116,17 @@ final readonly class ChatDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a chat mark.
+     */
     public function createMark(Actor $actor, CreateChatMarkData $data): ChatMarkResource
     {
         return $this->commands->dispatch(new CreateChatMarkCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Deletes the chat mark.
+     */
     public function deleteMark(Actor $actor, string $markId): void
     {
         $this->commands->dispatch(new DeleteChatMarkCommand($actor->getKey(), $markId));
@@ -128,6 +134,9 @@ final readonly class ChatDomain implements Domain
 
     // ----------[ Internals ]----------
 
+    /**
+     * Makes a chat entry of a message.
+     */
     private static function entryOfMessage(Message $message): ChatEntryData
     {
         $at = (string) $message->created_at?->toIso8601String();
@@ -135,11 +144,17 @@ final readonly class ChatDomain implements Domain
         return new ChatEntryData($message->id, ChatEntryType::Message, $message->actor_id, $message->body, $at);
     }
 
+    /**
+     * Makes a chat entry of a mark.
+     */
     private static function entryOfMark(ChatMark $mark): ChatEntryData
     {
         return $mark->asEntry();
     }
 
+    /**
+     * Compares two entries by time, then by id, the earlier first.
+     */
     private static function earlierFirst(ChatEntryData $one, ChatEntryData $other): int
     {
         return [

@@ -80,6 +80,9 @@ final class Task extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the task by the given values and raises its update event.
+     */
     public function updateWith(UpdateTaskData $data): void
     {
         if (! $data->title instanceof Optional) {
@@ -124,6 +127,8 @@ final class Task extends RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The task's log lines.
+     *
      * @return HasMany<TaskLog, $this>
      */
     public function logs(): HasMany
@@ -133,6 +138,9 @@ final class Task extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses any move except reopening when the task has ended.
+     */
     private function assertMayMoveTo(TaskStatus $status): void
     {
         if ($this->status->isEnded() && $status !== TaskStatus::Open) {
@@ -140,6 +148,9 @@ final class Task extends RootModel
         }
     }
 
+    /**
+     * Refuses a title that is empty or too long.
+     */
     private static function assertValidTitle(string $title): void
     {
         if ($title === '' || mb_strlen($title) > self::TITLE_MAX_LENGTH) {
@@ -175,6 +186,8 @@ final class Task extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the tasks by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -184,6 +197,8 @@ final class Task extends RootModel
     }
 
     /**
+     * Keeps the tasks whose title holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

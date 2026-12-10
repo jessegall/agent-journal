@@ -21,6 +21,9 @@ final readonly class RuleSearch implements SearchProvider
         return array_values($ruleRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a rule.
+     */
     private static function hitOf(Rule $rule): SearchHit
     {
         return new SearchHit(RecordReference::of($rule), "#{$rule->number} {$rule->text}", $rule->status->value);

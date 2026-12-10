@@ -57,6 +57,8 @@ abstract class JsonLinesRun implements RunningDriver
     }
 
     /**
+     * Writes the value to the program as one JSON line.
+     *
      * @param  array<string, mixed>  $value
      */
     final protected function writeJson(array $value): void
@@ -65,11 +67,17 @@ abstract class JsonLinesRun implements RunningDriver
         $this->connection->write($line);
     }
 
+    /**
+     * Hands one piece of the program's output to whoever listens to the run.
+     */
     final protected function deliver(DriverOutputType $type, string $text): void
     {
         $this->events->output(new DriverOutput($type, $text));
     }
 
+    /**
+     * Reports the run's end once, with its reason.
+     */
     private function end(DriverExitReason $reason): void
     {
         if ($this->hasEnded) {

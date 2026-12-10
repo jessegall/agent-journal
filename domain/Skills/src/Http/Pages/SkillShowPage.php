@@ -24,6 +24,9 @@ final class SkillShowPage extends SkillsPageLayout
         return ['target' => $skill->asResource()];
     }
 
+    /**
+     * The id of the skill in the address.
+     */
     private function skillId(Request $request): string
     {
         return (string) $request->route('skill');

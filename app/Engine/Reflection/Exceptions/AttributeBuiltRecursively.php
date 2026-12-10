@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class AttributeBuiltRecursively extends RuntimeException
 {
+    /**
+     * Refuses an attribute that asked for itself while it was being built.
+     */
     public static function on(string $declaration, string $attribute): self
     {
         return new self("Building the attribute {$attribute} of the {$declaration} asked for itself.");

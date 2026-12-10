@@ -21,6 +21,9 @@ final readonly class NotificationSearch implements SearchProvider
         return array_values($notificationRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a notification.
+     */
     private static function hitOf(Notification $notification): SearchHit
     {
         return new SearchHit(RecordReference::of($notification), "#{$notification->number} {$notification->title}", $notification->status->value);

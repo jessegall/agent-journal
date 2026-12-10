@@ -15,6 +15,8 @@ use ReflectionType;
 trait InspectsDeclaredType
 {
     /**
+     * The reflected type, or none when nothing is declared.
+     *
      * @return None|Some<DeclaredType>
      */
     private function declaredType(ReflectionType|null $type = null): None|Some

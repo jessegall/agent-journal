@@ -15,6 +15,9 @@ final readonly class PushRootStates
 {
     public function __construct(private CommandBus $commands) {}
 
+    /**
+     * Pushes the root states onto the actor's stack once the actor is created.
+     */
     public function handle(Actor $actor): void
     {
         $this->commands->dispatchAfterCommit(new PushRootStatesCommand($actor->getKey()));

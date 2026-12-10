@@ -44,26 +44,41 @@ final class ReflectedMethod
         $this->label = "method {$method->getDeclaringClass()->getName()}::{$method->getName()}()";
     }
 
+    /**
+     * The name of the method.
+     */
     public function name(): string
     {
         return $this->method->getName();
     }
 
+    /**
+     * Whether the method is public.
+     */
     public function isPublic(): bool
     {
         return $this->method->isPublic();
     }
 
+    /**
+     * Whether the method is private.
+     */
     public function isPrivate(): bool
     {
         return $this->method->isPrivate();
     }
 
+    /**
+     * Whether the method is protected.
+     */
     public function isProtected(): bool
     {
         return $this->method->isProtected();
     }
 
+    /**
+     * Whether the method is static.
+     */
     public function isStatic(): bool
     {
         return $this->method->isStatic();
@@ -77,11 +92,17 @@ final class ReflectedMethod
         return $this->method->isPublic() && ! $this->method->isStatic();
     }
 
+    /**
+     * Whether the method is abstract.
+     */
     public function isAbstract(): bool
     {
         return $this->method->isAbstract();
     }
 
+    /**
+     * Whether the method is final.
+     */
     public function isFinal(): bool
     {
         return $this->method->isFinal();
@@ -105,6 +126,8 @@ final class ReflectedMethod
     }
 
     /**
+     * The parameters of the method, in order.
+     *
      * @return list<ReflectedParameter>
      */
     public function parameters(): array
@@ -127,6 +150,9 @@ final class ReflectedMethod
             ->map(fn (DeclaredType $type) => $type->name());
     }
 
+    /**
+     * The number of parameters that must be passed.
+     */
     public function requiredParameterCount(): int
     {
         return $this->method->getNumberOfRequiredParameters();
@@ -150,6 +176,8 @@ final class ReflectedMethod
     }
 
     /**
+     * The documentation comment of the method, none when there is none.
+     *
      * @return Option<string>
      */
     public function documentationComment(): Option
@@ -205,7 +233,11 @@ final class ReflectedMethod
         return ($this->reflectorOf)($this->method->getDeclaringClass()->getName());
     }
 
-    /** @return Option<DeclaredType> */
+    /**
+     * The type of the first parameter, none when the method has no parameters.
+     *
+     * @return Option<DeclaredType>
+     */
     private function firstParameterType(): Option
     {
         $parameters = $this->parameters();
@@ -217,6 +249,9 @@ final class ReflectedMethod
         return $parameters[0]->type();
     }
 
+    /**
+     * The attributes the method carries.
+     */
     private function declaredAttributes(): DeclarationAttributeCollection
     {
         $method = $this->method;
@@ -228,6 +263,8 @@ final class ReflectedMethod
     }
 
     /**
+     * Whether there is at least one parameter.
+     *
      * @param  array<array-key, mixed>  $parameters
      *
      * @phpstan-assert-if-true !array{} $parameters
@@ -237,6 +274,9 @@ final class ReflectedMethod
         return $parameters !== [];
     }
 
+    /**
+     * Whether the return type has been read.
+     */
     private function hasReadReturnType(): bool
     {
         return isset($this->returnType);

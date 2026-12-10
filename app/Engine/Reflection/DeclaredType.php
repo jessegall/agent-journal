@@ -93,6 +93,8 @@ final readonly class DeclaredType
     }
 
     /**
+     * The names of the types, every member of a union included.
+     *
      * @return list<string>
      */
     public function names(): array
@@ -118,6 +120,9 @@ final readonly class DeclaredType
         return $this->shape === TypeShape::Named && $this->name === 'void';
     }
 
+    /**
+     * Whether the type is a single named type.
+     */
     public function isNamed(): bool
     {
         return $this->shape === TypeShape::Named;
@@ -191,6 +196,9 @@ final readonly class DeclaredType
         return $this->isNamed() && $this->name === $name;
     }
 
+    /**
+     * Whether the value matches a built-in type of PHP.
+     */
     private function isBuiltinMatch(mixed $value): bool
     {
         return match ($this->name) {
@@ -210,6 +218,8 @@ final readonly class DeclaredType
     }
 
     /**
+     * The member types of a union or intersection, none for a single type.
+     *
      * @return list<DeclaredType>
      */
     private function memberTypes(ReflectionType $type): array
@@ -221,6 +231,9 @@ final readonly class DeclaredType
         return array_values(array_map(fn (ReflectionType $member) => new self($member), $type->getTypes()));
     }
 
+    /**
+     * Whether the value matches the type.
+     */
     private function acceptsValue(mixed $value): bool
     {
         if (! $this->isBuiltin()) {
@@ -230,7 +243,11 @@ final readonly class DeclaredType
         return $this->isBuiltinMatch($value);
     }
 
-    /** @phpstan-assert-if-false ReflectionUnionType|ReflectionIntersectionType $type */
+    /**
+     * Whether the reflected type is one type, not a union or an intersection.
+     *
+     * @phpstan-assert-if-false ReflectionUnionType|ReflectionIntersectionType $type
+     */
     private function hasSingleType(ReflectionType $type): bool
     {
         return ! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType;

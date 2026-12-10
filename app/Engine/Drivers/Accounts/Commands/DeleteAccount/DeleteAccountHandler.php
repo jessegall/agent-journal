@@ -11,6 +11,9 @@ use App\Engine\Drivers\Accounts\Models\Account;
 #[Handles(DeleteAccountCommand::class)]
 final readonly class DeleteAccountHandler extends CommandHandler
 {
+    /**
+     * Deletes the account.
+     */
     public function handle(Account $account): void
     {
         $account->delete();

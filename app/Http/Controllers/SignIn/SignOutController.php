@@ -16,6 +16,9 @@ final readonly class SignOutController
 {
     public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
 
+    /**
+     * Signs the user out and goes to the sign-in page.
+     */
     public function __invoke(Request $request): RedirectResponse
     {
         $this->guard->logout();

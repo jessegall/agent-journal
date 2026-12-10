@@ -19,6 +19,9 @@ final class CreateChatMarkTool extends CommandTool
 {
     protected string $name = 'chat_marks_create';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -28,6 +31,9 @@ final class CreateChatMarkTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that creates the chat mark.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $inboxId = $request->string('inbox')->toString();

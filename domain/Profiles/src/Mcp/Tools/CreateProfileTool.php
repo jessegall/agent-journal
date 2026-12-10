@@ -18,6 +18,9 @@ final class CreateProfileTool extends CommandTool
 {
     protected string $name = 'profiles_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -28,6 +31,9 @@ final class CreateProfileTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the profile.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $name = $request->string('name')->toString();

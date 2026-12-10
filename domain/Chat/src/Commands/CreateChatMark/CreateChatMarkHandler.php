@@ -13,6 +13,9 @@ use Domain\Chat\Models\ChatMark;
 #[Handles(CreateChatMarkCommand::class)]
 final readonly class CreateChatMarkHandler extends CommandHandler
 {
+    /**
+     * Creates the chat mark for the actor.
+     */
     public function handle(Actor $actor, CreateChatMarkData $data): ChatMark
     {
         return ChatMark::create($actor, $data);

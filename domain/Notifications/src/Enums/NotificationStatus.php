@@ -12,6 +12,9 @@ enum NotificationStatus: string
     case Unread = 'unread';
     case Read = 'read';
 
+    /**
+     * Whether the notification has ended.
+     */
     public function isEnded(): bool
     {
         return false;

@@ -34,6 +34,9 @@ final class ContainerStart extends Dto
         public readonly ContainerLimit|null $limit = null,
     ) {}
 
+    /**
+     * The digest of what the start asks for.
+     */
     public function digest(): string
     {
         return ContainerDescriptor::ofStart($this)->digest();
@@ -53,6 +56,9 @@ final class ContainerStart extends Dto
         return clone ($this, ['labels' => $labels]);
     }
 
+    /**
+     * The same start with one more environment variable.
+     */
     public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self
     {
         $environment = [
@@ -64,6 +70,8 @@ final class ContainerStart extends Dto
     }
 
     /**
+     * The same start with more labels.
+     *
      * @param  array<string, string>  $labels
      */
     public function withLabels(array $labels): self
@@ -79,6 +87,9 @@ final class ContainerStart extends Dto
         return clone ($this, ['mounts' => [...$this->mounts, $mount]]);
     }
 
+    /**
+     * Throws when the container's mounts differ from the ones the start asks for.
+     */
     public function assertMounts(Container $container, ContainerInspection $inspection): void
     {
         if (! $this->hasMatchingMounts($inspection)) {
@@ -107,6 +118,8 @@ final class ContainerStart extends Dto
     }
 
     /**
+     * Each name joined to its value by the separator.
+     *
      * @param  array<string, string>  $values
      * @return list<string>
      */
@@ -115,6 +128,9 @@ final class ContainerStart extends Dto
         return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
     }
 
+    /**
+     * Whether the container reports exactly the mounts the start asks for.
+     */
     private function hasMatchingMounts(ContainerInspection $inspection): bool
     {
         $reported = $inspection->mounts;

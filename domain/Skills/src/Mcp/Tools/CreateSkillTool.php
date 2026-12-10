@@ -18,6 +18,9 @@ final class CreateSkillTool extends CommandTool
 {
     protected string $name = 'skills_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class CreateSkillTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the skill.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $name = $request->string('name')->toString();

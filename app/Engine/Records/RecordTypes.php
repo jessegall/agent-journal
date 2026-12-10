@@ -14,12 +14,17 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final readonly class RecordTypes
 {
+    /**
+     * The type name that stands for the record's class.
+     */
     public function typeOf(RootModel $record): string
     {
         return $record->getMorphClass();
     }
 
     /**
+     * The class of the records of a type, refusing a type no domain offers.
+     *
      * @return class-string<RootModel>
      */
     public function classOf(string $type): string

@@ -10,6 +10,8 @@ namespace Domain\Scripts\Language\Nodes;
 interface Condition
 {
     /**
+     * Whether the condition holds for the objects.
+     *
      * @param  array<string, mixed>  $objects
      */
     public function holds(array $objects): bool;

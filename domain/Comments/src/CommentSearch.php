@@ -21,6 +21,9 @@ final readonly class CommentSearch implements SearchProvider
         return array_values($commentRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes a search hit of a comment, with its number and text.
+     */
     private static function hitOf(Comment $comment): SearchHit
     {
         return new SearchHit(RecordReference::of($comment), "#{$comment->number} {$comment->text}", '');

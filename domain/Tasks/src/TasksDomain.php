@@ -103,6 +103,8 @@ final readonly class TasksDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The task with the id, if there is one.
+     *
      * @return Option<Task>
      */
     public function find(string $id): Option
@@ -110,6 +112,9 @@ final readonly class TasksDomain implements Domain
         return Task::findById($id);
     }
 
+    /**
+     * Gives the task with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Task
     {
         return Task::query()->withId($id)->firstOrFail();
@@ -137,21 +142,33 @@ final readonly class TasksDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a task for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateTaskData $data): TaskResource
     {
         return $this->commands->dispatch(new CreateTaskCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the task and gives back its resource.
+     */
     public function update(Actor $actor, string $taskId, UpdateTaskData $data): TaskResource
     {
         return $this->commands->dispatch(new UpdateTaskCommand($actor->getKey(), $taskId, $data));
     }
 
+    /**
+     * Deletes the task.
+     */
     public function delete(Actor $actor, string $taskId): void
     {
         $this->commands->dispatch(new DeleteTaskCommand($actor->getKey(), $taskId));
     }
 
+    /**
+     * Writes a log line on the task and gives back its resource.
+     */
     public function createLog(Actor $actor, string $taskId, CreateTaskLogData $data): TaskLogResource
     {
         return $this->commands->dispatch(new CreateTaskLogCommand($actor->getKey(), $taskId, $data));

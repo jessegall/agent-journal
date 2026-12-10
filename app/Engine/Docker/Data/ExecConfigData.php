@@ -30,6 +30,9 @@ final class ExecConfigData extends Data
         public readonly bool $isErrorAttached = true,
     ) {}
 
+    /**
+     * The configuration Docker is asked to create a run from for the start.
+     */
     public static function fromStart(ExecStart $start): self
     {
         return new self($start->command, $start->user, (string) $start->workingFolder);

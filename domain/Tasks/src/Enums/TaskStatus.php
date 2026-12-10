@@ -16,6 +16,9 @@ enum TaskStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
+    /**
+     * Whether the task has ended.
+     */
     public function isEnded(): bool
     {
         return $this === self::Completed || $this === self::Cancelled;

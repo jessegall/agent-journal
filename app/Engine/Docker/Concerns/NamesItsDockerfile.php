@@ -13,13 +13,22 @@ use App\Engine\Docker\Contracts\DockerImage;
  */
 trait NamesItsDockerfile
 {
+    /**
+     * The path of the Dockerfile.
+     */
     abstract public function dockerfile(): string;
 
+    /**
+     * The file name of the Dockerfile.
+     */
     public function dockerfileName(): string
     {
         return basename($this->dockerfile());
     }
 
+    /**
+     * The folder the image is built from, which holds the Dockerfile.
+     */
     public function contextFolder(): string
     {
         return dirname($this->dockerfile());

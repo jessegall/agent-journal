@@ -73,6 +73,9 @@ final class Message extends ChildModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the message body; only its writer may.
+     */
     public function updateWith(Actor $actor, UpdateMessageData $data): void
     {
         $this->assertWriter($actor);
@@ -122,6 +125,9 @@ final class Message extends ChildModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the actor has read the message.
+     */
     public function isReadBy(Actor $actor): bool
     {
         return $this->readers()->ofActor($actor)->exists();
@@ -145,6 +151,8 @@ final class Message extends ChildModel
     }
 
     /**
+     * The message's readers.
+     *
      * @return HasMany<MessageReader, $this>
      */
     public function readers(): HasMany
@@ -153,6 +161,8 @@ final class Message extends ChildModel
     }
 
     /**
+     * The message's uploads.
+     *
      * @return HasMany<Upload, $this>
      */
     public function uploads(): HasMany
@@ -162,6 +172,9 @@ final class Message extends ChildModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Fails unless the actor wrote the message.
+     */
     private function assertWriter(Actor $actor): void
     {
         if ($this->actor_id !== $actor->getKey()) {
@@ -172,6 +185,8 @@ final class Message extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the messages newest number first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -181,6 +196,8 @@ final class Message extends ChildModel
     }
 
     /**
+     * Keeps the messages the actor wrote.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

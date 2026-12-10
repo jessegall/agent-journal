@@ -16,6 +16,9 @@ final class ScriptSyntaxError extends RuntimeException
         parent::__construct("Line {$scriptLine}: {$reason}");
     }
 
+    /**
+     * The error for the reason at the script line.
+     */
     public static function at(int $line, string $reason): self
     {
         return new self($line, $reason);

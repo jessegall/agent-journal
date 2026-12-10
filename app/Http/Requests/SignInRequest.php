@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 final class SignInRequest extends FormRequest
 {
     /**
+     * The rules the sign-in's email and password follow.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array
@@ -30,6 +32,8 @@ final class SignInRequest extends FormRequest
     }
 
     /**
+     * The email and password to sign in with.
+     *
      * @return array{email: string, password: string}
      */
     public function credentials(): array
@@ -40,6 +44,9 @@ final class SignInRequest extends FormRequest
         ];
     }
 
+    /**
+     * Whether the user asked to stay signed in.
+     */
     public function shouldRemember(): bool
     {
         return $this->boolean('remember');

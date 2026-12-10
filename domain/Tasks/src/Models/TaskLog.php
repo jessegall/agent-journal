@@ -73,6 +73,8 @@ final class TaskLog extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the log lines by number.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

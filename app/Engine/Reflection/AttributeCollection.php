@@ -40,12 +40,17 @@ final class AttributeCollection implements Countable, IteratorAggregate
         return new Some($this->entries[0]->instance());
     }
 
+    /**
+     * The number of entries.
+     */
     public function count(): int
     {
         return count($this->entries);
     }
 
     /**
+     * The entries in the order they were declared.
+     *
      * @return list<AttributeEntry<A>>
      */
     public function entries(): array
@@ -64,6 +69,8 @@ final class AttributeCollection implements Countable, IteratorAggregate
     }
 
     /**
+     * Whether there are any entries.
+     *
      * @phpstan-assert-if-true !array{} $this->entries
      */
     private function hasEntries(): bool

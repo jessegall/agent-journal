@@ -27,6 +27,9 @@ abstract class CommentsPageLayout extends ListPageLayout
         return 'comments/Index';
     }
 
+    /**
+     * The title of the comments list.
+     */
     final protected function title(): string
     {
         return 'Comments';
@@ -38,6 +41,8 @@ abstract class CommentsPageLayout extends ListPageLayout
     }
 
     /**
+     * Draws a comment as a list item with its number and text.
+     *
      * @param  Comment  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class CommentsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, null, $href, Icon::Speech);
     }
 
+    /**
+     * The notice shown when there are no comments.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Speech, 'No comments yet', 'A comment is written on a record, such as a task or a document.');

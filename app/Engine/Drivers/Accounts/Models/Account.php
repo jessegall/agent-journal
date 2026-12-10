@@ -63,6 +63,9 @@ final class Account extends RootModel
         }
     }
 
+    /**
+     * Throws when the account's folder holds no login.
+     */
     private static function assertLoginHeld(CreateAccountData $data, bool $isLoginHeld): void
     {
         if (! $isLoginHeld) {

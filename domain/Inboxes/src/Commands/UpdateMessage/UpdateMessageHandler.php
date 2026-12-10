@@ -13,6 +13,9 @@ use Domain\Inboxes\Models\Message;
 #[Handles(UpdateMessageCommand::class)]
 final readonly class UpdateMessageHandler extends CommandHandler
 {
+    /**
+     * Updates the message on behalf of its writer.
+     */
     public function handle(Message $message, Actor $actor, UpdateMessageData $data): Message
     {
         $message->updateWith($actor, $data);

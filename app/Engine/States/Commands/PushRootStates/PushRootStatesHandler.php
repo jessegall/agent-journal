@@ -14,6 +14,8 @@ use Generator;
 final readonly class PushRootStatesHandler extends StackHandler
 {
     /**
+     * Pushes the root states of the actor's type onto its stack.
+     *
      * @return Generator<int, BusMessage>
      */
     public function handle(Actor $actor): Generator

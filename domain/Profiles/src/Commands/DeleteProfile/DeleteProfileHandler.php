@@ -11,6 +11,9 @@ use Domain\Profiles\Models\Profile;
 #[Handles(DeleteProfileCommand::class)]
 final readonly class DeleteProfileHandler extends CommandHandler
 {
+    /**
+     * Deletes the profile.
+     */
     public function handle(Profile $profile): void
     {
         $profile->delete();

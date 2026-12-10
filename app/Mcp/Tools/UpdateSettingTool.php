@@ -17,6 +17,9 @@ final class UpdateSettingTool extends CommandTool
 {
     protected string $name = 'settings_update';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class UpdateSettingTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that updates the setting.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $key = $request->string('key')->toString();

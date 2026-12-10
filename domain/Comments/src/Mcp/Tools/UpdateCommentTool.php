@@ -18,6 +18,9 @@ final class UpdateCommentTool extends CommandTool
 {
     protected string $name = 'comments_update';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class UpdateCommentTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that updates the comment.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['text', 'record']);

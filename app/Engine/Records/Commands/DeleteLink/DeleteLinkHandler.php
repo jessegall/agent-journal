@@ -11,6 +11,9 @@ use App\Engine\Records\Models\Link;
 #[Handles(DeleteLinkCommand::class)]
 final readonly class DeleteLinkHandler extends CommandHandler
 {
+    /**
+     * Deletes the link.
+     */
     public function handle(Link $link): void
     {
         $link->delete();

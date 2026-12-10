@@ -11,6 +11,9 @@ use Domain\Questions\Models\Question;
 #[Handles(DeleteQuestionCommand::class)]
 final readonly class DeleteQuestionHandler extends CommandHandler
 {
+    /**
+     * Deletes the question.
+     */
     public function handle(Question $question): void
     {
         $question->delete();

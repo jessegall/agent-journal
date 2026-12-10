@@ -42,6 +42,9 @@ final class ScriptParser
 
     private int $position = 0;
 
+    /**
+     * The parsed script a source text writes.
+     */
     public static function parse(string $source): ParsedScript
     {
         $parser = new self();
@@ -63,6 +66,9 @@ final class ScriptParser
         return str_replace('.', '\\', $path);
     }
 
+    /**
+     * Reads an ON line with its statements and its END.
+     */
     private function handler(): Handler
     {
         $line = $this->current();
@@ -80,6 +86,8 @@ final class ScriptParser
     }
 
     /**
+     * The trigger an ON line names, and whether it is an event.
+     *
      * @return array{string, bool}
      */
     private function triggerOf(ScriptLine $line): array
@@ -120,6 +128,8 @@ final class ScriptParser
     }
 
     /**
+     * Reads statements until an END or ELSE line.
+     *
      * @return list<Statement>
      */
     private function body(int $depth): array
@@ -133,6 +143,9 @@ final class ScriptParser
         return $statements;
     }
 
+    /**
+     * Reads the statement on the current line.
+     */
     private function statement(int $depth): Statement
     {
         $line = $this->current();
@@ -148,6 +161,9 @@ final class ScriptParser
         };
     }
 
+    /**
+     * Reads an IF with its branches and its END.
+     */
     private function ifStatement(ScriptLine $line, int $depth): IfStatement
     {
         if ($depth > self::NESTING_LIMIT) {
@@ -168,6 +184,9 @@ final class ScriptParser
         return new IfStatement($condition, $then, $otherwise);
     }
 
+    /**
+     * The quoted text of a YIELD line.
+     */
     private function textOf(ScriptLine $line): string
     {
         $isText = str_starts_with($line->operand, '"') && json_validate($line->operand);
@@ -185,6 +204,9 @@ final class ScriptParser
         return $text;
     }
 
+    /**
+     * Reads a DISPATCH line with its command and named values.
+     */
     private function dispatchOf(ScriptLine $line): DispatchStatement
     {
         if (preg_match(self::DISPATCH_FORM, $line->operand, $match) !== 1) {
@@ -202,6 +224,8 @@ final class ScriptParser
     }
 
     /**
+     * The name and operand of a value written as name: value.
+     *
      * @return array{string, Operand}
      */
     private function namedValueOf(string $argument, ScriptLine $line): array
@@ -216,6 +240,9 @@ final class ScriptParser
         ];
     }
 
+    /**
+     * The command key a RUN line names.
+     */
     private function keyOf(ScriptLine $line): string
     {
         if (preg_match('~^[\w.:-]+$~D', $line->operand) !== 1) {
@@ -225,6 +252,9 @@ final class ScriptParser
         return $line->operand;
     }
 
+    /**
+     * Moves past the END line of the opening line; fails when there is none.
+     */
     private function end(ScriptLine $opening): void
     {
         if ($this->isAtEnd() || $this->current()->keyword !== 'END' || $this->current()->operand !== '') {
@@ -234,11 +264,17 @@ final class ScriptParser
         $this->position++;
     }
 
+    /**
+     * The line being read.
+     */
     private function current(): ScriptLine
     {
         return $this->lines[$this->position];
     }
 
+    /**
+     * Whether every line has been read.
+     */
     private function isAtEnd(): bool
     {
         return $this->position >= count($this->lines);

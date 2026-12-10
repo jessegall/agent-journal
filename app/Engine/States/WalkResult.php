@@ -70,6 +70,9 @@ final class WalkResult
         return $hasDecided;
     }
 
+    /**
+     * The answer the walk gave, with its decision, reason and context.
+     */
     public function answer(): HookAnswer
     {
         $context = implode("\n", $this->context);

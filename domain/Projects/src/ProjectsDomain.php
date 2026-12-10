@@ -94,6 +94,8 @@ final readonly class ProjectsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The project with the id, if there is one.
+     *
      * @return Option<Project>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class ProjectsDomain implements Domain
         return Project::findById($id);
     }
 
+    /**
+     * Gives the project with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Project
     {
         return Project::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class ProjectsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a project for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateProjectData $data): ProjectResource
     {
         return $this->commands->dispatch(new CreateProjectCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the project and gives back its resource.
+     */
     public function update(Actor $actor, string $projectId, UpdateProjectData $data): ProjectResource
     {
         return $this->commands->dispatch(new UpdateProjectCommand($actor->getKey(), $projectId, $data));
     }
 
+    /**
+     * Deletes the project.
+     */
     public function delete(Actor $actor, string $projectId): void
     {
         $this->commands->dispatch(new DeleteProjectCommand($actor->getKey(), $projectId));

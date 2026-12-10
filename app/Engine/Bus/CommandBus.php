@@ -73,6 +73,9 @@ final class CommandBus implements CommandBusContract
         return $result;
     }
 
+    /**
+     * Runs the command in one database transaction, dropping the collected messages when it fails.
+     */
     private function runInTransaction(Command $command): mixed
     {
         $this->running = $command;
@@ -88,6 +91,9 @@ final class CommandBus implements CommandBusContract
         }
     }
 
+    /**
+     * Passes the command through the middleware to its handler.
+     */
     private function run(Command $command): mixed
     {
         $handler = $this->handlers->handlerOf($command::class);
@@ -99,6 +105,9 @@ final class CommandBus implements CommandBusContract
             ->then($this->handle(...));
     }
 
+    /**
+     * Runs the command's handler with its resolved arguments and sends the messages it yields.
+     */
     private function handle(CommandEnvelope $envelope): mixed
     {
         $handler = $this->container->make($envelope->handler);
@@ -115,6 +124,9 @@ final class CommandBus implements CommandBusContract
         return $result->getReturn();
     }
 
+    /**
+     * Sends a message on: a command to the bus, a queued one to the jobs, any other as an event.
+     */
     private function send(BusMessage $message): void
     {
         match (true) {

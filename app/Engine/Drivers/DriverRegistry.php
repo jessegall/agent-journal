@@ -18,6 +18,9 @@ final readonly class DriverRegistry
      */
     public function __construct(private Container $container, private array $drivers) {}
 
+    /**
+     * The driver listed under the key.
+     */
     public function driverFor(string $key): Driver
     {
         $class = $this->drivers[$key] ?? throw DriverUnknown::for($key);

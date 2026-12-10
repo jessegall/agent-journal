@@ -17,6 +17,9 @@ final class RemovePlanTaskTool extends CommandTool
 {
     protected string $name = 'plans_remove_task';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class RemovePlanTaskTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: removes the task from the plan.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new RemovePlanTaskCommand($actor->getKey(), $request->string('plan')->toString(), $request->string('task')->toString());

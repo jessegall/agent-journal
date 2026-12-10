@@ -56,6 +56,9 @@ final class Comment extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the comment's text and record that were given.
+     */
     public function updateWith(UpdateCommentData $data): void
     {
         if (! $data->text instanceof Optional) {
@@ -88,6 +91,9 @@ final class Comment extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a text that is empty or too long.
+     */
     private static function assertValidText(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::TEXT_MAX_LENGTH) {
@@ -110,6 +116,8 @@ final class Comment extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the comments by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -119,6 +127,8 @@ final class Comment extends RootModel
     }
 
     /**
+     * Keeps the comments whose text holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

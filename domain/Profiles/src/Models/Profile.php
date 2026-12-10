@@ -59,6 +59,9 @@ final class Profile extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the profile by the given values and raises its update event.
+     */
     public function updateWith(UpdateProfileData $data): void
     {
         if (! $data->name instanceof Optional) {
@@ -99,6 +102,9 @@ final class Profile extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a name that is empty or too long.
+     */
     private static function assertValidName(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::NAME_MAX_LENGTH) {
@@ -121,6 +127,8 @@ final class Profile extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the profiles by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -130,6 +138,8 @@ final class Profile extends RootModel
     }
 
     /**
+     * Keeps the profiles whose name holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

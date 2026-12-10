@@ -27,6 +27,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
         return 'projects/Index';
     }
 
+    /**
+     * The heading of the projects page.
+     */
     final protected function title(): string
     {
         return 'Projects';
@@ -38,6 +41,8 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a project.
+     *
      * @param  Project  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, null, $href, Icon::Project);
     }
 
+    /**
+     * The notice shown while there are no projects.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Project, 'No projects yet', 'A project names a folder on the host the agents work in.');

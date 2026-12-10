@@ -73,6 +73,9 @@ final class Document extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the document by the given values and raises its update event.
+     */
     public function updateWith(UpdateDocumentData $data): void
     {
         if (! $data->title instanceof Optional) {
@@ -114,6 +117,9 @@ final class Document extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a change of status when the document has ended.
+     */
     private function assertMayMoveTo(DocumentStatus $status): void
     {
         if ($this->status->isEnded() && $status !== $this->status) {
@@ -121,6 +127,9 @@ final class Document extends RootModel
         }
     }
 
+    /**
+     * Refuses a title that is empty or too long.
+     */
     private static function assertValidTitle(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
@@ -143,6 +152,8 @@ final class Document extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the documents by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -152,6 +163,8 @@ final class Document extends RootModel
     }
 
     /**
+     * Keeps the documents whose title holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

@@ -11,6 +11,9 @@ final readonly class Truthy implements Condition
 {
     public function __construct(public Operand $operand) {}
 
+    /**
+     * Whether the operand's value is truthy.
+     */
     public function holds(array $objects): bool
     {
         return (bool) $this->operand->valueIn($objects);

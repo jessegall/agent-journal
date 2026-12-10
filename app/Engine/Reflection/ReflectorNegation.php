@@ -23,6 +23,8 @@ final readonly class ReflectorNegation
     public function __construct(private Reflector $type) {}
 
     /**
+     * Answers a yes or no question of the type, turned around.
+     *
      * @param  list<mixed>  $arguments
      *
      * @throws QuestionNotNegatable
@@ -38,7 +40,11 @@ final readonly class ReflectorNegation
         return ! $isTrue;
     }
 
-    /** @phpstan-assert-if-true bool $isTrue */
+    /**
+     * Whether the answer is a boolean.
+     *
+     * @phpstan-assert-if-true bool $isTrue
+     */
     private function isIsTrueBoolean(mixed $isTrue): bool
     {
         return is_bool($isTrue);

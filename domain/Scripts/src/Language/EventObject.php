@@ -12,6 +12,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 final readonly class EventObject
 {
     /**
+     * The event's values as the object event.
+     *
      * @return array<string, mixed>
      */
     public static function of(BusMessage $event): array

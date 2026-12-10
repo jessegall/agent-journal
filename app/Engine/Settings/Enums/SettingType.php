@@ -29,6 +29,9 @@ enum SettingType: string
         };
     }
 
+    /**
+     * Whether the value is of this type.
+     */
     public function accepts(mixed $value): bool
     {
         return match ($this) {

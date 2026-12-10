@@ -8,6 +8,9 @@ use RuntimeException;
 
 final class ImageBuildFailed extends RuntimeException
 {
+    /**
+     * Fails for an image Docker could not build.
+     */
     public static function of(string $image, string $error): self
     {
         return new self("Docker could not build the image {$image}: {$error}");

@@ -122,6 +122,8 @@ final readonly class PlansDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The plan with the id, or none.
+     *
      * @return Option<Plan>
      */
     public function find(string $id): Option
@@ -129,6 +131,9 @@ final readonly class PlansDomain implements Domain
         return Plan::findById($id);
     }
 
+    /**
+     * The plan with the id; fails when there is none.
+     */
     public function findOrFail(string $id): Plan
     {
         return Plan::query()->withId($id)->firstOrFail();
@@ -166,36 +171,57 @@ final readonly class PlansDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a plan.
+     */
     public function create(Actor $actor, CreatePlanData $data): PlanResource
     {
         return $this->commands->dispatch(new CreatePlanCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the plan.
+     */
     public function update(Actor $actor, string $planId, UpdatePlanData $data): PlanResource
     {
         return $this->commands->dispatch(new UpdatePlanCommand($actor->getKey(), $planId, $data));
     }
 
+    /**
+     * Deletes the plan.
+     */
     public function delete(Actor $actor, string $planId): void
     {
         $this->commands->dispatch(new DeletePlanCommand($actor->getKey(), $planId));
     }
 
+    /**
+     * Creates a phase in the plan.
+     */
     public function createPhase(Actor $actor, string $planId, CreatePhaseData $data): PhaseResource
     {
         return $this->commands->dispatch(new CreatePhaseCommand($actor->getKey(), $planId, $data));
     }
 
+    /**
+     * Deletes the phase.
+     */
     public function deletePhase(Actor $actor, string $planId, string $phaseId): void
     {
         $this->commands->dispatch(new DeletePhaseCommand($actor->getKey(), $planId, $phaseId));
     }
 
+    /**
+     * Adds the task to the phase.
+     */
     public function addPhaseTask(Actor $actor, string $planId, string $phaseId, string $taskId): PhaseTaskResource
     {
         return $this->commands->dispatch(new AddPhaseTaskCommand($actor->getKey(), $planId, $phaseId, $taskId));
     }
 
+    /**
+     * Removes the task from the plan.
+     */
     public function removeTask(Actor $actor, string $planId, string $taskId): PlanResource
     {
         return $this->commands->dispatch(new RemovePlanTaskCommand($actor->getKey(), $planId, $taskId));

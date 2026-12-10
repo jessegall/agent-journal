@@ -21,6 +21,9 @@ final readonly class AgentSearch implements SearchProvider
         return array_values($agentRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes a search hit of an agent, with its number and name.
+     */
     private static function hitOf(Agent $agent): SearchHit
     {
         return new SearchHit(RecordReference::of($agent), "#{$agent->number} {$agent->name}", '');

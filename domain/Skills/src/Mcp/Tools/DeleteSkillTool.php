@@ -17,6 +17,9 @@ final class DeleteSkillTool extends CommandTool
 {
     protected string $name = 'skills_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteSkillTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the skill.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteSkillCommand($actor->getKey(), $request->string('skill')->toString());

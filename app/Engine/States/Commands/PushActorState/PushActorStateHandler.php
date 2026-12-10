@@ -14,6 +14,8 @@ use Generator;
 final readonly class PushActorStateHandler extends StackHandler
 {
     /**
+     * Pushes the state of this type with these values onto the actor's stack.
+     *
      * @return Generator<int, BusMessage>
      */
     public function handle(Actor $actor, PushActorStateCommand $command): Generator

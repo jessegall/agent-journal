@@ -11,6 +11,9 @@ use LogicException;
  */
 final class HandlerMissing extends LogicException
 {
+    /**
+     * Fails for a command no domain lists a handler for.
+     */
     public static function for(string $command): self
     {
         return new self("No domain lists a handler for {$command}.");

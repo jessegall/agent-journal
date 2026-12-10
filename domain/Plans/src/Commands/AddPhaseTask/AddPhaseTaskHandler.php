@@ -13,6 +13,9 @@ use Domain\Plans\Models\Plan;
 #[Handles(AddPhaseTaskCommand::class)]
 final readonly class AddPhaseTaskHandler extends CommandHandler
 {
+    /**
+     * Adds the task to the phase.
+     */
     public function handle(Plan $plan, Phase $phase, AddPhaseTaskCommand $command): PhaseTask
     {
         return $phase->addTask($plan, $command->taskId);

@@ -11,6 +11,9 @@ use Domain\Skills\Models\Skill;
 #[Handles(DeleteSkillCommand::class)]
 final readonly class DeleteSkillHandler extends CommandHandler
 {
+    /**
+     * Deletes the skill.
+     */
     public function handle(Skill $skill): void
     {
         $skill->delete();

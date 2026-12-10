@@ -18,6 +18,9 @@ final class UpdateSkillTool extends CommandTool
 {
     protected string $name = 'skills_update';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -28,6 +31,9 @@ final class UpdateSkillTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that updates the skill.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['name', 'description', 'body']);

@@ -13,6 +13,9 @@ enum AttributeMatch: string
     case Exact = 'exact';
     case Implementing = 'implementing';
 
+    /**
+     * Whether an attribute class name is selected for the type in this way.
+     */
     public function selects(string $attribute, string $type): bool
     {
         $typeName = ltrim($type, '\\');

@@ -23,6 +23,9 @@ final class ScriptChecker
         'event',
     ];
 
+    /**
+     * Fails unless every handler of the script can run.
+     */
     public static function check(ParsedScript $script): void
     {
         foreach ($script->handlers as $handler) {
@@ -30,6 +33,9 @@ final class ScriptChecker
         }
     }
 
+    /**
+     * Fails when the handler names an unknown event or object, or a statement cannot run.
+     */
     private static function assertRunnable(Handler $handler): void
     {
         $isUnknownEvent = $handler->isEvent && ! Reflector::isTypeAssignableTo($handler->trigger, BusMessage::class);
@@ -47,6 +53,9 @@ final class ScriptChecker
         }
     }
 
+    /**
+     * Fails when the operand reads an object a script does not have.
+     */
     private static function assertKnownObject(Operand $operand): void
     {
         if ($operand->isField() && ! in_array($operand->path[0], self::OBJECTS, true)) {

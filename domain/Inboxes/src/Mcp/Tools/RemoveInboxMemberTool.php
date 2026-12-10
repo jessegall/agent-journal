@@ -17,6 +17,9 @@ final class RemoveInboxMemberTool extends CommandTool
 {
     protected string $name = 'inboxes_remove_member';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class RemoveInboxMemberTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: removes the actor from the inbox.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new RemoveInboxMemberCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('member')->toString());

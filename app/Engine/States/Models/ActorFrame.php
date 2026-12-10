@@ -34,6 +34,8 @@ final class ActorFrame extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Saves the frame's data.
+     *
      * @param  array<string, mixed>  $data
      */
     public function store(array $data): void
@@ -52,6 +54,8 @@ final class ActorFrame extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Creates the frame at a depth of the actor's stack.
+     *
      * @param  array<string, mixed>  $data
      */
     private static function make(Actor $actor, int $depth, string $type, array $data): self
@@ -116,6 +120,8 @@ final class ActorFrame extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the frames to those of the actor.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -125,6 +131,8 @@ final class ActorFrame extends RootModel
     }
 
     /**
+     * Limits the frames to those of these state types.
+     *
      * @param  Builder<self>  $query
      * @param  list<string>  $types
      */
@@ -135,6 +143,8 @@ final class ActorFrame extends RootModel
     }
 
     /**
+     * Orders the frames from the top of the stack down.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

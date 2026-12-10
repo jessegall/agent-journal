@@ -32,6 +32,9 @@ abstract class ListPageLayout
 {
     private const int PAGE_SIZE = 50;
 
+    /**
+     * Renders one page of the list with its items, pager and frame.
+     */
     final public function __invoke(Request $request, ResponseFactory $inertia): Response
     {
         $paginator = $this->query()->paginate(self::PAGE_SIZE)->withQueryString();
@@ -54,6 +57,9 @@ abstract class ListPageLayout
      */
     abstract protected function component(): string;
 
+    /**
+     * The page's title, above its list.
+     */
     abstract protected function title(): string;
 
     /**
@@ -64,10 +70,15 @@ abstract class ListPageLayout
     abstract protected function query(): Builder;
 
     /**
+     * How one record shows as an item of the list.
+     *
      * @param  TModel  $record
      */
     abstract protected function itemOf(Model $record): ListPageItemData;
 
+    /**
+     * What the page says while it lists nothing.
+     */
     abstract protected function emptyNotice(): PageNoticeData;
 
     /**
@@ -103,6 +114,9 @@ abstract class ListPageLayout
         return [];
     }
 
+    /**
+     * Gives the frame of the list: its title, actions and slot.
+     */
     private function frame(): ListFrameData
     {
         $slot = $this->slotComponent()->getOrCall(Optional::create(...));

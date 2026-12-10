@@ -12,6 +12,9 @@ use Domain\Tasks\Models\Task;
 #[Handles(UpdateTaskCommand::class)]
 final readonly class UpdateTaskHandler extends CommandHandler
 {
+    /**
+     * Updates the task with the given changes.
+     */
     public function handle(Task $task, UpdateTaskData $data): Task
     {
         $task->updateWith($data);

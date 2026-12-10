@@ -45,6 +45,8 @@ final class ReflectorCache
     }
 
     /**
+     * The name PHP itself uses for the class, however it was spelled.
+     *
      * @return class-string
      *
      * @throws ClassMissing
@@ -67,6 +69,8 @@ final class ReflectorCache
     }
 
     /**
+     * Whether a class, interface, trait or enum of this name can be loaded.
+     *
      * @phpstan-assert-if-true class-string $name
      */
     private static function loads(string $name): bool

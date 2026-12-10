@@ -139,6 +139,8 @@ final readonly class InboxesDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The inbox with the id, or none.
+     *
      * @return Option<Inbox>
      */
     public function find(string $id): Option
@@ -146,12 +148,17 @@ final readonly class InboxesDomain implements Domain
         return Inbox::findById($id);
     }
 
+    /**
+     * The inbox with the id; fails when there is none.
+     */
     public function findOrFail(string $id): Inbox
     {
         return Inbox::query()->withId($id)->firstOrFail();
     }
 
     /**
+     * The inboxes the actor is a member of.
+     *
      * @return Collection<int, Inbox>
      */
     public function forActor(Actor $actor): Collection
@@ -204,6 +211,8 @@ final readonly class InboxesDomain implements Domain
     // ----------[ Writes ]----------
 
     /**
+     * Creates an inbox with the actor and the given members.
+     *
      * @param  list<Actor>  $members
      */
     public function create(Actor $actor, CreateInboxData $data, array $members = []): InboxResource
@@ -213,36 +222,57 @@ final readonly class InboxesDomain implements Domain
         return $this->commands->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberIds));
     }
 
+    /**
+     * Updates the inbox.
+     */
     public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource
     {
         return $this->commands->dispatch(new UpdateInboxCommand($actor->getKey(), $inboxId, $data));
     }
 
+    /**
+     * Deletes the inbox.
+     */
     public function delete(Actor $actor, string $inboxId): void
     {
         $this->commands->dispatch(new DeleteInboxCommand($actor->getKey(), $inboxId));
     }
 
+    /**
+     * Adds the member to the inbox.
+     */
     public function addMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
         return $this->commands->dispatch(new AddInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
     }
 
+    /**
+     * Removes the member from the inbox.
+     */
     public function removeMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
         return $this->commands->dispatch(new RemoveInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
     }
 
+    /**
+     * Creates a message in the inbox.
+     */
     public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
     {
         return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data));
     }
 
+    /**
+     * Records the actor as a reader of the message.
+     */
     public function readMessage(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
         return $this->commands->dispatch(new ReadMessageCommand($actor->getKey(), $inboxId, $messageId));
     }
 
+    /**
+     * Updates the message.
+     */
     public function updateMessage(
         Actor $actor,
         string $inboxId,
@@ -254,16 +284,25 @@ final readonly class InboxesDomain implements Domain
         return $this->commands->dispatch($command);
     }
 
+    /**
+     * Deletes the message.
+     */
     public function deleteMessage(Actor $actor, string $inboxId, string $messageId): void
     {
         $this->commands->dispatch(new DeleteMessageCommand($actor->getKey(), $inboxId, $messageId));
     }
 
+    /**
+     * Removes the actor from the message's readers.
+     */
     public function removeMessageReader(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
         return $this->commands->dispatch(new RemoveMessageReaderCommand($actor->getKey(), $inboxId, $messageId));
     }
 
+    /**
+     * Creates an upload in the inbox.
+     */
     public function createUpload(Actor $actor, string $inboxId, CreateUploadData $data): UploadResource
     {
         return $this->commands->dispatch(new CreateUploadCommand($actor->getKey(), $inboxId, $data));

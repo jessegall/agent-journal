@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class MethodMissing extends RuntimeException
 {
+    /**
+     * Refuses a class that has no such method.
+     */
     public static function on(string $class, string $method): self
     {
         return new self("The class {$class} has no method {$method}.");

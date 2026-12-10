@@ -13,6 +13,9 @@ use Domain\Comments\Models\Comment;
 #[Handles(CreateCommentCommand::class)]
 final readonly class CreateCommentHandler extends CommandHandler
 {
+    /**
+     * Creates the comment for the actor with the next number.
+     */
     public function handle(Actor $actor, CreateCommentData $data): Comment
     {
         return Comment::create($actor, $data);

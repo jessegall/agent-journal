@@ -106,6 +106,9 @@ final class AppServerRun extends JsonLinesRun
         }
     }
 
+    /**
+     * Delivers the turn's end as completed or failed, with the last text.
+     */
     private function endTurn(JsonLine $line, string $lastText): void
     {
         $isCompleted = $line->text('params', 'turn', 'status') === 'completed';
@@ -115,6 +118,8 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
+     * Writes a request with its id, method and parameters to the program.
+     *
      * @param  array<string, mixed>  $params
      */
     private function request(string $id, string $method, array $params): void
@@ -123,6 +128,8 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
+     * Gives the method and parameters that resume a thread.
+     *
      * @return array{string, array<string, mixed>}
      */
     private static function resumeOf(string $threadId): array
@@ -137,6 +144,8 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
+     * Gives the parameters that open a new thread for the start.
+     *
      * @return array<string, mixed>
      */
     private static function newThreadOf(DriverStart $start): array

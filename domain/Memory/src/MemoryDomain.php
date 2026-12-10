@@ -94,6 +94,8 @@ final readonly class MemoryDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The memory with the id, if there is one.
+     *
      * @return Option<Memory>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class MemoryDomain implements Domain
         return Memory::findById($id);
     }
 
+    /**
+     * Gives the memory with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Memory
     {
         return Memory::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class MemoryDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a memory for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateMemoryData $data): MemoryResource
     {
         return $this->commands->dispatch(new CreateMemoryCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the memory and gives back its resource.
+     */
     public function update(Actor $actor, string $memoryId, UpdateMemoryData $data): MemoryResource
     {
         return $this->commands->dispatch(new UpdateMemoryCommand($actor->getKey(), $memoryId, $data));
     }
 
+    /**
+     * Deletes the memory.
+     */
     public function delete(Actor $actor, string $memoryId): void
     {
         $this->commands->dispatch(new DeleteMemoryCommand($actor->getKey(), $memoryId));

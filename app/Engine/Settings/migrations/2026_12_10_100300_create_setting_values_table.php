@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the setting_values table.
+     */
     public function up(): void
     {
         Schema::create('setting_values', function (Blueprint $table): void {

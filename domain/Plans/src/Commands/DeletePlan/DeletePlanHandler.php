@@ -11,6 +11,9 @@ use Domain\Plans\Models\Plan;
 #[Handles(DeletePlanCommand::class)]
 final readonly class DeletePlanHandler extends CommandHandler
 {
+    /**
+     * Deletes the plan.
+     */
     public function handle(Plan $plan): void
     {
         $plan->delete();

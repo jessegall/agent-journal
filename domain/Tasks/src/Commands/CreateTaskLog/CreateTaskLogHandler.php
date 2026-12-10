@@ -14,6 +14,9 @@ use Domain\Tasks\Models\TaskLog;
 #[Handles(CreateTaskLogCommand::class)]
 final readonly class CreateTaskLogHandler extends CommandHandler
 {
+    /**
+     * Writes the log line on the task for the actor.
+     */
     public function handle(Task $task, Actor $actor, CreateTaskLogData $data): TaskLog
     {
         return TaskLog::create($task, $actor, $data);

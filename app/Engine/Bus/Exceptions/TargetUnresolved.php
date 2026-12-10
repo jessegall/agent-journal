@@ -12,16 +12,25 @@ use LogicException;
  */
 final class TargetUnresolved extends LogicException
 {
+    /**
+     * Fails for a child target when the command targets no root to find it under.
+     */
     public static function childWithoutRoot(string $command, string $property): self
     {
         return new self("{$command}::\${$property} names a child, but the command targets no root to find it under.");
     }
 
+    /**
+     * Fails for a target that is neither a root model nor an actor.
+     */
     public static function unknownKind(string $command, string $property, string $class): self
     {
         return new self("{$command}::\${$property} targets {$class}, which is neither a root model nor an actor.");
     }
 
+    /**
+     * Fails for a handler parameter that nothing fills.
+     */
     public static function unboundParameter(string $handler, string $parameter): self
     {
         return new self("{$handler}::handle() asks for \${$parameter}, which no target, Data, actor or command fills.");

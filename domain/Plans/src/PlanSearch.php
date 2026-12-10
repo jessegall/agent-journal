@@ -21,6 +21,9 @@ final readonly class PlanSearch implements SearchProvider
         return array_values($planRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * The search hit for a plan.
+     */
     private static function hitOf(Plan $plan): SearchHit
     {
         return new SearchHit(RecordReference::of($plan), "#{$plan->number} {$plan->title}", $plan->status->value);

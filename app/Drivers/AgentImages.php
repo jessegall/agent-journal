@@ -20,6 +20,9 @@ final readonly class AgentImages
 
     public function __construct(private Filesystem $files) {}
 
+    /**
+     * Gives the Docker image for a provider's agent program, built from the shared and the provider's own files.
+     */
     public function imageFor(string $provider): DockerImage
     {
         $base = __DIR__.'/resources';
@@ -43,6 +46,8 @@ final readonly class AgentImages
     }
 
     /**
+     * Reads the text of every file in a folder, by file name.
+     *
      * @return array<string, string>
      */
     private function filesIn(string $folder): array
@@ -56,6 +61,9 @@ final readonly class AgentImages
         return $contents;
     }
 
+    /**
+     * Gives the shared Dockerfile with the provider's own steps put in.
+     */
     private function recipeOf(string $base, string $own): string
     {
         $steps = trim($this->files->get("{$own}/Dockerfile"));
@@ -64,6 +72,8 @@ final readonly class AgentImages
     }
 
     /**
+     * Gives a short digest of the files' names and texts, the same for the same files.
+     *
      * @param  array<string, string>  $contents
      */
     private static function digestOf(array $contents): string

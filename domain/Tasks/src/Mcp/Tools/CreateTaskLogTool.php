@@ -18,6 +18,9 @@ final class CreateTaskLogTool extends CommandTool
 {
     protected string $name = 'task_logs_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class CreateTaskLogTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that writes the log line.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $text = $request->string('text')->toString();

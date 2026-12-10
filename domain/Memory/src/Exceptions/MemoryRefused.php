@@ -16,11 +16,17 @@ final class MemoryRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * The refusal for a memory's text that is empty or too long.
+     */
     public static function invalidText(string $value): self
     {
         return new self('memory.invalid_text', "A memory's text holds 1 to 400 characters, not \"{$value}\".");
     }
 
+    /**
+     * The refusal for moving a memory that has ended.
+     */
     public static function ended(int $number, string $status): self
     {
         return new self('memory.ended', "Memory {$number} has ended; it cannot move to {$status}.");

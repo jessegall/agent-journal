@@ -13,11 +13,17 @@ final readonly class StateAnswer
 {
     private function __construct(public HookDecision $decision, public string $reason) {}
 
+    /**
+     * An answer that allows.
+     */
     public static function allow(): self
     {
         return new self(HookDecision::Allow, '');
     }
 
+    /**
+     * An answer that denies, with the reason.
+     */
     public static function deny(string $reason): self
     {
         return new self(HookDecision::Deny, $reason);

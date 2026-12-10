@@ -22,12 +22,17 @@ final class User extends Authenticatable implements Actor
 {
     use HasUlids;
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
     protected function casts(): array
     {
         return ['password' => 'hashed'];
     }
+
+    // ----------[ Constructors ]----------
 
     /**
      * The journal's first user.
@@ -42,6 +47,8 @@ final class User extends Authenticatable implements Actor
 
         return $user;
     }
+
+    // ----------[ Getters ]----------
 
     public function getKey(): string
     {

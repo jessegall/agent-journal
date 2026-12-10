@@ -24,6 +24,9 @@ final class DocumentShowPage extends DocumentsPageLayout
         return ['target' => $document->asResource()];
     }
 
+    /**
+     * The id of the document in the address.
+     */
     private function documentId(Request $request): string
     {
         return (string) $request->route('document');

@@ -11,6 +11,9 @@ use Domain\Documents\Models\Document;
 #[Handles(DeleteDocumentCommand::class)]
 final readonly class DeleteDocumentHandler extends CommandHandler
 {
+    /**
+     * Deletes the document.
+     */
     public function handle(Document $document): void
     {
         $document->delete();

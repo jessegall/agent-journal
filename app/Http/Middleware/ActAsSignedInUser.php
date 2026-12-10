@@ -19,6 +19,8 @@ final readonly class ActAsSignedInUser
     public function __construct(private Guard $guard, private CurrentActor $current) {}
 
     /**
+     * Makes the signed-in user the acting actor of the request.
+     *
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response

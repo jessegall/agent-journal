@@ -94,6 +94,8 @@ final readonly class ProfilesDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The profile with the id, if there is one.
+     *
      * @return Option<Profile>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class ProfilesDomain implements Domain
         return Profile::findById($id);
     }
 
+    /**
+     * Gives the profile with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Profile
     {
         return Profile::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class ProfilesDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a profile for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateProfileData $data): ProfileResource
     {
         return $this->commands->dispatch(new CreateProfileCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the profile and gives back its resource.
+     */
     public function update(Actor $actor, string $profileId, UpdateProfileData $data): ProfileResource
     {
         return $this->commands->dispatch(new UpdateProfileCommand($actor->getKey(), $profileId, $data));
     }
 
+    /**
+     * Deletes the profile.
+     */
     public function delete(Actor $actor, string $profileId): void
     {
         $this->commands->dispatch(new DeleteProfileCommand($actor->getKey(), $profileId));

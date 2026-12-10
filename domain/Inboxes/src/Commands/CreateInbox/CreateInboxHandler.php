@@ -14,6 +14,8 @@ use Domain\Inboxes\Models\Inbox;
 final readonly class CreateInboxHandler extends CommandHandler
 {
     /**
+     * Creates the inbox with its members.
+     *
      * @param  list<Actor>  $members
      */
     public function handle(CreateInboxData $data, array $members): Inbox

@@ -18,6 +18,8 @@ final readonly class StackWalk
     public const string ANY_EVENT = 'onEvent';
 
     /**
+     * Lets the states hear the input from the top down until one answers.
+     *
      * @param  list<ActorState>  $states  the stack, top first
      */
     public function hear(array $states, string $method, object $input): WalkResult
@@ -42,6 +44,9 @@ final readonly class StackWalk
         return $result;
     }
 
+    /**
+     * Enters the state and gives back what it yields.
+     */
     public function enter(ActorState $state): WalkResult
     {
         $result = new WalkResult();
@@ -50,6 +55,9 @@ final readonly class StackWalk
         return $result;
     }
 
+    /**
+     * Leaves the state and gives back what it yields.
+     */
     public function leave(ActorState $state): WalkResult
     {
         $result = new WalkResult();
@@ -75,6 +83,8 @@ final readonly class StackWalk
     }
 
     /**
+     * Takes what the receiver yielded into the result.
+     *
      * @param  iterable<mixed>  $yields
      */
     private function gather(WalkResult $result, StateReceiver $receiver, iterable $yields): void

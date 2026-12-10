@@ -15,6 +15,9 @@ final readonly class CreateAccountHandler extends CommandHandler
 {
     public function __construct(private AccountLogins $logins) {}
 
+    /**
+     * Creates the account once its folder holds a login.
+     */
     public function handle(CreateAccountData $data): Account
     {
         $isLoginHeld = $this->logins->holds($data->folderId, $data->provider);

@@ -128,6 +128,8 @@ final readonly class LoggingDockerService implements DockerServiceContract
     }
 
     /**
+     * Runs the call, logging when it starts and when it is done.
+     *
      * @template TReturned
      *
      * @param  Closure(): TReturned  $call

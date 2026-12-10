@@ -13,6 +13,9 @@ enum RuleStatus: string
     case Active = 'active';
     case Refused = 'refused';
 
+    /**
+     * Whether the rule has ended.
+     */
     public function isEnded(): bool
     {
         return $this === self::Refused;

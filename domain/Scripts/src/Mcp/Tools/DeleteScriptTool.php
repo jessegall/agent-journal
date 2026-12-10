@@ -17,6 +17,9 @@ final class DeleteScriptTool extends CommandTool
 {
     protected string $name = 'scripts_delete';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteScriptTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: deletes the script.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteScriptCommand($actor->getKey(), $request->string('script')->toString());

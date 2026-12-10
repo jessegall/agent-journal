@@ -13,6 +13,9 @@ use Domain\Rules\Models\Rule;
 #[Handles(CreateRuleCommand::class)]
 final readonly class CreateRuleHandler extends CommandHandler
 {
+    /**
+     * Creates the rule with the next number.
+     */
     public function handle(Actor $actor, CreateRuleData $data): Rule
     {
         return Rule::create($actor, $data);

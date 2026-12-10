@@ -32,6 +32,9 @@ final class SocketConnection implements ProgramConnection
         private readonly string $containerId,
     ) {}
 
+    /**
+     * Writes a line to the program.
+     */
     public function write(string $line): void
     {
         fwrite($this->stream(), $line."\n");
@@ -53,6 +56,9 @@ final class SocketConnection implements ProgramConnection
         stream_socket_shutdown($this->stream(), STREAM_SHUT_WR);
     }
 
+    /**
+     * Closes the stream and stops and removes the container.
+     */
     public function close(): void
     {
         if (is_resource($this->stream)) {
@@ -64,6 +70,8 @@ final class SocketConnection implements ProgramConnection
     }
 
     /**
+     * Gives the open stream to the container, connecting when it is not open yet.
+     *
      * @return resource
      */
     private function stream()

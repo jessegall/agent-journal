@@ -64,6 +64,9 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $this->app->alias(CommandBus::class, CommandBusContract::class);
     }
 
+    /**
+     * Loads the migrations, routes and pages, wires the listeners and maps the record types.
+     */
     public function boot(DomainRegistry $domains, Dispatcher $events): void
     {
         $this->loadMigrationsFrom(dirname(__DIR__).'/Records/migrations');
@@ -102,6 +105,8 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     }
 
     /**
+     * Listens to each event with its listeners, each made when the event comes.
+     *
      * @param  array<class-string, list<class-string>>  $listeners
      */
     private function listenAll(Dispatcher $events, array $listeners): void
@@ -114,6 +119,8 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     }
 
     /**
+     * The command middleware, made in their order.
+     *
      * @return list<CommandMiddleware>
      */
     private function middleware(): array

@@ -17,6 +17,8 @@ use Closure;
 trait RunsTemporaryContainers
 {
     /**
+     * Runs the work in a container started for it and removes the container afterwards.
+     *
      * @template TResult
      *
      * @param  Closure(Container): TResult  $work
@@ -33,7 +35,13 @@ trait RunsTemporaryContainers
         }
     }
 
+    /**
+     * Creates and starts a container as the start describes.
+     */
     abstract public function startContainer(ContainerStart $start): Container;
 
+    /**
+     * Removes the container.
+     */
     abstract public function removeContainer(string $containerId): void;
 }

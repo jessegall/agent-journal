@@ -11,6 +11,9 @@ use App\Engine\Sessions\Models\DriverRun;
 #[Handles(DeleteDriverRunCommand::class)]
 final readonly class DeleteDriverRunHandler extends CommandHandler
 {
+    /**
+     * Deletes the driver run.
+     */
     public function handle(DriverRun $run): void
     {
         $run->delete();

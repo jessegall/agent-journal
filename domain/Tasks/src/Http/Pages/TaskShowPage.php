@@ -29,6 +29,9 @@ final class TaskShowPage extends TasksPageLayout
         ];
     }
 
+    /**
+     * The id of the task in the address.
+     */
     private function taskId(Request $request): string
     {
         return (string) $request->route('task');

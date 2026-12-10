@@ -17,6 +17,9 @@ final class ResetSettingTool extends CommandTool
 {
     protected string $name = 'settings_reset';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class ResetSettingTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that resets the setting.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new ResetSettingCommand($actor->getKey(), $request->string('key')->toString());

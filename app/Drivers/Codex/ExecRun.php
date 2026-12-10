@@ -91,6 +91,9 @@ final class ExecRun extends OneShotRun
         $this->deliver(DriverOutputType::TurnFailed, $this->lastText);
     }
 
+    /**
+     * Delivers an agent message line as output and keeps its text.
+     */
     private function deliverMessage(JsonLine $line): void
     {
         if ($line->text('item', 'type') === 'agent_message') {

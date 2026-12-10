@@ -27,6 +27,9 @@ abstract class MemoryPageLayout extends ListPageLayout
         return 'memories/Index';
     }
 
+    /**
+     * The heading of the memories page.
+     */
     final protected function title(): string
     {
         return 'Memories';
@@ -38,6 +41,8 @@ abstract class MemoryPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a memory.
+     *
      * @param  Memory  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class MemoryPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Memory);
     }
 
+    /**
+     * The notice shown while there are no memories.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Memory, 'No memories yet', 'A memory keeps what matters past the context window.');

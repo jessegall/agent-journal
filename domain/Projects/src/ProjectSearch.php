@@ -21,6 +21,9 @@ final readonly class ProjectSearch implements SearchProvider
         return array_values($projectRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a project.
+     */
     private static function hitOf(Project $project): SearchHit
     {
         return new SearchHit(RecordReference::of($project), "#{$project->number} {$project->name}", '');

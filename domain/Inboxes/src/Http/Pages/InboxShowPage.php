@@ -29,6 +29,9 @@ final class InboxShowPage extends InboxesPageLayout
         ];
     }
 
+    /**
+     * The id of the inbox in the address.
+     */
     private function inboxId(Request $request): string
     {
         return (string) $request->route('inbox');

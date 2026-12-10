@@ -18,6 +18,9 @@ final class CreateAgentTool extends CommandTool
 {
     protected string $name = 'agents_create';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateAgentTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that creates the agent.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $data = CreateAgentData::validateAndCreate(['name' => $request->string('name')->toString()]);

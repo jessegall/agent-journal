@@ -11,6 +11,9 @@ use Domain\Memory\Models\Memory;
 #[Handles(DeleteMemoryCommand::class)]
 final readonly class DeleteMemoryHandler extends CommandHandler
 {
+    /**
+     * Deletes the memory.
+     */
     public function handle(Memory $memory): void
     {
         $memory->delete();

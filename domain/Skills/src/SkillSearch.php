@@ -21,6 +21,9 @@ final readonly class SkillSearch implements SearchProvider
         return array_values($skillRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a skill.
+     */
     private static function hitOf(Skill $skill): SearchHit
     {
         return new SearchHit(RecordReference::of($skill), "#{$skill->number} {$skill->name}", '');

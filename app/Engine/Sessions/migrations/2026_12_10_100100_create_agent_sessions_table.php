@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the agent_sessions table.
+     */
     public function up(): void
     {
         Schema::create('agent_sessions', function (Blueprint $table): void {

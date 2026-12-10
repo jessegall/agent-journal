@@ -23,6 +23,9 @@ abstract readonly class JsonHooks implements ProviderHooks
 
     private const int DENIED_EXIT_CODE = 2;
 
+    /**
+     * Makes the hook call out of a hook payload.
+     */
     public function callOf(array $payload): HookCall
     {
         $event = self::textAt($payload, 'hook_event_name');
@@ -32,6 +35,9 @@ abstract readonly class JsonHooks implements ProviderHooks
         return new HookCall($event, $toolName, $shell, $payload);
     }
 
+    /**
+     * Gives the stdout, stderr and exit code that answer a hook call.
+     */
     public function replyOf(HookCall $call, HookAnswer $answer): array
     {
         if ($answer->decision === HookDecision::Deny) {
@@ -55,6 +61,8 @@ abstract readonly class JsonHooks implements ProviderHooks
     abstract protected function outputOf(mixed $response): string;
 
     /**
+     * Gives the shell call the payload holds, or none when the tool is not the shell.
+     *
      * @param  array<string, mixed>  $payload
      * @return Option<ShellCall>
      */
@@ -73,6 +81,8 @@ abstract readonly class JsonHooks implements ProviderHooks
     }
 
     /**
+     * Gives the text at the key, or an empty text when there is none.
+     *
      * @param  array<array-key, mixed>  $values
      */
     private static function textAt(array $values, string $key): string

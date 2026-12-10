@@ -17,6 +17,9 @@ final class RemoveMessageReaderTool extends CommandTool
 {
     protected string $name = 'messages_remove_reader';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class RemoveMessageReaderTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: removes the actor from the message's readers.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new RemoveMessageReaderCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString());

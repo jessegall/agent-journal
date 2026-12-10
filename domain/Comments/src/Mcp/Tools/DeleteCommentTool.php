@@ -17,6 +17,9 @@ final class DeleteCommentTool extends CommandTool
 {
     protected string $name = 'comments_delete';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteCommentTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that deletes the comment.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteCommentCommand($actor->getKey(), $request->string('comment')->toString());

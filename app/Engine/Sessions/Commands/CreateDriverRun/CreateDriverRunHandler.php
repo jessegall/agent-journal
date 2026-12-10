@@ -12,6 +12,9 @@ use App\Engine\Sessions\Models\DriverRun;
 #[Handles(CreateDriverRunCommand::class)]
 final readonly class CreateDriverRunHandler extends CommandHandler
 {
+    /**
+     * Creates the driver run for the actor.
+     */
     public function handle(Actor $actor, CreateDriverRunCommand $command): DriverRun
     {
         return DriverRun::create($actor, $command->subject, $command->token);

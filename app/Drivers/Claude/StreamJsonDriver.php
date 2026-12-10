@@ -43,6 +43,9 @@ final readonly class StreamJsonDriver implements Driver
 
     public function __construct(private ProgramLauncher $launcher) {}
 
+    /**
+     * Starts a run of Claude Code that talks over streamed JSON lines.
+     */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         $arguments = self::argumentsFor($start);
@@ -64,6 +67,8 @@ final readonly class StreamJsonDriver implements Driver
     }
 
     /**
+     * Gives the program arguments, resuming the earlier session or opening a new one.
+     *
      * @return list<string>
      */
     private static function argumentsFor(DriverStart $start): array

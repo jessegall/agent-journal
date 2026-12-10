@@ -74,6 +74,9 @@ final readonly class DockerClient
         return self::stepsOf($response);
     }
 
+    /**
+     * Whether Docker holds the image.
+     */
     public function hasImage(string $name): bool
     {
         $image = rawurlencode($name);
@@ -114,11 +117,17 @@ final readonly class DockerClient
         return (string) $response->json('Id');
     }
 
+    /**
+     * Starts the container.
+     */
     public function startContainer(string $containerId): void
     {
         $this->containers()->post("{$containerId}/start")->throw();
     }
 
+    /**
+     * What Docker reports of the container.
+     */
     public function inspectContainer(string $containerId): ContainerInspection
     {
         $response = $this->containers()->get("{$containerId}/json")->throw();
@@ -235,6 +244,9 @@ final readonly class DockerClient
         $response->throw();
     }
 
+    /**
+     * The container's current memory and CPU use.
+     */
     public function containerUsage(string $containerId): ContainerUsageData
     {
         $response = $this->containers()->get("{$containerId}/stats", ['stream' => 'false'])->throw();
@@ -242,6 +254,9 @@ final readonly class DockerClient
         return ContainerUsageData::fromReport($response->fluent());
     }
 
+    /**
+     * The CPUs and memory of the machine Docker runs on.
+     */
     public function machineCapacity(): MachineCapacityData
     {
         return MachineCapacityData::from($this->endpoint()->get('info')->throw()->json());
@@ -279,11 +294,17 @@ final readonly class DockerClient
         return new ExecOutput($transfer, $received, $exchange, $execId);
     }
 
+    /**
+     * Starts the prepared run without reading its output.
+     */
     public function startDetachedExec(string $execId): void
     {
         $this->exec()->post("{$execId}/start", ExecStartConfigData::detached())->throw();
     }
 
+    /**
+     * What Docker reports of the run.
+     */
     public function inspectExec(string $execId): ExecState
     {
         $response = $this->exec()->get("{$execId}/json")->throw();
@@ -332,6 +353,9 @@ final readonly class DockerClient
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
     }
 
+    /**
+     * Whether the answer says the container is gone or not running, so nothing is left to kill.
+     */
     private static function hasNothingToKill(Response $response): bool
     {
         return $response->notFound() || $response->conflict();

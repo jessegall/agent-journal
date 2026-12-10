@@ -24,6 +24,9 @@ final class ReminderShowPage extends RemindersPageLayout
         return ['target' => $reminder->asResource()];
     }
 
+    /**
+     * The id of the reminder in the address.
+     */
     private function reminderId(Request $request): string
     {
         return (string) $request->route('reminder');

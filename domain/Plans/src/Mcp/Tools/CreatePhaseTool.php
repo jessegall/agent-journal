@@ -18,6 +18,9 @@ final class CreatePhaseTool extends CommandTool
 {
     protected string $name = 'phases_create';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class CreatePhaseTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: creates the phase in the plan.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $title = $request->string('title')->toString();

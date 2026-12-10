@@ -11,6 +11,9 @@ use Domain\Tasks\Models\Task;
 #[Handles(DeleteTaskCommand::class)]
 final readonly class DeleteTaskHandler extends CommandHandler
 {
+    /**
+     * Deletes the task.
+     */
     public function handle(Task $task): void
     {
         $task->delete();

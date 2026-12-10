@@ -94,6 +94,8 @@ final readonly class NotificationsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The notification with the id, if there is one.
+     *
      * @return Option<Notification>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class NotificationsDomain implements Domain
         return Notification::findById($id);
     }
 
+    /**
+     * Gives the notification with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Notification
     {
         return Notification::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class NotificationsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a notification for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateNotificationData $data): NotificationResource
     {
         return $this->commands->dispatch(new CreateNotificationCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the notification and gives back its resource.
+     */
     public function update(Actor $actor, string $notificationId, UpdateNotificationData $data): NotificationResource
     {
         return $this->commands->dispatch(new UpdateNotificationCommand($actor->getKey(), $notificationId, $data));
     }
 
+    /**
+     * Deletes the notification.
+     */
     public function delete(Actor $actor, string $notificationId): void
     {
         $this->commands->dispatch(new DeleteNotificationCommand($actor->getKey(), $notificationId));

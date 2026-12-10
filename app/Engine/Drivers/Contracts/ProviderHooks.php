@@ -14,11 +14,15 @@ use App\Engine\Drivers\HookCall;
 interface ProviderHooks
 {
     /**
+     * The hook call the program's payload stands for.
+     *
      * @param  array<string, mixed>  $payload
      */
     public function callOf(array $payload): HookCall;
 
     /**
+     * What the hook script prints and exits with to give the program the answer.
+     *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     public function replyOf(HookCall $call, HookAnswer $answer): array;

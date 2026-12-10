@@ -13,6 +13,9 @@ use Domain\Plans\Models\Plan;
 #[Handles(CreatePlanCommand::class)]
 final readonly class CreatePlanHandler extends CommandHandler
 {
+    /**
+     * Creates the plan with the next number.
+     */
     public function handle(Actor $actor, CreatePlanData $data): Plan
     {
         return Plan::create($actor, $data);

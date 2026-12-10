@@ -11,6 +11,9 @@ use Domain\Plans\Models\Plan;
 #[Handles(RemovePlanTaskCommand::class)]
 final readonly class RemovePlanTaskHandler extends CommandHandler
 {
+    /**
+     * Removes the task from the plan.
+     */
     public function handle(Plan $plan, RemovePlanTaskCommand $command): Plan
     {
         $plan->removeTask($command->taskId);

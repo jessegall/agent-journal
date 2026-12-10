@@ -11,6 +11,9 @@ use Domain\Scripts\Models\Script;
 #[Handles(DeleteScriptCommand::class)]
 final readonly class DeleteScriptHandler extends CommandHandler
 {
+    /**
+     * Deletes the script.
+     */
     public function handle(Script $script): void
     {
         $script->delete();

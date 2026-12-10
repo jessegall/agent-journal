@@ -18,6 +18,9 @@ final class UpdateMessageTool extends CommandTool
 {
     protected string $name = 'messages_update';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class UpdateMessageTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: updates the message.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $data = UpdateMessageData::validateAndCreate(['body' => $request->string('body')->toString()]);

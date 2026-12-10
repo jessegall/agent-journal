@@ -18,6 +18,9 @@ final class CreateInboxTool extends CommandTool
 {
     protected string $name = 'inboxes_create';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateInboxTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: creates the inbox.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $data = CreateInboxData::validateAndCreate(['label' => $request->string('label')->toString()]);

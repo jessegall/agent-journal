@@ -12,6 +12,9 @@ use Domain\Notifications\Models\Notification;
 #[Handles(UpdateNotificationCommand::class)]
 final readonly class UpdateNotificationHandler extends CommandHandler
 {
+    /**
+     * Updates the notification with the given changes.
+     */
     public function handle(Notification $notification, UpdateNotificationData $data): Notification
     {
         $notification->updateWith($data);

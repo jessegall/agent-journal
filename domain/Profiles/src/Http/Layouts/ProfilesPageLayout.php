@@ -27,6 +27,9 @@ abstract class ProfilesPageLayout extends ListPageLayout
         return 'profiles/Index';
     }
 
+    /**
+     * The heading of the profiles page.
+     */
     final protected function title(): string
     {
         return 'Profiles';
@@ -38,6 +41,8 @@ abstract class ProfilesPageLayout extends ListPageLayout
     }
 
     /**
+     * Makes the list item for a profile.
+     *
      * @param  Profile  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class ProfilesPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, null, $href, Icon::Profiles);
     }
 
+    /**
+     * The notice shown while there are no profiles.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Profiles, 'No profiles yet', 'A profile names the program, the model and the brief an agent starts with.');

@@ -11,6 +11,9 @@ use LogicException;
  */
 final class ChildModelReadRefused extends LogicException
 {
+    /**
+     * Fails for a child model read on its own instead of through its root.
+     */
     public static function for(string $child): self
     {
         return new self("{$child} is a child: read it through its root's relation, never on its own.");

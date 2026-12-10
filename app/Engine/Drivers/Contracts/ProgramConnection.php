@@ -11,6 +11,9 @@ use PhpOption\Option;
  */
 interface ProgramConnection
 {
+    /**
+     * Writes a line to the program.
+     */
     public function write(string $line): void;
 
     /**
@@ -25,5 +28,8 @@ interface ProgramConnection
      */
     public function endInput(): void;
 
+    /**
+     * Closes the connection to the program.
+     */
     public function close(): void;
 }

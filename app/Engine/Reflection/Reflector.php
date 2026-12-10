@@ -123,6 +123,9 @@ final class Reflector implements ReflectorContract
         return $reflector;
     }
 
+    /**
+     * The cache of Reflectors, taken from the container.
+     */
     private static function cache(): ReflectorCache
     {
         return Container::getInstance()->make(ReflectorCache::class);
@@ -140,6 +143,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether a class, interface, trait or enum of this name can be loaded.
+     *
      * @phpstan-assert-if-true class-string $name
      */
     public static function isExistingClass(string $name): bool
@@ -179,11 +184,17 @@ final class Reflector implements ReflectorContract
         return None::create();
     }
 
+    /**
+     * Whether the type is the other type or extends or implements it.
+     */
     public static function isTypeAssignableTo(string $name, string $type): bool
     {
         return is_a($name, $type, true);
     }
 
+    /**
+     * The signature of the closure, its parameters and return type.
+     */
     public static function closureSignature(Closure $closure): ReflectedClosure
     {
         $function = new ReflectionFunction($closure);
@@ -199,6 +210,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The parameters of the function, in order.
+     *
      * @return list<ReflectedParameter>
      */
     private static function functionParameters(ReflectionFunction $function): array
@@ -318,6 +331,9 @@ final class Reflector implements ReflectorContract
         return (int) $this->type->getStartLine();
     }
 
+    /**
+     * The namespace the type is declared in.
+     */
     public function namespaceName(): string
     {
         return $this->type->getNamespaceName();
@@ -475,21 +491,33 @@ final class Reflector implements ReflectorContract
         );
     }
 
+    /**
+     * Whether the type is abstract.
+     */
     public function isAbstract(): bool
     {
         return $this->type->isAbstract();
     }
 
+    /**
+     * Whether the type is an interface.
+     */
     public function isInterface(): bool
     {
         return $this->type->isInterface();
     }
 
+    /**
+     * Whether the type is an enum.
+     */
     public function isEnum(): bool
     {
         return $this->type->isEnum();
     }
 
+    /**
+     * Whether the type is a trait.
+     */
     public function isTrait(): bool
     {
         return $this->type->isTrait();
@@ -530,6 +558,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The cases of the enum of this name, none for a name that is no enum.
+     *
      * @return list<ReflectedEnumCase>
      */
     private static function casesOfType(string $name): array
@@ -542,6 +572,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The cases of the enum, in the order they are declared.
+     *
      * @param  class-string<UnitEnum>  $name
      * @return list<ReflectedEnumCase>
      */
@@ -555,11 +587,17 @@ final class Reflector implements ReflectorContract
         return array_values($cases);
     }
 
+    /**
+     * Whether the type is final.
+     */
     public function isFinal(): bool
     {
         return $this->type->isFinal();
     }
 
+    /**
+     * Whether the type is readonly.
+     */
     public function isReadOnly(): bool
     {
         return $this->type->isReadOnly();
@@ -672,6 +710,9 @@ final class Reflector implements ReflectorContract
         return array_values($declared);
     }
 
+    /**
+     * Whether the type has a property of this name.
+     */
     public function hasProperty(string $name): bool
     {
         return $this->type->hasProperty($name);
@@ -882,17 +923,25 @@ final class Reflector implements ReflectorContract
         return $this->constructor = $this->constructorMethod($constructor);
     }
 
+    /**
+     * Reflects a method of the type.
+     */
     private static function reflectMethod(ReflectionMethod $method): ReflectedMethod
     {
         return new ReflectedMethod($method, self::of(...));
     }
 
+    /**
+     * The attributes the type carries.
+     */
     private function declaredAttributes(): DeclarationAttributeCollection
     {
         return $this->declaredAttributes;
     }
 
     /**
+     * Whether two values are equal, comparing arrays and objects by what they hold and leaving out the paths given.
+     *
      * @param  list<string>  $leftOut  the left-out paths inside these values
      */
     private static function valuesMatch(mixed $first, mixed $second, array $leftOut): bool
@@ -916,6 +965,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether two arrays hold equal values under equal keys, leaving out the paths given.
+     *
      * @param  array<array-key, mixed>  $first
      * @param  array<array-key, mixed>  $second
      * @param  list<string>  $leftOut
@@ -951,6 +1002,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The Reflector of the parent class, none when there is none.
+     *
      * @param  ReflectionClass<object>|false  $parent
      * @return None|Some<Reflector<object>>
      */
@@ -964,6 +1017,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The constructor of the type, none when there is none.
+     *
      * @return None|Some<ReflectedMethod>
      */
     private function constructorMethod(ReflectionMethod|null $constructor = null): None|Some
@@ -976,6 +1031,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The file the type is declared in, none when PHP or an extension declares it.
+     *
      * @return None|Some<string>
      */
     private function sourceFileName(string|false $file): None|Some
@@ -988,6 +1045,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The name of the scalar type that backs the enum, none when it has none.
+     *
      * @return None|Some<string>
      */
     private function backingTypeName(ReflectionNamedType|null $backing = null): None|Some
@@ -1000,6 +1059,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the class uses the trait, directly or through a trait it uses.
+     *
      * @param  self<object>  $class
      * @param  class-string  $trait
      */
@@ -1011,7 +1072,11 @@ final class Reflector implements ReflectorContract
         );
     }
 
-    /** @return list<Reflector<object>> */
+    /**
+     * The class and interface types it extends or implements, itself included.
+     *
+     * @return list<Reflector<object>>
+     */
     private function classAndInterfaceTypes(): array
     {
         return [
@@ -1021,6 +1086,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the property is public, not static, not left out, and public in the second class too.
+     *
      * @param  self<object>  $secondClass
      * @param  list<string>  $leftOut
      */
@@ -1038,6 +1105,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the property holds equal values in both objects, leaving out the paths given.
+     *
      * @param  self<object>  $secondClass
      * @param  list<string>  $leftOut
      */
@@ -1057,6 +1126,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the object is the native reflection of a parameter.
+     *
      * @phpstan-assert-if-true ReflectionParameter $parameter
      *
      * @phpstan-assert-if-false !\ReflectionParameter $parameter
@@ -1066,49 +1137,77 @@ final class Reflector implements ReflectorContract
         return $parameter instanceof ReflectionParameter;
     }
 
+    /**
+     * Whether the file name has been read.
+     */
     private function hasReadFileName(): bool
     {
         return isset($this->fileName);
     }
 
+    /**
+     * Whether the backing type has been read.
+     */
     private function hasReadBackingType(): bool
     {
         return isset($this->backingType);
     }
 
+    /**
+     * Whether the parent has been read.
+     */
     private function hasReadParent(): bool
     {
         return isset($this->parent);
     }
 
+    /**
+     * Whether the constructor has been read.
+     */
     private function hasReadConstructor(): bool
     {
         return isset($this->constructor);
     }
 
-    /** @param  array<array-key, mixed>  $captured */
+    /**
+     * Whether the name is among the captured variables.
+     *
+     * @param  array<array-key, mixed>  $captured
+     */
     private static function hasCapturedVariable(string $name, array $captured): bool
     {
         return array_key_exists($name, $captured);
     }
 
-    /** @phpstan-assert-if-true class-string<UnitEnum> $name */
+    /**
+     * Whether the name is an enum.
+     *
+     * @phpstan-assert-if-true class-string<UnitEnum> $name
+     */
     private static function hasEnumType(string $name): bool
     {
         return enum_exists($name);
     }
 
+    /**
+     * Whether the property takes its type from its declaration, being promoted or static.
+     */
     private function usesDeclaredPropertyType(ReflectedProperty $property): bool
     {
         return $property->isPromoted() || $property->isStatic();
     }
 
+    /**
+     * Whether the method is declared by the class itself, is not static and is not the constructor.
+     */
     private function isDeclaredInstanceMethod(ReflectionMethod $method, string $class): bool
     {
         return ! $method->isStatic() && ! $method->isConstructor() && $method->getDeclaringClass()->getName() === $class;
     }
 
     /**
+     * Whether both values are arrays.
+     *
      * @phpstan-assert-if-true =array<array-key, mixed> $first
      * @phpstan-assert-if-true =array<array-key, mixed> $second
      */
@@ -1118,6 +1217,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the values are compared with a plain comparison, being no objects or an enum.
+     *
      * @phpstan-assert-if-false =object $first
      * @phpstan-assert-if-false =object $second
      */
@@ -1127,6 +1228,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether both values can be walked as a sequence.
+     *
      * @phpstan-assert-if-true =\Traversable<array-key, mixed> $first
      * @phpstan-assert-if-true =\Traversable<array-key, mixed> $second
      */
@@ -1136,6 +1239,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the two arrays have different keys.
+     *
      * @param  array<array-key, mixed>  $first
      * @param  array<array-key, mixed>  $second
      */

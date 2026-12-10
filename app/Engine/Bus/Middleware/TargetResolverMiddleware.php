@@ -31,6 +31,9 @@ use Closure;
  */
 final readonly class TargetResolverMiddleware implements CommandMiddleware
 {
+    /**
+     * Resolves the command's targets and hands them to the handler as its arguments.
+     */
     public function handle(CommandEnvelope $envelope, Closure $next): mixed
     {
         $arguments = $this->argumentsFor($envelope->command, $envelope->handler);
@@ -99,6 +102,9 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
         return $values;
     }
 
+    /**
+     * The actor with the id, refused when it is not of the kind.
+     */
     private function actorOf(Command $command, string $id, string $kind): Actor
     {
         $actor = new KeyedActor($id);
@@ -110,6 +116,9 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
         return $actor;
     }
 
+    /**
+     * The model or actor a target property's value stands for, or a list of them.
+     */
     private function targetOf(Command $command, string $property, string $class, mixed $value): mixed
     {
         if (is_array($value)) {
@@ -128,6 +137,8 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
     }
 
     /**
+     * The value for one handler parameter: a resolved target, the data, the actor or the command.
+     *
      * @param  array<string, mixed>  $values
      */
     private function argumentFor(ReflectedParameter $parameter, Command $command, array $values, string $handler): mixed
@@ -160,6 +171,8 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
     }
 
     /**
+     * The command's public instance properties.
+     *
      * @return list<ReflectedProperty>
      */
     private static function publicPropertiesOf(Command $command): array
@@ -167,16 +180,25 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
         return array_values(array_filter(Reflector::of($command)->properties(), self::isPublicInstance(...)));
     }
 
+    /**
+     * Whether the property is public and not static.
+     */
     private static function isPublicInstance(ReflectedProperty $property): bool
     {
         return $property->isPublic() && ! $property->isStatic();
     }
 
+    /**
+     * Whether the type names a class.
+     */
     private static function namesClass(DeclaredType $type): bool
     {
         return $type->namesClass();
     }
 
+    /**
+     * The class the type names.
+     */
     private static function classOf(DeclaredType $type): string
     {
         return $type->className();

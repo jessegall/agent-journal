@@ -18,6 +18,9 @@ final class CreateMessageTool extends CommandTool
 {
     protected string $name = 'messages_create';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateMessageTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: creates the message in the inbox.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $data = CreateMessageData::validateAndCreate(['body' => $request->string('body')->toString()]);

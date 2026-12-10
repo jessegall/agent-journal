@@ -11,6 +11,9 @@ use App\Engine\Sessions\Models\DriverRun;
 #[Handles(RecordHookCallCommand::class)]
 final readonly class RecordHookCallHandler extends CommandHandler
 {
+    /**
+     * Gives the hook call to the driver run.
+     */
     public function handle(DriverRun $run, RecordHookCallCommand $command): void
     {
         $run->hear($command->call);

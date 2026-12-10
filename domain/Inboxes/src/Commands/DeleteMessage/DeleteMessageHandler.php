@@ -11,6 +11,9 @@ use Domain\Inboxes\Models\Message;
 #[Handles(DeleteMessageCommand::class)]
 final readonly class DeleteMessageHandler extends CommandHandler
 {
+    /**
+     * Deletes the message.
+     */
     public function handle(Message $message): void
     {
         $message->delete();

@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class TypeNotNamed extends RuntimeException
 {
+    /**
+     * Refuses a union or intersection where one named type is needed.
+     */
     public static function for(string $type): self
     {
         return new self("The type {$type} is a union or intersection, not one named type.");

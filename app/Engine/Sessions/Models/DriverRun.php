@@ -27,6 +27,9 @@ final class DriverRun extends RootModel
 {
     // ----------[ Constructors ]----------
 
+    /**
+     * Creates the driver run with the hash of its token.
+     */
     public static function create(Actor $actor, string $subject, string $token): self
     {
         $run = new self();
@@ -51,6 +54,9 @@ final class DriverRun extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * The actor the run belongs to.
+     */
     public function actor(): Actor
     {
         return new KeyedActor($this->actor_id);
@@ -63,6 +69,9 @@ final class DriverRun extends RootModel
 
     // ----------[ Queries ]----------
 
+    /**
+     * The hash a run's token is stored as.
+     */
     public static function hashOf(string $token): string
     {
         return hash('sha256', $token);
@@ -71,6 +80,8 @@ final class DriverRun extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the runs to the one that holds the token.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

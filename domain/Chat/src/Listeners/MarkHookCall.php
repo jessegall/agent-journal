@@ -19,6 +19,9 @@ final readonly class MarkHookCall
 
     public function __construct(private ChatDomain $chats) {}
 
+    /**
+     * Creates a chat mark for a hook call made in an inbox's session.
+     */
     public function handle(HookCalled $call): void
     {
         if (! str_starts_with($call->subject, self::INBOX_PREFIX)) {

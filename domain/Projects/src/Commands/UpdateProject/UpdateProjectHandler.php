@@ -12,6 +12,9 @@ use Domain\Projects\Models\Project;
 #[Handles(UpdateProjectCommand::class)]
 final readonly class UpdateProjectHandler extends CommandHandler
 {
+    /**
+     * Updates the project with the given changes.
+     */
     public function handle(Project $project, UpdateProjectData $data): Project
     {
         $project->updateWith($data);

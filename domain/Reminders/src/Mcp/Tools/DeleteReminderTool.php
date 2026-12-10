@@ -17,6 +17,9 @@ final class DeleteReminderTool extends CommandTool
 {
     protected string $name = 'reminders_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteReminderTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the reminder.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteReminderCommand($actor->getKey(), $request->string('reminder')->toString());

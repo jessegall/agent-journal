@@ -33,6 +33,9 @@ final class AttributeOccurrence
         private readonly string $declaration,
     ) {}
 
+    /**
+     * The class name of the attribute.
+     */
     public function name(): string
     {
         return $this->name;
@@ -80,11 +83,17 @@ final class AttributeOccurrence
         return ($this->build)();
     }
 
+    /**
+     * Whether the attribute has been built.
+     */
     private function hasBuiltAttribute(): bool
     {
         return isset($this->instance);
     }
 
+    /**
+     * Whether the attribute is being built right now.
+     */
     private function isBuilding(): bool
     {
         return (bool) ($this->isBuilding);

@@ -12,6 +12,9 @@ use App\Engine\Bus\Command;
  */
 interface CommandBus
 {
+    /**
+     * Runs the command and gives back what its handler returns.
+     */
     public function dispatch(Command $command): mixed;
 
     /**

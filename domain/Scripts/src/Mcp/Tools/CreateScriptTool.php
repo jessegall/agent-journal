@@ -18,6 +18,9 @@ final class CreateScriptTool extends CommandTool
 {
     protected string $name = 'scripts_create';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateScriptTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: creates the script.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $values = $request->only(['name', 'source']);

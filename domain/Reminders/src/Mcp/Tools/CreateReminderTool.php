@@ -18,6 +18,9 @@ final class CreateReminderTool extends CommandTool
 {
     protected string $name = 'reminders_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreateReminderTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the reminder.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $title = $request->string('title')->toString();

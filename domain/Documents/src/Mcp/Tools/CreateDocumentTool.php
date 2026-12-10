@@ -18,6 +18,9 @@ final class CreateDocumentTool extends CommandTool
 {
     protected string $name = 'documents_create';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -27,6 +30,9 @@ final class CreateDocumentTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that creates the document.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $title = $request->string('title')->toString();

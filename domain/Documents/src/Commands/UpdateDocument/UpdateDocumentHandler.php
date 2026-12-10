@@ -12,6 +12,9 @@ use Domain\Documents\Models\Document;
 #[Handles(UpdateDocumentCommand::class)]
 final readonly class UpdateDocumentHandler extends CommandHandler
 {
+    /**
+     * Updates the document with the given changes.
+     */
     public function handle(Document $document, UpdateDocumentData $data): Document
     {
         $document->updateWith($data);

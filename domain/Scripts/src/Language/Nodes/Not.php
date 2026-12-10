@@ -11,6 +11,9 @@ final readonly class Not implements Condition
 {
     public function __construct(public Condition $condition) {}
 
+    /**
+     * Whether the condition does not hold.
+     */
     public function holds(array $objects): bool
     {
         return ! $this->condition->holds($objects);

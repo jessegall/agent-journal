@@ -11,5 +11,8 @@ use App\Engine\Drivers\ProgramStart;
  */
 interface ProgramLauncher
 {
+    /**
+     * Launches the program and connects to it.
+     */
     public function launch(ProgramStart $start): ProgramConnection;
 }

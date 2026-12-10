@@ -20,12 +20,17 @@ final class AttributeEntry
      */
     public function __construct(private readonly AttributeOccurrence $occurrence, private readonly string $type) {}
 
+    /**
+     * The class name of the attribute.
+     */
     public function name(): string
     {
         return $this->occurrence->name();
     }
 
     /**
+     * The arguments of the attribute as written.
+     *
      * @return array<int|string, mixed>
      */
     public function arguments(): array
@@ -34,6 +39,8 @@ final class AttributeEntry
     }
 
     /**
+     * The attribute built as its class, checked against the requested type.
+     *
      * @return A
      *
      * @throws AttributeBuiltRecursively
@@ -58,6 +65,8 @@ final class AttributeEntry
     }
 
     /**
+     * Checks the built attribute is of the requested type and gives it back.
+     *
      * @return A
      *
      * @throws AttributeTypeUnexpected
@@ -71,7 +80,11 @@ final class AttributeEntry
         return $instance;
     }
 
-    /** @phpstan-assert-if-true A $instance */
+    /**
+     * Whether the built attribute is of the requested type.
+     *
+     * @phpstan-assert-if-true A $instance
+     */
     private function hasRequestedType(object $instance): bool
     {
         return $instance instanceof $this->type;

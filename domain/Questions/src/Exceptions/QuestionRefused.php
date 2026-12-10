@@ -16,11 +16,17 @@ final class QuestionRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * The refusal for a question's title that is empty or too long.
+     */
     public static function invalidTitle(string $value): self
     {
         return new self('question.invalid_title', "A question's title holds 1 to 60 characters, not \"{$value}\".");
     }
 
+    /**
+     * The refusal for moving a question that has ended.
+     */
     public static function ended(int $number, string $status): self
     {
         return new self('question.ended', "Question {$number} has ended; it cannot move to {$status}.");

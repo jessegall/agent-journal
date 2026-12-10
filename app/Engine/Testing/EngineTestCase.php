@@ -106,6 +106,8 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
+     * Asserts the event was not raised.
+     *
      * @param  class-string  $event
      */
     protected function assertNotRaised(string $event): void
@@ -113,6 +115,9 @@ abstract class EngineTestCase extends TestCase
         $this->recordedEvents()->assertNotDispatched($event);
     }
 
+    /**
+     * The events recorded, failing when recording has not started.
+     */
     private function recordedEvents(): EventFake
     {
         return $this->events ?? self::fail('Call recordEvents() before asserting what was raised.');

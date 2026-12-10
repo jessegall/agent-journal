@@ -16,6 +16,9 @@ final class ProjectRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * The refusal for a project's name that is empty or too long.
+     */
     public static function invalidName(string $value): self
     {
         return new self('project.invalid_name', "A project's name holds 1 to 120 characters, not \"{$value}\".");

@@ -94,6 +94,8 @@ final readonly class QuestionsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The question with the id, if there is one.
+     *
      * @return Option<Question>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class QuestionsDomain implements Domain
         return Question::findById($id);
     }
 
+    /**
+     * Gives the question with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Question
     {
         return Question::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class QuestionsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a question for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateQuestionData $data): QuestionResource
     {
         return $this->commands->dispatch(new CreateQuestionCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the question and gives back its resource.
+     */
     public function update(Actor $actor, string $questionId, UpdateQuestionData $data): QuestionResource
     {
         return $this->commands->dispatch(new UpdateQuestionCommand($actor->getKey(), $questionId, $data));
     }
 
+    /**
+     * Deletes the question.
+     */
     public function delete(Actor $actor, string $questionId): void
     {
         $this->commands->dispatch(new DeleteQuestionCommand($actor->getKey(), $questionId));

@@ -38,6 +38,9 @@ final class RecordedProgram implements ProgramLauncher
         }
     }
 
+    /**
+     * Reads a recording from a file, one entry to a line.
+     */
     public static function fromFile(string $path): self
     {
         $lines = array_filter(explode("\n", (string) file_get_contents($path)));
@@ -46,6 +49,9 @@ final class RecordedProgram implements ProgramLauncher
         return new self(array_values($recording));
     }
 
+    /**
+     * Launches the next recorded program run, checking the arguments against the recording.
+     */
     public function launch(ProgramStart $start): ProgramConnection
     {
         $this->launches[] = $start;

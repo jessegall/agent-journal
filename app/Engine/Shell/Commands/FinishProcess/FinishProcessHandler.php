@@ -11,6 +11,9 @@ use App\Engine\Shell\Models\Process;
 #[Handles(FinishProcessCommand::class)]
 final readonly class FinishProcessHandler extends CommandHandler
 {
+    /**
+     * Finishes the process with the output of the shell call.
+     */
     public function handle(Process $process, FinishProcessCommand $command): void
     {
         $process->finish($command->call);

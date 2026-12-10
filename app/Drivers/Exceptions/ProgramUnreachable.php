@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class ProgramUnreachable extends RuntimeException
 {
+    /**
+     * Refuses because the program's socket at the path did not open.
+     */
     public static function at(string $socketPath): self
     {
         return new self("The program's socket at {$socketPath} did not open.");

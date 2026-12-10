@@ -55,6 +55,9 @@ final class Process extends RootModel
 
     // ----------[ Constructors ]----------
 
+    /**
+     * Creates the process running the command.
+     */
     public static function create(Actor $actor, string $runId, ShellCall $call): self
     {
         $process = new self();
@@ -70,6 +73,9 @@ final class Process extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Finishes the process with its output.
+     */
     public function finish(ShellCall $call): void
     {
         $this->assertRunning();
@@ -88,6 +94,9 @@ final class Process extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a process that has finished already.
+     */
     private function assertRunning(): void
     {
         if ($this->state === ProcessState::Finished) {
@@ -98,6 +107,8 @@ final class Process extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the processes to those of the tool call in the run.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

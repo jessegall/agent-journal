@@ -17,6 +17,9 @@ final class ReadMessageTool extends CommandTool
 {
     protected string $name = 'messages_read';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class ReadMessageTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: records the actor as a reader of the message.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new ReadMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString());

@@ -65,5 +65,8 @@ trait InspectsDeclaredAttributes
         return $this->declaredAttributes()->hasAttribute($type);
     }
 
+    /**
+     * The attributes the declaration carries.
+     */
     abstract private function declaredAttributes(): DeclarationAttributeCollection;
 }

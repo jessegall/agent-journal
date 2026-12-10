@@ -30,16 +30,25 @@ final readonly class RecordReference
         return new self($parts[0], $parts[1]);
     }
 
+    /**
+     * The reference to the record.
+     */
     public static function of(RootModel $record): self
     {
         return new self($record->getMorphClass(), (string) $record->getKey());
     }
 
+    /**
+     * The reference as text, type and id joined.
+     */
     public function toText(): string
     {
         return $this->type.self::SEPARATOR.$this->id;
     }
 
+    /**
+     * Whether both references name the same record.
+     */
     public function is(self $other): bool
     {
         return $this->type === $other->type && $this->id === $other->id;

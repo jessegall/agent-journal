@@ -46,6 +46,9 @@ final class Inbox extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the inbox to the given values.
+     */
     public function updateWith(UpdateInboxData $data): void
     {
         $this->label = $data->label;
@@ -65,6 +68,9 @@ final class Inbox extends RootModel
         return $deleted;
     }
 
+    /**
+     * Adds the actor to the inbox's members.
+     */
     public function addMember(Actor $actor): void
     {
         $this->assertNotMember($actor);
@@ -72,6 +78,9 @@ final class Inbox extends RootModel
         $this->raise(new InboxMemberAdded($this->id, $actor->getKey()));
     }
 
+    /**
+     * Removes the actor from the inbox's members.
+     */
     public function removeMember(Actor $actor): void
     {
         $this->assertMember($actor);
@@ -81,6 +90,9 @@ final class Inbox extends RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the actor is a member of the inbox.
+     */
     public function hasMember(Actor $actor): bool
     {
         return $this->members()->ofActor($actor)->exists();
@@ -96,6 +108,8 @@ final class Inbox extends RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The inbox's members.
+     *
      * @return HasMany<InboxMember, $this>
      */
     public function members(): HasMany
@@ -104,6 +118,8 @@ final class Inbox extends RootModel
     }
 
     /**
+     * The inbox's messages.
+     *
      * @return HasMany<Message, $this>
      */
     public function messages(): HasMany
@@ -112,6 +128,8 @@ final class Inbox extends RootModel
     }
 
     /**
+     * The inbox's uploads.
+     *
      * @return HasMany<Upload, $this>
      */
     public function uploads(): HasMany
@@ -121,6 +139,9 @@ final class Inbox extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Fails unless the actor is a member of the inbox.
+     */
     public function assertMember(Actor $actor): void
     {
         if (! $this->hasMember($actor)) {
@@ -128,6 +149,9 @@ final class Inbox extends RootModel
         }
     }
 
+    /**
+     * Fails when the actor is a member of the inbox already.
+     */
     private function assertNotMember(Actor $actor): void
     {
         if ($this->hasMember($actor)) {
@@ -138,6 +162,8 @@ final class Inbox extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the inboxes the actor is a member of.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -147,6 +173,8 @@ final class Inbox extends RootModel
     }
 
     /**
+     * Orders the inboxes newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -156,6 +184,8 @@ final class Inbox extends RootModel
     }
 
     /**
+     * Keeps the inboxes whose label holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

@@ -102,6 +102,8 @@ final readonly class AgentsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * Finds the agent with the id, if there is one.
+     *
      * @return Option<Agent>
      */
     public function find(string $id): Option
@@ -109,12 +111,17 @@ final readonly class AgentsDomain implements Domain
         return Agent::findById($id);
     }
 
+    /**
+     * Gives the agent with the id, refusing when there is none.
+     */
     public function findOrFail(string $id): Agent
     {
         return Agent::query()->withId($id)->firstOrFail();
     }
 
     /**
+     * Finds the agent of the actor, if there is one.
+     *
      * @return Option<Agent>
      */
     public function forActor(Actor $actor): Option
@@ -136,6 +143,8 @@ final readonly class AgentsDomain implements Domain
     }
 
     /**
+     * Every agent, newest number first, for a list page to page.
+     *
      * @return Builder<Agent>
      */
     public function listQuery(): Builder
@@ -145,16 +154,25 @@ final readonly class AgentsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates the agent for an actor.
+     */
     public function create(Actor $actor, Actor $participant, CreateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new CreateAgentCommand($actor->getKey(), $participant->getKey(), $data));
     }
 
+    /**
+     * Updates the agent.
+     */
     public function update(Actor $actor, string $agentId, UpdateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new UpdateAgentCommand($actor->getKey(), $agentId, $data));
     }
 
+    /**
+     * Deletes the agent.
+     */
     public function delete(Actor $actor, string $agentId): void
     {
         $this->commands->dispatch(new DeleteAgentCommand($actor->getKey(), $agentId));

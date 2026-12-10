@@ -11,6 +11,9 @@ use LogicException;
  */
 final class QuestionNotNegatable extends LogicException
 {
+    /**
+     * Refuses a question that has no yes or no answer to turn around.
+     */
     public static function for(string $method): self
     {
         return new self("Reflector::{$method}() answers no yes or no, so not() cannot turn it around.");

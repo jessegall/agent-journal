@@ -21,6 +21,9 @@ final readonly class QuestionSearch implements SearchProvider
         return array_values($questionRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a question.
+     */
     private static function hitOf(Question $question): SearchHit
     {
         return new SearchHit(RecordReference::of($question), "#{$question->number} {$question->title}", $question->status->value);

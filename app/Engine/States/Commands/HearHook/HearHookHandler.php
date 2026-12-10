@@ -17,6 +17,8 @@ use Generator;
 final readonly class HearHookHandler extends StackHandler
 {
     /**
+     * Tells the actor's states about the hook call and answers it.
+     *
      * @return Generator<int, BusMessage, mixed, HookAnswer>
      */
     public function handle(Actor $actor, HearHookCommand $command): Generator

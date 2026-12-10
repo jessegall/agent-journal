@@ -15,6 +15,8 @@ use App\Engine\States\StateAnswer;
 final readonly class ScriptRunner
 {
     /**
+     * Runs the statements of the script's handlers for the trigger.
+     *
      * @param  array<string, mixed>  $objects
      * @return iterable<ContextLine|StateAnswer|Command>
      */

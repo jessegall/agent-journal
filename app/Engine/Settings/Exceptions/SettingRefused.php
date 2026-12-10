@@ -16,11 +16,17 @@ final class SettingRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * Refuses a setting no domain declares.
+     */
     public static function undeclared(string $key): self
     {
         return new self('setting.undeclared', "No domain declares a setting \"{$key}\".");
     }
 
+    /**
+     * Refuses a value of the wrong type for the setting.
+     */
     public static function wrongType(string $key, string $type): self
     {
         return new self('setting.wrong_type', "The setting \"{$key}\" holds a {$type}.");

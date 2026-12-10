@@ -11,6 +11,9 @@ use Domain\Comments\Models\Comment;
 #[Handles(DeleteCommentCommand::class)]
 final readonly class DeleteCommentHandler extends CommandHandler
 {
+    /**
+     * Deletes the comment.
+     */
     public function handle(Comment $comment): void
     {
         $comment->delete();

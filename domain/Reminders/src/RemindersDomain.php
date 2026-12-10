@@ -94,6 +94,8 @@ final readonly class RemindersDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The reminder with the id, if there is one.
+     *
      * @return Option<Reminder>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class RemindersDomain implements Domain
         return Reminder::findById($id);
     }
 
+    /**
+     * Gives the reminder with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Reminder
     {
         return Reminder::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class RemindersDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a reminder for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateReminderData $data): ReminderResource
     {
         return $this->commands->dispatch(new CreateReminderCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the reminder and gives back its resource.
+     */
     public function update(Actor $actor, string $reminderId, UpdateReminderData $data): ReminderResource
     {
         return $this->commands->dispatch(new UpdateReminderCommand($actor->getKey(), $reminderId, $data));
     }
 
+    /**
+     * Deletes the reminder.
+     */
     public function delete(Actor $actor, string $reminderId): void
     {
         $this->commands->dispatch(new DeleteReminderCommand($actor->getKey(), $reminderId));

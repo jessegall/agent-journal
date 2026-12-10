@@ -75,6 +75,9 @@ final class Reminder extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the reminder by the given values and raises its update event.
+     */
     public function updateWith(UpdateReminderData $data): void
     {
         if (! $data->title instanceof Optional) {
@@ -112,6 +115,9 @@ final class Reminder extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a change of status when the reminder has ended.
+     */
     private function assertMayMoveTo(ReminderStatus $status): void
     {
         if ($this->status->isEnded() && $status !== $this->status) {
@@ -119,6 +125,9 @@ final class Reminder extends RootModel
         }
     }
 
+    /**
+     * Refuses a title that is empty or too long.
+     */
     private static function assertValidTitle(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
@@ -141,6 +150,8 @@ final class Reminder extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the reminders by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -150,6 +161,8 @@ final class Reminder extends RootModel
     }
 
     /**
+     * Keeps the reminders whose title holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

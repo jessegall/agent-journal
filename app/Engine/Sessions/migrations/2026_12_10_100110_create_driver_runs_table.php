@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the driver_runs table.
+     */
     public function up(): void
     {
         Schema::create('driver_runs', function (Blueprint $table): void {

@@ -24,6 +24,9 @@ final class AgentShowPage extends AgentsPageLayout
         return ['target' => $agent->asResource()];
     }
 
+    /**
+     * The id of the agent the route names.
+     */
     private function agentId(Request $request): string
     {
         return (string) $request->route('agent');

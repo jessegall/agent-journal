@@ -12,6 +12,9 @@ use Domain\Inboxes\Models\Inbox;
 #[Handles(RemoveInboxMemberCommand::class)]
 final readonly class RemoveInboxMemberHandler extends CommandHandler
 {
+    /**
+     * Removes the actor from the inbox's members.
+     */
     public function handle(Inbox $inbox, Actor $member): Inbox
     {
         $inbox->removeMember($member);

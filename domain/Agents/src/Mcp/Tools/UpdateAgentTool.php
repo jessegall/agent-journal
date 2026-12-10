@@ -18,6 +18,9 @@ final class UpdateAgentTool extends CommandTool
 {
     protected string $name = 'agents_update';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class UpdateAgentTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that updates the agent.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $data = UpdateAgentData::validateAndCreate(['name' => $request->string('name')->toString()]);

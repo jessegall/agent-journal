@@ -18,6 +18,9 @@ final class CreatePlanTool extends CommandTool
 {
     protected string $name = 'plans_create';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -26,6 +29,9 @@ final class CreatePlanTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: creates the plan.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $title = $request->string('title')->toString();

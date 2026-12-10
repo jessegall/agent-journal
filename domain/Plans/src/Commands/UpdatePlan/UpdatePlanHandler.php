@@ -12,6 +12,9 @@ use Domain\Plans\Models\Plan;
 #[Handles(UpdatePlanCommand::class)]
 final readonly class UpdatePlanHandler extends CommandHandler
 {
+    /**
+     * Updates the plan.
+     */
     public function handle(Plan $plan, UpdatePlanData $data): Plan
     {
         $plan->updateWith($data);

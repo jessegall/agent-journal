@@ -12,6 +12,9 @@ use Inertia\ResponseFactory;
  */
 final readonly class SignInPageController
 {
+    /**
+     * Shows the empty sign-in form.
+     */
     public function __invoke(ResponseFactory $inertia): Response
     {
         $form = [

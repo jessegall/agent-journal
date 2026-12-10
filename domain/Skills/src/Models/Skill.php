@@ -57,6 +57,9 @@ final class Skill extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the skill by the given values and raises its update event.
+     */
     public function updateWith(UpdateSkillData $data): void
     {
         if (! $data->name instanceof Optional) {
@@ -93,6 +96,9 @@ final class Skill extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a name that is empty or too long.
+     */
     private static function assertValidName(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::NAME_MAX_LENGTH) {
@@ -115,6 +121,8 @@ final class Skill extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the skills by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -124,6 +132,8 @@ final class Skill extends RootModel
     }
 
     /**
+     * Keeps the skills whose name holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

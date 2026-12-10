@@ -28,6 +28,9 @@ abstract class InboxesPageLayout extends ListPageLayout
         return 'inboxes/Index';
     }
 
+    /**
+     * The title of the inboxes list.
+     */
     final protected function title(): string
     {
         return 'Inboxes';
@@ -39,6 +42,8 @@ abstract class InboxesPageLayout extends ListPageLayout
     }
 
     /**
+     * The list item for an inbox, linking to its page.
+     *
      * @param  Inbox  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class InboxesPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $record->label, null, $href, Icon::Speech);
     }
 
+    /**
+     * The notice shown while there are no inboxes.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Speech, 'No inboxes yet', 'An inbox holds the messages its members write.');

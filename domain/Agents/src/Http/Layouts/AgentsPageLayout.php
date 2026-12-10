@@ -27,6 +27,9 @@ abstract class AgentsPageLayout extends ListPageLayout
         return 'agents/Index';
     }
 
+    /**
+     * The title of the agents list.
+     */
     final protected function title(): string
     {
         return 'Agents';
@@ -38,6 +41,8 @@ abstract class AgentsPageLayout extends ListPageLayout
     }
 
     /**
+     * Draws an agent as a list item with its number and name.
+     *
      * @param  Agent  $record
      */
     final protected function itemOf(Model $record): ListPageItemData
@@ -48,6 +53,9 @@ abstract class AgentsPageLayout extends ListPageLayout
         return new ListPageItemData($record->id, $label, null, $href, Icon::Agents);
     }
 
+    /**
+     * The notice shown when there are no agents.
+     */
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Agents, 'No agents yet', 'An agent is the named, numbered profile of an actor.');

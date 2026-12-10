@@ -11,5 +11,8 @@ use App\Engine\Drivers\DriverStart;
  */
 interface Driver
 {
+    /**
+     * Starts the driver's program and reports its output, hook calls and end to the events.
+     */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver;
 }

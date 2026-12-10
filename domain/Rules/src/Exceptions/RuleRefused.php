@@ -16,11 +16,17 @@ final class RuleRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * The refusal for a rule's text that is empty or too long.
+     */
     public static function invalidText(string $value): self
     {
         return new self('rule.invalid_text', "A rule's text holds 1 to 2000 characters, not \"{$value}\".");
     }
 
+    /**
+     * The refusal for moving a rule that has ended.
+     */
     public static function ended(int $number, string $status): self
     {
         return new self('rule.ended', "Rule {$number} has ended; it cannot move to {$status}.");

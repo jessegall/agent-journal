@@ -23,6 +23,9 @@ final readonly class AccountLogins
         private string $root,
     ) {}
 
+    /**
+     * Whether the account's folder holds a login of the provider.
+     */
     public function holds(string $accountId, AccountProvider $provider): bool
     {
         return $this->files->exists($this->loginPathOf($accountId, $provider));
@@ -41,6 +44,9 @@ final readonly class AccountLogins
         return $path;
     }
 
+    /**
+     * The path of the account's login file for the provider.
+     */
     public function loginPathOf(string $accountId, AccountProvider $provider): string
     {
         return "{$this->root}/{$accountId}/{$provider->loginFile()}";

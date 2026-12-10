@@ -29,6 +29,9 @@ final class PlanShowPage extends PlansPageLayout
         ];
     }
 
+    /**
+     * The id of the plan in the address.
+     */
     private function planId(Request $request): string
     {
         return (string) $request->route('plan');

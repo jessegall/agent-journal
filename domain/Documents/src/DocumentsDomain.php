@@ -94,6 +94,8 @@ final readonly class DocumentsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The document with the id, if there is one.
+     *
      * @return Option<Document>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class DocumentsDomain implements Domain
         return Document::findById($id);
     }
 
+    /**
+     * Gives the document with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Document
     {
         return Document::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class DocumentsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a document for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateDocumentData $data): DocumentResource
     {
         return $this->commands->dispatch(new CreateDocumentCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the document and gives back its resource.
+     */
     public function update(Actor $actor, string $documentId, UpdateDocumentData $data): DocumentResource
     {
         return $this->commands->dispatch(new UpdateDocumentCommand($actor->getKey(), $documentId, $data));
     }
 
+    /**
+     * Deletes the document.
+     */
     public function delete(Actor $actor, string $documentId): void
     {
         $this->commands->dispatch(new DeleteDocumentCommand($actor->getKey(), $documentId));

@@ -24,6 +24,9 @@ final class QuestionShowPage extends QuestionsPageLayout
         return ['target' => $question->asResource()];
     }
 
+    /**
+     * The id of the question in the address.
+     */
     private function questionId(Request $request): string
     {
         return (string) $request->route('question');

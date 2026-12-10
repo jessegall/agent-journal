@@ -23,16 +23,25 @@ final class ReflectedEnumCase
         $this->declaredAttributes = new DeclarationAttributeCollection(fn () => $case->getAttributes(), $label);
     }
 
+    /**
+     * The name of the case.
+     */
     public function name(): string
     {
         return $this->case->getName();
     }
 
+    /**
+     * The case itself as an enum value.
+     */
     public function value(): UnitEnum
     {
         return $this->case->getValue();
     }
 
+    /**
+     * The attributes the case carries.
+     */
     private function declaredAttributes(): DeclarationAttributeCollection
     {
         return $this->declaredAttributes;

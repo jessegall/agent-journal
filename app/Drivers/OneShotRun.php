@@ -84,12 +84,17 @@ abstract class OneShotRun implements RunningDriver
      */
     abstract protected function readTurn(ProgramConnection $connection): void;
 
+    /**
+     * Hands one piece of the program's output to whoever listens to the run.
+     */
     final protected function deliver(DriverOutputType $type, string $text): void
     {
         $this->events->output(new DriverOutput($type, $text));
     }
 
     /**
+     * Reads the lines the program prints, one at a time, until none is left.
+     *
      * @return iterable<string>
      */
     final protected static function linesOf(ProgramConnection $connection): iterable

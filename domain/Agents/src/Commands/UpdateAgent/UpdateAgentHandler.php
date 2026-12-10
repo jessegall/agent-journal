@@ -12,6 +12,9 @@ use Domain\Agents\Models\Agent;
 #[Handles(UpdateAgentCommand::class)]
 final readonly class UpdateAgentHandler extends CommandHandler
 {
+    /**
+     * Updates the agent with the new values.
+     */
     public function handle(Agent $agent, UpdateAgentData $data): Agent
     {
         $agent->updateWith($data);

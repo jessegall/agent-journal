@@ -94,6 +94,8 @@ final readonly class RulesDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * The rule with the id, if there is one.
+     *
      * @return Option<Rule>
      */
     public function find(string $id): Option
@@ -101,6 +103,9 @@ final readonly class RulesDomain implements Domain
         return Rule::findById($id);
     }
 
+    /**
+     * Gives the rule with the id, and fails when there is none.
+     */
     public function findOrFail(string $id): Rule
     {
         return Rule::query()->withId($id)->firstOrFail();
@@ -118,16 +123,25 @@ final readonly class RulesDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates a rule for the actor and gives back its resource.
+     */
     public function create(Actor $actor, CreateRuleData $data): RuleResource
     {
         return $this->commands->dispatch(new CreateRuleCommand($actor->getKey(), $data));
     }
 
+    /**
+     * Updates the rule and gives back its resource.
+     */
     public function update(Actor $actor, string $ruleId, UpdateRuleData $data): RuleResource
     {
         return $this->commands->dispatch(new UpdateRuleCommand($actor->getKey(), $ruleId, $data));
     }
 
+    /**
+     * Deletes the rule.
+     */
     public function delete(Actor $actor, string $ruleId): void
     {
         $this->commands->dispatch(new DeleteRuleCommand($actor->getKey(), $ruleId));

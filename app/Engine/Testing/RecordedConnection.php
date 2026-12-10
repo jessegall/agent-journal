@@ -39,6 +39,9 @@ final class RecordedConnection implements ProgramConnection
         $this->outputs = self::linesOf($entries, 'out');
     }
 
+    /**
+     * Checks a written line against the next recorded input.
+     */
     public function write(string $line): void
     {
         $expected = array_shift($this->inputs) ?? Assert::fail("The recording expects no more input, but got {$line}.");
@@ -69,6 +72,9 @@ final class RecordedConnection implements ProgramConnection
         return Option::fromValue($line);
     }
 
+    /**
+     * Closes the connection.
+     */
     public function close(): void
     {
         $this->isClosed = true;
@@ -103,6 +109,8 @@ final class RecordedConnection implements ProgramConnection
     }
 
     /**
+     * The lines of the recording in one direction.
+     *
      * @param  list<array{direction: string, line: string}>  $entries
      * @return list<string>
      */

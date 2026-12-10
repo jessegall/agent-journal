@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class AttributeMissing extends RuntimeException
 {
+    /**
+     * Refuses a declaration that does not carry the attribute.
+     */
     public static function on(string $declaration, string $type): self
     {
         return new self("The {$declaration} carries no attribute {$type}.");

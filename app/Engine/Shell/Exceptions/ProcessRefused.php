@@ -16,6 +16,9 @@ final class ProcessRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * Refuses a process that has finished already.
+     */
     public static function finished(string $processId): self
     {
         return new self('process.finished', "Process {$processId} has finished already.");

@@ -14,6 +14,9 @@ final readonly class YieldStatement implements Statement
 {
     public function __construct(public string $text) {}
 
+    /**
+     * Gives the text as a line the agent reads.
+     */
     public function run(ScriptRun $run): iterable
     {
         yield new ContextLine($this->text);

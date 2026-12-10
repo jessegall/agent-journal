@@ -25,6 +25,9 @@ final readonly class Sessions
 
     public function __construct(private DriverRegistry $drivers, private CommandBus $commands) {}
 
+    /**
+     * Asks the agent the prompt and gives back its answer, resuming its session on the driver when it has one.
+     */
     public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionAnswer
     {
         $resumed = $this->providerSessionOf($agent, $settings->driver);
@@ -55,6 +58,8 @@ final readonly class Sessions
     }
 
     /**
+     * The session id the provider gave the agent on the driver, none when it has none.
+     *
      * @return Option<string>
      */
     private function providerSessionOf(Actor $agent, string $driver): Option

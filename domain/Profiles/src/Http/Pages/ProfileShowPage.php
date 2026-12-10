@@ -24,6 +24,9 @@ final class ProfileShowPage extends ProfilesPageLayout
         return ['target' => $profile->asResource()];
     }
 
+    /**
+     * The id of the profile in the address.
+     */
     private function profileId(Request $request): string
     {
         return (string) $request->route('profile');

@@ -11,6 +11,9 @@ use Domain\Agents\Models\Agent;
 #[Handles(DeleteAgentCommand::class)]
 final readonly class DeleteAgentHandler extends CommandHandler
 {
+    /**
+     * Deletes the agent.
+     */
     public function handle(Agent $agent): void
     {
         $agent->delete();

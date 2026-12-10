@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 final class WriteChatMessageRequest extends FormRequest
 {
     /**
+     * The rules the message's body follows.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array
@@ -22,11 +24,17 @@ final class WriteChatMessageRequest extends FormRequest
         ]];
     }
 
+    /**
+     * The text of the message.
+     */
     public function body(): string
     {
         return $this->string('body')->toString();
     }
 
+    /**
+     * The id of the inbox the message is written in.
+     */
     public function inboxId(): string
     {
         return (string) $this->route('inbox');

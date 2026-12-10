@@ -34,6 +34,9 @@ final class ContainerState extends Dto
         return $this->status === 'created';
     }
 
+    /**
+     * Whether the container's command has ended.
+     */
     public function hasExited(): bool
     {
         return $this->status === 'exited' && ! str_starts_with($this->startedAt, '0001-01-01');
@@ -53,6 +56,9 @@ final class ContainerState extends Dto
         return Some::create($this->exitCode);
     }
 
+    /**
+     * Whether the container is running.
+     */
     private function isRunning(): bool
     {
         return $this->isRunning;

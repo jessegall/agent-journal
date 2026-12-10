@@ -16,6 +16,9 @@ final class ProfileRefused extends RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * The refusal for a profile's name that is empty or too long.
+     */
     public static function invalidName(string $value): self
     {
         return new self('profile.invalid_name', "A profile's name holds 1 to 120 characters, not \"{$value}\".");

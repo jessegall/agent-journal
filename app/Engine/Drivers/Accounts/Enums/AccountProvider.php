@@ -12,6 +12,9 @@ enum AccountProvider: string
     case Claude = 'claude';
     case Codex = 'codex';
 
+    /**
+     * The name of the provider's login file.
+     */
     public function loginFile(): string
     {
         return match ($this) {

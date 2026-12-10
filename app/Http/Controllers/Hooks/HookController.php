@@ -43,6 +43,9 @@ final readonly class HookController
         return $request->is(self::HOOK_PATHS);
     }
 
+    /**
+     * Answers a hook call of a driver run, refusing a call without a valid token.
+     */
     public function __invoke(Request $request, string $provider): JsonResponse|Response
     {
         $class = self::PROVIDERS[$provider] ?? throw new NotFoundHttpException();

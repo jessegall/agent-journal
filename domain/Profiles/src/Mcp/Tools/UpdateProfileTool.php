@@ -18,6 +18,9 @@ final class UpdateProfileTool extends CommandTool
 {
     protected string $name = 'profiles_update';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -29,6 +32,9 @@ final class UpdateProfileTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that updates the profile.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         $changes = $request->only(['name', 'program', 'model', 'brief']);

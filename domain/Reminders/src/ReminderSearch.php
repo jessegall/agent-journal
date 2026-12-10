@@ -21,6 +21,9 @@ final readonly class ReminderSearch implements SearchProvider
         return array_values($reminderRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a reminder.
+     */
     private static function hitOf(Reminder $reminder): SearchHit
     {
         return new SearchHit(RecordReference::of($reminder), "#{$reminder->number} {$reminder->title}", $reminder->status->value);

@@ -17,6 +17,9 @@ final class DeleteLinkTool extends CommandTool
 {
     protected string $name = 'links_delete';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteLinkTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that deletes the link.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteLinkCommand($actor->getKey(), $request->string('link')->toString());

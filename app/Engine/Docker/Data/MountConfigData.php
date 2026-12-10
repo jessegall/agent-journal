@@ -29,6 +29,9 @@ final class MountConfigData extends Data
         public readonly BindOptionData|Optional $bindOptions,
     ) {}
 
+    /**
+     * The mount as Docker's configuration states it.
+     */
     public static function fromMount(Mount $mount): self
     {
         $source = self::sourceOf($mount);
@@ -37,6 +40,9 @@ final class MountConfigData extends Data
         return new self($mount->type, $source, $mount->target, $mount->isReadOnly, $bindOptions);
     }
 
+    /**
+     * The mount's source, which a tmpfs mount has none of.
+     */
     private static function sourceOf(Mount $mount): string|Optional
     {
         return match ($mount->type) {
@@ -45,6 +51,9 @@ final class MountConfigData extends Data
         };
     }
 
+    /**
+     * The bind options of a bind mount, none for the other types.
+     */
     private static function bindOptionsOf(Mount $mount): BindOptionData|Optional
     {
         return match ($mount->type) {

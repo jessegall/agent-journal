@@ -66,6 +66,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
     }
 
     /**
+     * Makes the Reflector of a class by name.
+     *
      * @template T of object
      *
      * @param  class-string<T>  $class
@@ -77,6 +79,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
     }
 
     /**
+     * Makes the Reflector of an object.
+     *
      * @template T of object
      *
      * @param  T  $value
@@ -88,6 +92,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
     }
 
     /**
+     * Whether the type is an object rather than a class name.
+     *
      * @phpstan-assert-if-true object $type
      */
     private function isTypeObject(string|object $type): bool
@@ -96,6 +102,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
     }
 
     /**
+     * Whether the subject is an object rather than a class name.
+     *
      * @phpstan-assert-if-true object $subject
      */
     private function isSubjectObject(string|object $subject): bool

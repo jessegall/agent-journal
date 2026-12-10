@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 final class CreateFirstUserRequest extends FormRequest
 {
     /**
+     * The rules the first user's name, email and password follow.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array
@@ -36,16 +38,25 @@ final class CreateFirstUserRequest extends FormRequest
         ];
     }
 
+    /**
+     * The name the first user gave.
+     */
     public function name(): string
     {
         return $this->string('name')->toString();
     }
 
+    /**
+     * The email the first user gave.
+     */
     public function email(): string
     {
         return $this->string('email')->toString();
     }
 
+    /**
+     * The password the first user gave.
+     */
     public function password(): string
     {
         return $this->string('password')->toString();

@@ -38,6 +38,9 @@ final class JournalServer extends Server
 
     protected string $instructions = 'The tools of the agent journal.';
 
+    /**
+     * Gives the server's context with the tools of every domain.
+     */
     public function createContext(): ServerContext
     {
         $this->tools = self::domainTools();
@@ -46,6 +49,8 @@ final class JournalServer extends Server
     }
 
     /**
+     * Gives the engine's tools and the tools of every domain.
+     *
      * @return list<class-string>
      */
     private static function domainTools(): array

@@ -11,6 +11,9 @@ use Domain\Projects\Models\Project;
 #[Handles(DeleteProjectCommand::class)]
 final readonly class DeleteProjectHandler extends CommandHandler
 {
+    /**
+     * Deletes the project.
+     */
     public function handle(Project $project): void
     {
         $project->delete();

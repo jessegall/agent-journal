@@ -62,6 +62,8 @@ final readonly class ActorsDomain implements Domain
     // ----------[ Reads ]----------
 
     /**
+     * Finds the actor with the id, if there is one.
+     *
      * @return Option<Actor>
      */
     public function find(string $id): Option
@@ -69,6 +71,9 @@ final readonly class ActorsDomain implements Domain
         return Actor::findById($id);
     }
 
+    /**
+     * Gives the actor with the id, refusing when there is none.
+     */
     public function findOrFail(string $id): Actor
     {
         return Actor::query()->withId($id)->firstOrFail();
@@ -76,6 +81,9 @@ final readonly class ActorsDomain implements Domain
 
     // ----------[ Writes ]----------
 
+    /**
+     * Creates the actor's record.
+     */
     public function create(ActorContract $actor): ActorResource
     {
         return $this->commands->dispatch(new CreateActorCommand($actor->getKey()));

@@ -13,6 +13,9 @@ use Domain\Tasks\Models\Task;
 #[Handles(CreateTaskCommand::class)]
 final readonly class CreateTaskHandler extends CommandHandler
 {
+    /**
+     * Creates the task with the next number.
+     */
     public function handle(Actor $actor, CreateTaskData $data): Task
     {
         return Task::create($actor, $data);

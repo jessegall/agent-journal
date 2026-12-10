@@ -78,6 +78,9 @@ final class Question extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Changes the question by the given values and raises its update event.
+     */
     public function updateWith(UpdateQuestionData $data): void
     {
         if (! $data->title instanceof Optional) {
@@ -119,6 +122,9 @@ final class Question extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a change of status when the question has ended.
+     */
     private function assertMayMoveTo(QuestionStatus $status): void
     {
         if ($this->status->isEnded() && $status !== $this->status) {
@@ -126,6 +132,9 @@ final class Question extends RootModel
         }
     }
 
+    /**
+     * Refuses a title that is empty or too long.
+     */
     private static function assertValidTitle(string $value): void
     {
         if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
@@ -148,6 +157,8 @@ final class Question extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the questions by number, newest first.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -157,6 +168,8 @@ final class Question extends RootModel
     }
 
     /**
+     * Keeps the questions whose title holds the words.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

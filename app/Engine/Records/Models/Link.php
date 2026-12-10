@@ -67,11 +67,17 @@ final class Link extends RootModel
         return new LinkResource($this->id, $this->source()->toText(), $this->target()->toText());
     }
 
+    /**
+     * The record the link starts from.
+     */
     public function source(): RecordReference
     {
         return new RecordReference($this->source_type, $this->source_id);
     }
 
+    /**
+     * The record the link points to.
+     */
     public function target(): RecordReference
     {
         return new RecordReference($this->target_type, $this->target_id);
@@ -79,6 +85,9 @@ final class Link extends RootModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses a link from a record to itself.
+     */
     private static function assertNotItself(RecordReference $source, RecordReference $target): void
     {
         if ($source->is($target)) {
@@ -86,6 +95,9 @@ final class Link extends RootModel
         }
     }
 
+    /**
+     * Refuses a link between two records that are linked already.
+     */
     private static function assertNotLinked(RecordReference $source, RecordReference $target): void
     {
         if (self::query()->joining($source, $target)->exists()) {
@@ -96,6 +108,8 @@ final class Link extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the links to those that have the record at either end.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -127,6 +141,8 @@ final class Link extends RootModel
     }
 
     /**
+     * Limits the links to those that join the two records, whichever end each is on.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]

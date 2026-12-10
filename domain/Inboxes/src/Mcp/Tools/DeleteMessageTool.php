@@ -17,6 +17,9 @@ final class DeleteMessageTool extends CommandTool
 {
     protected string $name = 'messages_delete';
 
+    /**
+     * The input the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -25,6 +28,9 @@ final class DeleteMessageTool extends CommandTool
         ];
     }
 
+    /**
+     * The command the request asks for: deletes the message.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString());

@@ -21,6 +21,9 @@ final readonly class MemorySearch implements SearchProvider
         return array_values($memoryRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a memory.
+     */
     private static function hitOf(Memory $memory): SearchHit
     {
         return new SearchHit(RecordReference::of($memory), "#{$memory->number} {$memory->text}", $memory->status->value);

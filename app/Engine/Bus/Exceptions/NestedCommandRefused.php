@@ -12,6 +12,9 @@ use LogicException;
  */
 final class NestedCommandRefused extends LogicException
 {
+    /**
+     * Refuses a command dispatched while another command runs.
+     */
     public static function for(string $command, string $running): self
     {
         return new self("{$command} was dispatched while {$running} runs: yield it, or start it from a listener.");

@@ -22,6 +22,9 @@ final readonly class AnswerNewMessage
         private Dispatcher $jobs,
     ) {}
 
+    /**
+     * Queues an answer from each agent that reads the inbox when someone writes a message.
+     */
     public function handle(MessageCreated $event): void
     {
         // An agent answers people, never another agent, so two agents in one inbox do not answer each other forever.
@@ -36,6 +39,9 @@ final readonly class AnswerNewMessage
         }
     }
 
+    /**
+     * Queues the agent's answer to the message.
+     */
     private function queueAnswer(Agent $agent, MessageCreated $event): void
     {
         $this->jobs->dispatch(new AnswerMessage($agent->id, $event->inboxId, $event->messageId));

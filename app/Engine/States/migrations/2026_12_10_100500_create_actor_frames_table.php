@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * Creates the actor_frames table.
+     */
     public function up(): void
     {
         Schema::create('actor_frames', function (Blueprint $table): void {

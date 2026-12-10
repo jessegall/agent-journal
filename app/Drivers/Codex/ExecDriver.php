@@ -19,6 +19,9 @@ final readonly class ExecDriver implements Driver
 
     public function __construct(private ProgramLauncher $launcher) {}
 
+    /**
+     * Starts a run of Codex that executes one call.
+     */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         return new ExecRun($this->launcher, $start, $events);

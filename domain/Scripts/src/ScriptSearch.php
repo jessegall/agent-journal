@@ -21,6 +21,9 @@ final readonly class ScriptSearch implements SearchProvider
         return array_values($scriptRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * The search hit for a script.
+     */
     private static function hitOf(Script $script): SearchHit
     {
         return new SearchHit(RecordReference::of($script), $script->name, '');

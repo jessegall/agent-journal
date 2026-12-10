@@ -17,6 +17,9 @@ final class DeleteProfileTool extends CommandTool
 {
     protected string $name = 'profiles_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteProfileTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the profile.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteProfileCommand($actor->getKey(), $request->string('profile')->toString());

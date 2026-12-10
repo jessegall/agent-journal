@@ -17,6 +17,8 @@ final readonly class CommandEnvelope
     public function __construct(public Command $command, public string $handler, public array $arguments = []) {}
 
     /**
+     * Gives the same envelope with the handler's arguments set.
+     *
      * @param  list<mixed>  $arguments
      */
     public function withArguments(array $arguments): self

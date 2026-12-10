@@ -17,6 +17,9 @@ final class DeleteTaskTool extends CommandTool
 {
     protected string $name = 'tasks_delete';
 
+    /**
+     * The arguments the tool takes.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteTaskTool extends CommandTool
         ];
     }
 
+    /**
+     * Builds the command that deletes the task.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteTaskCommand($actor->getKey(), $request->string('task')->toString());

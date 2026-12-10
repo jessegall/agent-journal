@@ -36,26 +36,41 @@ final class ReflectedProperty
         $this->declaredAttributes = new DeclarationAttributeCollection(fn () => $property->getAttributes(), $label);
     }
 
+    /**
+     * The name of the property.
+     */
     public function name(): string
     {
         return $this->property->getName();
     }
 
+    /**
+     * Whether the property is public.
+     */
     public function isPublic(): bool
     {
         return $this->property->isPublic();
     }
 
+    /**
+     * Whether the property is static.
+     */
     public function isStatic(): bool
     {
         return $this->property->isStatic();
     }
 
+    /**
+     * Whether the property is readonly.
+     */
     public function isReadOnly(): bool
     {
         return $this->property->isReadOnly();
     }
 
+    /**
+     * Whether the property is private.
+     */
     public function isPrivate(): bool
     {
         return $this->property->isPrivate();
@@ -109,6 +124,9 @@ final class ReflectedProperty
         return $this->property->isVirtual();
     }
 
+    /**
+     * Whether the property can be read but not filled, through a get hook alone.
+     */
     public function isReadOnlyView(): bool
     {
         if ($this->canFillProperty()) {
@@ -128,6 +146,9 @@ final class ReflectedProperty
         return $this->property->getHooks() !== [];
     }
 
+    /**
+     * Whether the property declares a set hook.
+     */
     public function hasSetHook(): bool
     {
         return isset($this->property->getHooks()['set']);
@@ -189,6 +210,8 @@ final class ReflectedProperty
     }
 
     /**
+     * The documentation comment of the property, none when there is none.
+     *
      * @return Option<string>
      */
     public function documentationComment(): Option
@@ -207,6 +230,8 @@ final class ReflectedProperty
     }
 
     /**
+     * The declared type of the property, none when it declares none.
+     *
      * @return Option<DeclaredType>
      */
     private static function typeOf(ReflectionProperty $property): Option
@@ -220,11 +245,17 @@ final class ReflectedProperty
         return new Some(new DeclaredType($type));
     }
 
+    /**
+     * The attributes the property carries.
+     */
     private function declaredAttributes(): DeclarationAttributeCollection
     {
         return $this->declaredAttributes;
     }
 
+    /**
+     * Whether the property can be written, because it is stored or has a set hook.
+     */
     private function canFillProperty(): bool
     {
         return ! $this->isVirtual() || $this->hasSetHook();

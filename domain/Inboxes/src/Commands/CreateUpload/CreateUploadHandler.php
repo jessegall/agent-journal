@@ -14,6 +14,9 @@ use Domain\Inboxes\Models\Upload;
 #[Handles(CreateUploadCommand::class)]
 final readonly class CreateUploadHandler extends CommandHandler
 {
+    /**
+     * Creates the actor's upload in the inbox.
+     */
     public function handle(Inbox $inbox, Actor $actor, CreateUploadData $data): Upload
     {
         return Upload::create($inbox, $actor, $data);

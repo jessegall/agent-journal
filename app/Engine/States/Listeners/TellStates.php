@@ -17,6 +17,9 @@ final readonly class TellStates
 {
     public function __construct(private StateTypes $types, private CommandBus $commands) {}
 
+    /**
+     * Tells the states of the actors that hear the event.
+     */
     public function handle(BusMessage $event): void
     {
         $hearers = $this->types->hearersOf($event::class);

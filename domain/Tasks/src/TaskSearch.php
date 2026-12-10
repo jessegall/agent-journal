@@ -21,6 +21,9 @@ final readonly class TaskSearch implements SearchProvider
         return array_values($taskRecords->map(self::hitOf(...))->all());
     }
 
+    /**
+     * Makes the search hit for a task.
+     */
     private static function hitOf(Task $task): SearchHit
     {
         return new SearchHit(RecordReference::of($task), "#{$task->number} {$task->title}", $task->status->value);

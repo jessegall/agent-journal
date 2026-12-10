@@ -11,6 +11,9 @@ final readonly class ScriptLine
 {
     public function __construct(public int $number, public string $keyword, public string $operand) {}
 
+    /**
+     * The script line with its keyword and operand read from the text.
+     */
     public static function of(int $number, string $text): self
     {
         $parts = preg_split('/\s+/', $text, 2) ?: [''];

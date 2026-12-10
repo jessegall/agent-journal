@@ -24,6 +24,8 @@ final readonly class StateTypes
     public function __construct(private DomainRegistry $domains) {}
 
     /**
+     * The state class stored under the name.
+     *
      * @return class-string<ActorState>
      */
     public function classOf(string $name): string
@@ -37,6 +39,9 @@ final readonly class StateTypes
         throw StateRefused::unknownType($name);
     }
 
+    /**
+     * The name the state is stored under.
+     */
     public function nameOf(ActorState $state): string
     {
         return self::nameOfClass($state::class);
@@ -103,6 +108,8 @@ final readonly class StateTypes
     }
 
     /**
+     * Every state class the domains register.
+     *
      * @return list<class-string<ActorState>>
      */
     private function all(): array
@@ -119,6 +126,9 @@ final readonly class StateTypes
         return $states;
     }
 
+    /**
+     * The name a state class is stored under.
+     */
     private static function nameOfClass(string $class): string
     {
         $reflector = Reflector::of($class);
@@ -130,6 +140,9 @@ final readonly class StateTypes
         return $reflector->attribute(StateType::class)->name;
     }
 
+    /**
+     * Whether the state class is a root of the actor's type.
+     */
     private static function isRootOf(string $class, Actor $actor): bool
     {
         return array_any(self::actorTypeOf($class), static fn (string $type): bool => self::isOfType($actor, $type));
@@ -156,6 +169,8 @@ final readonly class StateTypes
     }
 
     /**
+     * The actor types the state class is a root of.
+     *
      * @return list<class-string<Actor>>
      */
     private static function actorTypeOf(string $class): array
@@ -207,6 +222,9 @@ final readonly class StateTypes
         return $type->map(static fn (DeclaredType $declared): array => [$declared->className()])->getOrElse([]);
     }
 
+    /**
+     * Whether the type names an event.
+     */
     private static function namesEvent(DeclaredType $type): bool
     {
         return $type->namesClass() && Reflector::isTypeAssignableTo($type->className(), BusMessage::class);

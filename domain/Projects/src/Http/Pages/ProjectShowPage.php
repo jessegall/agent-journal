@@ -24,6 +24,9 @@ final class ProjectShowPage extends ProjectsPageLayout
         return ['target' => $project->asResource()];
     }
 
+    /**
+     * The id of the project in the address.
+     */
     private function projectId(Request $request): string
     {
         return (string) $request->route('project');

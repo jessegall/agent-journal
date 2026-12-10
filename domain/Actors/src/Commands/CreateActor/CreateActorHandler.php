@@ -11,6 +11,9 @@ use Domain\Actors\Models\Actor;
 #[Handles(CreateActorCommand::class)]
 final readonly class CreateActorHandler extends CommandHandler
 {
+    /**
+     * Creates the actor.
+     */
     public function handle(): Actor
     {
         return Actor::create();

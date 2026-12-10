@@ -14,9 +14,18 @@ use App\Engine\Drivers\HookCall;
  */
 interface DriverEvents
 {
+    /**
+     * Receives a piece of the program's output.
+     */
     public function output(DriverOutput $output): void;
 
+    /**
+     * Answers a hook call of the program.
+     */
     public function hook(HookCall $call): HookAnswer;
 
+    /**
+     * Hears that the program ended.
+     */
     public function ended(DriverExit $exit): void;
 }

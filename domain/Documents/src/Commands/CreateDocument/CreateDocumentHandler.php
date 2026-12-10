@@ -13,6 +13,9 @@ use Domain\Documents\Models\Document;
 #[Handles(CreateDocumentCommand::class)]
 final readonly class CreateDocumentHandler extends CommandHandler
 {
+    /**
+     * Creates the document with the next number.
+     */
     public function handle(Actor $actor, CreateDocumentData $data): Document
     {
         return Document::create($actor, $data);

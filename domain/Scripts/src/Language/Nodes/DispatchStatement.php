@@ -23,6 +23,9 @@ final readonly class DispatchStatement implements Statement
      */
     public function __construct(public string $command, public array $arguments) {}
 
+    /**
+     * Gives the command as the agent, or a line saying why it could not be built.
+     */
     public function run(ScriptRun $run): iterable
     {
         $values = array_map(static fn (Operand $operand): mixed => $operand->valueIn($run->objects), $this->arguments);

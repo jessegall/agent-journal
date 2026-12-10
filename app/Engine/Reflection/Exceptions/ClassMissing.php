@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class ClassMissing extends RuntimeException
 {
+    /**
+     * Refuses a name no autoloader can load.
+     */
     public static function for(string $name): self
     {
         return new self("No class, interface, trait or enum named {$name} can be loaded.");

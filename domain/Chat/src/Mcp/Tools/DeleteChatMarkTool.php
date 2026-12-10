@@ -17,6 +17,9 @@ final class DeleteChatMarkTool extends CommandTool
 {
     protected string $name = 'chat_marks_delete';
 
+    /**
+     * The arguments of the tool.
+     */
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -24,6 +27,9 @@ final class DeleteChatMarkTool extends CommandTool
         ];
     }
 
+    /**
+     * Makes the command that deletes the chat mark.
+     */
     protected function commandFor(Request $request, Actor $actor): Command
     {
         return new DeleteChatMarkCommand($actor->getKey(), $request->string('mark')->toString());

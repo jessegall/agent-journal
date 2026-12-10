@@ -14,6 +14,8 @@ use PhpOption\Some;
 final readonly class DocumentationComment
 {
     /**
+     * The documentation comment, none when there is none.
+     *
      * @return Option<string>
      */
     public static function of(string|false $comment): Option

@@ -14,6 +14,9 @@ final readonly class JsonLine
      */
     private function __construct(private array $value) {}
 
+    /**
+     * Makes a line from JSON text.
+     */
     public static function fromText(string $text): self
     {
         $value = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
@@ -35,6 +38,9 @@ final readonly class JsonLine
         return '';
     }
 
+    /**
+     * Whether the value at the path is true.
+     */
     public function isTrue(string ...$path): bool
     {
         return $this->at($path) === true;
@@ -59,6 +65,8 @@ final readonly class JsonLine
     }
 
     /**
+     * Gives the value at the path, or null when the path does not lead anywhere.
+     *
      * @param  list<string>  $path
      */
     private function at(array $path): mixed

@@ -9,6 +9,9 @@ namespace App\Engine\Actors\Contracts;
  */
 interface CurrentActor
 {
+    /**
+     * The actor the journal acts as now.
+     */
     public function actor(): Actor;
 
     /**

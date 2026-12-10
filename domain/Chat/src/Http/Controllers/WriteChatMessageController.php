@@ -22,6 +22,9 @@ final readonly class WriteChatMessageController
         private Redirector $redirect,
     ) {}
 
+    /**
+     * Writes the actor's message in the chat's inbox and goes back.
+     */
     public function __invoke(WriteChatMessageRequest $request): RedirectResponse
     {
         $message = new CreateMessageData($request->body());
