@@ -103,6 +103,9 @@ class SharePreviewResolver extends ModelResolver
         );
     }
 
+    /**
+     * The refusal of an id no SharePreview has.
+     */
     protected static function missing(string $id): Exception
     {
         return SharePreviewRefused::unknown($id);

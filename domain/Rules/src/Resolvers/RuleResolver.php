@@ -127,6 +127,9 @@ class RuleResolver extends ModelResolver
         return $query->active()->count();
     }
 
+    /**
+     * The refusal of an id no Rule has.
+     */
     protected static function missing(string $id): Exception
     {
         return RuleMissing::withId($id);

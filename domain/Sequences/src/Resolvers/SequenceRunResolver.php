@@ -99,6 +99,9 @@ class SequenceRunResolver extends ModelResolver
             ->firstOr(SequenceRunMissing::throwing()->forNumber($number)));
     }
 
+    /**
+     * The refusal of an id no SequenceRun has.
+     */
     protected static function missing(string $id): Exception
     {
         return SequenceRunMissing::forId($id);

@@ -87,6 +87,9 @@ class PhaseResolver extends ModelResolver
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
+    /**
+     * The refusal of an id no Phase has.
+     */
     protected static function missing(string $id): PhaseMissing
     {
         return PhaseMissing::withId($id);

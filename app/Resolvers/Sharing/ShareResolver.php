@@ -145,6 +145,9 @@ class ShareResolver extends ModelResolver
         return array_values($shares->all());
     }
 
+    /**
+     * The refusal of an id no Share has.
+     */
     protected static function missing(string $id): Exception
     {
         return ShareUnavailable::for($id);

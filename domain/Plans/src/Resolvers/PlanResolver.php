@@ -85,6 +85,9 @@ class PlanResolver extends ModelResolver
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
+    /**
+     * The refusal of an id no Plan has.
+     */
     protected static function missing(string $id): PlanMissing
     {
         return PlanMissing::withId($id);

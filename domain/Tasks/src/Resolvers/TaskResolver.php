@@ -89,6 +89,9 @@ class TaskResolver extends ModelResolver
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
+    /**
+     * The refusal of an id no Task has.
+     */
     protected static function missing(string $id): Exception
     {
         return TaskMissing::forId($id);

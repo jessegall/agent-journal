@@ -81,6 +81,9 @@ class ShareGatewayOperationResolver extends ModelResolver
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
+    /**
+     * The refusal of an id no ShareGatewayOperation has.
+     */
     protected static function missing(string $id): Exception
     {
         return GatewayLeaseRefused::forOperation($id);
