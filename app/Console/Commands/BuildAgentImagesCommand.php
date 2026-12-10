@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Docker\Contracts\DockerService;
-use App\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Projects\Project\ProjectFolderService;

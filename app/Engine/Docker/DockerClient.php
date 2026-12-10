@@ -1,0 +1,340 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Docker;
+
+use App\Engine\Docker\Contracts\DockerImage;
+use App\Engine\Docker\Data\ContainerConfig;
+use App\Engine\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ExecConfig;
+use App\Engine\Docker\Data\ExecStartConfig;
+use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Dtos\BuildStep;
+use App\Engine\Docker\Dtos\ContainerInspection;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\ContainerSummary;
+use App\Engine\Docker\Dtos\ExecStart;
+use App\Engine\Docker\Dtos\ExecState;
+use App\Engine\Docker\Support\DockerLogText;
+use App\Support\Files\Contracts\FileService;
+use App\Support\Files\Dtos\FilePath;
+use GuzzleHttp\Handler\CurlMultiHandler;
+use GuzzleHttp\Psr7\BufferStream;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use PharData;
+use App\Engine\Docker\ExecOutput;
+
+/**
+ * The Docker Engine API on the socket of the agent daemon: one method for each endpoint the journal calls, which builds
+ * the request, sends it and returns what Docker responded.
+ *
+ * @deprecated
+ */
+final readonly class DockerClient
+{
+    /**
+     * The longest a build may take: a first build downloads its base image and packages.
+     */
+    private const int BUILD_SECONDS_LIMIT = 900;
+
+    /**
+     * The longest a read of an attached output waits for bytes, so a silent command still lets its reader go on.
+     */
+    private const int READ_WAIT_SECOND_LIMIT = 1;
+
+    public function __construct(
+        private Factory $http,
+        private FileService $files,
+        #[Config('journal.docker.socket')]
+        private string $socket,
+    ) {}
+
+    /**
+     * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and returns each step of it.
+     *
+     * @return array<int, BuildStep>
+     */
+    public function buildImage(DockerImage $image): array
+    {
+        $query = [
+            't' => $image->name(),
+            'dockerfile' => $image->dockerfileName(),
+        ];
+
+        $context = $this->contextOf($image->contextFolder());
+
+        $response = $this->endpoint()
+            ->timeout(self::BUILD_SECONDS_LIMIT)
+            ->withQueryParameters($query)
+            ->withBody($context, 'application/x-tar')
+            ->post('build')
+            ->throw();
+
+        return self::stepsOf($response);
+    }
+
+    public function hasImage(string $name): bool
+    {
+        $image = rawurlencode($name);
+        $response = $this->endpoint()->get("images/{$image}/json");
+
+        if ($response->notFound()) {
+            return false;
+        }
+
+        return $response->throw()->successful();
+    }
+
+    /**
+     * The steps a build answered with: one JSON object per line rather than one document, so each line is decoded on
+     * its own; a failed step says so in its error field.
+     *
+     * @return list<BuildStep>
+     */
+    private static function stepsOf(Response $response): array
+    {
+        $lines = explode("\n", trim($response->body()));
+
+        return array_map(BuildStep::stepOf(...), $lines);
+    }
+
+    /**
+     * Creates the container under its name without starting it, and returns the id Docker gave it.
+     */
+    public function createContainer(ContainerStart $start): string
+    {
+        $config = ContainerConfig::fromStart($start);
+
+        $response = $this->containers()
+            ->withQueryParameters(['name' => $start->name])
+            ->post('create', $config)
+            ->throw();
+
+        return (string) $response->json('Id');
+    }
+
+    public function startContainer(string $containerId): void
+    {
+        $this->containers()->post("{$containerId}/start")->throw();
+    }
+
+    public function inspectContainer(string $containerId): ContainerInspection
+    {
+        $response = $this->containers()->get("{$containerId}/json")->throw();
+
+        return ContainerInspection::from($response->json());
+    }
+
+    /**
+     * The container under the name, running or not, if Docker holds one.
+     */
+    public function findContainer(string $name): ContainerInspection|null
+    {
+        $response = $this->containers()->get("{$name}/json");
+
+        if ($response->notFound()) {
+            return null;
+        }
+
+        return ContainerInspection::from($response->throw()->json());
+    }
+
+    /**
+     * Stops the container; one that is gone already is as stopped as it gets.
+     */
+    public function stopContainer(string $containerId, int $graceSeconds): void
+    {
+        $response = $this->containers()->withQueryParameters(['t' => $graceSeconds])->post("{$containerId}/stop");
+
+        if ($response->notFound()) {
+            return;
+        }
+
+        $response->throw();
+    }
+
+    /**
+     * Kills the container; one that is gone (404) or no longer running (409) has nothing left to kill.
+     */
+    public function killContainer(string $containerId): void
+    {
+        $response = $this->containers()->post("{$containerId}/kill");
+
+        if (self::hasNothingToKill($response)) {
+            return;
+        }
+
+        $response->throw();
+    }
+
+    /**
+     * What the container printed so far, its output and its errors in the order they came.
+     */
+    public function containerLogs(string $containerId): string
+    {
+        $query = [
+            'stdout' => 1,
+            'stderr' => 1,
+        ];
+
+        return $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+    }
+
+    /**
+     * Every container the daemon holds, running or not.
+     *
+     * @return list<ContainerSummary>
+     */
+    public function listContainers(): array
+    {
+        $listed = $this->containers()->get('json', ['all' => 1])->throw()->json();
+
+        $containers = array_map(ContainerSummary::from(...), $listed);
+
+        return array_values($containers);
+    }
+
+    /**
+     * The container's last lines of output and errors, at most the number given.
+     */
+    public function recentLogs(string $containerId, int $lineLimit): string
+    {
+        $query = [
+            'stdout' => 1,
+            'stderr' => 1,
+            'tail' => $lineLimit,
+        ];
+
+        $body = $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+
+        return DockerLogText::of($body);
+    }
+
+    /**
+     * Waits until the container's command ends, at most the seconds given, and returns its exit code.
+     */
+    public function waitForContainer(string $containerId, int $seconds): int
+    {
+        $response = $this->containers()->timeout($seconds)->post("{$containerId}/wait")->throw();
+
+        return (int) $response->json('StatusCode');
+    }
+
+    /**
+     * Removes the container; one that is gone already counts as removed.
+     */
+    public function removeContainer(string $containerId): void
+    {
+        $response = $this->containers()->withQueryParameters(['force' => 'true'])->delete($containerId);
+
+        if ($response->notFound()) {
+            return;
+        }
+
+        $response->throw();
+    }
+
+    public function containerUsage(string $containerId): ContainerUsage
+    {
+        $response = $this->containers()->get("{$containerId}/stats", ['stream' => 'false'])->throw();
+
+        return ContainerUsage::fromReport($response->fluent());
+    }
+
+    public function machineCapacity(): MachineCapacity
+    {
+        return MachineCapacity::from($this->endpoint()->get('info')->throw()->json());
+    }
+
+    /**
+     * Prepares a command to run inside the running container, and returns the run's id.
+     */
+    public function createExec(string $containerId, ExecStart $start): string
+    {
+        $config = ExecConfig::fromStart($start);
+
+        $response = $this->containers()->post("{$containerId}/exec", $config)->throw();
+
+        return (string) $response->json('Id');
+    }
+
+    /**
+     * Starts the exec with its output attached and hands back the stream: the request goes through the HTTP client on a
+     * curl multi handler, whose transfer each read moves on by one wait of at most a second.
+     */
+    public function attachExec(string $execId): ExecOutput
+    {
+        $transfer = new CurlMultiHandler(['select_timeout' => self::READ_WAIT_SECOND_LIMIT]);
+        $received = new BufferStream(PHP_INT_MAX);
+
+        $exchange = $this->exec()
+            ->setHandler($transfer)
+            ->async()
+            ->timeout(0)
+            ->withOptions(['sink' => $received])
+            ->post("{$execId}/start", ExecStartConfig::attached())
+            ->buildPromise();
+
+        return new ExecOutput($transfer, $received, $exchange, $execId);
+    }
+
+    public function startDetachedExec(string $execId): void
+    {
+        $this->exec()->post("{$execId}/start", ExecStartConfig::detached())->throw();
+    }
+
+    public function inspectExec(string $execId): ExecState
+    {
+        $response = $this->exec()->get("{$execId}/json")->throw();
+
+        return ExecState::from($response->json());
+    }
+
+    /**
+     * The folder as the tar archive Docker takes for a build's context.
+     */
+    private function contextOf(string $folder): string
+    {
+        return $this->files->scratchFolder(function (FilePath $scratch) use ($folder): string {
+            $archive = $scratch->child('context.tar');
+            new PharData($this->files->realPath($scratch).'/context.tar')->buildFromDirectory($folder);
+
+            return $this->files->read($archive);
+        });
+    }
+
+    /**
+     * A request about containers, its address relative to /containers.
+     */
+    private function containers(): PendingRequest
+    {
+        return $this->endpoint('containers');
+    }
+
+    /**
+     * A request about execs, its address relative to /exec.
+     */
+    private function exec(): PendingRequest
+    {
+        return $this->endpoint('exec');
+    }
+
+    /**
+     * A request to the Docker Engine API on the agent daemon's socket, its address relative to the path.
+     */
+    private function endpoint(string $path = ''): PendingRequest
+    {
+        return $this->http
+            ->baseUrl("http://docker/{$path}")
+            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
+    }
+
+    private static function hasNothingToKill(Response $response): bool
+    {
+        return $response->notFound() || $response->conflict();
+    }
+}

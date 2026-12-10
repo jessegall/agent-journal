@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Installation;
 
-use App\Docker\DockerClient;
-use App\Docker\Dtos\ContainerLimit;
-use App\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\DockerClient;
+use App\Engine\Docker\Dtos\ContainerLimit;
+use App\Engine\Docker\Dtos\ContainerStart;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Entries\Attributes\OverTheWire;

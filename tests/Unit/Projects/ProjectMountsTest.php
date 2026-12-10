@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Projects;
 
-use App\Docker\Dtos\Mount;
-use App\Docker\Enums\MountType;
+use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Enums\MountType;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use Tests\TestCase;

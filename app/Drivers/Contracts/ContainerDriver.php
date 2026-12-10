@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
-use App\Docker\Contracts\DockerImage;
+use App\Engine\Docker\Contracts\DockerImage;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
 use App\Drivers\Dtos\DriverInput;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Docker\Concerns\NamesItsDockerfile;
+use App\Engine\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Claude\Dtos\ClaudeStreamLine;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;

@@ -10,7 +10,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tests\Architecture\Validators\SharedPrefixNamesValidator;
+use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;

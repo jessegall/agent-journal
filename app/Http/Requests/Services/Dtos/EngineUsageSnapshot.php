@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Services\Dtos;
 
-use App\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ContainerUsage;
 use App\Http\Requests\Services\Data\MachineUsage;
 use Illuminate\Support\Fluent;
 use Spatie\LaravelData\Dto;

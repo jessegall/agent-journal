@@ -7,7 +7,7 @@ namespace Tools\Refactoring\PHP\Tools;
 use Illuminate\Container\Container;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\RefactorToolTestCase;
-use Tests\Architecture\Validators\ScreenTextValidator;
+use Tests\Architecture\Validators\Wording\ScreenTextValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\MachineCapacity;
 use App\Domains\DomainRegistry;
 use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;

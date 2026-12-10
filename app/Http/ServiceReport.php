@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Docker\Contracts\DockerService;
-use App\Docker\Data\ContainerUsage;
-use App\Docker\Dtos\ContainerSummary;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
 use App\Http\Requests\Services\Data\ServiceCountData;
 use App\Http\Requests\Services\Data\ServiceListItemData;

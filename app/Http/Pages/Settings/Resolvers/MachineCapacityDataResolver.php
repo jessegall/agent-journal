@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Docker\Contracts\DockerService;
-use App\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Data\MachineCapacity;
 use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;

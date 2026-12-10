@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Docker\Exceptions\ImageBuildFailed;
-use App\Docker\Exceptions\MountsRefused;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Projects\Contracts\ProjectCheckoutStore;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;

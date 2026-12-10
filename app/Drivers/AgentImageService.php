@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Docker\Contracts\DockerImage;
-use App\Docker\Dtos\DockerfileImage;
+use App\Engine\Docker\Contracts\DockerImage;
+use App\Engine\Docker\Dtos\DockerfileImage;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;

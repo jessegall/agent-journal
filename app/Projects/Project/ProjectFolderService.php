@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Docker\Contracts\DockerService;
-use App\Docker\Dtos\Container;
-use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\DockerfileImage;
-use App\Docker\Dtos\Mount;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\DockerfileImage;
+use App\Engine\Docker\Dtos\Mount;
 use App\Drivers\AgentContainerService;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectCloneReceiptData;
@@ -17,7 +17,6 @@ use App\Projects\Dtos\FolderOperation;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\Project;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
-use App\Docker\Contracts\DockerService;
-use App\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Data\MachineCapacity;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\ResourceLimitCatalogue;
 use App\Settings\Setting\SettingRegistry;

@@ -37,6 +37,11 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
         return 'deprecated-use:1';
     }
 
+    public function readsDeprecatedFiles(): bool
+    {
+        return true;
+    }
+
     public function collect(ParsedFile $file): array
     {
         $types = new NodeFinder()->findInstanceOf($file->statements, ClassLike::class);

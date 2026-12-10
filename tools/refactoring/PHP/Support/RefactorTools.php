@@ -8,6 +8,7 @@ use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
 use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
 use Tools\Refactoring\PHP\Tools\AddCallArguments;
 use Tools\Refactoring\PHP\Tools\AddDocTag;
+use Tools\Refactoring\PHP\Tools\RemoveDocTag;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
 use Tools\Refactoring\PHP\Tools\CommandParameters;
@@ -78,6 +79,7 @@ final class RefactorTools
         'remove-methods' => RemoveMethods::class,
         'remove-attribute' => RemoveAttribute::class,
         'add-doc-tag' => AddDocTag::class,
+        'remove-doc-tag' => RemoveDocTag::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => ReplaceEnumCases::class,
         'inverse-relations' => InverseRelations::class,

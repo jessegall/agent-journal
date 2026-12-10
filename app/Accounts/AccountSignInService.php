@@ -7,7 +7,7 @@ namespace App\Accounts;
 use App\Accounts\Concerns\PreparesSignIns;
 use App\Accounts\Jobs\CleanSignIn;
 use App\Bus\Contracts\AdvisoryLock;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\Contracts\DockerService as Docker;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\FileService;

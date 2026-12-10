@@ -10,7 +10,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\EntryPoints\RouteEntryList;
-use Tests\Architecture\Validators\TestNameValidator;
+use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;

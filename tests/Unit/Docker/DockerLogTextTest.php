@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Docker;
 
-use App\Docker\Support\DockerLogText;
+use App\Engine\Docker\Support\DockerLogText;
 use PHPUnit\Framework\TestCase;
 
 /**

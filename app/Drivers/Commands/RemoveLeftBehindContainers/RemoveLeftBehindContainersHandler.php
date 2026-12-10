@@ -6,7 +6,7 @@ namespace App\Drivers\Commands\RemoveLeftBehindContainers;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\Contracts\DockerService as Docker;
 use App\Drivers\AgentContainerService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\IdList;

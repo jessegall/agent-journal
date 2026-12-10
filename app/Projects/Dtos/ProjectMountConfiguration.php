@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Dtos;
 
-use App\Docker\Dtos\Mount;
+use App\Engine\Docker\Dtos\Mount;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 

@@ -10,7 +10,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DataExitScan;
-use Tests\Architecture\Validators\DataExitValidator;
+use Tests\Architecture\Validators\Data\DataExitValidator;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;

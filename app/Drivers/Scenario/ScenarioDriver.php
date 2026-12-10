@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Scenario;
 
-use App\Docker\Concerns\NamesItsDockerfile;
+use App\Engine\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;

@@ -267,6 +267,13 @@ final class ArchitectureTester
     /**
      * The tests ArchitectureTest runs for each rule, as a run's filter names them.
      */
+    /**
+     * Whether each PHP file carries @deprecated, by its path, read once per run.
+     *
+     * @var array<string, bool>
+     */
+    private static array $deprecatedFiles = [];
+
     private const array RULE_TESTS = [
         'test_the_project_keeps_the_rule',
         'test_the_rule_s_own_tests_pass',
@@ -630,7 +637,7 @@ final class ArchitectureTester
     public static function findingsByFile(string|FileScan $validator, array $paths): array
     {
         $memoKey = self::memoKeyOf($validator);
-        $files = self::filesAt($paths, self::fileNamesOf($validator));
+        $files = self::withoutDeprecated(self::filesAt($paths, self::fileNamesOf($validator)), self::scanOf($validator));
         $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
 
@@ -877,7 +884,32 @@ final class ArchitectureTester
      */
     private static function filesOf(ArchitectureValidator $validator): array
     {
-        return self::filesAt($validator->paths(), $validator->fileNames());
+        return self::withoutDeprecated(self::filesAt($validator->paths(), $validator->fileNames()), $validator);
+    }
+
+    /**
+     * The files a rule judges: every file but those marked @deprecated, which no rule judges (owner 69324), unless the
+     * rule reads them on purpose, as the deprecated-use rule does to learn which classes are deprecated.
+     *
+     * @param  list<string>  $files
+     * @return list<string>
+     */
+    private static function withoutDeprecated(array $files, FileScan $scan): array
+    {
+        if ($scan instanceof ArchitectureValidator && $scan->readsDeprecatedFiles()) {
+            return $files;
+        }
+
+        return array_values(array_filter($files, static fn (string $file) => ! self::isDeprecatedFile($file)));
+    }
+
+    private static function isDeprecatedFile(string $file): bool
+    {
+        if (! str_ends_with($file, '.php')) {
+            return false;
+        }
+
+        return self::$deprecatedFiles[$file] ??= str_contains((string) file_get_contents($file), "\n * @deprecated");
     }
 
     /**

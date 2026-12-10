@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Dtos\Container;
-use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\Mount;
+use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\Mount;
 use App\Drivers\AgentImageService;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Claude\ClaudeSignIn;

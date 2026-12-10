@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Docker\Dtos;
+
+use App\Engine\Docker\Contracts\DockerImage;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use Spatie\LaravelData\Dto;
+
+/**
+ * One line of Docker's response to a build: a step's output, or the error that failed the build.
+ *
+ * @method static array<int, static> collect(list<array<string, mixed>> $steps)
+ *
+ * @deprecated
+ */
+final class BuildStep extends Dto
+{
+    public function __construct(public readonly string|null $error = null) {}
+
+    /**
+     * @throws ImageBuildFailed when Docker reported this step's error
+     */
+    public function assertSucceeded(DockerImage $image): void
+    {
+        if ($this->error !== null) {
+            throw ImageBuildFailed::of($image->name(), $this->error);
+        }
+    }
+
+    public static function stepOf(string $line): self
+    {
+        return self::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
+    }
+}

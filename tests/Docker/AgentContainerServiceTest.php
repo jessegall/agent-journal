@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Accounts\AccountLoginService;
-use App\Docker\Dtos\Mount;
+use App\Engine\Docker\Dtos\Mount;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\DriverContext;
 use App\Projects\Dtos\ProjectExport;

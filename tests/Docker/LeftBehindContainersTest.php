@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
 use Illuminate\Support\Facades\Http;

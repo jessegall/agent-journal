@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\LoggingDockerService;
+use App\Engine\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\LoggingDockerService;
 use Illuminate\Support\ServiceProvider;
 
 /**

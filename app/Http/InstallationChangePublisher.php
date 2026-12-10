@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ContainerUsage;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Http\Requests\Services\Data\ServiceListItemData;

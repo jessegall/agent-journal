@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Watched;
 
 use App\Bus\JournalCommandDispatcher;
-use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Dtos\ExecStart;
-use App\Docker\Dtos\ExecState;
-use App\Docker\Exceptions\ExecStreamFailed;
+use App\Engine\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\Dtos\ExecStart;
+use App\Engine\Docker\Dtos\ExecState;
+use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Drivers\AgentContainerService;
 use App\Drivers\DriverService;
 use App\Processes\Commands\ClaimWatchedRun\ClaimWatchedRunCommand;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\Mount;
+use App\Engine\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\Mount;
 use App\Drivers\AgentContainerService;
 use App\Drivers\AgentImageService;
 use App\Processes\Commands\StartProcess\StartProcessCommand;

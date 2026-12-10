@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Services;
 
-use App\Docker\Contracts\DockerService;
-use App\Docker\Dtos\ContainerSummary;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Http\InstallationFaultReader;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;

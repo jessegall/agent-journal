@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\ExecStart;
-use App\Docker\Enums\GroupSignal;
-use App\Docker\ExecOutput;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\ExecStart;
+use App\Engine\Docker\Enums\GroupSignal;
+use App\Engine\Docker\ExecOutput;
 use App\Drivers\AgentImageService;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrameCollector;

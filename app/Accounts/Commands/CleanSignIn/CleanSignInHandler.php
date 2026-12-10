@@ -9,7 +9,7 @@ use App\Accounts\AgentUserService;
 use App\Accounts\Concerns\RunsSignIns;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Engine\Docker\Contracts\DockerService as Docker;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\FileService;
