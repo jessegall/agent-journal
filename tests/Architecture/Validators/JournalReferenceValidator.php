@@ -26,8 +26,9 @@ final readonly class JournalReferenceValidator extends ArchitectureValidator
     private const array NOT_JUDGED = [
         'tests/Fixtures/JournalReferences/',
         'tests/Architecture/FrozenModelWrites/',
-        // The rebuild list points agents at the journal documents of the rebuild on purpose.
+        // The rebuild guidelines point agents at the journal documents of the rebuild on purpose.
         '.ai/guidelines/rebuild-list.md',
+        '.ai/guidelines/domain-development.md',
         '/testdata/',
     ];
 
