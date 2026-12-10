@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Records\Contracts\Numbered;
+use App\Models\Support\Concerns\HasNumber;
 use App\Access\Data\SessionAuthorization;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
@@ -90,7 +92,8 @@ use PhpOption\Option;
  * @property bool|null $dispatch_override
  * @property bool|null $native_dispatch_override
  * @property CarbonImmutable|null $deleted_at
- * @property int|null $name_number
+ * @property string $number_group_id
+ * @property int $number
  * @property-read Collection<int, ActivityEntry> $activityEntries
  * @property-read int|null $activity_entries_count
  * @property-read Collection<int, AgentProject> $agentProjects
@@ -145,12 +148,14 @@ class Agent extends JournalModel implements
     EventSource,
     MessageReceiver,
     MessageSender,
+    Numbered,
     ProjectOwned,
     RecipientActor,
     RootModel
 {
     use AgentRelationApi;
     use HasDefaultInbox;
+    use HasNumber;
     use HasProjectColumn;
     use Linkable;
     use OrdersByCreation;
@@ -176,7 +181,7 @@ class Agent extends JournalModel implements
             'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'retired_at' => 'datetime',
             'deleted_at' => 'datetime',
-            'name_number' => 'integer',
+            'number' => 'integer',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
             'dispatch_override' => 'boolean',
@@ -184,19 +189,28 @@ class Agent extends JournalModel implements
         ];
     }
 
+    /**
+     * An agent made without a name is named for the number it was just given.
+     */
+    protected static function booted(): void
+    {
+        static::creating(static function (self $agent): void {
+            $agent->name ??= "Agent {$agent->number}";
+        });
+    }
+
     // ----------[ Constructors ]----------
 
     /**
      * A new agent, working in scratch until it is given a folder, on the profile given or on none; its records belong to
-     * the project given, as the local project's do, or to none.
+     * the project given, as the local project's do, or to none. Without a name it is named for its number.
      */
     public static function create(
-        string $name,
+        string|null $name = null,
         Project|null $recordProject = null,
-        int|null $number = null,
         StartProfileKey|null $profileKey = null,
     ): self {
-        $agent = self::named($name, $profileKey, $number);
+        $agent = self::named($name, $profileKey);
         $agent->project_id = $recordProject?->id;
         $agent->saveAndAssert();
 
@@ -208,11 +222,10 @@ class Agent extends JournalModel implements
      */
     public static function createForParent(
         self $parent,
-        string $name,
-        int|null $number = null,
+        string|null $name = null,
         StartProfileKey|null $profileKey = null,
     ): self {
-        $agent = self::named($name, $profileKey, $number);
+        $agent = self::named($name, $profileKey);
         $agent->parent_agent_id = $parent->id;
         $agent->saveAndAssert();
 
@@ -887,11 +900,14 @@ class Agent extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    private static function named(string $name, StartProfileKey|null $profileKey, int|null $number = null): self
+    private static function named(string|null $name, StartProfileKey|null $profileKey): self
     {
         $agent = new self();
-        $agent->name = $name;
-        $agent->name_number = $number;
+
+        if ($name !== null) {
+            $agent->name = $name;
+        }
+
         $agent->profile_key = $profileKey;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;

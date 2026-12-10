@@ -12,7 +12,6 @@ use App\Data\Attributes\Rules\SelectedFrom;
 use App\Data\Casts\LowercaseCast;
 use App\Drivers\DriverKey;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Chat\Enums\NumberedName;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -48,11 +47,10 @@ final class StartAgentChatInput extends Dto
         public readonly string|null $title = null,
     ) {}
 
-    public function numberedAgent(int $number): AgentStart
+    public function agentStart(): AgentStart
     {
         return AgentStart::from([
-            'name' => NumberedName::Agent->withNumber($number),
-            'number' => $number,
+            'name' => null,
             'configuration' => [
                 'driver' => $this->driver,
                 'accountId' => $this->accountId,

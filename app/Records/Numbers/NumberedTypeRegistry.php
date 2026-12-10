@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Numbers;
 
+use App\Models\Support\Concerns\IsReadOnly;
 use App\Models\Support\Concerns\HasNumber;
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\NumberedModelInvalid;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 /**
  * The numbered models, found among the models with a link type: a model is numbered by implementing Numbered, and says
  * how by its numberHolder(). Once every link type is registered, a model without the HasNumber trait or sharing a table
- * with another stops the boot.
+ * with another stops the boot; a read-only view over another model's table is left out.
  */
 final class NumberedTypeRegistry
 {
@@ -35,7 +36,7 @@ final class NumberedTypeRegistry
         $this->modelOfLinkType = Registry::replacing(NumberedModelUndeclared::for(...));
 
         foreach (Relation::morphMap() as $linkType => $model) {
-            if (! Reflector::factory()->isSubclassOf($model, Numbered::class)) {
+            if (! Reflector::factory()->isSubclassOf($model, Numbered::class) || self::isReadOnlyView($model)) {
                 continue;
             }
 
@@ -62,5 +63,16 @@ final class NumberedTypeRegistry
     private function hasNumbering(string $model): bool
     {
         return in_array(HasNumber::class, class_uses_recursive($model), true);
+    }
+
+    /**
+     * Whether the model only reads another model's rows, as a domain's root over a core table does: it is never made,
+     * so it takes no number of its own.
+     *
+     * @param  class-string  $model
+     */
+    private static function isReadOnlyView(string $model): bool
+    {
+        return in_array(IsReadOnly::class, class_uses_recursive($model), true);
     }
 }

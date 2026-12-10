@@ -58,7 +58,8 @@ use PhpOption\Option;
  * @property bool|null $dispatch_override
  * @property bool|null $native_dispatch_override
  * @property CarbonImmutable|null $deleted_at
- * @property int|null $name_number
+ * @property string $number_group_id
+ * @property int $number
  * @property-read Collection<int, ActivityEntry> $activityEntries
  * @property-read int|null $activity_entries_count
  * @property-read Collection<int, AgentProject> $agentProjects

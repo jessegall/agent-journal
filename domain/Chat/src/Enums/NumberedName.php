@@ -6,7 +6,6 @@ namespace Domain\Chat\Enums;
 
 enum NumberedName: string
 {
-    case Agent = 'Agent';
     case Chat = 'Chat';
 
     public function withNumber(int $number): string

@@ -41,10 +41,9 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     {
         $journal = $this->group->journal()->resolve();
 
-        $agentNumber = $this->nextNumber($journal, NumberedName::Agent);
         $chatNumber = $this->nextNumber($journal, NumberedName::Chat);
 
-        $start = $command->start->numberedAgent($agentNumber);
+        $start = $command->start->agentStart();
 
         $title = $this->titleOf($command, $chatNumber);
 

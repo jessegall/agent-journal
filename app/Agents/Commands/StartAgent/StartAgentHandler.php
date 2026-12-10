@@ -105,10 +105,10 @@ final readonly class StartAgentHandler implements CommandHandler
         $profileKey = $this->startableProfileKey($start);
 
         if ($parent->isDefined()) {
-            return Agent::createForParent($parent->get(), $start->name, $start->number, $profileKey);
+            return Agent::createForParent($parent->get(), $start->name, $profileKey);
         }
 
-        return Agent::create($start->name, number: $start->number, profileKey: $profileKey);
+        return Agent::create($start->name, profileKey: $profileKey);
     }
 
     /**

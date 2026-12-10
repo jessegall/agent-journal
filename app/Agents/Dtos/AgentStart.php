@@ -40,8 +40,8 @@ final class AgentStart extends Dto
      * @param  list<AgentProjectChoiceData>  $projects
      */
     public function __construct(
-        #[Required, Max(self::NAME_CHARACTER_LIMIT)]
-        public readonly string $name,
+        #[Max(self::NAME_CHARACTER_LIMIT)]
+        public readonly string|null $name,
         #[Hidden]
         public readonly AgentStartConfiguration $configuration,
         #[Max(100)]
@@ -50,7 +50,6 @@ final class AgentStart extends Dto
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), SelectedFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
-        public readonly int|null $number = null,
     ) {}
 
     public function sessionOptions(): SessionOptions
