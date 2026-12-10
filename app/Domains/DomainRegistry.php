@@ -116,7 +116,7 @@ final readonly class DomainRegistry
     }
 
     /**
-     * The navigation, menus and loaders every domain declares, checked together with Core's own; a domain that
+     * The navigation and menus every domain declares, checked together with Core's own; a domain that
      * declares none of them adds nothing.
      */
     public function clientDeclarations(DomainClient ...$coreDeclarations): ClientDeclarationSet

@@ -20,7 +20,7 @@ final class Psr4ClassNameReader
     private function __construct(private readonly array $roots) {}
 
     /**
-     * The roots as Composer's registered loaders hold them now.
+     * The roots as Composer has registered them now.
      */
     public static function fromComposer(): self
     {

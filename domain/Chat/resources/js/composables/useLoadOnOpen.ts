@@ -1,5 +1,9 @@
-import { LoaderCancelled } from "@shared/loaders";
 import { computed, ref, shallowRef } from "vue";
+
+/**
+ * Raised by a read that was cancelled before its reply arrived; opening again reads anew.
+ */
+export class ReadCancelled extends Error {}
 
 type OpenLoad<T> = "idle" | "reading" | "cancelled" | "unreadable" | { reply: T };
 
@@ -32,7 +36,7 @@ export function useLoadOnOpen<I, T>(read: (input: I) => Promise<T | null>, input
             const loaded = await read(input());
             loadState.value = loaded === null ? "unreadable" : { reply: loaded };
         } catch (error) {
-            loadState.value = error instanceof LoaderCancelled ? "cancelled" : "unreadable";
+            loadState.value = error instanceof ReadCancelled ? "cancelled" : "unreadable";
         }
     }
 

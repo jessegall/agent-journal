@@ -975,7 +975,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'script' | 'turnThinking' | 'notificationHead';
+export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'script' | 'turnThinking' | 'notificationHead' | 'agents' | 'tasks' | 'problems' | 'setupRun' | 'projects' | 'accounts' | 'integrations' | 'skills' | 'profiles' | 'templates' | 'plans' | 'documents' | 'reports' | 'comments' | 'shares' | 'rules' | 'reminders' | 'sequences' | 'sequenceRuns' | 'settings';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,

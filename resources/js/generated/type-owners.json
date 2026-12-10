@@ -216,12 +216,6 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Agents\\Data\\AgentToolCallInput",
-        "owner": "web",
-        "symbol": "AgentToolCallInput",
-        "module": "generated/types/web/index.ts"
-    },
-    {
         "class": "App\\Agents\\Data\\AgentToolCallListItemData",
         "owner": "web",
         "symbol": "AgentToolCallListItemData",
@@ -231,12 +225,6 @@
         "class": "App\\Agents\\Data\\AgentToolCallsData",
         "owner": "web",
         "symbol": "AgentToolCallsData",
-        "module": "generated/types/web/index.ts"
-    },
-    {
-        "class": "App\\Agents\\Data\\AgentToolCallsInput",
-        "owner": "web",
-        "symbol": "AgentToolCallsInput",
         "module": "generated/types/web/index.ts"
     },
     {
@@ -585,12 +573,6 @@
         "class": "App\\Http\\Data\\InstallationUpdateNoticeData",
         "owner": "web",
         "symbol": "InstallationUpdateNoticeData",
-        "module": "generated/types/web/index.ts"
-    },
-    {
-        "class": "App\\Http\\Data\\LoaderReplyData",
-        "owner": "web",
-        "symbol": "LoaderReplyData",
         "module": "generated/types/web/index.ts"
     },
     {
@@ -3366,12 +3348,6 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\AgentInput",
-        "owner": "chat",
-        "symbol": "AgentInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
         "class": "Domain\\Chat\\Data\\AgentLogLineData",
         "owner": "chat",
         "symbol": "AgentLogLineData",
@@ -3489,12 +3465,6 @@
         "class": "Domain\\Chat\\Data\\DockReplyData",
         "owner": "chat",
         "symbol": "DockReplyData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\FoldedChatsInput",
-        "owner": "chat",
-        "symbol": "FoldedChatsInput",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -5266,12 +5236,6 @@
         "owner": "sequences",
         "symbol": "SequenceRunResource",
         "module": "generated/types/sequences/index.ts"
-    },
-    {
-        "class": "Domain\\Tasks\\Data\\AgentTasksInput",
-        "owner": "tasks",
-        "symbol": "AgentTasksInput",
-        "module": "generated/types/tasks/index.ts"
     },
     {
         "class": "Domain\\Tasks\\Data\\SelectedTaskLogData",

@@ -8,7 +8,7 @@ import PhaseTaskList from "./PhaseTaskList.vue";
 
 const props = defineProps<{ number: string; revision?: number }>();
 const emit = defineEmits<{ ended: [] }>();
-const path = `phaseTasks.phase${props.number}`;
+const path = `phaseTasks_${props.number}`;
 const { value: page } = useProp<PhaseTaskPageData>(path);
 const failed = ref(false);
 const announced = ref(false);

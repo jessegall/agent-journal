@@ -2,30 +2,31 @@
 import TreeExpander from "@domain/chat/components/list/TreeExpander.vue";
 import Button from "@components/button/Button.vue";
 import Dot from "@components/feedback/Dot.vue";
-import { load } from "@shared/loaders";
-import { chatSubagents } from "../../chatLoaders";
+import { useOccurrence } from "@shared/usePanelVisit";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { ref } from "vue";
 import { agentStates } from "../../sessionStyles";
 
 /**
- * One child in the Subagents tree: its status dot and word, its name, and a fold that reads its own children the
- * first time it opens. Choosing the row picks the child.
+ * One child in the Subagents tree: its status dot and word, its name, and a fold that reads its own children under
+ * its own key each time it opens; folding it cancels a read still on its way. Choosing the row picks the child.
  */
 const props = defineProps<{ child: SubagentData; depth: number; selectedChildId: string | null }>();
 const emit = defineEmits<{ select: [child: SubagentData] }>();
 
 const isOpen = ref(false);
-const branch = ref<SubagentsData | null>(null);
+const { value: branch, open, close } = useOccurrence<SubagentsData>("agentBranch", "agentBranches", () => props.child.id);
 
 function toggle(): void {
     isOpen.value = !isOpen.value;
 
-    if (isOpen.value && branch.value === null) {
-        load(chatSubagents, { agentId: props.child.id }).then((reply) => {
-            if (reply.status === "ok") branch.value = reply.value;
-        });
+    if (isOpen.value) {
+        open();
+
+        return;
     }
+
+    close();
 }
 </script>
 

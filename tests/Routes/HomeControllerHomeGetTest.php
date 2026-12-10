@@ -126,6 +126,56 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_two_opened_tool_calls_each_come_back_under_a_separate_key(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+        $planner = $this->toolCallOf('Planner', 'projects_list');
+        $reviewer = $this->toolCallOf('Reviewer', 'projects_list');
+        $toolCalls = ['toolCalls' => [$planner, $reviewer]];
+        [$plannerKey, $reviewerKey] = ['agentToolCall_'.$planner, 'agentToolCall_'.$reviewer];
+
+        $this->actingAs($journal->ownerUser())->get(route('home', $toolCalls))->assertInertia(
+            fn (AssertableInertia $page) => $page->missing($plannerKey)
+                ->reloadOnly([$plannerKey, $reviewerKey], fn (AssertableInertia $calls) => $calls
+                    ->where($plannerKey.'.arguments', '{}')
+                    ->where($reviewerKey.'.arguments', '{}')
+                    ->has($plannerKey.'.reply')
+                    ->has($reviewerKey.'.reply')
+                    ->etc())
+                ->etc(),
+        );
+    }
+
+    public function test_a_call_named_under_another_agent_comes_back_as_none(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+        $callId = explode('_', $this->toolCallOf('Planner', 'projects_list'))[1];
+        $this->journal->idleAgent('Reviewer');
+        $forged = $this->journal->agentCalled('Reviewer')->id.'_'.$callId;
+        $key = 'agentToolCall_'.$forged;
+
+        $this->actingAs($journal->ownerUser())->get(route('home', ['toolCalls' => [$forged]]))->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly($key, fn (AssertableInertia $call) => $call
+                ->where($key, null)
+                ->etc())
+                ->etc(),
+        );
+    }
+
+    public function test_an_agent_tool_call_log_comes_back_under_its_key(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->setupsSetAside();
+        $agentId = explode('_', $this->toolCallOf('Planner', 'projects_list'))[0];
+        $key = 'agentToolCalls_'.$agentId;
+
+        $this->actingAs($journal->ownerUser())->get(route('home', ['toolCallLogs' => [$agentId]]))->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly($key, fn (AssertableInertia $log) => $log
+                ->has($key.'.items', 1)
+                ->etc())
+                ->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->setupsSetAside();
@@ -150,5 +200,17 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         $page = $this->actingAs($journal->ownerUser())->get(route('home'))->viewData('page');
 
         return $page['props']['notificationHead'];
+    }
+
+    /**
+     * The "<agentId>_<callId>" pair of the one call a started agent made with the tool.
+     */
+    private function toolCallOf(string $agent, string $tool): string
+    {
+        $this->journal->mcpTool($this->journal->signedStart($agent), $tool, []);
+        $model = $this->journal->agentCalled($agent);
+        $callId = $model->toolCalls()->sole()->id;
+
+        return $model->id.'_'.$callId;
     }
 }

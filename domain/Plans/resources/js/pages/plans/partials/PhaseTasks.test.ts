@@ -20,15 +20,15 @@ function cachedPage(revision: number) {
 describe("a phase's tasks", () => {
     beforeEach(() => {
         reload.mockClear();
-        pages["phaseTasks.phase1"] = ref(cachedPage(3));
-        pages["phaseTasks.phase2"] = ref(cachedPage(5));
+        pages["phaseTasks_1"] = ref(cachedPage(3));
+        pages["phaseTasks_2"] = ref(cachedPage(5));
     });
 
     it("reads its tasks again on mount when the heading shows a newer revision than the cached tasks", () => {
         mount(PhaseTasks, { props: { number: "1", revision: 4 }, shallow: true });
 
         expect(reload).toHaveBeenCalledOnce();
-        expect(reload.mock.calls[0][0]).toMatchObject({ only: ["phaseTasks.phase1"], data: { phase: "1", revision: 4 } });
+        expect(reload.mock.calls[0][0]).toMatchObject({ only: ["phaseTasks_1"], data: { phase: "1", revision: 4 } });
     });
 
     it("reads again when the heading's revision moves on, and leaves a phase that is current alone", async () => {
@@ -40,6 +40,6 @@ describe("a phase's tasks", () => {
         await reordered.setProps({ revision: 4 });
 
         expect(reload).toHaveBeenCalledOnce();
-        expect(reload.mock.calls[0][0]).toMatchObject({ only: ["phaseTasks.phase1"] });
+        expect(reload.mock.calls[0][0]).toMatchObject({ only: ["phaseTasks_1"] });
     });
 });

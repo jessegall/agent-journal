@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Support\MarkdownText;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,4 +22,15 @@ final class DocumentPanelData extends Data
         public readonly string $createdAt,
         public readonly string $bodyHtml,
     ) {}
+
+    public static function fromDocumentView(DocumentView $view): self
+    {
+        return self::from([
+            'number' => $view->number,
+            'title' => $view->title,
+            'revision' => $view->revision,
+            'createdAt' => $view->createdAt,
+            'bodyHtml' => MarkdownText::body($view->body)->toSafeHtml(),
+        ]);
+    }
 }

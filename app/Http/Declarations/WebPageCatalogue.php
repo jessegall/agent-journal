@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Declarations;
 
 use App\Agents\Data\AgentToolCallDetailData;
-use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallListItemData;
 use App\Agents\Data\AgentToolCallsData;
-use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Data\StartReceiptData;
 use App\Agents\Data\StartReceiptInput;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateData;
 use App\Http\Data\InstallationUpdateNoticeData;
-use App\Http\Data\LoaderReplyData;
 use App\Http\Data\LoginInput;
 use App\Http\Data\ViewerData;
 use App\Http\Drafts\Data\DraftQuestionsInput;
@@ -52,10 +49,8 @@ final class WebPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             AgentToolCallDetailData::class,
-            AgentToolCallInput::class,
             AgentToolCallListItemData::class,
             AgentToolCallsData::class,
-            AgentToolCallsInput::class,
             ReadReceiptSectionData::class,
             AppContextData::class,
             ShellData::class,
@@ -67,7 +62,6 @@ final class WebPageCatalogue implements NavigationProvider, TypeProvider
             InstallationUpdateData::class,
             InstallationUpdateNoticeData::class,
             InstallationUpdateStep::class,
-            LoaderReplyData::class,
             LoaderStatus::class,
             LoginInput::class,
             NavigationCountsData::class,

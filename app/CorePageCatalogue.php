@@ -17,7 +17,7 @@ use App\Http\Navigation\Declarations\DomainClient;
 
 /**
  * Core's own page declarations, served beside the domains': Web's, Connections', Processes', Profiles', Scripts',
- * Settings', Sharing's and the shell's loaders.
+ * Settings', Sharing's and the shell's.
  */
 final class CorePageCatalogue
 {

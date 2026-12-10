@@ -7,43 +7,33 @@ namespace Domain\Tasks\Http;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
-use App\Http\Sharing\PanelReadProvider;
-use Domain\Tasks\Data\AgentTasksInput;
-use Domain\Tasks\Http\Loaders\AgentTasksLoader;
+use App\Http\Sharing\OccurrenceSelection;
+use Domain\Tasks\Http\Support\AgentTasksRead;
 
 /**
- * Optional reads for Tasks's panels.
+ * The tasks of each agent the visit opens, under its own key and read only when selected; an inbox member reads none.
  */
 final readonly class TaskPanelReader implements SharedPageDataProvider
 {
+    public const string AGENT_TASKS = 'agentTasks';
+
     public function __construct(
         private CurrentActor $actors,
-        private PanelReadProvider $reads,
-        private AgentTasksLoader $agentTasks,
+        private OccurrenceSelection $occurrences,
+        private AgentTasksRead $agentTasks,
     ) {}
 
     public function props(): array
     {
-        if ($this->hasNoActingRequest()) {
+        if (! $this->isAgentAuthorityViewer()) {
             return [];
         }
 
-        if ($this->hasInboxMemberAuthority()) {
-            return [];
-        }
-
-        return [
-            'agentTasks' => $this->reads->portion(AgentTasksInput::class, $this->agentTasks->__invoke(...)),
-        ];
+        return $this->occurrences->ofRecords(self::AGENT_TASKS, 'agentTasks', $this->agentTasks->of(...));
     }
 
-    private function hasNoActingRequest(): bool
+    private function isAgentAuthorityViewer(): bool
     {
-        return ! $this->reads->hasRequest() || ! $this->actors->hasActor();
-    }
-
-    private function hasInboxMemberAuthority(): bool
-    {
-        return $this->actors->authority() instanceof InboxMemberAuthority;
+        return $this->actors->hasActor() && ! $this->actors->authority() instanceof InboxMemberAuthority;
     }
 }

@@ -1,9 +1,6 @@
 import { AgentFocusResource, NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData, AgentSheetData } from '../core';
 import { CommentList } from '../comments';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
-export type AgentTasksInput = {
-readonly agentId: string,
-};
 export type AgentTasksPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,

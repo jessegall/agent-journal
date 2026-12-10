@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@/framework/appContext";
 import type { ActiveVisit, PendingVisit } from "@inertiajs/core";
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
+import { computed, onBeforeUnmount, onMounted, readonly, ref, watchEffect } from "vue";
 
 /**
  * The generation of what the browser may show from protected sources. It moves on at once when a grant may have been
@@ -219,6 +219,11 @@ const expected = ref<ExpectedRecovery | null>(null);
  * the connection is lost, access was revoked or a recovery waits for its answer.
  */
 const acceptedScope = ref<RepliedScope | null>(null);
+
+/**
+ * The scope the shell admitted, for a read outside Inertia: a new object only after an authorized installation.
+ */
+export const acceptedViewScope = readonly(acceptedScope);
 
 /**
  * Who the shell expects pages for: the viewer it last admitted, or the one it switched to. A recovery expects it.

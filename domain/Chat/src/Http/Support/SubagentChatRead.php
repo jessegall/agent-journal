@@ -2,30 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http\Loaders;
+namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\AgentResolver;
-use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
-use Domain\Chat\Http\Support\ConversationPager;
 use Domain\Chat\Support\ChatAgentCatalogue;
 
 /**
  * The newest page of the conversation in the inbox a subagent shares with its parent, its brief first, read when the
  * subagent is opened in the subagent view; an agent the viewer cannot see has none to read.
  */
-final readonly class SubagentChatLoader
+final readonly class SubagentChatRead
 {
     public function __construct(private ChatAgentCatalogue $agents, private ConversationPager $pages) {}
 
-    public function __invoke(AgentInput $input): ChatItemsPageData
+    public function of(string $agentId): ChatItemsPageData
     {
-        $this->agents->visibleAgent($input->agentId);
-        $child = AgentResolver::one($input->agentId)->resolve();
+        $this->agents->visibleAgent($agentId);
+        $child = AgentResolver::one($agentId)->resolve();
         $inbox = $this->sharedInboxOf($child);
 
         return $this->pages->entriesBefore($inbox->id);

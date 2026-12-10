@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Drafts;
 
 use App\Http\Drafts\Data\DraftQuestionsInput;
-use App\Http\Loaders\Drafts\DraftQuestionsLoader;
+use App\Http\Drafts\DraftQuestionsRead;
 use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Messages\Data\DraftQuestionsData;
 use App\Support\Exceptions\DraftBuilderMissing;
@@ -17,8 +17,8 @@ use Tests\TestCase;
 /**
  * The questions of the draft producer of a noun; a noun with none is unavailable.
  */
-#[TestsMachinery(DraftQuestionsLoader::class)]
-final class DraftQuestionsLoaderTest extends TestCase
+#[TestsMachinery(DraftQuestionsRead::class)]
+final class DraftQuestionsReadTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -43,6 +43,6 @@ final class DraftQuestionsLoaderTest extends TestCase
 
     private function read(string $noun): DraftQuestionsData
     {
-        return $this->app->make(DraftQuestionsLoader::class)(DraftQuestionsInput::validateAndCreate(['noun' => $noun]));
+        return $this->app->make(DraftQuestionsRead::class)->of(DraftQuestionsInput::validateAndCreate(['noun' => $noun]));
     }
 }

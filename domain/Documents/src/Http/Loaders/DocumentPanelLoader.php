@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Loaders;
 
-use App\Support\MarkdownText;
 use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Data\DocumentPanelData;
 use Domain\Documents\Data\DocumentPanelInput;
@@ -18,14 +17,6 @@ final readonly class DocumentPanelLoader
 
     public function __invoke(DocumentPanelInput $input): DocumentPanelData
     {
-        $document = $this->documents->show($input->number());
-
-        return DocumentPanelData::from([
-            'number' => $document->number,
-            'title' => $document->title,
-            'revision' => $document->revision,
-            'createdAt' => $document->createdAt,
-            'bodyHtml' => MarkdownText::body($document->body)->toSafeHtml(),
-        ]);
+        return DocumentPanelData::fromDocumentView($this->documents->show($input->number()));
     }
 }

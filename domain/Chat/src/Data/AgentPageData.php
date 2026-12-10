@@ -28,4 +28,18 @@ final class AgentPageData extends Data
         public readonly AgentChoiceScopeData|Optional $scope,
         public readonly int|Optional $requestId,
     ) {}
+
+    /**
+     * The listed agent with this id, or null when the page does not list it.
+     */
+    public function agentWithId(string $agentId): AgentOptionData|null
+    {
+        foreach ($this->agents as $agent) {
+            if ($agent->id === $agentId) {
+                return $agent;
+            }
+        }
+
+        return null;
+    }
 }

@@ -25,21 +25,16 @@ vi.mock("@inertiajs/vue3", async () => {
         useHttp: standInHttp(),
         usePage: () => ({ url: "/", props: pageProps }),
         router: {
-            reload: () => undefined,
+            reload: (options: ProjectRead) => projectReads.push(options),
+            replaceProp: (key: string, value: unknown) => (pageProps[key] = value),
             on: () => () => undefined,
             visit: (route: { url: string }, options: VisitOptions) => visits.push({ url: route.url, options }),
             post: (url: string, data: unknown) => posts.push({ url, data }),
         },
     };
 });
-const projectReads: Array<{ input: unknown; answer: (reply: unknown) => void }> = [];
-
-vi.mock("@shared/loaders", () => ({
-    chatAgentProjects: { key: "chat.agent-projects", replyKey: "load_chat_agent_projects" },
-    LoaderCancelled: class LoaderCancelled extends Error {},
-    load: (_loader: unknown, input: unknown) =>
-        new Promise((answer) => projectReads.push({ input, answer })),
-}));
+type ProjectRead = { only: string[]; data: Record<string, unknown>; onSuccess: () => void };
+const projectReads: ProjectRead[] = [];
 vi.mock("@shared/sessionStarts", () => ({
     stopAgent: (agent: string) => ({ url: `/agents/${agent}/stop` }),
 }));
@@ -211,18 +206,16 @@ describe("AgentMenu", () => {
         expect(menu.get("[data-dispatch-native]").find("[data-switch-mark]").exists()).toBe(true);
     });
 
-    it("reads the agent's projects through their loader and keeps the same dialog while they load", async () => {
+    it("reads the agent's projects under their own key and keeps the same dialog while they load", async () => {
         const menu = await openMenu(agentWith({ canEditProjects: true }));
 
         await menu.get("[data-agent-projects-menu]").trigger("click");
         await flushPromises();
         const loading = document.body.querySelector("[data-agent-projects]");
 
-        expect(projectReads.map((read) => read.input)).toEqual([{ agentId: "agent-1" }]);
-        projectReads[0]?.answer({
-            status: "ok",
-            value: { agentId: "agent-1", revision: 3, assigned: [], choices: [], isTerminal: true, terminalPath: "/work", terminalHost: "Host" },
-        });
+        expect(projectReads.map((read) => [read.only, read.data])).toEqual([[["agentProjects_agent-1"], { agentProjects: ["agent-1"] }]]);
+        pageProps["agentProjects_agent-1"] = { agentId: "agent-1", revision: 3, assigned: [], choices: [], isTerminal: true, terminalPath: "/work", terminalHost: "Host" };
+        projectReads[0]?.onSuccess();
         await flushPromises();
 
         expect(document.body.querySelector("[data-agent-projects]")).toBe(loading);

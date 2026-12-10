@@ -221,7 +221,6 @@ readonly status: TaskStatus,
 export type PlanTasksPage = {
 outline: PlanTasksTabData,
 phaseHeadings: PlanOutlineData,
-phaseTasks: Record<string, PhaseTaskPageData>,
 target: PlanPageTargetData,
 tab: string,
 tabComponent: PageComponentData,

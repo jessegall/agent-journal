@@ -13,8 +13,6 @@ import MenuSkeleton from "@components/menu/MenuSkeleton.vue";
 import RenameDialog from "@components/dialog/RenameDialog.vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useAppContext } from "@shared/appContext";
-import { load } from "@shared/loaders";
-import { chatFoldedChats } from "../../../chatLoaders";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { agentStateOf, driverOf } from "../../../sessionStyles";
@@ -99,6 +97,36 @@ const isReadingFolded = ref(false);
 const foldedReadFailed = ref(false);
 const FOLDED_BATCH_SIZE = 20;
 
+/**
+ * One batch of folded chats, each agent under its own key; an agent with no running chat the viewer may see is left out.
+ */
+function readFoldedBatch(agentIds: string[]): Promise<AgentOptionData[]> {
+    const keys = agentIds.map((agentId) => `foldedChat_${agentId}`);
+
+    return new Promise((resolve, refuse) => {
+        const failed = (): false => {
+            refuse(new Error("The folded chats could not be read."));
+
+            return false;
+        };
+
+        router.reload({
+            only: keys,
+            data: { foldedChats: agentIds },
+            async: true,
+            preserveUrl: true,
+            preserveErrors: true,
+            onSuccess: (page) => {
+                const read = keys.map((key) => page.props[key] as AgentOptionData | null | undefined);
+                resolve(read.filter((agent): agent is AgentOptionData => !!agent));
+            },
+            onHttpException: failed,
+            onNetworkError: failed,
+            onFinish: () => refuse(new Error("The folded chats read ended without a reply.")),
+        });
+    });
+}
+
 async function readFolded(): Promise<void> {
     const ids = foldedMissing.value;
 
@@ -112,13 +140,8 @@ async function readFolded(): Promise<void> {
 
     try {
         for (let start = 0; start < ids.length; start += FOLDED_BATCH_SIZE) {
-            const reply = await load(chatFoldedChats, { agentIds: ids.slice(start, start + FOLDED_BATCH_SIZE) });
-
-            if (reply.status === "ok") {
-                otherFolded.value = [...otherFolded.value, ...reply.value.agents];
-            } else {
-                foldedReadFailed.value = true;
-            }
+            const batch = await readFoldedBatch(ids.slice(start, start + FOLDED_BATCH_SIZE));
+            otherFolded.value = [...otherFolded.value, ...batch];
         }
     } catch {
         foldedReadFailed.value = true;

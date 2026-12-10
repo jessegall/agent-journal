@@ -48,9 +48,6 @@ readonly agentId: string,
 readonly setting: DispatchSetting,
 readonly isEnabled: boolean,
 };
-export type AgentInput = {
-readonly agentId: string,
-};
 export type AgentLogLineData = {
 readonly id: string,
 readonly at: string,
@@ -333,9 +330,6 @@ export type DockedStatus = 'shown' | 'unavailable';
 export type DurationNode = {type: 'duration'; key: string; startedAt: string; finishedAt: string | null};
 export type ElementType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
 export type Emphasis = 'primary' | 'secondary' | 'quiet';
-export type FoldedChatsInput = {
-readonly agentIds: string[],
-};
 export type GroupNode = {type: 'group'; key: string; label: string; children: DockNode[]};
 export type IndeterminateProgressNode = {type: 'indeterminate-progress'; key: string; label: string};
 export type MarkPosition = 'line' | 'docked';

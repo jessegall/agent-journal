@@ -9,11 +9,12 @@ import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
 import type { OlderRequestsData } from "@generated/types/core";
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogListItemData } from "@generated/types/settings";
-import { computed, onMounted, onScopeDispose, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import { actorLabel, statusTone } from "./requestLog";
 import ReaderHeader from "./ReaderHeader.vue";
+import { usePanelVisit } from "@shared/usePanelVisit";
 
 /**
  * The request log newest first, under one bar of filters. New requests refresh the list. newer rows
@@ -58,7 +59,17 @@ const waiting = ref<RequestLogPageData | null>(null);
 const isUnreadable = ref(false);
 const isPaused = ref(false);
 const opened = ref<RequestLogEntryData | null>(null);
-let cancelDetail: (() => void) | undefined;
+const selectedId = ref<string | null>(null);
+// The opened request is the page's own selected prop, read at the entry's address with the list's filters kept.
+const detail = usePanelVisit(["openedRequest", "openedRequestId"], (options) =>
+    router.visit(requestEntry({ entry: selectedId.value ?? "" }).url, {
+        ...options,
+        preserveUrl: false,
+        data: filterQuery(),
+        preserveState: true,
+        preserveScroll: true,
+    }),
+);
 const body = useTemplateRef<HTMLElement>("body");
 
 const items = computed(() => {
@@ -137,21 +148,14 @@ function showNew(): void {
 }
 
 function readEntry(id: string): void {
-    cancelDetail?.();
+    selectedId.value = id;
     opened.value = null;
-    router.visit(requestEntry({ entry: id }).url, {
-        only: ["openedRequest", "openedRequestId"],
-        data: filterQuery(),
-        preserveState: true,
-        preserveScroll: true,
-        preserveErrors: true,
-        onCancelToken: (token) => (cancelDetail = token.cancel),
-        onFinish: () => (cancelDetail = undefined),
-    });
+    detail.open();
 }
 
 function closeEntry(): void {
-    cancelDetail?.();
+    detail.close();
+    selectedId.value = null;
     opened.value = null;
     router.visit(requestLogRoute().url, {
         only: ["openedRequest", "openedRequestId"],
@@ -165,7 +169,6 @@ function closeEntry(): void {
 onMounted(() => {
     if (props.openedRequestId && props.openedRequest === undefined) readEntry(props.openedRequestId);
 });
-onScopeDispose(() => cancelDetail?.());
 
 function clearFilters(): void {
     Object.assign(filters, { statusClass: "all", method: null, search: "", actorType: null, isSlowOnly: false });

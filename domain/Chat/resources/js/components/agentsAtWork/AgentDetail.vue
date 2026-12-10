@@ -4,13 +4,12 @@ import IconButton from "@components/button/IconButton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Tabs from "@components/tabs/Tabs.vue";
-import { load, webAgentToolCall, webAgentToolCalls } from "@shared/loaders";
-import { chatSubagentChat } from "../../chatLoaders";
+import { useOccurrence } from "@shared/usePanelVisit";
 import type { AgentToolCallDetailData, AgentToolCallsData } from "@shared/CoreTypes";
 import type { ChatItemsPageData, SubagentData } from "@generated/types/chat";
 import { router } from "@inertiajs/vue3";
 import { startPair } from "@generated/routes/chat";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import ToolCallLine from "../toolLog/ToolCallLine.vue";
 import { ToolCallUnreadable } from "../toolLog/ToolCallUnreadable";
 import SubagentChat from "./SubagentChat.vue";
@@ -31,40 +30,56 @@ const TABS = [
 ];
 
 const tab = ref("chat");
-const conversation = ref<ChatItemsPageData | null>(null);
-const activity = ref<AgentToolCallsData | null>(null);
+const branchChat = useOccurrence<ChatItemsPageData>("branchChat", "branchChats", () => props.child.id);
+const toolCalls = useOccurrence<AgentToolCallsData>("agentToolCalls", "toolCallLogs", () => props.child.id);
+const conversation = computed(() => branchChat.value.value ?? null);
+const activity = computed(() => toolCalls.value.value ?? null);
 
 watch(
     () => props.child.id,
-    (agentId) => {
-        conversation.value = null;
-        activity.value = null;
-        load(chatSubagentChat, { agentId }).then((reply) => {
-            if (reply.status === "ok") conversation.value = reply.value;
-        });
+    () => {
+        branchChat.open();
+        toolCalls.close();
+        if (tab.value === "activity") toolCalls.open();
     },
     { immediate: true },
 );
 
 watch(tab, (selected) => {
-    if (selected === "activity" && activity.value === null) readActivity();
+    if (selected === "activity" && activity.value === null) toolCalls.open();
 });
 
-function readActivity(): void {
-    load(webAgentToolCalls, { agentId: props.child.id }).then((reply) => {
-        if (reply.status === "ok") activity.value = reply.value;
-    });
-}
-
 /**
- * Reads one opened call of the child's activity.
+ * Reads one opened call of the child's activity under its own key, so two calls opened together each get their own
+ * reply whatever order the replies come back in.
  */
-async function readCall(callId: string): Promise<AgentToolCallDetailData> {
-    const reply = await load(webAgentToolCall, { agentId: props.child.id, callId });
+function readCall(callId: string): Promise<AgentToolCallDetailData> {
+    const pair = `${props.child.id}_${callId}`;
+    const key = `agentToolCall_${pair}`;
 
-    if (reply.status !== "ok") throw new ToolCallUnreadable(callId);
+    return new Promise((resolve, refuse) => {
+        const unreadable = (): false => {
+            refuse(new ToolCallUnreadable(callId));
 
-    return reply.value;
+            return false;
+        };
+
+        router.reload({
+            only: [key],
+            data: { toolCalls: [pair] },
+            async: true,
+            preserveUrl: true,
+            preserveErrors: true,
+            onSuccess: (page) => {
+                const detail = page.props[key] as AgentToolCallDetailData | null | undefined;
+
+                if (detail) resolve(detail);
+                else unreadable();
+            },
+            onHttpException: unreadable,
+            onNetworkError: unreadable,
+        });
+    });
 }
 
 function openChat(): void {

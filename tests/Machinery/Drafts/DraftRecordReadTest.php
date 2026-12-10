@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Drafts;
 
 use App\Http\Drafts\Data\DraftRepliesInput;
-use App\Http\Loaders\Drafts\DraftRecordLoader;
+use App\Http\Drafts\DraftRecordRead;
 use App\Http\Navigation\Support\DraftBuilderRegistry;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
@@ -17,8 +17,8 @@ use Tests\TestCase;
  * The producer of a noun drafts a record from the caller's three answers, each up to 2000 characters of any script;
  * a fourth answer or a longer one is refused before it runs.
  */
-#[TestsMachinery(DraftRecordLoader::class)]
-final class DraftRecordLoaderTest extends TestCase
+#[TestsMachinery(DraftRecordRead::class)]
+final class DraftRecordReadTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -33,7 +33,7 @@ final class DraftRecordLoaderTest extends TestCase
     {
         $reply = str_repeat('é', 2000);
 
-        $drafted = $this->app->make(DraftRecordLoader::class)(
+        $drafted = $this->app->make(DraftRecordRead::class)->of(
             DraftRepliesInput::validateAndCreate(['noun' => 'note', 'replies' => [$reply, $reply, $reply]]),
         );
 

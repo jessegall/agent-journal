@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import IconButton from "@components/button/IconButton.vue";
-import RichText from "@components/Text/RichText.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import { dateTime } from "@shared/format";
-import type { DocumentPanelData } from "@generated/types/documents";
 import { usePanelRecord } from "../composables/usePanelRecord";
+import PanelRecordBody from "../components/display/PanelRecordBody.vue";
+import { isDocumentPanelData } from "../panelData";
 import { useSidePanels } from "@shared/sidePanels";
 import { document as documentRoute, panel } from "@generated/routes/documents";
 import CopyButton from "@components/button/CopyButton.vue";
@@ -23,7 +22,11 @@ const DOCUMENT_TYPE = "documents.document";
 
 const { open } = useSidePanels();
 
-const { shown, failed } = usePanelRecord<DocumentPanelData>((recordKey) => panel({ recordKey }).url, () => props.recordKey);
+const { shown, status, retry } = usePanelRecord(
+    (recordKey) => panel({ recordKey }).url,
+    () => props.recordKey,
+    isDocumentPanelData,
+);
 
 function addressOf(number: string): string {
     return new URL(documentRoute.url(number), window.location.origin).toString();
@@ -68,16 +71,6 @@ function openLinkedDocument(event: MouseEvent): void {
                 </template>
             </template>
         </SidePanelHeader>
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3" @click="openLinkedDocument">
-            <template v-if="shown">
-                <RichText :html="shown.bodyHtml" />
-            </template>
-            <template v-else-if="failed">
-                <p class="text-text-2">This document could not be read.</p>
-            </template>
-            <template v-else>
-                <SkeletonLines bare height="item" :count="9" label="Reading the document" />
-            </template>
-        </div>
+        <PanelRecordBody :status="status" :body-html="shown?.bodyHtml" noun="document" @click="openLinkedDocument" @retry="retry" />
     </div>
 </template>

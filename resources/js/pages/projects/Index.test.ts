@@ -36,15 +36,6 @@ const repositoryReads = vi.hoisted(() => ({
     },
 }));
 
-vi.mock("@shared/loaders", () => ({
-    connectionsGithubRepositories: { key: "connections.github-repositories" },
-    LoaderCancelled: class extends Error {},
-    load: () => Promise.resolve({
-        status: "ok",
-        value: { repositories: [{ id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: "A shop", updatedAt: null }], words: "", page: 1, hasNextPage: false },
-    }),
-}));
-
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
     Link: {

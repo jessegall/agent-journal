@@ -1,17 +1,43 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { SessionActivityStatus } from "@shared/CoreTypes";
 import type { SubagentData } from "@generated/types/chat";
 
-const props = reactive<{ subagents: { children: SubagentData[] } }>({ subagents: { children: [] } });
-vi.mock("@inertiajs/vue3", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props }),
-}));
+type Reload = { only: string[]; data: Record<string, unknown>; onSuccess: () => void };
 
-const reads: { key: string; input: Record<string, unknown> }[] = [];
+const props = reactive<Record<string, unknown>>({ subagents: { children: [] } });
+const reads: { key: string; data: Record<string, unknown> }[] = [];
+
+// Each occurrence key answers with its own record, as the panel readers would.
+function replyOf(key: string): unknown {
+    if (key.startsWith("branchChat_")) return { entries: [], hasOlder: false };
+    if (key.startsWith("agentTasks_")) return { items: heldTasks, total: 1, page: 1, lastPage: 1 };
+    if (key.startsWith("agentToolCalls_")) return { agentName: "Reader", items: [] };
+
+    return { children };
+}
+
+vi.mock("@inertiajs/vue3", async (importOriginal) => {
+    const inertia = await importOriginal<typeof import("@inertiajs/vue3")>();
+
+    return {
+        ...inertia,
+        usePage: () => ({ props }),
+        router: Object.assign(Object.create(inertia.router), {
+            replaceProp: (key: string, value: unknown) => (props[key] = value),
+            reload: (options: Reload) => {
+                options.only.forEach((key) => {
+                    reads.push({ key, data: options.data });
+                    props[key] = replyOf(key);
+                });
+                options.onSuccess();
+            },
+        }),
+    };
+});
+
 let children: SubagentData[] = [];
 const heldTasks = [{ id: "task-7", number: 7, title: "Read the code", status: "started", focusedBy: null, project: null }];
 
@@ -36,27 +62,14 @@ function child(id: string, name: string, sessionStatus: SessionActivityStatus, l
     };
 }
 
-vi.mock("@shared/loaders", () => ({
-    load: async (loader: { key: string }, input: Record<string, unknown>) => {
-        reads.push({ key: loader.key, input });
-
-        if (loader.key === "chat.subagent-chat") return { status: "ok", value: { entries: [], hasOlder: false } };
-        if (loader.key === "tasks.agent-tasks") return { status: "ok", value: { items: heldTasks, total: 1, page: 1, lastPage: 1 } };
-
-        return { status: "ok", value: { children } };
-    },
-    LoaderCancelled: class extends Error {},
-    chatSubagents: { key: "chat.subagents", replyKey: "load_chat_subagents" },
-    chatSubagentChat: { key: "chat.subagent-chat", replyKey: "load_chat_subagent_chat" },
-    webAgentToolCalls: { key: "web.agent-tool-calls", replyKey: "load_web_agent_tool_calls" },
-    tasksAgentTasks: { key: "tasks.agent-tasks", replyKey: "load_tasks_agent_tasks" },
-    webAgentToolCall: { key: "web.agent-tool-call", replyKey: "load_web_agent_tool_call" },
-}));
-
 const { default: AgentsAtWork } = await import("./AgentsAtWork.vue");
 const { default: AgentsAtWorkButton } = await import("../pages/chat/partials/AgentsAtWorkButton.vue");
 
 describe("AgentsAtWork", () => {
+    beforeEach(() => {
+        reads.length = 0;
+    });
+
     it("lists the agent's children with their status and opens a child when one is chosen", async () => {
         children = [child("reader", "Reader", "working", "Working"), child("checker", "Checker", "stopped", "Stopped")];
         const panel = mount(AgentsAtWork, { props: { recordKey: "lead" } });
@@ -66,8 +79,8 @@ describe("AgentsAtWork", () => {
         await panel.get('[data-agent-row="checker"] button').trigger("click");
         await flushPromises();
         expect(panel.get("[data-agent-detail]").attributes("data-agent-detail")).toBe("checker");
-        expect(reads.map((read) => read.key)).toContain("chat.subagent-chat");
-        expect(reads[0]?.input).toEqual({ agentId: "lead" });
+        expect(reads.map((read) => read.key)).toContain("branchChat_checker");
+        expect(reads[0]).toEqual({ key: "agentBranch_lead", data: { agentBranches: ["lead"] } });
     });
 
     it("lists the tasks a chosen child holds on its Tasks tab", async () => {
@@ -80,7 +93,7 @@ describe("AgentsAtWork", () => {
         await flushPromises();
 
         expect(panel.get("[data-subagent-tasks]").text()).toContain("Read the code");
-        expect(reads.at(-1)).toEqual({ key: "tasks.agent-tasks", input: { agentId: "reader" } });
+        expect(reads.at(-1)).toEqual({ key: "agentTasks_reader", data: { agentTasks: ["reader"] } });
     });
 
     it("says so when the agent dispatched none", async () => {

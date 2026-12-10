@@ -1,6 +1,5 @@
-import { LoaderCancelled, LoaderFailed } from "@shared/loaders";
 import { describe, expect, it, vi } from "vitest";
-import { useLoadOnOpen } from "./useLoadOnOpen";
+import { ReadCancelled, useLoadOnOpen } from "./useLoadOnOpen";
 
 describe("useLoadOnOpen", () => {
     it("reads once and keeps the reply when closed and reopened during or after the read", async () => {
@@ -29,7 +28,7 @@ describe("useLoadOnOpen", () => {
 
     it("allows a new read on the next open after cancellation", async () => {
         const read = vi.fn<() => Promise<string>>();
-        read.mockRejectedValueOnce(new LoaderCancelled()).mockResolvedValueOnce("reply");
+        read.mockRejectedValueOnce(new ReadCancelled()).mockResolvedValueOnce("reply");
         const opened = useLoadOnOpen(read, () => "call-1");
 
         await opened.toggle();
@@ -43,7 +42,7 @@ describe("useLoadOnOpen", () => {
 
     it("keeps an unavailable or failed read unreadable", async () => {
         const unavailable = vi.fn(async () => null);
-        const failed = vi.fn(async () => Promise.reject(new LoaderFailed(500)));
+        const failed = vi.fn(async () => Promise.reject(new Error("Request failed with 500")));
         const unavailableCall = useLoadOnOpen(unavailable, () => "call-1");
         const failedCall = useLoadOnOpen(failed, () => "call-2");
 

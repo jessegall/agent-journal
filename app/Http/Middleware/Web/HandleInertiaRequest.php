@@ -6,8 +6,6 @@ namespace App\Http\Middleware\Web;
 
 use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Pages\Resolvers\UserDataResolver;
-use App\Http\Responses\PrivateResponseHeaderSet;
-use App\Http\Sharing\PanelReadProvider;
 use App\Http\Sharing\ShellPropsBuilder;
 use Closure;
 use Illuminate\Http\Request;
@@ -30,7 +28,6 @@ class HandleInertiaRequest extends Middleware
     protected $rootView = 'app';
 
     public function __construct(
-        private readonly PanelReadProvider $panelReads,
         private readonly ShellPropsBuilder $shellProps,
         private readonly UserDataResolver $users,
         private readonly ResponseFactory $inertia,
@@ -38,19 +35,13 @@ class HandleInertiaRequest extends Middleware
 
     /**
      * Every page a signed-in viewer sees is kept encrypted in the browser's history, so going back after signing out
-     * shows nothing private; a guest's pages are not, set on every request since the factory outlives one. The answer
-     * to a loader call is never cached.
+     * shows nothing private; a guest's pages are not, set on every request since the factory outlives one.
      */
     public function handle(Request $request, Closure $next): Response
     {
         $this->inertia->encryptHistory($this->users->resolve()->isDefined());
-        $response = parent::handle($request, $next);
 
-        if ($this->panelReads->hasRequest()) {
-            $response->headers->set('Cache-Control', PrivateResponseHeaderSet::NOT_STORED);
-        }
-
-        return $response;
+        return parent::handle($request, $next);
     }
 
     /**

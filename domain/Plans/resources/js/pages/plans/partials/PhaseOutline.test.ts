@@ -68,18 +68,18 @@ describe("PhaseOutline", () => {
         for (const toggle of view.findAll("button[aria-expanded]")) await toggle.trigger("click");
 
         expect(reloads.map(({ only, data }) => ({ only, phase: data.phase }))).toEqual([
-            { only: ["phaseTasks.phase1"], phase: "1" },
-            { only: ["phaseTasks.phase2"], phase: "2" },
+            { only: ["phaseTasks_1"], phase: "1" },
+            { only: ["phaseTasks_2"], phase: "2" },
         ]);
 
-        pages.set("phaseTasks.phase1", page("1", 50, "50"));
-        pages.set("phaseTasks.phase2", page("2", 10));
+        pages.set("phaseTasks_1", page("1", 50, "50"));
+        pages.set("phaseTasks_2", page("2", 10));
         await flushPromises();
 
         await view.findAll("button").find((button) => button.text() === "Load more")?.trigger("click");
-        expect(scrolls).toEqual(["phaseTasks.phase1"]);
+        expect(scrolls).toEqual(["phaseTasks_1"]);
 
-        pages.set("phaseTasks.phase1", page("1", 60));
+        pages.set("phaseTasks_1", page("1", 60));
         await flushPromises();
 
         const phaseOne = view.findAll('ol[aria-label="Tasks of phase 1"] li');
@@ -92,19 +92,19 @@ describe("PhaseOutline", () => {
     it("resets the phase path when its revision moved", async () => {
         const view = mount(PhaseOutline, { props: { outline: outline() } });
         await view.findAll("button[aria-expanded]")[0].trigger("click");
-        pages.set("phaseTasks.phase1", page("1", 50, "50"));
+        pages.set("phaseTasks_1", page("1", 50, "50"));
         await flushPromises();
 
-        pages.set("phaseTasks.phase1", { ...page("1", 3), revision: 2, isRevisionChanged: true });
+        pages.set("phaseTasks_1", { ...page("1", 3), revision: 2, isRevisionChanged: true });
         await flushPromises();
 
         expect(reloads.at(-1)).toMatchObject({
-            only: ["phaseTasks.phase1"],
-            reset: ["phaseTasks.phase1"],
+            only: ["phaseTasks_1"],
+            reset: ["phaseTasks_1"],
             data: { phase: "1", revision: 2 },
         });
 
-        pages.set("phaseTasks.phase1", { ...page("1", 3), revision: 2 });
+        pages.set("phaseTasks_1", { ...page("1", 3), revision: 2 });
         await flushPromises();
         expect(view.findAll('ol[aria-label="Tasks of phase 1"] li')).toHaveLength(3);
         view.unmount();

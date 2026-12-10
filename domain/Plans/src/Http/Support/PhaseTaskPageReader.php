@@ -10,26 +10,35 @@ use Domain\Plans\Models\Phase;
 use Inertia\ScrollProp;
 
 /**
- * A phase's task page under its own Inertia path, or the phase's first page when the page's revision is outdated.
+ * A phase's task page as a scroll under the phase's own root key, or the phase's first page as a plain value when the
+ * page's revision is outdated, so the client reseeds it.
  */
 final readonly class PhaseTaskPageReader
 {
+    public const string KEY_PREFIX = 'phaseTasks';
+
     public function __construct(private PlanOutline $outline) {}
 
     /**
-     * @return array<string, PhaseTaskPageData|ScrollProp<PhaseTaskPageData>>
+     * The root key one phase's tasks come back under, apart from every other phase.
      */
-    public function forPhase(Phase $phase, OutlinePageRequest $input): array
+    public static function keyOf(int $phase): string
+    {
+        return self::KEY_PREFIX.'_'.$phase;
+    }
+
+    /**
+     * @return PhaseTaskPageData|ScrollProp<PhaseTaskPageData>
+     */
+    public function forPhase(Phase $phase, OutlinePageRequest $input): PhaseTaskPageData|ScrollProp
     {
         $page = $this->outline->tasksOf($phase, $input->tasksAfter, $input->revision);
 
-        $key = 'phase'.$page->phase;
-
         if ($this->hasRevisionChanged($page)) {
-            return [$key => $page];
+            return $page;
         }
 
-        return [$key => ScrolledList::selected(new PhaseTaskScroll($page), 'number')];
+        return ScrolledList::selected(new PhaseTaskScroll($page), 'number');
     }
 
     private function hasRevisionChanged(PhaseTaskPageData $page): bool

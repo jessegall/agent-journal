@@ -6,8 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Popover from "@components/menu/Popover.vue";
 import Spinner from "@components/feedback/Spinner.vue";
-import { load, LoaderCancelled } from "@shared/loaders";
-import { chatAgentProjects } from "../../../chatLoaders";
+import { useOccurrence } from "@shared/usePanelVisit";
 import type { AgentOptionData, AgentProjectsData, ChatPanelData, ChatData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
@@ -41,9 +40,10 @@ const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const controls = useTemplateRef<HTMLElement>("controls");
 const isOpen = ref(false);
 const isProjectsRequested = ref(false);
-const projects = ref<AgentProjectsData>();
-const projectRefusal = ref<string>();
-let projectRequest = 0;
+const projectRead = useOccurrence<AgentProjectsData>("agentProjects", "agentProjects", () => props.agent.id);
+const projects = computed(() => projectRead.value.value ?? undefined);
+const openingRefusal = ref<string>();
+const projectRefusal = computed(() => readRefusal() ?? openingRefusal.value);
 const driverLine = computed(() =>
     [props.agent.sessionDriverLabel, props.agent.sessionModel]
         .filter((detail) => detail !== null && detail !== "")
@@ -110,32 +110,22 @@ function switchDriver(): void {
 function openProjects(reason?: string): void {
     isProjectsRequested.value = true;
     isOpen.value = false;
-    projects.value = undefined;
-    projectRefusal.value = reason;
-    const request = ++projectRequest;
+    openingRefusal.value = reason;
+    projectRead.open();
+}
 
-    load(chatAgentProjects, { agentId: props.agent.id }).then(
-        (reply) => {
-            if (request !== projectRequest) {
-                return;
-            }
+/**
+ * Why the projects cannot be shown: refused to this viewer, or lost on the way.
+ */
+function readRefusal(): string | undefined {
+    if (projectRead.state.value === "unavailable") return "Project choices are unavailable.";
+    if (projectRead.state.value === "failed") return "We could not load the projects.";
 
-            if (reply.status === "ok") {
-                projects.value = reply.value;
-            } else {
-                projectRefusal.value = "Project choices are unavailable.";
-            }
-        },
-        (error: Error) => {
-            if (request === projectRequest && !(error instanceof LoaderCancelled)) {
-                projectRefusal.value = "We could not load the projects.";
-            }
-        },
-    );
+    return undefined;
 }
 
 function closeProjects(): void {
-    projectRequest++;
+    projectRead.close();
     isProjectsRequested.value = false;
     anchor.value?.focus();
 }

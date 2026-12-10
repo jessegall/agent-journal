@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
-use App\Http\Responses\PrivateResponseHeaderSet;
+use App\Http\Responses\PrivatePanelResponse;
 use Domain\Documents\Data\DocumentPanelInput;
 use Domain\Documents\Http\Loaders\DocumentPanelLoader;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +17,6 @@ final readonly class DocumentPanelController
     {
         $input = DocumentPanelInput::validateAndCreate(['recordKey' => $recordKey]);
 
-        return new JsonResponse(($this->panel)($input), headers: ['Cache-Control' => PrivateResponseHeaderSet::NOT_STORED]);
+        return PrivatePanelResponse::for(($this->panel)($input));
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Loaders;
 
-use App\Support\MarkdownText;
 use Domain\Documents\Contracts\Reports\ReportSource;
 use Domain\Documents\Data\ReportPanelData;
 use Domain\Documents\Data\ReportPanelInput;
@@ -18,13 +17,6 @@ final readonly class ReportPanelLoader
 
     public function __invoke(ReportPanelInput $input): ReportPanelData
     {
-        $report = $this->reports->show($input->number());
-
-        return ReportPanelData::from([
-            'number' => $report->number,
-            'title' => $report->title,
-            'filedAt' => $report->filedAt,
-            'bodyHtml' => MarkdownText::body($report->body)->toSafeHtml(),
-        ]);
+        return ReportPanelData::fromReportView($this->reports->show($input->number()));
     }
 }

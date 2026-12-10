@@ -7,7 +7,6 @@ import { declaredStyles } from "@shared/testing/driverStyles";
 // The pages visited, each as the last part of its address, and the chats started.
 const visited: string[] = [];
 const started: Array<Record<string, unknown>> = [];
-const loader = vi.hoisted(() => ({ load: vi.fn() }));
 
 vi.mock("@inertiajs/vue3", () => ({
     useProp: () => ({ value: { value: undefined } }),
@@ -21,16 +20,11 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-vi.mock("@shared/loaders", () => ({
-    chatFoldedChats: { replyKey: "foldedChats" },
-    load: loader.load,
-    LoaderCancelled: class extends Error {},
-}));
-
 // Each test's bar is taken down after it, so a New chat ask reaches only the bar of the test that sent it.
 enableAutoUnmount(afterEach);
 
 const { default: ChatTabs } = await import("./ChatTabs.vue");
+const { router } = await import("@inertiajs/vue3");
 const { useOpenChats } = await import("../../../composables/useOpenChats");
 const { requestNewChat } = await import("../../../composables/useChatBarRequests");
 
@@ -62,7 +56,6 @@ describe("ChatTabs", () => {
     beforeEach(() => {
         visited.length = 0;
         started.length = 0;
-        loader.load.mockReset();
         const store = useOpenChats("user-tabs");
         store.chats.agentIds = [];
         store.chats.recent = [];
@@ -183,9 +176,9 @@ describe("ChatTabs", () => {
         const store = useOpenChats("user-tabs");
         store.open("agent-1");
         store.close("agent-1", "Agent 1");
-        loader.load.mockResolvedValue({
-            status: "ok",
-            value: { agents: [agentWithChat("agent-1", "Agent 1", "working")] },
+        const folded = agentWithChat("agent-1", "Agent 1", "working");
+        vi.mocked(router.reload).mockImplementationOnce((options) => {
+            options?.onSuccess?.({ props: { "foldedChat_agent-1": folded } } as never);
         });
         const tabs = tabsFor("agent-2");
 
@@ -193,7 +186,10 @@ describe("ChatTabs", () => {
         await flushPromises();
         await tabs.get('[data-folded-chat="agent-1"]').trigger("click");
 
-        expect(loader.load).toHaveBeenCalledWith({ replyKey: "foldedChats" }, { agentIds: ["agent-1"] });
+        expect(router.reload).toHaveBeenCalledWith(expect.objectContaining({
+            only: ["foldedChat_agent-1"],
+            data: { foldedChats: ["agent-1"] },
+        }));
         expect(visited).toEqual(["inbox-agent-1"]);
     });
 

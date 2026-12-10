@@ -5,10 +5,6 @@ export type AgentToolCallDetailData = {
 readonly arguments: string,
 readonly reply: string,
 };
-export type AgentToolCallInput = {
-readonly agentId: string,
-readonly callId: string,
-};
 export type AgentToolCallListItemData = {
 readonly id: string,
 readonly tool: string,
@@ -20,9 +16,6 @@ readonly calledAt: string,
 export type AgentToolCallsData = {
 readonly agentName: string,
 readonly items: AgentToolCallListItemData[],
-};
-export type AgentToolCallsInput = {
-readonly agentId: string,
 };
 export type AppContextData = {
 installation?: InstallationData,
@@ -74,12 +67,6 @@ readonly current?: InstallationUpdateData,
 readonly isInvalid: boolean,
 };
 export type InstallationUpdateStep = 'building' | 'installing' | 'restarting' | 'done' | 'failed-building' | 'failed-installing' | 'failed-restarting';
-export type LoaderReplyData = {
-readonly token: string,
-readonly status: LoaderStatus,
-readonly value?: undefined | undefined,
-readonly errors?: Record<string, string>,
-};
 export type LoaderStatus = 'ok' | 'invalid' | 'unavailable';
 export type LoginInput = {
 readonly email: string,

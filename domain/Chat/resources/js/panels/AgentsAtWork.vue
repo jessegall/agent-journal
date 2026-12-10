@@ -4,10 +4,9 @@ import ListSkeleton from "@components/list/ListSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
-import { load, LoaderCancelled } from "@shared/loaders";
-import { chatSubagents } from "../chatLoaders";
+import { useOccurrence } from "@shared/usePanelVisit";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import AgentDetail from "../components/agentsAtWork/AgentDetail.vue";
 import AgentTreeItem from "../components/agentsAtWork/AgentTreeItem.vue";
 
@@ -18,30 +17,18 @@ import AgentTreeItem from "../components/agentsAtWork/AgentTreeItem.vue";
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
 
-const branch = ref<SubagentsData | null>(null);
-const isUnreadable = ref(false);
 const selectedChild = ref<SubagentData | null>(null);
-
-function read(): void {
-    load(chatSubagents, { agentId: props.recordKey }).then(
-        (reply) => {
-            if (reply.status === "ok") {
-                branch.value = reply.value;
-                isUnreadable.value = false;
-            } else {
-                isUnreadable.value = true;
-            }
-        },
-        (error: Error) => {
-            if (!(error instanceof LoaderCancelled)) isUnreadable.value = true;
-        },
-    );
-}
+const { value: occurrence, state, open: read } = useOccurrence<SubagentsData>(
+    "agentBranch",
+    "agentBranches",
+    () => props.recordKey,
+);
+const branch = computed(() => occurrence.value ?? null);
+const isUnreadable = computed(() => state.value === "unavailable" || state.value === "failed");
 
 watch(
     () => props.recordKey,
     () => {
-        branch.value = null;
         selectedChild.value = null;
         read();
     },

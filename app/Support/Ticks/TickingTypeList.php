@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Ticks;
 
 /**
- * The state type keys whose loaders are marked as ticking.
+ * The state type keys marked as ticking.
  */
 final readonly class TickingTypeList
 {

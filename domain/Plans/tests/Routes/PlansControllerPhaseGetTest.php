@@ -35,7 +35,7 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
                 ->has('layout.items', 1)
                 ->where('target.title', 'Design')
                 ->where('target.totalTasks', 0)
-                ->has('phaseTasks.phase'.$call->parameters['phase'].'.records', 0)
+                ->has('phaseTasks_'.$call->parameters['phase'].'.records', 0)
                 ->missing('target.checkReceipt')
                 ->missing('tab')
                 ->etc());
@@ -46,7 +46,7 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
         $call = $this->arrangedCall();
         $this->journal->installProfiles();
         $number = $call->parameters['phase'];
-        $path = 'phaseTasks.phase'.$number;
+        $path = 'phaseTasks_'.$number;
         $address = route($this->entry()->name, [
             ...$call->parameters,
             'phase_'.$number.'_after' => 50,

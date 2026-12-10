@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,4 +21,14 @@ final class ReportPanelData extends Data
         public readonly CarbonImmutable $filedAt,
         public readonly string $bodyHtml,
     ) {}
+
+    public static function fromReportView(ReportView $view): self
+    {
+        return self::from([
+            'number' => $view->number,
+            'title' => $view->title,
+            'filedAt' => $view->filedAt,
+            'bodyHtml' => MarkdownText::body($view->body)->toSafeHtml(),
+        ]);
+    }
 }

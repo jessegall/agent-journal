@@ -2,21 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http\Loaders;
+namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\AgentCatalogue;
-use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 
 /**
  * The projects one agent is given and those the owner can give it, read when its Projects dialog opens; only the owner
  * reads them, and only of an agent the owner can see.
  */
-final readonly class AgentProjectsLoader
+final readonly class AgentProjectsRead
 {
     public function __construct(
 
@@ -25,10 +24,10 @@ final readonly class AgentProjectsLoader
 
     ) {}
 
-    public function __invoke(AgentInput $input): AgentProjectsData
+    public function of(string $agentId): AgentProjectsData
     {
-        $this->agents->visibleAgent($input->agentId);
-        $agent = AgentResolver::one($input->agentId)->resolve();
+        $this->agents->visibleAgent($agentId);
+        $agent = AgentResolver::one($agentId)->resolve();
         $session = $agent->latestSession;
         $folderId = $session?->host_machine_folder_id;
         $assigned = $agent->projectRecords;

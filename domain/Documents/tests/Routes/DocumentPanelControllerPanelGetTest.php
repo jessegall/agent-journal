@@ -27,6 +27,13 @@ final class DocumentPanelControllerPanelGetTest extends RouteEntryTestCase
             ->assertHeader('Cache-Control', PrivateResponseHeaderSet::NOT_STORED);
     }
 
+    public function test_a_record_the_viewer_cannot_read_is_refused(): void
+    {
+        $call = $this->arrangedCall();
+
+        $this->send($call->parameters(['recordKey' => '999999']), Caller::User)->assertNotFound();
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);

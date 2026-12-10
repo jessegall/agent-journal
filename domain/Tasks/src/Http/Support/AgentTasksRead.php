@@ -2,21 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Http\Loaders;
+namespace Domain\Tasks\Http\Support;
 
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
 use Domain\Tasks\Contracts\TaskSource;
-use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Dtos\TaskListSelection;
-use Domain\Tasks\Http\Support\TaskListPage;
 use Domain\Tasks\Http\View\TaskListView;
 
 /**
  * The first page of the tasks an agent holds, read when a subagent's Tasks tab opens; an agent the viewer cannot see
  * has none to read.
  */
-final readonly class AgentTasksLoader
+final readonly class AgentTasksRead
 {
     public function __construct(
 
@@ -25,9 +23,9 @@ final readonly class AgentTasksLoader
 
     ) {}
 
-    public function __invoke(AgentTasksInput $input): TaskListView
+    public function of(string $agentId): TaskListView
     {
-        $agent = AgentResolver::one($input->agentId)->resolve();
+        $agent = AgentResolver::one($agentId)->resolve();
         $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskListSelection());
 
         return $this->views->of($held);
