@@ -18,10 +18,10 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard

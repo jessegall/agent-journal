@@ -14,10 +14,10 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Documents\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * The Report records a caller may read: every method reads within them. Its own makers go here; the standard

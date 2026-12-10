@@ -14,11 +14,11 @@ use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Comments\Dtos\Support\CommentCursor;
 use Domain\Comments\Models\Comment;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use Domain\Comments\Dtos\Support\CommentCursor;
 
 /**
  * The Comment records a caller may read: every method reads within them. Its own makers go here; the standard
