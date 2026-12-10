@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\ReadScriptDraft;
 
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
@@ -22,7 +21,7 @@ final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, 'profile')]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
@@ -33,7 +32,7 @@ final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        $profile = $this->profile->resolve();
+        $profile = $this->profile->scriptsEditableBy($command->profile, $command->actor)->resolve();
         $draft = WorkingDraftResolver::of($profile->key)->resolve();
 
         $source = $draft->workingSource();

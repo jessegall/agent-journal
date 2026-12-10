@@ -7,7 +7,6 @@ namespace Domain\Tasks\Commands\AddTaskDependency;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Support\Resolver\Attributes\Bind;
 use Domain\Tasks\Commands\Support\GuardsTaskDependencies;
 use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -31,7 +30,6 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('dependentTaskId')]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -68,7 +66,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
     private function assertDistinctTasks(string $dependentTaskId, string $prerequisiteTaskId): void
     {
         if ($this->namesSameTask($dependentTaskId, $prerequisiteTaskId)) {
-            throw TaskDependencyRefused::onItself($this->task->resolve()->number);
+            throw TaskDependencyRefused::onItself($this->task->byId($dependentTaskId->dependentTaskId)->resolve()->number);
         }
     }
 

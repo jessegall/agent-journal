@@ -14,10 +14,8 @@ use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -43,7 +41,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('id'), Lock, Scoped(TurnDispatchResolver::HELD_BY)]
+        #[Optional, Lock]
         private TurnDispatchResolver $dispatch,
 
     ) {}
@@ -53,7 +51,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
-        $found = $this->dispatch->resolve();
+        $found = $this->dispatch->heldBy($command->claim)->byId($command->id)->resolve();
 
         if ($found->isEmpty()) {
             return false;

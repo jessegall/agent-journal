@@ -9,7 +9,6 @@ use App\Resolvers\Skills\SkillResolver;
 use App\Skills\ConditionTree;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -24,7 +23,7 @@ final readonly class AppendSkillRevisionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -35,7 +34,7 @@ final readonly class AppendSkillRevisionHandler implements CommandHandler
 
     public function handle(AppendSkillRevisionCommand $command): SkillRevision
     {
-        $skill = $this->skill->resolve();
+        $skill = $this->skill->byId($command->skillId)->resolve();
 
         $draft = $command->draft;
 

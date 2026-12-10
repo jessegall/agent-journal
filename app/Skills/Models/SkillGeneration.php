@@ -7,6 +7,7 @@ namespace App\Skills\Models;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -164,7 +165,7 @@ final class SkillGeneration extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function inState(Builder $query, GenerationStatus $status): void
     {
         $query->where('status', $status->value);

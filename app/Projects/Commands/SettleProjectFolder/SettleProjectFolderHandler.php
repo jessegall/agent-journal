@@ -8,7 +8,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
@@ -20,7 +19,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('receipt.folderId'), Lock]
+        #[Lock]
         private ProjectFolderResolver $folder,
 
     ) {}
@@ -29,7 +28,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
     {
         $receipt = $command->receipt;
 
-        $folder = $this->folder->resolve();
+        $folder = $this->folder->byId($command->receipt->folderId)->resolve();
 
         if ($this->hasNoReadableFolder($receipt)) {
             $folder->fail($receipt->operationId, $receipt->generation, $receipt->diagnostic ?? 'direct_read_refused');

@@ -10,7 +10,6 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use PhpOption\Option;
@@ -27,7 +26,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -38,7 +37,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
 
     public function handle(RecordReplyDeliveryCommand $command): void
     {
-        $message = $this->inbox->resolve()->getMessage($command->messageId);
+        $message = $this->inbox->byId($command->inboxId)->resolve()->getMessage($command->messageId);
 
         $reader = $command->reader;
 

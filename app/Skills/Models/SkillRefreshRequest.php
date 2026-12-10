@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -104,7 +105,7 @@ final class SkillRefreshRequest extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function pendingBatch(Builder $query): void
     {
         $query->pending()->limit(self::MOST_REQUESTS);

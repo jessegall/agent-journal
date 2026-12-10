@@ -7,7 +7,6 @@ namespace Domain\Questions\Commands\ReadQuestion;
 use App\Actors\ActorReference;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Contracts\QuestionTargetHandler;
@@ -29,7 +28,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('answerNotice'), Scoped(QuestionResolver::INVOLVING)]
+        #[Lock, Load('answerNotice')]
         private QuestionResolver $question,
 
     ) {}
@@ -41,7 +40,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
     {
         $reader = $command->actor();
 
-        $question = $this->question->resolve();
+        $question = $this->question->byId($command->questionId)->involving($command->actor)->resolve();
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
         $notice = $question->notice;

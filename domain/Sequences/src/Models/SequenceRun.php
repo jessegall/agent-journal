@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\ActorScope;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
@@ -337,7 +338,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function followedByOrUnassigned(Builder $query, ActorReference $actor): void
     {
         $query->withoutGlobalScope(ActorScope::class)->where(static fn (Builder $runs) => $runs

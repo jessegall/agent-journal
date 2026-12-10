@@ -8,16 +8,13 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Atomic;
 use App\Models\Support\JournalModel;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
@@ -38,10 +35,10 @@ final readonly class SaveProfileDraftHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('actor.id'), Lock, Load('currentScriptEditorBinding')]
+        #[Lock, Load('currentScriptEditorBinding')]
         private ScriptEditorResolver $editor,
 
-        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
+        #[Lock, Load('currentRevision')]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
@@ -57,7 +54,7 @@ final readonly class SaveProfileDraftHandler extends ProfileCommandHandler
     {
         yield new OpenProfileDraftsCommand([$command->profile->key]);
 
-        $draft = $this->draft->resolve();
+        $draft = $this->draft->ofProfile($command->profile)->resolve();
 
         $this->assertUnchanged($draft, $command);
 
@@ -78,7 +75,7 @@ final readonly class SaveProfileDraftHandler extends ProfileCommandHandler
     private function consumeBoundSave(SaveProfileDraftCommand $command): void
     {
         $version = $command->expectedWorkingVersion ?? throw ScriptEditorRefused::savePermissionExpired();
-        $binding = $this->editor->resolve()->currentScriptEditorBinding;
+        $binding = $this->editor->byId($command->actor->id)->resolve()->currentScriptEditorBinding;
 
         if ($this->hasUnrelatedEditor($binding, $command)) {
             throw ScriptEditorRefused::notBound();

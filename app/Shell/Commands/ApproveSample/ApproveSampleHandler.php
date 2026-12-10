@@ -18,7 +18,6 @@ use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Syntax\TreeParser;
@@ -39,7 +38,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('shellRequestId'), Lock, Load('project')]
+        #[Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
@@ -61,7 +60,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): EvidencePermit
     {
-        $request = $this->request->resolve();
+        $request = $this->request->byId($command->shellRequestId)->resolve();
 
         if ($this->hasChangedSource($command, $request)) {
             throw SampleRefused::otherCommand($request->id);

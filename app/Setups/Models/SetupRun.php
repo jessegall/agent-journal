@@ -6,6 +6,7 @@ namespace App\Setups\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -295,7 +296,7 @@ final class SetupRun extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function openInSetupOrder(Builder $query): void
     {
         $query->stillOpen()->inSetupOrder()->limit(self::MOST_SETUPS);

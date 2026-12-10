@@ -12,7 +12,6 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -32,7 +31,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -44,7 +43,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
      */
     public function handle(GiveProjectToAgentCommand $command): Generator
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->agentId)->resolve();
 
         $agentId = $agent->id;
         $projects = $agent->project_set->withProject($command->projectId, $command->mode);

@@ -11,7 +11,6 @@ use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -29,7 +28,7 @@ final readonly class OpenSignInAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(SignInAttemptResolver::LIVE_OF_DRIVER)]
+        #[Many]
         private SignInAttemptResolver $attempts,
 
         // ----------[ Dependencies ]----------
@@ -103,7 +102,7 @@ final readonly class OpenSignInAttemptHandler implements CommandHandler
         $method = $command->method;
         $accountId = $command->accountId;
 
-        $attempts = $this->attempts->resolve();
+        $attempts = $this->attempts->liveOfDriver($command->driver)->resolve();
         $same = $attempts->first(static fn (SignInAttempt $attempt) => $attempt->isSameSignIn($method, $accountId));
 
         return Option::fromValue($same);

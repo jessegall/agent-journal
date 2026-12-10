@@ -8,7 +8,6 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
@@ -16,7 +15,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Generator;
 
 #[Atomic]
@@ -36,10 +34,10 @@ final readonly class SaveScriptRevisionHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, 'profile')]
+        #[Lock]
         private ProfileResolver $profile,
 
-        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
+        #[Lock, Load('currentRevision')]
         private ProfileDraftResolver $draft,
 
     ) {}
@@ -49,11 +47,11 @@ final readonly class SaveScriptRevisionHandler extends ProfileCommandHandler
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
-        $profileKey = $this->profile->resolve()->key;
+        $profileKey = $this->profile->scriptsEditableBy($command->profile, $command->actor)->resolve()->key;
 
         yield new OpenProfileDraftsCommand([$profileKey->key]);
 
-        $draft = $this->draft->resolve();
+        $draft = $this->draft->ofProfile($command->profile)->resolve();
 
         $workingVersion = $command->workingVersion;
 

@@ -9,7 +9,6 @@ use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Concerns\RecordsSessionOrigins;
 use Domain\Documents\Exceptions\UploadLimitReached;
@@ -35,7 +34,7 @@ final readonly class BeginUploadHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(TextUploadResolver::IN_PROGRESS)]
+        #[Many, Lock]
         private TextUploadResolver $uploads,
 
         // ----------[ Dependencies ]----------
@@ -51,7 +50,7 @@ final readonly class BeginUploadHandler extends DocumentCommandHandler
      */
     public function handle(BeginUploadCommand $command): Generator
     {
-        $uploads = $this->uploads->resolve();
+        $uploads = $this->uploads->inProgress()->resolve();
 
         if ($uploads->count() >= self::ACTIVE_UPLOAD_LIMIT) {
             throw UploadLimitReached::forSession();

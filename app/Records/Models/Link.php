@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\Identifiable;
@@ -324,7 +325,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function betweenKeys(Builder $query, RecordIdentity $first, RecordIdentity $second): void
     {
         $query
@@ -339,7 +340,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     /** @param Builder<self> $query
      * @param  array<string, Model>  $records
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function betweenRecords(Builder $query, array $records): void
     {
         $groups = self::groupEndpoints($records);
@@ -349,7 +350,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     /** @param Builder<self> $query
      * @param  array<string, Model>  $records
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function touchingRecords(Builder $query, array $records): void
     {
         $groups = self::groupEndpoints($records);

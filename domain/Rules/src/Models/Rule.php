@@ -7,6 +7,7 @@ namespace Domain\Rules\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -257,7 +258,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listedBy(Builder $query, RuleListQuery $list): void
     {
         $query->matching($list->search)->inStatuses($list->statuses)->orderByDesc('id');
@@ -293,7 +294,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function awaitingReview(Builder $query): void
     {
         $query->where('status', RuleStatus::Proposed->value);
@@ -302,7 +303,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function active(Builder $query): void
     {
         $query->where('status', RuleStatus::Active->value);

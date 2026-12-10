@@ -32,7 +32,6 @@ use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -57,7 +56,7 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('project', 'shellRequest')]
+        #[Lock, Load('project', 'shellRequest')]
         private RuleProposalResolver $proposal,
 
         // ----------[ Dependencies ]----------
@@ -78,7 +77,7 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
      */
     public function handle(ApproveRuleProposalCommand $command): Generator
     {
-        $proposal = $this->proposal->resolve();
+        $proposal = $this->proposal->byId($command->proposalId)->resolve();
 
         $approval = $command->approval;
 

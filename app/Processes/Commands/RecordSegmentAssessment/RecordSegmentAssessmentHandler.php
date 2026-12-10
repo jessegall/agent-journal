@@ -27,9 +27,7 @@ use App\Processes\ReaderReplay;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -54,7 +52,7 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -72,7 +70,7 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
      */
     public function handle(RecordSegmentAssessmentCommand $command): Generator
     {
-        $segment = $this->run->resolve()->getSegmentRun($command->segmentRunId);
+        $segment = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve()->getSegmentRun($command->segmentRunId);
         $pairs = $this->approvedPairOf($segment);
 
         if ($this->hasNoPair($pairs)) {

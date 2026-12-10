@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\SettlePlanReview;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Plan;
@@ -22,14 +21,14 @@ final readonly class SettlePlanReviewHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private PlanResolver $plan,
 
     ) {}
 
     public function handle(SettlePlanReviewCommand $command): void
     {
-        $plan = $this->plan->resolve();
+        $plan = $this->plan->byId($command->planId)->resolve();
 
         $plan->settleReview($command->editionId, $command->decision);
     }

@@ -16,7 +16,6 @@ use App\Shell\Commands\AnswerShellRequest\AnswerShellRequestCommand;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use Generator;
@@ -39,10 +38,10 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private ProjectResolver $project,
 
-        #[Optional, Bind('repliedShellRequestId'), Lock]
+        #[Optional, Lock]
         private ShellRequestResolver $request,
 
     ) {}
@@ -54,7 +53,7 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
      */
     public function handle(OpenRuleProposalCommand $command): Generator
     {
-        $project = $this->project->resolve();
+        $project = $this->project->byId($command->projectId)->resolve();
 
         $existing = $this->existingProposal($command, $project);
         $proposal = $existing->getOrCall(fn (): RuleProposal => $this->newProposal($command, $project));
@@ -65,7 +64,7 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
             $proposal->refresh();
         }
 
-        $replied = $this->request->resolve();
+        $replied = $this->request->byId($command->repliedShellRequestId)->resolve();
 
         if ($this->isReplyWithoutProposal($existing, $replied)) {
             yield new AnswerShellRequestCommand($replied->get()->id, $proposal->id);
@@ -94,7 +93,7 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
 
     private function newProposal(OpenRuleProposalCommand $command, Project $project): RuleProposal
     {
-        $replied = $this->request->resolve()->getOrElse(null);
+        $replied = $this->request->byId($command->repliedShellRequestId)->resolve()->getOrElse(null);
 
         return $project->createRuleProposal($command->author, $command->requestId, $command->proposed, $replied);
     }

@@ -13,6 +13,7 @@ use App\Accounts\Resources\SignInAttemptResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
@@ -295,7 +296,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function unwatched(Builder $query, int $limit): void
     {
         $before = CarbonImmutable::now()->subMinute();
@@ -306,7 +307,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function liveOfDriver(Builder $query, DriverKey $driver): void
     {
         $query->live()->where('driver', $driver->key)->newestFirst();

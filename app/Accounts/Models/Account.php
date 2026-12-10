@@ -18,6 +18,7 @@ use App\Accounts\Resources\AccountResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
@@ -182,7 +183,7 @@ final class Account extends JournalModel implements EventSource, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function byLabel(Builder $query): void
     {
         $query->orderBy('label');
@@ -191,7 +192,7 @@ final class Account extends JournalModel implements EventSource, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofDriver(Builder $query, DriverKey $driver): void
     {
         $query->where('driver', $driver->key);
@@ -202,7 +203,7 @@ final class Account extends JournalModel implements EventSource, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofDriverAcrossOwners(Builder $query, string $driver): void
     {
         $query->withoutGlobalScope(AccountOwnerScope::class)->where('driver', $driver);
@@ -213,7 +214,7 @@ final class Account extends JournalModel implements EventSource, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofDriverOfAccount(Builder $query, string $accountId): void
     {
         $query->whereIn('driver', $query->newModelInstance()->newQuery()->whereKey($accountId)->select('driver'));
@@ -222,7 +223,7 @@ final class Account extends JournalModel implements EventSource, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function signedInBy(Builder $query, SignInMethod $method): void
     {
         $query->where('sign_in_method', $method->value);
@@ -231,7 +232,7 @@ final class Account extends JournalModel implements EventSource, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function labelled(Builder $query, string $label): void
     {
         $query->where('label', $label);

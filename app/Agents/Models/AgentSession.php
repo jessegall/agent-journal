@@ -16,6 +16,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Mcp\Models\RetainedPage;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
@@ -751,7 +752,7 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * Sessions whose kept driver runs a generation.
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withRunningDriver(Builder $query): void
     {
         $query->whereHas('driver', static fn (Builder $driver) => $driver->running());
@@ -771,7 +772,7 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function havingUnwatchedTurns(Builder $query): void
     {
         $query->has('unwatchedTurns');
@@ -791,7 +792,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function departingBatch(Builder $query): void
     {
         $query->running()->departing()->limit(self::MOST_DEPARTING);
@@ -802,7 +803,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function idleDriverBatch(Builder $query): void
     {
         $query->whereHas('driver', static fn (Builder $driver) => $driver->idleDue())->limit(self::MOST_IDLE_DRIVERS);
@@ -814,7 +815,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function stoppingDriverBatch(Builder $query): void
     {
         $query->whereHas('driver', static fn (Builder $driver) => $driver->removalDue())
@@ -825,7 +826,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofAccounts(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -876,7 +877,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function holdingProject(Builder $query, string $projectId): void
     {
         $query->whereHas('projects', fn (Builder $projects) => $projects->holding($projectId));
@@ -885,7 +886,7 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withTakenTurns(Builder $query): void
     {
         $query->has('turns');
@@ -894,7 +895,7 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function staying(Builder $query): void
     {
         $query->where('status', SessionStatus::Active)->whereNull('departure_requested_at');
@@ -914,7 +915,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function holdingPassedUncertifiedStops(Builder $query): void
     {
         $query->whereHas('passedUncertifiedStopVerifications')->limit(StopVerification::CERTIFICATION_BATCH_LIMIT);
@@ -934,7 +935,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function liveForAgent(Builder $query, string $agentId): void
     {
         $query->runningFor($agentId)->newestFirst()->limit(1);
@@ -945,7 +946,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function runningFor(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId)->running();
@@ -978,7 +979,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function runningInInbox(Builder $query, string $inboxId): void
     {
         $query->running()->whereHas('agent', static fn (Builder $agent) => $agent->activeMemberOfInbox($inboxId));
@@ -989,7 +990,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function countingTurnsSince(Builder $query, CarbonImmutable $moment): void
     {
         $query->whereHas('turns', static fn (Builder $turns) => $turns->createdSince($moment))
@@ -1001,7 +1002,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function failedRecentFirst(Builder $query): void
     {
         $query->running()->whereNotNull('turn_failure')->orderByDesc('updated_at')->orderByDesc('id');
@@ -1012,7 +1013,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function running(Builder $query): void
     {
         $query->whereIn('status', array_map(fn (SessionStatus $status) => $status->value, SessionStatus::running()));
@@ -1048,7 +1049,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofInboxMembers(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -1087,7 +1088,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function revocationBatch(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->running()->fromStartRevision($key, $revision)->limit(self::REVOCATION_BATCH);
@@ -1110,7 +1111,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
@@ -1121,7 +1122,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function historyOf(Builder $query, string $agentId): void
     {
         $query->ofAgent($agentId)->newestFirst()->limit(self::HISTORY_MAXIMUM);
@@ -1221,7 +1222,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withSessionTokenDigest(Builder $query, string $digest): void
     {
         $query->whereHas('sessionToken', fn (Builder $sessionToken) => $sessionToken->where('token_hash', $digest));

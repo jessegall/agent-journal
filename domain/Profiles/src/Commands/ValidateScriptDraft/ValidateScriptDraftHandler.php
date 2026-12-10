@@ -7,7 +7,6 @@ namespace Domain\Profiles\Commands\ValidateScriptDraft;
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
@@ -15,7 +14,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Profiles\Support\ProfileDraftValidator;
 use Generator;
 
@@ -31,10 +29,10 @@ final readonly class ValidateScriptDraftHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
+        #[Lock, Load('currentRevision')]
         private ProfileDraftResolver $draft,
 
-        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, 'profile')]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
@@ -48,13 +46,13 @@ final readonly class ValidateScriptDraftHandler extends ProfileCommandHandler
      */
     public function handle(ValidateScriptDraftCommand $command): Generator
     {
-        $profile = $this->profile->resolve();
+        $profile = $this->profile->scriptsEditableBy($command->profile, $command->actor)->resolve();
 
         $profileKey = $profile->key->key;
 
         yield new OpenProfileDraftsCommand([$profileKey]);
 
-        $draft = $this->draft->resolve();
+        $draft = $this->draft->ofProfile($command->profile)->resolve();
 
         $draft->assertWorkingVersion($command->workingVersion);
 

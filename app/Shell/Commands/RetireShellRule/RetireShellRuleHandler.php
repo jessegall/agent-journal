@@ -11,7 +11,6 @@ use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Shell\Events\RuleRetired;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -26,7 +25,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('classificationRuleId'), Lock]
+        #[Lock]
         private ClassificationRuleResolver $rule,
 
     ) {}
@@ -38,7 +37,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
      */
     public function handle(RetireShellRuleCommand $command): Generator
     {
-        $rule = $this->rule->resolve();
+        $rule = $this->rule->byId($command->classificationRuleId)->resolve();
 
         $reason = $command->reason;
 

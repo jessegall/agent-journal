@@ -6,9 +6,7 @@ namespace Domain\Integrations\Commands\FinishGithubClone;
 
 use App\Bus\Attributes\Atomic;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
@@ -26,7 +24,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(GithubImportResolver::ACROSS_ACTORS)]
+        #[Lock]
         private GithubImportResolver $import,
 
     ) {}
@@ -38,7 +36,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
      */
     public function handle(FinishGithubCloneCommand $command): Generator
     {
-        $import = $this->import->resolve();
+        $import = $this->import->acrossActors()->byId($command->importId)->resolve();
 
         $import->finish();
 

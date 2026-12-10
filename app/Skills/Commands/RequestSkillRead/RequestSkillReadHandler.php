@@ -13,7 +13,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Events\SkillReadRequested;
 use App\Skills\Exceptions\SkillReadRefused;
-use App\Support\Resolver\Attributes\Bind;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Str;
@@ -30,7 +29,6 @@ final readonly class RequestSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AgentSessionResolver $session,
 
     ) {}
@@ -42,7 +40,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      */
     public function handle(RequestSkillReadCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $keys = $command->skillKeys;
 

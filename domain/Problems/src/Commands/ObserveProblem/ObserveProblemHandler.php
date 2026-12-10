@@ -6,11 +6,9 @@ namespace Domain\Problems\Commands\ObserveProblem;
 
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
-use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use PhpOption\Option;
 
 /**
@@ -25,7 +23,7 @@ final readonly class ObserveProblemHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(new ProblemSubjectScope())]
+        #[Optional, Lock]
         private ProblemResolver $problem,
 
     ) {}
@@ -34,7 +32,7 @@ final readonly class ObserveProblemHandler extends ProblemCommandHandler
     {
         $observation = $command->observation();
 
-        $active = $this->problem->resolve();
+        $active = $this->problem->activeFor($command->subject)->resolve();
 
         $problem = $active->getOrCall(static fn () => Problem::create($observation));
 

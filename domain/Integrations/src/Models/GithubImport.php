@@ -6,6 +6,7 @@ namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -218,7 +219,7 @@ final class GithubImport extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
@@ -227,7 +228,7 @@ final class GithubImport extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofRepository(Builder $query, string $repositoryId): void
     {
         $query->where('repository_id', $repositoryId);
@@ -250,7 +251,7 @@ final class GithubImport extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function anyCloningWith(Builder $query, string $credentialDigest): void
     {
         $query->acrossActors()->cloningWith($credentialDigest);

@@ -11,10 +11,8 @@ use App\Sessions\Commands\FinishTurnDispatch\FinishTurnDispatchCommand;
 use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -37,7 +35,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('id'), Lock, Scoped(TurnDispatchResolver::HELD_BY)]
+        #[Optional, Lock]
         private TurnDispatchResolver $dispatch,
 
     ) {}
@@ -47,7 +45,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
      */
     public function handle(SettleTurnDispatchCommand $command): Generator
     {
-        $found = $this->dispatch->resolve();
+        $found = $this->dispatch->heldBy($command->claim)->byId($command->id)->resolve();
 
         if ($found->isEmpty()) {
             return;

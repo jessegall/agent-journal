@@ -10,7 +10,6 @@ use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -26,7 +25,7 @@ final readonly class QueueWorktreeRemovalsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('removingWorktrees'), Scoped(ProjectResolver::HOLDING_REMOVING_WORKTREES)]
+        #[Many, Load('removingWorktrees')]
         private ProjectResolver $projects,
 
     ) {}
@@ -36,7 +35,7 @@ final readonly class QueueWorktreeRemovalsHandler implements CommandHandler
      */
     public function handle(QueueWorktreeRemovalsCommand $command): Generator
     {
-        foreach ($this->projects->resolve() as $project) {
+        foreach ($this->projects->holdingRemovingWorktrees()->resolve() as $project) {
             foreach ($project->removingWorktrees as $tree) {
                 yield new RemoveProjectCheckout($tree->project_id, $tree->id, $tree->operation_id);
             }

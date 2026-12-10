@@ -23,7 +23,6 @@ use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -39,7 +38,6 @@ final readonly class CreateSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(SkillResolver::WITH_KEY, 'skillKey')]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -112,7 +110,7 @@ final readonly class CreateSkillHandler implements CommandHandler
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
         }
 
-        if ($this->skill->exists()) {
+        if ($this->skill->withKey($key->skillKey)->exists()) {
             throw SkillKeyTaken::for($key->key);
         }
     }

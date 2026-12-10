@@ -7,7 +7,6 @@ namespace App\Agents\Commands\RecordAgentStopped;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class RecordAgentStoppedHandler implements CommandHandler
@@ -19,7 +18,7 @@ final readonly class RecordAgentStoppedHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('stack.agentId'), Lock]
+        #[Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -28,7 +27,7 @@ final readonly class RecordAgentStoppedHandler implements CommandHandler
     {
         $turnId = $command->turnId;
 
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->stack->agentId)->resolve();
 
         if ($agent->hasAgentStop($turnId)) {
             return;

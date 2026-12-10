@@ -9,9 +9,7 @@ use App\Http\Events\NotificationsInvalidated;
 use App\Messages\Events\NotificationsChanged;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -29,7 +27,7 @@ final readonly class BroadcastNotificationChange implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind, Scoped(NotificationScopeResolver::OF_USERS)]
+        #[Optional]
         private NotificationScopeResolver $scope,
 
     ) {}
@@ -39,7 +37,7 @@ final readonly class BroadcastNotificationChange implements Listener
      */
     public function handle(NotificationsChanged $fact): Generator
     {
-        $scope = $this->scope->resolve();
+        $scope = $this->scope->ofUsers()->byId($fact->scopeId)->resolve();
 
         if ($scope->isDefined()) {
             yield new NotificationsInvalidated([$scope->get()->recipient_id]);

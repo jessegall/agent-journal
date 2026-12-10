@@ -7,7 +7,6 @@ namespace App\Sessions\Commands\RecordTurnThinking;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -24,14 +23,14 @@ final readonly class RecordTurnThinkingHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('driver')]
+        #[Lock, Load('driver')]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(RecordTurnThinkingCommand $command): void
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $runsTheTurn = $session->driverRunning($command->generation, $command->turnId)->isDefined();
         $turn = $session->turnOf($command->turnId);

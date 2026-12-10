@@ -10,7 +10,6 @@ use App\Sessions\Contracts\CurrentSession;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Concerns\RecordsSessionOrigins;
 use Domain\Documents\Data\DraftReference;
@@ -18,7 +17,6 @@ use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\RequestEditor;
 use Generator;
 use PhpOption\Option;
@@ -40,10 +38,10 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision', 'draft'), Scoped(new DocumentReferenceScope('documentNumber'))]
+        #[Lock, Load('currentRevision', 'draft')]
         private DocumentResolver $document,
 
-        #[Optional, Scoped(DocumentResolver::WITH_DRAFT_HELD_BY, 'actor', reset: true)]
+        #[Optional]
         private DocumentResolver $held,
 
         // ----------[ Dependencies ]----------
@@ -58,7 +56,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
      */
     public function handle(OpenDocumentCommand $command): Generator
     {
-        $document = $this->document->resolve();
+        $document = $this->document->withReference($command->documentNumber)->resolve();
 
         $expectedRevision = $command->expectedRevision;
 
@@ -75,7 +73,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             return $this->rejoined($open->get(), $document);
         }
 
-        $heldElsewhere = $this->held->resolve();
+        $heldElsewhere = $this->held->withDraftHeldBy($command->actor)->resolve();
 
         if ($heldElsewhere->isDefined()) {
             throw DraftHeld::elsewhere($heldElsewhere->get()->number);

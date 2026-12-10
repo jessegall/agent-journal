@@ -7,7 +7,6 @@ namespace Domain\Documents\Commands\CloseReport;
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\AddRecordSettlement\AddRecordSettlementCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
@@ -27,7 +26,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('lastSettlement'), Scoped(ReportResolver::WITH_REFERENCE, 'report')]
+        #[Lock, Load('lastSettlement')]
         private ReportResolver $report,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +40,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
      */
     public function handle(CloseReportCommand $command): Generator
     {
-        $report = $this->report->resolve();
+        $report = $this->report->withReference($command->report)->resolve();
 
         $reason = trim($command->reason);
         $last = Option::fromValue($report->lastSettlement);

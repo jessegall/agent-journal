@@ -11,7 +11,6 @@ use App\Bus\Results\AfterCommit;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -29,7 +28,7 @@ final readonly class DeliverDueFactsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(PendingFactDeliveryResolver::DUE_BATCH)]
+        #[Many]
         private PendingFactDeliveryResolver $deliveries,
 
     ) {}
@@ -39,7 +38,7 @@ final readonly class DeliverDueFactsHandler implements CommandHandler
      */
     public function handle(DeliverDueFactsCommand $command): Generator
     {
-        $deliveries = $this->deliveries->resolve();
+        $deliveries = $this->deliveries->dueBatch($command->limit)->resolve();
 
         if ($deliveries->isEmpty()) {
             return;

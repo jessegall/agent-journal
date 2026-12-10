@@ -8,7 +8,6 @@ use App\Models\Support\JournalModel;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -33,11 +32,10 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(ProfileResolver::WITH_KEY, 'profile')]
+        #[Lock]
         private ProfileResolver $profile,
 
         #[Optional, Lock, Load('currentScriptEditorBinding')]
-        #[Scoped(ScriptEditorResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
         private ScriptEditorResolver $editor,
 
         // ----------[ Dependencies ]----------
@@ -48,7 +46,7 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
 
     public function handle(RemoveScriptEditorCommand $command): void
     {
-        $profile = $this->profile->resolve();
+        $profile = $this->profile->withKey($command->profile)->resolve();
 
         $binding = $this->boundEditorAt($profile, $command);
 
@@ -62,7 +60,7 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
      */
     private function boundEditorAt(Profile $profile, RemoveScriptEditorCommand $command): ScriptEditorBinding
     {
-        $agent = $this->editor->resolve()->getOrElse(null);
+        $agent = $this->editor->editingScript($profile->profile->key, $profile->actor->id)->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
         if ($this->hasUnrelatedEditor($binding, $profile, $command)) {

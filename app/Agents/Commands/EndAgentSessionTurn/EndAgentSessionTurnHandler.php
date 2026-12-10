@@ -7,7 +7,6 @@ namespace App\Agents\Commands\EndAgentSessionTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -22,14 +21,14 @@ final readonly class EndAgentSessionTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('agentSessionId'), Lock]
+        #[Lock]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(EndAgentSessionTurnCommand $command): void
     {
-        $agentSession = $this->session->resolve();
+        $agentSession = $this->session->byId($command->agentSessionId)->resolve();
 
         $agentSession->endTurn($command->isClean);
     }

@@ -17,7 +17,6 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Reads\Contracts\ReadMeter;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
@@ -32,7 +31,7 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private ShareResolver $share,
 
         // ----------[ Dependencies ]----------
@@ -55,7 +54,7 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 
         $this->assertLiveSlotFree();
 
-        $proposal = $this->share->resolve();
+        $proposal = $this->share->byId($command->shareId)->resolve();
 
         if (! $proposal->isProposedNow()) {
             throw ShareProposalUnavailable::for($proposalId);

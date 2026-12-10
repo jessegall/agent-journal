@@ -16,7 +16,6 @@ use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\SessionSkillService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use PhpOption\Option;
@@ -33,7 +32,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -49,7 +48,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
      */
     public function handle(ClaimTurnStartCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 

@@ -12,9 +12,7 @@ use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceipts
 use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -28,7 +26,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
@@ -38,7 +36,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
      */
     public function handle(RevokeRunOutcomeAccessCommand $command): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
 
         $outcome_user_id = $run->outcome_user_id;
 

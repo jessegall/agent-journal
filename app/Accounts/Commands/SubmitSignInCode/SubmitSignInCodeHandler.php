@@ -19,7 +19,6 @@ use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use Illuminate\Container\Attributes\Config;
@@ -37,7 +36,7 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------
@@ -69,6 +68,6 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
 
     private function submit(string $code): SignInStep
     {
-        return $this->submitSignIn($this->attempt->resolve(), $code);
+        return $this->submitSignIn($this->attempt->byId($code->attemptId)->resolve(), $code);
     }
 }

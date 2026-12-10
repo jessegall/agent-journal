@@ -9,7 +9,6 @@ use App\Notifications\Jobs\ContinueMarkingNotificationsRead;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -25,7 +24,7 @@ final readonly class ResumeMarkingNotificationsReadHandler implements CommandHan
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(NotificationScopeResolver::PENDING_MARK_ALL)]
+        #[Many]
         private NotificationScopeResolver $scopes,
 
     ) {}
@@ -35,7 +34,7 @@ final readonly class ResumeMarkingNotificationsReadHandler implements CommandHan
      */
     public function handle(ResumeMarkingNotificationsReadCommand $command): Generator
     {
-        foreach ($this->scopes->resolve() as $scope) {
+        foreach ($this->scopes->pendingMarkAll()->resolve() as $scope) {
             yield new ContinueMarkingNotificationsRead($scope->id);
         }
     }

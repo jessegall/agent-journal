@@ -6,7 +6,6 @@ namespace Domain\Integrations\Commands\DisconnectGithubAccount;
 
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
@@ -25,7 +24,7 @@ final readonly class DisconnectGithubAccountHandler extends IntegrationCommandHa
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(IntegrationAccountResolver::OWNED_BY), Scoped(IntegrationAccountResolver::OF)]
+        #[Optional, Lock]
         private IntegrationAccountResolver $account,
 
         // ----------[ Dependencies ]----------
@@ -39,7 +38,7 @@ final readonly class DisconnectGithubAccountHandler extends IntegrationCommandHa
      */
     public function handle(DisconnectGithubAccountCommand $command): void
     {
-        $found = $this->account->resolve();
+        $found = $this->account->ownedBy($command->actor)->of($command->provider)->resolve();
 
         if ($found->isEmpty()) {
             throw IntegrationNotConnected::of(IntegrationProvider::Github);

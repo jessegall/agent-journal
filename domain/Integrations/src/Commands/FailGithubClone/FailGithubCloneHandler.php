@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\FailGithubClone;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
@@ -21,7 +19,7 @@ final readonly class FailGithubCloneHandler extends IntegrationCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(GithubImportResolver::ACROSS_ACTORS)]
+        #[Lock]
         private GithubImportResolver $import,
 
     ) {}
@@ -31,6 +29,6 @@ final readonly class FailGithubCloneHandler extends IntegrationCommandHandler
      */
     public function handle(FailGithubCloneCommand $command): void
     {
-        $this->import->resolve()->fail($command->failure, $command->details);
+        $this->import->acrossActors()->byId($command->importId)->resolve()->fail($command->failure, $command->details);
     }
 }

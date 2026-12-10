@@ -11,7 +11,6 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -27,7 +26,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private SetupRunResolver $run,
 
     ) {}
@@ -37,7 +36,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
      */
     public function handle(IssueSetupCommandLineCommand $command): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->byId($command->runId)->resolve();
 
         $run->assertRevision($command->revision);
 

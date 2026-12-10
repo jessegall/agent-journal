@@ -8,11 +8,9 @@ use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\SwitchableSkillValidator;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 
 final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
 {
@@ -23,7 +21,7 @@ final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(new ProfileScope())]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
@@ -36,7 +34,7 @@ final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
     {
         $key = $this->switchableKey($command);
 
-        $this->profile->resolve()->setSkillAccess($key, $command->access, $command->actor());
+        $this->profile->withKey($command->profile)->resolve()->setSkillAccess($key, $command->access, $command->actor());
     }
 
     private function switchableKey(SetProfileSkillAccessCommand $command): SkillKey

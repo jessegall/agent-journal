@@ -23,7 +23,6 @@ use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Bind;
 use Generator;
 
 /**
@@ -47,7 +46,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private ShellRequestResolver $request,
 
     ) {}
@@ -57,7 +55,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
      */
     public function handle(RecordShippedSampleCommand $command): Generator
     {
-        $request = $this->request->resolve();
+        $request = $this->request->byId($command->requestId)->resolve();
 
         $requestId = $request->id;
 
