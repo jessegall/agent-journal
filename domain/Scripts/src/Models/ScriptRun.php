@@ -22,7 +22,6 @@ use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Scripts\Events\ScriptRunFinished;
 use Domain\Scripts\Events\ScriptRunStarted;
 use Domain\Scripts\Events\ScriptRunSuspended;
-use Domain\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
 use Domain\Scripts\Resources\ScriptRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -64,7 +63,6 @@ final class ScriptRun extends JournalModel implements RootModel
     use BelongsToOneActor;
     use HasActorColumns;
     use Linkable;
-    use ProfileRunRelationApi;
 
     /**
      * @return array<string, string>
