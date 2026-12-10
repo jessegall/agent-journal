@@ -17,14 +17,14 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->foreignUlid('inbox_id')->constrained('inboxes')->cascadeOnDelete();
             $table->foreignUlid('message_id')->nullable()->constrained('messages')->cascadeOnDelete();
-            $table->string('actor_key', 64);
+            $table->string('actor_id', 64);
             $table->string('name', 255);
             $table->string('mime_type', 128);
             $table->unsignedBigInteger('size');
             $table->string('stored_path', 512);
             $table->timestampTz('created_at');
             $table->index('message_id');
-            $table->index('actor_key');
+            $table->index('actor_id');
         });
     }
 };

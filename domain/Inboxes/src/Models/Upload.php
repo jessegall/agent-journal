@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string $id
  * @property string $inbox_id
  * @property string|null $message_id
- * @property string $actor_key
+ * @property string $actor_id
  * @property string $name
  * @property string $mime_type
  * @property int $size
@@ -47,7 +47,7 @@ final class Upload extends ChildModel
         $file = $data->file;
         $upload = new self();
         $upload->inbox_id = $inbox->id;
-        $upload->actor_key = $actor->getKey();
+        $upload->actor_id = $actor->getKey();
         $upload->name = $file->getClientOriginalName();
         $upload->mime_type = (string) $file->getMimeType();
         $upload->size = (int) $file->getSize();
@@ -73,7 +73,7 @@ final class Upload extends ChildModel
             $this->id,
             $this->inbox_id,
             $this->message_id,
-            $this->actor_key,
+            $this->actor_id,
             $this->name,
             $this->mime_type,
             $this->size,

@@ -23,7 +23,9 @@ example. Read both whole before writing or changing a domain. These are its rule
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
   `update`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
-- An actor is passed as the engine's `Actor`; a table stores its `getKey()` in `actor_key`.
+- An actor is passed as the engine's `Actor`; a table stores its `getKey()` in `actor_id`.
+- Only the `Actor` contract's method is called `getKey()`, as Laravel names a model's key; everything else says id:
+  `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey` (owner 69358).
 - A condition on a model's rows is a scope the model declares; outside the model a query only chains scopes and ends
   in a read or an aggregate. No `where`, `orderBy`, `join` or raw clause anywhere else.
 - A numbered model takes its number from its own allocator in `create`; no numbering trait.
@@ -31,9 +33,9 @@ example. Read both whole before writing or changing a domain. These are its rule
 
 ## Commands and handlers
 
-- A command holds `#[AuthenticatedActor] public string $actorKey` (always explicit), its root targets
+- A command holds `#[AuthenticatedActor] public string $actorId` (always explicit), its root targets
   `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
-  `public string $<role>Key`, and at most one Data of plain values checked by attributes.
+  `public string $<role>Id`, and at most one Data of plain values checked by attributes.
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. A handler only calls models, checks nothing itself, and uses only idempotent classes.
 - A command never runs another as a step. A handler may yield commands, events or jobs: they are sent after the

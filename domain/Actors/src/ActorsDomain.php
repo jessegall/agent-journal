@@ -57,14 +57,14 @@ final readonly class ActorsDomain implements Domain
     /**
      * @return Option<Actor>
      */
-    public function find(string $key): Option
+    public function find(string $id): Option
     {
-        return Option::fromValue(Actor::query()->withKey($key)->first());
+        return Option::fromValue(Actor::query()->withId($id)->first());
     }
 
-    public function findOrFail(string $key): Actor
+    public function findOrFail(string $id): Actor
     {
-        return Actor::query()->withKey($key)->firstOrFail();
+        return Actor::query()->withId($id)->firstOrFail();
     }
 
     // ----------[ Writes ]----------

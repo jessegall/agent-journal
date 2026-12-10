@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Attribute;
 
 /**
- * Marks a command's property as the key of the actor it runs as. The entry that makes the command fills it with the
+ * Marks a command's property as the id of the actor it runs as. The entry that makes the command fills it with the
  * signed-in actor; the bus binds that actor to the handle() parameter $actor, refusing an actor of another kind than
  * the one given.
  */

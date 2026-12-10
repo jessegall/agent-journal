@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * An actor: someone who acts, named by its key. Users and agents are linked to it when they are rebuilt.
+ * An actor: someone who acts, named by its id. Users and agents are linked to it when they are rebuilt.
  */
 return new class extends Migration
 {

@@ -43,9 +43,9 @@ final class TargetResolverTest extends TestDomainTestCase
     {
         $readers = [KeyedActor::fresh()->getKey(), KeyedActor::fresh()->getKey()];
 
-        $keys = $this->dispatch(new NameReadersCommand($this->actor()->getKey(), $readers));
+        $ids = $this->dispatch(new NameReadersCommand($this->actor()->getKey(), $readers));
 
-        $this->assertSame($readers, $keys);
+        $this->assertSame($readers, $ids);
     }
 
     public function test_an_actor_of_another_kind_is_refused(): void

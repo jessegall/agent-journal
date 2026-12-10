@@ -14,6 +14,6 @@ final readonly class NestCommand extends Command
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
     ) {}
 }

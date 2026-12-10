@@ -14,6 +14,6 @@ final readonly class ShelfKeeperOnlyCommand extends Command
 {
     public function __construct(
         #[AuthenticatedActor(ShelfKeeper::class)]
-        public string $actorKey,
+        public string $actorId,
     ) {}
 }

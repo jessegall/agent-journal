@@ -16,13 +16,13 @@ final class InboxRefused extends RuntimeException
         parent::__construct($message);
     }
 
-    public static function alreadyMember(string $inboxId, string $actorKey): self
+    public static function alreadyMember(string $inboxId, string $actorId): self
     {
-        return new self('inbox.already_member', "Actor {$actorKey} is a member of inbox {$inboxId} already.");
+        return new self('inbox.already_member', "Actor {$actorId} is a member of inbox {$inboxId} already.");
     }
 
-    public static function notMember(string $inboxId, string $actorKey): self
+    public static function notMember(string $inboxId, string $actorId): self
     {
-        return new self('inbox.not_member', "Actor {$actorKey} is not a member of inbox {$inboxId}.");
+        return new self('inbox.not_member', "Actor {$actorId} is not a member of inbox {$inboxId}.");
     }
 }

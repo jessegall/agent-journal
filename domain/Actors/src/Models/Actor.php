@@ -11,7 +11,7 @@ use Domain\Actors\Resources\ActorResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 
 /**
- * Someone who acts, named by its key: the root of the Actors domain.
+ * Someone who acts, named by its id: the root of the Actors domain.
  *
  * @property string $id
  */

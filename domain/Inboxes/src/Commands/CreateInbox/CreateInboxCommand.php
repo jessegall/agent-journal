@@ -16,13 +16,13 @@ use Domain\Inboxes\Data\CreateInboxData;
 final readonly class CreateInboxCommand extends InboxCommand
 {
     /**
-     * @param  list<string>  $memberKeys  the keys of the actors in the inbox from the start
+     * @param  list<string>  $memberIds  the ids of the actors in the inbox from the start
      */
     public function __construct(
         #[AuthenticatedActor]
         public string $actorId,
         public CreateInboxData $data,
         #[Target(Actor::class)]
-        public array $memberKeys = [],
+        public array $memberIds = [],
     ) {}
 }

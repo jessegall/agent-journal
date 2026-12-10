@@ -82,9 +82,9 @@ final readonly class TargetResolver
         return $values;
     }
 
-    private function actorOf(Command $command, string $key, string $kind): Actor
+    private function actorOf(Command $command, string $id, string $kind): Actor
     {
-        $actor = new KeyedActor($key);
+        $actor = new KeyedActor($id);
 
         if (! $actor instanceof $kind) {
             throw ActorRefused::notOfKind($command::class, $kind);
@@ -140,13 +140,13 @@ final readonly class TargetResolver
     }
 
     /**
-     * The handle() parameter a target property fills: its name without the Id, Ids, Key or Keys it ends in
-     * (inboxId fills $inbox, memberKeys fills $members).
+     * The handle() parameter a target property fills: its name without the Id or Ids it ends in
+     * (inboxId fills $inbox, memberIds fills $members).
      */
     private static function parameterName(string $property): string
     {
-        $name = (string) preg_replace('/(Ids|Keys)$/', 's', $property);
+        $name = (string) preg_replace('/Ids$/', 's', $property);
 
-        return (string) preg_replace('/(Id|Key)$/', '', $name);
+        return (string) preg_replace('/Id$/', '', $name);
     }
 }

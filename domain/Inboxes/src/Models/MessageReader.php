@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $id
  * @property string $message_id
- * @property string $actor_key
+ * @property string $actor_id
  */
 #[Table('message_readers')]
 final class MessageReader extends ChildModel
@@ -31,7 +31,7 @@ final class MessageReader extends ChildModel
     {
         $reader = new self();
         $reader->message_id = $message->id;
-        $reader->actor_key = $actor->getKey();
+        $reader->actor_id = $actor->getKey();
         $reader->save();
 
         return $reader;
@@ -39,7 +39,7 @@ final class MessageReader extends ChildModel
 
     public function asResource(): MessageReaderResource
     {
-        return new MessageReaderResource($this->id, $this->message_id, $this->actor_key);
+        return new MessageReaderResource($this->id, $this->message_id, $this->actor_id);
     }
 
     /**
@@ -56,6 +56,6 @@ final class MessageReader extends ChildModel
     #[Scope]
     protected function ofActor(Builder $query, Actor $actor): void
     {
-        $query->where('actor_key', $actor->getKey());
+        $query->where('actor_id', $actor->getKey());
     }
 }

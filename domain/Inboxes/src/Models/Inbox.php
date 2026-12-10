@@ -150,7 +150,7 @@ final class Inbox extends RootModel
     #[Scope]
     protected function withMember(Builder $query, Actor $actor): void
     {
-        $query->whereHas('members', static fn (Builder $members) => $members->where('actor_key', $actor->getKey()));
+        $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->getKey()));
     }
 
     /**

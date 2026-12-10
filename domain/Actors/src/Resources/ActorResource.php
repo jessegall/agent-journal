@@ -7,9 +7,9 @@ namespace Domain\Actors\Resources;
 use Spatie\LaravelData\Data;
 
 /**
- * An actor as it is sent out: its key.
+ * An actor as it is sent out: its id.
  */
 final class ActorResource extends Data
 {
-    public function __construct(public readonly string $key) {}
+    public function __construct(public readonly string $id) {}
 }

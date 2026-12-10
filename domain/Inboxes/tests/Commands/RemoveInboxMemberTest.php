@@ -26,7 +26,7 @@ final class RemoveInboxMemberTest extends EngineTestCase
 
         $this->dispatch(new RemoveInboxMemberCommand($this->actor()->getKey(), $inbox->id, $member->getKey()));
 
-        $this->assertDatabaseMissing('inbox_members', ['actor_key' => $member->getKey()]);
+        $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->getKey()]);
         $this->assertRaised(InboxMemberRemoved::class);
     }
 

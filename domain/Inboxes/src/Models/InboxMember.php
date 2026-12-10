@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $id
  * @property string $inbox_id
- * @property string $actor_key
+ * @property string $actor_id
  */
 #[Table('inbox_members')]
 final class InboxMember extends ChildModel
@@ -31,7 +31,7 @@ final class InboxMember extends ChildModel
     {
         $member = new self();
         $member->inbox_id = $inbox->id;
-        $member->actor_key = $actor->getKey();
+        $member->actor_id = $actor->getKey();
         $member->save();
 
         return $member;
@@ -39,7 +39,7 @@ final class InboxMember extends ChildModel
 
     public function asResource(): InboxMemberResource
     {
-        return new InboxMemberResource($this->id, $this->inbox_id, $this->actor_key);
+        return new InboxMemberResource($this->id, $this->inbox_id, $this->actor_id);
     }
 
     /**
@@ -56,6 +56,6 @@ final class InboxMember extends ChildModel
     #[Scope]
     protected function ofActor(Builder $query, Actor $actor): void
     {
-        $query->where('actor_key', $actor->getKey());
+        $query->where('actor_id', $actor->getKey());
     }
 }

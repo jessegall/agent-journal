@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property string $id
  * @property string $inbox_id
- * @property string $actor_key
+ * @property string $actor_id
  * @property int $number
  * @property string $body
  * @property string|null $answers_message_id
@@ -46,7 +46,7 @@ final class Message extends ChildModel
 
         $message = new self();
         $message->inbox_id = $inbox->id;
-        $message->actor_key = $actor->getKey();
+        $message->actor_id = $actor->getKey();
         $message->number = MessageNumberAllocator::next($inbox);
         $message->body = $data->body;
         $message->answers_message_id = $data->answersMessageId;
@@ -122,7 +122,7 @@ final class Message extends ChildModel
         return new MessageResource(
             $this->id,
             $this->inbox_id,
-            $this->actor_key,
+            $this->actor_id,
             $this->number,
             $this->body,
             $this->answers_message_id,
@@ -133,7 +133,7 @@ final class Message extends ChildModel
 
     private function assertWriter(Actor $actor): void
     {
-        if ($this->actor_key !== $actor->getKey()) {
+        if ($this->actor_id !== $actor->getKey()) {
             throw MessageRefused::notWriter($this->id, $actor->getKey());
         }
     }
@@ -181,6 +181,6 @@ final class Message extends ChildModel
     #[Scope]
     protected function writtenBy(Builder $query, Actor $actor): void
     {
-        $query->where('actor_key', $actor->getKey());
+        $query->where('actor_id', $actor->getKey());
     }
 }

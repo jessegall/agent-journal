@@ -18,7 +18,7 @@ final readonly class StockTwoShelvesHandler extends CommandHandler
     {
         $first = Shelf::create('First');
 
-        yield new StockShelfCommand($command->actorKey, 'Second');
+        yield new StockShelfCommand($command->actorId, 'Second');
 
         return $first;
     }

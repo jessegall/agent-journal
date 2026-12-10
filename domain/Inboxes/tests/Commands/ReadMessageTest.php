@@ -31,7 +31,7 @@ final class ReadMessageTest extends EngineTestCase
         $this->dispatch(new ReadMessageCommand($reader->getKey(), $inbox->id, $message->id));
 
         $this->assertDatabaseCount('message_readers', 1);
-        $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerKey === $reader->getKey());
+        $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerId === $reader->getKey());
     }
 
     public function test_a_message_of_another_inbox_is_not_found(): void

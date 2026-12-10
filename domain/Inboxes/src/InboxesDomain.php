@@ -133,9 +133,9 @@ final readonly class InboxesDomain implements Domain
      */
     public function create(Actor $actor, CreateInboxData $data, array $members = []): InboxResource
     {
-        $memberKeys = array_map(static fn (Actor $member) => $member->getKey(), $members);
+        $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
-        return $this->bus->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberKeys));
+        return $this->bus->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberIds));
     }
 
     public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource

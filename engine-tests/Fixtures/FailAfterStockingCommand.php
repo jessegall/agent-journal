@@ -14,6 +14,6 @@ final readonly class FailAfterStockingCommand extends Command
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
     ) {}
 }

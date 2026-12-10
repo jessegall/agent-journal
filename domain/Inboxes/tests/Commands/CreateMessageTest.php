@@ -29,7 +29,7 @@ final class CreateMessageTest extends EngineTestCase
         $second = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, new CreateMessageData('Two')));
 
         $this->assertSame([1, 2], [$first->number, $second->number]);
-        $this->assertSame($writer->getKey(), $second->actorKey);
+        $this->assertSame($writer->getKey(), $second->actorId);
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
     }
 

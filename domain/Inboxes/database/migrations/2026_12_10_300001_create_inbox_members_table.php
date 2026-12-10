@@ -16,10 +16,10 @@ return new class extends Migration
         Schema::create('inbox_members', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('inbox_id')->constrained('inboxes')->cascadeOnDelete();
-            $table->string('actor_key', 64);
+            $table->string('actor_id', 64);
             $table->timestampTz('created_at');
-            $table->unique(['inbox_id', 'actor_key']);
-            $table->index('actor_key');
+            $table->unique(['inbox_id', 'actor_id']);
+            $table->index('actor_id');
         });
     }
 };

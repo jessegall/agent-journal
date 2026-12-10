@@ -16,8 +16,8 @@ final class MessageRefused extends RuntimeException
         parent::__construct($message);
     }
 
-    public static function notWriter(string $messageId, string $actorKey): self
+    public static function notWriter(string $messageId, string $actorId): self
     {
-        return new self('message.not_writer', "Actor {$actorKey} did not write message {$messageId}, so it cannot change it.");
+        return new self('message.not_writer', "Actor {$actorId} did not write message {$messageId}, so it cannot change it.");
     }
 }

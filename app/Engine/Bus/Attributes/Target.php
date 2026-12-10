@@ -7,8 +7,8 @@ namespace App\Engine\Bus\Attributes;
 use Attribute;
 
 /**
- * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the key of an actor, or a
- * list of either. The handle() parameter named for the property without its Id or Key ending receives it.
+ * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, or a
+ * list of either. The handle() parameter named for the property without its Id ending receives it.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class Target

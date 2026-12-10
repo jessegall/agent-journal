@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  */
 final readonly class KeyedActor implements Actor
 {
-    public function __construct(private string $key) {}
+    public function __construct(private string $id) {}
 
     /**
      * An actor with a new key of its own.
@@ -24,6 +24,6 @@ final readonly class KeyedActor implements Actor
 
     public function getKey(): string
     {
-        return $this->key;
+        return $this->id;
     }
 }

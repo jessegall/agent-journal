@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 
 /**
  * The actor the current request or job acts as. Until sign-in hands the engine its actor, each instance makes one actor
- * with a fresh key and keeps it.
+ * with a fresh id and keeps it.
  */
 final class CurrentActor
 {

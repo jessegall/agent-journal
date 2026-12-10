@@ -16,13 +16,13 @@ return new class extends Migration
         Schema::create('messages', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('inbox_id')->constrained('inboxes')->cascadeOnDelete();
-            $table->string('actor_key', 64);
+            $table->string('actor_id', 64);
             $table->unsignedBigInteger('number');
             $table->text('body');
             $table->ulid('answers_message_id')->nullable();
             $table->timestampsTz();
             $table->unique(['inbox_id', 'number']);
-            $table->index('actor_key');
+            $table->index('actor_id');
         });
 
         // The message a message answers is one of the same table, keyed once the table and its key exist.

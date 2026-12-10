@@ -15,7 +15,7 @@ final readonly class ShelveBookCommand extends Command
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
         #[Target(Shelf::class)]
         public string $shelfId,
         public string $title,

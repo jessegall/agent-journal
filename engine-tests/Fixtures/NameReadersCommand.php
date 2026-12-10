@@ -10,17 +10,17 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 
 /**
- * Hands back the keys of the actors it names.
+ * Hands back the ids of the actors it names.
  */
 final readonly class NameReadersCommand extends Command
 {
     /**
-     * @param  list<string>  $readerKeys
+     * @param  list<string>  $readerIds
      */
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
         #[Target(Actor::class)]
-        public array $readerKeys,
+        public array $readerIds,
     ) {}
 }
