@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Reminders\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use Carbon\CarbonImmutable;
+use Domain\Reminders\Data\CreateReminderData;
+use Domain\Reminders\Data\UpdateReminderData;
+use Domain\Reminders\Enums\ReminderStatus;
+use Domain\Reminders\Events\ReminderCreated;
+use Domain\Reminders\Events\ReminderDeleted;
+use Domain\Reminders\Events\ReminderUpdated;
+use Domain\Reminders\Exceptions\ReminderRefused;
+use Domain\Reminders\Resources\ReminderResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\Optional;
+
+/**
+ * Something to do at a time: a title and when it is due. The root of the Reminders domain.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property int $number
+ * @property string $title
+ * @property CarbonImmutable $due_at
+ * @property ReminderStatus $status
+ */
+#[Table('reminders')]
+final class Reminder extends RootModel
+{
+    private const int TITLE_MAX_LENGTH = 400;
+
+    protected function casts(): array
+    {
+        return ['status' => ReminderStatus::class, 'due_at' => 'immutable_datetime'];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new reminder with the next reminder number.
+     */
+    public static function create(Actor $actor, CreateReminderData $data): self
+    {
+        $label = trim($data->title);
+        self::assertValidTitle($label);
+
+        $reminder = new self();
+        $reminder->actor_id = $actor->getKey();
+        $reminder->number = self::nextNumber();
+        $reminder->title = $label;
+        $reminder->due_at = $data->dueAt;
+        $reminder->status = ReminderStatus::Waiting;
+        $reminder->save();
+        $reminder->raise(new ReminderCreated($reminder->id, $reminder->number));
+
+        return $reminder;
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function updateWith(UpdateReminderData $data): void
+    {
+        if (! $data->title instanceof Optional) {
+            $this->title = trim($data->title);
+            self::assertValidTitle($this->title);
+        }
+
+        if (! $data->dueAt instanceof Optional) {
+            $this->due_at = $data->dueAt;
+        }
+
+        if (! $data->status instanceof Optional) {
+            $this->assertMayMoveTo($data->status);
+            $this->status = $data->status;
+        }
+
+        $this->save();
+        $this->raise(new ReminderUpdated($this->id, $this->number));
+    }
+
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+        $this->raise(new ReminderDeleted($this->id, $this->number));
+
+        return $deleted;
+    }
+
+    // ----------[ Answers ]----------
+
+    public function asResource(): ReminderResource
+    {
+        return new ReminderResource(
+            $this->id,
+            $this->actor_id,
+            $this->number,
+            $this->title,
+            $this->due_at,
+            $this->status,
+        );
+    }
+
+    // ----------[ Rules ]----------
+
+    private function assertMayMoveTo(ReminderStatus $status): void
+    {
+        if ($this->status->isEnded() && $status !== $this->status) {
+            throw ReminderRefused::ended($this->number, $status->value);
+        }
+    }
+
+    private static function assertValidTitle(string $value): void
+    {
+        if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
+            throw ReminderRefused::invalidTitle($value);
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The next value of the reminder sequence: journal-wide, never given twice, gaps allowed after a rollback.
+     */
+    private static function nextNumber(): int
+    {
+        $next = new self()->getConnection()->selectOne("select nextval('reminders_number_seq') as number");
+
+        return (int) $next->number;
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestNumberFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
+}
