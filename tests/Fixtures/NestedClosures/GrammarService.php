@@ -23,7 +23,7 @@ final class GrammarService
 
     public function nested(): callable
     {
-        return fn (string $class) => array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
+        return fn (string $class): bool => array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
     }
 
     public function hasLoopedOwner(string $class): bool

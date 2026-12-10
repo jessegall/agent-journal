@@ -201,9 +201,11 @@ final class PostCommentTest extends TestCase
         $cards = $this->app->make(RecordRegistry::class)->visibleCards($wanted);
         $queries = count(DB::getQueryLog());
 
+        $expected = array_fill(0, 3, "comment on note {$this->noteNumber()}");
+        $actual = array_map(fn ($card) => $card->label, $cards);
         $this->assertSame(
-            array_fill(0, 3, "comment on note {$this->noteNumber()}"),
-            array_map(fn ($card) => $card->label, $cards),
+            $expected,
+            $actual,
         );
 
         $this->assertSame(self::FIRST_ABSTRACT, $cards[0]->abstract);

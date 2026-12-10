@@ -36,9 +36,10 @@ final class ReadUnreadMessagesTest extends TestCase
         $first = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand())->get();
         $second = $this->journal->run(new ReadUnreadMessagesCommand())->get();
 
+        $actual = array_map(fn ($shown) => $shown->body, $first->messages);
         $this->assertSame(
             [$firstBody, $secondBody],
-            array_map(fn ($shown) => $shown->body, $first->messages),
+            $actual,
         );
         $this->assertSame([], $second->messages);
     }

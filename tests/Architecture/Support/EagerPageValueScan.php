@@ -114,7 +114,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
         return false;
     }
 
-    private static function isLazyOrScalar(Node|null $type): bool
+    private static function isLazyOrScalar(Node|null $type = null): bool
     {
         $members = self::membersOf($type);
         $isScalar = $members !== [] && array_diff($members, self::SCALAR_TYPES) === [];
@@ -122,7 +122,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
         return $isScalar || array_intersect($members, self::LAZY_TYPES) !== [];
     }
 
-    private static function faultOf(Node|null $type): string
+    private static function faultOf(Node|null $type = null): string
     {
         if (in_array('Lazy', self::membersOf($type), true)) {
             return 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop';
@@ -136,7 +136,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private static function membersOf(Node|null $type): array
+    private static function membersOf(Node|null $type = null): array
     {
         return match (true) {
             $type instanceof UnionType => array_merge(...array_map(self::membersOf(...), $type->types)),

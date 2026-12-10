@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
+use App\Actors\Commands\RequestActorAttention\RequestActorAttentionCommand;
 use App\Agents\Models\Agent;
-use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageWorkGranted;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Events\MessageSent;
@@ -61,7 +62,8 @@ final class MessageRootState extends SessionRootState
 
         $reader = $this->states->make(new InboxReading($inboxId, $agent->id));
         $recipient = ActorReference::of($agent);
-        $attention = new RequestMessageAttentionCommand(agent: $recipient, inboxId: $inboxId, messageId: $messageId);
+        $origin = AttentionOrigin::message($messageId);
+        $attention = new RequestActorAttentionCommand($recipient, $origin);
 
         yield new RecoveryOffer($reader, $attention);
     }

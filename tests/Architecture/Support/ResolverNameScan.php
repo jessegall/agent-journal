@@ -183,7 +183,7 @@ final readonly class ResolverNameScan extends ArchitectureValidator
     /**
      * The short name of the class the holder holds, leaving out Lazy and null; empty for a built-in type.
      */
-    private static function valueTypeOf(Identifier|Name|ComplexType|null $type): string
+    private static function valueTypeOf(Identifier|Name|ComplexType|null $type = null): string
     {
         $types = match (true) {
             $type instanceof UnionType => $type->types,

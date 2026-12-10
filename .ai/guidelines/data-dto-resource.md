@@ -15,7 +15,7 @@ A Spatie value class takes its base only from where its values go. Choose it whe
 - Properties: a Dto has every property readonly. A Data or Resource never has a readonly property outside its constructor, because Spatie fills body properties after construction and a readonly one silently stays empty. Promoted constructor parameters may be readonly in both.
 - A collection is typed `array` or `Collection` with `#[DataCollectionOf(X::class)]`, never `DataCollection`.
 
-`tests/Architecture/DataExitsTest.php` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactoring/data-bases.php` lists the same faults, `--moves` prints the moves, and `--apply` switches the bases and moves the classes with every reference.
+`tests/Architecture/DataExitsTest.php` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactor data-bases` shows the diff of the same faults, and `--apply` switches the bases and moves the classes with every reference.
 
 
 A method returns the shape its callers use. An optional cursor returns `string | null` from its request getter,

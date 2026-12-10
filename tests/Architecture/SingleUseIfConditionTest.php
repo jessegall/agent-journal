@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\SingleUseIfConditionScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 
 /**
  * An if holds its one condition itself: a variable that holds a single condition, with at most one call and no
@@ -35,7 +37,7 @@ final class SingleUseIfConditionTest extends TestCase
             }
         }
 
-        $this->assertNoResults($faults, 'Fold them with php tools/refactoring/inline-if-conditions.php --apply <paths>.');
+        $this->assertNoResults($faults, 'Fold them with php tools/refactor inline-if-conditions --apply.');
     }
 
     public function test_single_conditions_are_found_but_joined_ones_chains_and_variables_read_again_are_not(): void
@@ -45,19 +47,19 @@ final class SingleUseIfConditionTest extends TestCase
         $this->assertSame(['isLink', 'isMissing'], array_column($findings, 'variable'));
     }
 
+    public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
+    {
+        $found = self::findingsAfterTool(new InlineIfConditions(), SingleUseIfConditionScan::class, [self::FIXTURE]);
+
+        $this->assertSame([], $found);
+    }
+
     public function test_the_fixer_folds_each_single_condition_into_its_if(): void
     {
-        $copy = tempnam(sys_get_temp_dir(), 'single-use-if-condition-');
-        $this->assertIsString($copy);
+        $tree = new CodebaseTree([base_path(self::FIXTURE)]);
 
-        try {
-            copy(base_path(self::FIXTURE), $copy);
-            $tool = base_path('tools/refactoring/inline-if-conditions.php');
-            new Process([PHP_BINARY, $tool, '--apply', $copy])->mustRun();
+        new InlineIfConditions()->run($tree, new Committer(false), $this->app);
 
-            $this->assertFileEquals(base_path(self::FOLDED_FIXTURE), $copy);
-        } finally {
-            unlink($copy);
-        }
+        $this->assertStringEqualsFile(base_path(self::FOLDED_FIXTURE), $tree->touchedFiles()[0]->committedCode());
     }
 }

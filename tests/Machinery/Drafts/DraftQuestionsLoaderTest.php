@@ -28,9 +28,11 @@ final class DraftQuestionsLoaderTest extends TestCase
 
         $reply = $this->read('note');
 
+        $expected = [StubDraftBuilder::prompt(1), StubDraftBuilder::prompt(2), StubDraftBuilder::prompt(3)];
+        $actual = array_column($reply->toArray()['questions'], 'prompt');
         $this->assertSame(
-            [StubDraftBuilder::prompt(1), StubDraftBuilder::prompt(2), StubDraftBuilder::prompt(3)],
-            array_column($reply->toArray()['questions'], 'prompt'),
+            $expected,
+            $actual,
         );
     }
 

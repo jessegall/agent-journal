@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\AgentReferenceScan;
+use Tests\Architecture\Validators\AgentColumnValidator;
+use Tests\Architecture\Validators\AgentModelMethodValidator;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A domain record names actors, never agents: a holder is a Core assignment to an actor and an agent's work is a frame
@@ -34,11 +34,7 @@ final class DomainActorColumnsTest extends TestCase
 
     public function test_no_domain_table_names_an_agent_or_a_session(): void
     {
-        $columns = [];
-
-        foreach ($this->app->make(DomainRegistry::class)->all() as $entry) {
-            array_push($columns, ...AgentReferenceScan::columnsIn(self::migrationsOf($entry)));
-        }
+        $columns = self::columnsAt(['domain']);
 
         sort($columns);
         $expected = array_keys(self::BEING_REMOVED);
@@ -56,26 +52,15 @@ final class DomainActorColumnsTest extends TestCase
      */
     public function test_no_core_table_above_agents_and_hooks_names_an_agent_or_a_session(): void
     {
-        $columns = [];
-
-        foreach (['Supervision', 'Scripts', 'Profiles'] as $area) {
-            $folder = app_path("{$area}/Database/Migrations");
-
-            if (is_dir($folder)) {
-                array_push($columns, ...AgentReferenceScan::columnsIn($folder));
-            }
-        }
+        $areas = ['app/Supervision', 'app/Scripts', 'app/Profiles'];
+        $columns = self::columnsAt($areas);
 
         $this->assertNoResults($columns, self::CORE_TABLE_ADVICE);
     }
 
     public function test_no_domain_model_takes_or_returns_a_stack_target_or_agent_context(): void
     {
-        $methods = [];
-
-        foreach ($this->app->make(DomainRegistry::class)->all() as $entry) {
-            array_push($methods, ...AgentReferenceScan::modelMethodsIn($entry->folder.'/Models'));
-        }
+        $methods = self::methodsAt(self::domainModelFolders());
 
         $this->assertSame(
             array_keys(self::METHODS_BEING_REMOVED),
@@ -86,20 +71,62 @@ final class DomainActorColumnsTest extends TestCase
 
     public function test_a_planted_agent_column_and_model_method_are_found(): void
     {
-        $folder = base_path('tests/Fixtures/Boundary/AgentColumns');
-
+        $actual = self::columnsAt(['tests/Fixtures/Boundary/AgentColumns']);
         $this->assertSame(
             ['planted_jobs.agent_id', 'planted_jobs.origin_session_id'],
-            AgentReferenceScan::columnsIn($folder.'/database/migrations'),
+            $actual,
         );
+        $modelMethodsIn = self::methodsAt(['tests/Fixtures/Boundary/AgentColumns']);
         $this->assertSame(
             ['PlantedJob::startFor()', 'PlantedJob::worker()'],
-            AgentReferenceScan::modelMethodsIn($folder.'/Models'),
+            $modelMethodsIn,
         );
     }
 
-    private static function migrationsOf(DomainEntry $entry): string
+    /**
+     * Every domain Models folder, from the project.
+     *
+     * @return list<string>
+     */
+    private static function domainModelFolders(): array
     {
-        return dirname($entry->folder).'/database/migrations';
+        $folders = DomainFileReader::domainFolders('src/Models');
+
+        return array_map(fn (string $folder) => substr($folder, strlen(base_path()) + 1), $folders);
+    }
+
+    /**
+     * The table.column of each agent or session column the migrations under the paths create.
+     *
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    private static function columnsAt(array $paths): array
+    {
+        return self::textsOf(self::validatorFindings(AgentColumnValidator::class, $paths));
+    }
+
+    /**
+     * The Class::method() of each model method under the paths that names a stack target or an agent context.
+     *
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    private static function methodsAt(array $paths): array
+    {
+        return self::textsOf(self::validatorFindings(AgentModelMethodValidator::class, $paths));
+    }
+
+    /**
+     * The text of each fault after its line, in file order.
+     *
+     * @param  array<string, list<mixed>>  $findings
+     * @return list<string>
+     */
+    private static function textsOf(array $findings): array
+    {
+        $faults = array_merge([], ...array_values($findings));
+
+        return array_map(fn (string $fault) => explode("\t", $fault)[1], $faults);
     }
 }

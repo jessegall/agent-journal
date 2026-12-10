@@ -11,6 +11,7 @@ use Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener;
 use Tests\Fixtures\BusDispatch\Support\FactSendingSupport;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\DispatchToYield;
 
 /**
  * Bus code yields what it sends: a handler, a listener or a state never dispatches a fact or a command itself
@@ -22,8 +23,8 @@ final class BusDispatchTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/BusDispatch';
 
-    private const string FIX = 'Yield the fact or the command instead; php tools/refactoring/dispatch-to-yield.php '
-        .'<file> shows the change and --apply makes it. A support class gives its fact back to the handler, which '
+    private const string FIX = 'Yield the fact or the command instead; php tools/refactor dispatch-to-yield '
+        .'--in=<folder> shows the change and --apply makes it. A support class gives its fact back to the handler, which '
         .'yields it.';
 
     public function test_a_dispatching_handler_listener_and_support_are_found_and_a_yielding_handler_is_not(): void
@@ -32,6 +33,13 @@ final class BusDispatchTest extends TestCase
             [DispatchingHandler::class, RaiseFactListener::class, FactSendingSupport::class],
             self::dispatchersIn([base_path(self::FIXTURES)]),
         );
+    }
+
+    public function test_the_tool_leaves_only_the_support_class_for_a_person(): void
+    {
+        $found = self::findingsAfterTool(new DispatchToYield(), BusDispatchScan::class, [self::FIXTURES]);
+
+        $this->assertSame([FactSendingSupport::class], $found);
     }
 
     public function test_no_bus_code_dispatches_itself(): void

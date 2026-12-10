@@ -64,9 +64,10 @@ final class RetireSkillTest extends TestCase
             'user-review-notes',
             array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR), 'key'),
         );
+        $haystack = Skill::query()->whereKey($created->skillId)->firstOrFail()->revisions;
         $this->assertCount(
             1,
-            Skill::query()->whereKey($created->skillId)->firstOrFail()->revisions,
+            $haystack,
         );
     }
 

@@ -16,7 +16,7 @@ final class ExplainedNodeData extends Data
     /**
      * @param  list<string>  $redirects
      * @param  list<string>  $classes  the classes this node carries itself, as values such as read
-     * @param  list<string>  $provenance  where each of those classes comes from, such as rule:core.cat@1
+     * @param  list<string>  $classOrigins  where each of those classes comes from, such as rule:core.cat@1
      * @param  list<string>  $unresolved  why something about this node could not be placed
      * @param  list<string>  $contract  the contract a test, check or build segment is judged by, as readable lines
      */
@@ -29,7 +29,7 @@ final class ExplainedNodeData extends Data
         public readonly string|null $program = null,
         public readonly string|null $original = null,
         public readonly array $classes = [],
-        public readonly array $provenance = [],
+        public readonly array $classOrigins = [],
         public readonly array $unresolved = [],
         public readonly string|null $purpose = null,
         public readonly array $contract = [],

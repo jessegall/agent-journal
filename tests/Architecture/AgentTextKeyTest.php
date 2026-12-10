@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Support\Str;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\AgentTextKeyValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -15,8 +17,6 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'It reads every PHP file of app and the domains.')]
 final class AgentTextKeyTest extends TestCase
 {
-    private const string USE = '/(?:AgentText::of\(\s*|(?:Decision::deny|texts->render|new (?:ContextLine|MessageLine))\(\s*(?=[\'"]))([^\s,)]+)/';
-
     public function test_every_key_requested_for_is_registered(): void
     {
         $this->assertNoResults(array_values(array_diff($this->usedKeys(), $this->registeredKeys())));
@@ -31,12 +31,12 @@ final class AgentTextKeyTest extends TestCase
     {
         $built = [];
 
-        foreach ($this->sourceFiles() as $path) {
-            preg_match_all(self::USE, (string) file_get_contents(base_path($path)), $calls);
+        foreach ($this->uses() as $path => $facts) {
+            foreach ($facts as $fact) {
+                [$kind, $detail] = explode("\t", $fact, 2);
 
-            foreach ($calls[1] as $argument) {
-                if (preg_match("/^'[a-z_]+(\.[a-z_]+)+'$/", $argument) !== 1) {
-                    $built[] = "{$path}: {$argument}";
+                if ($kind === AgentTextKeyValidator::BUILT) {
+                    $built[] = "{$path}:{$detail}";
                 }
             }
         }
@@ -71,7 +71,8 @@ final class AgentTextKeyTest extends TestCase
 
         foreach ($texts as $name => $text) {
             if (is_array($text)) {
-                array_push($keys, ...$this->flattened("{$prefix}.{$name}", $text));
+                $flattened = $this->flattened("{$prefix}.{$name}", $text);
+                array_push($keys, ...$flattened);
 
                 continue;
             }
@@ -89,11 +90,13 @@ final class AgentTextKeyTest extends TestCase
     {
         $keys = [];
 
-        foreach ($this->sourceFiles() as $path) {
-            preg_match_all(self::USE, (string) file_get_contents(base_path($path)), $calls);
+        foreach ($this->uses() as $facts) {
+            foreach ($facts as $fact) {
+                [$kind, $detail] = explode("\t", $fact, 2);
 
-            foreach ($calls[1] as $argument) {
-                $keys[] = trim($argument, "'");
+                if ($kind === AgentTextKeyValidator::KEY) {
+                    $keys[] = $detail;
+                }
             }
         }
 
@@ -104,18 +107,26 @@ final class AgentTextKeyTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * What each source file asks for, by its path from the project, leaving out tests and language files.
+     *
+     * @return array<string, list<string>>
      */
-    private function sourceFiles(): array
+    private function uses(): array
     {
-        $command = 'git -C '.escapeshellarg(base_path()).' ls-files --cached --others --exclude-standard app domain';
-        $listed = (string) shell_exec($command);
+        $found = ArchitectureTester::findingsByFile(
+            AgentTextKeyValidator::class,
+            [app_path(), ...DomainFileReader::domainCode()],
+        );
+        $uses = [];
 
-        return array_values(array_filter(
-            explode("\n", $listed),
-            fn (string $path) => str_ends_with($path, '.php')
-                && ! str_contains($path, '/tests/')
-                && ! str_contains($path, '/lang/'),
-        ));
+        foreach ($found as $file => $facts) {
+            $path = substr($file, strlen(base_path()) + 1);
+
+            if (! str_contains($path, '/tests/') && ! str_contains($path, '/lang/')) {
+                $uses[$path] = $facts;
+            }
+        }
+
+        return $uses;
     }
 }

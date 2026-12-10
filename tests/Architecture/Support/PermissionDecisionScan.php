@@ -189,7 +189,7 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
         return $names;
     }
 
-    private static function isCallerType(Node|null $type): bool
+    private static function isCallerType(Node|null $type = null): bool
     {
         return $type instanceof Name && in_array($type->toString(), self::CALLER_TYPES, true);
     }
@@ -373,7 +373,7 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
     /**
      * Whether a return stops with a no: nothing, false, null, or a denial; a return of a value answers instead.
      */
-    private static function isRefusal(Expr|null $returned): bool
+    private static function isRefusal(Expr|null $returned = null): bool
     {
         if ($returned === null) {
             return true;

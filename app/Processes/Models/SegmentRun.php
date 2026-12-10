@@ -222,6 +222,7 @@ final class SegmentRun extends JournalModel
         ];
 
         $this->saveAndAssert();
+
         $this->raise(
             new SegmentRunCaptured($this->process_run_id, $this->id, $chunk->stream->value, $chunk->offset, $chunk->length),
         );

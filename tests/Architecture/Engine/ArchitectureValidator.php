@@ -6,6 +6,7 @@ namespace Tests\Architecture\Engine;
 
 use Tests\Support\ScanCache\CodeDependentScan;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tests\Support\ScanCache\FileScan;
 
 /**
@@ -20,7 +21,19 @@ use Tests\Support\ScanCache\FileScan;
 abstract readonly class ArchitectureValidator implements CodeDependentScan, FileScan
 {
     /**
-     * The folders and files whose PHP files this rule reads, as absolute paths.
+     * The names of the files this rule reads under its folders, as patterns of a file's base name: a rule of shell
+     * scripts gives ['*.sh'], one of Dockerfiles ['Dockerfile', '*.Dockerfile']. A file named in paths() is read whatever
+     * its name.
+     *
+     * @return non-empty-list<string>
+     */
+    public function fileNames(): array
+    {
+        return ['*.php'];
+    }
+
+    /**
+     * The folders and files whose files this rule reads, as absolute paths.
      *
      * @return list<string>
      */
@@ -38,6 +51,25 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
     public function validate(array $facts): array
     {
         return array_merge([], ...array_values($facts));
+    }
+
+    /**
+     * The fixtures the rule proves itself on; ArchitectureTest checks each one.
+     *
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [];
+    }
+
+    /**
+     * The refactor tool that fixes what the rule finds, none when a person fixes it; ArchitectureTest runs it on each
+     * fixture case that says what the rule still finds after it.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return null;
     }
 
     /**

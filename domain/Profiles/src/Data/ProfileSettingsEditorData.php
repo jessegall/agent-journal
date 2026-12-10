@@ -6,7 +6,6 @@ namespace Domain\Profiles\Data;
 
 use App\Access\Data\PolicyGrant;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Sessions\Data\ProfileDriverChoice;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;

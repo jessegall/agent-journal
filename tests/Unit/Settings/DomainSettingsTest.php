@@ -39,9 +39,10 @@ final class DomainSettingsTest extends TestCase
 
         $this->assertInstanceOf(ReviewSetting::class, $reviews);
 
+        $actual = array_map(fn (GroupDeclaration $group) => $group->key(), $reviews->groups());
         $this->assertSame(
             ['general', 'review'],
-            array_map(fn (GroupDeclaration $group) => $group->key(), $reviews->groups()),
+            $actual,
         );
 
         $this->assertTrue($registry->isInToggleGroup($reviews->reviewMode));

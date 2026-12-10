@@ -33,9 +33,6 @@ final class ProfileScriptDataResolver extends PageDataResolver
         $source = $draft->workingSource();
         $checked = $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
 
-        return ProfileScriptData::from([
-            'draft' => $checked,
-            'language' => $this->language->language(),
-        ]);
+        return ProfileScriptData::from(['draft' => $checked, 'language' => $this->language->language()]);
     }
 }

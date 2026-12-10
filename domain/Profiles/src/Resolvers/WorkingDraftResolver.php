@@ -56,6 +56,6 @@ final class WorkingDraftResolver extends AbstractResolver
 
     private function emptyDraft(): ProfileDraft
     {
-        return ProfileDraft::createForProfile($this->profile);
+        return ProfileDraft::emptyFor($this->profile);
     }
 }

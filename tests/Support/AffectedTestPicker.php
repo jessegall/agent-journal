@@ -119,9 +119,12 @@ final readonly class AffectedTestPicker
      */
     private function resultsByFile(): array
     {
+        $scan = new CodeReferenceScan();
+        $paths = DomainFileReader::in(array_map(fn (string $folder) => "{$this->root}/{$folder}", self::CODE_FOLDERS));
+
         return ScanCache::findingsByFile(
-            new CodeReferenceScan(),
-            DomainFileReader::in(array_map(fn (string $folder) => "{$this->root}/{$folder}", self::CODE_FOLDERS)),
+            $scan,
+            $paths,
         );
     }
 

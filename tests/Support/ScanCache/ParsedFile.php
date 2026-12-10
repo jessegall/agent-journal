@@ -34,6 +34,21 @@ final class ParsedFile
     private array|null $tree = null;
 
     /**
+     * The file's tree with names kept as written and each full name noted beside them, for a rule that reads a file's
+     * imports and the names it writes.
+     *
+     * @var list<Node>
+     */
+    public array $writtenStatements {
+        get => $this->writtenTree ??= ParsedTreeCache::written($this->path, $this->code);
+    }
+
+    /**
+     * @var list<Node>|null
+     */
+    private array|null $writtenTree = null;
+
+    /**
      * @var list<NameUse>|null
      */
     private array|null $docblockNames = null;

@@ -1,0 +1,411 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support;
+
+use Composer\Autoload\ClassLoader;
+use Generator;
+use PhpParser\Node;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\CloningVisitor;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\NodeVisitor\ParentConnectingVisitor;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedTreeCache;
+
+/**
+ * Every PHP file of the codebase as one tree the refactor tools change, step after step. Each file is parsed once,
+ * through the cache the architecture tests share, and never again. A file's tree is read when a step asks for it and
+ * kept only once a step changed it, so the whole codebase never sits in memory at once.
+ */
+final class CodebaseTree
+{
+    /**
+     * The folders of the project that hold its PHP code.
+     */
+    public const array CODE_FOLDERS = ['app', 'domain', 'tests', 'database', 'routes', 'config', 'bootstrap', 'tools'];
+
+    /**
+     * The folders of fixtures, which keep the faults their tests prove a rule finds: a tool never changes them, unless
+     * a run names them itself.
+     */
+    private const string FIXTURES = '/tests/Fixtures/';
+
+    /**
+     * The files a step changed or added, kept for the steps after it, by the path they were read from.
+     *
+     * @var array<string, TreeFile>
+     */
+    private array $touched = [];
+
+    /**
+     * The files a step looked a class up in, kept so a lookup reads each file once and a later step changes the same
+     * tree, by path.
+     *
+     * @var array<string, TreeFile>
+     */
+    private array $lookedUp = [];
+
+    private readonly NodeFinder $finder;
+
+    /**
+     * @param  list<string>  $paths  every PHP file of the codebase
+     * @param  string|null  $root  the folder the codebase lives in, the folder every path shares when none is given
+     */
+    public function __construct(private readonly array $paths, private readonly string|null $root = null)
+    {
+        $this->finder = new NodeFinder();
+    }
+
+    /**
+     * The folder this tree's codebase lives in.
+     */
+    public function root(): string
+    {
+        return $this->root ?? self::folderSharedBy($this->paths);
+    }
+
+    /**
+     * @param  list<string>  $paths
+     */
+    private static function folderSharedBy(array $paths): string
+    {
+        $shared = $paths === [] ? [] : explode('/', dirname($paths[0]));
+
+        foreach ($paths as $path) {
+            $parts = explode('/', dirname($path));
+            $same = 0;
+
+            while (isset($shared[$same], $parts[$same]) && $shared[$same] === $parts[$same]) {
+                $same++;
+            }
+
+            $shared = array_slice($shared, 0, $same);
+        }
+
+        return implode('/', $shared);
+    }
+
+    /**
+     * The tree of the project's PHP code under its root, or of the given folders of it only.
+     *
+     * @param  list<string>  $only  folders relative to the root
+     */
+    public static function ofProject(string $root, array $only = []): self
+    {
+        $chosen = $only === [] ? self::CODE_FOLDERS : $only;
+        $folders = array_map(static fn (string $folder) => "{$root}/{$folder}", $chosen);
+        $existing = array_values(array_filter($folders, is_dir(...)));
+        $files = DomainFileReader::in($existing);
+        $kept = $only === [] ? array_filter($files, self::isNoFixture(...)) : $files;
+
+        return new self(array_values($kept), $root);
+    }
+
+    /**
+     * Every file of the codebase, the changed ones as they now are. With words given, only the files whose code holds one
+     * of them are read, so a step that looks for some names skips the rest without reading their trees.
+     *
+     * A test of the file's cached tree, before it is cloned, skips a file the step has nothing to do in.
+     *
+     * @param  string|list<string>|null  $mentioning
+     * @param  (callable(list<Node>): bool)|null  $holds  a test of the file's tree as parsed: no names resolved, no parents
+     * @return Generator<int, TreeFile>
+     */
+    public function files(string|array|null $mentioning = null, callable|null $holds = null): Generator
+    {
+        foreach ($this->touched as $file) {
+            yield $file;
+        }
+
+        foreach ($this->paths as $path) {
+            if (isset($this->touched[$path])) {
+                continue;
+            }
+
+            $known = $this->lookedUp[$path] ?? null;
+            $code = $known === null ? ParsedFile::fromPath($path)->code : $known->code;
+
+            if (! self::mentions($code, $mentioning)) {
+                continue;
+            }
+
+            $original = $known === null ? ParsedTreeCache::raw($path, $code) : [];
+
+            if ($known === null && $holds !== null && ! $holds($original)) {
+                continue;
+            }
+
+            $file = $known ?? self::fromOriginal($path, $code, $original);
+
+            // A step that stops early still keeps the file it changed last.
+            try {
+                yield $file;
+            } finally {
+                $this->keepWhenTouched($file);
+            }
+        }
+    }
+
+    /**
+     * Every node of the class in the codebase, with the file it is in.
+     *
+     * @template T of Node
+     *
+     * @param  class-string<T>  $class
+     * @param  string|list<string>|null  $mentioning
+     * @param  (callable(T): bool)|null  $where  a test of the node itself; it also picks the files to clone, run on their
+     *                                           cached trees, so it reads no resolved name and no parent
+     * @return Generator<int, array{TreeFile, T}>
+     */
+    public function nodesOf(string $class, string|array|null $mentioning = null, callable|null $where = null): Generator
+    {
+        $isWanted = static fn (Node $node): bool => $node instanceof $class && ($where === null || $where($node));
+        $holds = fn (array $statements): bool => $this->finder->findFirst($statements, $isWanted) !== null;
+
+        foreach ($this->files($mentioning, $holds) as $file) {
+            foreach ($this->finder->find($file->statements, $isWanted) as $node) {
+                yield [$file, $node];
+            }
+        }
+    }
+
+    /**
+     * The declaration of a class of the project, as the tree now holds it; none for a class outside the codebase.
+     */
+    public function classDeclaration(string $class): ClassLike|null
+    {
+        $path = self::pathOfClass($class);
+
+        if ($path === null || ! in_array($path, $this->paths, true)) {
+            return null;
+        }
+
+        $file = $this->declaringFileOf($class);
+        $declarations = $this->finder->findInstanceOf($file->statements, ClassLike::class);
+
+        foreach ($declarations as $declaration) {
+            if ($declaration->namespacedName?->toString() === $class) {
+                return $declaration;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The file that declares a class of the project, as the tree now holds it.
+     */
+    public function declaringFileOf(string $class): TreeFile|null
+    {
+        $path = self::pathOfClass($class);
+
+        if ($path === null || ! in_array($path, $this->paths, true)) {
+            return null;
+        }
+
+        return $this->touched[$path] ?? ($this->lookedUp[$path] ??= self::read($path, ParsedFile::fromPath($path)->code));
+    }
+
+    /**
+     * The method a class declares or inherits from a parent class of the project, as the tree now holds it.
+     */
+    public function methodOf(string $class, string $method): ClassMethod|null
+    {
+        $declaration = $this->classDeclaration($class);
+
+        if ($declaration === null) {
+            return null;
+        }
+
+        $found = $declaration->getMethod($method);
+
+        if ($found !== null || ! $declaration instanceof Class_ || $declaration->extends === null) {
+            return $found;
+        }
+
+        return $this->methodOf(self::resolvedNameOf($declaration->extends), $method);
+    }
+
+    /**
+     * The full name a name in the tree stands for, as the name resolver noted it beside the name as written.
+     */
+    public static function resolvedNameOf(Name $name): string
+    {
+        $resolved = $name->getAttribute('resolvedName', $name);
+
+        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+    }
+
+    /**
+     * Adds a new file a step wrote, such as a command; the next commit prints it.
+     *
+     * @param  list<Stmt>  $statements
+     */
+    public function addFile(string $path, array $statements): TreeFile
+    {
+        $file = new TreeFile($path, '', [], $statements);
+        $file->markChanged();
+        $this->touched[$path] = $file;
+
+        return $file;
+    }
+
+    /**
+     * A file that is not PHP, such as a guideline, a list or a frontend file, as text: a step reads its code and
+     * changes it with rewriteText(), or deletes it. A file that does not exist yet starts empty.
+     */
+    public function textFile(string $path): TreeFile
+    {
+        $known = $this->touched[$path] ?? $this->lookedUp[$path] ?? null;
+
+        if ($known !== null) {
+            return $known;
+        }
+
+        $code = is_file($path) ? ParsedFile::fromPath($path)->code : '';
+        $file = new TreeFile($path, $code, [], []);
+        $this->lookedUp[$path] = $file;
+
+        return $file;
+    }
+
+    /**
+     * A file's code as the steps left it: its committed code when a step changed it, else as it was read; empty for a
+     * file a step deleted.
+     */
+    public function codeOf(string $path): string
+    {
+        $this->keepChangedLookups();
+        $file = $this->touched[$path] ?? null;
+
+        if ($file === null) {
+            return ParsedFile::fromPath($path)->code;
+        }
+
+        return $file->isDeleted() ? '' : $file->committedCode();
+    }
+
+    /**
+     * The text files under a folder whose base names match one of the patterns, such as *.md or *.vue.
+     *
+     * @param  non-empty-list<string>  $patterns
+     * @return list<TreeFile>
+     */
+    public function textFilesUnder(string $folder, array $patterns): array
+    {
+        $paths = is_dir($folder) ? DomainFileReader::matching([$folder], $patterns) : [];
+
+        return array_map($this->textFile(...), $paths);
+    }
+
+    /**
+     * The files a step changed or added since the last commit.
+     *
+     * @return list<TreeFile>
+     */
+    public function changedFiles(): array
+    {
+        $this->keepChangedLookups();
+
+        return array_values(array_filter($this->touched, static fn (TreeFile $file) => $file->isChanged()));
+    }
+
+    /**
+     * Every file that waits to be written.
+     *
+     * @return list<TreeFile>
+     */
+    public function touchedFiles(): array
+    {
+        $this->keepChangedLookups();
+
+        return array_values($this->touched);
+    }
+
+    /**
+     * The file the autoloader loads the class from, without loading it.
+     */
+    private static function pathOfClass(string $class): string|null
+    {
+        foreach (ClassLoader::getRegisteredLoaders() as $loader) {
+            $path = $loader->findFile($class);
+
+            if ($path !== false) {
+                return (string) realpath($path);
+            }
+        }
+
+        return null;
+    }
+
+    private static function isNoFixture(string $path): bool
+    {
+        return ! str_contains($path, self::FIXTURES);
+    }
+
+    /**
+     * @param  string|list<string>|null  $words
+     */
+    private static function mentions(string $code, string|array|null $words): bool
+    {
+        if ($words === null) {
+            return true;
+        }
+
+        foreach ((array) $words as $word) {
+            if (str_contains($code, $word)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Keeps every file a step changed through a lookup, such as a class it moved, with the changed files.
+     */
+    private function keepChangedLookups(): void
+    {
+        foreach ($this->lookedUp as $file) {
+            $this->keepWhenTouched($file);
+        }
+    }
+
+    private function keepWhenTouched(TreeFile $file): void
+    {
+        if ($file->isTouched()) {
+            $this->touched[$file->readPath] = $file;
+            unset($this->lookedUp[$file->readPath]);
+        }
+    }
+
+    /**
+     * A file's tree from its one parse: the original, and a working clone with every name resolved
+     * beside it as written and every node linked to its parent.
+     */
+    private static function read(string $path, string $code): TreeFile
+    {
+        return self::fromOriginal($path, $code, ParsedTreeCache::raw($path, $code));
+    }
+
+    /**
+     * @param  list<Node>  $original
+     */
+    private static function fromOriginal(string $path, string $code, array $original): TreeFile
+    {
+        $resolver = new NameResolver(null, ['replaceNodes' => false]);
+        $traverser = new NodeTraverser(new CloningVisitor(), $resolver, new ParentConnectingVisitor());
+        $statements = array_values($traverser->traverse($original));
+
+        return new TreeFile($path, $code, $original, $statements);
+    }
+}

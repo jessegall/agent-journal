@@ -14,8 +14,6 @@ trait LocksShareInstallation
 {
     private function lockedInstallation(): ShareInstallation
     {
-        $existing = ShareInstallationResolver::option(ShareInstallation::INSTALLATION_ID)->locked()->resolve();
-
-        return $existing->getOrCall(ShareInstallation::create(...));
+        return ShareInstallationResolver::one(ShareInstallation::INSTALLATION_ID)->locked()->resolve();
     }
 }

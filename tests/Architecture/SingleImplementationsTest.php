@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\SingleImplementationValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A contract that exactly one class implements is that class's name: the class is simply what the contract says, and
- * imports the contract with a Contract alias. tools/refactoring/single-implementations.php lists
- * every other.
+ * imports the contract with a Contract alias. SingleImplementationValidator lists every other.
  */
 final class SingleImplementationsTest extends TestCase
 {
@@ -34,7 +34,7 @@ final class SingleImplementationsTest extends TestCase
 
     private function validateOutput(string ...$paths): string
     {
-        $declarationsByFile = self::toolFindings('single-implementations.php', 'declarationsIn', array_values($paths));
+        $declarationsByFile = self::validatorFindings(SingleImplementationValidator::class, array_values($paths));
         $declarations = [];
 
         foreach ($declarationsByFile as $path => $fileDeclarations) {
@@ -44,6 +44,6 @@ final class SingleImplementationsTest extends TestCase
             }
         }
 
-        return implode("\n", singleImplementationFaults($declarations));
+        return implode("\n", SingleImplementationValidator::faultsOf($declarations));
     }
 }

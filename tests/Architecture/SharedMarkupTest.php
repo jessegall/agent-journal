@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\SharedMarkup;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\SharedMarkupValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -17,22 +17,21 @@ final class SharedMarkupTest extends TestCase
 
     public function test_copies_another_style_and_library_composition_are_notified_apart(): void
     {
-        $root = dirname(__DIR__, 2);
-
-        $found = SharedMarkup::in($root, [$root.'/tests/Fixtures/SharedMarkup']);
+        $found = $this->sharesIn([base_path('tests/Fixtures/SharedMarkup')]);
 
         $card = 'article.border.border-line.p-4.rounded-card';
         $note = 'tests/Fixtures/SharedMarkup/NoteCard.vue';
         $task = 'tests/Fixtures/SharedMarkup/TaskCard.vue';
         $warning = 'tests/Fixtures/SharedMarkup/WarningCard.vue';
 
+        $actual = array_map(self::shareOf(...), $found);
         $this->assertSame(
             [
-                [SharedMarkup::STYLED, [$note, $warning], $card],
-                [SharedMarkup::STYLED, [$task, $warning], $card],
-                [SharedMarkup::SAME, [$note, $task], $card],
+                [SharedMarkupValidator::STYLED, [$note, $warning], $card],
+                [SharedMarkupValidator::STYLED, [$task, $warning], $card],
+                [SharedMarkupValidator::SAME, [$note, $task], $card],
             ],
-            array_map(self::shareOf(...), $found),
+            $actual,
         );
     }
 
@@ -46,10 +45,21 @@ final class SharedMarkupTest extends TestCase
      */
     private function shares(): array
     {
-        $root = dirname(__DIR__, 2);
+        $root = base_path();
         $domains = DomainFileReader::pathsMatching($root.'/domain/*/resources/js');
 
-        return SharedMarkup::in($root, [$root.'/resources/js', ...$domains]);
+        return $this->sharesIn([$root.'/resources/js', ...$domains]);
+    }
+
+    /**
+     * The shared pieces of the components under the folders.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function sharesIn(array $folders): array
+    {
+        return SharedMarkupValidator::sharesOf(ArchitectureTester::findingsByFile(SharedMarkupValidator::class, $folders));
     }
 
     /**

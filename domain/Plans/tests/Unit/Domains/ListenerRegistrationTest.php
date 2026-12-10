@@ -77,8 +77,10 @@ final class ListenerRegistrationTest extends TestCase
 
     private function policyFor(DomainRegistry $registry): ListenerRegistration
     {
+        $runner = $this->app->make(PipelineRunner::class);
+
         return new ListenerRegistration(
-            $this->app->make(PipelineRunner::class),
+            $runner,
             new ListenerOwnership($registry, CoreListenerFolderList::all(), new CatalogueReflectorFactory(), app_path()),
         );
     }

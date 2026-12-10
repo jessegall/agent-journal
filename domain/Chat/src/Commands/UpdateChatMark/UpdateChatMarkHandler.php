@@ -13,12 +13,14 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
+use Domain\Chat\Commands\ReloadChatMessage\ReloadChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\Chat;
+use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\Cards\DockIdentity;
@@ -59,7 +61,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     ) {}
 
     /**
-     * @return Generator<int, DockActivitySourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
+     * @return Generator<int, ReloadChatMessageCommand|DockActivitySourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(UpdateChatMarkCommand $command): Generator
     {
@@ -77,7 +79,13 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
             yield CreateChatMessageCommand::of($change->chatId(), $mark, ChatMessageType::Event);
         }
 
-        if ($this->needsNewDockEntry($change)) {
+        $entry = $this->entryOfSource($change);
+
+        if ($change->docksSource() && $this->hasEntryInChat($entry, $change)) {
+            yield new ReloadChatMessageCommand($change->chatId(), $entry->get()->id);
+        }
+
+        if ($change->docksSource() && $entry->isEmpty()) {
             yield new DockActivitySourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
             yield new CreateChatMessageCommand(
                 $change->chatId(),
@@ -91,19 +99,16 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     }
 
     /**
-     * Whether the record already has its row: a row in this chat is refreshed in place, and a row that shows the
-     * record in another chat is left where it is.
+     * The row the record already has: a row in this chat is refreshed in place, and a row that shows the record in
+     * another chat is left where it is; none when the record has no row yet.
+     *
+     * @return Option<ChatMessage>
      */
-    private function refreshes(MarkChange $change): bool
+    private function entryOfSource(MarkChange $change): Option
     {
         $holder = $this->holder->resolve();
-        $entry = $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
 
-        if ($this->hasEntryInChat($entry, $change)) {
-            $entry->get()->reload();
-        }
-
-        return $entry->isDefined();
+        return $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
     }
 
     /**
@@ -135,11 +140,6 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         ActivityMark $mark,
     ): bool {
         return ! $change->docksSource() && $mark->wasRecentlyCreated;
-    }
-
-    private function needsNewDockEntry(MarkChange $change): bool
-    {
-        return $change->docksSource() && ! $this->refreshes($change);
     }
 
     /** @param  \PhpOption\Option<*>  $entry */

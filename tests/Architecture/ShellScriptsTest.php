@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use ShellScript;
-use Symfony\Component\Process\Process;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Support\ShellScript;
+use Tests\Architecture\Validators\ShellScriptValidator;
 
 /**
  * Every tracked shell script follows the shell standard: a header of at most three lines, a main of named steps
@@ -15,22 +16,11 @@ final class ShellScriptsTest extends TestCase
 {
     public function test_every_tracked_shell_script_follows_the_standard(): void
     {
-        require_once base_path('tools/refactoring/project-names.php');
-
-        $scripts = new Process([...projectGit(), 'ls-files', '*.sh'], base_path());
-        $scripts->mustRun();
-        $files = array_values(array_filter(explode("\n", $scripts->getOutput())));
-
-        $faults = new Process([PHP_BINARY, 'tools/refactoring/shell-scripts.php', 'faults', ...$files], base_path());
-        $faults->run();
-
-        $this->assertSame(0, $faults->getExitCode(), $faults->getOutput().$faults->getErrorOutput());
+        $this->assertSame([], ArchitectureTester::findingsOf(ShellScriptValidator::class));
     }
 
     public function test_failing_git_pipelines_and_json_substitution_are_reported(): void
     {
-        require_once base_path('tools/refactoring/shell-scripts.php');
-
         $source = <<<'SHELL'
 #!/bin/sh
 main() {

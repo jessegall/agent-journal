@@ -63,7 +63,9 @@ Then the class calls only three things on the property:
 - `resolve()` reads the record, the option, the collection or the page.
 - `exists()` asks the database whether such a record exists, without reading it. Ask it instead of resolving and
   counting.
-- A narrowing that takes no argument, where the resolver has one: `$this->member->active()->exists()`.
+- A narrowing: one the resolver declares, which takes no argument (`$this->member->active()->exists()`), or one
+  `php tools/refactor resolver-scopes` writes for each model scope, which takes the scope's values
+  (`$this->links->between($first, $second)->resolve()`). A class never touches a query itself.
 
 ## Which models have a resolver
 
@@ -102,7 +104,7 @@ Then the class calls only three things on the property:
   Which model is a root is a judgment: is the record worth reading on its own? `AgentSession` stays a root although
   it belongs to an agent.
 - `tests/Architecture/ModelReadTest.php` fails on a resolver for a model that is not marked a root, on a second
-  resolver for one model, on a selection resolver outside an Http folder and on a static read on a model.
+  resolver for one model and on a static read on a model.
   `make:resolver` refuses a child.
 - A class that needs a child injects the root's resolver and nothing for the child. Name the relationships it needs
   in `#[Load(...)]`, so they come in the same read and under the same lock.
@@ -129,7 +131,7 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 ### Scopes by name
 
 Every `#[Scope]` method of a model is a constant of its resolver, written by
-`php tools/refactoring/resolver-scopes.php --apply app/Resolvers domain/*/src/Resolvers` into the resolver's
+`php tools/refactor resolver-scopes --apply` into the resolver's
 `<X>ResolverScopes` trait. Run it after adding or changing a model scope; never write the trait by hand.
 
 ```php
@@ -304,9 +306,10 @@ values it was handed.
 `tests/Architecture/ResolverShapeTest.php` checks every class that uses a resolver and fails on each place that
 breaks a rule.
 
-- A class calls `resolve()`, `exists()` and narrowings without arguments on a resolver property, and nothing else.
-- It does not call a resolver's method that takes arguments, such as `->forProject($project)->one()`. These older
-  methods are being removed with their last users.
+- A class calls `resolve()`, `exists()` and narrowings on a resolver property, and nothing else. A narrowing that
+  takes values is one the resolver's generated scope trait writes, never one written by hand.
+- A resolver hands out no query: no public method of it returns a builder or a relationship, unless it only narrows a
+  query it is handed.
 - It does not carry `#[Resolver]` on a model resolver; that attribute marks the older way.
 - A resolver that may find nothing is not read with `resolve()->getOrThrow(...)`. Ask for one record, which refuses a
   missing one itself.
@@ -331,5 +334,4 @@ order and stop at the first yes.
 6. **Does the value come from an argument of a service or a repository method?** The read belongs to the handler,
    page or tool that has that value. Move it there; the service keeps only what it does with the records, or goes.
 
-After a batch run `php tools/refactoring/resolver-shapes.php`. It prints how many findings are left, and the number
-must have gone down.
+After a batch run `ResolverShapeTest`: the number of its findings must have gone down.

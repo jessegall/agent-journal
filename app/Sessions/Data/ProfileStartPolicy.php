@@ -32,7 +32,7 @@ final class ProfileStartPolicy extends Data
         public readonly AccessPolicy $access,
         public readonly StopConditionList $stopConditions,
         public readonly ExecutionPolicy $execution,
-        public readonly ProfileProvenance $provenance,
+        public readonly ProfileOrigin $origin,
     ) {}
 
     public function withPreferredDriver(DriverKey|null $driver = null): self
@@ -42,7 +42,7 @@ final class ProfileStartPolicy extends Data
             'access' => $this->access,
             'stop_conditions' => $this->stopConditions,
             'execution' => $this->execution,
-            'provenance' => $this->provenance,
+            'origin' => $this->origin,
         ]);
     }
 
@@ -51,7 +51,7 @@ final class ProfileStartPolicy extends Data
      */
     public function configurationDigest(): string
     {
-        return $this->provenance->configurationDigest;
+        return $this->origin->configurationDigest;
     }
 
     public function allowsOperation(AccessOperationDeclaration $operation): bool
@@ -79,7 +79,7 @@ final class ProfileStartPolicy extends Data
     public static function defaultStart(ProfileBase $base): self
     {
         $runtime = ExecutionPolicy::defaultOf($base);
-        $origin = ProfileProvenance::ofBase($base);
+        $origin = ProfileOrigin::ofBase($base);
         $access = $base->defaultAccess();
         $conditions = StopConditionList::of($base->defaultStopConditions());
 

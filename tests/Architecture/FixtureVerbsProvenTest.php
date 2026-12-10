@@ -72,13 +72,14 @@ final class FixtureVerbsProvenTest extends TestCase
 
         foreach (self::SUBJECTS as $subject) {
             $type = Reflector::of($subject);
-            $verbs = array_values(array_filter(
+            $methods = array_filter(
                 $type->methods(),
                 fn (ReflectedMethod $method) => $method->isPublic()
                     && ! $method->isStatic()
                     && self::returnsItsSubject($method)
                     && ! in_array($method->name(), $called, true),
-            ));
+            );
+            $verbs = array_values($methods);
             $unproven = [...$unproven, ...array_map(
                 fn (ReflectedMethod $method) => $type->shortName().'::'.$method->name(),
                 $verbs,

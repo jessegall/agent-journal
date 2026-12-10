@@ -103,10 +103,12 @@ final class EditDocumentTest extends TestCase
         $target = new DraftTarget($created->id, $draft->token, 1);
         $replacement = str_repeat('a', 1024 * 1024);
 
+        $bytes = strlen($replacement);
+        $digest = hash('sha256', $replacement);
         $id = $bus->run(new BeginUploadCommand(
             type: UploadType::EditReplacement,
-            bytes: strlen($replacement),
-            digest: hash('sha256', $replacement),
+            bytes: $bytes,
+            digest: $digest,
             projectId: TestProjectFactory::local()->id,
         ))->get()->id;
 

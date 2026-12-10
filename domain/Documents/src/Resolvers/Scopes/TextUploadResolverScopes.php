@@ -156,4 +156,74 @@ trait TextUploadResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }
+
+    public function inProgress(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->inProgress()));
+    }
+
+    public function unexpired(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->unexpired()));
+    }
+
+    public function alreadySealed(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->alreadySealed()));
+    }
+
+    public function unconsumed(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->unconsumed()));
+    }
+
+    public function acrossSessions(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossSessions()));
+    }
+
+    public function expiredAt(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->expiredAt($moment), $moment));
+    }
+
+    public function acrossProjects(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossProjects()));
+    }
+
+    public function inProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->inProject($projectId), $projectId));
+    }
+
+    public function createdBefore(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+    }
+
+    public function createdAfter(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+    }
+
+    public function oldestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function newestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+    }
+
+    public function withId(array|string ...$ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
 }

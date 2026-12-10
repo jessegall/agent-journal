@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\LooseDataValidator;
 
 /**
  * Core's data classes sit in a folder of their subject under app/Data, such as app/Data/Messages, never loose in
@@ -14,19 +15,14 @@ final class DataFoldersTest extends TestCase
 {
     public function test_no_data_class_lies_loose_in_app_data(): void
     {
-        $this->assertNoResults(self::looseIn(app_path('Data')));
+        $this->assertNoResults(ArchitectureTester::findingsOf(LooseDataValidator::class));
     }
 
     public function test_a_loose_data_class_is_pointed_out(): void
     {
-        $this->assertSame(['LooseData.php'], self::looseIn(base_path('tests/Fixtures/DataFolders')));
-    }
+        $folder = base_path('tests/Fixtures/DataFolders');
+        $loose = ArchitectureTester::findings(new LooseDataValidator($folder), [$folder]);
 
-    /**
-     * @return list<string>
-     */
-    private static function looseIn(string $folder): array
-    {
-        return array_map(basename(...), DomainFileReader::pathsMatching("{$folder}/*.php"));
+        $this->assertSame(['LooseData.php'], $loose);
     }
 }

@@ -6,4 +6,4 @@
 - A frontend type the Vue code names, and a class a doc comment names, count as used.
 - A fixture module under `tests/Fixtures/Modules` is a domain of its own: it throws its own refusal (`NoteRefused`, `EntryRefused`), never a class from outside its module.
 
-`php tools/refactoring/dead-code.php` lists the commands nothing dispatches and the dead classes. It follows every class name, doc comment name and frontend type name from what the framework reaches on its own. `--delete` removes the dead classes but never a command.
+`DeadCodeTest` lists the dead classes and the commands nothing dispatches. It follows every class name, doc comment name and frontend type name from what the framework reaches on its own. `php tools/refactor remove-dead-classes --apply` deletes the dead classes but never a command.

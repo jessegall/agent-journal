@@ -48,9 +48,11 @@ final class RetireShellRuleTest extends TestCase
 
     private function admit(ActorReference $actor, string $line): ProcessRun
     {
+        $admission = TestRunAdmissionFactory::of(line: $line);
+
         return ProcessRun::create(
             $actor,
-            TestRunAdmissionFactory::of(line: $line),
+            $admission,
         );
     }
 

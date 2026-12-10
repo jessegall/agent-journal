@@ -85,17 +85,6 @@ final class ProfileDraft extends JournalModel implements RootModel
         return $draft;
     }
 
-    /**
-     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
-     */
-    public static function createForProfile(StartProfileKey $profile): self
-    {
-        $draft = new self();
-        $draft->setEmptyDraft($profile);
-
-        return $draft;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -394,6 +383,19 @@ final class ProfileDraft extends JournalModel implements RootModel
         if ($this->hasChangedScript($source, $working)) {
             $this->working_version++;
         }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
+     */
+    public static function emptyFor(StartProfileKey $profile): self
+    {
+        $draft = new self();
+        $draft->setEmptyDraft($profile);
+
+        return $draft;
     }
 
     // ----------[ Scopes ]----------

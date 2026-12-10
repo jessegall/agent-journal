@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolFileScan;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Validators\OutsideQueryValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Outside its own model, a query chains only the model's scopes and then a read, so every way a model is filtered or
- * ordered is named on the model. tools/refactoring/outside-queries.php lists every other.
+ * ordered is named on the model. OutsideQueryValidator lists every other.
  */
 final class OutsideQueriesTest extends TestCase
 {
@@ -35,20 +34,8 @@ final class OutsideQueriesTest extends TestCase
 
     private function validateOutput(string ...$paths): string
     {
-        ToolFileScan::load('outside-queries.php');
-        $absolute = DomainFileReader::in(array_map(base_path(...), array_values($paths)));
-        $files = [];
+        $facts = self::validatorFindings(OutsideQueryValidator::class, array_values($paths));
 
-        foreach ($absolute as $path) {
-            if (! isDomainTest($path)) {
-                $files[] = substr($path, strlen(base_path()) + 1);
-            }
-        }
-
-        $facts = self::toolFindings('outside-queries.php', 'outsideQueryFactsIn', $files);
-        $context = outsideQueryContext($facts);
-        $faults = self::toolFindings('outside-queries.php', 'outsideQueryFaultsIn', $files, $context);
-
-        return self::faultLines($faults);
+        return implode("\n", OutsideQueryValidator::faultsOf($facts));
     }
 }

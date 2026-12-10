@@ -17,22 +17,26 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorStep;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * A validator works only from the parsed file it is handed: no regular expression of its own, no file read or listing,
- * no parsing, reflection or tree walk of its own; it searches through NodeIndex and asks the parsed file.
+ * A validator works only from the parsed file it is handed, and a refactor tool or step only from the shared tree it is
+ * handed: no regular expression of its own, no file read, write or listing, no parsing, reflection, tree walk or process
+ * of its own; it searches through NodeIndex or the tree and asks what it was handed.
  *
  * @extends ArchitectureValidator<string>
  */
 final readonly class PureValidatorValidator extends ArchitectureValidator
 {
     /**
-     * PHP functions that match text by a regular expression, read, list or state files.
+     * PHP functions that match text by a regular expression, read, write, list or state files.
      */
     private const array FORBIDDEN_FUNCTIONS = [
         'preg_match', 'preg_match_all', 'preg_replace', 'preg_replace_callback', 'preg_split', 'preg_grep',
         'preg_quote', 'file_get_contents', 'file', 'fopen', 'fread', 'fgets', 'glob', 'scandir', 'opendir',
         'readdir', 'is_file', 'is_dir', 'file_exists', 'filemtime', 'filesize', 'sha1_file', 'md5_file',
+        'file_put_contents', 'fwrite', 'unlink', 'mkdir', 'rename', 'copy',
         'token_get_all', 'class_exists', 'interface_exists', 'method_exists', 'is_a', 'is_subclass_of',
         'call_user_func', 'call_user_func_array', 'shell_exec', 'exec', 'system', 'passthru', 'proc_open',
     ];
@@ -61,18 +65,18 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'pure-validator:1';
+        return 'pure-validator:3';
     }
 
     public function paths(): array
     {
-        return [base_path('tests/Architecture')];
+        return [base_path('tests/Architecture'), base_path('tools/refactoring/PHP/Tools'), base_path('tools/refactoring/PHP/Steps')];
     }
 
     public function collect(ParsedFile $file): array
     {
         $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
-        $validators = array_filter($classes, self::isValidator(...));
+        $validators = array_filter($classes, self::isPureCode(...));
         $findings = [];
 
         foreach ($validators as $validator) {
@@ -89,12 +93,25 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return 'A validator works only from the parsed file: read the tree and the parsed file\'s facts instead.';
+        return 'A validator works only from the parsed file, a refactor tool or step only from the shared tree: read what '
+            .'it is handed instead.';
     }
 
-    private static function isValidator(Class_ $class): bool
+    /**
+     * Whether the class must stay pure: an architecture validator, a refactor tool or a refactor step.
+     */
+    private static function isPureCode(Class_ $class): bool
     {
-        return $class->extends?->toString() === ArchitectureValidator::class;
+        $parent = $class->extends?->toString();
+        $contracts = array_map(self::contractNameOf(...), $class->implements);
+
+        return in_array($parent, [ArchitectureValidator::class, RefactorTool::class], true)
+            || in_array(RefactorStep::class, $contracts, true);
+    }
+
+    private static function contractNameOf(Name $contract): string
+    {
+        return $contract->toString();
     }
 
     private static function isForbidden(Node $node): bool

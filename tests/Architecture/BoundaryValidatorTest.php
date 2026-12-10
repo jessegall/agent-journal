@@ -130,9 +130,10 @@ final class BoundaryValidatorTest extends TestCase
             NameType::Type,
         );
 
+        $actual = array_map(fn (Violation $violation) => $violation->type, $this->validator()->violations([$use]));
         $this->assertSame(
             [ViolationType::EventOutsideListener],
-            array_map(fn (Violation $violation) => $violation->type, $this->validator()->violations([$use])),
+            $actual,
         );
     }
 
@@ -157,20 +158,23 @@ final class BoundaryValidatorTest extends TestCase
             new NameUse("{$base}/config/auth.php", 6, 'App\States\AgentStacks', NameType::Import),
         ];
 
+        $compositionViolations = $this->validator()->compositionViolations($uses, $base);
+        $actual = array_map(
+            fn ($violation) => [$violation->line, $violation->type, $violation->owner],
+            $compositionViolations,
+        );
         $this->assertSame(
             [[5, ViolationType::CompositionMisuse, 'Chat'], [6, ViolationType::CompositionMisuse, 'Core']],
-            array_map(
-                fn ($violation) => [$violation->line, $violation->type, $violation->owner],
-                $this->validator()->compositionViolations($uses, $base),
-            ),
+            $actual,
         );
     }
 
     public function test_the_report_names_each_file_and_line_and_ends_with_the_question(): void
     {
         $file = $this->fixtureFolder().'/Plans/UsesForbidden.php';
+        $violations = $this->validator()->violations(NamesUsedAnywhere::usesIn([$file], $this->roots()));
         $report = BoundaryReport::of(
-            $this->validator()->violations(NamesUsedAnywhere::usesIn([$file], $this->roots())),
+            $violations,
             dirname($this->fixtureFolder(), 3),
         );
 
@@ -192,9 +196,11 @@ final class BoundaryValidatorTest extends TestCase
     {
         $uses = NamesUsedAnywhere::usesIn([$this->fixtureFolder().'/'.$fixture], $this->roots());
 
+        $violations = $this->validator()->violations($uses);
+
         return array_map(
             fn ($violation) => "{$violation->line} {$violation->reason()}",
-            $this->validator()->violations($uses),
+            $violations,
         );
     }
 

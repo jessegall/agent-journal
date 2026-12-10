@@ -173,7 +173,7 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
         return false;
     }
 
-    private static function isPermissionOutcome(Expr|null $outcome): bool
+    private static function isPermissionOutcome(Expr|null $outcome = null): bool
     {
         return $outcome instanceof Expr\Throw_
             || ($outcome instanceof Expr\ConstFetch && in_array($outcome->name->toLowerString(), ['true', 'false'], true));

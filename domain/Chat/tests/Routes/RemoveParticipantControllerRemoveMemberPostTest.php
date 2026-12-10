@@ -28,20 +28,24 @@ final class RemoveParticipantControllerRemoveMemberPostTest extends GuardedRoute
     {
         $group = $this->groupWithSam($this->journal);
 
-        $this->assertReachedAndDispatchesItsCommands($this->removesSam(RouteCall::recorded('chat-remove-member', [
+        $recorded = RouteCall::recorded('chat-remove-member', [
             '01JPAGEREQUESTINBOX0000000' => $group,
             '01JPAGEREQUESTMEMBER000000' => $this->journal->userCalled('Sam')->id,
-        ]), $group));
+        ]);
+        $removesSam = $this->removesSam($recorded, $group);
+        $this->assertReachedAndDispatchesItsCommands($removesSam);
     }
 
     protected function arrange(TestJournal $journal): RouteCall
     {
         $group = $this->groupWithSam($journal);
 
-        return $this->removesSam(RouteCall::recorded('chat-transfer', [
+        $recorded = RouteCall::recorded('chat-transfer', [
             '01JPAGEREQUESTINBOX0000000' => $group,
             '01JPAGEREQUESTMEMBER000000' => $journal->userCalled('Sam')->id,
-        ]), $group);
+        ]);
+
+        return $this->removesSam($recorded, $group);
     }
 
     /**

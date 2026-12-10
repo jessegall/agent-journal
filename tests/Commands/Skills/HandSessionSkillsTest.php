@@ -64,9 +64,11 @@ final class HandSessionSkillsTest extends TestCase
         $handed = AgentSessionResolver::one($session->id)->resolve();
         $this->assertSame($generation->id, $handed->skill_generation_id);
         $this->assertContains(self::KEY, $handed->skill_keys);
+        $expected = $generation->entry(self::KEY)?->markdown;
+        $actual = $this->app->make(FileService::class)->read($folder->child(self::KEY.'/SKILL.md'));
         $this->assertSame(
-            $generation->entry(self::KEY)?->markdown,
-            $this->app->make(FileService::class)->read($folder->child(self::KEY.'/SKILL.md')),
+            $expected,
+            $actual,
         );
     }
 
@@ -84,9 +86,11 @@ final class HandSessionSkillsTest extends TestCase
         $folder = $this->journal->handSkillsTo($session->refresh());
 
         $this->assertSame($newer->id, AgentSessionResolver::one($session->id)->resolve()->skill_generation_id);
+        $expected = $newer->entry('user-release-notes')?->markdown;
+        $actual = $this->app->make(FileService::class)->read($folder->child('user-release-notes/SKILL.md'));
         $this->assertSame(
-            $newer->entry('user-release-notes')?->markdown,
-            $this->app->make(FileService::class)->read($folder->child('user-release-notes/SKILL.md')),
+            $expected,
+            $actual,
         );
     }
 

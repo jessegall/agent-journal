@@ -31,6 +31,11 @@ use App\Drivers\Hooks\Pipes\Answer\WalkStack;
  */
 final readonly class ReplyHookPipeline implements PipelineDefinition
 {
+    /**
+     * The trusted work the answer's pipes run their commands as.
+     */
+    public const string WORK = 'hook answer';
+
     public string $input = HookCallStage::class;
 
     public string $output = DriverReply::class;

@@ -41,11 +41,12 @@ final class RecordProblemChangeTest extends TestCase
             // The change was rolled back with its transaction.
         }
 
+        $actual = ProblemChange::query()->afterSequence(0)->get()
+            ->map(fn (ProblemChange $change) => [$change->sequence, $change->transition, $change->label])
+            ->all();
         $this->assertSame(
             [[1, ProblemTransitionType::New, $title]],
-            ProblemChange::query()->afterSequence(0)->get()
-                ->map(fn (ProblemChange $change) => [$change->sequence, $change->transition, $change->label])
-                ->all(),
+            $actual,
         );
     }
 
@@ -56,11 +57,12 @@ final class RecordProblemChangeTest extends TestCase
         $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::HandedOff, $title));
         $this->record(new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000001')));
 
+        $actual = ProblemChange::query()->afterSequence(0)->get()
+            ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
+            ->all();
         $this->assertSame(
             [[1, $title, self::PROBLEM], [2, null, self::PROBLEM], [3, null, null]],
-            ProblemChange::query()->afterSequence(0)->get()
-                ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
-                ->all(),
+            $actual,
         );
         $this->assertSame(3, (int) ProblemChange::query()->max('sequence'));
     }

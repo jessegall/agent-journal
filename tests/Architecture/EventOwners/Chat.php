@@ -37,7 +37,6 @@ return [
                 new RecordIdentity(ProcessRun::linkType(), '01jzzzzzzzzzzzzzzzzzzzzzzz'),
                 CarbonImmutable::now(),
                 ActorReference::forAgent('agent'),
-                null,
             ),
         ),
     ],

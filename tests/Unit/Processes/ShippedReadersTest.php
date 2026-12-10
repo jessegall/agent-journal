@@ -61,8 +61,9 @@ final class ShippedReadersTest extends TestCase
 
         $this->assertSame([], array_map(fn ($problem) => $problem->explanation, $result->problems));
         $this->assertSame($sample->proves, $outcome->value);
+        $condition = $outcome->acceptsClaim($result->claimed);
         $this->assertTrue(
-            $outcome->acceptsClaim($result->claimed),
+            $condition,
             $name.'/'.$result->claimed->value,
         );
     }

@@ -41,10 +41,12 @@ final class AffectedTestsTest extends TestCase
     {
         $selection = $this->affectedBy('app/Crowded.php');
 
-        $this->assertSame(range(1, 100), array_map(
+        $expected = range(1, 100);
+        $actual = array_map(
             fn (string $method) => (int) substr($method, strlen('test_')),
             $selection->testsByFile['tests/CrowdedTest.php']['methods'],
-        ));
+        );
+        $this->assertSame($expected, $actual);
         $this->assertSame(1, $selection->leftOut);
         $this->assertMatchesRegularExpression($selection->filter(), 'Fixture\Tests\CrowdedTest::test_100');
         $this->assertDoesNotMatchRegularExpression($selection->filter(), 'Fixture\Tests\CrowdedTest::test_101');

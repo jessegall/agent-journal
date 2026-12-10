@@ -48,7 +48,6 @@ use Tests\Architecture\Support\HandlerJobDispatchScan;
 use Tests\Architecture\Support\HandlerNullScan;
 use Tests\Architecture\Support\HandlerRecordWriteScan;
 use Tests\Architecture\Support\HandlerReplyTypeScan;
-use Tests\Architecture\Support\HandlerStaticMethodScan;
 use Tests\Architecture\Support\HandlerStepSpacing;
 use Tests\Architecture\Support\HandlerStringResultScan;
 use Tests\Architecture\Support\HandlerStyleScan;
@@ -167,12 +166,119 @@ use Tests\Architecture\Support\UndocumentedMutationScan;
 use Tests\Architecture\Support\UntypedConstantScan;
 use Tests\Architecture\Support\UnusedChildReplyScan;
 use Tests\Architecture\Support\ValueConstructorScan;
-use Tests\Architecture\Support\VariadicIdsScan;
 use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
+use Tests\Architecture\Validators\AccessorReadValidator;
+use Tests\Architecture\Validators\AgentColumnValidator;
+use Tests\Architecture\Validators\AgentModelMethodValidator;
+use Tests\Architecture\Validators\AgentTextKeyValidator;
+use Tests\Architecture\Validators\AgentTextToolNameValidator;
+use Tests\Architecture\Validators\ArrayCastValidator;
 use Tests\Architecture\Validators\AuthoredModelValidator;
+use Tests\Architecture\Validators\CodedRefusalValidator;
+use Tests\Architecture\Validators\ColumnJsonValidator;
+use Tests\Architecture\Validators\CommentValidator;
+use Tests\Architecture\Validators\ComposeAgentDaemonSubnetValidator;
+use Tests\Architecture\Validators\ComposeCredentialValidator;
+use Tests\Architecture\Validators\ComposeEnvironmentValidator;
+use Tests\Architecture\Validators\ComposeRestartPolicyValidator;
+use Tests\Architecture\Validators\CoreChatValidator;
+use Tests\Architecture\Validators\CoreNamesDomainValidator;
+use Tests\Architecture\Validators\CoreTextValidator;
+use Tests\Architecture\Validators\DockerfileCacheValidator;
+use Tests\Architecture\Validators\DockerImportValidator;
+use Tests\Architecture\Validators\DomainDatabaseFolderValidator;
+use Tests\Architecture\Validators\DomainHandlerBaseValidator;
+use Tests\Architecture\Validators\DomainTestCaseValidator;
+use Tests\Architecture\Validators\DriverImplementationsValidator;
+use Tests\Architecture\Validators\EnvironmentVariableValidator;
+use Tests\Architecture\Validators\EventMarkerValidator;
+use Tests\Architecture\Validators\FilterContractValidator;
+use Tests\Architecture\Validators\FluentChainValidator;
+use Tests\Architecture\Validators\GatewayProgramsImageValidator;
+use Tests\Architecture\Validators\HandlerStaticMethodsValidator;
+use Tests\Architecture\Validators\FrontendInventedValueValidator;
+use Tests\Architecture\Validators\FrontendDeliveryValidator;
+use Tests\Architecture\Validators\ScriptShapeValidator;
+use Tests\Architecture\Validators\FrontendNamesValidator;
+use Tests\Architecture\Validators\UserWordValidator;
+use Tests\Architecture\Validators\DriverWordValidator;
+use Tests\Architecture\Validators\NamesOutsideSitesValidator;
+use Tests\Architecture\Validators\BindingRulesValidator;
+use Tests\Architecture\Validators\DomainDeclarationValidator;
+use Tests\Architecture\Validators\LibraryReuseValidator;
+use Tests\Architecture\Validators\EventGroupValidator;
+use Tests\Architecture\Validators\RaiseCallerValidator;
+use Tests\Architecture\Validators\PageLayoutBaseValidator;
+use Tests\Architecture\Validators\AddressQueryReadValidator;
+use Tests\Architecture\Validators\PageChangeListenerValidator;
+use Tests\Architecture\Validators\TableUseValidator;
+use Tests\Architecture\Validators\TestNameValidator;
+use Tests\Architecture\Validators\TestDatabaseTraitValidator;
+use Tests\Architecture\Validators\SupportCodeValidator;
+use Tests\Architecture\Validators\CoreCodeOfOneDomainValidator;
+use Tests\Architecture\Validators\InterfaceLocationValidator;
+use Tests\Architecture\Validators\ExceptionLocationValidator;
+use Tests\Architecture\Validators\FormattedDatesValidator;
+use Tests\Architecture\Validators\ValueRulesValidator;
+use Tests\Architecture\Validators\ConstructorValidationValidator;
+use Tests\Architecture\Validators\TestsBoundaryValidator;
+use Tests\Architecture\Validators\DomainModelConventionValidator;
+use Tests\Architecture\Validators\DomainBoundaryValidator;
+use Tests\Architecture\Validators\RuleLocationValidator;
+use Tests\Architecture\Validators\DirectFileAccessValidator;
+use Tests\Architecture\Validators\EventOwnerValidator;
+use Tests\Architecture\Validators\IdPropertyRuleValidator;
+use Tests\Architecture\Validators\UnitTestDatabaseTraitValidator;
+use Tests\Architecture\Validators\FrontendImportValidator;
+use Tests\Architecture\Validators\DataExitValidator;
+use Tests\Architecture\Validators\ModelChangeCallerValidator;
+use Tests\Architecture\Validators\UnknownReceiverValidator;
+use Tests\Architecture\Validators\CommandChangeValidator;
+use Tests\Architecture\Validators\ArchitectureTestValidator;
+use Tests\Architecture\Validators\HandWrittenLinkTypeValidator;
+use Tests\Architecture\Validators\ImageInstructionValidator;
+use Tests\Architecture\Validators\JournalModelValidator;
+use Tests\Architecture\Validators\JournalReferenceValidator;
+use Tests\Architecture\Validators\ListPageLayoutValidator;
+use Tests\Architecture\Validators\LooseDataValidator;
+use Tests\Architecture\Validators\ModelAccessorValidator;
+use Tests\Architecture\Validators\ModelClauseValidator;
+use Tests\Architecture\Validators\ModelCommandBoundaryValidator;
+use Tests\Architecture\Validators\ModelConstructorValidator;
+use Tests\Architecture\Validators\ModelSectionValidator;
+use Tests\Architecture\Validators\ModelThrowValidator;
+use Tests\Architecture\Validators\ModelTimestampCastValidator;
+use Tests\Architecture\Validators\OldCodeWordsValidator;
+use Tests\Architecture\Validators\OutsideQueryValidator;
+use Tests\Architecture\Validators\PackageTestSuiteValidator;
+use Tests\Architecture\Validators\PageLayoutNameValidator;
+use Tests\Architecture\Validators\PagePollValidator;
+use Tests\Architecture\Validators\PageTextValidator;
+use Tests\Architecture\Validators\PhpNamesValidator;
+use Tests\Architecture\Validators\PipelineRulesValidator;
+use Tests\Architecture\Validators\PlacementValidator;
+use Tests\Architecture\Validators\ProjectScopeUseValidator;
 use Tests\Architecture\Validators\PureValidatorValidator;
+use Tests\Architecture\Validators\RefactorToolValidator;
+use Tests\Architecture\Validators\RemovedAuthorizationNameValidator;
+use Tests\Architecture\Validators\ScopeIndexValidator;
+use Tests\Architecture\Validators\ScreenTextValidator;
+use Tests\Architecture\Validators\ScriptCommentValidator;
+use Tests\Architecture\Validators\ServiceNamesValidator;
+use Tests\Architecture\Validators\SharedMarkupValidator;
+use Tests\Architecture\Validators\SharedPrefixNamesValidator;
+use Tests\Architecture\Validators\ShellScriptValidator;
+use Tests\Architecture\Validators\SingleImplementationValidator;
+use Tests\Architecture\Validators\SingleKeySpreadValidator;
+use Tests\Architecture\Validators\StateTypeKeyValidator;
+use Tests\Architecture\Validators\SubjectFolderValidator;
+use Tests\Architecture\Validators\SubjectLayoutValidator;
+use Tests\Architecture\Validators\TableModelValidator;
+use Tests\Architecture\Validators\TestOverlapValidator;
+use Tests\Architecture\Validators\VariadicIdsValidator;
+use Tests\Architecture\Validators\WireTestsValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ScanCache;
@@ -207,6 +313,18 @@ final class ArchitectureTester
      * @var list<class-string<ArchitectureValidator<mixed>>>
      */
     private const array FACT_SCANS = [
+        PlacementValidator::class,
+        OutsideQueryValidator::class,
+        TestOverlapValidator::class,
+        SingleKeySpreadValidator::class,
+        AccessorReadValidator::class,
+        RefactorToolValidator::class,
+        SingleImplementationValidator::class,
+        ColumnJsonValidator::class,
+        ModelClauseValidator::class,
+        ModelConstructorValidator::class,
+        ModelThrowValidator::class,
+        ArrayCastValidator::class,
         AccessNeedleScan::class,
         ActorCategoryScan::class,
         ActorReferenceCopyScan::class,
@@ -251,7 +369,101 @@ final class ArchitectureTester
         HandlerNullScan::class,
         HandlerRecordWriteScan::class,
         HandlerReplyTypeScan::class,
-        HandlerStaticMethodScan::class,
+        HandlerStaticMethodsValidator::class,
+        ScopeIndexValidator::class,
+        FrontendInventedValueValidator::class,
+        FrontendDeliveryValidator::class,
+        ScriptShapeValidator::class,
+        FrontendNamesValidator::class,
+        UserWordValidator::class,
+        DriverWordValidator::class,
+        NamesOutsideSitesValidator::class,
+        BindingRulesValidator::class,
+        DomainDeclarationValidator::class,
+        LibraryReuseValidator::class,
+        EventGroupValidator::class,
+        RaiseCallerValidator::class,
+        PageLayoutBaseValidator::class,
+        AddressQueryReadValidator::class,
+        PageChangeListenerValidator::class,
+        TableUseValidator::class,
+        TestNameValidator::class,
+        TestDatabaseTraitValidator::class,
+        SupportCodeValidator::class,
+        CoreCodeOfOneDomainValidator::class,
+        InterfaceLocationValidator::class,
+        ExceptionLocationValidator::class,
+        FormattedDatesValidator::class,
+        ValueRulesValidator::class,
+        ConstructorValidationValidator::class,
+        TestsBoundaryValidator::class,
+        DomainModelConventionValidator::class,
+        DomainBoundaryValidator::class,
+        RuleLocationValidator::class,
+        DirectFileAccessValidator::class,
+        EventOwnerValidator::class,
+        IdPropertyRuleValidator::class,
+        UnitTestDatabaseTraitValidator::class,
+        FrontendImportValidator::class,
+        DataExitValidator::class,
+        ModelChangeCallerValidator::class,
+        UnknownReceiverValidator::class,
+        CommandChangeValidator::class,
+        ArchitectureTestValidator::class,
+        PackageTestSuiteValidator::class,
+        ComposeCredentialValidator::class,
+        ScreenTextValidator::class,
+        CoreNamesDomainValidator::class,
+        PagePollValidator::class,
+        PageTextValidator::class,
+        SharedMarkupValidator::class,
+        ShellScriptValidator::class,
+        ComposeAgentDaemonSubnetValidator::class,
+        EnvironmentVariableValidator::class,
+        ImageInstructionValidator::class,
+        TableModelValidator::class,
+        SubjectFolderValidator::class,
+        JournalModelValidator::class,
+        HandWrittenLinkTypeValidator::class,
+        CodedRefusalValidator::class,
+        AgentTextToolNameValidator::class,
+        EventMarkerValidator::class,
+        DomainDatabaseFolderValidator::class,
+        JournalReferenceValidator::class,
+        ListPageLayoutValidator::class,
+        WireTestsValidator::class,
+        ComposeEnvironmentValidator::class,
+        ComposeRestartPolicyValidator::class,
+        GatewayProgramsImageValidator::class,
+        LooseDataValidator::class,
+        ServiceNamesValidator::class,
+        ModelCommandBoundaryValidator::class,
+        DriverImplementationsValidator::class,
+        PipelineRulesValidator::class,
+        CoreTextValidator::class,
+        RemovedAuthorizationNameValidator::class,
+        PageLayoutNameValidator::class,
+        OldCodeWordsValidator::class,
+        FilterContractValidator::class,
+        DomainTestCaseValidator::class,
+        DomainHandlerBaseValidator::class,
+        DockerImportValidator::class,
+        AgentModelMethodValidator::class,
+        AgentColumnValidator::class,
+        FluentChainValidator::class,
+        ModelTimestampCastValidator::class,
+        SubjectLayoutValidator::class,
+        StateTypeKeyValidator::class,
+        AgentTextKeyValidator::class,
+        ProjectScopeUseValidator::class,
+        DockerfileCacheValidator::class,
+        ScriptCommentValidator::class,
+        CommentValidator::class,
+        CoreChatValidator::class,
+        ModelAccessorValidator::class,
+        ModelSectionValidator::class,
+        PhpNamesValidator::class,
+        SharedPrefixNamesValidator::class,
         HandlerStepSpacing::class,
         HandlerStringResultScan::class,
         HandlerStyleScan::class,
@@ -370,7 +582,7 @@ final class ArchitectureTester
         UntypedConstantScan::class,
         UnusedChildReplyScan::class,
         ValueConstructorScan::class,
-        VariadicIdsScan::class,
+        VariadicIdsValidator::class,
         VerbNamedTypeScan::class,
         WireArrayScan::class,
         WrappedTextKeyScan::class,
@@ -426,6 +638,28 @@ final class ArchitectureTester
     }
 
     /**
+     * The rule built once a process, as the walk uses it.
+     *
+     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @return ArchitectureValidator<mixed>
+     */
+    public static function validatorFor(string $validator): ArchitectureValidator
+    {
+        return self::validatorOf($validator);
+    }
+
+    /**
+     * The fixtures the rule proves itself on.
+     *
+     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @return list<FixtureCase>
+     */
+    public static function fixtureCasesOf(string $validator): array
+    {
+        return self::validatorOf($validator)->fixtureCases();
+    }
+
+    /**
      * Walks every file once for every registered rule, the first time a process asks; an architecture test calls it
      * while it is prepared, so the walk counts against the preparation's time and never against one rule's.
      */
@@ -443,7 +677,8 @@ final class ArchitectureTester
     }
 
     /**
-     * What the rule finds in the project, walking every file once for all rules on the first call of a process.
+     * What the rule finds in the project, walking every file once for all rules on the first call of a process; a
+     * rule registered for its facts is judged the first time it is asked.
      *
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      * @return list<mixed>
@@ -452,7 +687,7 @@ final class ArchitectureTester
     {
         self::$findings ??= self::run();
 
-        return self::$findings[$validator];
+        return self::$findings[$validator] ??= self::judged(self::validatorOf($validator), self::factsOf($validator));
     }
 
     /**
@@ -472,7 +707,7 @@ final class ArchitectureTester
         }
 
         $memoKey = self::memoKeyOf($validator);
-        $files = self::filesAt($paths);
+        $files = self::filesAt($paths, self::fileNamesOf($validator));
         $known = self::$facts[$memoKey] ?? self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
 
@@ -601,27 +836,43 @@ final class ArchitectureTester
     }
 
     /**
-     * The PHP files under the folders and the files named.
+     * The files under the folders whose names match the patterns, and the files named.
      *
      * @param  list<string>  $paths
+     * @param  non-empty-list<string>  $fileNames
      * @return list<string>
      */
-    private static function filesAt(array $paths): array
+    private static function filesAt(array $paths, array $fileNames): array
     {
-        $listKey = implode("\0", $paths);
+        $listKey = implode("\0", [...$paths, '|', ...$fileNames]);
 
-        return self::$fileLists[$listKey] ??= self::listedFilesAt($paths);
+        return self::$fileLists[$listKey] ??= self::listedFilesAt($paths, $fileNames);
+    }
+
+    /**
+     * The names of the files a scan reads: a validator names its own, any other scan reads PHP.
+     *
+     * @param  class-string<ArchitectureValidator<mixed>>|FileScan<mixed>  $scan
+     * @return non-empty-list<string>
+     */
+    private static function fileNamesOf(string|FileScan $scan): array
+    {
+        $built = is_string($scan) ? self::validatorOf($scan) : $scan;
+
+        return $built instanceof ArchitectureValidator ? $built->fileNames() : ['*.php'];
     }
 
     /**
      * @param  list<string>  $paths
+     * @param  non-empty-list<string>  $fileNames
      * @return list<string>
      */
-    private static function listedFilesAt(array $paths): array
+    private static function listedFilesAt(array $paths, array $fileNames): array
     {
         $files = array_values(array_filter($paths, is_file(...)));
+        $listed = DomainFileReader::matching($paths, $fileNames);
 
-        return array_values(array_unique([...$files, ...DomainFileReader::in($paths)]));
+        return array_values(array_unique([...$files, ...$listed]));
     }
 
     /**
@@ -679,7 +930,7 @@ final class ArchitectureTester
      */
     private static function filesOf(ArchitectureValidator $validator): array
     {
-        return self::filesAt($validator->paths());
+        return self::filesAt($validator->paths(), $validator->fileNames());
     }
 
     /**

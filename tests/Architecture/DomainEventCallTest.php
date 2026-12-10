@@ -16,7 +16,6 @@ use Tests\Fixtures\Boundary\EventCalls\Plans\Events\PlanStarted;
 use Tests\Fixtures\Boundary\EventCalls\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\EventCalls\Tasks\TasksDomain;
 use Tests\Support\JudgesFixtureFiles;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -87,8 +86,7 @@ final class DomainEventCallTest extends TestCase
     public function test_no_domain_of_the_real_app_names_or_raises_an_event_it_can_not(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
-        $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $calls = ArchitectureTester::findings(EventCallScan::class, DomainFileReader::in($folders));
+        $calls = ArchitectureTester::findingsOf(EventCallScan::class);
 
         $violations = $this->validator($registry)->eventCallViolations($calls);
 
@@ -105,11 +103,13 @@ final class DomainEventCallTest extends TestCase
         $registry = DomainRegistry::from([TasksDomain::class, PlansDomain::class]);
         $file = dirname($registry->get('Tasks')->folder).'/'.$fixture;
 
+        $eventCallViolations = $this->validator($registry)->eventCallViolations(ArchitectureTester::findings(EventCallScan::class, [$file]));
+
         return array_map(
             fn (Violation $violation) => $violation->type === ViolationType::ReRaisedEvent
                 ? $violation->key()
                 : [$violation->line, $violation->type, $violation->subject],
-            $this->validator($registry)->eventCallViolations(ArchitectureTester::findings(EventCallScan::class, [$file])),
+            $eventCallViolations,
         );
     }
 

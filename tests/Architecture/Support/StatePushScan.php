@@ -14,11 +14,11 @@ use App\Providers\HooksServiceProvider;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
 use App\States\AddressedStackPush;
 use App\States\AgentStack;
-use App\States\Concerns\PushesStates;
 use App\States\Contracts\Work\StackEditor;
 use App\States\Contracts\Work\UserStack as UserStackContract;
-use App\States\EngineStackPusher;
-use App\States\Mutations\StatePush;
+use App\States\Engine\Concerns\PushesStates;
+use App\States\Engine\EngineStackPusher;
+use App\States\Engine\StatePush;
 use App\States\StackStatePushService;
 use App\States\UserStack;
 use PhpParser\Node;
@@ -120,7 +120,7 @@ final readonly class StatePushScan extends ArchitectureValidator
 
     private function writerCalled(
         Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall|Expr\FuncCall $call,
-        string|null $class,
+        string|null $class = null,
     ): string|null {
         if (! $call->name instanceof Identifier || $call instanceof Expr\FuncCall) {
             return null;
@@ -162,7 +162,7 @@ final readonly class StatePushScan extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private function receiversOf(Expr $receiver, string|null $class): array
+    private function receiversOf(Expr $receiver, string|null $class = null): array
     {
         if ($receiver instanceof Expr\Variable && $receiver->name === 'this' && $class !== null) {
             return [$class];

@@ -40,9 +40,10 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
+        $inlineArgumentsIn = self::inlineArgumentsIn($file->statements);
         $hoistable = array_map(
             fn (array $found) => ['line' => $found['argument']->value->getStartLine(), 'fault' => $found['fault']],
-            self::inlineArgumentsIn($file->statements),
+            $inlineArgumentsIn,
         );
 
         $results = [...$hoistable, ...self::unwrappedNewsIn($file->statements)];
@@ -119,7 +120,7 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
         return array_values(array_filter(
             $returned,
-            fn (Expr|null $value) => $value instanceof CallLike && ! $value instanceof New_ && ! $value->isFirstClassCallable(),
+            fn (Expr|null $value = null) => $value instanceof CallLike && ! $value instanceof New_ && ! $value->isFirstClassCallable(),
         ));
     }
 

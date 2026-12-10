@@ -130,11 +130,12 @@ final class CreateShareTest extends SharingTestCase
             101,
             102,
         ] as $number) {
+            $targetId = TestId::of($number);
             Link::create(
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestId::of($number),
+                $targetId,
                 ProjectOwner::global(),
             );
         }
@@ -169,21 +170,25 @@ final class CreateShareTest extends SharingTestCase
 
         $links = $this->app->make(ShareLinkRevealer::class);
 
+        $condition = $links->linkFor(ActorReference::of($this->journal->ownerUser()), $share->id)->isEmpty();
         $this->assertTrue(
-            $links->linkFor(ActorReference::of($this->journal->ownerUser()), $share->id)->isEmpty(),
+            $condition,
             self::PENDING_HAS_NO_ADDRESS,
         );
 
         $share->status = ShareStatus::Active;
         $share->save();
 
+        $expected = FakeShareGateway::PUBLIC_ORIGIN.'/s/'.$share->token_ciphertext;
+        $actual = $links->linkFor(ActorReference::of($this->journal->ownerUser()), $share->id)->get();
         $this->assertSame(
-            FakeShareGateway::PUBLIC_ORIGIN.'/s/'.$share->token_ciphertext,
-            $links->linkFor(ActorReference::of($this->journal->ownerUser()), $share->id)->get(),
+            $expected,
+            $actual,
         );
 
+        $isEmpty = $links->linkFor(TestActorFactory::user(8), $share->id)->isEmpty();
         $this->assertTrue(
-            $links->linkFor(TestActorFactory::user(8), $share->id)->isEmpty(),
+            $isEmpty,
             self::OWNER_ONLY_ADDRESS,
         );
     }
@@ -196,9 +201,10 @@ final class CreateShareTest extends SharingTestCase
 
         $this->assertStringNotContainsString($token, (string) json_encode($receipt->getAttributes()));
 
+        $haystack = (string) json_encode($receipt->getAttributes());
         $this->assertStringNotContainsString(
             FakeShareGateway::PUBLIC_ORIGIN,
-            (string) json_encode($receipt->getAttributes()),
+            $haystack,
         );
 
         $this->assertSame(['shareId', 'number', 'status'], array_keys(get_object_vars($summary)));
@@ -234,9 +240,11 @@ final class CreateShareTest extends SharingTestCase
         $short = $this->create($this->preview([]), 1, '01JD8X0G9M3QZ6V4K2CREATE02');
         $long = $this->create($this->preview([]), 43_200, '01JD8X0G9M3QZ6V4K2CREATE03');
 
+        $expected = CarbonImmutable::now()->addMinute()->getTimestamp();
+        $actual = Share::query()->findOrFail($short->shareId)->expires_at->getTimestamp();
         $this->assertEqualsWithDelta(
-            CarbonImmutable::now()->addMinute()->getTimestamp(),
-            Share::query()->findOrFail($short->shareId)->expires_at->getTimestamp(),
+            $expected,
+            $actual,
             5,
         );
 
@@ -273,10 +281,11 @@ final class CreateShareTest extends SharingTestCase
         $saved = $this->preview([]);
         $this->create($saved);
 
+        $expectedMessage = SharePreviewRefused::consumed($saved->previewId)->getMessage();
         $this->assertThrows(
             fn () => $this->create($saved, ShareDuration::STANDARD_MINUTES, '01JD8X0G9M3QZ6V4K2CREATE04'),
             SharePreviewRefused::class,
-            SharePreviewRefused::consumed($saved->previewId)->getMessage(),
+            $expectedMessage,
         );
     }
 
@@ -296,8 +305,9 @@ final class CreateShareTest extends SharingTestCase
     public function test_an_expired_share_whose_state_has_not_caught_up_does_not_count(): void
     {
         for ($index = 0; $index < Share::LIVE_LIMIT; $index++) {
+            $root = TestActorFactory::record('binders.binder', 1000 + $index);
             Share::create(
-                TestActorFactory::record('binders.binder', 1000 + $index),
+                $root,
                 TestProjectFactory::localOwner(),
                 CarbonImmutable::now()->subMinute(),
                 new ShareGrant(
@@ -371,9 +381,10 @@ final class CreateShareTest extends SharingTestCase
 
         $this->artisan('share:url', ['share' => $share->id])->assertExitCode(1);
 
+        $haystack = (string) json_encode(ShellReceipt::query()->withoutGlobalScope('caller')->get()->map->getAttributes()->all());
         $this->assertStringNotContainsString(
             FakeShareGateway::PUBLIC_ORIGIN,
-            (string) json_encode(ShellReceipt::query()->withoutGlobalScope('caller')->get()->map->getAttributes()->all()),
+            $haystack,
         );
     }
 
@@ -386,7 +397,6 @@ final class CreateShareTest extends SharingTestCase
             $this->grantForADay(TestActorFactory::record('binders.binder', 1000 + $index), $first);
         }
 
-        DB::transaction(ShareInstallation::create(...));
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         $saved = $this->app->make(CommandBus::class)->run(

@@ -98,15 +98,18 @@ trait RecordsCommands
     public function assertDispatchedInOrder(array $expected): self
     {
         $recorded = $this->dispatched();
+        $commands = array_map(fn (ExpectedCommand $command) => $command->command, $expected);
+        $actual = array_map(fn (RecordedCommand $command) => $command->name(), $recorded);
         Assert::assertSame(
-            array_map(fn (ExpectedCommand $command) => $command->command, $expected),
-            array_map(fn (RecordedCommand $command) => $command->name(), $recorded),
+            $commands,
+            $actual,
             'Other commands were sent, or in another order.',
         );
 
         foreach ($expected as $position => $command) {
+            $condition = $recorded[$position]->matches($command->command, $command->arguments);
             Assert::assertTrue(
-                $recorded[$position]->matches($command->command, $command->arguments),
+                $condition,
                 "{$command->command} was sent with other arguments: "
                     .$recorded[$position]->describe(array_keys($command->arguments)),
             );
@@ -194,8 +197,9 @@ trait RecordsCommands
      */
     private function moduleMiddlewareOf(string $command, MiddlewareStage $stage): array
     {
+        $middleware = $this->app->make(CommandRegistry::class)->middlewareFor($command);
         $entries = array_filter(
-            $this->app->make(CommandRegistry::class)->middlewareFor($command),
+            $middleware,
             fn (RegisteredMiddleware $entry) => $entry->runsIn($stage),
         );
 

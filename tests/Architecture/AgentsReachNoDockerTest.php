@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Validators\DockerImportValidator;
 
 /**
  * Agents and sessions never reach Docker: a turn runs, ends and stops through its session's driver, which alone knows
@@ -12,35 +12,20 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final class AgentsReachNoDockerTest extends TestCase
 {
-    private const string DOCKER_IMPORT = '/^use App\\\\Docker\\\\/m';
-
     public function test_no_agents_or_sessions_class_imports_docker(): void
     {
-        $files = DomainFileReader::in([app_path('Agents'), app_path('Sessions')]);
+        $faults = self::validatorFaults(DockerImportValidator::class, 'app/Agents', 'app/Sessions');
 
-        $this->assertNoResults($this->dockerImportersAmong($files));
+        $this->assertNoResults($faults);
     }
 
     public function test_a_class_that_imports_docker_is_caught(): void
     {
-        $files = DomainFileReader::in([base_path('tests/Fixtures/Architecture/DockerImports')]);
+        $findings = self::validatorFindings(DockerImportValidator::class, ['tests/Fixtures/Architecture/DockerImports']);
 
-        $this->assertSame(['tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], $this->dockerImportersAmong($files));
-    }
-
-    /**
-     * @param  list<string>  $files
-     * @return list<string>
-     */
-    private function dockerImportersAmong(array $files): array
-    {
-        $importers = array_filter($files, $this->importsDocker(...));
-
-        return array_values(array_map(fn (string $file) => str_replace(base_path().'/', '', $file), $importers));
-    }
-
-    private function importsDocker(string $file): bool
-    {
-        return preg_match(self::DOCKER_IMPORT, (string) file_get_contents($file)) === 1;
+        $this->assertSame(
+            ['tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'],
+            array_keys(array_filter($findings)),
+        );
     }
 }

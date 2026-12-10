@@ -29,9 +29,11 @@ final class ReadMissedOutputChunksTest extends TestCase
 
         $this->journal->asSystem(new ReadMissedOutputChunksCommand());
 
+        $expected = ['stdout' => strlen(self::PASSED_OUTPUT)];
+        $actual = $this->livePositionOf($segment->id)->checkpoint->offsets;
         $this->assertSame(
-            ['stdout' => strlen(self::PASSED_OUTPUT)],
-            $this->livePositionOf($segment->id)->checkpoint->offsets,
+            $expected,
+            $actual,
         );
     }
 
@@ -42,11 +44,12 @@ final class ReadMissedOutputChunksTest extends TestCase
 
         $this->journal->asSystem(new ReadMissedOutputChunksCommand());
 
+        $condition = ReaderPosition::query()->where('segment_run_id', $segment->id)->where(
+            'purpose',
+            PositionPurpose::Live->value,
+        )->exists();
         $this->assertFalse(
-            ReaderPosition::query()->where('segment_run_id', $segment->id)->where(
-                'purpose',
-                PositionPurpose::Live->value,
-            )->exists(),
+            $condition,
         );
     }
 

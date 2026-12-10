@@ -24,9 +24,11 @@ final class HttpContainerAccessTest extends TestCase
         $fixture = 'tests/Fixtures/HttpContainerAccess/Http';
         $findings = explode("\n", self::scan([base_path($fixture)]));
 
+        $expected = array_map(fn (int $line) => "{$fixture}/NotePage.php:{$line}", range(16, 19));
+        $actual = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], $findings);
         $this->assertSame(
-            array_map(fn (int $line) => "{$fixture}/NotePage.php:{$line}", range(16, 19)),
-            array_map(fn (string $finding) => explode("\t", $finding, 2)[0], $findings),
+            $expected,
+            $actual,
         );
     }
 

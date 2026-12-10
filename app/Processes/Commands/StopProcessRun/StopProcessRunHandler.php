@@ -6,6 +6,8 @@ namespace App\Processes\Commands\StopProcessRun;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
+use App\Processes\Commands\MarkProcessRunStopped\MarkProcessRunStoppedCommand;
 use App\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
@@ -37,7 +39,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RecordRunOutcomeCommand, mixed, ProcessRun>
+     * @return Generator<int, MarkProcessRunStaleCommand|MarkProcessRunStoppedCommand|RecordRunOutcomeCommand, mixed, ProcessRun>
      *
      * @throws StopRefused
      */
@@ -57,16 +59,12 @@ final readonly class StopProcessRunHandler implements CommandHandler
             return $run;
         }
 
-        $this->stopUnclaimed($run, $reason);
+        $staleReason = "stopped: {$reason}";
 
+        yield new MarkProcessRunStaleCommand($run->id, $staleReason);
+        yield new MarkProcessRunStoppedCommand($run->id, $reason);
         yield new RecordRunOutcomeCommand($run->id, RunLogicalResult::Stopped, RunResultSource::Journal);
 
         return $run;
-    }
-
-    private function stopUnclaimed(ProcessRun $run, string $reason): void
-    {
-        $run->markStale("stopped: {$reason}");
-        $run->markStopped($reason);
     }
 }

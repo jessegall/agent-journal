@@ -75,7 +75,7 @@ final readonly class RepeatedRoutePrefixScan extends ArchitectureValidator
     /**
      * The address as written, each interpolated value shown as {}.
      */
-    private static function addressOf(Node|null $value): string|null
+    private static function addressOf(Node|null $value = null): string|null
     {
         return match (true) {
             $value instanceof String_ => $value->value,

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
+use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
-use App\Sharing\Commands\Support\HoldsGatewayRuns;
+use App\Sharing\Commands\HoldGatewayRun\HoldGatewayRunCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
@@ -18,6 +19,7 @@ use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -27,10 +29,9 @@ use PhpOption\Some;
  * running endpoint or starts the next version; a close moves the endpoint to closing, or is done at once with none
  * running.
  */
+#[Atomic]
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
-    use HoldsGatewayRuns;
-
     /**
      * @param  ShareGatewayOperationResolver<Option<ShareGatewayOperation>>  $named
      * @param  ShareGatewayOperationResolver<Option<ShareGatewayOperation>>  $next
@@ -48,13 +49,13 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     ) {}
 
     /**
-     * @return Option<ClaimedGatewayOperation>
+     * @return Generator<int, HoldGatewayRunCommand, mixed, Option<ClaimedGatewayOperation>>
      */
-    public function handle(ClaimGatewayOperationCommand $command): Option
+    public function handle(ClaimGatewayOperationCommand $command): Generator
     {
         $runId = $command->runId;
 
-        $this->holdGatewaysFor($runId);
+        yield new HoldGatewayRunCommand($runId);
 
         $found = $this->operationOf($command);
 

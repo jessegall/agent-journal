@@ -60,7 +60,8 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
         $this->assertNotNull($made->baseCommit);
         $this->assertSame([null, $made->branch], [$again->diagnostic, $again->branch]);
         $this->assertStringContainsString(self::MACHINE_PATH.'/'.self::TREE_PATH, $listed);
-        $this->assertStringContainsString('draft', $this->inExport("cat '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'"));
+        $haystack = $this->inExport("cat '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'");
+        $this->assertStringContainsString('draft', $haystack);
     }
 
     #[Test]
@@ -88,7 +89,8 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
         $refused = $this->worktree('journal/environment-1/agent-2');
 
         $this->assertSame('worktree_on_another_branch', $refused->diagnostic);
-        $this->assertStringContainsString('draft', $this->inExport("cat '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'"));
+        $haystack = $this->inExport("cat '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'");
+        $this->assertStringContainsString('draft', $haystack);
     }
 
     #[Test]

@@ -21,9 +21,10 @@ final class RequestScopeTest extends TestCase
     public function test_an_unscoped_request_and_resolver_are_reported(): void
     {
         $fixture = 'tests/Fixtures/RequestScope';
+        $actual = self::locationsOf(self::findingsIn([base_path($fixture)]));
         $this->assertSame(
             ["{$fixture}/UnscopedRequest.php:9", "{$fixture}/UnscopedResolver.php:13"],
-            self::locationsOf(self::findingsIn([base_path($fixture)])),
+            $actual,
         );
     }
 

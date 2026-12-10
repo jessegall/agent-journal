@@ -102,6 +102,7 @@ final class SubmitQuestionTest extends TestCase
 
     public function test_a_chat_the_asker_is_not_in_and_a_target_outside_the_chat_are_refused(): void
     {
+        $expectedMessage = QuestionRefused::targetNotInInbox($this->journal->actorCalled('Stranger'))->getMessage();
         $this->assertThrows(
             fn () => $this->journal->run(new SubmitQuestionCommand(
                 $this->chatId,
@@ -111,7 +112,7 @@ final class SubmitQuestionTest extends TestCase
                 projectId: TestProjectFactory::local()->id,
             )),
             QuestionRefused::class,
-            QuestionRefused::targetNotInInbox($this->journal->actorCalled('Stranger'))->getMessage(),
+            $expectedMessage,
         );
 
         $this->journal->actAs('Stranger');
@@ -150,9 +151,11 @@ final class SubmitQuestionTest extends TestCase
      */
     private function questionCommand(string $text, QuestionType $type, array $options = []): SubmitQuestionCommand
     {
+        $target = $this->journal->actorCalled('Owner');
+
         return new SubmitQuestionCommand(
             $this->chatId,
-            target: $this->journal->actorCalled('Owner'),
+            target: $target,
             text: $text,
             type: $type,
             projectId: TestProjectFactory::local()->id,

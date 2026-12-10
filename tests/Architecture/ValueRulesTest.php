@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ValueRuleScan;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\ValueRulesValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -18,12 +19,31 @@ final class ValueRulesTest extends TestCase
     {
         $this->assertSame(
             ['tests/Fixtures/ValueRules/RuledValue.php:16'],
-            ValueRuleScan::in([base_path('tests/Fixtures/ValueRules')]),
+            self::locationsIn([base_path('tests/Fixtures/ValueRules')]),
         );
     }
 
     public function test_no_value_of_the_project_declares_a_rules_method(): void
     {
-        $this->assertNoResults(ValueRuleScan::in([app_path(), ...DomainFileReader::domainCode()]));
+        $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+        $this->assertNoResults($found, ArchitectureTester::messageOf(ValueRulesValidator::class));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function locationsIn(array $folders): array
+    {
+        $found = [];
+
+        foreach (ArchitectureTester::findingsInFolders(ValueRulesValidator::class, $folders) as $locations) {
+            array_push($found, ...$locations);
+        }
+
+        sort($found);
+
+        return $found;
     }
 }

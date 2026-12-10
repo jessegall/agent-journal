@@ -22,7 +22,7 @@ use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\VariadicPlaceholder;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\SourceEdit;
+use Tools\Refactoring\PHP\Support\SourceEdit;
 
 /**
  * Moves a class's #[Scoped] that keeps a model's records only by an id, or a list of ids, of what the method is handed
@@ -192,7 +192,7 @@ final class BoundIdScopeLayout
     /**
      * The path the scope is given, as a name or inside a Bind; empty when it is given none.
      */
-    private static function pathOf(Arg|VariadicPlaceholder|null $argument): string
+    private static function pathOf(Arg|VariadicPlaceholder|null $argument = null): string
     {
         $value = $argument instanceof Arg ? $argument->value : null;
 

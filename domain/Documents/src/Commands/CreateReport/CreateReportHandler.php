@@ -7,11 +7,13 @@ namespace Domain\Documents\Commands\CreateReport;
 use App\Bus\Attributes\Atomic;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Dtos\RecordPair;
-use App\Sessions\Concerns\RecordsSessionOrigins;
+use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
 use App\Support\Data\RecordIdentity;
+use Domain\Documents\Commands\ConsumeUpload\ConsumeUploadCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\Support\ResolvesUploads;
+use Domain\Documents\Concerns\RecordsSessionOrigins;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Report;
@@ -19,7 +21,7 @@ use Domain\Documents\Support\MarkdownValidator;
 use Generator;
 
 /**
- * Files the report with its provenance, then links it to each record it is about, in one transaction: a target the
+ * Files the report with the session it came from, then links it to each record it is about, in one transaction: a target the
  * author may not read leaves no report.
  */
 #[Atomic]
@@ -33,13 +35,18 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, LinkRecordsCommand, null, CreatedRecord>
+     * @return Generator<int, ConsumeUploadCommand|LinkSessionOriginCommand|LinkRecordsCommand, null, CreatedRecord>
      */
     public function handle(CreateReportCommand $command): Generator
     {
         $actor = $command->actor();
 
-        $body = $this->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
+        $body = $this->bodyOf($command->body, $command->uploadId);
+
+        if ($command->uploadId !== null) {
+            yield new ConsumeUploadCommand($command->uploadId, UploadType::ReportBody);
+        }
+
         $publication = MarkdownValidator::publication($body);
         $report = Report::create(
             $command->title,
@@ -49,7 +56,9 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
             $command->owner(),
         );
 
-        $this->recordSessionOrigin($report);
+        foreach ($this->sessionOriginLinksOf($report) as $link) {
+            yield $link;
+        }
 
         $source = RecordIdentity::of($report);
 

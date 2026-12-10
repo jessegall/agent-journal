@@ -257,21 +257,6 @@ class Agent extends JournalModel implements
         $this->workIn($projects, $previousOwnerKey);
     }
 
-    /**
-     * Puts the agent back in the projects it had before the change, unless its projects changed again since; answers
-     * whether they were put back.
-     */
-    public function restoreProjects(AgentProjectChangeData $change): bool
-    {
-        if ($this->hasChangedProjectRevision($change)) {
-            return false;
-        }
-
-        $this->setProjects($change->previous);
-
-        return true;
-    }
-
     /** Changes the name shown for this agent. */
     public function rename(string $name): void
     {
@@ -1169,7 +1154,10 @@ class Agent extends JournalModel implements
         return $this->hasMany(ActivityEntry::class, 'actor_id')->where('actor_type', self::storedType());
     }
 
-    private function hasChangedProjectRevision(AgentProjectChangeData $change): bool
+    /**
+     * Whether the agent's projects changed again since the change, so they are no longer put back to before it.
+     */
+    public function hasChangedProjectRevision(AgentProjectChangeData $change): bool
     {
         return $this->project_revision !== $change->revision;
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\DomainDatabaseFolderValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -18,10 +20,7 @@ final class DomainPackageLayoutTest extends TestCase
 
     public function test_no_domain_keeps_its_database_folder_inside_src(): void
     {
-        $this->assertNoResults(array_map(
-            fn (string $folder) => substr($folder, strlen(base_path()) + 1),
-            DomainFileReader::domainFolders('src/Database'),
-        ), self::HOW_TO_FIX);
+        $this->assertNoResults(ArchitectureTester::findingsOf(DomainDatabaseFolderValidator::class), self::HOW_TO_FIX);
     }
 
     public function test_every_domain_has_its_code_in_src(): void

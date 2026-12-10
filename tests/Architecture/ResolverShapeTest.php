@@ -20,8 +20,7 @@ final class ResolverShapeTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ResolverShapes';
 
-    private const string LIST = 'Move each read onto a resolver property (.ai/guidelines/reading-records.md); '
-        .'php tools/refactoring/resolver-shapes.php prints how many are left.';
+    private const string LIST = 'Move each read onto a resolver property (.ai/guidelines/reading-records.md).';
 
     public function test_each_rule_is_found_in_the_fixture_and_a_rightly_shaped_class_passes(): void
     {
@@ -29,7 +28,7 @@ final class ResolverShapeTest extends TestCase
         $rules = array_values(array_unique(array_map(self::ruleOf(...), array_keys($found))));
         sort($rules);
 
-        $this->assertSame(range(1, 18), $rules);
+        $this->assertSame(range(1, 19), $rules);
         $this->assertSame([], array_filter(array_keys($found), self::isRightlyShapedFixture(...)));
     }
 

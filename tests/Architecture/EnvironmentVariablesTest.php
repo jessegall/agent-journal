@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\TestCase;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\EnvironmentVariableValidator;
 
 /**
  * Every variable the setup writes (.env.example) is read by something: the journal's config,
@@ -19,7 +19,7 @@ final class EnvironmentVariablesTest extends TestCase
 
     public function test_every_variable_the_setup_writes_is_read(): void
     {
-        $unread = array_values(array_diff($this->written(), $this->read(), self::COMPOSE_DECLARED));
+        $unread = array_values(array_diff($this->namesOf('written'), $this->namesOf('read'), self::COMPOSE_DECLARED));
 
         $this->assertSame([], $unread, 'Written by the setup and read by nothing: '.implode(', ', $unread));
     }
@@ -27,70 +27,13 @@ final class EnvironmentVariablesTest extends TestCase
     /**
      * @return list<string>
      */
-    private function written(): array
+    private function namesOf(string $kind): array
     {
-        return array_values(array_unique([
-            ...$this->groupsFound('/^([A-Z][A-Z0-9_]*)=/m', ['.env.example']),
-        ]));
-    }
+        $facts = array_filter(
+            ArchitectureTester::findingsOf(EnvironmentVariableValidator::class),
+            fn (array $fact) => $fact['kind'] === $kind,
+        );
 
-    /**
-     * @return list<string>
-     */
-    private function read(): array
-    {
-        return array_values(array_unique([
-            ...$this->groupsFound("/env\\('([A-Z0-9_]+)'/", ['config/*.php', 'vendor/laravel/framework/config/*.php']),
-            ...$this->groupsFound('/\$\{([A-Z][A-Z0-9_]*)/', ['compose.yaml']),
-            ...$this->groupsFound('/(VITE_[A-Z0-9_]+)/', ['resources/js/**/*.ts', 'domain/*/resources/js/**/*.ts']),
-            ...$this->groupsFound('/\$\{?([A-Z][A-Z0-9_]*)/', ['scripts/**/*.sh', '.docker/**/*.sh']),
-            ...$this->groupsFound('/read_setting ([A-Z][A-Z0-9_]*)/', ['scripts/**/*.sh', '.docker/**/*.sh']),
-            ...$this->groupsFound('/^ARG ([A-Z][A-Z0-9_]*)/m', ['.docker/**/Dockerfile']),
-        ]));
-    }
-
-    /**
-     * The first group of each match of the pattern in the files the globs name, under the project.
-     *
-     * @param  list<string>  $globs
-     * @return list<string>
-     */
-    private function groupsFound(string $pattern, array $globs): array
-    {
-        $found = [];
-
-        foreach ($globs as $glob) {
-            foreach ($this->filesOf($glob) as $file) {
-                preg_match_all($pattern, (string) file_get_contents($file), $matches);
-                $found = [...$found, ...$matches[1]];
-            }
-        }
-
-        return $found;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function filesOf(string $glob): array
-    {
-        if (! str_contains($glob, '**')) {
-            return DomainFileReader::pathsMatching(base_path($glob));
-        }
-
-        [$root, $name] = explode('/**/', $glob);
-        $files = [];
-
-        foreach (DomainFileReader::foldersMatching(base_path($root)) as $folder) {
-            $tree = DomainFileReader::filesUnder($folder);
-
-            foreach ($tree as $file) {
-                if (fnmatch($name, $file->getFilename())) {
-                    $files[] = $file->getPathname();
-                }
-            }
-        }
-
-        return $files;
+        return array_values(array_unique(array_column($facts, 'name')));
     }
 }

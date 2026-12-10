@@ -239,9 +239,11 @@ final class TestJournalStatesTest extends TestCase
 
     private function assertOwnerActs(): void
     {
+        $expected = $this->journal->actorCalled('Owner');
+        $actual = $this->app->make(CurrentActor::class)->actor();
         $this->assertEquals(
-            $this->journal->actorCalled('Owner'),
-            $this->app->make(CurrentActor::class)->actor(),
+            $expected,
+            $actual,
         );
     }
 }

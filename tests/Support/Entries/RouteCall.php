@@ -87,7 +87,7 @@ final class RouteCall
          * @var array{method: string, url: string, body?: array<string, mixed>|null, headers?: array<string, string>} $request
          */
         $request = HostContract::of("page-requests/{$name}.json")->readFor(array_flip($ids));
-        $call = new self(Caller::User, null);
+        $call = new self(Caller::User);
         $call->recordedAddress = $request['url'];
         $call->payload = $request['body'] ?? [];
         $call->headers = $request['headers'] ?? [];

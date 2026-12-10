@@ -24,10 +24,11 @@ final class WrappedTextKeysTest extends TestCase
 
     public function test_a_wrapped_key_is_listed_and_a_plain_key_or_a_text_with_values_is_not(): void
     {
-        $this->assertSame(['tests/Fixtures/WrappedTextKeys/AttentionPrompt.php:19'], array_map(
+        $actual = array_map(
             fn (string $fault) => explode("\t", $fault)[0],
             $this->faultsIn([base_path('tests/Fixtures/WrappedTextKeys')]),
-        ));
+        );
+        $this->assertSame(['tests/Fixtures/WrappedTextKeys/AttentionPrompt.php:19'], $actual);
     }
 
     /**

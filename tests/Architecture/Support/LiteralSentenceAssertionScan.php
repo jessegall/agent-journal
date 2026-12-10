@@ -124,7 +124,7 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
             return $text === null ? [] : [$text];
         }
 
-        $items = array_filter($value->items, fn (Node\ArrayItem|null $item) => $item !== null);
+        $items = array_filter($value->items, fn (Node\ArrayItem|null $item = null) => $item !== null);
 
         return array_merge([], ...array_map(fn (Node\ArrayItem $item) => self::literalTextsOf($item->value), $items));
     }

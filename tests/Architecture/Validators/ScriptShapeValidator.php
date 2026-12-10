@@ -1,0 +1,372 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Blocks of statements the frontend repeats. A fact is the shape of one list of at least three statements with at
+ * least thirty words, the same shape wherever the identifiers differ, found in a Vue script or a composable. A
+ * finding is the places that share one shape.
+ *
+ * @extends ArchitectureValidator<array{line: int, shape: string}>
+ */
+final readonly class ScriptShapeValidator extends ArchitectureValidator
+{
+    private const int MIN_STATEMENTS = 3;
+
+    private const int MIN_TOKENS = 30;
+
+    private const string SHELL = 'resources/js';
+
+    private const array LEFT_OUT = ['generated', 'actions', 'routes', 'node_modules'];
+
+    private const array KEYWORDS = [
+        'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default',
+        'break', 'continue', 'throw', 'try', 'catch', 'finally', 'new', 'typeof', 'instanceof', 'in', 'of', 'await',
+        'async', 'yield', 'class', 'extends', 'import', 'export', 'void', 'delete', 'this', 'null', 'true', 'false',
+        'super',
+    ];
+
+    private const array BLOCK_AFTER = [')', '=>', ';', '{', '}', 'else', 'try', 'finally', 'do'];
+
+    private const array STARTS_AGAIN = [
+        '.', '?.', ',', ')', ']', '}', '?', ':', '&&', '||', '??', '+', '-', '*', '/', '%', '=', '=>', '|', '&', '^',
+        'else', 'catch', 'finally', 'as', 'satisfies', 'instanceof', '(', '[', ';',
+    ];
+
+    private const array UNFINISHED_AFTER = [
+        ',', '=', '+', '-', '*', '/', '%', '&', '|', '^', '?', ':', '.', '=>', '&&', '||', '??', '?.', '...', '(', '[',
+        '{', '!', '<', 'typeof', 'new', 'await', 'else', 'extends', 'in', 'of',
+    ];
+
+    private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
+
+    private const string TOKEN = '~//[^\n]*|/\*.*?\*/|"(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\''
+        .'|`(?:\\\\.|[^`\\\\])*`'
+        .'|(?<![\w$)\]])(?<![\w$)\]]\s)/(?![/*])(?:\\\\.|\[(?:\\\\.|[^\]\\\\\n])*\]|[^/\\\\\n\[])+/[a-z]*'
+        .'|\d[\w.]*|[A-Za-z_$][\w$]*|=>|\?\?|\?\.|\.\.\.|===|!==|&&|\|\||\S~s';
+
+    public function key(): string
+    {
+        return 'script-shapes:1';
+    }
+
+    public function fileNames(): array
+    {
+        return ['*.vue', 'use*.ts'];
+    }
+
+    public function paths(): array
+    {
+        return [
+            base_path(self::SHELL),
+            ...DomainFileReader::pathsMatching(base_path('domain/*/resources/js')),
+        ];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        if (self::isLeftOut($file->path)) {
+            return [];
+        }
+
+        $shapes = [];
+
+        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base]) {
+            array_push($shapes, ...self::shapesIn($file->code, $script, $base));
+        }
+
+        return $shapes;
+    }
+
+    /**
+     * @param  array<string, list<array{line: int, shape: string}>>  $facts
+     * @return list<list<string>> the places of each shape that more than one file holds
+     */
+    public function validate(array $facts): array
+    {
+        ksort($facts);
+
+        $byShape = [];
+
+        foreach ($facts as $path => $blocks) {
+            $relative = self::relative($path);
+
+            foreach ($blocks as $block) {
+                $byShape[$block['shape']][$relative] ??= $relative.':'.$block['line'];
+            }
+        }
+
+        $shared = array_filter($byShape, fn (array $places) => count($places) > 1);
+
+        return array_values(array_map(array_values(...), $shared));
+    }
+
+    public function message(): string
+    {
+        return 'Move the statements that several frontend files repeat into one composable.';
+    }
+
+    private static function isLeftOut(string $path): bool
+    {
+        if (str_ends_with($path, '.test.ts') || str_ends_with($path, '.d.ts')) {
+            return true;
+        }
+
+        $normal = str_replace('\\', '/', $path);
+        $start = strrpos($normal, self::SHELL.'/');
+        $inside = $start === false ? self::relative($normal) : substr($normal, $start + strlen(self::SHELL) + 1);
+        $folders = array_slice(explode('/', $inside), 0, -1);
+
+        return array_intersect($folders, self::LEFT_OUT) !== [];
+    }
+
+    private static function relative(string $path): string
+    {
+        $prefix = base_path().'/';
+
+        return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+    }
+
+    /**
+     * @return list<array{string, int}> the text of each script and where it starts in the file
+     */
+    private static function scriptsOf(string $path, string $code): array
+    {
+        if (! str_ends_with($path, '.vue')) {
+            return [[$code, 0]];
+        }
+
+        self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_OFFSET_CAPTURE);
+
+        return array_map(fn (array $block) => [$block[0], $block[1]], $blocks[1]);
+    }
+
+    /**
+     * @return list<array{line: int, shape: string}>
+     */
+    private static function shapesIn(string $code, string $script, int $base): array
+    {
+        $tokens = self::tokensOf($script);
+        $pairs = self::pairsOf($tokens);
+        $ranges = [[0, count($tokens)]];
+
+        foreach ($pairs as $open => $close) {
+            if (self::opensBlock($tokens, $open)) {
+                $ranges[] = [$open + 1, $close];
+            }
+        }
+
+        $shapes = [];
+
+        foreach ($ranges as [$from, $to]) {
+            $shape = self::shapeOf($tokens, $pairs, $from, $to);
+
+            if ($shape !== null) {
+                $line = 1 + substr_count($code, "\n", 0, $base + $shape['start']);
+                $shapes[] = ['line' => $line, 'shape' => $shape['shape']];
+            }
+        }
+
+        return $shapes;
+    }
+
+    /**
+     * @return list<array{raw: string, word: string, start: int, newline: bool}>
+     */
+    private static function tokensOf(string $script): array
+    {
+        self::regexMatchAll(self::TOKEN, $script, $found, PREG_OFFSET_CAPTURE);
+
+        $tokens = [];
+        $end = 0;
+
+        foreach ($found[0] as [$raw, $start]) {
+            if (str_starts_with($raw, '//') || str_starts_with($raw, '/*')) {
+                continue;
+            }
+
+            $gap = substr($script, $end, $start - $end);
+            $word = self::wordOf($raw);
+            $tokens[] = ['raw' => $raw, 'word' => $word, 'start' => $start, 'newline' => str_contains($gap, "\n")];
+            $end = $start + strlen($raw);
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * What a token stands for in a shape: identifiers all alike, literals by their text, the rest as it is.
+     */
+    private static function wordOf(string $raw): string
+    {
+        $first = $raw[0];
+
+        return match (true) {
+            $first === '"' || $first === "'" => 'S'.substr($raw, 1, -1),
+            $first === '`' => 'T'.$raw,
+            ctype_digit($first) => 'N'.$raw,
+            $first === '/' && strlen($raw) > 1 => 'R'.$raw,
+            ctype_alpha($first) || $first === '_' || $first === '$' => self::identifierWord($raw),
+            default => $raw,
+        };
+    }
+
+    private static function identifierWord(string $raw): string
+    {
+        return in_array($raw, self::KEYWORDS, true) ? $raw : 'I';
+    }
+
+    /**
+     * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @return array<int, int> the place of each bracket that opens, with the place of the one that closes it
+     */
+    private static function pairsOf(array $tokens): array
+    {
+        $pairs = [];
+        $open = [];
+
+        foreach ($tokens as $place => $token) {
+            if (in_array($token['raw'], ['(', '[', '{'], true)) {
+                $open[] = $place;
+            } elseif (in_array($token['raw'], [')', ']', '}'], true) && $open !== []) {
+                $pairs[array_pop($open)] = $place;
+            }
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     */
+    private static function opensBlock(array $tokens, int $place): bool
+    {
+        if ($tokens[$place]['raw'] !== '{') {
+            return false;
+        }
+
+        $before = $tokens[$place - 1]['raw'] ?? null;
+
+        return $before === null || in_array($before, self::BLOCK_AFTER, true);
+    }
+
+    /**
+     * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @param  array<int, int>  $pairs
+     * @return array{start: int, shape: string}|null
+     */
+    private static function shapeOf(array $tokens, array $pairs, int $from, int $to): array|null
+    {
+        $statements = array_filter(
+            self::statementsIn($tokens, $pairs, $from, $to),
+            fn (array $statement) => self::isExecutable($tokens, $statement),
+        );
+
+        if (count($statements) < self::MIN_STATEMENTS) {
+            return null;
+        }
+
+        $words = [];
+
+        foreach ($statements as [$begin, $end]) {
+            $words = [...$words, ...array_column(array_slice($tokens, $begin, $end - $begin), 'word'), '|'];
+        }
+
+        if (count($words) < self::MIN_TOKENS) {
+            return null;
+        }
+
+        $first = array_values($statements)[0];
+
+        return ['start' => $tokens[$first[0]]['start'], 'shape' => md5(implode("\x1f", $words))];
+    }
+
+    /**
+     * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @param  array<int, int>  $pairs
+     * @return list<array{int, int}> where each statement of the range begins and ends
+     */
+    private static function statementsIn(array $tokens, array $pairs, int $from, int $to): array
+    {
+        $statements = [];
+        $start = $from;
+        $place = $from;
+
+        while ($place < $to) {
+            $closesBlock = false;
+
+            if (isset($pairs[$place]) && $pairs[$place] < $to) {
+                $closesBlock = self::opensBlock($tokens, $place);
+                $place = $pairs[$place] + 1;
+            } else {
+                $place++;
+            }
+
+            if ($place >= $to) {
+                break;
+            }
+
+            if (self::endsAt($tokens, $place, $closesBlock)) {
+                $statements[] = [$start, $place];
+                $start = $place;
+            }
+        }
+
+        if ($start < $to) {
+            $statements[] = [$start, $to];
+        }
+
+        return $statements;
+    }
+
+    /**
+     * Whether a statement ends before the token at the place: after a semicolon, after a block that nothing goes on
+     * from, or at a new line that does not go on from the line before.
+     *
+     * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     */
+    private static function endsAt(array $tokens, int $place, bool $closesBlock): bool
+    {
+        $last = $tokens[$place - 1]['raw'];
+        $next = $tokens[$place];
+        $goesOn = in_array($next['raw'], self::STARTS_AGAIN, true);
+
+        if ($last === ';') {
+            return true;
+        }
+
+        if ($closesBlock) {
+            return ! $goesOn;
+        }
+
+        return $next['newline'] && ! $goesOn && ! in_array($last, self::UNFINISHED_AFTER, true);
+    }
+
+    /**
+     * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @param  array{int, int}  $statement
+     */
+    private static function isExecutable(array $tokens, array $statement): bool
+    {
+        $raws = array_column(array_slice($tokens, $statement[0], 3), 'raw');
+
+        if (($raws[0] ?? ';') === 'export') {
+            if (in_array($raws[1] ?? '', ['{', '*'], true)) {
+                return false;
+            }
+
+            $raws = array_slice($raws, 1);
+        }
+
+        $first = $raws[0] ?? ';';
+        $declaresType = $first === 'type' && in_array($raws[2] ?? '', ['=', '<'], true);
+
+        return ! in_array($first, ['import', 'interface', ';'], true) && ! $declaresType;
+    }
+}

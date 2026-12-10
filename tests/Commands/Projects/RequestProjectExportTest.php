@@ -51,9 +51,11 @@ final class RequestProjectExportTest extends TestCase
      */
     private function waitingIds(): array
     {
+        $waiting = $this->app->make(ProjectExportCatalogue::class)->waiting();
+
         return array_map(
             fn (ProjectExport $export) => $export->id,
-            $this->app->make(ProjectExportCatalogue::class)->waiting(),
+            $waiting,
         );
     }
 }

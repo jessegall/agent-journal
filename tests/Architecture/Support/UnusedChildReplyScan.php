@@ -56,9 +56,10 @@ final readonly class UnusedChildReplyScan extends ArchitectureValidator
     private static function isUnmarkedHandler(Class_ $class): bool
     {
         $implements = array_map(fn (Node\Name $name) => $name->toString(), $class->implements);
+        $attrs = array_merge(...array_map(fn (Node\AttributeGroup $group) => $group->attrs, $class->attrGroups));
         $attributes = array_map(
             fn (Node\Attribute $attribute) => $attribute->name->toString(),
-            array_merge(...array_map(fn (Node\AttributeGroup $group) => $group->attrs, $class->attrGroups)),
+            $attrs,
         );
 
         return in_array(CommandHandler::class, $implements, true) && ! in_array(Atomic::class, $attributes, true);

@@ -8,6 +8,7 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\NestedClosureScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\NameClosures;
 
 /**
  * No closure is kept in a local variable and no closure holds another: each is a private method, passed on as a
@@ -15,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class NestedClosuresTest extends TestCase
 {
-    private const string FIX = 'Name each closure as a private method; php tools/refactoring/name-closures.php --apply moves most:';
+    private const string FIX = 'Name each closure as a private method; php tools/refactor name-closures --list=<file of "<file>:<line> <name>" lines> --apply moves most:';
 
     private const string FIXTURE = 'tests/Fixtures/NestedClosures';
 
@@ -31,10 +32,24 @@ final class NestedClosuresTest extends TestCase
     {
         preg_match_all('#NestedClosures/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             ['GrammarService:19', 'GrammarService:26', 'GrammarService:31'],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
+    }
+
+    public function test_the_tool_leaves_the_kept_closure_and_the_loop_whose_type_the_tree_cannot_tell(): void
+    {
+        $file = self::FIXTURE.'/GrammarService.php';
+        $tool = NameClosures::fromArguments(["{$file}:26 startsWithOwner", "{$file}:31 isOwnedClass"]);
+
+        $found = self::findingsAfterTool($tool, NestedClosureScan::class, [self::FIXTURE]);
+
+        $this->assertSame([
+            ['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'],
+            ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method'],
+        ], $found);
     }
 
     /**

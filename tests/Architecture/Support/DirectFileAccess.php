@@ -155,7 +155,7 @@ final readonly class DirectFileAccess
         # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
         # #[OutsideTheRootFolder(RootFolderExemption::...)], for a reason the user settled.
         # tests/Architecture/DirectFileAccessTest.php fails on a site that is not listed and on a listed site the code no
-        # longer has. Regenerate with: php tools/refactoring/direct-file-sites.php --write
+        # longer has. Regenerate with: php tools/refactor direct-file-sites --apply
         # The exemptions:
 
         TEXT.self::exemptionLines().implode("\n", $sites)."\n";

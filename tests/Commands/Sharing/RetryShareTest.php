@@ -68,11 +68,12 @@ final class RetryShareTest extends SharingTestCase
             101,
             102,
         ] as $number) {
+            $targetId = TestId::of($number);
             Link::create(
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestId::of($number),
+                $targetId,
                 ProjectOwner::global(),
             );
         }
@@ -90,10 +91,11 @@ final class RetryShareTest extends SharingTestCase
         $this->assertSame(2, ShareGatewayOperation::query()->where('type', GatewayOperationType::Open->value)->count());
         $this->assertEquals($share->expires_at, Share::query()->findOrFail($share->id)->expires_at);
 
+        $condition = ShareAudit::query()->get()->contains(
+            fn (ShareAudit $audit) => $audit->type === ShareAuditType::Retried,
+        );
         $this->assertTrue(
-            ShareAudit::query()->get()->contains(
-                fn (ShareAudit $audit) => $audit->type === ShareAuditType::Retried,
-            ),
+            $condition,
         );
     }
 

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Http\Pages\PageObject;
-use App\Support\Reflection\Reflector;
-use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\DeclaredClassScan;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\PageLayoutNameValidator;
 use Tests\Fixtures\PageLayoutNames\DemoBasePage;
 use Tests\Fixtures\PageLayoutNames\MisplacedPageLayout;
-use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder (app/Http/Layouts, a
@@ -20,55 +17,41 @@ final class PageLayoutNamesTest extends TestCase
 {
     public function test_an_abstract_page_object_not_named_or_placed_as_a_layout_is_found(): void
     {
+        $expected = [
+            $this->misplacedFault(DemoBasePage::class),
+            $this->misnamedFault(DemoBasePage::class),
+            $this->misplacedFault(MisplacedPageLayout::class),
+        ];
+        $findings = self::validatorFindings(PageLayoutNameValidator::class, ['tests/Fixtures/PageLayoutNames']);
+        $actual = $this->textsOf($findings);
         $this->assertSame(
-            [
-                $this->misplacedFault(DemoBasePage::class),
-                $this->misnamedFault(DemoBasePage::class),
-                $this->misplacedFault(MisplacedPageLayout::class),
-            ],
-            $this->faults([dirname(__DIR__).'/Fixtures/PageLayoutNames']),
+            $expected,
+            $actual,
         );
     }
 
     public function test_every_abstract_page_object_is_a_named_and_placed_layout(): void
     {
-        $root = dirname(__DIR__, 2);
-
+        $actual = ArchitectureTester::findingsOf(PageLayoutNameValidator::class);
         $this->assertSame(
             [],
-            $this->faults([$root.'/app', ...(DomainFileReader::pathsMatching($root.'/domain/*/src'))]),
+            $actual,
         );
     }
 
     /**
-     * @param  list<string>  $folders
+     * The faults' texts without their lines, in order.
+     *
+     * @param  array<string, list<mixed>>  $findings
      * @return list<string>
      */
-    private function faults(array $folders): array
+    private function textsOf(array $findings): array
     {
-        $pages = array_filter(array_keys(DeclaredClassScan::in($folders)), $this->isAbstractPage(...));
-        $faults = [];
+        $faults = array_merge([], ...array_values($findings));
+        $texts = array_map(fn (string $fault) => explode("\t", $fault)[1], $faults);
+        sort($texts);
 
-        foreach ($pages as $page) {
-            $faults[] = str_ends_with($page, 'Layout') ? null : $this->misnamedFault($page);
-            $faults[] = str_contains($page, '\\Layouts\\') ? null : $this->misplacedFault($page);
-        }
-
-        $faults = array_values(array_filter($faults));
-        sort($faults);
-
-        return $faults;
-    }
-
-    private function isAbstractPage(string $class): bool
-    {
-        if (! Reflector::isExistingClass($class)) {
-            return false;
-        }
-
-        $reflection = Reflector::of($class);
-
-        return $reflection->isAbstract() && $reflection->isSubclassOf(PageObject::class);
+        return $texts;
     }
 
     private function misnamedFault(string $page): string

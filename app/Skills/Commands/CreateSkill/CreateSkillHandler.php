@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Skills\Commands\CreateSkill;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\CanonicalRenderer;
+use App\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
+use App\Skills\Commands\RecordSkillRequest\RecordSkillRequestCommand;
 use App\Skills\Commands\Support\WritesStoredSkills;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillCatalogue;
@@ -20,9 +24,12 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
 use App\Support\Resolver\Attributes\Scoped;
+use Generator;
 
+#[Atomic]
 final readonly class CreateSkillHandler implements CommandHandler
 {
+    use InteractsWithBus;
     use WritesStoredSkills;
 
     /**
@@ -43,18 +50,38 @@ final readonly class CreateSkillHandler implements CommandHandler
 
     ) {}
 
-    public function handle(CreateSkillCommand $command): SkillRevisionResult
+    /**
+     * @return Generator<int, AppendSkillRevisionCommand|RecordSkillRequestCommand, mixed, SkillRevisionResult>
+     */
+    public function handle(CreateSkillCommand $command): Generator
     {
         $key = $command->skillKey();
+        $author = $command->actor();
+        $requestId = $command->requestId;
 
         $inputDigest = $this->inputDigest($command, $key);
+        $repeated = $this->repeatedResult($author, $requestId, $inputDigest);
 
-        return $this->once(
-            $command->actor(),
-            $command->requestId,
-            $inputDigest,
-            fn (): mixed => $this->createOnce($key, $command),
+        if ($repeated->isDefined()) {
+            return $repeated->get();
+        }
+
+        $this->assertKeyFree($key);
+
+        $append = $this->firstRevision($key, $command);
+
+        $created = yield from $this->childResult($append);
+        yield new RecordSkillRequestCommand(
+            $append->skillId,
+            $created->id,
+            author: $author,
+            requestId: $requestId,
+            inputDigest: $inputDigest,
         );
+
+        $revision = SkillResolver::one($append->skillId)->resolve()->revisions()->findOrFail($created->id);
+
+        return $this->revisionResultOf($revision, $requestId);
     }
 
     /**
@@ -75,7 +102,11 @@ final readonly class CreateSkillHandler implements CommandHandler
         return hash('sha256', $copyInput);
     }
 
-    private function createOnce(SkillKey $key, CreateSkillCommand $command): mixed
+    /**
+     * @throws SkillDeclarationInvalid when the key is reserved for shipped skills
+     * @throws SkillKeyTaken
+     */
+    private function assertKeyFree(SkillKey $key): void
     {
         if (! $key->isUserAuthored()) {
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
@@ -84,38 +115,37 @@ final readonly class CreateSkillHandler implements CommandHandler
         if ($this->skill->exists()) {
             throw SkillKeyTaken::for($key->key);
         }
-
-        $author = $command->actor();
-        $draft = $command->draft;
-
-        if (! $this->hasSkillDraft($draft)) {
-            return $this->copied($key, $author, (string) $command->sourceKey);
-        }
-
-        $condition = $this->checkedCondition($key->key, $draft);
-        $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
-
-        return $this->appendRevision($skill, $draft, $condition, $author);
     }
 
     /**
-     * The new skill as a snapshot of the source skill, which its first revision names.
+     * Makes the skill for the whole environment.
      */
-    private function copied(SkillKey $key, ActorReference $author, string $sourceKey): mixed
+    private function environmentSkill(SkillKey $key, ActorReference $author): Skill
     {
-        $source = $this->skills->find(SkillKey::fromString($sourceKey));
-        $draft = $source->copyDraft();
-        $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
-        $condition = $this->checkedCondition($key->key, $draft);
+        return Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
+    }
 
-        return $this->appendRevision(
-            $skill,
-            $draft,
-            $condition,
-            $author,
-            $source->key->key,
-            $source->rendered->digest,
-        );
+    /**
+     * Makes the skill and names its first revision: the draft given, or a snapshot of the source skill a copy names.
+     */
+    private function firstRevision(SkillKey $key, CreateSkillCommand $command): AppendSkillRevisionCommand
+    {
+        $author = $command->actor();
+        $draft = $command->draft;
+
+        if ($this->hasSkillDraft($draft)) {
+            $this->assertDraftRenders($key->key, $draft);
+            $skill = $this->environmentSkill($key, $author);
+
+            return new AppendSkillRevisionCommand($skill->id, $draft, $author);
+        }
+
+        $source = $this->skills->find(SkillKey::fromString((string) $command->sourceKey));
+        $copy = $source->copyDraft();
+        $this->assertDraftRenders($key->key, $copy);
+        $skill = $this->environmentSkill($key, $author);
+
+        return new AppendSkillRevisionCommand($skill->id, $copy, $author, $source->key->key, $source->rendered->digest);
     }
 
     /** @phpstan-assert-if-true SkillDraft $draft */

@@ -4,37 +4,37 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\ModelTableReader;
-use Tests\Architecture\Support\TableOwner;
-use Tests\Architecture\Support\TableScan;
-use Tests\Architecture\Support\TableValidator;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Support\TableType;
+use Tests\Architecture\Support\TableUse;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
-use Tests\Fixtures\Boundary\Tables\Chat\ChatDomain;
-use Tests\Fixtures\Boundary\Tables\Plans\PlansDomain;
+use Tests\Architecture\Validators\TableUseValidator;
 use Tests\Fixtures\Boundary\Tables\Tasks\Models\Task;
-use Tests\Fixtures\Boundary\Tables\Tasks\TasksDomain;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class TableValidatorTest extends TestCase
 {
+    private const string TABLES = 'tests/Fixtures/Boundary/Tables';
+
     public function test_queries_pass_on_tables_and_fail_on_every_other_owners_even_a_required_one(): void
     {
         $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Boundary/RawRows/OwnershipQuery.php'));
         $plansFile = ParsedFile::fromCode($this->folder('Plans/Queries.php'), $fixture->code);
+        $uses = TableUseValidator::usesIn([$plansFile->path => new TableUseValidator()->collect($plansFile)]);
 
+        $actual = $this->keys($this->validator()->violationsOf($this->facts(), $uses));
         $this->assertSame([
             [21, ViolationType::OtherOwnersTable, 'messages', 'Core'],
             [22, ViolationType::OtherOwnersTable, 'users', 'Core'],
             [23, ViolationType::OtherOwnersTable, 'links', 'Core'],
-            [24, ViolationType::TableNotWritten, '$name', TableValidator::NO_DOMAIN],
-            [25, ViolationType::TableNotWritten, 'self::TABLE', TableValidator::NO_DOMAIN],
+            [24, ViolationType::TableNotWritten, '$name', TableUseValidator::NO_DOMAIN],
+            [25, ViolationType::TableNotWritten, 'self::TABLE', TableUseValidator::NO_DOMAIN],
             [27, ViolationType::OtherOwnersTable, 'messages', 'Core'],
             [20, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
-        ], $this->keys($this->validator()->violations(TableScan::of($plansFile))));
+        ], $actual);
     }
 
     public function test_a_migration_neither_keys_nor_changes_another_owners_table(): void
@@ -51,8 +51,10 @@ final class TableValidatorTest extends TestCase
 
     public function test_an_omitted_pivot_fails_and_a_written_pivot_passes(): void
     {
+        $subject = '$this->belongsToMany(\\'.Task::class.'::class)';
+
         $this->assertSame(
-            [[20, ViolationType::PivotNotWritten, '$this->belongsToMany(\\'.Task::class.'::class)', TableValidator::NO_DOMAIN]],
+            [[20, ViolationType::PivotNotWritten, $subject, TableUseValidator::NO_DOMAIN]],
             $this->violationKeys('Plans/Models/Plan.php'),
         );
     }
@@ -60,23 +62,31 @@ final class TableValidatorTest extends TestCase
     public function test_a_model_table_must_belong_to_the_model_domain(): void
     {
         $files = [$this->folder('Plans/Models/Plan.php'), $this->folder('Plans/Models/StrayMessage.php')];
+        $facts = array_intersect_key($this->facts(), array_flip($files));
+        $uses = array_filter(
+            TableUseValidator::usesIn($facts),
+            fn (TableUse $use) => $use->type === TableType::ModelTable,
+        );
 
+        $actual = $this->keys($this->validator()->violationsOf($this->facts(), array_values($uses)));
         $this->assertSame(
             [[13, ViolationType::ModelTableElsewhere, 'messages', 'Core']],
-            $this->keys($this->validator()->violations(ModelTableReader::in($files))),
+            $actual,
         );
     }
 
     public function test_migrations_are_judged_across_domains_and_the_root_folder(): void
     {
+        $name = '2026_01_01_000000_create_tasks_table.php';
+
         $faults = array_map(
             fn (Violation $violation) => [$violation->type, $violation->subject, $violation->owner],
-            $this->validator()->migrationViolations(),
+            $this->validator()->migrationViolationsOf($this->facts(), $this->folder('RootMigrations')),
         );
 
         $this->assertEqualsCanonicalizing([
             [ViolationType::TableCreatedTwice, 'notes', $this->chatTasksMigration()],
-            [ViolationType::MigrationNameTwice, '2026_01_01_000000_create_tasks_table.php', $this->chatTasksMigration()],
+            [ViolationType::MigrationNameTwice, $name, $this->chatTasksMigration()],
             [ViolationType::RootMigrationChangesDomainTable, 'tasks', 'Tasks'],
         ], $faults);
     }
@@ -86,7 +96,10 @@ final class TableValidatorTest extends TestCase
      */
     private function violationKeys(string $fixture): array
     {
-        return $this->keys($this->validator()->violations(TableScan::of(ParsedFile::fromPath($this->folder($fixture)))));
+        $path = $this->folder($fixture);
+        $uses = TableUseValidator::usesIn(array_intersect_key($this->facts(), [$path => true]));
+
+        return $this->keys($this->validator()->violationsOf($this->facts(), $uses));
     }
 
     /**
@@ -98,24 +111,26 @@ final class TableValidatorTest extends TestCase
         return array_map(fn (Violation $violation) => $violation->key(), $violations);
     }
 
-    private function validator(): TableValidator
+    /**
+     * The facts of Core's migrations and of the fixture domains, which are the owners the rules judge against.
+     *
+     * @return array<string, list<mixed>>
+     */
+    private function facts(): array
     {
-        $owners = [
-            TableOwner::core(dirname(__DIR__, 2).'/app'),
-            ...array_map(TableOwner::fromDomain(...), $this->registry()->all()),
-        ];
+        $folders = [database_path('migrations'), base_path(self::TABLES)];
 
-        return TableValidator::for($owners, $this->folder('RootMigrations'));
+        return ArchitectureTester::findingsByFile(TableUseValidator::class, $folders);
     }
 
-    private function registry(): DomainRegistry
+    private function validator(): TableUseValidator
     {
-        return DomainRegistry::from([TasksDomain::class, ChatDomain::class, PlansDomain::class]);
+        return new TableUseValidator();
     }
 
     private function folder(string $path): string
     {
-        return dirname($this->registry()->get('Tasks')->folder).'/'.$path;
+        return base_path(self::TABLES.'/'.$path);
     }
 
     private function chatTasksMigration(): string

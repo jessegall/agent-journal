@@ -10,9 +10,7 @@ use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Resolvers\Agents\AgentResolver;
 use App\States\Data\StackTarget;
-use App\States\Decisions\StateReplyDecision;
 use App\States\HookReply;
 use App\Support\Inputs\Data\HookIdentity;
 use Closure;
@@ -38,15 +36,6 @@ final readonly class HookCallStage
     public function hookId(): string
     {
         return $this->identity->hookId;
-    }
-
-    /**
-     * Records the tool call this hook starts or finishes, with the decision the agent was shown.
-     */
-    public function recordTool(StateReplyDecision $decision): void
-    {
-        $agent = AgentResolver::one($this->target->agentId)->resolve();
-        $this->input->recordTool($agent, $decision);
     }
 
     public function locked(AgentStackRecord $record): LockedCall

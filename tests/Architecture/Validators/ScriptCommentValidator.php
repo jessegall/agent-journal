@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Support\CommentProse;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A comment of a frontend script or component, a Go file or a shell script that tells history, narrates the code's
+ * steps, holds a forbidden word or runs past three lines of prose; CommentValidator judges the PHP files. Each fault is
+ * "line<TAB>kind "word": why".
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class ScriptCommentValidator extends ArchitectureValidator
+{
+    private const string WORDS = 'tools/refactoring/naming';
+
+    public function key(): string
+    {
+        return 'script-comments:1';
+    }
+
+    public function fileNames(): array
+    {
+        return ['*.ts', '*.vue', '*.go', '*.sh'];
+    }
+
+    public function paths(): array
+    {
+        $folders = ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'resources/js', 'tools'];
+
+        return array_map(base_path(...), [...$folders, 'scripts', '.docker', 'bin']);
+    }
+
+    public function codeFiles(): array
+    {
+        return [
+            base_path('tests/Architecture/Support/CommentProse.php'),
+            base_path(self::WORDS.'/comment-words.txt'),
+            base_path(self::WORDS.'/forbidden-words.txt'),
+        ];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $path = substr($file->path, strlen(base_path()) + 1);
+
+        if (! CommentProse::isChecked($path)) {
+            return [];
+        }
+
+        $rules = CommentProse::rulesFrom(
+            ParsedFile::textOf(base_path(self::WORDS.'/comment-words.txt')),
+            ParsedFile::textOf(base_path(self::WORDS.'/forbidden-words.txt')),
+        );
+        $faults = [];
+
+        foreach (self::commentsOf($file) as [$line, $prose]) {
+            foreach (CommentProse::faultsOf($prose, $rules) as $fault) {
+                $faults[] = "{$line}\t{$fault}";
+            }
+        }
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'Rewrite each comment to say what its code is for, in the present tense and in at most three lines.';
+    }
+
+    /**
+     * @return list<array{int, list<string>}> each comment's first line and its prose
+     */
+    private static function commentsOf(ParsedFile $file): array
+    {
+        if (str_ends_with($file->path, '.sh')) {
+            return CommentProse::markedComments($file->code, '#', false);
+        }
+
+        return CommentProse::markedComments($file->code, '//', true);
+    }
+}

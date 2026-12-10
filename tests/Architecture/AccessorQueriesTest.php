@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\AccessorReadValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model's Attribute accessor is read by its snake case name, as the generated @property block names it, never by its
  * camel case method name, though Laravel resolves both.
- * tools/refactoring/accessor-reads.php lists every other.
+ * AccessorReadValidator lists every other.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
 final class AccessorQueriesTest extends TestCase
@@ -29,16 +30,17 @@ final class AccessorQueriesTest extends TestCase
     {
         preg_match_all('#AccessorReads/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             ['Package:20', 'PackageService:15'],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
     }
 
     private function validateOutput(string ...$paths): string
     {
-        $facts = self::toolFindings('accessor-reads.php', 'accessorReadFactsIn', array_values($paths));
+        $facts = self::validatorFindings(AccessorReadValidator::class, array_values($paths));
 
-        return implode("\n", accessorReadFaults($facts));
+        return implode("\n", AccessorReadValidator::faultsOf($facts));
     }
 }

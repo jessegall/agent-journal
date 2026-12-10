@@ -30,7 +30,7 @@ final class ChildConstructorsTest extends TestCase
 
     private const string FIX = 'Make the child through its parent'."'".'s generated create method, such as '
         .'$session->createSessionTurn($request); a constructor that takes no parent fails '
-        .'tools/refactoring/relation-traits.php until it does:';
+        .'php tools/refactor relation-traits --apply until it does:';
 
     public function test_a_child_made_by_hand_is_found_and_one_made_through_its_parent_is_not(): void
     {

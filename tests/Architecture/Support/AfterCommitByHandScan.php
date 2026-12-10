@@ -43,7 +43,7 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
         return $lines;
     }
 
-    private static function isByHand(Node $node): bool
+    public static function isByHand(Node $node): bool
     {
         $buildsAfterCommit = $node instanceof New_ && $node->class instanceof Name && $node->class->toString() === AfterCommit::class;
 
@@ -53,7 +53,7 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
     /**
      * Whether the node asks something other than the class itself to defer itself: $fact->afterCommit().
      */
-    private static function defersItself(Node $node): bool
+    public static function defersItself(Node $node): bool
     {
         $isClassMethodCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
 
@@ -64,7 +64,7 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
             && $node->getArgs() === [];
     }
 
-    private static function isInBusMachinery(Node $node): bool
+    public static function isInBusMachinery(Node $node): bool
     {
         $parent = $node->getAttribute('parent');
 

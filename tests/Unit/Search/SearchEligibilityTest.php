@@ -108,8 +108,10 @@ final class SearchEligibilityTest extends TestCase
     {
         $domains = DomainRegistry::from([TasksDomain::class, LogsDomain::class]);
 
+        $search = SearchSourceRegistry::publishing($domains->searchableDeclarations());
+
         return new SearchSourceCatalogue(
-            SearchSourceRegistry::publishing($domains->searchableDeclarations()),
+            $search,
             new SwitchedOffDomainSource($switchedOff),
             new NamedReadGrant($agentReads),
             new Container(),

@@ -21,9 +21,11 @@ final class DatabaseUsedWithoutHookDatabaseTest extends TestCase
         $connection = $this->app->make(DatabaseManager::class)->connection();
         $connection->enableQueryLog();
 
+        $expected = DatabaseUsedWithoutHookDatabase::by(self::class)->getMessage();
+        $actual = $this->refusalOf(fn () => User::query()->count())->getMessage();
         $this->assertSame(
-            DatabaseUsedWithoutHookDatabase::by(self::class)->getMessage(),
-            $this->refusalOf(fn () => User::query()->count())->getMessage(),
+            $expected,
+            $actual,
         );
         $this->assertSame([], $connection->getQueryLog());
     }

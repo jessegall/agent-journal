@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
+use App\Access\Commands\RegisterUser\RegisterUserCommand;
+use App\Access\Commands\RestoreFactoryResetOwner\RestoreFactoryResetOwnerCommand;
 use App\Access\Contracts\GrantRegistry as GrantRegistryContract;
 use App\Access\Contracts\Policy;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
+use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
+use App\Http\Commands\RecordRequest\RecordRequestCommand;
 use PhpOption\Option;
 
 /**
@@ -28,6 +32,8 @@ final class GrantRegistry implements GrantRegistryContract
         'host revocation' => [],
         'process reconcile' => [],
         'child stopped' => [],
+        RecordRequestCommand::WORK => [],
+        ReplyHookPipeline::WORK => [],
         'share read' => [],
         'sharing supervisor' => [],
         'skill publishing' => [],
@@ -36,6 +42,8 @@ final class GrantRegistry implements GrantRegistryContract
         'number install' => [],
         'installation owner' => [],
         CreateFirstAccountCommand::WORK => [],
+        RegisterUserCommand::WORK => [],
+        RestoreFactoryResetOwnerCommand::WORK => [],
         'scenario account' => [AccountPolicy::class => null],
         'driver switch' => [],
         'account reconciliation' => [],

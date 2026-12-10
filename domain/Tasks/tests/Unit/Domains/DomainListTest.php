@@ -26,6 +26,7 @@ final class DomainListTest extends TestCase
     {
         $registry = $this->app->make(DomainRegistry::class);
 
+        $actual = array_map(fn (DomainEntry $entry) => $entry->name, $registry->all());
         $this->assertSame(
             [
                 'Scripts',
@@ -44,7 +45,7 @@ final class DomainListTest extends TestCase
                 'Reporting',
                 'Problems',
             ],
-            array_map(fn (DomainEntry $entry) => $entry->name, $registry->all()),
+            $actual,
         );
 
         $this->assertStringEndsWith('/domain/Plans/src', $registry->get('Plans')->folder);

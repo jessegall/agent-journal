@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ReconcileProblem;
 
+use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Problems\Commands\ObserveProblem\ObserveProblemCommand;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
-use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Dtos\ProblemFinding;
 use Domain\Problems\Enums\ProblemFindingType;
 use Domain\Problems\Enums\ProblemStatus;
@@ -16,6 +17,7 @@ use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use Domain\Problems\Support\InstallationProblemScanner;
+use Generator;
 use PhpOption\Option;
 
 /**
@@ -23,6 +25,7 @@ use PhpOption\Option;
  * cannot be read changes nothing more, a present problem opens or updates the occurrence keeping its first time and
  * is queued for the journal's own repair when it may fix it, and an absent one clears it.
  */
+#[Atomic]
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 {
     /**
@@ -41,7 +44,10 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 
     ) {}
 
-    public function handle(ReconcileProblemCommand $command): void
+    /**
+     * @return Generator<int, ObserveProblemCommand, mixed, void>
+     */
+    public function handle(ReconcileProblemCommand $command): Generator
     {
         $validation = $this->installation->lockSubject($command->subject, $command->scan);
 
@@ -52,19 +58,12 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
         }
 
         if ($validation->type === ProblemFindingType::Present) {
-            $this->recordObservation($problem, $validation->observed());
+            yield ObserveProblemCommand::of($validation->observed());
 
             return;
         }
 
         $this->clearProblem($problem, $validation, $command);
-    }
-
-    /** @param Option<Problem> $problem */
-    private function recordObservation(Option $problem, ProblemObservation $observation): void
-    {
-        $current = $problem->getOrCall(static fn () => Problem::create($observation));
-        $current->recordObservation($observation);
     }
 
     /**

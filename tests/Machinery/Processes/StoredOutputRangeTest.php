@@ -34,6 +34,7 @@ final class StoredOutputRangeTest extends TestCase
         $written = implode('', $chunks);
 
         foreach ($chunks as $from => $text) {
+            $bytes = base64_encode($text);
             $bus->run(
                 new RecordRunChunkCommand(
                     $run->id,
@@ -42,7 +43,7 @@ final class StoredOutputRangeTest extends TestCase
                     operation: 'cat',
                     stream: OutputStream::Stdout,
                     offset: $from,
-                    bytes: base64_encode($text),
+                    bytes: $bytes,
                 ),
             );
         }

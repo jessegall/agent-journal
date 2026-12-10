@@ -116,11 +116,13 @@ final class CloseReportTest extends TestCase
         $reviewer->startRequest($this->app);
         $results = str_pad('', 300 * 1024, 'Finding and evidence. ');
 
+        $bytes = strlen($results);
+        $digest = hash('sha256', $results);
         $upload = $bus->run(
             new BeginUploadCommand(
                 type: UploadType::ReportBody,
-                bytes: strlen($results),
-                digest: hash('sha256', $results),
+                bytes: $bytes,
+                digest: $digest,
                 projectId: TestProjectFactory::local()->id,
             ),
         )->get()->id;

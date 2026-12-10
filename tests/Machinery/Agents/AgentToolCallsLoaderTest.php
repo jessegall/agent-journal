@@ -32,9 +32,10 @@ final class AgentToolCallsLoaderTest extends TestCase
             'agentId' => $this->journal->agentCalled('Planner')->id,
         ]));
 
+        $actual = array_map(fn (AgentToolCallListItemData $call) => [$call->isRefused, $call->tool], $log->items);
         $this->assertSame(
             [[true, 'projects_list'], [false, 'projects_list']],
-            array_map(fn (AgentToolCallListItemData $call) => [$call->isRefused, $call->tool], $log->items),
+            $actual,
         );
         $this->assertSame('Planner', $log->agentName);
     }

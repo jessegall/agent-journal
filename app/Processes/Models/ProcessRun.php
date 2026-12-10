@@ -434,15 +434,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->raise(new ProcessRunOutcomeUserRevoked($this->id));
     }
 
-    /**
-     * A user stops the processes a lost run left running; only a lost run has leftover processes to stop.
-     */
-    public function stopLeftoverProcesses(): void
-    {
-        $this->assertLost();
-        $this->markStale('stopped: the run was lost and a user stopped what survived');
-    }
-
     // ----------[ Predicates ]----------
 
     /**
@@ -473,16 +464,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public function areLoadedSegmentsFinal(): bool
     {
         return self::areAllSegmentsFinal($this->segments);
-    }
-
-    /**
-     * The segments it was read with, in the order they ran: by syntax node, then attempt.
-     *
-     * @return Collection<int, SegmentRun>
-     */
-    public function segmentsInOrder(): Collection
-    {
-        return $this->segments->sortBy(['syntax_node', 'attempt'])->values();
     }
 
     /**
@@ -677,6 +658,16 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     // ----------[ Accessors ]----------
 
     /**
+     * The segments it was read with, in the order they ran: by syntax node, then attempt.
+     *
+     * @return Attribute<Collection<int, SegmentRun>, never>
+     */
+    protected function segmentsInOrder(): Attribute
+    {
+        return Accessor::get(fn () => $this->segments->sortBy(['syntax_node', 'attempt'])->values());
+    }
+
+    /**
      * The run's ended segments that are not assessed yet, at most one batch of them.
      *
      * @return Attribute<Collection<int, SegmentRun>, never>
@@ -855,7 +846,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @throws RetryRefused
      */
-    private function assertLost(): void
+    public function assertLost(): void
     {
         if ($this->lifecycle !== LifecycleStatus::Lost) {
             throw RetryRefused::notLost($this->id);

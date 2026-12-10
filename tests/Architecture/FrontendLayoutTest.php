@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\FrontendLayout;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\FrontendImportValidator;
 
 /**
  * The browser code of the shell, of every core module and of every domain follows one layout: shared
@@ -16,9 +16,14 @@ final class FrontendLayoutTest extends TestCase
 {
     public function test_a_stray_file_a_partial_of_another_page_and_a_component_of_one_page_are_caught(): void
     {
-        $layout = new FrontendLayout(dirname(__DIR__).'/Fixtures/FrontendLayout', [], ['@/' => 'resources/js/']);
+        $fixture = dirname(__DIR__).'/Fixtures/FrontendLayout';
+        $validator = new FrontendImportValidator($fixture, []);
+        $found = FrontendImportValidator::ofKind(
+            $validator->validate(ArchitectureTester::findingsByFile($validator, [$fixture])),
+            FrontendImportValidator::LAYOUT,
+        );
 
-        $files = array_map(fn (string $fault) => strtok($fault, ' '), $layout->faults());
+        $files = array_column($found, 'file');
         sort($files);
 
         $this->assertSame(
@@ -34,6 +39,14 @@ final class FrontendLayoutTest extends TestCase
 
     public function test_every_vue_file_of_the_project_follows_the_layout(): void
     {
-        $this->assertSame([], FrontendLayout::forProject(dirname(__DIR__, 2))->faults());
+        $found = FrontendImportValidator::ofKind(
+            ArchitectureTester::findingsOf(FrontendImportValidator::class),
+            FrontendImportValidator::LAYOUT,
+        );
+
+        $this->assertNoResults(
+            array_column($found, 'text'),
+            ArchitectureTester::messageOf(FrontendImportValidator::class),
+        );
     }
 }

@@ -18,10 +18,13 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
- * Judges what ResolverShapeScan found in a file against the seventeen rules on how a model resolver is injected, used
+ * Judges what ResolverShapeScan found in a file against the rules on how a model resolver is injected, used
  * and defined, and names each fault as "rule n: what".
  */
 final class ResolverShapeRule
@@ -43,6 +46,16 @@ final class ResolverShapeRule
      * The static reads by id a class may make on a resolver.
      */
     private const array READS_BY_ID = ['one', 'option', 'collection'];
+
+    /**
+     * The end of the file name of a resolver's generated scope trait, written by tools/refactor resolver-scopes.
+     */
+    private const string SCOPE_TRAIT_SUFFIX = 'Scopes.php';
+
+    /**
+     * The types a resolver never hands out: a query is narrowed only by the resolver's own scopes.
+     */
+    private const array QUERY_TYPES = [EloquentBuilder::class, QueryBuilder::class, Relation::class];
 
     private const array CONTEXT_TYPES = ['ActorReference', 'User', 'Agent', 'Project', 'AgentSession'];
 
@@ -359,6 +372,13 @@ final class ResolverShapeRule
             $faults[] = "shape 14: {$name}() restricts";
         }
 
+        $isTakingQuery = array_filter($fact['parameters'], self::isQueryParameter(...)) !== [];
+        $isHandingOutQuery = array_filter($fact['returns'], self::isQueryType(...)) !== [];
+
+        if ($isHandingOutQuery && ! $isTakingQuery) {
+            $faults[] = "shape 19: {$name}() hands out a query: narrow it with a scope of the resolver";
+        }
+
         return $faults;
     }
 
@@ -373,11 +393,12 @@ final class ResolverShapeRule
     }
 
     /**
-     * Whether a call is the resolver's own narrowing: a public instance method of its own file that takes nothing.
+     * Whether a call is the resolver's own narrowing: a public instance method of its own file that takes nothing, or
+     * one its generated scope trait writes for a model scope, which takes the scope's values.
      */
     private static function isNarrowingOfResolver(string $resolver, string $called, int $arguments): bool
     {
-        if ($arguments !== 0 || ! self::isModelResolver($resolver)) {
+        if (! self::isModelResolver($resolver)) {
             return false;
         }
 
@@ -388,9 +409,37 @@ final class ResolverShapeRule
         }
 
         $method = $declaration->method($called);
-        $isInResolverFile = $method->fileName()->getOrElse('') === $declaration->fileName()->getOrElse('-');
+        $file = $method->fileName()->getOrElse('');
+        $isInResolverFile = $file === $declaration->fileName()->getOrElse('-');
+        $scopeTraitFile = class_basename($resolver).self::SCOPE_TRAIT_SUFFIX;
+        $isGenerated = str_ends_with($file, DIRECTORY_SEPARATOR.$scopeTraitFile);
+        $isOwnNarrowing = $isInResolverFile && $arguments === 0 && $method->parameters() === [];
 
-        return $isInResolverFile && $method->isPublicInstance() && $method->parameters() === [];
+        return $method->isPublicInstance() && ($isOwnNarrowing || $isGenerated);
+    }
+
+    /**
+     * Whether a parameter takes a query, which a method that only narrows a query it is handed may return.
+     *
+     * @param  array{name: string, types: list<string>}  $parameter
+     */
+    private static function isQueryParameter(array $parameter): bool
+    {
+        return array_filter($parameter['types'], self::isQueryType(...)) !== [];
+    }
+
+    /**
+     * Whether a return type is a query: a builder or a relationship.
+     */
+    private static function isQueryType(string $type): bool
+    {
+        foreach (self::QUERY_TYPES as $query) {
+            if (Reflector::exists($type) && Reflector::matchesType($type, $query)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

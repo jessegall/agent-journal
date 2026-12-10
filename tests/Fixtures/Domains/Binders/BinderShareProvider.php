@@ -52,12 +52,12 @@ final class BinderShareProvider implements ShareRecordProvider
             array_filter($read->targets, fn (RecordIdentity $target) => ! $this->canDisclose($target)),
         );
 
-        return new ShareRecordPage(array_map($this->card(...), $eligible), $ineligible, null);
+        return new ShareRecordPage(array_map($this->card(...), $eligible), $ineligible);
     }
 
     public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], [], null);
+        return new ShareRecordPage([], []);
     }
 
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent

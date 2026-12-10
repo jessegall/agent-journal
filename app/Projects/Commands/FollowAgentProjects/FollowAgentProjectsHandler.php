@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Projects\Commands\FollowAgentProjects;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -16,10 +18,15 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SessionScope;
+use Generator;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(SessionRecord::class, new SessionScope())]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 /**
  * Makes the session's projects those of its agent: a missing one is added, a kept one takes its new mode and one
@@ -40,9 +47,11 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Generator<int, AdmitSessionProjectsCommand, mixed, void>
+     *
      * @throws ProjectFolderRefused naming the first project whose folder is not ready
      */
-    public function handle(FollowAgentProjectsCommand $command): void
+    public function handle(FollowAgentProjectsCommand $command): Generator
     {
         $session = $this->session->resolve();
 
@@ -53,7 +62,7 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
         $this->leave($session, $left);
 
         if ($session->hasTakenTurns()) {
-            $this->admit($followed);
+            yield new AdmitSessionProjectsCommand($session->id);
         }
     }
 
@@ -64,16 +73,6 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     {
         foreach ($records as $record) {
             $session->deleteSessionProject($record->id);
-        }
-    }
-
-    /**
-     * @param  array<string, SessionProject>  $records  the projects a session that took its projects now works in
-     */
-    private function admit(array $records): void
-    {
-        foreach ($records as $record) {
-            $record->admit($this->containerFolderOf($record->project_id));
         }
     }
 

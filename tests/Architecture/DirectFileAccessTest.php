@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\DirectFileAccess;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\DirectFileAccessValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -15,16 +16,12 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app/ and the domains.')]
 final class DirectFileAccessTest extends TestCase
 {
-    private const string HOW_TO_FIX = "Read, list, stat and write files through App\\Support\\Files\\Contracts\\FileService:\n";
-
     public function test_only_the_files_area_touches_the_disk(): void
     {
-        $found = DirectFileAccess::across(base_path())->outsideTheFilesArea();
+        $found = ArchitectureTester::findingsOf(DirectFileAccessValidator::class);
 
-        $this->assertSame(
-            $found->listedSites(),
-            $found->sites(),
-            self::HOW_TO_FIX.$found->report(),
-        );
+        $how = ArchitectureTester::messageOf(DirectFileAccessValidator::class);
+
+        $this->assertNoResults($found, $how.implode("\n", $found));
     }
 }

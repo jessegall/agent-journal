@@ -63,11 +63,12 @@ final class RefreshShareScopeTest extends SharingTestCase
             101,
             102,
         ] as $number) {
+            $targetId = TestId::of($number);
             Link::create(
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestId::of($number),
+                $targetId,
                 ProjectOwner::global(),
             );
         }
@@ -87,24 +88,27 @@ final class RefreshShareScopeTest extends SharingTestCase
         $this->assertSame($share->id, $summary->shareId);
         $this->assertSame(Share::FIRST_SCOPE_VERSION + 1, $refreshed->scope_version);
 
+        $expected = [[TestId::of(102), Share::FIRST_SCOPE_VERSION + 1]];
+        $actual = ShareMember::query()->get()->map(
+            fn (ShareMember $member) => [
+                $member->target_id,
+                $member->scope_version,
+            ],
+        )->all();
         $this->assertSame(
-            [[TestId::of(102), Share::FIRST_SCOPE_VERSION + 1]],
-            ShareMember::query()->get()->map(
-                fn (ShareMember $member) => [
-                    $member->target_id,
-                    $member->scope_version,
-                ],
-            )->all(),
+            $expected,
+            $actual,
         );
 
         $this->assertSame($share->token_digest, $refreshed->token_digest);
         $this->assertSame($share->token_ciphertext, $refreshed->token_ciphertext);
         $this->assertEquals($share->expires_at, $refreshed->expires_at);
 
+        $condition = ShareAudit::query()->get()->contains(
+            fn (ShareAudit $audit) => $audit->type === ShareAuditType::ScopeRefreshed,
+        );
         $this->assertTrue(
-            ShareAudit::query()->get()->contains(
-                fn (ShareAudit $audit) => $audit->type === ShareAuditType::ScopeRefreshed,
-            ),
+            $condition,
         );
     }
 
@@ -113,12 +117,13 @@ final class RefreshShareScopeTest extends SharingTestCase
         $share = $this->share([TestId::of(101)]);
         $saved = $this->preview(TestActorFactory::record('binders.binder', 2), []);
 
+        $expectedMessage = ShareRefreshRefused::otherRoot($share->id)->getMessage();
         $this->assertThrows(
             fn () => $this->runOwner(
                 fn (string $key) => new RefreshShareScopeCommand($share->id, $saved->previewId, $saved->digest, $key),
             ),
             ShareRefreshRefused::class,
-            ShareRefreshRefused::otherRoot($share->id)->getMessage(),
+            $expectedMessage,
         );
 
         $this->assertSame(Share::FIRST_SCOPE_VERSION, Share::query()->findOrFail($share->id)->scope_version);

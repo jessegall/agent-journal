@@ -4,18 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Domains\DomainEntry;
-use App\Domains\DomainRegistry;
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\ModelTableReader;
 use Tests\Architecture\Support\RawRecordAccess;
-use Tests\Architecture\Support\TableOwner;
-use Tests\Architecture\Support\TableScan;
-use Tests\Architecture\Support\TableValidator;
 use Tests\Architecture\Support\Violation;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Validators\TableUseValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -31,15 +25,7 @@ final class DomainTableBoundaryTest extends TestCase
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads the full tree for model declarations and table calls.')]
     public function test_no_domain_uses_a_table_it_can_not(): void
     {
-        $registry = $this->app->make(DomainRegistry::class);
-        $owners = [TableOwner::core(app_path()), ...array_map(TableOwner::fromDomain(...), $registry->all())];
-        $validator = TableValidator::for($owners, database_path('migrations'));
-        $files = DomainFileReader::in(
-            [app_path(), ...array_map(fn (DomainEntry $entry) => $entry->folder, $registry->all())],
-        );
-        $uses = [...ModelTableReader::in($files), ...ArchitectureTester::findings(TableScan::class, $files)];
-
-        $violations = [...$validator->violations($uses), ...$validator->migrationViolations()];
+        $violations = ArchitectureTester::findingsOf(TableUseValidator::class);
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
@@ -58,9 +44,10 @@ final class DomainTableBoundaryTest extends TestCase
             [base_path(self::RAW_FIXTURES.'/PlantedQuery.php')],
         );
 
+        $actual = array_map(fn (Violation $violation) => $violation->subject, $violations);
         $this->assertSame(
             ['DB::table()', 'DB::select()', '->table()', '->from()', '->join()'],
-            array_map(fn (Violation $violation) => $violation->subject, $violations),
+            $actual,
         );
     }
 

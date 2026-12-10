@@ -7,8 +7,6 @@ namespace App\Providers;
 use App\Access\Contracts\StackAdmission as StackAdmissionContract;
 use App\Access\StackAdmission;
 use App\Access\StateEvents\StateEventScope;
-use App\Actors\ActorGuidance;
-use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
@@ -232,7 +230,6 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
         $this->app->bindIf(ScriptMomentRunner::class, NoScriptMomentRunner::class);
-        $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
     }
 
     private function bindHookBudgets(): void

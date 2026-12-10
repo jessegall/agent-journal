@@ -72,9 +72,10 @@ final class SettleSampleTest extends TestCase
             $this->start,
             new StartSampleCommand($this->requestId, $permitId, 'first'),
         )->get()->id;
+        $actual = $this->journal->runAsStart($this->start, new StartSampleCommand($this->requestId, $permitId, 'first'))->get()->id;
         $this->assertSame(
             $runId,
-            $this->journal->runAsStart($this->start, new StartSampleCommand($this->requestId, $permitId, 'first'))->get()->id,
+            $actual,
         );
         $this->assertSame(RequestStatus::CapturingSample, $this->request()->status);
         $this->assertThrows(

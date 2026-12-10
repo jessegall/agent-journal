@@ -12,6 +12,7 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Shell\RequestedProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Commands\AddRuleProposalRevision\AddRuleProposalRevisionCommand;
+use App\Shell\Commands\AnswerShellRequest\AnswerShellRequestCommand;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
@@ -47,7 +48,7 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AddRuleProposalRevisionCommand, mixed, RuleProposal>
+     * @return Generator<int, AddRuleProposalRevisionCommand|AnswerShellRequestCommand, mixed, RuleProposal>
      *
      * @throws RuleProposalRefused when the request id already proposed another payload
      */
@@ -64,8 +65,10 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
             $proposal->refresh();
         }
 
-        if (! $existing->isDefined()) {
-            $this->replyToShellRequest($proposal);
+        $replied = $this->request->resolve();
+
+        if ($this->isReplyWithoutProposal($existing, $replied)) {
+            yield new AnswerShellRequestCommand($replied->get()->id, $proposal->id);
         }
 
         return $proposal;
@@ -96,15 +99,13 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
         return $project->createRuleProposal($command->author, $command->requestId, $command->proposed, $replied);
     }
 
+    /** @param  \PhpOption\Option<*>  $existing */
     /**
-     * Replies to the shell request a new proposal was made for.
+     * @param  Option<covariant object>  $existing
+     * @param  Option<covariant object>  $replied
      */
-    private function replyToShellRequest(RuleProposal $proposal): void
+    private function isReplyWithoutProposal(Option $existing, Option $replied): bool
     {
-        $replied = $this->request->resolve();
-
-        if ($replied->isDefined()) {
-            $replied->get()->replyWith($proposal);
-        }
+        return ! $existing->isDefined() && $replied->isDefined();
     }
 }

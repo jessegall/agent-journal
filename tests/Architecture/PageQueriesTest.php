@@ -25,13 +25,14 @@ final class PageQueriesTest extends TestCase
     {
         $folder = base_path('tests/Fixtures/NativeDelivery/Refusal');
 
+        $actual = ArchitectureTester::findingsInFolders(PageReadScan::class, [$folder]);
         $this->assertSame(
             [
                 "{$folder}/NativeRefusal.php" => [],
                 "{$folder}/PanelLoader.php" => [13],
                 "{$folder}/RefusalShare.php" => [15, 20],
             ],
-            ArchitectureTester::findingsInFolders(PageReadScan::class, [$folder]),
+            $actual,
         );
     }
 }

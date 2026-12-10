@@ -68,9 +68,10 @@ final class ChooseNextSessionOptionsTest extends TestCase
 
         $this->journal->asOwner($switch);
 
+        $actual = AgentResolver::one($agentId)->resolve()->startChoice?->effort;
         $this->journal->assertResult(
             'medium',
-            AgentResolver::one($agentId)->resolve()->startChoice?->effort,
+            $actual,
         );
     }
 }

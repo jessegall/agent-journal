@@ -51,9 +51,11 @@ final class ShellCommandTest extends TestCase
 
     private static function line(ParseOutcome $outcome, ShellEffect ...$effects): ShellCommand
     {
-        return new ShellCommand('the line', ShellDialect::Bash, $outcome, array_map(
+        $segments = array_map(
             fn (ShellEffect $effect) => new CommandSegment('driver', [], $effect, ShellType::Ordinary, false, SegmentJoin::End),
             array_values($effects),
-        ));
+        );
+
+        return new ShellCommand('the line', ShellDialect::Bash, $outcome, $segments);
     }
 }

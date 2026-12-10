@@ -65,7 +65,7 @@ final class AccessConfigurationTest extends TestCase
      * A fresh install's .env names the owner email blank, which is the same as naming none.
      */
     #[DataProvider('unnamedOwnerEmails')]
-    public function test_a_journal_without_an_owner_email_is_owned_by_the_account_setup_made(string|null $ownerEmail): void
+    public function test_a_journal_without_an_owner_email_is_owned_by_the_account_setup_made(string|null $ownerEmail = null): void
     {
         config(['journal.access.owner_email' => $ownerEmail]);
         $setupOwner = User::createForSetup('Ada', 'ada@journal.local', 'Engine-Notes-1843');

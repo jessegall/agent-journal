@@ -4,28 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
-use App\Actors\ActorReference;
-use App\Sessions\Concerns\RecordsSessionOrigins;
+use App\Bus\Attributes\Atomic;
+use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Concerns\RecordsSessionOrigins;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\RequestEditor;
+use Generator;
 use PhpOption\Option;
 
 /**
  * Opens a draft of the document for the editor, or returns the one it holds, and puts an agent's new draft on its
  * stacks in the same transaction.
  */
+#[Atomic]
 final readonly class OpenDocumentHandler extends DocumentCommandHandler
 {
     use RecordsSessionOrigins;
@@ -51,7 +53,10 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     ) {}
 
-    public function handle(OpenDocumentCommand $command): DraftReference
+    /**
+     * @return Generator<int, LinkSessionOriginCommand, mixed, DraftReference>
+     */
+    public function handle(OpenDocumentCommand $command): Generator
     {
         $document = $this->document->resolve();
 
@@ -64,12 +69,6 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         $document->assertHasCurrentRevision();
 
         $baseRevision = $document->currentRevision;
-
-        return $this->openForEditor($document, $baseRevision, $command->actor());
-    }
-
-    private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
-    {
         $open = $document->open_draft;
 
         if ($open->isDefined()) {
@@ -82,8 +81,11 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             throw DraftHeld::elsewhere($heldElsewhere->get()->number);
         }
 
-        $draft = $document->createDocumentDraft($baseRevision, $editor);
-        $this->recordSessionOrigin($draft);
+        $draft = $document->createDocumentDraft($baseRevision, $command->actor());
+
+        foreach ($this->sessionOriginLinksOf($draft) as $link) {
+            yield $link;
+        }
 
         return $draft->reference($document);
     }

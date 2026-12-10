@@ -34,10 +34,12 @@ final readonly class MiddlewareEntryList
         return array_map(function (string $class): EntryPoint {
             $file = Reflector::of($class)->shortName().'Test.php';
 
+            $testLocation = EntryPoint::folderOf($class, EntryType::Middleware)."/{$file}";
+
             return new EntryPoint(
                 EntryType::Middleware,
                 $class,
-                EntryPoint::folderOf($class, EntryType::Middleware)."/{$file}",
+                $testLocation,
             );
         }, array_values(array_unique($classes)));
     }

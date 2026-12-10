@@ -48,11 +48,15 @@ final class CommandRecorder implements CommandEnd
     public function finish(CommandCall $call, Closure $handler): mixed
     {
         $this->authorizer->authorized($call);
+        $command = $call->command();
+        $passedMiddleware = $call->passedMiddleware();
+        $actor = $call->actorText();
+        $requestKey = $this->container->make(RequestKey::class)->key();
         $this->recorded[] = new RecordedCommand(
-            $call->command(),
-            $call->passedMiddleware(),
-            $call->actorText(),
-            $this->container->make(RequestKey::class)->key(),
+            $command,
+            $passedMiddleware,
+            $actor,
+            $requestKey,
         );
 
         if (array_key_exists($call->name(), $this->replies)) {

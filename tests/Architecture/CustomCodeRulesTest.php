@@ -37,10 +37,11 @@ final class CustomCodeRulesTest extends TestCase
         );
         $proof->run();
         $output = $proof->getOutput().$proof->getErrorOutput();
-        $notProved = array_values(array_filter(
+        $ruleNames = array_filter(
             $this->ruleNames(),
             fn (string $rule) => preg_match('/^✓ '.preg_quote($rule, '/').'$/m', $output) !== 1,
-        ));
+        );
+        $notProved = array_values($ruleNames);
 
         $this->assertSame([0, []], [$proof->getExitCode(), $notProved]);
     }
@@ -71,8 +72,9 @@ final class CustomCodeRulesTest extends TestCase
 
     private function installedVersion(): string
     {
+        $json = (string) file_get_contents(base_path(self::PLUGIN.'/journal-plugin.json'));
         $manifest = json_decode(
-            (string) file_get_contents(base_path(self::PLUGIN.'/journal-plugin.json')),
+            $json,
             true,
             flags: JSON_THROW_ON_ERROR,
         );

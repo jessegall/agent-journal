@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\Support;
 
-use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DocumentBodyMissing;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Resolvers\TextUploadResolver;
@@ -29,20 +28,19 @@ trait ResolvesUploads
     }
 
     /**
-     * The text of a document, report or edit: the body given inline, or the sealed upload it names, consumed.
+     * The text of a document, report or edit: the body given inline, or the body of the upload it names, which the
+     * handler consumes.
      *
      * @throws DocumentBodyMissing
      */
-    private function bodyOf(string|null $body, string|null $uploadId, UploadType $type): string
+    private function bodyOf(string|null $body = null, string|null $uploadId = null): string
     {
         if ($this->hasBodyOnly($body, $uploadId)) {
             return $body;
         }
 
         if ($this->hasUploadOnly($body, $uploadId)) {
-            $upload = $this->unexpiredUpload($uploadId);
-
-            return $upload->consume($type, $upload->body);
+            return $this->unexpiredUpload($uploadId)->body;
         }
 
         throw DocumentBodyMissing::forInput();

@@ -72,10 +72,11 @@ final class RemoveRuleTest extends TestCase
     {
         $missingId = strtolower((string) Str::ulid());
 
+        $expectedMessage = RuleMissing::withId($missingId)->getMessage();
         $this->assertThrows(
             fn () => $this->journal->run(new RemoveRuleCommand($missingId)),
             RuleMissing::class,
-            RuleMissing::withId($missingId)->getMessage(),
+            $expectedMessage,
         );
     }
 

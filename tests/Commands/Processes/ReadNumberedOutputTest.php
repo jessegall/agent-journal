@@ -75,9 +75,10 @@ final class ReadNumberedOutputTest extends TestCase
             new RecordRunChunkCommand($run->id, node: 1, attempt: 1, operation: 'cat', stream: OutputStream::Stdout, offset: 0, bytes: base64_encode("first\n")),
         );
 
+        $number = (int) ProcessOutput::query()->ofRun($run->id)->first()?->number;
         $bus->run(
             new ReadNumberedOutputCommand(
-                number: (int) ProcessOutput::query()->ofRun($run->id)->first()?->number,
+                number: $number,
                 stream: OutputStream::Stdout,
                 lines: 5,
             ),

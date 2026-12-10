@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Validators\CoreTextValidator;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Rules over the text of every Core file: a desk is never an actor, no interface carries a binding, and Core names
@@ -14,25 +14,9 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final class CoreTextRulesTest extends TestCase
 {
-    private const array RULES = [
-        'a service implements Actor (a service is not an actor)' => 'implementsActor',
-        'binds an interface with #[Bind]' => 'bindsInterface',
-        'names a domain from Core' => 'namesDomain',
-    ];
-
     public function test_core_keeps_every_rule(): void
     {
-        $broken = [];
-
-        foreach ($this->files() as $path => $source) {
-            foreach (self::RULES as $rule => $validation) {
-                foreach ($this->{$validation}($source) as $line) {
-                    $broken[] = "{$path}:{$line} {$rule}";
-                }
-            }
-        }
-
-        $this->assertSame([], $broken);
+        $this->assertNoResults(self::validatorFaults(CoreTextValidator::class, 'app'));
     }
 
     /**
@@ -40,11 +24,14 @@ final class CoreTextRulesTest extends TestCase
      */
     #[DataProvider('plantedFiles')]
     public function test_each_rule_catches_a_planted_counterexample(
-        string $validation,
+        string $rule,
         string $source,
         array $expectedLines,
     ): void {
-        $this->assertSame($expectedLines, $this->{$validation}($source));
+        $faults = new CoreTextValidator()->collect(ParsedFile::fromCode('planted.php', $source));
+        $expected = array_map(fn (int $line) => "{$line}\t{$rule}", $expectedLines);
+
+        $this->assertSame($expected, $faults);
     }
 
     /**
@@ -54,7 +41,7 @@ final class CoreTextRulesTest extends TestCase
     {
         return [
             'a service that is an actor' => [
-                'implementsActor',
+                CoreTextValidator::IMPLEMENTS_ACTOR,
                 <<<'TEXT'
                 <?php
                 final class Desk implements Actor
@@ -65,7 +52,7 @@ final class CoreTextRulesTest extends TestCase
                 [2],
             ],
             'a bound interface' => [
-                'bindsInterface',
+                CoreTextValidator::BINDS_INTERFACE,
                 <<<'TEXT'
                 <?php
                 #[Bind(Seats::class)]
@@ -75,7 +62,7 @@ final class CoreTextRulesTest extends TestCase
                 [2],
             ],
             'a domain import' => [
-                'namesDomain',
+                CoreTextValidator::NAMES_DOMAIN,
                 <<<'TEXT'
                 <?php
                 use Domain\Chat\ChatDomain;
@@ -84,60 +71,5 @@ final class CoreTextRulesTest extends TestCase
                 [2],
             ],
         ];
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function implementsActor(string $source): array
-    {
-        return $this->linesMatching($source, '/^final (readonly )?class \w*Desk\w* .*implements .*\bActor\b/');
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function bindsInterface(string $source): array
-    {
-        return str_contains($source, "\ninterface ") ? $this->linesMatching($source, '/^#\[Bind\(/') : [];
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function namesDomain(string $source): array
-    {
-        return $this->linesMatching($source, '/^use Domain\\\\/');
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function linesMatching(string $source, string $pattern): array
-    {
-        $lines = [];
-
-        foreach (explode("\n", $source) as $index => $line) {
-            if (preg_match($pattern, $line) === 1) {
-                $lines[] = $index + 1;
-            }
-        }
-
-        return $lines;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function files(): array
-    {
-        $root = dirname(__DIR__, 2);
-        $files = [];
-
-        foreach (DomainFileReader::in(["{$root}/app"]) as $path) {
-            $files[substr($path, strlen($root) + 1)] = (string) file_get_contents($path);
-        }
-
-        return $files;
     }
 }

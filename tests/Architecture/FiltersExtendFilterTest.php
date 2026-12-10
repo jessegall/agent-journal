@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Http\Pages\ListPage\Contracts\Filter;
-use App\Support\Reflection\Reflector;
-use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\DeclaredClassScan;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\FilterContractValidator;
 use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
-use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every class or enum named a filter implements the one Filter contract.
@@ -18,39 +15,33 @@ final class FiltersExtendFilterTest extends TestCase
 {
     public function test_a_filter_outside_the_contract_is_found(): void
     {
-        $this->assertSame([DemoOwnerFilter::class], $this->faults([dirname(__DIR__).'/Fixtures/FiltersExtendFilter']));
+        $findings = self::validatorFindings(FilterContractValidator::class, ['tests/Fixtures/FiltersExtendFilter']);
+
+        $this->assertSame([DemoOwnerFilter::class], self::classesOf($findings));
     }
 
     public function test_every_filter_implements_the_filter_contract(): void
     {
-        $root = dirname(__DIR__, 2);
+        $actual = ArchitectureTester::findingsOf(FilterContractValidator::class);
 
         $this->assertSame(
             [],
-            $this->faults([$root.'/app', ...(DomainFileReader::pathsMatching($root.'/domain/*/src'))]),
+            $actual,
         );
     }
 
     /**
-     * @param  list<string>  $folders
-     * @return list<class-string>
+     * The class each fault names, in order.
+     *
+     * @param  array<string, list<mixed>>  $findings
+     * @return list<string>
      */
-    private function faults(array $folders): array
+    private static function classesOf(array $findings): array
     {
-        $classes = array_keys(DeclaredClassScan::in($folders));
-        $faults = array_values(array_filter($classes, $this->isFilterOutsideContract(...)));
-        sort($faults);
+        $faults = array_merge([], ...array_values($findings));
+        $classes = array_map(fn (string $fault) => explode(' ', explode("\t", $fault)[1])[0], $faults);
+        sort($classes);
 
-        return $faults;
-    }
-
-    /**
-     * @param  class-string  $class
-     */
-    private function isFilterOutsideContract(string $class): bool
-    {
-        $isNamedFilter = str_ends_with($class, 'Filter') && $class !== Filter::class;
-
-        return $isNamedFilter && ! Reflector::extendsType($class, Filter::class);
+        return $classes;
     }
 }

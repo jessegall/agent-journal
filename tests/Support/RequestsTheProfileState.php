@@ -39,8 +39,9 @@ trait RequestsTheProfileState
         $hook = new HookIdentity($start->agent->id, $start->session->id, $stopId, 'digest');
         $start->startRequest($this->app);
         $stop = new StopRequested($hook, new StopDetail('turn', false, ''));
+        $returned = $this->profileStateOf($start)->onStopRequested($stop);
         $reply = HookReplyOrigin::replying(
-            $this->profileStateOf($start)->onStopRequested($stop),
+            $returned,
             ProfileState::class,
             'onStopRequested',
             new StackTarget($start->agent->id, $start->session->id),

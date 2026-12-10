@@ -40,9 +40,10 @@ final readonly class TestDocument
      */
     public function assertDraft(string $editor, string $body): self
     {
+        $actual = $this->documents->draftOf($this->name, $editor)->body;
         Assert::assertSame(
             $body,
-            $this->documents->draftOf($this->name, $editor)->body,
+            $actual,
             "{$editor}'s draft of {$this->name} holds another body.",
         );
 

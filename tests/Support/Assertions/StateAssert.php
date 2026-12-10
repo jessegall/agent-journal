@@ -176,9 +176,10 @@ final class StateAssert extends Assert
      */
     public function refuses(string $words): static
     {
+        $haystack = TestText::words($this->hookReply()->decision->refusalReason());
         PHPUnit::assertStringContainsString(
             $words,
-            TestText::words($this->hookReply()->decision->refusalReason()),
+            $haystack,
         );
 
         return $this;

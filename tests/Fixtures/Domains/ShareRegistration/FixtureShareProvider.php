@@ -39,12 +39,12 @@ final class FixtureShareProvider implements ShareRecordProvider
 
     public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], [], null);
+        return new ShareRecordPage([], []);
     }
 
     public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], [], null);
+        return new ShareRecordPage([], []);
     }
 
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent

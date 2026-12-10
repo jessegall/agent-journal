@@ -176,13 +176,15 @@ final class StateMethodsTest extends TestCase
     {
         $input = HookInputCatalogue::of($hook);
 
-        $this->assertEquals(StateReplyDecision::delegate(), $input->replyBy(new class extends AgentState
+        $expected = StateReplyDecision::delegate();
+        $actual = $input->replyBy(new class extends AgentState
         {
             public function isWaitingOnAgent(): bool
             {
                 return false;
             }
-        }));
+        });
+        $this->assertEquals($expected, $actual);
     }
 
     public function isWaitingOnAgent(): bool

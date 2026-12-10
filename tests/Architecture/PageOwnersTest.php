@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Architecture\Support\FrontendLayout;
 use Tests\Architecture\Support\PageComponentFileScan;
+use Tests\Architecture\Validators\FrontendImportValidator;
 use Tests\Support\Entries\PageConstantScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -21,19 +21,38 @@ final class PageOwnersTest extends TestCase
 {
     public function test_an_orphan_page_file_is_caught_and_an_imported_child_and_a_registered_file_are_not(): void
     {
-        $layout = new FrontendLayout(dirname(__DIR__).'/Fixtures/PageOwners', [], ['@/' => 'resources/js/']);
+        $fixture = dirname(__DIR__).'/Fixtures/PageOwners';
+        $validator = new FrontendImportValidator($fixture, []);
+        $found = $validator->validate(ArchitectureTester::findingsByFile($validator, [$fixture]));
 
+        $actual = self::locationsOf(self::unownedPageFiles($found, ['resources/js/pages/sample/Registered.vue']));
         $this->assertSame(
             ['resources/js/pages/sample/Orphan.vue'],
-            self::locationsOf($layout->unownedPageFiles(['resources/js/pages/sample/Registered.vue'])),
+            $actual,
         );
     }
 
     public function test_every_page_file_is_registered_or_imported(): void
     {
-        $unowned = FrontendLayout::forProject(base_path())->unownedPageFiles($this->registeredFiles());
+        $findings = ArchitectureTester::findingsOf(FrontendImportValidator::class);
+        $unowned = self::unownedPageFiles($findings, $this->registeredFiles());
 
         $this->assertNoResults($unowned, implode("\n", $unowned));
+    }
+
+    /**
+     * The page files no code imports and no controller or page object renders.
+     *
+     * @param  list<array{kind: string, file: string, text: string, domain: string}>  $findings
+     * @param  list<string>  $registered  the registered component files, as paths from the project root
+     * @return list<string>
+     */
+    private static function unownedPageFiles(array $findings, array $registered): array
+    {
+        $unimported = FrontendImportValidator::ofKind($findings, FrontendImportValidator::UNIMPORTED_PAGE);
+        $unowned = array_filter($unimported, fn (array $finding) => ! in_array($finding['file'], $registered, true));
+
+        return array_column(array_values($unowned), 'text');
     }
 
     /**

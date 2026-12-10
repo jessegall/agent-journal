@@ -29,9 +29,10 @@ final class InboxOwnershipTest extends TestCase
     {
         $fixture = base_path('tests/Fixtures/InboxOwnership/InboxName.php');
 
+        $actual = ArchitectureTester::findingsByFile(InboxOwnershipScan::class, [$fixture]);
         $this->assertSame(
             [$fixture => [9, 11]],
-            ArchitectureTester::findingsByFile(InboxOwnershipScan::class, [$fixture]),
+            $actual,
         );
     }
 }

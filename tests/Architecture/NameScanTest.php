@@ -91,9 +91,11 @@ final class NameScanTest extends TestCase
     ): void {
         $file = ParsedFile::fromPath(dirname(__DIR__)."/Fixtures/Names/Plans/{$fixture}.php");
 
+        $needle = new NameUse($file->path, $line, self::CHAT.'\\'.$chatName, $type);
+        $haystack = NameScan::of($file);
         $this->assertContainsEquals(
-            new NameUse($file->path, $line, self::CHAT.'\\'.$chatName, $type),
-            NameScan::of($file),
+            $needle,
+            $haystack,
         );
     }
 
@@ -101,8 +103,9 @@ final class NameScanTest extends TestCase
     {
         $file = ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/Names/Plans/InstantiationUse.php');
 
+        $nameScan = NameScan::of($file);
         $instantiations = array_filter(
-            NameScan::of($file),
+            $nameScan,
             fn (NameUse $use) => $use->type === NameType::Instantiation && $use->line === 16,
         );
 

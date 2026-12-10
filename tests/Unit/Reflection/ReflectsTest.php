@@ -34,9 +34,10 @@ final class ReflectsTest extends ReflectionTestCase
     {
         $this->assertSame(ReadonlyReflectingPackage::class, ReadonlyReflectingPackage::reflector()->name());
         $this->assertSame(ReflectingSize::class, ReflectingSize::Large->reflector()->name());
-        $this->assertSame(['label'], array_map(
+        $actual = array_map(
             fn (ReflectedProperty $property) => $property->name(),
             ReadonlyReflectingPackage::reflector()->properties(),
-        ));
+        );
+        $this->assertSame(['label'], $actual);
     }
 }

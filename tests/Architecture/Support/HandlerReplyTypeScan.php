@@ -287,7 +287,7 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
     /**
      * The value a returned HandlerResult::of carries, also when calls such as then() follow it; else what is returned.
      */
-    private static function carriedValue(Expr|null $returned): Expr|null
+    private static function carriedValue(Expr|null $returned = null): Expr|null
     {
         $innermost = $returned;
 

@@ -198,11 +198,9 @@ SCRIPT, ['tests' => [
         $event = new MessageDeliveryChanged('message', 'inbox');
         $execution = $this->app->make(ScriptMomentExecution::class);
         $this->assertNull($execution->eventTrigger($compiled, $event));
-        $this->assertSame([], iterator_to_array($execution->dispatches(
-            $compiled,
-            'EVENT Core.Messages.Events.MessageEvent',
-            $event,
-        )));
+        $iterator = $execution->dispatches($compiled, 'EVENT Core.Messages.Events.MessageEvent', $event);
+        $actual = iterator_to_array($iterator);
+        $this->assertSame([], $actual);
     }
 
     public function test_rehearsal_cannot_construct_an_unmarked_fact(): void
@@ -230,11 +228,8 @@ SCRIPT, ['tests' => [
 
         $event = new MessageRead('message', 'inbox', ActorReference::forAgent('reader'));
         $execution = $this->app->make(ScriptMomentExecution::class);
-        $this->assertSame([], iterator_to_array($execution->dispatches(
-            $older,
-            'EVENT Core.Messages.Events.MessageRead',
-            $event,
-        )));
+        $actual = iterator_to_array($execution->dispatches($older, 'EVENT Core.Messages.Events.MessageRead', $event));
+        $this->assertSame([], $actual);
     }
 
     public function test_an_external_text_statement_uses_the_same_parser(): void

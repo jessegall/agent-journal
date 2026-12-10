@@ -17,10 +17,11 @@ final class IconShapesTest extends TestCase
         $component = (string) file_get_contents(__DIR__.'/../../../resources/js/components/icon/Icon.vue');
         preg_match_all("/^\s+['\"]?([a-z-]+)['\"]?:\s*'</m", $component, $shapes);
 
-        $this->assertSame([], array_values(array_diff(
+        $actual = array_values(array_diff(
             array_map(fn (Icon $icon) => $icon->value, Icon::cases()),
             $shapes[1],
-        )));
+        ));
+        $this->assertSame([], $actual);
 
         $this->assertContains('accounts', $shapes[1]);
     }

@@ -19,9 +19,10 @@ final class PublicPropertiesNormalizerTest extends TestCase
     {
         $status = new ShareProposalStatus(4, ShareStatus::Proposed);
 
+        $actual = new PublicPropertiesNormalizer()->normalize($status);
         $this->assertSame(
             ['number' => 4, 'status' => ShareStatus::Proposed],
-            new PublicPropertiesNormalizer()->normalize($status),
+            $actual,
         );
     }
 

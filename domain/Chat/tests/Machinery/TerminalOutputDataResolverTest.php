@@ -63,6 +63,7 @@ final class TerminalOutputDataResolverTest extends TestCase
 
     private function print(ProcessRun $run, OutputStream $stream, int $offset, string $text): void
     {
+        $bytes = base64_encode($text);
         $this->journal->runAs(
             'Builder',
             new RecordRunChunkCommand(
@@ -72,7 +73,7 @@ final class TerminalOutputDataResolverTest extends TestCase
                 operation: 'make',
                 stream: $stream,
                 offset: $offset,
-                bytes: base64_encode($text),
+                bytes: $bytes,
             ),
         );
     }

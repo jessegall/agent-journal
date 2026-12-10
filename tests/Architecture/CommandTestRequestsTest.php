@@ -30,9 +30,10 @@ final class CommandTestRequestsTest extends TestCase
     {
         $sending = $this->requestsByFile($this->commandTestFiles());
 
+        $actual = array_diff_key($sending, array_flip(self::WAITING));
         $this->assertSame(
             [],
-            array_diff_key($sending, array_flip(self::WAITING)),
+            $actual,
             'These command tests send a request, by line; run the command with the test journal, and prove the request in its route or tool test:',
         );
         $this->assertSame(
@@ -46,11 +47,12 @@ final class CommandTestRequestsTest extends TestCase
     {
         $fixture = 'tests/Fixtures/CommandTests/PostingCommandScenario.php';
 
+        $actual = $this->requestsByFile([$fixture]);
         $this->assertSame([$fixture => [
             21,
             23,
             27,
-        ]], $this->requestsByFile([$fixture]));
+        ]], $actual);
     }
 
     /**

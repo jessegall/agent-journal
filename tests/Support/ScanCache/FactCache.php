@@ -97,9 +97,21 @@ final class FactCache
         return $store->lock($name, $seconds);
     }
 
-    private static function repository(): Repository
+    /**
+     * The one store every scan cache shares: Redis under one prefix for every worker, checkout and container, or memory
+     * when Redis cannot be reached.
+     */
+    public static function repository(): Repository
     {
         return self::$repository ??= self::redisOrMemory();
+    }
+
+    /**
+     * Whether the store is Redis, shared by every process; otherwise it is this process's memory.
+     */
+    public static function isShared(): bool
+    {
+        return ! self::repository()->getStore() instanceof ArrayStore;
     }
 
     /**

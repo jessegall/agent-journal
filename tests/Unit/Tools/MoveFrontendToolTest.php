@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Tools;
 
+use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Tools\MoveFrontend;
 
 /**
- * The frontend file mover, tools/refactoring/move-frontend.php: a component moved with its test is imported by its new
- * folder everywhere, relatively when near and through an alias when far, and a dry run writes nothing.
+ * The frontend file mover: a component moved with its test is imported by its new folder everywhere, relatively when
+ * near and through an alias when far, and nothing is written.
  */
 final class MoveFrontendToolTest extends TestCase
 {
@@ -35,20 +40,20 @@ final class MoveFrontendToolTest extends TestCase
 
     public function test_a_moved_component_and_its_test_are_imported_from_their_new_folder(): void
     {
-        $this->move(self::OLD.':'.self::NEW, '--apply');
+        $files = $this->move(self::OLD.':'.self::NEW);
 
-        $this->assertFileDoesNotExist($this->tree.'/'.self::OLD);
-        $this->assertStringContainsString('"./partials/Pair.vue"', $this->read('resources/js/pages/account/Name.vue'));
-        $this->assertStringContainsString('"./Pair.vue"', $this->read('resources/js/pages/account/partials/Pair.test.ts'));
-        $this->assertStringContainsString('"@components/form/Field.vue"', $this->read(self::NEW));
+        $this->assertTrue($files[$this->tree.'/'.self::OLD]->isDeleted());
+        $this->assertStringContainsString('"./partials/Pair.vue"', $files[$this->tree.'/resources/js/pages/account/Name.vue']->committedCode());
+        $this->assertStringContainsString('"./Pair.vue"', $files[$this->tree.'/resources/js/pages/account/partials/Pair.test.ts']->committedCode());
+        $this->assertStringContainsString('"@components/form/Field.vue"', $files[$this->tree.'/'.self::NEW]->committedCode());
     }
 
-    public function test_a_dry_run_writes_nothing(): void
+    public function test_nothing_is_written(): void
     {
-        $printed = $this->move(self::OLD.':'.self::NEW);
+        $this->move(self::OLD.':'.self::NEW);
 
-        $this->assertStringContainsString('rewrite resources/js/pages/account/Name.vue', $printed);
         $this->assertFileExists($this->tree.'/'.self::OLD);
+        $this->assertFileDoesNotExist($this->tree.'/'.self::NEW);
     }
 
     private function write(string $path, string $source): void
@@ -63,21 +68,24 @@ final class MoveFrontendToolTest extends TestCase
         file_put_contents($file, $source);
     }
 
-    private function read(string $path): string
+    /**
+     * The files the run touched, by path.
+     *
+     * @return array<string, TreeFile>
+     */
+    private function move(string $pair): array
     {
-        return (string) file_get_contents($this->tree.'/'.$path);
-    }
+        $tree = new CodebaseTree([]);
+        $tool = MoveFrontend::fromArguments([$pair, '--root='.$this->tree]);
 
-    private function move(string ...$arguments): string
-    {
-        $tool = dirname(__DIR__, 3).'/tools/refactoring/move-frontend.php';
-        $command = [PHP_BINARY, $tool, '--root='.$this->tree, ...array_values($arguments)];
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-        $this->assertIsResource($process);
-        $printed = (string) stream_get_contents($pipes[1]);
-        stream_get_contents($pipes[2]);
-        proc_close($process);
+        $tool->run($tree, new Committer(false), new Container());
 
-        return $printed;
+        $files = [];
+
+        foreach ($tree->touchedFiles() as $file) {
+            $files[$file->path] = $file;
+        }
+
+        return $files;
     }
 }

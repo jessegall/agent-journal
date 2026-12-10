@@ -6,7 +6,7 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Sharing\Commands\Support\MovesGatewayDefault;
+use App\Sharing\Commands\MoveGatewayDefault\MoveGatewayDefaultCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Exceptions\GatewaySecretRefused;
@@ -17,10 +17,9 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Support\Collection;
+use Generator;
 use PhpOption\Option;
 
 /**
@@ -32,11 +31,9 @@ use PhpOption\Option;
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
     use LocksShareInstallation;
-    use MovesGatewayDefault;
 
     /**
-     * @param  ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>  $latest
-     * @param  ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>  $previousDefaults
+     * @param  ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>  $configuration
      */
     public function __construct(
 
@@ -44,10 +41,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
         #[Optional]
         #[Scoped(ShareGatewayConfigurationResolver::FOR_GATEWAY, ShareGatewayConfigurationResolver::NEWEST_VERSION)]
-        private ShareGatewayConfigurationResolver $latest,
-
-        #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::MARKED_DEFAULT)]
-        private ShareGatewayConfigurationResolver $previousDefaults,
+        private ShareGatewayConfigurationResolver $configuration,
 
         // ----------[ Dependencies ]----------
 
@@ -56,14 +50,17 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
     ) {}
 
-    public function handle(ConfigureShareGatewayCommand $command): GatewayConfiguration
+    /**
+     * @return Generator<int, MoveGatewayDefaultCommand, mixed, GatewayConfiguration>
+     */
+    public function handle(ConfigureShareGatewayCommand $command): Generator
     {
         $this->assertConfigurable($command);
 
         $configuration = $this->newConfiguration($command);
 
         if ($this->shouldSetDefault($command)) {
-            $this->moveDefault($this->gateways, $configuration, $this->previousDefaults->resolve());
+            yield new MoveGatewayDefaultCommand($configuration->id);
         }
 
         return $configuration->to_configuration;
@@ -94,7 +91,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
      */
     private function nextVersion(): int
     {
-        $latest = $this->latest->resolve();
+        $latest = $this->configuration->resolve();
 
         return $latest->map($this->versionAfter(...))->getOrElse(1);
     }

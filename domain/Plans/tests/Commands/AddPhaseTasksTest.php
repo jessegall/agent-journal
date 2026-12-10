@@ -103,11 +103,13 @@ final class AddPhaseTasksTest extends TestCase
     {
         $this->journal->project('Shop');
 
+        $creator = $this->journal->ownerUser();
+        $owner = ProjectOwner::forProject($this->journal->projectCalled('Shop')->id);
         $elsewhere = Task::create(
             'Elsewhere',
             'Shop work.',
-            $this->journal->ownerUser(),
-            ProjectOwner::forProject($this->journal->projectCalled('Shop')->id),
+            $creator,
+            $owner,
         );
 
         $this->journal->assertRefused(
@@ -156,17 +158,19 @@ final class AddPhaseTasksTest extends TestCase
             $phase->refresh()->progress,
             $plan->refresh()->progress,
         ] as $progress) {
+            $actual = self::tallies($progress);
             $this->assertSame(
                 ['total' => 3, 'finished' => 1, 'cancelled' => 1, 'started' => 1, 'blocked' => 0, 'unfinished' => 1],
-                self::tallies($progress),
+                $actual,
             );
         }
 
         $this->runCommand(new CancelTaskCommand($first->id, 'Dropped.'));
 
+        $tallies = self::tallies($phase->refresh()->progress);
         $this->assertSame(
             ['total' => 3, 'finished' => 1, 'cancelled' => 2, 'started' => 0, 'blocked' => 0, 'unfinished' => 0],
-            self::tallies($phase->refresh()->progress),
+            $tallies,
         );
     }
 

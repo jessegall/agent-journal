@@ -14,9 +14,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Who reads which model: "read:Model::method" for a model's static query, "root:Model" for a RootModel,
- * "resolver:Model:Full\\Name\\Of\\Resolver" for a model resolver and the model its modelClass() names, and "selection:Resolver"
- * for a resolver outside Http that builds itself from a selection.
+ * Who reads which model: "read:Model::method" for a model's static query, "root:Model" for a RootModel, and
+ * "resolver:Model:Full\\Name\\Of\\Resolver" for a model resolver and the model its modelClass() names.
  *
  * @extends ArchitectureValidator<string>
  */
@@ -25,8 +24,6 @@ final readonly class ModelReadScan extends ArchitectureValidator
     private const string QUERIES = '/::(query|where\w*|find\w*|first\w*|count|exists)\(|->(newQuery|where\w*|first|get|exists|count|pluck|value|max|min|sum)\(/';
 
     private const string MAKES = '/(self|static)::(create|forceCreate|firstOrCreate|updateOrCreate|insert\w*)\(|->(save\w*|create)\(|new (self|static)\b/';
-
-    private const string BUILDS_ITSELF = '/ResolverFactory::(build|readersFor)\(/';
 
     public function key(): string
     {
@@ -55,7 +52,6 @@ final readonly class ModelReadScan extends ArchitectureValidator
 
         return match (true) {
             self::isModel($class, $file) => [...self::rootOf($class, $name), ...self::staticReadsOf($class, $name, $file->code)],
-            self::isSelectionResolver($class, $file) => ["selection:{$name}"],
             str_ends_with($name, 'Resolver') && str_contains($file->path, '/Resolvers/') => self::resolverOf($class, $file, $name),
             default => [],
         };
@@ -130,23 +126,6 @@ final readonly class ModelReadScan extends ArchitectureValidator
         $isNamed = $fetch?->class instanceof Name;
 
         return $isNamed ? $fetch->class->getLast() : '';
-    }
-
-    /**
-     * A resolver outside the HTTP layer that builds its model reads from a selection; a page's data resolver under
-     * Http may select whatever its page needs.
-     */
-    private static function isSelectionResolver(Class_ $class, ParsedFile $file): bool
-    {
-        if (str_contains($file->path, '/Http/')) {
-            return false;
-        }
-
-        $body = substr($file->code, $class->getStartFilePos(), $class->getEndFilePos() - $class->getStartFilePos() + 1);
-
-        $isAbstractResolver = $class->extends?->getLast() === 'AbstractResolver';
-
-        return $isAbstractResolver && self::regexMatch(self::BUILDS_ITSELF, $body) === 1;
     }
 
     /**

@@ -83,9 +83,10 @@ final class RefreshSkillsTest extends TestCase
 
         $this->assertNotNull($failed->failure);
         $this->assertStringContainsString(self::INVALID_SKILL, $failed->failure);
+        $actual = SkillGeneration::query()->whereKey($failed->generationId)->firstOrFail()->status;
         $this->assertSame(
             GenerationStatus::Failed,
-            SkillGeneration::query()->whereKey($failed->generationId)->firstOrFail()->status,
+            $actual,
         );
         $latestReady = SkillGeneration::query()->inState(GenerationStatus::Ready)->newestFirst()->firstOrFail();
         $this->assertSame($ready->generationId, $latestReady->id);
@@ -114,8 +115,9 @@ final class RefreshSkillsTest extends TestCase
 
     public function test_refresh_before_migrating_says_the_tables_are_missing_and_changes_nothing(): void
     {
+        $schema = $this->app->make(DatabaseManager::class)->connection()->getSchemaBuilder();
         $this->app->instance(SkillTablesProbe::class, new SkillTablesProbe(
-            $this->app->make(DatabaseManager::class)->connection()->getSchemaBuilder(),
+            $schema,
             ['skill_generations', 'skill_tables_not_migrated'],
         ));
 

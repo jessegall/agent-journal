@@ -114,9 +114,10 @@ final class SearchSourceRegistryTest extends TestCase
             'Plans' => [self::searchable('plan', 'Plans')],
         ]);
 
+        $actual = array_map(fn ($source) => $source->qualifiedKey, $registry->all());
         $this->assertSame(
             ['plans.plan', 'tasks.task', 'tasks.task_log'],
-            array_map(fn ($source) => $source->qualifiedKey, $registry->all()),
+            $actual,
         );
     }
 

@@ -44,10 +44,12 @@ final readonly class ValidateShellRuleSet
         $pathOperands = ArgumentGrammar::operands(OperandType::Path);
         $projectOption = OptionGrammar::valued(OperandType::Path, '-p', '--project');
         $typeScriptArguments = $noEmitOperands->withOptions($projectOption);
+
         $judgeProgram = ProgramSpelling::from([
             'family' => 'commandments',
             'spellings' => ['commandments-release', 'commandments-go'],
         ]);
+
         $judgeArguments = $pathOperands->withOptions(
             OptionGrammar::flag('--changes'),
             OptionGrammar::flag('--changed-files'),
@@ -55,7 +57,9 @@ final readonly class ValidateShellRuleSet
             OptionGrammar::valued(OperandType::Name, '--sin'),
             OptionGrammar::valued(OperandType::Text, '--repent'),
         );
+
         $repeatedPathOperands = $pathOperands->repeating();
+
         $goTestArguments = $repeatedPathOperands->withOptions(
             OptionGrammar::valued(OperandType::Pattern, '-run'),
             OptionGrammar::flag('-v'),
@@ -131,29 +135,29 @@ final readonly class ValidateShellRuleSet
             $this->validate(
                 'core.php.resolver-constructors',
                 $php,
-                ['tools/refactoring/resolver-constructors.php'],
+                ['tools/refactor', 'resolver-constructors'],
                 $this->projectFixer(),
                 $fix,
             ),
             $this->validate(
                 'core.php.guideline-code',
                 $php,
-                ['tools/refactoring/guideline-code.php'],
+                ['tools/refactor', 'guideline-code'],
                 $this->projectFixer(),
                 $fix,
             ),
             $this->validate(
                 'core.php.relation-traits.check',
                 $php,
-                ['tools/refactoring/relation-traits.php'],
+                ['tools/refactor', 'relation-traits'],
                 ArgumentGrammar::none()->withOptions(OptionGrammar::flag('--check')->required()),
                 $read,
             ),
             $this->validate(
                 'core.php.relation-traits.write',
                 $php,
-                ['tools/refactoring/relation-traits.php'],
-                ArgumentGrammar::none()->withOptions(OptionGrammar::flag('--write')->required()),
+                ['tools/refactor', 'relation-traits'],
+                ArgumentGrammar::none()->withOptions(OptionGrammar::flag('--apply')->required()),
                 $fix,
             ),
             $this->validate('core.commandments.judge', $judgeProgram, ['judge'], $judgeArguments, $read),

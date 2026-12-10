@@ -46,9 +46,11 @@ final class ShellRuleRegistryTest extends TestCase
         $forward = ShellRuleRegistry::from([$this->branchList(), $this->branchDelete()]);
         $backward = ShellRuleRegistry::from([$this->branchDelete(), $this->branchList()]);
 
+        $expected = $this->match($forward, 'git branch -D x')->id;
+        $actual = $this->match($backward, 'git branch -D x')->id;
         $this->assertSame(
-            $this->match($forward, 'git branch -D x')->id,
-            $this->match($backward, 'git branch -D x')->id,
+            $expected,
+            $actual,
         );
     }
 
@@ -97,9 +99,10 @@ final class ShellRuleRegistryTest extends TestCase
             new RuleReference(RuleScope::module('acme', '2.0'), 'core.git.branch-list', 2),
         );
 
+        $actual = $this->match(ShellRuleRegistry::from([$module, $exact]), 'git branch')->scope->owner;
         $this->assertSame(
             'project',
-            $this->match(ShellRuleRegistry::from([$module, $exact]), 'git branch')->scope->owner,
+            $actual,
         );
 
         $this->expectException(ShellRuleConflict::class);

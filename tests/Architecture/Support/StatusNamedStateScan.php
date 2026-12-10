@@ -40,7 +40,7 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
         return $properties !== [] || $parameters !== [];
     }
 
-    private static function isStatus(Node|null $type): bool
+    private static function isStatus(Node|null $type = null): bool
     {
         return match (true) {
             $type instanceof Node\NullableType => self::isStatus($type->type),

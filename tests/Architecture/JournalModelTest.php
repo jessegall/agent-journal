@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Models\Support\HasUlidKey;
-use App\Models\Support\JournalModel;
-use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\ProjectModelList;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\JournalModelValidator;
 use Tests\Fixtures\JournalModels\Models\LooseRecord;
-use Tests\TestCase;
 
 /**
  * Every model is a journal model: it extends JournalModel, or, when it must extend another Laravel base, uses
@@ -21,26 +18,13 @@ final class JournalModelTest extends TestCase
 
     public function test_every_model_of_app_and_the_domains_is_a_journal_model(): void
     {
-        $this->assertSame([], self::looseModels(ProjectModelList::all()), self::HOW_TO_FIX);
+        $this->assertSame([], ArchitectureTester::findingsOf(JournalModelValidator::class), self::HOW_TO_FIX);
     }
 
     public function test_a_model_on_eloquents_base_is_named(): void
     {
-        $models = ProjectModelList::in([base_path('tests/Fixtures/JournalModels')]);
+        $found = self::validatorFindings(JournalModelValidator::class, ['tests/Fixtures/JournalModels']);
 
-        $this->assertSame([LooseRecord::class], self::looseModels($models));
-    }
-
-    /**
-     * @param  list<class-string>  $models
-     * @return list<class-string>
-     */
-    private static function looseModels(array $models): array
-    {
-        return array_values(array_filter(
-            $models,
-            fn (string $model) => Reflector::of($model)->not()->isSubclassOf(JournalModel::class)
-                && Reflector::of($model)->not()->uses(HasUlidKey::class),
-        ));
+        $this->assertSame([LooseRecord::class], array_merge([], ...array_values($found)));
     }
 }

@@ -20,7 +20,7 @@ final class ChildCreationTest extends TestCase
     private const string FIXTURES = 'tests/Fixtures/ChildCreations';
 
     private const string FIX = 'Make each child through its parent\'s create method; php '
-        .'tools/refactoring/relation-traits.php --write generates those methods:';
+        .'php tools/refactor relation-traits --apply generates those methods:';
 
     public function test_a_child_made_outside_its_parents_api_is_found_and_a_constructor_the_api_never_calls_is_not(): void
     {
@@ -51,8 +51,9 @@ final class ChildCreationTest extends TestCase
     {
         $scan = new ChildCreationScan();
         $generated = ArchitectureTester::findingsByFile($scan, DomainFileReader::generatedIn($folders));
+        $callsIn = self::callsIn($generated);
         $constructors = array_filter(
-            self::callsIn($generated),
+            $callsIn,
             self::isDeclaredConstructor(...),
             ARRAY_FILTER_USE_BOTH,
         );

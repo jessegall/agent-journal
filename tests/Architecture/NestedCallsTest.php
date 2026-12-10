@@ -12,7 +12,6 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * No row read is passed straight into another call or acted on in the same expression, and no null-safe call hangs on
  * another call's result: the inner result is bound first, or the read and its action are one named method.
- * tools/refactoring/nested-calls.php lists every such nesting through the same scan.
  */
 final class NestedCallsTest extends TestCase
 {
@@ -28,9 +27,10 @@ final class NestedCallsTest extends TestCase
     {
         preg_match_all('#NestedCalls/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             ['PackageService:16', 'PackageService:21', 'PackageService:26', 'PackageService:31'],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
     }
 

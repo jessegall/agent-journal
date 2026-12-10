@@ -7,8 +7,9 @@ namespace Tests\Architecture;
 use Illuminate\Support\Str;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandIdScan;
+use Tests\Architecture\Support\CoreDomainText;
 use Tests\Architecture\Support\IdentifierScan;
-use Tests\Architecture\Support\ToolFileScan;
+use Tests\Architecture\Validators\CoreNamesDomainValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -44,6 +45,7 @@ final class CoreNamesNoDomainTest extends TestCase
     {
         preg_match_all('/^(\S+):(\d+)\t/m', $this->validateOutput(base_path(self::FIXTURE)), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             [
                 'app/Records/Models/Concerns/Api/RecordThingsApi.php:7',
@@ -56,7 +58,7 @@ final class CoreNamesNoDomainTest extends TestCase
                 'resources/js/pages/DomainRecord.ts:2',
                 'tests/Support/DomainFixtureCall.php:6',
             ],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
     }
 
@@ -165,13 +167,22 @@ final class CoreNamesNoDomainTest extends TestCase
 
     private function validateOutput(string $root): string
     {
-        ToolFileScan::load('core-domain-text.php');
-        $context = ['domains' => installedDomains($root)];
-        $files = array_map(fn (string $file) => substr($file, strlen(base_path()) + 1), coreFiles($root));
-        $scan = ToolFileScan::text('core-domain-text.php', 'coreDomainFaultsIn', $context);
-        $faults = self::faultLines(self::scannedFindings($scan, $files));
+        $files = CoreDomainText::coreFiles($root);
+        $findings = ArchitectureTester::findingsByFile(CoreNamesDomainValidator::class, $files);
+        $faults = self::faultLines(self::byRelativePath($findings));
         $rootFolder = substr($root, strlen(base_path()) + 1);
 
         return $rootFolder === '' ? $faults : str_replace("{$rootFolder}/", '', $faults);
+    }
+
+    /**
+     * @param  array<string, list<mixed>>  $findings
+     * @return array<string, list<mixed>>
+     */
+    private static function byRelativePath(array $findings): array
+    {
+        $paths = array_map(static fn (string $path) => substr($path, strlen(base_path()) + 1), array_keys($findings));
+
+        return array_combine($paths, array_values($findings));
     }
 }

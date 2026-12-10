@@ -11,21 +11,20 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Records are read through resolvers: a model has no static method that queries, and only a model marked RootModel has
- * a resolver, exactly one, because every other model is read through the root it belongs to. No resolver builds itself
- * from a selection. It fails on every place it finds.
+ * a resolver, exactly one, because every other model is read through the root it belongs to. It fails on every place
+ * it finds.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
 final class ModelReadTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ModelReads';
 
-    public function test_static_reads_child_second_and_selection_resolvers_are_found_and_a_constructor_and_a_root_are_not(): void
+    public function test_static_reads_child_and_second_resolvers_are_found_and_a_constructor_and_a_root_are_not(): void
     {
         $expected = [
             'tests/Fixtures/ModelReads/Http/Resolvers/NoteResolver.php: second resolver NoteResolver of Note',
             'tests/Fixtures/ModelReads/Models/Note.php: static read Note::findNewest',
             'tests/Fixtures/ModelReads/Resolvers/ArchivedNoteResolver.php: second resolver ArchivedNoteResolver of Note',
-            'tests/Fixtures/ModelReads/Resolvers/KeyedNoteResolver.php: selection resolver KeyedNoteResolver',
             'tests/Fixtures/ModelReads/Resolvers/NoteLineResolver.php: resolver of a child NoteLine',
         ];
 
@@ -77,7 +76,6 @@ final class ModelReadTest extends TestCase
         return match ($type) {
             'read' => "static read {$subject}",
             'resolver' => self::resolverFinding($subject, $roots, $firstResolvers),
-            'selection' => "selection resolver {$subject}",
             default => '',
         };
     }

@@ -13,10 +13,10 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 #[OverTheWire]
-#[TimeLimit(seconds: 25, reason: 'It waits for a model edit to go quiet and runs the generator in a child process.')]
+#[TimeLimit(seconds: 25, reason: 'It waits for a model edit to go quiet and runs the relation traits tool in a child process.')]
 final class RelationApiWatcherTest extends TestCase
 {
-    private const string GENERATOR = 'tools/refactoring/relation-traits.php';
+    private const string RUNNER = 'tools/refactor';
 
     private const string MODEL = 'app/Example/Models/Article.php';
 
@@ -32,9 +32,7 @@ final class RelationApiWatcherTest extends TestCase
         File::copyDirectory(base_path('tests/Fixtures/RelationApi'), $this->folder);
         File::ensureDirectoryExists("{$this->folder}/tools/refactoring");
         File::ensureDirectoryExists("{$this->folder}/bootstrap/cache");
-        File::copy(base_path(self::GENERATOR), $this->path(self::GENERATOR));
-        $names = 'tools/refactoring/relation-names.php';
-        File::copy(base_path($names), $this->path($names));
+        File::copy(base_path(self::RUNNER), $this->path(self::RUNNER));
         symlink(base_path('vendor'), $this->path('vendor'));
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->folder));
     }
@@ -69,7 +67,7 @@ final class RelationApiWatcherTest extends TestCase
 
     public function test_validation_detects_stale_traits_and_write_repairs_them_without_touching_current_files(): void
     {
-        $this->generate('--write')->mustRun();
+        $this->generate('--apply')->mustRun();
         $path = $this->path(self::API.'/ArticleRemarksApi.php');
         $expected = File::get($path);
         File::append($path, "\n");
@@ -77,18 +75,18 @@ final class RelationApiWatcherTest extends TestCase
         $this->assertSame(1, $this->generate('--check')->run());
         $this->assertNotSame($expected, File::get($path));
 
-        $this->generate('--write')->mustRun();
+        $this->generate('--apply')->mustRun();
         $this->assertSame($expected, File::get($path));
 
         touch($path, time() - 60);
         clearstatcache(true, $path);
         $before = filemtime($path);
-        $this->generate('--write')->mustRun();
+        $this->generate('--apply')->mustRun();
         clearstatcache(true, $path);
 
         $this->assertSame($before, filemtime($path));
         $this->markRelationReadOnly();
-        $this->generate('--write')->mustRun();
+        $this->generate('--apply')->mustRun();
         $readApi = File::get($path);
         $this->assertStringContainsString('getRemark(', $readApi);
         $this->assertStringNotContainsString('deleteRemark(', $readApi);
@@ -104,7 +102,7 @@ final class RelationApiWatcherTest extends TestCase
 
     private function generate(string $mode): Process
     {
-        return new Process([PHP_BINARY, self::GENERATOR, $mode], $this->folder);
+        return new Process([PHP_BINARY, self::RUNNER, 'relation-traits', $mode], $this->folder);
     }
 
     private function path(string $relative): string

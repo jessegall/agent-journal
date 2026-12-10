@@ -4,22 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Actors\ActorStore;
-use App\Actors\Contracts\CurrentActorSetter;
-use App\Assignments\AssignmentRegistry;
-use App\Assignments\Contracts\AssignmentRegistration;
 use App\Domains\DomainRegistry;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ShellCommandParser;
-use Tests\Architecture\Support\BindingRuleValidator;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\NamesUsedAnywhere;
-use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
+use Tests\Architecture\Validators\BindingRulesValidator;
+use Tests\Architecture\Validators\NamesOutsideSitesValidator;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -73,10 +67,8 @@ final class BindingRulesTest extends TestCase
             ...array_map(PublicOwner::fromDomain(...), $this->app->make(DomainRegistry::class)->all()),
         ];
 
-        $violations = new BindingRuleValidator(
-            $owners,
-            DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]),
-        )->violations();
+        $facts = ArchitectureTester::findingsOf(BindingRulesValidator::class);
+        $violations = BindingRulesValidator::judge($facts, $owners);
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
@@ -90,18 +82,23 @@ final class BindingRulesTest extends TestCase
             new PublicOwner('Tasks', 'Tests\Fixtures\Bindings\Tasks'),
         ];
 
-        $violations = new BindingRuleValidator($owners, DomainFileReader::in([$fixtures]))->violations();
+        $validator = new BindingRulesValidator();
+        $violations = BindingRulesValidator::judge(
+            $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, [$fixtures])),
+            $owners,
+        );
 
+        $actual = array_map(
+            fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
+            $violations,
+        );
         $this->assertSame([
             ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
             ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
             ['PlansServiceProvider.php', 19, 'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver'],
             ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
             ['PlanCount.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
-        ], array_map(
-            fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
-            $violations,
-        ));
+        ], $actual);
     }
 
     public function test_cores_parser_is_the_shell_parser(): void
@@ -112,37 +109,32 @@ final class BindingRulesTest extends TestCase
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads Core code, strings and docblocks for references.')]
     public function test_only_the_authentication_sites_name_the_actor_store_or_set_the_actor(): void
     {
-        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
-        $uses = NamesUsedAnywhere::usesIn(DomainFileReader::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
-        $sites = array_map(base_path(...), self::ACTOR_SITES);
+        $outside = self::usesOutside(NamesOutsideSitesValidator::ACTOR_NAMES, self::ACTOR_SITES);
 
-        $outside = array_filter($uses, fn (NameUse $use) => in_array(
-            ltrim($use->name, '\\'),
-            [CurrentActorSetter::class, ActorStore::class],
-            true,
-        )
-            && ! in_array($use->file, $sites, true));
-
-        $this->assertNoResults(
-            array_values(array_map(fn (NameUse $use) => "{$use->file}:{$use->line} {$use->name}", $outside)),
-        );
+        $this->assertNoResults($outside);
     }
 
     public function test_only_the_composition_sites_register_assignable_types_and_actor_types(): void
     {
-        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
-        $uses = NamesUsedAnywhere::usesIn(DomainFileReader::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
-        $sites = array_map(base_path(...), self::ASSIGNMENT_REGISTRATION_SITES);
-
-        $outside = array_filter($uses, fn (NameUse $use) => in_array(
-            ltrim($use->name, '\\'),
-            [AssignmentRegistration::class, AssignmentRegistry::class],
-            true,
-        )
-            && ! in_array($use->file, $sites, true));
-
-        $this->assertNoResults(
-            array_values(array_map(fn (NameUse $use) => "{$use->file}:{$use->line} {$use->name}", $outside)),
+        $outside = self::usesOutside(
+            NamesOutsideSitesValidator::ASSIGNMENT_NAMES,
+            self::ASSIGNMENT_REGISTRATION_SITES,
         );
+
+        $this->assertNoResults($outside);
+    }
+
+    /**
+     * The uses of the names in files of app, bootstrap and routes other than the sites.
+     *
+     * @param  list<string>  $names
+     * @param  list<string>  $sites
+     * @return list<string>
+     */
+    private static function usesOutside(array $names, array $sites): array
+    {
+        $uses = ArchitectureTester::findingsOf(NamesOutsideSitesValidator::class);
+
+        return NamesOutsideSitesValidator::outside($uses, $names, $sites);
     }
 }

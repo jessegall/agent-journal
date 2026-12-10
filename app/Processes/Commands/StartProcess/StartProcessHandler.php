@@ -10,6 +10,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
+use App\Processes\Commands\MoveOutputOn\MoveOutputOnCommand;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\RecordedProcessRunData;
@@ -46,7 +47,7 @@ final readonly class StartProcessHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand, string|RecordedProcessRunData, StartedProcess|ProcessRefusalData>
+     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand|MoveOutputOnCommand, string|int|RecordedProcessRunData, StartedProcess|ProcessRefusalData>
      *
      * @throws StartProcessRefused
      */
@@ -77,7 +78,19 @@ final readonly class StartProcessHandler implements CommandHandler
             requestKey: $requestKey,
         ));
 
-        return $this->presentStart($result, $session, $command, $watched);
+        $outcome = $result->outcome;
+
+        if ($this->isProcessRefusalData($outcome)) {
+            return $outcome;
+        }
+
+        $run = ProcessRunResolver::one($outcome->runId)->resolve();
+
+        $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
+
+        $number = yield from $this->childResult(new MoveOutputOnCommand($run->id, 0));
+
+        return new StartedProcess($number, $this->noticeOf($watched));
     }
 
     /**
@@ -113,26 +126,6 @@ final readonly class StartProcessHandler implements CommandHandler
         $tree = $this->syntax->parse($line, ShellDialect::Bash);
 
         return WatchedLine::of($tree);
-    }
-
-    private function presentStart(
-        RecordedProcessRunData $result,
-        AgentSession $session,
-        StartProcessCommand $command,
-        WatchedLine $watched,
-    ): StartedProcess|ProcessRefusalData {
-        $outcome = $result->outcome;
-
-        if ($this->isProcessRefusalData($outcome)) {
-            return $outcome;
-        }
-
-        $run = ProcessRunResolver::one($outcome->runId)->resolve();
-        $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
-        $output = $run->createProcessOutput();
-        $output->moveOn(0);
-
-        return new StartedProcess($output->number, $this->noticeOf($watched));
     }
 
     /** @phpstan-assert-if-true ProcessRefusalData $outcome */

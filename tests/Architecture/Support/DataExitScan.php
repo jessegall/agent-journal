@@ -695,15 +695,17 @@ final readonly class DataExitScan extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private static function namesIn(Node|null $type): array
+    private static function namesIn(Node|null $type = null): array
     {
         if ($type === null) {
             return [];
         }
 
+        $findInstance = NodeIndex::findInstanceOf([$type], Name::class);
+
         return array_map(
             fn (Name $name) => $name->toString(),
-            NodeIndex::findInstanceOf([$type], Name::class),
+            $findInstance,
         );
     }
 

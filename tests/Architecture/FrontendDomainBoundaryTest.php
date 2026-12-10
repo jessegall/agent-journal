@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\FrontendDomainBoundary;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\FrontendImportValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -16,16 +17,26 @@ final class FrontendDomainBoundaryTest extends TestCase
     #[TimeLimit(seconds: 10, reason: 'It reads every script file of the shell and the domains.')]
     public function test_every_import_of_the_project_keeps_the_domain_boundary(): void
     {
-        $this->assertNoResults(FrontendDomainBoundary::forProject(base_path())->faults(), 'Import it through an export: ');
+        $found = FrontendImportValidator::ofKind(
+            ArchitectureTester::findingsOf(FrontendImportValidator::class),
+            FrontendImportValidator::BOUNDARY,
+        );
+
+        $this->assertNoResults(array_column($found, 'text'), 'Import it through an export: ');
     }
 
     public function test_reaching_into_a_domain_and_reading_its_output_are_refused(): void
     {
-        $boundary = new FrontendDomainBoundary(base_path('tests/Fixtures/FrontendBoundary'), [
+        $fixture = base_path('tests/Fixtures/FrontendBoundary');
+        $validator = new FrontendImportValidator($fixture, [
             'importing-domain' => 'domain/ImportingDomain/resources/js',
             'imported-domain' => 'domain/ImportedDomain/resources/js',
         ]);
-        $imports = array_map(fn (string $fault) => array_slice(explode(': ', $fault), 0, 2), $boundary->faults());
+        $found = FrontendImportValidator::ofKind(
+            $validator->validate(ArchitectureTester::findingsByFile($validator, [$fixture])),
+            FrontendImportValidator::BOUNDARY,
+        );
+        $imports = array_map(fn (array $fault) => array_slice(explode(': ', $fault['text']), 0, 2), $found);
 
         $this->assertSame([
             ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '../../../../ImportedDomain/resources/js/PrivatePanel.vue'],

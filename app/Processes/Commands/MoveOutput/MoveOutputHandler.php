@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\MoveOutput;
 
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Commands\MoveOutputOn\MoveOutputOnCommand;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
@@ -14,6 +17,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use Carbon\CarbonImmutable;
+use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -22,12 +26,18 @@ use PhpOption\Some;
 
 #[Scoped(ProcessRun::class, new ActorScope('actor'))]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
  * a timed run that ran longer than the wait it was admitted with gets the next number and its work state.
  */
 final readonly class MoveOutputHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
      */
@@ -41,11 +51,11 @@ final readonly class MoveOutputHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Option<int>
+     * @return Generator<int, MoveOutputOnCommand, mixed, Option<int>>
      *
      * @throws MoveRefused
      */
-    public function handle(MoveOutputCommand $command): Option
+    public function handle(MoveOutputCommand $command): Generator
     {
         $run = $this->run->resolve();
 
@@ -60,20 +70,11 @@ final readonly class MoveOutputHandler implements CommandHandler
             return None::create();
         }
 
-        return $this->moveOutput($run, $numbered);
-    }
-
-    /**
-     * @param  Option<ProcessOutput>  $numbered
-     * @return Option<int>
-     */
-    private function moveOutput(ProcessRun $run, Option $numbered): Option
-    {
         $this->assertWaitElapsed($run);
-        $output = $numbered->getOrCall(static fn () => $run->createProcessOutput());
-        $output->moveOn($run->foreground_seconds);
 
-        return Some::create($output->number);
+        $number = yield from $this->childResult(new MoveOutputOnCommand($run->id, $run->foreground_seconds));
+
+        return Some::create($number);
     }
 
     private function assertWaitElapsed(ProcessRun $run): void

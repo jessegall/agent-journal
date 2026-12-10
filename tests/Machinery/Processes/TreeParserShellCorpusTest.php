@@ -41,9 +41,10 @@ final class TreeParserShellCorpusTest extends TestCase
         $this->assertSame(1, $manifest->schemaVersion);
 
         foreach ($manifest->fixtures as $name => $digest) {
+            $actual = hash_file('sha256', self::CORPUS.'/'.$name);
             $this->assertSame(
                 $digest,
-                hash_file('sha256', self::CORPUS.'/'.$name),
+                $actual,
                 $name,
             );
         }
@@ -68,9 +69,10 @@ final class TreeParserShellCorpusTest extends TestCase
             $actual = ['outcome' => $tree->outcome->value];
 
             if ($tree->outcome === ParseOutcome::Complete) {
+                $sortedSegments = $this->sortedSegments($tree->executableSegments());
                 $actual['segments'] = array_map(
                     fn (ShellNode $node) => ['start' => $node->range->start, 'end' => $node->range->end],
-                    $this->sortedSegments($tree->executableSegments()),
+                    $sortedSegments,
                 );
             }
 
@@ -107,8 +109,9 @@ final class TreeParserShellCorpusTest extends TestCase
                 continue;
             }
 
+            $parse = $syntax->parse($case->source, $case->dialect);
             $actual = $classifier->classify(
-                $syntax->parse($case->source, $case->dialect),
+                $parse,
                 $context,
             )->summary()->toArray();
 

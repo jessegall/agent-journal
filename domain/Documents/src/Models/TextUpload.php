@@ -6,6 +6,7 @@ namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Prunable as PrunesEachRecord;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
@@ -56,10 +58,11 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[UsePolicy(UploadPolicy::class)]
-final class TextUpload extends JournalModel implements ProjectOwned, RootModel
+final class TextUpload extends JournalModel implements ProjectOwned, Prunable, RootModel
 {
     use Linkable;
     use ProjectMembership;
+    use PrunesEachRecord;
     use TextUploadRelationApi;
 
     public const string SESSION_SCOPE = 'upload_session';
@@ -384,6 +387,16 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     protected function expiredAt(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('expires_at', '<=', $moment);
+    }
+
+    /**
+     * The uploads of every session whose time ran out, pruned one by one so each deletion runs its own clean-up.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->acrossSessions()->expiredAt(CarbonImmutable::now());
     }
 
     private function isStoredPosition(int $position): bool

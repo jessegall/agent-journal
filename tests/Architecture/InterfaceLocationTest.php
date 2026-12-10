@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\InterfaceLocation;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\InterfaceLocationValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -18,12 +19,31 @@ final class InterfaceLocationTest extends TestCase
     {
         $this->assertSame(
             ['Tests\\Fixtures\\Interfaces\\Loose\\PaysOrder'],
-            InterfaceLocation::misplacedIn([base_path('tests/Fixtures/Interfaces')]),
+            self::misplacedIn([base_path('tests/Fixtures/Interfaces')]),
         );
     }
 
     public function test_every_interface_of_the_domains_and_the_core_lies_in_a_contracts_folder(): void
     {
-        $this->assertNoResults(InterfaceLocation::misplacedIn([app_path(), ...DomainFileReader::domainCode()]));
+        $misplaced = self::misplacedIn([app_path(), ...DomainFileReader::domainCode()]);
+
+        $this->assertNoResults($misplaced, ArchitectureTester::messageOf(InterfaceLocationValidator::class));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function misplacedIn(array $folders): array
+    {
+        $misplaced = [];
+
+        foreach (ArchitectureTester::findingsInFolders(InterfaceLocationValidator::class, $folders) as $names) {
+            array_push($misplaced, ...$names);
+        }
+
+        sort($misplaced);
+
+        return $misplaced;
     }
 }

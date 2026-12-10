@@ -116,7 +116,8 @@ final class HostSupervisorEnrollmentTest extends TestCase
         $this->assertTrue($this->installation->docker->wasRequested('update --restart=no', $updater));
         $this->assertTrue($this->installation->docker->wasRequested('update --restart=no', $credentialService));
         $this->assertFalse($this->installation->docker->wasRequested('stop --time', $session));
-        $this->assertSame("no\n", File::get($this->installation->docker->folder.'/container-'.$updater.'-restart'));
+        $actual = File::get($this->installation->docker->folder.'/container-'.$updater.'-restart');
+        $this->assertSame("no\n", $actual);
         $this->assertSame("no\n", File::get($this->installation->docker->folder.'/container-'.$credentialService.'-restart'));
         $this->assertSame('unless-stopped', File::get($this->installation->docker->folder.'/container-'.$session.'-restart'));
         $this->assertSame('running', File::get($this->installation->docker->folder.'/container-'.$session.'-status'));
@@ -166,9 +167,11 @@ final class HostSupervisorEnrollmentTest extends TestCase
         $this->assertSame("migrated\n", File::get($instance.'/state/credential-verification'));
         $this->assertSame("denied\n", File::get($instance.'/state/credentials-admission'));
         $this->assertSame(1, count($this->installation->docker->callsHolding('/supervisor/reseal-credentials.php')));
+        $expected = File::get($accountFolder.'/'.$accountsReference);
+        $actual = File::get($dockerFolder.'/credential-snapshot/'.$accountsReference);
         $this->assertSame(
-            File::get($accountFolder.'/'.$accountsReference),
-            File::get($dockerFolder.'/credential-snapshot/'.$accountsReference),
+            $expected,
+            $actual,
         );
         $this->assertSame(
             File::get($dockerFolder.'/credentials/'.$currentReference),

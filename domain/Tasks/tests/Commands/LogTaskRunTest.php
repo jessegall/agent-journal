@@ -70,10 +70,11 @@ final class LogTaskRunTest extends TestCase
 
         $this->assertSame([self::lineText(4), self::lineText(5)], self::texts($newer->lines));
 
-        $this->assertSame([1], array_values(array_unique(array_map(
+        $actual = array_values(array_unique(array_map(
             fn (TaskLogLine $line) => $line->runNumber,
             $newest->lines,
-        ))));
+        )));
+        $this->assertSame([1], $actual);
     }
 
     public function test_a_caller_without_the_current_run_cannot_log(): void

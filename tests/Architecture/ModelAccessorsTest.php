@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\ModelAccessorValidator;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
 
 /**
  * A model answer that takes nothing, changes nothing and answers more than yes or no is a Laravel accessor, and an
- * accessor writes, dispatches, runs and reads no rows. tools/refactoring/model-accessors.php lists every fault, and
- * rewrites the answers with --fix.
+ * accessor writes, dispatches, runs and reads no rows. ModelAccessorValidator lists every fault, and
+ * php tools/refactor model-answers-to-accessors rewrites the answers.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
 final class ModelAccessorsTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/ModelAccessors/ReplyAndAccessor.php';
 
-    private const string HOW_TO_FIX = 'Rewrite these with --fix: ';
+    private const string HOW_TO_FIX = 'Rewrite these with php tools/refactor model-answers-to-accessors --apply: ';
 
     public function test_every_parameterless_model_reply_is_an_accessor_and_no_accessor_has_a_side_effect(): void
     {
@@ -32,8 +34,18 @@ final class ModelAccessorsTest extends TestCase
         $this->assertSame(['heading', 'titleWords', 'savedTitle', 'checkedTitle', 'shoutedTitle', 'plainTitle'], $flagged[1]);
     }
 
+    public function test_the_tool_rewrites_the_replies_and_leaves_only_the_accessors_it_cannot_judge(): void
+    {
+        $tool = ModelAnswersToAccessors::fromArguments([]);
+        $lines = implode("\n", self::findingsAfterTool($tool, ModelAccessorValidator::class, [self::FIXTURE]));
+        preg_match_all('/\taccessor (\w+)/', $lines, $flagged);
+
+        $this->assertSame(['savedTitle', 'checkedTitle', 'shoutedTitle', 'plainTitle'], $flagged[1]);
+        $this->assertStringNotContainsString("\tanswer ", $lines);
+    }
+
     private function validateOutput(string ...$paths): string
     {
-        return self::toolFaults('model-accessors.php', 'modelAccessorFaultsIn', ...$paths);
+        return self::validatorFaults(ModelAccessorValidator::class, ...$paths);
     }
 }

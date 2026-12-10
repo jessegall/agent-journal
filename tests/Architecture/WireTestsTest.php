@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use SplFileInfo;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\WireTestsValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,74 +19,26 @@ final class WireTestsTest extends TestCase
 
     private const string HOW_TO_NAME = 'Call a mock a mock, never by its old name:';
 
-    /**
-     * The old name in each form it took; the recorded device code of the Codex recordings is recorded data.
-     */
-    private const string OLD_NAME = '/(?<![A-Za-z])(stand-in|Stand-in|StandIn|standin|standIn)(?![a-z])|[a-z]StandIn/';
-
     public function test_every_test_over_the_wire_lives_in_tests_wire_and_every_test_there_says_so(): void
     {
-        $misplaced = [];
-
-        foreach (self::filesUnderTests() as $path) {
-            if ($path === __FILE__) {
-                continue;
-            }
-
-            $isMarked = str_contains((string) file_get_contents($path), '#[OverTheWire]');
-            $isInWire = str_starts_with($path, base_path('tests/Wire/'));
-            $relative = substr($path, strlen(base_path()) + 1);
-
-            if ($isMarked && ! $isInWire) {
-                $misplaced[] = "{$relative} is marked outside tests/Wire";
-            }
-
-            if ($isInWire && str_ends_with($path, 'Test.php') && ! $isMarked) {
-                $misplaced[] = "{$relative} is in tests/Wire without the mark";
-            }
-        }
-
-        $this->assertNoResults($misplaced, self::HOW_TO_MOVE);
+        $this->assertNoResults(self::faultsOf(WireTestsValidator::PLACEMENT), self::HOW_TO_MOVE);
     }
 
     public function test_no_test_file_calls_a_mock_by_its_old_name(): void
     {
-        $named = [];
-
-        foreach (self::filesUnderTests() as $path) {
-            if ($path === __FILE__) {
-                continue;
-            }
-
-            if (preg_match(self::OLD_NAME, (string) file_get_contents($path)) === 1) {
-                $named[] = substr($path, strlen(base_path()) + 1);
-            }
-        }
-
-        $this->assertNoResults($named, self::HOW_TO_NAME);
+        $this->assertNoResults(self::faultsOf(WireTestsValidator::OLD_NAME_RULE), self::HOW_TO_NAME);
     }
 
     /**
-     * Every file under tests but the fixtures, which hold samples a check is proven on.
+     * The project's faults of one rule, as "path fault".
      *
      * @return list<string>
      */
-    private static function filesUnderTests(): array
+    private static function faultsOf(string $rule): array
     {
-        $files = DomainFileReader::filesUnder(base_path('tests'));
-        $paths = [];
+        $faults = ArchitectureTester::findingsOf(WireTestsValidator::class);
+        $ofRule = array_filter($faults, fn (string $fault) => str_starts_with($fault, "{$rule}\t"));
 
-        foreach ($files as $file) {
-            /** @var SplFileInfo $file */
-            $path = $file->getPathname();
-
-            if ($file->isFile() && ! str_starts_with($path, base_path('tests/Fixtures/'))) {
-                $paths[] = $path;
-            }
-        }
-
-        sort($paths);
-
-        return $paths;
+        return array_values(array_map(fn (string $fault) => substr($fault, strlen($rule) + 1), $ofRule));
     }
 }

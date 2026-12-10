@@ -53,8 +53,9 @@ trait AssertsReceipts
      */
     public function assertNoReceipt(object $command, string $requestKey): self
     {
+        $condition = $this->visibleReceipt($command, $requestKey)->isEmpty();
         Assert::assertTrue(
-            $this->visibleReceipt($command, $requestKey)->isEmpty(),
+            $condition,
             'The actor in place holds a receipt of '.$command::class.' under that key.',
         );
 

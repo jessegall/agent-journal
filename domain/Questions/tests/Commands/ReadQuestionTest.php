@@ -43,9 +43,10 @@ final class ReadQuestionTest extends TestCase
 
     public function test_the_asker_and_the_target_read_the_question(): void
     {
+        $actual = $this->journal->run(new ReadQuestionCommand($this->question->id))->get()->text;
         $this->assertSame(
             $this->question->text,
-            $this->journal->run(new ReadQuestionCommand($this->question->id))->get()->text,
+            $actual,
         );
 
         $this->journal->actAs('Planner');

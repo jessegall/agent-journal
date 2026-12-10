@@ -126,7 +126,7 @@ final class FolderReportScriptTest extends TestCase
     {
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
-        $this->journal->asOwner(new IssueProjectExportAttemptCommand($codes->digestOf($code), null));
+        $this->journal->asOwner(new IssueProjectExportAttemptCommand($codes->digestOf($code)));
         $script = $this->get(route('connections.projects.folder-script', ['code' => $code]))->assertOk();
         $unknown = $codes->make();
         $refused = $this->postJson(route('connections.projects.folder-reports'), [
@@ -211,7 +211,8 @@ final class FolderReportScriptTest extends TestCase
         $version = $this->get(route('terminal.bundle'), ['Authorization' => 'Bearer '.self::HOST_KEY])->assertOk();
         File::put("{$this->folder}/bundle-version", (string) $version->getContent());
         $digest = $version->json('digest');
-        $bundle = $this->get(route('terminal.bundle-content', ['digest' => $digest]), [
+        $uri = route('terminal.bundle-content', ['digest' => $digest]);
+        $bundle = $this->get($uri, [
             'Authorization' => 'Bearer '.self::HOST_KEY,
         ])->assertOk();
         File::put("{$this->folder}/bundle.tar", (string) $bundle->getContent());
@@ -369,9 +370,10 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringContainsString(self::TOKEN_SETTING, File::get("{$config}/config.toml"));
         $this->assertStringNotContainsString('project-hook', File::get("{$config}/hooks.json"));
         $this->assertSame($projectSkill, readlink("{$config}/.agents/skills/codex-review"));
+        $actual = File::get("{$config}/.agents/skills/journal/SKILL.md");
         $this->assertSame(
             $registration['skills']['journal/SKILL.md'],
-            File::get("{$config}/.agents/skills/journal/SKILL.md"),
+            $actual,
         );
         $this->assertSame($login['auth.json'], File::get("{$config}/auth.json"));
         $this->assertSame(0600, fileperms("{$config}/auth.json") & 0777);
@@ -718,7 +720,7 @@ final class FolderReportScriptTest extends TestCase
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get()->id;
+        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest))->get()->id;
         $script = $this->get(route('connections.projects.folder-script', ['code' => $code]))->assertOk();
         $headers = ['Authorization' => "Bearer {$code}"];
 

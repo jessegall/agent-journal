@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Support\NamesUsedAnywhere;
+use Tests\Architecture\Support\NameUse;
+use Tests\Architecture\Support\ProjectRootList;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
+ * tests folder, names only its own domain and the domains it requires. The architecture suite and its fixtures read the
+ * whole project, so they stay out of the scan. Each fault is "path:line text", the path from the root.
+ *
+ * @extends ArchitectureValidator<NameUse>
+ */
+final readonly class TestsBoundaryValidator extends ArchitectureValidator
+{
+    private const string DOMAIN_NAME = '/^\\\\?Domain\\\\([A-Z][A-Za-z0-9]*)\\\\/';
+
+    private const string DOMAIN_TEST_PATH = '#^domain/([A-Z][A-Za-z0-9]*)/tests/#';
+
+    /**
+     * The folders of the tests folder that the architecture suite and its fixtures hold.
+     */
+    private const array LEFT_OUT = ['Architecture', 'Fixtures'];
+
+    private NamesUsedAnywhere $names;
+
+    /**
+     * @param  string|null  $root  the folder the paths of the faults count from; the project when none
+     * @param  array<string, list<string>>|null  $requirements  each installed domain's name with the names it
+     *                                                          requires, a namespace under Domain that no installed
+     *                                                          domain owns is none; the installed domains when none
+     */
+    public function __construct(private string|null $root = null, private array|null $requirements = null)
+    {
+        $this->names = new NamesUsedAnywhere(ProjectRootList::fromComposer(base_path('composer.json')));
+    }
+
+    public function key(): string
+    {
+        return 'tests-boundary:1-'.$this->names->key();
+    }
+
+    public function paths(): array
+    {
+        $tests = array_filter(ParsedFile::filesMatching(base_path('tests/*')), self::isKept(...));
+
+        return [...$tests, ...ParsedFile::filesMatching(base_path('domain/*/tests'))];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        return $this->names->collect($file);
+    }
+
+    /**
+     * @param  array<string, list<NameUse>>  $facts
+     * @return list<string>
+     */
+    public function validate(array $facts): array
+    {
+        $root = $this->root ?? base_path();
+        $requirements = $this->requirements ?? self::installedRequirements();
+        $faults = [];
+
+        foreach (array_merge([], ...array_values($facts)) as $use) {
+            $fault = $this->faultOf($use, $root, $requirements);
+
+            if ($fault !== null) {
+                $faults[$fault] = true;
+            }
+        }
+
+        $found = array_keys($faults);
+        sort($found);
+
+        return $found;
+    }
+
+    public function message(): string
+    {
+        return 'Move each test into the tests folder of the domain it tests, or name only what its domain requires.';
+    }
+
+    private static function isKept(string $path): bool
+    {
+        return ! in_array(basename($path), self::LEFT_OUT, true);
+    }
+
+    /**
+     * @param  array<string, list<string>>  $requirements
+     */
+    private function faultOf(NameUse $use, string $root, array $requirements): string|null
+    {
+        if (self::regexMatch(self::DOMAIN_NAME, $use->name, $named) !== 1) {
+            return null;
+        }
+
+        $path = substr($use->file, strlen($root) + 1);
+        $owner = $named[1];
+
+        if (! array_key_exists($owner, $requirements)) {
+            return null;
+        }
+
+        if (self::regexMatch(self::DOMAIN_TEST_PATH, $path, $holder) !== 1) {
+            return "{$path}:{$use->line} names the {$owner} domain outside its tests folder";
+        }
+
+        if ($owner === $holder[1] || in_array($owner, $requirements[$holder[1]], true)) {
+            return null;
+        }
+
+        return "{$path}:{$use->line} names the {$owner} domain, which {$holder[1]} does not require";
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private static function installedRequirements(): array
+    {
+        $entries = DomainRegistry::from(DomainRegistry::installedClasses(base_path()))->all();
+        $names = [];
+
+        foreach ($entries as $entry) {
+            $names[$entry->className()] = substr($entry->namespace, strlen('Domain\\'));
+        }
+
+        $requirements = [];
+
+        foreach ($entries as $entry) {
+            $requirements[$names[$entry->className()]] = self::requiredNamesOf($entry, $names);
+        }
+
+        return $requirements;
+    }
+
+    /**
+     * @param  array<string, string>  $names  each installed domain's name by its class
+     * @return list<string>
+     */
+    private static function requiredNamesOf(DomainEntry $entry, array $names): array
+    {
+        $required = array_filter(
+            [...$entry->requires, ...$entry->optionalRequires],
+            fn (string $class) => isset($names[$class]),
+        );
+
+        return array_values(array_map(fn (string $class) => $names[$class], $required));
+    }
+}

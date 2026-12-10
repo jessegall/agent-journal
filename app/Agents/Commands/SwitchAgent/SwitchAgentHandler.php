@@ -6,6 +6,7 @@ namespace App\Agents\Commands\SwitchAgent;
 
 use App\Accounts\Models\Account;
 use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
+use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
@@ -24,7 +25,6 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use Carbon\CarbonImmutable;
 use Generator;
 use PhpOption\Option;
 
@@ -59,7 +59,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     /**
      * The agent runs on the driver, account and model; on its own driver and account this is a change of model.
      *
-     * @return Generator<int, ChangeAgentRunSettingsCommand|OpenSessionCommand, mixed, void>
+     * @return Generator<int, ChangeAgentRunSettingsCommand|RequestAgentSessionDepartureCommand|OpenSessionCommand, mixed, void>
      *
      * @throws SessionSettingRefused
      * @throws StartRefused
@@ -79,6 +79,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
         if ($session !== null) {
             $this->rememberSwitch($options, $session);
+
+            yield new RequestAgentSessionDepartureCommand($session->id);
 
             return;
         }
@@ -165,8 +167,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
         } else {
             $switch->remember($options);
         }
-
-        $session->requestDeparture(CarbonImmutable::now());
     }
 
     private function changeableSession(): AgentSession|null

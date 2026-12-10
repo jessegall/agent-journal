@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ModelChangeCallerValidator;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\ModelChangeCallerValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -17,20 +17,23 @@ final class ModelChangeCallersTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CompositeSteps';
 
-    private const string FIX = 'Move the change into the command that makes it, and dispatch or yield that command:';
-
     public function test_a_change_called_outside_a_handler_is_found_and_one_in_a_handler_is_not(): void
     {
+        $validator = new ModelChangeCallerValidator();
+        $facts = ArchitectureTester::findingsByFile($validator, [base_path(self::FIXTURES)]);
+
         $this->assertSame([
             'Tests\\Fixtures\\CompositeSteps\\Commands\\OrderPacker::discard calls Model::delete',
             'Tests\\Fixtures\\CompositeSteps\\Commands\\OrderPacker::repack calls Order::unpack',
-        ], new ModelChangeCallerValidator([base_path(self::FIXTURES)])->findings());
+        ], $validator->validate($facts));
     }
 
     public function test_only_handlers_and_models_change_records(): void
     {
-        $findings = new ModelChangeCallerValidator([app_path(), ...DomainFileReader::domainCode()])->findings();
+        $findings = ArchitectureTester::findingsOf(ModelChangeCallerValidator::class);
 
-        $this->assertNoResults($findings, self::FIX."\n".implode("\n", $findings));
+        $message = ArchitectureTester::messageOf(ModelChangeCallerValidator::class);
+
+        $this->assertNoResults($findings, $message."\n".implode("\n", $findings));
     }
 }

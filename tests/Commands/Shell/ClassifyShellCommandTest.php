@@ -22,12 +22,14 @@ final class ClassifyShellCommandTest extends TestCase
 
     public function test_the_program_is_classified_in_the_project_and_a_second_classification_moves_it(): void
     {
+        $agentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
-            $this->journal->localAgentId('agent-1'),
+            $agentId,
             new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool),
         );
+        $localAgentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
-            $this->journal->localAgentId('agent-1'),
+            $localAgentId,
             new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script),
         );
 

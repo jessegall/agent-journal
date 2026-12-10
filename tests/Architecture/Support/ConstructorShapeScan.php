@@ -147,7 +147,7 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private static function typeNamesOf(Node|null $type): array
+    private static function typeNamesOf(Node|null $type = null): array
     {
         return match (true) {
             $type instanceof Node\NullableType => ['null', ...self::typeNamesOf($type->type)],

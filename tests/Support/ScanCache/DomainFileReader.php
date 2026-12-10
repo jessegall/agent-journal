@@ -67,6 +67,48 @@ final class DomainFileReader
     }
 
     /**
+     * The files under the folders whose base name matches one of the patterns, such as *.sh or Dockerfile; PHP is
+     * read through in(), which leaves out the generated relation API.
+     *
+     * @param  list<string>  $folders
+     * @param  non-empty-list<string>  $patterns
+     * @return list<string>
+     */
+    public static function matching(array $folders, array $patterns): array
+    {
+        if ($patterns === ['*.php']) {
+            return self::in($folders);
+        }
+
+        $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
+        $matching = [];
+
+        foreach ($files as $file) {
+            if (self::isNamedLike($file, $patterns)) {
+                $matching[] = $file;
+            }
+        }
+
+        return $matching;
+    }
+
+    /**
+     * @param  list<string>  $patterns
+     */
+    private static function isNamedLike(string $file, array $patterns): bool
+    {
+        $name = basename($file);
+
+        foreach ($patterns as $pattern) {
+            if (fnmatch($pattern, $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The relation API files under the folders, which tools/refactoring/relation-traits.php writes.
      *
      * @param  list<string>  $folders

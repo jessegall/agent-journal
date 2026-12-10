@@ -156,8 +156,9 @@ final class McpToolRulesTest extends TestCase
         $method = $type->method('command');
         $this->assertTrue($method->fileName()->isDefined());
         $path = $method->fileName()->get();
+        $nodes = ParsedFile::fromPath($path)->statements;
         $node = NodeIndex::findFirst(
-            ParsedFile::fromPath($path)->statements,
+            $nodes,
             fn (Node $node): bool => $node instanceof ClassMethod && $node->getStartLine() === $method->startLine(),
         );
         $this->assertInstanceOf(ClassMethod::class, $node);

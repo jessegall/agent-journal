@@ -1,0 +1,1095 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Steps;
+
+use Closure;
+use PhpParser\Comment\Doc;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
+use RuntimeException;
+use Tests\Architecture\Support\PromotedParameters;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorStep;
+
+/**
+ * Renames a class member and its references, or a variable within a folder, file or function, by the rules in
+ * tools/refactoring/naming/renaming-members.md. Strings that spell the old name are listed for checking by hand,
+ * never changed. A rename is `method|property|constant <class> <old> <new>`, `variable <folder|file[:line]> <old>
+ * <new>` or `argument <file:line> <old> <new>`; the classes given as with have their member of the same name renamed
+ * as well.
+ */
+final readonly class RenameMembersStep implements RefactorStep
+{
+    private const string IN_FAMILY = 'in family';
+
+    private const string ELSEWHERE = 'elsewhere';
+
+    private const string UNKNOWN = 'unknown';
+
+    /**
+     * The folders whose files a member rename searches.
+     */
+    private const array SEARCHED = ['app', 'domain', 'tests', 'routes', 'bootstrap', 'config', 'database'];
+
+    /**
+     * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
+     * @param  list<string>  $with  other classes whose member of the same name is renamed as well
+     */
+    public function __construct(
+        private array $renames,
+        private array $with,
+        private string $root,
+    ) {}
+
+    public function __invoke(CodebaseTree $tree): void
+    {
+        $all = [];
+
+        foreach ($tree->files() as $file) {
+            $all[substr($file->path, strlen($this->root) + 1)] = ['code' => $file->code, 'statements' => $file->statements];
+        }
+
+        ksort($all);
+        $isSearched = static fn (string $path): bool => in_array(explode('/', $path)[0], self::SEARCHED, true);
+        $searched = array_filter($all, $isSearched, ARRAY_FILTER_USE_KEY);
+        $index = self::typeIndex($searched);
+        $named = self::nameIndex($searched);
+        $editsByFile = [];
+
+        foreach ($this->renames as $rename) {
+            try {
+                $changes = $this->renameMember($all, $searched, $index, $named, $rename);
+            } catch (RuntimeException $refusal) {
+                fwrite(STDERR, 'Refused '.implode(' ', $rename).': '.$refusal->getMessage()."\n");
+
+                continue;
+            }
+
+            foreach ($changes['edits'] as $path => $edits) {
+                $editsByFile[$path] = [...$editsByFile[$path] ?? [], ...$edits];
+            }
+
+            $this->report($rename, $changes);
+        }
+
+        foreach ($tree->files() as $file) {
+            $edits = $editsByFile[substr($file->path, strlen($this->root) + 1)] ?? null;
+
+            if ($edits !== null) {
+                $file->rewriteText(self::applied($file->committedCode(), $edits));
+            }
+        }
+    }
+
+    /**
+     * Prints what one rename changed, and the places left to check by hand.
+     *
+     * @param  list<string>  $rename
+     * @param  array{edits: array<string, list<array{int, int, string}>>, strings: list<string>, unresolved: list<string>}  $changes
+     */
+    private function report(array $rename, array $changes): void
+    {
+        $count = array_sum(array_map('count', $changes['edits']));
+        echo 'Rename '.implode(' ', $rename).': '.$count.' change(s) in '.count($changes['edits'])." file(s)\n";
+
+        foreach ($changes['edits'] as $path => $edits) {
+            echo "  {$path}: ".count($edits)."\n";
+        }
+
+        foreach ($changes['strings'] as $line) {
+            echo "  check by hand, a string spells the old name: {$line}\n";
+        }
+
+        foreach ($changes['unresolved'] as $site) {
+            echo "  check by hand, left alone as its receiver's type is not known: {$site}\n";
+        }
+    }
+
+    /**
+     * The renaming of one member or variable, worked out on the one parse: the edits per file, and the strings and the
+     * calls of an unresolved receiver left to check.
+     *
+     * @param  array<string, array{code: string, statements: list<Node>}>  $all
+     * @param  array<string, array{code: string, statements: list<Node>}>  $searched
+     * @param  array<string, mixed>  $index
+     * @param  array<string, array<string, list<Node>>>  $namedIndex
+     * @param  list<string>  $rename
+     * @return array{edits: array<string, list<array{int, int, string}>>, strings: list<string>, unresolved: list<string>}
+     */
+    private function renameMember(array $all, array $searched, array $index, array $namedIndex, array $rename): array
+    {
+        [$what, $owner, $old, $new] = array_pad($rename, 4, '');
+        $kinds = ['method', 'property', 'constant', 'variable', 'argument'];
+
+        if (! in_array($what, $kinds, true) || $owner === '' || $old === '' || $new === '') {
+            throw self::malformed();
+        }
+
+        $scope = explode(':', $owner, 2);
+        $path = $scope[0];
+        $line = 0;
+
+        if (isset($scope[1])) {
+            $line = (int) $scope[1];
+            $isScoped = in_array($what, ['variable', 'argument'], true) && ctype_digit($scope[1]) && $line >= 1;
+
+            if (! $isScoped || ! isset($all[$path])) {
+                throw self::malformed();
+            }
+        }
+
+        if ($what === 'argument') {
+            // the parameter already carries the new name: only the calls that pass it by its old name are left
+            [$function] = self::parameterScope($all[$path]['statements'], $path, $line, $new);
+
+            return [
+                'edits' => self::namedArgumentEdits($namedIndex[$old] ?? [], $function, $old, $new),
+                'unresolved' => [],
+                'strings' => [],
+            ];
+        }
+
+        $files = $what === 'variable' ? self::under($all, $path) : $searched;
+        $named = $what === 'variable' ? self::nameIndex($files)[$old] ?? [] : $namedIndex[$old] ?? [];
+        $changes = $what === 'variable'
+            ? ['edits' => self::variableEdits($files, $old, $new, $line), 'unresolved' => []]
+            : self::memberEdits($files, $named, $index, $what, ltrim($owner, '\\'), $old, $new, $this->with);
+
+        if ($what === 'variable' && $line > 0) {
+            [$function] = self::parameterScope($files[$path]['statements'], $path, $line, $old);
+
+            foreach (self::namedArgumentEdits($namedIndex[$old] ?? [], $function, $old, $new) as $file => $sites) {
+                $changes['edits'][$file] = [...$changes['edits'][$file] ?? [], ...$sites];
+            }
+        }
+
+        return [...$changes, 'strings' => self::stringsSpelling($named, $old)];
+    }
+
+    /**
+     * The files under a folder or equal to a file.
+     *
+     * @param  array<string, array{code: string, statements: list<Node>}>  $all
+     * @return array<string, array{code: string, statements: list<Node>}>
+     */
+    private static function under(array $all, string $path): array
+    {
+        $isUnder = static fn (string $file): bool => $file === $path || str_starts_with($file, rtrim($path, '/').'/');
+
+        return array_filter($all, $isUnder, ARRAY_FILTER_USE_KEY);
+    }
+
+    private static function malformed(): RuntimeException
+    {
+        return new RuntimeException(
+            'a rename is: method|property|constant <class> <old> <new>, or variable <folder|file[:line]> <old> <new>',
+        );
+    }
+
+    private static function parameterMissing(string $path, int $line, string $parameter): RuntimeException
+    {
+        return new RuntimeException(sprintf(
+            '%s:%d must hold a parameter $%s of one function, method or closure that is not a promoted property',
+            $path,
+            $line,
+            $parameter,
+        ));
+    }
+
+    private static function undeclaredClass(string $class): RuntimeException
+    {
+        return new RuntimeException(sprintf('%s is not declared in the project', $class));
+    }
+
+    private static function noMember(string $class, string $what, string $old): RuntimeException
+    {
+        return new RuntimeException(sprintf('%s declares no %s %s', $class, $what, $old));
+    }
+
+    private static function nameTaken(string $type, string $what, string $new): RuntimeException
+    {
+        return new RuntimeException(sprintf('%s already declares a %s %s', $type, $what, $new));
+    }
+
+    /**
+     * The project's classes, interfaces and traits, each with the types it is related to and the members it declares.
+     *
+     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @return array<string, array{related: list<string>, method: list<string>, property: list<string>,
+     *     constant: list<string>, propertyTypes: array<string, string|null>, returns: array<string, string|null>}>
+     */
+    private static function typeIndex(array $files): array
+    {
+        $index = [];
+        $finder = new NodeFinder();
+
+        foreach ($files as $file) {
+            foreach ($finder->findInstanceOf($file['statements'], Node\Stmt\ClassLike::class) as $type) {
+                if ($type->namespacedName === null) {
+                    continue;
+                }
+
+                $related = [];
+                $parent = $type instanceof Node\Stmt\Class_ ? $type->extends?->toString() : null;
+
+                if ($type instanceof Node\Stmt\Class_) {
+                    $related = array_map(
+                        static fn (Node\Name $name) => $name->toString(),
+                        array_values(array_filter([$type->extends, ...$type->implements])),
+                    );
+                }
+
+                if ($type instanceof Node\Stmt\Interface_) {
+                    $related = array_map(static fn (Node\Name $name) => $name->toString(), $type->extends);
+                }
+
+                foreach ($type->getTraitUses() as $use) {
+                    array_push($related, ...array_map(static fn (Node\Name $name) => $name->toString(), $use->traits));
+                }
+
+                $self = $type->namespacedName->toString();
+                $properties = [];
+                $propertyTypes = [];
+
+                foreach ($type->getProperties() as $property) {
+                    foreach ($property->props as $item) {
+                        $properties[] = $item->name->toString();
+                        $propertyTypes[$item->name->toString()] = self::typeName($property->type, $self);
+                    }
+                }
+
+                foreach ($type->getMethod('__construct')?->params ?? [] as $parameter) {
+                    if (PromotedParameters::isPromoted($parameter)) {
+                        $properties[] = $parameter->var->name;
+                        $propertyTypes[$parameter->var->name] = self::typeName($parameter->type, $self);
+                    }
+                }
+
+                $returns = [];
+
+                foreach ($type->getMethods() as $method) {
+                    $returns[$method->name->toString()] = self::typeName($method->returnType, $self);
+                }
+
+                $constants = [];
+
+                foreach ($type->getConstants() as $constant) {
+                    array_push(
+                        $constants,
+                        ...array_map(static fn (Node\Const_ $const) => $const->name->toString(), $constant->consts),
+                    );
+                }
+
+                // an enum case is named as a constant is, Enum::Case, so it is renamed as one
+                foreach ($type->stmts as $statement) {
+                    if ($statement instanceof Node\Stmt\EnumCase) {
+                        $constants[] = $statement->name->toString();
+                    }
+                }
+
+                $index[$type->namespacedName->toString()] = [
+                    'related' => $related,
+                    'method' => array_map(
+                        static fn (Node\Stmt\ClassMethod $method) => $method->name->toString(),
+                        $type->getMethods(),
+                    ),
+                    'static' => array_values(array_map(
+                        static fn (Node\Stmt\ClassMethod $method) => $method->name->toString(),
+                        array_filter($type->getMethods(), static fn (Node\Stmt\ClassMethod $method) => $method->isStatic()),
+                    )),
+                    'parent' => $parent,
+                    'property' => $properties,
+                    'propertyTypes' => $propertyTypes,
+                    'returns' => $returns,
+                    'constant' => $constants,
+                ];
+            }
+        }
+
+        return $index;
+    }
+
+    /**
+     * The types whose member of that name is one member: the class, each type above it that declares the member, and
+     * every type below one of those, by extends, implements or use. A base that does not declare it joins nothing.
+     *
+     * @param  array<string, array{related: list<string>, method: list<string>, property: list<string>, constant: list<string>}>  $index
+     * @return list<string>
+     */
+    private static function familyOf(array $index, string $class, string $what, string $old): array
+    {
+        $family = [$class];
+
+        for ($at = 0; $at < count($family); $at++) {
+            $type = $family[$at];
+            $declaringAncestors = array_filter(
+                self::ancestorsOf($index, $type),
+                static fn (string $ancestor) => in_array($old, $index[$ancestor][$what] ?? [], true),
+            );
+            $heirs = array_keys(array_filter($index, static fn (array $entry) => in_array($type, $entry['related'], true)));
+
+            foreach ([
+                ...$declaringAncestors,
+                ...$heirs,
+            ] as $neighbour) {
+                if (! in_array($neighbour, $family, true)) {
+                    $family[] = $neighbour;
+                }
+            }
+        }
+
+        return $family;
+    }
+
+    /**
+     * Every project type above the class: what it extends, implements or uses, and what those do, all the way up.
+     *
+     * @param  array<string, array{related: list<string>}>  $index
+     * @return list<string>
+     */
+    private static function ancestorsOf(array $index, string $class): array
+    {
+        $ancestors = [];
+        $open = $index[$class]['related'] ?? [];
+
+        while ($open !== []) {
+            $type = array_shift($open);
+
+            if (! isset($index[$type]) || in_array($type, $ancestors, true)) {
+                continue;
+            }
+
+            $ancestors[] = $type;
+            array_push($open, ...$index[$type]['related']);
+        }
+
+        return $ancestors;
+    }
+
+    /**
+     * The class and every project class that extends it, directly or further down: the classes a static call through
+     * one of them can reach. Interfaces and traits play no part, as a static call always names its class.
+     *
+     * @param  array<string, array{parent: string|null}>  $index
+     * @return list<string>
+     */
+    private static function descendantsOf(array $index, string $class): array
+    {
+        $line = [$class];
+
+        for ($at = 0; $at < count($line); $at++) {
+            foreach ($index as $other => $entry) {
+                if ($entry['parent'] === $line[$at] && ! in_array($other, $line, true)) {
+                    $line[] = $other;
+                }
+            }
+        }
+
+        return $line;
+    }
+
+    /**
+     * The edits renaming a method, property or constant of the class and its family everywhere it is named, and the
+     * calls and accesses whose receiver could not be resolved while another class shares the name, left for checking.
+     *
+     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  list<string>  $with
+     * @return array{edits: array<string, list<array{int, int, string}>>, unresolved: list<string>}
+     */
+    private static function memberEdits(array $files, array $named, array $index, string $what, string $class, string $old, string $new, array $with): array
+    {
+        if (! isset($index[$class])) {
+            throw self::undeclaredClass($class);
+        }
+
+        // a static call names its class, so a static method is renamed at the calls that resolve to it, however many
+        // other classes declare a method of the same name
+        $static = $what === 'method' && in_array($old, $index[$class]['static'], true);
+        $family = [];
+
+        foreach ([
+            $class,
+            ...$with,
+        ] as $start) {
+            foreach ($static ? self::descendantsOf($index, $start) : self::familyOf($index, $start, $what, $old) as $member) {
+                $family[$member] = true;
+            }
+        }
+
+        if (! array_filter(array_keys($family), static fn (string $type) => in_array($old, $index[$type][$what], true))) {
+            throw self::noMember($class, $what, $old);
+        }
+
+        $others = array_keys(
+            array_filter($index, static fn (array $entry, string $type) => ! isset($family[$type]) && in_array($old, $entry[$what], true), ARRAY_FILTER_USE_BOTH),
+        );
+
+        // with no other class declaring the name, every call by that name is the family's
+        $receiverOf = $what === 'constant' || $static || $others === []
+            ? static fn (Node\Expr $receiver): string => self::IN_FAMILY
+            : static fn (Node\Expr $receiver): string => self::receiverIn(self::receiverType($receiver, $index), $family);
+
+        foreach (array_keys($family) as $type) {
+            if (in_array($new, $index[$type][$what], true)) {
+                throw self::nameTaken($type, $what, $new);
+            }
+        }
+
+        $edits = [];
+        $unresolved = [];
+
+        foreach ($named as $path => $nodes) {
+            $found = [];
+
+            foreach ($nodes as $node) {
+                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $static));
+
+                if (self::isInstanceUse($node, $what, $old) && $receiverOf($node->var) === self::UNKNOWN) {
+                    $unresolved[] = $path.':'.$node->getStartLine();
+                }
+            }
+
+            if ($what === 'property') {
+                array_push($found, ...self::promotedVariableSites($files[$path]['statements'], $old, $new, $family));
+            }
+
+            if ($found !== []) {
+                $edits[$path] = $found;
+            }
+        }
+
+        return [
+            'edits' => $edits,
+            'unresolved' => $unresolved,
+        ];
+    }
+
+    /**
+     * Whether the node calls or reads the member by name on an instance: a method call, or a property access.
+     *
+     * @phpstan-assert-if-true Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall|Node\Expr\PropertyFetch|Node\Expr\NullsafePropertyFetch $node
+     */
+    private static function isInstanceUse(Node $node, string $what, string $old): bool
+    {
+        $isUse = match ($what) {
+            'method' => $node instanceof Node\Expr\MethodCall || $node instanceof Node\Expr\NullsafeMethodCall,
+            'property' => $node instanceof Node\Expr\PropertyFetch || $node instanceof Node\Expr\NullsafePropertyFetch,
+            default => false,
+        };
+
+        return $isUse && $node->name instanceof Node\Identifier && $node->name->toString() === $old;
+    }
+
+    /**
+     * Where a resolved receiver type lies: in the renamed family, elsewhere, or unknown when it could not be resolved.
+     *
+     * @param  array<string, true>  $family
+     */
+    private static function receiverIn(string|null $type, array $family): string
+    {
+        return match (true) {
+            $type === null => self::UNKNOWN,
+            isset($family[$type]) => self::IN_FAMILY,
+            default => self::ELSEWHERE,
+        };
+    }
+
+    /**
+     * The class a receiver expression resolves to, read from the code alone: $this, a typed property, a typed parameter,
+     * a local given its value once, a new, a container make of a class constant, or a call whose method declares its
+     * return type. Null when the code does not say.
+     *
+     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
+     *     returns: array<string, string|null>}>  $index
+     */
+    private static function receiverType(Node\Expr $receiver, array $index): string|null
+    {
+        return match (true) {
+            $receiver instanceof Node\Expr\Variable && $receiver->name === 'this' => self::enclosingClass($receiver),
+            $receiver instanceof Node\Expr\Variable && is_string($receiver->name) => self::variableType($receiver, $receiver->name, $index),
+            $receiver instanceof Node\Expr\New_ && $receiver->class instanceof Node\Name => $receiver->class->toString(),
+            $receiver instanceof Node\Expr\FuncCall && $receiver->name instanceof Node\Name
+                && in_array($receiver->name->toLowerString(), ['app', 'resolve'], true) => self::madeClass($receiver),
+            $receiver instanceof Node\Expr\MethodCall && $receiver->name instanceof Node\Identifier
+                && $receiver->name->toString() === 'make' => self::madeClass($receiver),
+            $receiver instanceof Node\Expr\PropertyFetch, $receiver instanceof Node\Expr\NullsafePropertyFetch => self::memberType(self::receiverType($receiver->var, $index), $receiver->name, 'propertyTypes', $index),
+            $receiver instanceof Node\Expr\MethodCall, $receiver instanceof Node\Expr\NullsafeMethodCall => self::memberType(self::receiverType($receiver->var, $index), $receiver->name, 'returns', $index),
+            $receiver instanceof Node\Expr\StaticCall && $receiver->class instanceof Node\Name => self::memberType(self::staticClass($receiver->class), $receiver->name, 'returns', $index),
+            default => null,
+        };
+    }
+
+    /**
+     * The class a container make or app() call builds, when its first argument is a class constant.
+     */
+    private static function madeClass(Node\Expr\FuncCall|Node\Expr\MethodCall $call): string|null
+    {
+        $first = $call->getArgs()[0]->value ?? null;
+        $isClassConstant = $first instanceof Node\Expr\ClassConstFetch && $first->class instanceof Node\Name
+            && $first->name instanceof Node\Identifier && $first->name->toString() === 'class';
+
+        if ($isClassConstant) {
+            return self::staticClass($first->class);
+        }
+
+        return null;
+    }
+
+    /**
+     * The class a static name stands for: self, static and parent read as the class written around it.
+     */
+    private static function staticClass(Node\Name $name): string|null
+    {
+        if (in_array($name->toLowerString(), ['self', 'static'], true)) {
+            return self::enclosingClass($name);
+        }
+
+        return $name->toString();
+    }
+
+    /**
+     * The type a member of the class or one of its ancestors declares: a property's or a method's return type.
+     *
+     * @param  'propertyTypes'|'returns'  $type
+     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
+     *     returns: array<string, string|null>}>  $index
+     */
+    private static function memberType(string|null $class, Node $name, string $type, array $index): string|null
+    {
+        if ($class === null || ! $name instanceof Node\Identifier) {
+            return null;
+        }
+
+        $line = [$class];
+
+        for ($at = 0; $at < count($line); $at++) {
+            $entry = $index[$line[$at]] ?? [
+                'related' => [],
+                $type => [],
+            ];
+
+            if (array_key_exists($name->toString(), $entry[$type])) {
+                return $entry[$type][$name->toString()];
+            }
+
+            array_push($line, ...array_diff($entry['related'], $line));
+        }
+
+        return null;
+    }
+
+    /**
+     * The type of a local or parameter: its declared parameter type in the nearest function that has it, or the type of
+     * the one value it is given there; null when it is given none or several.
+     *
+     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
+     *     returns: array<string, string|null>}>  $index
+     */
+    private static function variableType(Node $at, string $name, array $index): string|null
+    {
+        $function = self::enclosing($at, Node\FunctionLike::class);
+
+        if ($function === null) {
+            return null;
+        }
+
+        foreach ($function->getParams() as $parameter) {
+            if ($parameter->var instanceof Node\Expr\Variable && $parameter->var->name === $name) {
+                return self::typeName($parameter->type, self::enclosingClass($function));
+            }
+        }
+
+        $given = new NodeFinder()->find(
+            $function->getStmts() ?? [],
+            static fn (Node $node) => $node instanceof Node\Expr\Assign && self::isVariableNamed($node->var, $name),
+        );
+
+        return match (count($given)) {
+            0 => $function instanceof Node\Expr\Closure || $function instanceof Node\Expr\ArrowFunction
+                ? self::variableType($function, $name, $index)
+                : null,
+            1 => self::assignedType($given[0], $index),
+            default => null,
+        };
+    }
+
+    /**
+     * The type a local's one assignment gives it; unknown when that assignment is already being read, as a local given
+     * a value made from itself ($permissions = $permissions->with(...)) would be read without end.
+     *
+     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
+     *     returns: array<string, string|null>}>  $index
+     */
+    private static function assignedType(Node\Expr\Assign $assignment, array $index): string|null
+    {
+        static $reading = [];
+        $key = spl_object_id($assignment);
+
+        if (isset($reading[$key])) {
+            return null;
+        }
+
+        $reading[$key] = true;
+        $type = self::receiverType($assignment->expr, $index);
+        unset($reading[$key]);
+
+        return $type;
+    }
+
+    /**
+     * The class a type declaration names, with self and static read as the class it is written in; null for a built-in,
+     * a union or no type.
+     */
+    private static function typeName(Node|null $type, string|null $self): string|null
+    {
+        return match (true) {
+            $type instanceof Node\NullableType => self::typeName($type->type, $self),
+            $type instanceof Node\Name, $type instanceof Node\Identifier => in_array(strtolower($type->toString()), [
+                'self',
+                'static',
+            ], true) ? $self : self::classTypeName($type),
+            default => null,
+        };
+    }
+
+    private static function classTypeName(Node\Name|Node\Identifier $type): string|null
+    {
+        if ($type instanceof Node\Name) {
+            return $type->toString();
+        }
+
+        return null;
+    }
+
+    /**
+     * The full name of the class, interface or trait the node is written in; null outside one.
+     */
+    /**
+     * Whether the node stands inside a class of the family.
+     *
+     * @param  array<string, true>  $family
+     */
+    private static function isInsideFamily(Node $node, array $family): bool
+    {
+        $class = self::enclosingClass($node);
+
+        return $class !== null && isset($family[$class]);
+    }
+
+    private static function enclosingClass(Node $node): string|null
+    {
+        return self::enclosing($node, Node\Stmt\ClassLike::class)?->namespacedName?->toString();
+    }
+
+    /**
+     * The nearest node above of the kind given.
+     *
+     * @template T of Node
+     *
+     * @param  class-string<T>  $type
+     * @return T|null
+     */
+    private static function enclosing(Node $node, string $type): Node|null
+    {
+        for ($parent = $node->getAttribute('parent'); $parent instanceof Node; $parent = $parent->getAttribute('parent')) {
+            if (is_a($parent, $type)) {
+                return $parent;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The places one node names the member: its declaration in the family, an instance call or access by name, a static
+     * call, access or constant of the family, and a named argument passed to a family constructor.
+     *
+     * @param  array<string, true>  $family
+     * @param  Closure(Node\Expr): string  $receiverOf
+     * @return list<array{int, int, string}>
+     */
+    private static function memberSites(
+        Node $node,
+        string $what,
+        string $old,
+        string $new,
+        array $family,
+        Closure $receiverOf,
+        bool $isStatic = false,
+    ): array {
+        $sites = [];
+        // self, static and parent name the class the code stands in, so they belong to the family only inside one of it
+        $inFamily = static fn (Node|null $class): bool => $class instanceof Node\Name && (isset($family[$class->toString()]) || (in_array(
+            $class->toLowerString(),
+            ['self', 'static', 'parent'],
+            true,
+        ) && self::isInsideFamily($node, $family)));
+
+        if ($what === 'method' && $isStatic) {
+            $named = match (true) {
+                $node instanceof Node\Stmt\ClassMethod => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Expr\StaticCall => self::staticCallReaches($node, $family) ? $node->name : null,
+                default => null,
+            };
+        } elseif ($what === 'method') {
+            $named = match (true) {
+                $node instanceof Node\Stmt\ClassMethod => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Expr\MethodCall, $node instanceof Node\Expr\NullsafeMethodCall => $receiverOf($node->var) === self::IN_FAMILY ? $node->name : null,
+                $node instanceof Node\Expr\StaticCall => $inFamily($node->class) ? $node->name : null,
+                default => null,
+            };
+        } elseif ($what === 'property') {
+            $named = match (true) {
+                $node instanceof Node\PropertyItem => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Expr\PropertyFetch, $node instanceof Node\Expr\NullsafePropertyFetch => $receiverOf($node->var) === self::IN_FAMILY ? $node->name : null,
+                $node instanceof Node\Expr\StaticPropertyFetch => $inFamily($node->class) ? $node->name : null,
+                default => null,
+            };
+
+            if ($node instanceof Node\Expr\New_ && $inFamily($node->class)) {
+                array_push($sites, ...self::namedArgumentSites($node, $old, $new));
+            }
+        } else {
+            $named = match (true) {
+                $node instanceof Node\Const_, $node instanceof Node\Stmt\EnumCase => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Expr\ClassConstFetch => $inFamily($node->class) ? $node->name : null,
+                default => null,
+            };
+        }
+
+        if (($named instanceof Node\Identifier || $named instanceof Node\VarLikeIdentifier) && $named->toString() === $old) {
+            $sites[] = [
+                $named->getStartFilePos(),
+                $named->getEndFilePos(),
+                $new,
+            ];
+        }
+
+        return $sites;
+    }
+
+    /**
+     * Whether a static call reaches the class or one of its descendants: by the class it names, or by self, static or
+     * parent inside one of them.
+     *
+     * @param  array<string, true>  $family
+     */
+    private static function staticCallReaches(Node\Expr\StaticCall $call, array $family): bool
+    {
+        if (! $call->class instanceof Node\Name) {
+            return false;
+        }
+
+        if (in_array($call->class->toLowerString(), ['self', 'static', 'parent'], true)) {
+            return isset($family[self::declaringType($call)]);
+        }
+
+        return isset($family[$call->class->toString()]);
+    }
+
+    /**
+     * The named arguments of a constructor call that pass the old property name.
+     *
+     * @return list<array{int, int, string}>
+     */
+    private static function namedArgumentSites(Node\Expr\New_ $node, string $old, string $new): array
+    {
+        $sites = [];
+
+        foreach ($node->args as $argument) {
+            if ($argument instanceof Node\Arg && $argument->name?->toString() === $old) {
+                $sites[] = [
+                    $argument->name->getStartFilePos(),
+                    $argument->name->getEndFilePos(),
+                    $new,
+                ];
+            }
+        }
+
+        return $sites;
+    }
+
+    /**
+     * Whether the node is the variable of that name.
+     */
+    private static function isVariableNamed(Node $node, string $name): bool
+    {
+        return $node instanceof Node\Expr\Variable && $node->name === $name;
+    }
+
+    /**
+     * A promoted constructor parameter is also a variable in its constructor: the parameter, its uses there and its
+     * docblock line follow the property.
+     *
+     * @param  list<Node>  $statements
+     * @param  array<string, true>  $family
+     * @return list<array{int, int, string}>
+     */
+    private static function promotedVariableSites(array $statements, string $old, string $new, array $family): array
+    {
+        $sites = [];
+        $finder = new NodeFinder();
+
+        foreach ($finder->findInstanceOf($statements, Node\Stmt\ClassMethod::class) as $method) {
+            if ($method->name->toLowerString() !== '__construct' || ! isset($family[self::declaringType($method)])) {
+                continue;
+            }
+
+            $promoted = array_filter(
+                $method->params,
+                static fn (Node\Param $parameter) => PromotedParameters::isPromoted($parameter) && $parameter->var->name === $old,
+            );
+
+            if ($promoted === []) {
+                continue;
+            }
+
+            foreach ($finder->find($method, static fn (Node $node) => self::isVariableNamed($node, $old)) as $variable) {
+                $sites[] = [
+                    $variable->getStartFilePos(),
+                    $variable->getEndFilePos(),
+                    '$'.$new,
+                ];
+            }
+
+            array_push($sites, ...self::docSites($method->getDocComment(), $old, $new));
+        }
+
+        return $sites;
+    }
+
+    /**
+     * The edits renaming a variable and its closure uses and @param lines.
+     *
+     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @return array<string, list<array{int, int, string}>>
+     */
+    private static function variableEdits(array $files, string $old, string $new, int $line): array
+    {
+        $edits = [];
+        $finder = new NodeFinder();
+
+        foreach ($files as $path => $file) {
+            $found = [];
+            $statements = $line > 0 ? self::parameterScope($file['statements'], $path, $line, $old) : $file['statements'];
+
+            foreach ($finder->find($statements, static fn (Node $node) => self::isVariableNamed($node, $old)) as $variable) {
+                $found[] = [
+                    $variable->getStartFilePos(),
+                    $variable->getEndFilePos(),
+                    '$'.$new,
+                ];
+            }
+
+            foreach ($finder->find(
+                $statements,
+                static fn (Node $node) => $node instanceof Node\FunctionLike,
+            ) as $function) {
+                array_push($found, ...self::docSites($function->getDocComment(), $old, $new));
+            }
+
+            if ($found !== []) {
+                $edits[$path] = $found;
+            }
+        }
+
+        return $edits;
+    }
+
+    /**
+     * The function, method or closure whose parameter of that name stands on the line, innermost first; a promoted
+     * property is renamed as a property, never here.
+     *
+     * @param  list<Node>  $statements
+     * @return list<Node>
+     */
+    private static function parameterScope(array $statements, string $path, int $line, string $parameter): array
+    {
+        $finder = new NodeFinder();
+        $functions = $finder->find(
+            $statements,
+            static fn (Node $node) => $node instanceof Node\FunctionLike && array_any(
+                $node->getParams(),
+                static fn (Node\Param $candidate) => self::isVariableNamed($candidate->var, $parameter) && $candidate->getStartLine() === $line && $candidate->flags === 0,
+            ),
+        );
+        $innermost = array_find(
+            $functions,
+            static fn (Node $function) => array_all($functions, static fn (Node $other) => $other === $function || $other->getStartFilePos() <= $function->getStartFilePos()),
+        );
+
+        if (! $innermost instanceof Node\FunctionLike) {
+            throw self::parameterMissing($path, $line, $parameter);
+        }
+
+        return [$innermost];
+    }
+
+    /**
+     * The $old mentions of a doc comment, such as its @param line.
+     *
+     * @return list<array{int, int, string}>
+     */
+    private static function docSites(Doc|null $documentation, string $old, string $new): array
+    {
+        if ($documentation === null) {
+            return [];
+        }
+
+        preg_match_all('/\$'.preg_quote($old, '/').'\b/', $documentation->getText(), $matches, PREG_OFFSET_CAPTURE);
+
+        return array_map(
+            static fn (array $match) => [
+                $documentation->getStartFilePos() + $match[1],
+                $documentation->getStartFilePos() + $match[1] + strlen($match[0]) - 1,
+                '$'.$new,
+            ],
+            $matches[0],
+        );
+    }
+
+    /**
+     * The class, interface or trait a declaration sits in, the code around it names.
+     */
+    private static function declaringType(Node $node): string
+    {
+        return self::enclosingClass($node) ?? '';
+    }
+
+    /**
+     * The code with the edits made, last first so the earlier offsets still hold.
+     *
+     * @param  list<array{int, int, string}>  $edits
+     */
+    private static function applied(string $source, array $edits): string
+    {
+        $unique = [];
+
+        foreach ($edits as $edit) {
+            $unique[$edit[0]] = $edit;
+        }
+
+        krsort($unique);
+        $code = $source;
+
+        $edited = $code;
+
+        foreach ($unique as [$start, $end, $text]) {
+            // a declared property's name spans its $, which the new name keeps
+            $sigil = $edited[$start] === '$' && ! str_starts_with($text, '$') ? '$' : '';
+            $edited = substr($edited, 0, $start).$sigil.$text.substr($edited, $end + 1);
+        }
+
+        return $edited;
+    }
+
+    /**
+     * Lines whose string literals spell the old name, for a user to check; a migration may name what came before, so it
+     * is left out.
+     *
+     * @param  array<string, list<Node>>  $named  the nodes carrying the old name, by file
+     * @return list<string>
+     */
+    private static function stringsSpelling(array $named, string $old): array
+    {
+        $lines = [];
+
+        foreach ($named as $path => $nodes) {
+            foreach ($nodes as $node) {
+                if ($node instanceof Node\Scalar\String_ && $node->value === $old && ! str_contains($path, '/migrations/')) {
+                    $lines[] = "{$path}:{$node->getStartLine()}";
+                }
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The named arguments that pass the function's parameter by its old name, at every call that names the function: a
+     * call of a method by its name, a call of the function, or a new of the class for its constructor.
+     *
+     * @return array<string, list<array{int, int, string}>>
+     */
+    private static function namedArgumentEdits(array $nodesByFile, Node\FunctionLike $function, string $old, string $new): array
+    {
+        $isConstructor = $function instanceof Node\Stmt\ClassMethod && $function->name->toLowerString() === '__construct';
+        $functionName = $function instanceof Node\Stmt\ClassMethod || $function instanceof Node\Stmt\Function_ ? $function->name->toString() : null;
+        $classOf = static fn (Node\Expr\New_ $node): string|null => match (true) {
+            ! $node->class instanceof Node\Name => null,
+            in_array($node->class->toLowerString(), ['self', 'static'], true) => self::enclosingClass($node),
+            default => $node->class->toString(),
+        };
+        $callsFunction = static fn (Node $node): bool => match (true) {
+            $functionName === null => false,
+            $isConstructor => $node instanceof Node\Expr\New_ && $classOf($node) === self::declaringType($function),
+            $node instanceof Node\Expr\MethodCall, $node instanceof Node\Expr\NullsafeMethodCall, $node instanceof Node\Expr\StaticCall => $node->name instanceof Node\Identifier && $node->name->toString() === $functionName,
+            $node instanceof Node\Expr\FuncCall => $node->name instanceof Node\Name && $node->name->getLast() === $functionName,
+            default => false,
+        };
+        $edits = [];
+
+        foreach ($nodesByFile as $path => $nodes) {
+            foreach (array_filter($nodes, $callsFunction) as $call) {
+                foreach ($call->args as $argument) {
+                    if ($argument instanceof Node\Arg && $argument->name?->toString() === $old) {
+                        $edits[$path][] = [
+                            $argument->name->getStartFilePos(),
+                            $argument->name->getEndFilePos(),
+                            $new,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $edits;
+    }
+
+    /**
+     * Every node of the files by the name it carries, in one walk: a member's name, a named argument's, a parameter's or a
+     * string's value.
+     *
+     * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @return array<string, array<string, list<Node>>>
+     */
+    private static function nameIndex(array $files): array
+    {
+        $index = [];
+        $finder = new NodeFinder();
+
+        foreach ($files as $path => $file) {
+            foreach ($finder->find($file['statements'], static fn (Node $node) => true) as $node) {
+                foreach (self::namesCarriedBy($node) as $name) {
+                    $index[$name][$path][] = $node;
+                }
+            }
+        }
+
+        return $index;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function namesCarriedBy(Node $node): array
+    {
+        $name = in_array('name', $node->getSubNodeNames(), true) ? $node->name : null;
+
+        $argumentNames = $node instanceof Node\Expr\CallLike && ! $node->isFirstClassCallable() ? array_filter(array_map(
+            static fn ($argument) => $argument instanceof Node\Arg ? $argument->name?->toString() : null,
+            $node->args,
+        )) : [];
+        $declaredNames = match (true) {
+            $node instanceof Node\Scalar\String_ => [$node->value],
+            $node instanceof Node\Param && $node->var instanceof Node\Expr\Variable && is_string($node->var->name) => [$node->var->name],
+            $name instanceof Node\Identifier || $name instanceof Node\VarLikeIdentifier => [$name->toString()],
+            $name instanceof Node\Name => [$name->getLast()],
+            default => [],
+        };
+
+        return array_values(array_unique([...$declaredNames, ...$argumentNames]));
+    }
+}

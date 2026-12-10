@@ -68,8 +68,10 @@ final class OpenShellRequestTest extends TestCase
 
     private function open(string $agent, string $folder): string
     {
+        $agentId = $this->journal->agentCalled($agent)->id;
+
         return $this->journal->runAsAgentId(
-            $this->journal->agentCalled($agent)->id,
+            $agentId,
             new OpenShellRequestCommand(
                 operation: 'acme verify',
                 bindingDigest: str_repeat('a', 64),

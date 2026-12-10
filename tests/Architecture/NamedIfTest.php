@@ -31,7 +31,7 @@ final class NamedIfTest extends TestCase
             }
         }
 
-        $this->assertNoResults($faults, 'Use php tools/refactoring/name-if-conditions.php --plan <file>, then --apply <file>.');
+        $this->assertNoResults($faults, 'Run php tools/refactor name-if-conditions --in=<folders> for the plan, then --list=<reviewed plan> --apply.');
     }
 
     public function test_compound_guards_and_comparisons_are_listed_but_named_questions_and_plain_calls_pass(): void
@@ -44,16 +44,19 @@ final class NamedIfTest extends TestCase
 
     public function test_the_fixer_applies_reviewed_names_with_the_needed_parameters(): void
     {
-        $copy = tempnam(sys_get_temp_dir(), 'named-if-');
+        $folder = 'tests/Fixtures/NamedIfApplied';
+        $copy = base_path("{$folder}/Release.php");
         $plan = tempnam(sys_get_temp_dir(), 'if-plan-');
-        $this->assertIsString($copy);
         $this->assertIsString($plan);
+        mkdir(base_path($folder));
 
         try {
             copy(base_path('tests/Fixtures/NamedIf/Release.php'), $copy);
-            $tool = base_path('tools/refactoring/name-if-conditions.php');
-            new Process([PHP_BINARY, $tool, '--plan', $plan, $copy])->mustRun();
-            new Process([PHP_BINARY, $tool, '--apply', $plan])->mustRun();
+            $tool = [PHP_BINARY, base_path('tools/refactor'), 'name-if-conditions', "--in={$folder}"];
+            $printed = new Process($tool, base_path())->mustRun()->getOutput();
+            $lines = array_filter(explode("\n", $printed), static fn (string $line) => str_starts_with($line, '{'));
+            file_put_contents($plan, implode("\n", $lines)."\n");
+            new Process([...$tool, "--list={$plan}", '--apply'], base_path())->mustRun();
 
             $code = (string) file_get_contents($copy);
             $this->assertStringContainsString('$this->isValidVersion($version)', $code);
@@ -61,6 +64,7 @@ final class NamedIfTest extends TestCase
             $this->assertSame([], ArchitectureTester::findings(NamedIfScan::class, [$copy]));
         } finally {
             unlink($copy);
+            rmdir(base_path($folder));
             unlink($plan);
         }
     }

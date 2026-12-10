@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+/**
+ * Finds every model change, a public model method that writes its rows, that more than one command reaches through
+ * anything it calls but the commands it yields and the bus.
+ */
+final readonly class CommandChangeValidator extends CommandStepGraphValidator
+{
+    public function key(): string
+    {
+        return self::keyOf('command-change');
+    }
+
+    public function message(): string
+    {
+        return 'One command makes each change; every other command yields it, or two that only make it merge '
+            .'(.ai/guidelines/composing-commands.md, "An action made of other actions is a composite command"). '
+            .'php tools/refactor extract-change-commands --apply moves most into child commands:';
+    }
+
+    /**
+     * The finding of a change two or more commands make: Order::ship is made by HandOverOrder, ShipOrder.
+     *
+     * @param  list<string>  $commands
+     */
+    public static function findingOf(string $change, array $commands): string
+    {
+        return "{$change} is made by ".implode(', ', $commands);
+    }
+
+    protected function reportOf(array $graph, array $walk): array
+    {
+        $commandsByChange = [];
+
+        foreach ($graph['entries'] as $entry) {
+            foreach (self::marksOf($walk, $entry, 'change:') as $change) {
+                $commandsByChange[$change][] = self::commandOf($entry);
+            }
+        }
+
+        $findings = [];
+
+        foreach ($commandsByChange as $change => $commands) {
+            if (count($commands) > 1) {
+                sort($commands);
+                $findings[] = self::findingOf(self::shortNameOf($change), $commands);
+            }
+        }
+
+        sort($findings);
+
+        return $findings;
+    }
+}

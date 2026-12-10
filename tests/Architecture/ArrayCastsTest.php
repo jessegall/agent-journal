@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\ArrayCastValidator;
+
 /**
  * A model column whose items are not plain scalars is cast to Laravel Data, the Data class or a collection of one,
  * never to an array of shapes. tools/refactoring/array-casts.php lists every other.
@@ -41,6 +43,6 @@ final class ArrayCastsTest extends TestCase
 
     private function validateOutput(string ...$paths): string
     {
-        return self::toolFaults('array-casts.php', 'arrayCastFaultsIn', ...$paths);
+        return self::validatorFaults(ArrayCastValidator::class, ...$paths);
     }
 }

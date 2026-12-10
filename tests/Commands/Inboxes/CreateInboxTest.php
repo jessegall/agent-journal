@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Inboxes;
+
+use App\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use App\Resolvers\Inboxes\InboxResolver;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * An empty inbox is made under its label.
+ */
+#[TestsCommand(CreateInboxCommand::class)]
+final class CreateInboxTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_inbox_is_made_under_its_label(): void
+    {
+        $created = $this->journal->owner()->asSystem(new CreateInboxCommand('Release room'))->get();
+
+        $this->assertSame('Release room', InboxResolver::one($created->id)->resolve()->label);
+    }
+}

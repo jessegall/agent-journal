@@ -28,6 +28,18 @@ trait EditsDrafts
      */
     private function saveDraftEdit(Document $document, DraftTarget $target, callable $newText): DraftReference
     {
+        $draft = $this->checkedDraftOf($document, $target);
+
+        $this->applyDraftEdit($draft, $newText);
+
+        return $draft->reference($document);
+    }
+
+    /**
+     * This editor's draft of the target, at the version the edit was made against.
+     */
+    private function checkedDraftOf(Document $document, DraftTarget $target): DocumentDraft
+    {
         if ($target->expectedVersion === null) {
             throw DraftConflict::withoutVersion();
         }
@@ -36,9 +48,8 @@ trait EditsDrafts
 
         $this->assertDraftEditor($draft, $this->editors);
         $this->assertCurrentDraftVersion($draft, $target->expectedVersion);
-        $this->applyDraftEdit($draft, $newText);
 
-        return $draft->reference($document);
+        return $draft;
     }
 
     private function targetDraftOf(Document $document, DraftTarget $target): DocumentDraft

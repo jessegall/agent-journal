@@ -8,7 +8,6 @@ use Tests\Architecture\Support\ModelWrite;
 use Tests\Architecture\Support\ModelWriteRule;
 use Tests\Architecture\Support\ModelWriteScan;
 use Tests\Support\JudgesFixtureFiles;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -74,10 +73,10 @@ final class ModelSameRecordTest extends TestCase
 
     public function test_an_event_recording_model_can_not_write_where_the_capture_cannot_see(): void
     {
-        $file = ParsedFile::fromPath(base_path(self::FIXTURES.'/Recording/RecordingWriter.php'));
+        $found = self::validatorFindings(ModelWriteScan::class, [self::FIXTURES.'/Recording/RecordingWriter.php']);
         $writes = [];
 
-        foreach (ModelWriteScan::of($file)[0]['methods'] as $method) {
+        foreach (array_merge([], ...array_values($found))[0]['methods'] as $method) {
             foreach ($method['writes'] as $write) {
                 $writes[] = [$write['line'], $method['name']];
             }

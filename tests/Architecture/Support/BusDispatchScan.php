@@ -39,7 +39,7 @@ final readonly class BusDispatchScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'bus-dispatch-3';
+        return 'bus-dispatch:1';
     }
 
     public function collect(ParsedFile $file): array
@@ -99,7 +99,7 @@ final readonly class BusDispatchScan extends ArchitectureValidator
      * Whether the node sends something itself: event(), Event::dispatch or Bus::dispatch, or dispatch on a property
      * that holds a dispatcher.
      */
-    private static function isDispatch(Node $node): bool
+    public static function isDispatch(Node $node): bool
     {
         if ($node instanceof FuncCall) {
             return $node->name instanceof Name && $node->name->toString() === 'event';

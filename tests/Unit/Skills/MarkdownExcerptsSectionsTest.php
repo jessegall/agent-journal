@@ -73,13 +73,15 @@ final class MarkdownExcerptsSectionsTest extends TestCase
 
         $sections = $this->sections('Shell');
 
+        $actual = array_map(fn (SkillSection $section) => $section->key, $sections);
         $this->assertSame(
             ['purpose', 'running-commands', 'reading-output'],
-            array_map(fn (SkillSection $section) => $section->key, $sections),
+            $actual,
         );
+        $headings = array_map(fn (SkillSection $section) => $section->heading, $sections);
         $this->assertSame(
             ['Purpose', self::RUNNING, self::READING],
-            array_map(fn (SkillSection $section) => $section->heading, $sections),
+            $headings,
         );
         $this->assertSame(self::PURPOSE_TEXT, $sections[0]->content);
         $this->assertSame('Run.', $sections[1]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner()));
@@ -97,9 +99,10 @@ final class MarkdownExcerptsSectionsTest extends TestCase
 
         TEXT);
 
+        $actual = array_map(fn (SkillSection $section) => $section->key, $this->sections('Shell'));
         $this->assertSame(
             ['running-commands'],
-            array_map(fn (SkillSection $section) => $section->key, $this->sections('Shell')),
+            $actual,
         );
     }
 
@@ -132,9 +135,10 @@ final class MarkdownExcerptsSectionsTest extends TestCase
         $sections = $this->sections('Shell');
 
         $this->assertSame(['failure', 'done'], array_map(fn (SkillSection $section) => $section->key, $sections));
+        $haystack = $sections[0]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner());
         $this->assertStringContainsString(
             self::RETRY_TEXT,
-            $sections[0]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner()),
+            $haystack,
         );
         $codeBlockSection = $sections[0]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner());
 

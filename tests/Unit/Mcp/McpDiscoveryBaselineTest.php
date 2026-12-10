@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 /**
  * Runtime ownership of controllers and MCP discovery: while packages move from src/Mcp to src/Mcp/Tools and
- * src/Mcp/Resources, the MCP server offers exactly the tool names and resource addresses of the layout baseline.
+ * src/Mcp/Resources, the MCP server offers exactly the tool names and resource addresses of its fixture.
  */
 final class McpDiscoveryBaselineTest extends TestCase
 {
@@ -49,8 +49,10 @@ final class McpDiscoveryBaselineTest extends TestCase
      */
     private static function baseline(string $name): array
     {
+        $json = (string) file_get_contents(base_path("tests/Fixtures/McpDiscovery/{$name}.json"));
+
         return json_decode(
-            (string) file_get_contents(base_path("tools/refactoring/layout/baseline/{$name}.json")),
+            $json,
             true,
             flags: JSON_THROW_ON_ERROR,
         );

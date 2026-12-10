@@ -77,9 +77,10 @@ final class NgrokGatewayTest extends SharingTestCase
 
         $this->assertSame(self::ORIGIN, $endpoint->publicOrigin);
 
+        $haystack = (string) file_get_contents($this->folder.'/config/ngrok.yml');
         $this->assertStringContainsString(
             self::AUTH_TOKEN_LINE,
-            (string) file_get_contents($this->folder.'/config/ngrok.yml'),
+            $haystack,
         );
 
         $this->assertStringContainsString(
@@ -115,10 +116,11 @@ final class NgrokGatewayTest extends SharingTestCase
 
         unlink($this->folder.'/secrets/ngrok-authtoken');
 
+        $actual = $this->gateway()->setupValidation($this->operation('http://docs.example.org')->configuration)->problems;
         $this->assertSame([
             NgrokGateway::NO_FIXED_ADDRESS,
             NgrokGateway::NO_AUTHTOKEN,
-        ], $this->gateway()->setupValidation($this->operation('http://docs.example.org')->configuration)->problems);
+        ], $actual);
     }
 
     /**

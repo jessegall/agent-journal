@@ -40,9 +40,10 @@ final class HideLeftInboxNotificationsTest extends TestCase
         $this->postQuestionAs('Builder');
         $owner = $this->journal->actorCalled('Owner');
 
+        $inboxId = $this->journal->sharedInboxOf('Owner', 'Planner')->id;
         $hidden = $this->journal->asSystem(new HideLeftInboxNotificationsCommand(
             $owner,
-            $this->journal->sharedInboxOf('Owner', 'Planner')->id,
+            $inboxId,
         ),
             self::TRUSTED_ENTRY,
         )->get();

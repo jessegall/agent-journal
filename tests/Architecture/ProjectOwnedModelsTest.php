@@ -15,7 +15,9 @@ use App\Sessions\Models\SessionProject;
 use Domain\Documents\Models\LibraryEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ProjectModelList;
+use Tests\Architecture\Validators\ProjectScopeUseValidator;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -88,7 +90,7 @@ final class ProjectOwnedModelsTest extends TestCase
     public function test_the_project_scope_is_lifted_only_by_the_traits_named_reads(): void
     {
         $this->assertNoResults(
-            $this->filesMatching('/withoutGlobalScope\(\s*ProjectScope::class\s*\)/', self::SCOPE_LIFTERS),
+            $this->filesUsing(ProjectScopeUseValidator::LIFT, self::SCOPE_LIFTERS),
             self::LIFT_ADVICE,
         );
     }
@@ -96,29 +98,33 @@ final class ProjectOwnedModelsTest extends TestCase
     public function test_only_the_listed_callers_read_across_projects(): void
     {
         $this->assertNoResults(
-            $this->filesMatching('/->acrossProjects\(\)/', array_keys(self::ACROSS_PROJECTS_CALLERS)),
+            $this->filesUsing(ProjectScopeUseValidator::ACROSS, array_keys(self::ACROSS_PROJECTS_CALLERS)),
             self::ACROSS_ADVICE,
         );
     }
 
     /**
-     * The application and domain files, by their path from the project root, whose text matches, except those allowed
+     * The application and domain files, by their path from the project root, that make the use, except those allowed
      * and the generated scope traits, which only name a model's scopes.
      *
      * @param  list<string>  $allowed
      * @return list<string>
      */
-    private function filesMatching(string $pattern, array $allowed): array
+    private function filesUsing(string $use, array $allowed): array
     {
+        $uses = ArchitectureTester::findingsByFile(
+            ProjectScopeUseValidator::class,
+            [app_path(), ...DomainFileReader::domainCode()],
+        );
         $found = [];
 
-        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
+        foreach ($uses as $file => $made) {
             $path = substr($file, strlen(base_path()) + 1);
 
             $isGeneratedScopes = str_ends_with($path, 'ResolverScopes.php');
             $isAllowed = $isGeneratedScopes || in_array($path, $allowed, true);
 
-            if (! $isAllowed && preg_match($pattern, (string) file_get_contents($file)) === 1) {
+            if (! $isAllowed && in_array($use, $made, true)) {
                 $found[] = $path;
             }
         }

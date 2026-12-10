@@ -117,11 +117,6 @@ parameters:
     level: 7
 
 services:
-    # In a command handler a yield answers the child command's declared result, and null for any other part.
-    -
-        class: Tests\Architecture\PhpStan\HandlerYieldType
-        tags:
-            - phpstan.broker.expressionTypeResolverExtension
     # A ThrowingCall's next call answers a closure that throws, not the exception its @mixin names.
     -
         class: Tests\Architecture\PhpStan\ThrowingCallMethodExtension

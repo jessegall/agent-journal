@@ -83,8 +83,9 @@ abstract class McpToolEntryTestCase extends TestCase
 
         $reply = $this->journal->mcpTool($hidden, $this->toolName(), $call->arguments);
 
+        $condition = $reply->json('error') !== null || $reply->json('result.isError') === true;
         $this->assertTrue(
-            $reply->json('error') !== null || $reply->json('result.isError') === true,
+            $condition,
             "{$this->toolName()} answered a start of {$profile->value}, which does not see it.",
         );
         $this->journal->assertNothingDispatched();

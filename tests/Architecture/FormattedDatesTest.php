@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\FormattedDateScan;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\FormattedDatesValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -18,12 +19,31 @@ final class FormattedDatesTest extends TestCase
     {
         $this->assertSame(
             ['tests/Fixtures/FormattedDates/DatedValue.php:24'],
-            FormattedDateScan::in([base_path('tests/Fixtures/FormattedDates')]),
+            self::locationsIn([base_path('tests/Fixtures/FormattedDates')]),
         );
     }
 
     public function test_no_value_of_the_project_is_built_with_a_formatted_date(): void
     {
-        $this->assertNoResults(FormattedDateScan::in([app_path(), ...DomainFileReader::domainCode()]));
+        $found = self::locationsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+        $this->assertNoResults($found, ArchitectureTester::messageOf(FormattedDatesValidator::class));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function locationsIn(array $folders): array
+    {
+        $found = [];
+
+        foreach (ArchitectureTester::findingsInFolders(FormattedDatesValidator::class, $folders) as $locations) {
+            array_push($found, ...$locations);
+        }
+
+        sort($found);
+
+        return $found;
     }
 }

@@ -113,17 +113,19 @@ final class AssignPlanWorkTest extends TestCase
 
         $assignmentRecord = AssignmentRecord::query()->get();
 
-        $this->assertEqualsCanonicalizing([
+        $expected = [
             [Plan::linkType(), $this->plan->id],
             [Phase::linkType(), $this->working->id],
             [Phase::linkType(), $this->empty->id],
             ['tasks.task', $this->open->id],
-        ], $assignmentRecord->map(
+        ];
+        $actual = $assignmentRecord->map(
             fn (AssignmentRecord $record) => [
                 $record->record_type,
                 $record->record_id,
             ],
-        )->all());
+        )->all();
+        $this->assertEqualsCanonicalizing($expected, $actual);
     }
 
     public function test_a_task_that_vanished_from_a_phase_aborts_the_cascade(): void

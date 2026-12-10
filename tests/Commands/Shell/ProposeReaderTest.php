@@ -93,10 +93,12 @@ final class ProposeReaderTest extends TestCase
      */
     private function proposeReader(int $declarationRevision, array $definition): string
     {
+        $readerDefinition = ReaderDefinition::from($definition);
+
         return $this->journal->runAsStart($this->start, new ProposeReaderCommand(
             $this->request->id,
             declarationRevision: $declarationRevision,
-            definition: ReaderDefinition::from($definition),
+            definition: $readerDefinition,
         ))->get()->id;
     }
 

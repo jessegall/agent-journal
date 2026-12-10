@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\ModelThrowValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model throws only inside a method named assert<What>, which its other methods call.
- * tools/refactoring/model-throws.php lists every throw in a model method of another name.
+ * ModelThrowValidator lists every throw in a model method of another name.
  */
 #[TimeLimit(seconds: 15, reason: 'A cold scan cache parses every model file.')]
 final class ModelThrowsTest extends TestCase
@@ -31,6 +32,6 @@ final class ModelThrowsTest extends TestCase
 
     private function validateOutput(string ...$paths): string
     {
-        return self::toolFaults('model-throws.php', 'modelThrowFaultsIn', ...$paths);
+        return self::validatorFaults(ModelThrowValidator::class, ...$paths);
     }
 }

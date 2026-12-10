@@ -212,7 +212,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $this->journal->actAs('Owner');
         $owner = ActorReference::of($this->journal->ownerUser());
         $command = new RenameAccountCommand(strtolower((string) Str::ulid()), 'Writing')->withDispatcher($owner);
-        $call = CommandCall::of($command, CommandOwner::CORE, false, null)->passedThrough(LogCommand::class);
+        $call = CommandCall::of($command, CommandOwner::CORE, false)->passedThrough(LogCommand::class);
         $this->app->make(CommandEnd::class)->finish($call, fn () => null);
 
         $this->assertThrows(

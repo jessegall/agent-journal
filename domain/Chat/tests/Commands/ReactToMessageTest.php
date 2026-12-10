@@ -32,9 +32,10 @@ final class ReactToMessageTest extends TestCase
         $this->journal->owner()->agent('Planner');
         $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner');
 
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner');
         $this->message = $this->journal->postMessage(
             'Planner',
-            $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner'),
+            $inbox,
             'The build is green.',
         );
     }

@@ -6,9 +6,11 @@ namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
+use App\Agents\Dtos\RunningToolChange;
 use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\HookReply;
+use PhpOption\Option;
 
 /**
  * A hook call with its final answer and the stack it found.
@@ -49,11 +51,13 @@ final readonly class WalkedCall
     }
 
     /**
-     * Records the tool call this hook starts or finishes, with the decision its answer shows the agent.
+     * What the hook does to the agent's running tool call, by the decision its answer shows the agent.
+     *
+     * @return Option<RunningToolChange>
      */
-    public function recordTool(): void
+    public function runningToolChange(): Option
     {
-        $this->call->recordTool($this->reply->shownDecision());
+        return $this->call->input->runningToolChange($this->reply->shownDecision());
     }
 
     public function repliedBy(HookReply $reply): self

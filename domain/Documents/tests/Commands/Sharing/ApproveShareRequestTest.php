@@ -157,10 +157,11 @@ final class ApproveShareRequestTest extends SharingTestCase
             ShareGatewayOperation::query()->sole()->type,
         );
 
+        $condition = ShareAudit::query()->get()->contains(
+            fn (ShareAudit $audit) => $audit->type === ShareAuditType::Approved,
+        );
         $this->assertTrue(
-            ShareAudit::query()->get()->contains(
-                fn (ShareAudit $audit) => $audit->type === ShareAuditType::Approved,
-            ),
+            $condition,
         );
 
         $this->assertSame(

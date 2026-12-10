@@ -4,15 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Bus\ListenerOwnership;
-use App\Domains\DomainRegistry;
-use App\States\Contracts\Events\Event;
-use App\Support\Bootstrap\CoreListenerFolderList;
-use App\Support\ProjectCode;
-use App\Support\Reflection\CatalogueReflectorFactory;
-use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Architecture\Support\EventGroupValidator;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\EventGroupValidator;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
@@ -21,7 +15,6 @@ use Tests\Fixtures\EventGroups\Membership\Events\MembershipEvent;
 use Tests\Fixtures\EventGroups\Membership\Events\RecordAddedWithoutBase;
 use Tests\Fixtures\EventGroups\Membership\Events\WrongBaseAttached;
 use Tests\Fixtures\EventGroups\Membership\Listeners\RecordEvent;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -33,23 +26,9 @@ final class EventGroupTest extends TestCase
 {
     public function test_the_events_of_the_project_form_their_groups(): void
     {
-        $ownership = new ListenerOwnership(
-            $this->app->make(DomainRegistry::class),
-            CoreListenerFolderList::all(),
-            new CatalogueReflectorFactory(),
-            app_path(),
-        );
-        $domainFolders = array_values(array_filter(
-            array_map(fn (string $code) => "{$code}/Events", DomainFileReader::domainCode()),
-            is_dir(...),
-        ));
-        $groups = new EventGroupValidator($ownership->eventClasses(), $domainFolders, self::groupsIn([app_path(), ...DomainFileReader::domainCode()]));
+        $faults = ArchitectureTester::findingsOf(EventGroupValidator::class);
 
-        $this->assertNoResults($groups->baseFaults());
-        $this->assertNoResults($groups->domainBaseFaults());
-        $this->assertNoResults($groups->emptyGroupFaults());
-        $this->assertNoResults($groups->stemFaults());
-        $this->assertNoResults($groups->sharedPropertyFaults());
+        $this->assertNoResults($faults, ArchitectureTester::messageOf(EventGroupValidator::class));
         $this->assertNoResults(EventGroupValidator::wiringFaults(self::wiring()));
     }
 
@@ -57,20 +36,24 @@ final class EventGroupTest extends TestCase
     {
         $root = base_path('tests/Fixtures/EventGroups');
         $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
-        $events = array_merge(...array_map(fn (string $folder) => ProjectCode::in($folder, Event::class), $folders));
-        $groups = new EventGroupValidator($events, $folders, self::groupsIn([$root]));
+        $groups = new EventGroupValidator($folders, $folders);
+        $facts = ArchitectureTester::findingsByFile($groups, [$root]);
+        $events = $groups->eventsIn($facts);
+        $contracts = $groups->groupsIn($facts);
 
-        $this->assertSame(
-            [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class],
-            self::named($groups->baseFaults(), $events),
-        );
-        $this->assertCount(2, $groups->domainBaseFaults());
-        $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults(), [LonelyGroup::class]));
-        $this->assertSame([GroupMemberAdded::class], self::named($groups->stemFaults(), [GroupMemberAdded::class]));
-        $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults()));
+        $actual = self::named($groups->baseFaults($events), $events);
+        $expected = [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class];
+        sort($actual);
+        sort($expected);
+        $this->assertSame($expected, $actual);
+        $this->assertCount(2, $groups->domainBaseFaults($facts));
+        $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults($events, $contracts), [LonelyGroup::class]));
+        $this->assertSame([GroupMemberAdded::class], self::named($groups->stemFaults($events, $contracts), [GroupMemberAdded::class]));
+        $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults($events, $contracts)));
+        $named = self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]);
         $this->assertSame(
             [ForeignRecordRecorded::class],
-            self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]),
+            $named,
         );
     }
 
@@ -95,36 +78,6 @@ final class EventGroupTest extends TestCase
     private static function wholeName(string $class): string
     {
         return '/'.preg_quote($class, '/').'(?![\\w\\\\])/';
-    }
-
-    /**
-     * Every interface in a Contracts folder under the roots that extends Event.
-     *
-     * @param  list<string>  $roots
-     * @return list<class-string>
-     */
-    private static function groupsIn(array $roots): array
-    {
-        $groups = [];
-
-        foreach (DomainFileReader::in($roots) as $file) {
-            $source = (string) file_get_contents($file);
-            $isContract = str_contains($file, '/Contracts/');
-
-            if (! $isContract
-                || preg_match('/^namespace ([^;]+);/m', $source, $namespace) !== 1
-                || preg_match('/^interface (\w+)/m', $source, $name) !== 1) {
-                continue;
-            }
-
-            $interface = "{$namespace[1]}\\{$name[1]}";
-
-            if (Reflector::exists($interface) && Reflector::of($interface)->isSubclassOf(Event::class)) {
-                $groups[] = $interface;
-            }
-        }
-
-        return $groups;
     }
 
     /**

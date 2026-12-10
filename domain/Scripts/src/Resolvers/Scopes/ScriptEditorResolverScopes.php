@@ -368,4 +368,154 @@ trait ScriptEditorResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }
+
+    public function editingScript(string $source, string $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $source, string $owner) => $query->editingScript($source, $owner), $source, $owner));
+    }
+
+    public function dueScriptEditor(CarbonImmutable $now, int $limit): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now, int $limit) => $query->dueScriptEditor($now, $limit), $now, $limit));
+    }
+
+    public function ofProfile(string $profile): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $profile) => $query->ofProfile($profile), $profile));
+    }
+
+    public function unretiredOnIdPage(IdListPage $page): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, IdListPage $page) => $query->unretiredOnIdPage($page), $page));
+    }
+
+    public function unretired(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->unretired()));
+    }
+
+    public function byName(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byName()));
+    }
+
+    public function inSelection(ProjectSelection $selection): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ProjectSelection $selection) => $query->inSelection($selection), $selection));
+    }
+
+    public function activeMemberOfInbox(string $inboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->activeMemberOfInbox($inboxId), $inboxId));
+    }
+
+    public function childrenOf(array|string ...$parentIds): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$parentIds) => $query->childrenOf($parentIds), $parentIds));
+    }
+
+    public function listedChildrenOf(string $agentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->listedChildrenOf($agentId), $agentId));
+    }
+
+    public function subagentListOf(string $agentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->subagentListOf($agentId), $agentId));
+    }
+
+    public function notDeleted(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->notDeleted()));
+    }
+
+    public function notSubagents(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->notSubagents()));
+    }
+
+    public function withListItemRelations(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->withListItemRelations()));
+    }
+
+    public function lastWorkedFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->lastWorkedFirst()));
+    }
+
+    public function workingIn(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->workingIn($projectId), $projectId));
+    }
+
+    public function projectRemovalBatch(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->projectRemovalBatch($projectId), $projectId));
+    }
+
+    public function outsideProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->outsideProject($projectId), $projectId));
+    }
+
+    public function listedWithProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->listedWithProject($projectId), $projectId));
+    }
+
+    public function assignedListingIn(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->assignedListingIn($projectId), $projectId));
+    }
+
+    public function otherListingOutside(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->otherListingOutside($projectId), $projectId));
+    }
+
+    public function holdingDefaultInbox(string $inboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->holdingDefaultInbox($inboxId), $inboxId));
+    }
+
+    public function defaultInboxIds(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds()));
+    }
+
+    public function byCreatedAt(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byCreatedAt()));
+    }
+
+    public function oldestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function newestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+    }
+
+    public function createdBefore(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+    }
+
+    public function createdAfter(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+    }
+
+    public function withId(array|string ...$ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
 }

@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 /**
  * Finds the texts a user reads in the browser code: a .vue template's text and label-like attributes, and the strings a
- * script gives to label-like keys. tools/refactoring/list-texts.php reviews them, and PageTextsTest keeps them out of
+ * script gives to label-like keys. ScreenTextValidator and php tools/refactor accept-screen-texts reviews them, and PageTextsTest keeps them out of
  * pages and layouts.
  */
 final class FrontendTextScan

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\DataExitRule;
+use Tests\Architecture\Validators\DataExitValidator;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
 use Tests\Fixtures\DataExits\Data\OrderRecord;
@@ -16,8 +18,8 @@ use Tests\Fixtures\DataExits\Data\RefundRecord;
 use Tests\Fixtures\DataExits\Data\ReturnNote;
 use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\DataBases;
 
 /**
  * A Spatie value class extends the base its values need: a Resource stands for a model and only goes out,
@@ -27,8 +29,6 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class DataExitsTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/DataExits';
-
-    private const string FIX = 'Switch, rename and move them with php tools/refactoring/data-bases.php --apply';
 
     public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void
     {
@@ -44,13 +44,32 @@ final class DataExitsTest extends TestCase
             DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'),
             DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
             DataExitRule::namedData(SummaryData::class),
-        ], DataExitRule::wrongBaseIn([base_path(self::FIXTURE)]));
+        ], self::fixtureFindings());
+    }
+
+    public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
+    {
+        $found = self::findingsAfterTool(new DataBases(), DataExitValidator::class, [self::FIXTURE]);
+
+        $this->assertSame([], $found);
     }
 
     public function test_every_value_class_of_the_project_extends_the_base_its_values_need(): void
     {
-        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+        $found = ArchitectureTester::findingsOf(DataExitValidator::class);
 
-        $this->assertNoResults(DataExitRule::wrongBaseIn($folders), self::FIX);
+        $this->assertNoResults($found, ArchitectureTester::messageOf(DataExitValidator::class));
+    }
+
+    /**
+     * What the rule finds in the fixture classes together.
+     *
+     * @return list<string>
+     */
+    private static function fixtureFindings(): array
+    {
+        $facts = ArchitectureTester::findingsByFile(DataExitValidator::class, [base_path(self::FIXTURE)]);
+
+        return new DataExitValidator()->validate($facts);
     }
 }

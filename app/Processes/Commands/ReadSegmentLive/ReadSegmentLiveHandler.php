@@ -4,35 +4,31 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadSegmentLive;
 
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Concerns\AdvancesLiveReaders;
+use App\Processes\Commands\AdvanceLiveReader\AdvanceLiveReaderCommand;
 use App\Processes\Data\LiveSegmentInterpretation;
 use App\Processes\Models\SegmentRun;
-use App\Processes\RunUpdateThrottle;
-use App\Processes\StoredOutput;
-use App\Shell\ActiveRuleSet;
-use App\Shell\ShellRuleRegistry;
-use Psr\Log\LoggerInterface;
+use Generator;
 
+#[Atomic]
+
+/**
+ * Reads the caller's own segment on with its live reader and answers what it reads so far.
+ */
 final readonly class ReadSegmentLiveHandler implements CommandHandler
 {
-    use AdvancesLiveReaders;
+    use InteractsWithBus;
 
-    public function __construct(
-        private ShellRuleRegistry $startupRules,
-        private ActiveRuleSet $activeRules,
-        private AgentTextRenderer $texts,
-        private StoredOutput $output,
-        private RunUpdateThrottle $updateThrottle,
-        private LoggerInterface $log,
-    ) {}
-
-    public function handle(ReadSegmentLiveCommand $command): LiveSegmentInterpretation
+    /**
+     * @return Generator<int, AdvanceLiveReaderCommand, mixed, LiveSegmentInterpretation>
+     */
+    public function handle(ReadSegmentLiveCommand $command): Generator
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-        $text = $this->readLive($segment);
+        $advance = new AdvanceLiveReaderCommand($segment->process_run_id, $segment->id);
 
-        return new LiveSegmentInterpretation($text);
+        return yield from $this->childResult($advance);
     }
 }

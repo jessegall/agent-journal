@@ -15,8 +15,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class ValueConstructorsTest extends TestCase
 {
-    private const string ADVICE = 'Move it onto its value class as a named constructor, such as PlanProgress::ofTasks($progress); '
-        .'php tools/refactoring/value-constructors.php lists them.';
+    private const string ADVICE = 'Move it onto its value class as a named constructor, such as PlanProgress::ofTasks($progress).';
 
     #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]
     public function test_no_class_builds_a_value_class_outside_it(): void

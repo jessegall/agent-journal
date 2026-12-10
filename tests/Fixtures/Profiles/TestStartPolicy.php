@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Profiles;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudget;
 use App\Sessions\Data\ProfileBase;
-use App\Sessions\Data\ProfileProvenance;
+use App\Sessions\Data\ProfileOrigin;
 use App\Sessions\Data\ProfileStartPolicy;
 use App\Sessions\Enums\PolicyOriginType;
 use App\Sessions\Data\ExecutionPolicy;
@@ -25,7 +25,7 @@ final class TestStartPolicy
         $image = Container::getInstance()->make(AgentImage::class);
         $mode = $type->executionMode;
         $reference = $mode === ExecutionModeType::RequiredContainer ? $image->reference : null;
-        $provenance = ProfileProvenance::from([
+        $origin = ProfileOrigin::from([
             'configuration_digest' => hash('sha256', "test defaults of {$type->key}"),
             'origins' => array_map(fn (string $field) => [
                 'field' => $field,
@@ -33,12 +33,14 @@ final class TestStartPolicy
             ], ['preferredDriver', 'access', 'stopConditions', 'execution']),
         ]);
 
+        $access = $type->defaultAccess();
+        $stopConditions = StopConditionList::of($type->defaultStopConditions());
         return new ProfileStartPolicy(
             null,
-            $type->defaultAccess(),
-            StopConditionList::of($type->defaultStopConditions()),
+            $access,
+            $stopConditions,
             new ExecutionPolicy($mode, $reference, ExecutionBudget::defaults(), []),
-            $provenance,
+            $origin,
         );
     }
 }

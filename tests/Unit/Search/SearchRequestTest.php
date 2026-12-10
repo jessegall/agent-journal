@@ -162,8 +162,10 @@ final class SearchRequestTest extends TestCase
         $plans = SearchSource::make('plan', 'Plans', Icon::Plan, OpenSearchAccess::class, $this->countingProvider());
         $declarations['Plans'] = [$plans];
 
+        $search = SearchSourceRegistry::publishing($declarations);
+
         return new SearchSourceCatalogue(
-            SearchSourceRegistry::publishing($declarations),
+            $search,
             new SwitchedOffDomainSource(),
             new NamedReadGrant(['tasks_read', 'logs_read']),
             new Container(),

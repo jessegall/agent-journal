@@ -4,29 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use DeclaredName;
-use NameVocabulary;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Architecture\Support\ToolFileScan;
+use Tests\Architecture\Support\DeclaredName;
+use Tests\Architecture\Support\NameGrammar;
+use Tests\Architecture\Support\NameVocabulary;
+use Tests\Architecture\Support\ProjectNames;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every name of the project, in PHP, the frontend, the shell scripts and the file names, follows the
- * naming rules of tools/refactoring/name-grammar.php and tools/refactoring/naming/forbidden-words.txt. Nothing is written
+ * naming rules of NameGrammar and tools/refactoring/naming/forbidden-words.txt. Nothing is written
  * down as approved: the scan judges each name as it finds it, and reads again only the names of the files that changed.
  */
 final class NamesFollowTheRulesTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
 
-    private const string FIX = 'Rename them all in one run with php tools/refactoring/rename.php --map=<word>:<new word>,..., then '
+    private const string FIX = 'Rename them all in one run with php tools/refactor rename --map=<word>:<new word>,..., then '
         .'again with --apply:';
 
     private const string FORBIDDEN_WORDS = 'tools/refactoring/naming/forbidden-words.txt';
 
     private const string VOCABULARY = 'storage/names/vocabulary.json';
-
-    private const string TOOL = 'project-names.php';
 
     /**
      * The folders whose frontend files the frontend lister reads, from the project's root.
@@ -74,8 +73,7 @@ final class NamesFollowTheRulesTest extends TestCase
     #[TimeLimit(seconds: 30, reason: 'The first data set reads the names of the project, whose words the fixture is judged by.')]
     public function test_the_scan_finds_each_type_of_fault(string $fault): void
     {
-        ToolFileScan::load(self::TOOL);
-        $fixtureNames = projectNames([self::FIXTURE]);
+        $fixtureNames = ProjectNames::projectNames([self::FIXTURE]);
         $faults = implode("\n", self::faultsOf($fixtureNames));
         $pattern = '/'.str_replace('%s', '[^)]*', preg_quote($fault, '/')).'/';
 
@@ -100,9 +98,7 @@ final class NamesFollowTheRulesTest extends TestCase
      */
     private static function projectNames(): array
     {
-        ToolFileScan::load(self::TOOL);
-
-        return self::$projectNames ??= projectNames(PROJECT_FOLDERS, self::FRONTEND_ROOTS);
+        return self::$projectNames ??= ProjectNames::projectNames(ProjectNames::PROJECT_FOLDERS, self::FRONTEND_ROOTS);
     }
 
     /**
@@ -113,7 +109,7 @@ final class NamesFollowTheRulesTest extends TestCase
      */
     public static function faultsOf(array $names): array
     {
-        return nameFaults($names, self::vocabulary(), base_path(self::FORBIDDEN_WORDS));
+        return NameGrammar::nameFaults($names, self::vocabulary(), base_path(self::FORBIDDEN_WORDS));
     }
 
     private static function vocabulary(): NameVocabulary

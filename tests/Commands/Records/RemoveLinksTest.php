@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Records;
+
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\RemoveLinks\RemoveLinksCommand;
+use App\Records\Dtos\RecordPair;
+use App\Records\Models\Link;
+use App\Support\Data\RecordIdentity;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The links named are removed; a link already gone is passed over.
+ */
+#[TestsCommand(RemoveLinksCommand::class)]
+final class RemoveLinksTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_named_links_are_removed(): void
+    {
+        $owner = $this->journal->owner();
+        $first = RecordIdentity::of($owner->agent('Reader')->agentCalled('Reader'));
+        $second = RecordIdentity::of($owner->agent('Writer')->agentCalled('Writer'));
+        $this->journal->asOwner(new LinkRecordsCommand(new RecordPair($first, $second)));
+        $linkId = Link::query()->sole()->id;
+
+        $this->journal->asSystem(new RemoveLinksCommand([$linkId, '01jr0nmissinglink00000000a']));
+
+        $this->assertSame(0, Link::query()->count());
+    }
+}

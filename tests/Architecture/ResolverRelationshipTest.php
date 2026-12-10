@@ -11,6 +11,7 @@ use Tests\Architecture\Support\ResolverRelationshipScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 
 final class ResolverRelationshipTest extends TestCase
 {
@@ -39,12 +40,21 @@ final class ResolverRelationshipTest extends TestCase
         $this->assertSame($written, ResolverRelationshipLayout::loaded($formatted));
     }
 
+    public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
+    {
+        $fixture = 'tests/Fixtures/ResolverRelationships';
+
+        $found = self::findingsAfterTool(new ResolverConstructors(), ResolverRelationshipScan::class, [$fixture]);
+
+        $this->assertSame([], $found);
+    }
+
     #[TimeLimit(seconds: 60, reason: 'Reads every resolver consumer through the scan cache.')]
     public function test_a_resolver_loads_the_single_relationships_its_consumer_reads(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $found = ArchitectureTester::findingsInFolders(ResolverRelationshipScan::class, $folders);
 
-        $this->assertNoResults(array_filter($found), 'Run php tools/refactoring/resolver-constructors.php --apply.');
+        $this->assertNoResults(array_filter($found), 'Run php tools/refactor resolver-constructors --apply.');
     }
 }

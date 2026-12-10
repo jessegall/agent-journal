@@ -147,9 +147,11 @@ final class SearchStatesTest extends TestCase
 
     private static function owner(string $agentId, string $projectKey = 'all'): SearchOwner
     {
+        $actor = ActorReference::forAgent($agentId);
+
         return new SearchOwner(
             'session',
-            ActorReference::forAgent($agentId),
+            $actor,
             $projectKey,
             'search',
             SearchSurface::AgentTool,

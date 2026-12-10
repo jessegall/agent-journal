@@ -47,15 +47,17 @@ final class SetSettingTest extends TestCase
 
     public function test_a_yes_or_no_setting_changes_once(): void
     {
+        $change = $this->runCommand($this->commands->boolean($this->reviews->notifyOwner, false, 0));
         $this->assertChange(
             SettingsOutcome::Changed,
             1,
-            $this->runCommand($this->commands->boolean($this->reviews->notifyOwner, false, 0)),
+            $change,
         );
+        $runCommand = $this->runCommand($this->commands->boolean($this->reviews->notifyOwner, false, 1));
         $this->assertChange(
             SettingsOutcome::Unchanged,
             1,
-            $this->runCommand($this->commands->boolean($this->reviews->notifyOwner, false, 1)),
+            $runCommand,
         );
 
         $this->assertFalse($this->reviewGroup()->boolean($this->reviews->notifyOwner));
@@ -63,15 +65,17 @@ final class SetSettingTest extends TestCase
 
     public function test_a_decimal_setting_changes_once(): void
     {
+        $change = $this->runCommand($this->commands->decimal($this->reviews->weight, Decimal::parse('0.75'), 0));
         $this->assertChange(
             SettingsOutcome::Changed,
             1,
-            $this->runCommand($this->commands->decimal($this->reviews->weight, Decimal::parse('0.75'), 0)),
+            $change,
         );
+        $runCommand = $this->runCommand($this->commands->decimal($this->reviews->weight, Decimal::parse('0.75'), 1));
         $this->assertChange(
             SettingsOutcome::Unchanged,
             1,
-            $this->runCommand($this->commands->decimal($this->reviews->weight, Decimal::parse('0.75'), 1)),
+            $runCommand,
         );
 
         $this->assertTrue($this->reviewGroup()->decimal($this->reviews->weight)->isEqualTo(Decimal::parse('0.75')));
@@ -97,16 +101,18 @@ final class SetSettingTest extends TestCase
 
     public function test_a_text_setting_changes_once(): void
     {
+        $change = $this->runCommand($this->commands->string($this->reviews->title, self::TITLE, 0));
         $this->assertChange(
             SettingsOutcome::Changed,
             1,
-            $this->runCommand($this->commands->string($this->reviews->title, self::TITLE, 0)),
+            $change,
         );
 
+        $runCommand = $this->runCommand($this->commands->string($this->reviews->title, self::TITLE, 1));
         $this->assertChange(
             SettingsOutcome::Unchanged,
             1,
-            $this->runCommand($this->commands->string($this->reviews->title, self::TITLE, 1)),
+            $runCommand,
         );
 
         $this->assertSame(self::TITLE, $this->settings()->string($this->reviews->title));
@@ -114,15 +120,17 @@ final class SetSettingTest extends TestCase
 
     public function test_a_numbered_choice_changes_once(): void
     {
+        $change = $this->runCommand($this->commands->integerChoice($this->reviews->priority, 1, 0));
         $this->assertChange(
             SettingsOutcome::Changed,
             1,
-            $this->runCommand($this->commands->integerChoice($this->reviews->priority, 1, 0)),
+            $change,
         );
+        $runCommand = $this->runCommand($this->commands->integerChoice($this->reviews->priority, 1, 1));
         $this->assertChange(
             SettingsOutcome::Unchanged,
             1,
-            $this->runCommand($this->commands->integerChoice($this->reviews->priority, 1, 1)),
+            $runCommand,
         );
 
         $this->assertSame(1, $this->settings()->choice($this->reviews->priority));
@@ -130,15 +138,17 @@ final class SetSettingTest extends TestCase
 
     public function test_a_named_choice_changes_once(): void
     {
+        $change = $this->runCommand($this->commands->stringChoice($this->reviews->summaryStyle, 'long', 0));
         $this->assertChange(
             SettingsOutcome::Changed,
             1,
-            $this->runCommand($this->commands->stringChoice($this->reviews->summaryStyle, 'long', 0)),
+            $change,
         );
+        $runCommand = $this->runCommand($this->commands->stringChoice($this->reviews->summaryStyle, 'long', 1));
         $this->assertChange(
             SettingsOutcome::Unchanged,
             1,
-            $this->runCommand($this->commands->stringChoice($this->reviews->summaryStyle, 'long', 1)),
+            $runCommand,
         );
 
         $this->assertSame('long', $this->reviewGroup()->choice($this->reviews->summaryStyle));
@@ -154,24 +164,27 @@ final class SetSettingTest extends TestCase
 
         $before = $this->storedText();
 
+        $change = $this->runCommand($this->commands->reset($this->reviews->retryLimit, 1));
         $this->assertChange(
             SettingsOutcome::Changed,
             2,
-            $this->runCommand($this->commands->reset($this->reviews->retryLimit, 1)),
+            $change,
         );
 
+        $expected = str_replace('{"key":"retry_limit","value":"not a number"},', '', $before);
         $this->assertSame(
-            str_replace('{"key":"retry_limit","value":"not a number"},', '', $before),
+            $expected,
             $this->storedText(),
         );
     }
 
     public function test_resetting_a_setting_without_an_override_changes_nothing(): void
     {
+        $change = $this->runCommand($this->commands->reset($this->reviews->title, 0));
         $this->assertChange(
             SettingsOutcome::Unchanged,
             0,
-            $this->runCommand($this->commands->reset($this->reviews->title, 0)),
+            $change,
         );
     }
 

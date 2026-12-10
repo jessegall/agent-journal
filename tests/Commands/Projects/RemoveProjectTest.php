@@ -63,12 +63,13 @@ final class RemoveProjectTest extends TestCase
     public function test_an_agent_working_in_the_project_refuses_its_removal(): void
     {
         $writer = $this->journal->agentCalled('Writer');
-        $this->journal->pushState('Writer', $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
+        $state = $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             $this->folder->project_id,
             '/projects/orchard',
             0,
-        )));
+        ));
+        $this->journal->pushState('Writer', $state);
 
         $this->expectException(ProjectInUse::class);
 

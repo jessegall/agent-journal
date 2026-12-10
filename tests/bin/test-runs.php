@@ -244,7 +244,7 @@ function filterOf(array $options): string|null
  *
  * @param  list<string>  $paths
  */
-function testCount(string $root, array $paths, string|null $filter): int
+function testCount(string $root, array $paths, string|null $filter = null): int
 {
     $count = 0;
 
@@ -293,8 +293,10 @@ function testServer(string $root): PDO
 {
     $settings = Dotenv\Dotenv::parse((string) file_get_contents("{$root}/.env"));
 
+    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres', $settings['DB_HOST'], $settings['DB_PORT']);
+
     return new PDO(
-        sprintf('pgsql:host=%s;port=%s;dbname=postgres', $settings['DB_HOST'], $settings['DB_PORT']),
+        $dsn,
         $settings['DB_USERNAME'],
         $settings['DB_PASSWORD'],
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],

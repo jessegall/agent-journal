@@ -116,7 +116,7 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
         return null;
     }
 
-    private static function isDefault(Expr|null $value): bool
+    private static function isDefault(Expr|null $value = null): bool
     {
         return match (true) {
             $value instanceof Expr\Array_ => $value->items === [],

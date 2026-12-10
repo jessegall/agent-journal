@@ -13,9 +13,9 @@ use App\States\AgentState;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
+use App\States\Engine\StatePush;
 use App\States\Frames\Frame;
 use App\States\HookReply;
-use App\States\Mutations\StatePush;
 use App\States\StackAccess;
 use Closure;
 use PHPUnit\Framework\Assert;
@@ -108,12 +108,14 @@ trait PushesStates
 
     private function stateHandle(StateStack $stack, AgentState $state): StateHandle
     {
+        $frameId = $stack->onlyFrameOf($state)->id;
+
         return new StateHandle(
             $this->app,
             $this->requests,
             $stack,
             $state,
-            $stack->onlyFrameOf($state)->id,
+            $frameId,
             self::testDriver(),
         );
     }

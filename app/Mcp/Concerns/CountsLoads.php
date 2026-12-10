@@ -24,7 +24,7 @@ trait CountsLoads
         $eventsAreOff = static::getEventDispatcher() === null || static::getEventDispatcher() instanceof NullDispatcher;
 
         if ($eventsAreOff) {
-            ReadMeter::ofCurrentScope()->recordModel(static::class);
+            ReadMeter::ofCurrentScope()->recordModel();
         }
 
         return $model;

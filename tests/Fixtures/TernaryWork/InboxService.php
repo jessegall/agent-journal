@@ -11,6 +11,11 @@ final class InboxService
 {
     public int $size = 0;
 
+    public function labelInline(bool $isShown, string $title): string
+    {
+        return $isShown ? str_pad($title, 10) : '';
+    }
+
     public function targetInline(int|null $number): string|null
     {
         $target = $number === null
@@ -18,11 +23,6 @@ final class InboxService
             : $this->messageAt($number, 'inbox');
 
         return $target;
-    }
-
-    public function labelInline(bool $isShown, string $title): string
-    {
-        return $isShown ? str_pad($title, 10) : '';
     }
 
     public function sizePlain(InboxService|null $service): int

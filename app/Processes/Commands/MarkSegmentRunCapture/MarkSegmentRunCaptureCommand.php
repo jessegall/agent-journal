@@ -9,7 +9,8 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\ProcessCommand;
 
 /**
- * Marks what one segment run captured. Only VerifyRestoredOutput, RecordShippedSample run it.
+ * Marks what one segment run captured. Only finishing a segment, verifying restored output and cleaning process output
+ * run it.
  *
  * @extends ProcessCommand<null>
  */

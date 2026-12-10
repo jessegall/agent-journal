@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\AddressQueryReadScan;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\AddressQueryReadValidator;
 
 /**
  * A page never decides what it shows from a query value: a chosen project, tab or record is its own route path, and
@@ -16,7 +17,7 @@ final class AddressQuerySelectionTest extends TestCase
 
     public function test_no_frontend_code_reads_a_selection_from_the_address_query(): void
     {
-        $this->assertNoResults(new AddressQueryReadScan(base_path())->findings(), self::HOW_TO_FIX);
+        $this->assertNoResults(ArchitectureTester::findingsOf(AddressQueryReadValidator::class), self::HOW_TO_FIX);
     }
 
     public function test_query_reads_are_found_outside_the_list_query_module(): void
@@ -26,7 +27,19 @@ final class AddressQuerySelectionTest extends TestCase
                 'domain/Notes/resources/js/NoteTab.vue:3',
                 'resources/js/composables/useSelectedNote.ts:3',
             ],
-            new AddressQueryReadScan(base_path('tests/Fixtures/AddressQueryReads'))->findings(),
+            self::fixtureFindings(),
         );
+    }
+
+    /**
+     * The `path:line` of each query read in the frontend of the fixture folder.
+     *
+     * @return list<string>
+     */
+    private static function fixtureFindings(): array
+    {
+        $validator = new AddressQueryReadValidator(base_path('tests/Fixtures/AddressQueryReads'));
+
+        return $validator->validate(ArchitectureTester::findingsByFile($validator, $validator->paths()));
     }
 }

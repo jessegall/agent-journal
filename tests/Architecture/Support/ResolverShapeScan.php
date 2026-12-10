@@ -38,7 +38,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type ThrownRead array{fact: 'thrown', class: string, line: int, method: string, name: string}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
  * @phpstan-type NamedClassScope array{fact: 'namedClassScope', class: string, line: int, scope: string, path: string, models: list<string>}
- * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
+ * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>, returns: list<string>}
  *
  * @extends ArchitectureValidator<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|NamedClassScope|DeclaredMethod>
  */
@@ -165,7 +165,7 @@ final readonly class ResolverShapeScan extends ArchitectureValidator
     /**
      * The path a built scope is given as its first argument, empty when it reads its usual path.
      */
-    private static function pathOf(Expr|null $value): string
+    private static function pathOf(Expr|null $value = null): string
     {
         $first = $value instanceof Expr\New_ ? ($value->args[0] ?? null) : null;
         $path = $first instanceof Arg ? $first->value : null;
@@ -176,7 +176,7 @@ final readonly class ResolverShapeScan extends ArchitectureValidator
     /**
      * The class a scope expression builds or names, or Resolver::CONSTANT for a resolver scope constant.
      */
-    private static function scopeNameOf(Expr|null $value): string
+    private static function scopeNameOf(Expr|null $value = null): string
     {
         return match (true) {
             $value instanceof Expr\New_ && $value->class instanceof Name => $value->class->toString(),
@@ -273,7 +273,7 @@ final readonly class ResolverShapeScan extends ArchitectureValidator
             $parameters[] = ['name' => self::parameterName($parameter), 'types' => self::typeNames($parameter->type)];
         }
 
-        return ['fact' => 'method', 'class' => $class, 'line' => $method->getStartLine(), 'name' => $method->name->toString(), 'isPublic' => $method->isPublic(), 'isStatic' => $method->isStatic(), 'parameters' => $parameters];
+        return ['fact' => 'method', 'class' => $class, 'line' => $method->getStartLine(), 'name' => $method->name->toString(), 'isPublic' => $method->isPublic(), 'isStatic' => $method->isStatic(), 'parameters' => $parameters, 'returns' => self::typeNames($method->returnType)];
     }
 
     /**
@@ -380,7 +380,7 @@ final readonly class ResolverShapeScan extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private static function typeNames(Node|null $type): array
+    private static function typeNames(Node|null $type = null): array
     {
         if ($type === null) {
             return [];

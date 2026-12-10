@@ -82,9 +82,10 @@ final class OpenDocumentTest extends TestCase
 
         $this->assertSame($opened->token, $again->token);
 
+        $actual = array_map(fn (string $line) => explode(' ', $line, 2), $opened->outline);
         $this->assertSame(
             [['1', 'Goal'], ['2', 'Steps'], ['3', 'Risks']],
-            array_map(fn (string $line) => explode(' ', $line, 2), $opened->outline),
+            $actual,
         );
     }
 

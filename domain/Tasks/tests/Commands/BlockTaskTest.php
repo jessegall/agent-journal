@@ -99,21 +99,22 @@ final class BlockTaskTest extends TestCase
 
         $history = Task::query()->findOrFail($task->id)->historyPage(null, 10);
 
+        $actual = array_map(
+            fn (TaskTransition $entry) => [
+                $entry->runNumber,
+                $entry->fromStatus,
+                $entry->toStatus,
+                $entry->text,
+            ],
+            $history->entries,
+        );
         $this->assertSame(
             [
                 [2, TaskStatus::Blocked, TaskStatus::Started, null],
                 [1, TaskStatus::Started, TaskStatus::Blocked, $reason],
                 [1, TaskStatus::Open, TaskStatus::Started, null],
             ],
-            array_map(
-                fn (TaskTransition $entry) => [
-                    $entry->runNumber,
-                    $entry->fromStatus,
-                    $entry->toStatus,
-                    $entry->text,
-                ],
-                $history->entries,
-            ),
+            $actual,
         );
 
         $this->assertSame([3, 2, 1], array_map(fn (TaskTransition $entry) => $entry->sequence, $history->entries));

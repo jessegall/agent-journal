@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Sharing\Concerns\RendersRefusal;
-use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\CodedRefusalValidator;
 use Tests\Fixtures\Architecture\Refusals\UncodedRefusal;
-use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every refusal a route renders carries a refusal code, so a caller can act on it without
@@ -18,49 +16,13 @@ final class CodedRefusalTest extends TestCase
 {
     public function test_every_rendered_refusal_carries_a_code(): void
     {
-        $this->assertNoResults(self::uncodedAmong(self::declaredClasses()));
+        $this->assertNoResults(ArchitectureTester::findingsOf(CodedRefusalValidator::class));
     }
 
     public function test_a_refusal_without_a_code_is_found(): void
     {
-        $this->assertSame([UncodedRefusal::class], self::uncodedAmong([UncodedRefusal::class]));
-    }
+        $found = self::validatorFindings(CodedRefusalValidator::class, ['tests/Fixtures/Architecture/Refusals']);
 
-    /**
-     * Every class declared in app and the domains' code.
-     *
-     * @return list<string>
-     */
-    private static function declaredClasses(): array
-    {
-        $classes = [];
-
-        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
-            $source = (string) file_get_contents($file);
-            $namespace = preg_match('/^namespace ([^;]+);/m', $source, $namespaceMatch) === 1;
-            $name = preg_match('/^(?:final |abstract )?(?:readonly )?class (\w+)/m', $source, $nameMatch) === 1;
-
-            if ($namespace && $name) {
-                $classes[] = $namespaceMatch[1].'\\'.$nameMatch[1];
-            }
-        }
-
-        return $classes;
-    }
-
-    /**
-     * @param  list<string>  $classes
-     * @return list<string>
-     */
-    private static function uncodedAmong(array $classes): array
-    {
-        return array_values(array_filter($classes, fn (string $class) => Reflector::find($class)
-            ->filter(fn (Reflector $type) => $type->isClass())
-            ->filter(fn (Reflector $type) => array_any(
-                $type->traits(),
-                fn (Reflector $trait) => $trait->name() === RendersRefusal::class,
-            ))
-            ->filter(fn (Reflector $type) => ! $type->isSubclassOf(CodedRefusal::class))
-            ->isDefined()));
+        $this->assertSame([UncodedRefusal::class], array_merge([], ...array_values($found)));
     }
 }

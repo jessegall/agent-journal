@@ -26,9 +26,11 @@ final class TestJournalRequestsTest extends TestCase
 
         $this->assertThrows(fn () => $this->journal->actAs('Nobody'), FixtureRefused::class);
 
+        $expected = $this->journal->actorCalled('Ada');
+        $actual = $this->app->make(CurrentActor::class)->actor();
         $this->assertEquals(
-            $this->journal->actorCalled('Ada'),
-            $this->app->make(CurrentActor::class)->actor(),
+            $expected,
+            $actual,
         );
     }
 
@@ -37,9 +39,11 @@ final class TestJournalRequestsTest extends TestCase
         $this->journal->owner()->agent('Ada')->actAs('Ada')->actAs('Owner');
 
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make('auth')->guard()->id());
+        $expected = $this->journal->actorCalled('Owner');
+        $actual = $this->app->make(CurrentActor::class)->actor();
         $this->assertEquals(
-            $this->journal->actorCalled('Owner'),
-            $this->app->make(CurrentActor::class)->actor(),
+            $expected,
+            $actual,
         );
     }
 }

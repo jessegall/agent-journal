@@ -104,9 +104,10 @@ trait RefreshHookDatabase
     protected function tablesHoldingRecords(): array
     {
         $connection = $this->app->make(DatabaseManager::class)->connection();
+        $select = $connection->select("select tablename from pg_tables where schemaname = current_schema() and tablename <> 'migrations'");
         $tables = array_map(
             fn (object $table) => (string) $table->tablename,
-            $connection->select("select tablename from pg_tables where schemaname = current_schema() and tablename <> 'migrations'"),
+            $select,
         );
         $validations = array_map(fn (string $table) => "select '{$table}' as name where exists (select 1 from \"{$table}\")", $tables);
 

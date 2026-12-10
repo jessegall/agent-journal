@@ -20,7 +20,7 @@ final readonly class TestSignIn implements PastedSignIn
 
     public function card(): SignInCard
     {
-        return new SignInCard('Test login', 'Paste the test login.', 'Nothing is billed.', null);
+        return new SignInCard('Test login', 'Paste the test login.', 'Nothing is billed.');
     }
 
     public function loginFilesOf(string $secret): array

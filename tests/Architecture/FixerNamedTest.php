@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TextMentionScan;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tools\Refactoring\PHP\Support\RefactorTools;
 
 /**
  * A refactoring tool that fixes what an architecture test finds names that test in its doc comment, and the test names
@@ -18,7 +19,7 @@ final class FixerNamedTest extends TestCase
 
     private const string TESTS = 'tests/Architecture';
 
-    private const string FIX = 'Name the tool in the test\'s failure message, as "php tools/refactoring/<tool>.php":';
+    private const string FIX = 'Name the tool in the test\'s failure message, as "php tools/refactor <tool>":';
 
     private const string FIXTURES = 'tests/Fixtures/FixerNames';
 
@@ -26,7 +27,7 @@ final class FixerNamedTest extends TestCase
     {
         $findings = self::findingsIn(self::FIXTURES.'/tools', self::FIXTURES.'/tests');
 
-        $this->assertSame([self::findingOf('NotesNamedTest', 'tidy-notes')], $findings);
+        $this->assertSame([self::findingOf('NotesNamedTest', self::TOOLS.'/tidy-notes.php')], $findings);
     }
 
     public function test_every_test_a_fixer_names_names_the_fixer(): void
@@ -45,10 +46,10 @@ final class FixerNamedTest extends TestCase
     {
         $findings = [];
 
-        foreach (self::namedTestsByTool($tools, $tests) as $tool => $named) {
+        foreach (self::namedTestsByTool($tools, $tests) as $command => $named) {
             foreach ($named as $test) {
-                if (! self::mentions("{$tests}/{$test}.php", self::TOOLS."/{$tool}.php")) {
-                    $findings[] = self::findingOf($test, $tool);
+                if (! self::mentions("{$tests}/{$test}.php", $command)) {
+                    $findings[] = self::findingOf($test, $command);
                 }
             }
         }
@@ -57,14 +58,18 @@ final class FixerNamedTest extends TestCase
     }
 
     /**
-     * Each tool with the architecture tests its doc comment names, by the tool's file name.
+     * Each tool with the architecture tests its doc comment names, by the command that runs it: a script by its path, a
+     * refactor tool in Tools by `tools/refactor <name>`.
      *
      * @return array<string, list<string>>
      */
     private static function namedTestsByTool(string $tools, string $tests): array
     {
         $named = [];
-        $files = DomainFileReader::pathsMatching(base_path("{$tools}/*.php"));
+        $files = [
+            ...DomainFileReader::pathsMatching(base_path("{$tools}/*.php")),
+            ...DomainFileReader::pathsMatching(base_path("{$tools}/PHP/Tools/*.php")),
+        ];
 
         foreach (ArchitectureTester::findingsByFile(TextMentionScan::class, $files) as $path => $texts) {
             $comments = array_filter($texts, static fn (string $text) => str_starts_with($text, '/**'));
@@ -72,7 +77,7 @@ final class FixerNamedTest extends TestCase
             $existing = array_filter(array_unique($found[1]), fn (string $test) => is_file(base_path("{$tests}/{$test}.php")));
 
             if ($existing !== []) {
-                $named[basename($path, '.php')] = array_values($existing);
+                $named[self::commandOf($path)] = array_values($existing);
             }
         }
 
@@ -87,8 +92,23 @@ final class FixerNamedTest extends TestCase
         return str_contains($all, $command);
     }
 
-    private static function findingOf(string $test, string $tool): string
+    /**
+     * How the tool in the file is run: `tools/refactor <name>` for a refactor tool, its path for a script.
+     */
+    private static function commandOf(string $path): string
     {
-        return "{$test} does not name tools/refactoring/{$tool}.php";
+        $class = 'Tools\\Refactoring\\PHP\\Tools\\'.basename($path, '.php');
+        $name = array_search($class, RefactorTools::ALL, true);
+
+        if (is_string($name)) {
+            return "tools/refactor {$name}";
+        }
+
+        return self::TOOLS.'/'.basename($path);
+    }
+
+    private static function findingOf(string $test, string $command): string
+    {
+        return "{$test} does not name {$command}";
     }
 }

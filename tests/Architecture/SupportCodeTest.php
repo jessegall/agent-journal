@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\SupportCodeFaultScan;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\SupportCodeValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -21,13 +21,13 @@ final class SupportCodeTest extends TestCase
 
     public function test_subject_specific_code_is_refused_and_general_code_passes(): void
     {
-        $faults = SupportCodeFaultScan::in(
-            base_path(self::FIXTURE.'/Support'),
+        $validator = new SupportCodeValidator(
+            self::FIXTURE.'/Support',
             self::FIXTURE_NAMESPACE.'\\Support',
-            [base_path(self::FIXTURE)],
             [self::FIXTURE_NAMESPACE],
         );
-        $named = array_map(fn (string $fault) => explode(':', $fault)[0], $faults);
+        $facts = ArchitectureTester::findingsByFile($validator, [base_path(self::FIXTURE)]);
+        $named = array_map(fn (string $fault) => explode(':', $fault)[0], $validator->validate($facts));
 
         $this->assertSame([
             self::FIXTURE_NAMESPACE.'\\Support\\Concerns\\FormatsInvoices',
@@ -40,12 +40,7 @@ final class SupportCodeTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_support_holds_only_reusable_code(): void
     {
-        $faults = SupportCodeFaultScan::in(
-            app_path('Support'),
-            'App\\Support',
-            [app_path(), ...DomainFileReader::domainCode()],
-            ['App', 'Domain'],
-        );
+        $faults = ArchitectureTester::findingsOf(SupportCodeValidator::class);
 
         $this->assertNoResults($faults, implode("\n", $faults));
     }

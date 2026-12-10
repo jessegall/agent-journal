@@ -10,11 +10,12 @@ use Tests\Architecture\Support\ResolverConstructorScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 
 /**
  * The constructor of a class that injects model resolvers lists them first, under a Resolvers divider, each with its attributes on one
  * line, a short name and its doc type, and its other dependencies under a Dependencies divider.
- * php tools/refactoring/resolver-constructors.php --apply writes it so.
+ * php tools/refactor resolver-constructors --apply writes it so.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
 final class ResolverConstructorTest extends TestCase
@@ -54,13 +55,20 @@ final class ResolverConstructorTest extends TestCase
         $this->assertMatchesRegularExpression('/NoteRecordResolver\s\$record,/', $formatted);
     }
 
+    public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
+    {
+        $found = self::findingsAfterTool(new ResolverConstructors(), ResolverConstructorScan::class, [self::FIXTURES]);
+
+        $this->assertSame([], $found);
+    }
+
     public function test_every_constructor_that_injects_resolvers_is_formatted(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $found = ArchitectureTester::findingsInFolders(ResolverConstructorScan::class, $folders);
         $files = array_map(self::relativeOf(...), array_keys(array_filter($found)));
 
-        $this->assertNoResults($files, 'Run php tools/refactoring/resolver-constructors.php --apply.');
+        $this->assertNoResults($files, 'Run php tools/refactor resolver-constructors --apply.');
     }
 
     private static function relativeOf(string $path): string

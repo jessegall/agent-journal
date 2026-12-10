@@ -146,7 +146,9 @@ final class ScriptEditorBinding extends JournalModel implements EditorBinding
     public function remove(CarbonImmutable $now): void
     {
         $this->removed_at = $now;
-        $this->stop($now);
+        $this->stopped_at = $now;
+        $this->clearSave();
+        $this->saveChange();
 
         $editor = $this->owningActor();
 

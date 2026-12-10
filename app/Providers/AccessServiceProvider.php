@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\AccessConfiguration;
-use App\Access\Actions\CreateNewUser;
-use App\Access\Actions\ResetUserPassword;
 use App\Access\AdmittedAudience;
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\GrantRegistry;
@@ -198,8 +196,6 @@ class AccessServiceProvider extends ServiceProvider
      */
     private function configureActions(): void
     {
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::createUsersUsing(CreateNewUser::class);
         Passkeys::usePasskeyModel(Passkey::class);
     }
 

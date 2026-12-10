@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ClearTaskFocus;
 
-use App\States\Concerns\MovesAgentFocus;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Concerns\MovesAgentFocus;
 use Domain\Tasks\Contracts\TaskTargetHandler;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;

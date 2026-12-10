@@ -12,6 +12,6 @@ Load the `plain-english` skill (`.claude/skills/plain-english/SKILL.md`) before 
 2. Does the codebase have a settled word for something that does the same job? Reuse its noun and method name (`Validator` with `validate()`).
 3. Is there a common programming term for it? Use it (`Pipeline`, `Middleware`, `Scope`, `Lock`).
 4. Does one ordinary noun say what it is, or one ordinary verb what it does? Use it.
-5. None of the above: write one plain sentence saying what the thing is, build the name from its nouns and verbs, and run `php tools/refactoring/name-faults.php` on it.
+5. None of the above: write one plain sentence saying what the thing is, build the name from its nouns and verbs, and run `NamesFollowTheRulesTest` on it.
 
 Then check the word is free (one word, one meaning) and read the call aloud: when a reader new to the code cannot tell what it does and what comes back, the name is wrong. When the codebase disagrees with itself, use the word the surrounding code uses and tell the user where the conflict is.

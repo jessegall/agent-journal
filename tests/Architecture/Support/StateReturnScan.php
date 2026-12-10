@@ -168,7 +168,7 @@ final readonly class StateReturnScan extends ArchitectureValidator
         return count($yields) === 1 && count($topLevel) === 1 && $returns === [];
     }
 
-    private static function isBoolean(Node|null $given): bool
+    private static function isBoolean(Node|null $given = null): bool
     {
         return $given instanceof Expr\ConstFetch
             && in_array(strtolower($given->name->toString()), ['true', 'false'], true);
@@ -193,10 +193,11 @@ final readonly class StateReturnScan extends ArchitectureValidator
 
             foreach ($node->getSubNodeNames() as $subName) {
                 $sub = $node->{$subName};
-                array_push($methodNodes, ...self::selfNodes(array_values(array_filter(
+                $selfNodes = self::selfNodes(array_values(array_filter(
                     is_array($sub) ? $sub : [$sub],
                     fn (mixed $child) => $child instanceof Node,
-                ))));
+                )));
+                array_push($methodNodes, ...$selfNodes);
             }
         }
 

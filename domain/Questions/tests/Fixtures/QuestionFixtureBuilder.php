@@ -41,11 +41,13 @@ final class QuestionFixtureBuilder
         $this->aliases->claim($name);
         $sender = $this->journal->actorCalled($asker);
 
+        $owner = TestProjectFactory::ownerOf($this->journal->userOrAgentCalled($asker));
+        $actorCalled = $this->journal->actorCalled($target);
         $question = Question::create(
-            TestProjectFactory::ownerOf($this->journal->userOrAgentCalled($asker)),
+            $owner,
             $inbox->id,
             $sender,
-            $this->journal->actorCalled($target),
+            $actorCalled,
             $prompt,
             $type,
             $options,

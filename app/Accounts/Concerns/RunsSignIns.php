@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts\Concerns;
 
+use App\Accounts\Dtos\SignInStep;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
-use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
@@ -72,7 +72,7 @@ trait RunsSignIns
      *
      * @throws SignInRefused
      */
-    public function submitSignIn(SignInAttempt $attempt, #[SensitiveParameter] string $reply): void
+    public function submitSignIn(SignInAttempt $attempt, #[SensitiveParameter] string $reply): SignInStep
     {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
@@ -84,42 +84,41 @@ trait RunsSignIns
 
         if ($this->isPastedSignIn($protocol)) {
             $this->logins->stage($attempt->id, $protocol->loginFilesOf($reply));
-            $this->publish($attempt);
 
-            return;
+            return SignInStep::published();
         }
 
         $this->files->write($this->replyFolder($attempt)->child('code'), $reply, Permission::Shared);
+
+        return SignInStep::done();
     }
 
     /**
      * Ends a sign-in the user gave up, and its container with it.
      */
-    public function cancelSignIn(SignInAttempt $attempt): void
+    public function cancelSignIn(): SignInStep
     {
-        $this->end($attempt, SignInStatus::Cancelled, 'The sign-in was cancelled.');
+        return SignInStep::ended(SignInStatus::Cancelled, 'The sign-in was cancelled.');
     }
 
     /**
      * Looks at a sign-in once: starts its login, shows its challenge, and ends it when its login exited or its time
-     * ran out; answers whether it still needs watching.
+     * ran out; answers what is left to do.
      */
-    public function watchSignIn(SignInAttempt $attempt, string|null $startedContainer = null): bool
+    public function watchSignIn(SignInAttempt $attempt, string|null $startedContainer = null): SignInStep
     {
         if (! $attempt->isLive()) {
-            return false;
+            return SignInStep::done();
         }
 
         if ($attempt->hasExpired(CarbonImmutable::now())) {
-            $this->end($attempt, SignInStatus::Expired, 'The sign-in took too long.');
-
-            return false;
+            return SignInStep::ended(SignInStatus::Expired, 'The sign-in took too long.');
         }
 
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
         if (! $this->isContainerSignIn($protocol)) {
-            return false;
+            return SignInStep::done();
         }
 
         $containerId = $attempt->container_id;
@@ -129,7 +128,7 @@ trait RunsSignIns
                 $attempt->runIn($startedContainer);
             }
 
-            return true;
+            return SignInStep::watching();
         }
 
         return $this->watchContainer($attempt, $protocol, $containerId);
@@ -139,7 +138,7 @@ trait RunsSignIns
      * A login that exited cleanly and left the driver's login file signs the account in; anything else ends the
      * sign-in with the login's last words.
      */
-    private function finish(SignInAttempt $attempt, bool $isClean, string $output): void
+    private function finish(SignInAttempt $attempt, bool $isClean, string $output): SignInStep
     {
         $driver = $this->drivers->containerDriver($attempt->driver);
         $login = $this->configFolder($attempt)->child(basename($driver->credentialsFile()));
@@ -147,39 +146,12 @@ trait RunsSignIns
         $hasNoCleanLogin = ! $isClean || ! $this->files->exists($login);
 
         if ($hasNoCleanLogin) {
-            $this->end($attempt, SignInStatus::Failed, $this->lastLineOf($output));
-
-            return;
+            return SignInStep::ended(SignInStatus::Failed, $this->lastLineOf($output));
         }
 
         $this->logins->stage($attempt->id, [$login->name() => $this->files->read($login)]);
-        $this->publish($attempt);
-    }
 
-    private function publish(SignInAttempt $attempt): void
-    {
-        $account = $this->accountFor($attempt);
-        $account->publishLogin($attempt->method, $attempt->id);
-        $attempt->complete($account->id);
-    }
-
-    private function end(SignInAttempt $attempt, SignInStatus $status, string $reason): void
-    {
-        $attempt->end($status, $reason);
-    }
-
-    /**
-     * The saved account a sign-in again is for, signed in by its method now; or a new account named after the method.
-     */
-    private function accountFor(SignInAttempt $attempt): Account
-    {
-        if ($attempt->account_id !== null) {
-            return AccountResolver::one($attempt->account_id)->locked()->resolve();
-        }
-
-        $label = $attempt->method->accountNameFor($this->drivers->containerDriver($attempt->driver)->label());
-
-        return Account::create($attempt->driver, $label, $attempt->method);
+        return SignInStep::published();
     }
 
     /**
@@ -211,7 +183,7 @@ trait RunsSignIns
         return mb_substr((string) (end($lines) ?: 'The sign-in ended without signing in.'), 0, 500);
     }
 
-    private function watchContainer(SignInAttempt $attempt, ContainerSignIn $protocol, string $containerId): bool
+    private function watchContainer(SignInAttempt $attempt, ContainerSignIn $protocol, string $containerId): SignInStep
     {
         $output = $this->docker->outputOf($containerId);
         $challenge = $protocol->challengeFrom($output);
@@ -225,12 +197,10 @@ trait RunsSignIns
         if ($exitCode === null) {
             $attempt->touch();
 
-            return true;
+            return SignInStep::watching();
         }
 
-        $this->finish($attempt, $exitCode === 0, $output);
-
-        return false;
+        return $this->finish($attempt, $exitCode === 0, $output);
     }
 
     /**

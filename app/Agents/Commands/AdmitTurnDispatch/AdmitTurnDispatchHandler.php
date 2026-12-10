@@ -9,6 +9,8 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Sessions\Commands\FinishTurnDispatch\FinishTurnDispatchCommand;
+use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
@@ -16,11 +18,8 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use Carbon\CarbonImmutable;
 use Generator;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 #[Atomic]
 
@@ -50,7 +49,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, PrepareAgentTurnCommand, TurnAdmission, bool>
+     * @return Generator<int, PrepareAgentTurnCommand|FinishTurnDispatchCommand|WaitTurnDispatchUntilCommand, TurnAdmission, bool>
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
@@ -61,56 +60,43 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
         }
 
         $dispatch = $found->get();
-        $settled = $this->resultWithoutPreparing($dispatch);
+        $turn = Option::fromValue($dispatch->turn);
 
-        if ($settled->isDefined()) {
-            return $settled->get();
+        if ($this->hasReservedTurn($turn)) {
+            return true;
+        }
+
+        if ($this->needsNoTurnRequest($turn, $dispatch)) {
+            yield new FinishTurnDispatchCommand($dispatch->id);
+
+            return false;
         }
 
         $admission = yield from $this->childResult(new PrepareAgentTurnCommand($dispatch->request));
 
-        return $this->applyAdmission($dispatch, $admission);
-    }
-
-    /**
-     * The result the dispatch has without preparing its turn: a reserved turn stands, and a started turn or a dispatch
-     * with no request finishes it; none when its turn is still to prepare.
-     *
-     * @return Option<bool>
-     */
-    private function resultWithoutPreparing(TurnDispatch $dispatch): Option
-    {
-        $turn = Option::fromValue($dispatch->turn);
-        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
-
-        if ($reserved->isDefined()) {
-            return Some::create(true);
-        }
-
-        if ($this->needsNoTurnRequest($turn, $dispatch)) {
-            $dispatch->finish();
-
-            return Some::create(false);
-        }
-
-        return None::create();
-    }
-
-    private function applyAdmission(TurnDispatch $dispatch, TurnAdmission $admission): bool
-    {
         if ($admission === TurnAdmission::Busy) {
-            $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEHIND_LIVE_TURN));
+            yield new WaitTurnDispatchUntilCommand($dispatch->id, self::SECONDS_BEHIND_LIVE_TURN);
 
             return false;
         }
 
         if ($admission === TurnAdmission::Closed) {
-            $dispatch->finish();
+            yield new FinishTurnDispatchCommand($dispatch->id);
 
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * Whether the dispatch already reserved its turn, which stands.
+     *
+     * @param  Option<SessionTurn>  $turn
+     */
+    private function hasReservedTurn(Option $turn): bool
+    {
+        return $turn->filter(static fn (SessionTurn $started) => $started->isReserved())->isDefined();
     }
 
     /**

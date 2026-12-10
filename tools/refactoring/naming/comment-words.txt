@@ -1,5 +1,5 @@
 # What no comment may say, one rule to a line: its kind, a tab, a pattern matched case-blind on whole words, a tab,
-# then why; a pattern starting with ^ matches only at the start of a sentence. comment-faults.php refuses a comment
+# then why; a pattern starting with ^ matches only at the start of a sentence. CommentValidator refuses a comment
 # that holds one, and the words of forbidden-words.txt (all but verb: lines) too. A pattern is added only when it can
 # mean nothing but history or narration: a comment says what its code is for, in the present tense.
 history	previously	a comment says what the code is, not what it was

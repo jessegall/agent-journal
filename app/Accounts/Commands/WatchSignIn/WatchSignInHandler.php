@@ -6,8 +6,11 @@ namespace App\Accounts\Commands\WatchSignIn;
 
 use App\Accounts\AccountLoginService;
 use App\Accounts\AgentUserService;
+use App\Accounts\Commands\EndSignIn\EndSignInCommand;
+use App\Accounts\Commands\PublishSignIn\PublishSignInCommand;
 use App\Accounts\Concerns\RunsSignIns;
 use App\Accounts\Models\SignInAttempt;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Docker\Contracts\DockerService as Docker;
@@ -17,7 +20,10 @@ use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 use Illuminate\Container\Attributes\Config;
+
+#[Atomic]
 
 final readonly class WatchSignInHandler implements CommandHandler
 {
@@ -47,8 +53,20 @@ final readonly class WatchSignInHandler implements CommandHandler
 
     ) {}
 
-    public function handle(WatchSignInCommand $command): bool
+    /**
+     * @return Generator<int, EndSignInCommand|PublishSignInCommand, mixed, bool>
+     */
+    public function handle(WatchSignInCommand $command): Generator
     {
-        return $this->watchSignIn($this->attempt->resolve(), $command->containerId);
+        $attempt = $this->attempt->resolve();
+
+        $step = $this->watchSignIn($attempt, $command->containerId);
+        $child = $step->commandFor($attempt->id);
+
+        if ($child->isDefined()) {
+            yield $child->get();
+        }
+
+        return $step->isWatching;
     }
 }

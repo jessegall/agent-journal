@@ -10,7 +10,8 @@ use App\Messages\Models\Message;
 use App\Records\MorphAliasMap;
 use Domain\Tasks\Models\TaskRun;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Symfony\Component\Process\Process;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\HandWrittenLinkTypeValidator;
 
 /**
  * A model's link type is its morph alias, worked out from its namespace and never written by hand: the application
@@ -18,9 +19,6 @@ use Symfony\Component\Process\Process;
  */
 final class MorphAliasesTest extends TestCase
 {
-    /** What naming a core model's link type by hand looks like: a constant or a registration in a provider. */
-    private const string HAND_WRITTEN = 'const string LINK_TYPE|\$links->register\(|Relation::morphMap\(\[';
-
     public function test_an_alias_names_the_namespace_of_its_model(): void
     {
         $this->assertSame('core.messages.message', Message::linkType());
@@ -50,9 +48,9 @@ final class MorphAliasesTest extends TestCase
 
     public function test_no_core_model_names_its_link_type_by_hand(): void
     {
-        $search = new Process(['grep', '-rnE', '--exclude-dir=tests', self::HAND_WRITTEN, 'app', 'domain'], base_path());
-        $search->run();
-
-        $this->assertNoResults(trim($search->getOutput()), 'Let MorphAliases give the link type: ');
+        $this->assertNoResults(
+            ArchitectureTester::findingsOf(HandWrittenLinkTypeValidator::class),
+            ArchitectureTester::messageOf(HandWrittenLinkTypeValidator::class),
+        );
     }
 }

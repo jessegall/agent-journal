@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\OldCodeWordsValidator;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Version 6 is the new version: no name holds the words this test lists, and no comment calls code old or kept until a
@@ -12,39 +14,9 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final class OldCodeWordsTest extends TestCase
 {
-    private const string NAME_START = '(?<![a-zA-Z0-9_\x80-\xff])';
-
-    private const string NAME_END = '(?![a-zA-Z0-9_\x80-\xff])';
-
-    private const string OLD_NAME = '~'.self::NAME_START.'(?:(?:Legacy|Old|Deprecated|legacy|deprecated)[A-Z_]|(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)'.self::NAME_END.')|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|'.self::NAME_END.')~';
-
-    private const string OLD_COMMENT = '/\b(?:legacy|deprecated|the old (?:parser|code|way|version)|kept for now|until the cutover|stays until a cutover)\b/i';
-
-    /**
-     * Files that name another program's older protocol in its own words, each with the program it describes.
-     */
-    private const array OTHER_PROGRAMS = [
-        'app/Mcp/Support/Frame.php' => 'an MCP client that still sends the initialize of an earlier MCP protocol',
-        'app/Agents/Drivers/Codex/CodexSkills.php' => "Codex's own earlier skills folder",
-        'app/Shell/Rules/BuiltIn/PackageShellRuleSet.php' => "npm's --legacy-peer-deps flag",
-    ];
-
     public function test_no_name_or_comment_marks_code_as_old(): void
     {
-        $found = [];
-
-        $root = base_path().'/';
-
-        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
-            $relative = substr($file, strlen($root));
-
-            if (! array_key_exists($relative, self::OTHER_PROGRAMS)) {
-                array_push($found, ...array_map(
-                    fn (int $line) => "{$relative}:{$line}",
-                    self::oldMarksIn((string) file_get_contents($file)),
-                ));
-            }
-        }
+        $found = ArchitectureTester::findingsOf(OldCodeWordsValidator::class);
 
         $this->assertNoResults($found);
     }
@@ -70,26 +42,9 @@ final class OldCodeWordsTest extends TestCase
      */
     private static function oldMarksIn(string $source): array
     {
-        if (preg_match(self::OLD_NAME, $source) === 0 && preg_match(self::OLD_COMMENT, $source) === 0) {
-            return [];
-        }
+        $file = ParsedFile::fromCode(base_path('snippet.php'), $source);
+        $faults = new OldCodeWordsValidator()->collect($file);
 
-        $lines = [];
-
-        foreach (token_get_all($source) as $token) {
-            if (! is_array($token)) {
-                continue;
-            }
-
-            $isOldName = $token[0] === T_STRING && preg_match(self::OLD_NAME, $token[1]) === 1;
-            $isOldComment = in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)
-                && preg_match(self::OLD_COMMENT, $token[1]) === 1;
-
-            if ($isOldName || $isOldComment) {
-                $lines[] = $token[2];
-            }
-        }
-
-        return array_values(array_unique($lines));
+        return array_map(fn (string $fault) => (int) explode("\t", $fault)[0], $faults);
     }
 }

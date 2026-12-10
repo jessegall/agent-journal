@@ -87,7 +87,7 @@ final class HookInputCatalogue
         return [
             'session start' => new SessionStarted(
                 $hook,
-                new SessionStartDetail('vendor-1', ContextStartType::Start, null),
+                new SessionStartDetail('vendor-1', ContextStartType::Start),
             ),
             'prompt' => new PromptSubmitted($hook, new PromptDetail('prompt-1', 'Build the plan.', 'prompt-1')),
             'shell command' => new ShellCommandRequested(

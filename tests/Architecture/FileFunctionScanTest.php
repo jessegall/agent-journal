@@ -20,6 +20,7 @@ final class FileFunctionScanTest extends TestCase
     {
         $results = FileFunctionScan::of(ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/FileAccess/DirectFileAccess.php'));
 
+        $actual = array_map(fn (array $result) => [$result['line'], $result['form']], $results);
         $this->assertSame(
             [
                 [23, 'Illuminate\Filesystem\Filesystem'],
@@ -35,7 +36,7 @@ final class FileFunctionScanTest extends TestCase
                 [40, 'Illuminate\Support\Facades\File'],
                 [70, 'file_get_contents()'],
             ],
-            array_map(fn (array $result) => [$result['line'], $result['form']], $results),
+            $actual,
         );
     }
 

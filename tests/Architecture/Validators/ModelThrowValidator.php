@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Support\ModelClasses;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A model method throws only when its name starts with assert: a check a model makes lives in an assert method. Each
+ * fault is "line<TAB>fault".
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class ModelThrowValidator extends ArchitectureValidator
+{
+    public function key(): string
+    {
+        return 'model-throws:1';
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        return array_merge([], ...array_map(self::throwFaultsOf(...), ModelClasses::in($file)));
+    }
+
+    public function message(): string
+    {
+        return 'Move each check a model makes into an assert method.';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function throwFaultsOf(Class_ $model): array
+    {
+        $faults = [];
+
+        foreach ($model->getMethods() as $method) {
+            if (str_starts_with($method->name->toString(), 'assert')) {
+                continue;
+            }
+
+            foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Throw_::class) as $throw) {
+                $faults[] = "{$throw->getStartLine()}\tmethod {$method->name} throws; move the check into an assert method";
+            }
+        }
+
+        return $faults;
+    }
+}

@@ -11,17 +11,17 @@ use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use App\Support\Resolver\AbstractResolver;
 
 /**
  * Writes, after each handler runs in the tests, whether each relationship its #[Load] names was read; a load no run
- * ever reads is listed by tools/refactoring/unread-loads.php.
+ * ever reads is listed by php tools/refactor unread-loads.
  */
 final readonly class LoadUsageLog
 {

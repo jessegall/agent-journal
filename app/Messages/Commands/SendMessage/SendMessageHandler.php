@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
+use App\Actors\Commands\RequestActorAttention\RequestActorAttentionCommand;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Concerns\InteractsWithBus;
@@ -12,7 +14,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
-use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -102,7 +103,8 @@ final readonly class SendMessageHandler implements CommandHandler
                 continue;
             }
 
-            $attention = new RequestMessageAttentionCommand(agent: $agent, inboxId: $inbox->id, messageId: $messageId);
+            $origin = AttentionOrigin::message($messageId);
+            $attention = new RequestActorAttentionCommand($agent, $origin);
 
             yield $this->afterCommit($attention);
         }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
-use App\Agents\Models\Agent;
+use App\Agents\Dtos\RunningToolChange;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
@@ -66,7 +66,10 @@ interface HookInput
     public function finishedTool(): Option;
 
     /**
-     * Records an admitted tool call starting or finishing. A new turn or context clears the running call.
+     * What the hook does to the running tool call, by the decision its answer shows: an admitted call starts or
+     * finishes, and a new turn or context clears it; none for a hook that leaves it as it is.
+     *
+     * @return Option<RunningToolChange>
      */
-    public function recordTool(Agent $agent, StateReplyDecision $decision): void;
+    public function runningToolChange(StateReplyDecision $decision): Option;
 }

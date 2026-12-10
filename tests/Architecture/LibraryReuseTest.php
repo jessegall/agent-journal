@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\LibraryReuse;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\LibraryReuseValidator;
 
 /**
  * Vue code outside the kit reuses the library's controls instead of drawing its own. It fails on every place it finds.
@@ -19,8 +18,9 @@ final class LibraryReuseTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        $found = LibraryReuse::in($root, [$root.'/tests/Fixtures/LibraryReuse']);
+        $found = self::offendersIn($root, [$root.'/tests/Fixtures/LibraryReuse']);
 
+        $actual = array_values(array_unique($found));
         $this->assertSame(
             [
                 'tests/Fixtures/LibraryReuse/LocalMenu.vue:floating',
@@ -28,7 +28,7 @@ final class LibraryReuseTest extends TestCase
                 'tests/Fixtures/LibraryReuse/LocalMenu.vue:button',
                 'tests/Fixtures/LibraryReuse/LocalMenu.vue:textarea',
             ],
-            array_values(array_unique($found)),
+            $actual,
         );
     }
 
@@ -36,9 +36,9 @@ final class LibraryReuseTest extends TestCase
     {
         $found = [];
 
-        foreach (array_keys($this->offenders()) as $location) {
+        foreach (ArchitectureTester::findingsOf(LibraryReuseValidator::class) as $location) {
             $element = substr($location, strrpos($location, ':') + 1);
-            $found[] = $location.' use '.LibraryReuse::componentFor($element);
+            $found[] = $location.' use '.LibraryReuseValidator::componentFor($element);
         }
 
         $this->assertSame([], $found, self::USE_THE_LIBRARY);
@@ -47,9 +47,10 @@ final class LibraryReuseTest extends TestCase
     public function test_library_roles_are_caught_on_any_tag_outside_the_library(): void
     {
         $root = dirname(__DIR__).'/Fixtures/LibraryRoles';
-        $found = LibraryReuse::in($root, [$root.'/domain', $root.'/resources']);
+        $found = self::offendersIn($root, [$root.'/domain', $root.'/resources']);
         $component = 'domain/Notes/resources/js/components/Progress.vue';
 
+        $actual = array_values($found);
         $this->assertSame(
             [
                 "{$component}:role=progressbar",
@@ -59,20 +60,20 @@ final class LibraryReuseTest extends TestCase
                 "{$component}:role=menuitemcheckbox",
                 "{$component}:role=alertdialog",
             ],
-            array_values($found),
+            $actual,
         );
     }
 
     /**
+     * Every offending element under the folders as `path:element`, keyed by `path:line:element`, paths from the root.
+     *
+     * @param  list<string>  $folders
      * @return array<string, string>
      */
-    private function offenders(): array
+    private static function offendersIn(string $root, array $folders): array
     {
-        $root = dirname(__DIR__, 2);
+        $validator = new LibraryReuseValidator($root);
 
-        return LibraryReuse::in(
-            $root,
-            [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')],
-        );
+        return $validator->offendersOf(ArchitectureTester::findingsByFile($validator, $folders));
     }
 }

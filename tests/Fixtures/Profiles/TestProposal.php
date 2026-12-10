@@ -30,13 +30,15 @@ final class TestProposal
         array $refusedGrants = [],
         string $preferredDriver = 'claude',
     ): ProposedProfile {
+        $startProfileKey = StartProfileKey::fromString($key);
+        $driverKey = DriverKey::fromString($preferredDriver);
         return new ProposedProfile(
-            StartProfileKey::fromString($key),
+            $startProfileKey,
             $key,
             $type,
             $instructions,
             $tier,
-            DriverKey::fromString($preferredDriver),
+            $driverKey,
             null,
             PolicyOverride::none(),
             [],

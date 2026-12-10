@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolFileScan;
+use Tests\Architecture\Support\Placement;
+use Tests\Architecture\Validators\PlacementValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A free class (Data, Support classes, exceptions, repositories, queries) lives in the subject that uses it when one subject alone
- * does, and a Laravel Data support class several subjects use lives in App\\Data\\<Kind>; placement.php --list prints the moves.
+ * does, and a Laravel Data support class several subjects use lives in App\\Data\\<Kind>; php tools/refactor place-classes prints the moves.
  */
 final class LocationTest extends TestCase
 {
@@ -20,7 +21,7 @@ final class LocationTest extends TestCase
     {
         $faults = $this->locationOutput(base_path());
 
-        $this->assertNoResults($faults, 'Move them all with php tools/refactoring/placement.php --apply: ');
+        $this->assertNoResults($faults, 'Move them all with php tools/refactor place-classes --apply: ');
     }
 
     public function test_a_value_one_other_subject_alone_uses_is_named_with_its_home(): void
@@ -56,13 +57,15 @@ final class LocationTest extends TestCase
     {
         $moves = $this->locationOutput(base_path(self::FIXTURE), '--groups', '--list');
 
+        $expected = array_map(
+            fn (string $class) => "Domain\\LooseSupport\\Support\\{$class} "
+                ."Domain\\LooseSupport\\Support\\Reflection\\{$class} # related loose classes",
+            ['ReflectedProperty', 'ReflectionCatalogue', 'Reflector', 'ReflectorNegation'],
+        );
+        $actual = explode("\n", $moves);
         $this->assertSame(
-            array_map(
-                fn (string $class) => "Domain\\LooseSupport\\Support\\{$class} "
-                    ."Domain\\LooseSupport\\Support\\Reflection\\{$class} # related loose classes",
-                ['ReflectedProperty', 'ReflectionCatalogue', 'Reflector', 'ReflectorNegation'],
-            ),
-            explode("\n", $moves),
+            $expected,
+            $actual,
         );
     }
 
@@ -70,31 +73,32 @@ final class LocationTest extends TestCase
     {
         $moves = $this->locationOutput(base_path(self::FIXTURE), '--nested', '--list');
 
+        $expected = array_map(
+            fn (string $class) => "App\\Agents\\StateEvents\\{$class} App\\Agents\\States\\Events\\{$class}"
+                .' # nest app/Agents/StateEvents in app/Agents/States/Events',
+            ['StateEventOrigin', 'Support\\StateEventPayload'],
+        );
+        $actual = explode("\n", $moves);
         $this->assertSame(
-            array_map(
-                fn (string $class) => "App\\Agents\\StateEvents\\{$class} App\\Agents\\States\\Events\\{$class}"
-                    .' # nest app/Agents/StateEvents in app/Agents/States/Events',
-                ['StateEventOrigin', 'Support\\StateEventPayload'],
-            ),
-            explode("\n", $moves),
+            $expected,
+            $actual,
         );
     }
 
     /**
-     * What placement.php prints for the project at the root, from each file's facts read through ScanCache.
+     * What Placement lists for the project at the root, from each file's facts read through ScanCache.
      */
     private function locationOutput(string $root, string ...$modes): string
     {
-        ToolFileScan::load('placement.php');
-        $codeRoots = array_map(fn (string $folder) => substr($folder, strlen(base_path()) + 1), placementCodeRoots($root));
-        $factsByFile = self::toolFindings('placement.php', 'placementFactsIn', $codeRoots);
+        $codeRoots = array_map(fn (string $folder) => substr($folder, strlen(base_path()) + 1), Placement::placementCodeRoots($root));
+        $factsByFile = self::validatorFindings(PlacementValidator::class, $codeRoots);
         $facts = [];
 
         foreach ($factsByFile as $path => [$fileFacts]) {
             $facts[base_path($path)] = $fileFacts;
         }
 
-        $result = placementLines($facts, $root, array_values($modes));
+        $result = Placement::placementLines($facts, $root, array_values($modes));
 
         return implode("\n", $result['lines']);
     }

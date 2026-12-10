@@ -62,9 +62,10 @@ final class ModelResolverTest extends TestCase
         [$first] = $this->usersInKeyOrder();
         $missingId = strtoupper(Str::lower((string) Str::ulid()));
 
+        $expectedClass = self::refusesMissing(strtolower($missingId));
         $this->assertThrows(
             fn () => UserResolver::collection($first->id, $missingId)->resolve(),
-            self::refusesMissing(strtolower($missingId)),
+            $expectedClass,
         );
     }
 
@@ -73,9 +74,10 @@ final class ModelResolverTest extends TestCase
         $missingId = Str::lower((string) Str::ulid());
 
         $this->assertTrue(UserResolver::option($missingId)->resolve()->isEmpty());
+        $expectedClass = self::refusesMissing($missingId);
         $this->assertThrows(
             fn () => UserResolver::one($missingId)->resolve(),
-            self::refusesMissing($missingId),
+            $expectedClass,
         );
     }
 

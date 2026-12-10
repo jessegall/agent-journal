@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\CleanProcessOutput;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
 use App\Processes\Data\CleanPreview;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Exceptions\CleanRefused;
@@ -16,12 +18,14 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
+use Generator;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
 
 /**
  * Previews or removes the stored output of ended runs; any run that has not ended refuses the whole clean.
  */
+#[Atomic]
 final readonly class CleanProcessOutputHandler implements CommandHandler
 {
     /**
@@ -41,9 +45,11 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Generator<int, MarkSegmentRunCaptureCommand, mixed, CleanPreview>
+     *
      * @throws CleanRefused
      */
-    public function handle(CleanProcessOutputCommand $command): CleanPreview
+    public function handle(CleanProcessOutputCommand $command): Generator
     {
         $runs = $this->runs->resolve();
 
@@ -52,7 +58,21 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $segments = $this->segmentsOf($runs);
         $chunks = $this->chunksOf($segments);
 
-        return $this->cleanCapture($command, $runs, $segments, $chunks);
+        $isPreview = $command->isPreview;
+
+        $preview = CleanPreview::preview($runs, $segments, $chunks, ! $isPreview);
+
+        if ($isPreview) {
+            return $preview;
+        }
+
+        $this->deleteChunkFiles($chunks);
+
+        foreach ($segments as $segment) {
+            yield new MarkSegmentRunCaptureCommand($segment->process_run_id, $segment->id, CaptureStatus::Removed);
+        }
+
+        return $preview;
     }
 
     /**
@@ -86,42 +106,14 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
     }
 
     /**
-     * @param  Collection<int, SegmentRun>  $segments
      * @param  Collection<int, OutputChunk>  $chunks
      */
-    private function removeCapture(Collection $segments, Collection $chunks): void
+    private function deleteChunkFiles(Collection $chunks): void
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);
 
         foreach ($chunks as $chunk) {
             $disk->delete($chunk->storage_path);
         }
-
-        foreach ($segments as $segment) {
-            $segment->markCapture(CaptureStatus::Removed);
-        }
-    }
-
-    /**
-     * @param  Collection<int, ProcessRun>  $runs
-     * @param  Collection<int, SegmentRun>  $segments
-     * @param  Collection<int, OutputChunk>  $chunks
-     */
-    private function cleanCapture(
-        CleanProcessOutputCommand $command,
-        Collection $runs,
-        Collection $segments,
-        Collection $chunks,
-    ): CleanPreview {
-        $isPreview = $command->isPreview;
-        $preview = CleanPreview::preview($runs, $segments, $chunks, ! $isPreview);
-
-        if ($isPreview) {
-            return $preview;
-        }
-
-        $this->removeCapture($segments, $chunks);
-
-        return $preview;
     }
 }

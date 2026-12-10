@@ -53,11 +53,12 @@ final class HookReplyOriginTest extends TestCase
         $fact = new InboxOpened('inbox');
         $command = new WriteNoteCommand('note');
 
-        $plain = $this->reply((function () use ($fact, $command): Generator {
+        $returned = (function () use ($fact, $command): Generator {
             yield $fact;
 
             yield $command;
-        })());
+        })();
+        $plain = $this->reply($returned);
         $wrapped = $this->reply((function () use ($fact, $command): Generator {
             yield new AfterCommit($fact);
 
@@ -73,13 +74,14 @@ final class HookReplyOriginTest extends TestCase
         $state = $this->createStub(AgentState::class);
         $line = new ContextLine('texts.line');
 
-        $reply = $this->reply((function () use ($state, $line): Generator {
+        $returned = (function () use ($state, $line): Generator {
             yield StateReplyDecision::deny('no');
 
             yield $state;
 
             yield $line;
-        })());
+        })();
+        $reply = $this->reply($returned);
 
         $this->assertSame(
             [ReplyType::Deny, [$state], [$line]],

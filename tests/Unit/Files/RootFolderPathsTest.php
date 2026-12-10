@@ -51,7 +51,8 @@ final class RootFolderPathsTest extends TestCase
         }
 
         foreach (RootFolder::cases() as $rootFolder) {
-            $this->assertSame(realpath("{$this->folder}/{$rootFolder->value}"), $this->roots()->root($rootFolder));
+            $expected = realpath("{$this->folder}/{$rootFolder->value}");
+            $this->assertSame($expected, $this->roots()->root($rootFolder));
         }
     }
 

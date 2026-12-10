@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\SubjectFolderValidator;
 
 /**
  * A model, an enum or an attribute sits in the folder of its subject or kind, such as app/Messages/Models/Message.php,
@@ -29,7 +30,11 @@ final class SubjectFoldersTest extends TestCase
     #[DataProvider('folders')]
     public function test_nothing_sits_directly_in_the_folder(string $folder): void
     {
-        $loose = array_map(basename(...), DomainFileReader::pathsMatching(app_path("{$folder}/*.php")));
+        $inFolder = array_filter(
+            ArchitectureTester::findingsOf(SubjectFolderValidator::class),
+            fn (array $loose) => $loose['folder'] === $folder,
+        );
+        $loose = array_values(array_column($inFolder, 'file'));
 
         $this->assertNoResults($loose);
     }

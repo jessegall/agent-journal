@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Tools;
 
-use Illuminate\Contracts\Process\ProcessResult;
-use Illuminate\Support\Facades\Process;
-use Tests\TestCase;
+use Illuminate\Container\Container;
+use PHPUnit\Framework\TestCase;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\ScreenTextValidator;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
 
 /**
  * The texts check: it names a screen text nobody reviewed yet, and passes once the reviewed list records it.
@@ -21,14 +25,10 @@ final class ScreenTextListTest extends TestCase
 
     private const string COUNT_TEXT = '{{ count }}';
 
-    private const string ALL_REVIEWED_TEXT = 'All 3 screen texts were reviewed.';
-
     private string $folder;
 
     protected function setUp(): void
     {
-        parent::setUp();
-
         $this->folder = sys_get_temp_dir().'/screen-texts-'.bin2hex(random_bytes(4));
         mkdir($this->folder);
         file_put_contents($this->folder.'/AccountItem.vue', <<<'VUE'
@@ -47,44 +47,36 @@ final class ScreenTextListTest extends TestCase
     {
         array_map('unlink', glob($this->folder.'/*') ?: []);
         rmdir($this->folder);
-
-        parent::tearDown();
     }
 
     public function test_the_validation_names_each_text_not_reviewed_yet(): void
     {
-        $validation = $this->texts('--check');
+        $unreviewed = implode("\n", ScreenTextValidator::unreviewedOf($this->facts(), []));
 
-        $this->assertSame(1, $validation->exitCode());
-        $this->assertStringContainsString($this->listed(self::EXPIRY_TEXT), $validation->output());
-        $this->assertStringContainsString($this->listed(self::ACCOUNT_STATE_TEXT), $validation->output());
-        $this->assertStringContainsString($this->listed(self::SIGN_IN_TEXT), $validation->output());
-        $this->assertStringNotContainsString($this->listed(self::COUNT_TEXT), $validation->output());
+        $this->assertStringContainsString(self::EXPIRY_TEXT.' (', $unreviewed);
+        $this->assertStringContainsString(self::ACCOUNT_STATE_TEXT.' (', $unreviewed);
+        $this->assertStringContainsString(self::SIGN_IN_TEXT.' (', $unreviewed);
+        $this->assertStringNotContainsString(self::COUNT_TEXT.' (', $unreviewed);
     }
 
     public function test_the_validation_passes_once_the_texts_are_accepted(): void
     {
-        $this->texts('--accept');
+        $list = $this->folder.'/reviewed-texts.txt';
+        $tree = new CodebaseTree([]);
 
-        $validation = $this->texts('--check');
+        new AcceptScreenTexts($list, [$this->folder])->run($tree, new Committer(false), new Container());
 
-        $this->assertSame(0, $validation->exitCode());
-        $this->assertStringContainsString(self::ALL_REVIEWED_TEXT, $validation->output());
+        $reviewed = explode("\n", trim($tree->textFile($list)->committedCode()));
+
+        $this->assertSame([], ScreenTextValidator::unreviewedOf($this->facts(), $reviewed));
+        $this->assertCount(3, $reviewed);
     }
 
-    private function listed(string $text): string
+    /**
+     * @return array<string, list<string>>
+     */
+    private function facts(): array
     {
-        return "{$text} (";
-    }
-
-    private function texts(string $mode): ProcessResult
-    {
-        return Process::run([
-            PHP_BINARY,
-            base_path('tools/refactoring/list-texts.php'),
-            $mode,
-            $this->folder.'/reviewed-texts.txt',
-            $this->folder,
-        ]);
+        return ArchitectureTester::findingsInFolders(new ScreenTextValidator(), [$this->folder]);
     }
 }

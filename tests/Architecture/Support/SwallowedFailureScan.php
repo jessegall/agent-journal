@@ -63,7 +63,7 @@ final readonly class SwallowedFailureScan extends ArchitectureValidator
             || ($statement instanceof Stmt\Return_ && self::isDefault($statement->expr));
     }
 
-    private static function isDefault(Expr|null $expression): bool
+    private static function isDefault(Expr|null $expression = null): bool
     {
         return match (true) {
             $expression === null => true,

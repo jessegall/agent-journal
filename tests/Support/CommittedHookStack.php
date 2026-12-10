@@ -187,9 +187,12 @@ trait CommittedHookStack
 
     protected function shell(string $line): ShellCommandRequested
     {
+        $hook = $this->hookIdentity();
+        $command = new ListedCommandParser()->parse($line, ShellDialect::Bash);
+
         return new ShellCommandRequested(
-            $this->hookIdentity(),
-            new ListedCommandParser()->parse($line, ShellDialect::Bash),
+            $hook,
+            $command,
             '/',
         );
     }

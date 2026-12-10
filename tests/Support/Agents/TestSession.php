@@ -89,11 +89,13 @@ final class TestSession
     public function startContext(ContextStartType $type): self
     {
         $this->journal->actAsAgentIds($this->session->agent_id, $this->session->id);
+        $hookId = 'hook-'.bin2hex(random_bytes(4));
+        $inputDigest = hash('sha256', $type->value);
         $identity = new HookIdentity(
             $this->session->agent_id,
             $this->session->id,
-            'hook-'.bin2hex(random_bytes(4)),
-            hash('sha256', $type->value),
+            $hookId,
+            $inputDigest,
         );
         $input = $type === ContextStartType::Compact
             ? new ContextCompacted($identity, new CompactionDetail('compaction-'.bin2hex(random_bytes(4))))
@@ -113,12 +115,14 @@ final class TestSession
     public function finishToolCall(string $tool, array $arguments, ToolOutcome $outcome = ToolOutcome::Succeeded): self
     {
         $this->journal->actAsAgentIds($this->session->agent_id, $this->session->id);
+        $hookId = 'hook-'.bin2hex(random_bytes(4));
+        $inputDigest = hash('sha256', $tool);
         $input = new ToolFinished(
             new HookIdentity(
                 $this->session->agent_id,
                 $this->session->id,
-                'hook-'.bin2hex(random_bytes(4)),
-                hash('sha256', $tool),
+                $hookId,
+                $inputDigest,
             ),
             new ToolResult($tool, $outcome, new DriverToolInput($arguments)),
         );

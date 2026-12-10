@@ -8,6 +8,7 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\InlineArgumentScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\HoistArguments;
 
 /**
  * No call takes an argument that works something out inline, a call over several lines or a call that builds a string
@@ -17,7 +18,7 @@ final class InlineArgumentsTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/InlineArguments';
 
-    private const string FIX = 'Name each worked-out argument; php tools/refactoring/hoist-arguments.php --apply <paths> '
+    private const string FIX = 'Name each worked-out argument; php tools/refactor hoist-arguments --apply [--in=<folders>] '
         .'moves most into named variables:';
 
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -32,6 +33,7 @@ final class InlineArgumentsTest extends TestCase
     {
         preg_match_all('#InlineArguments/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             [
                 'CopyService:16',
@@ -44,8 +46,17 @@ final class InlineArgumentsTest extends TestCase
                 'StartedState:38',
                 'StartedState:48',
             ],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
+    }
+
+    public function test_the_tool_leaves_only_the_unwrapped_news_it_does_not_hoist(): void
+    {
+        $found = self::findingsAfterTool(new HoistArguments(), InlineArgumentScan::class, [self::FIXTURE]);
+
+        $unwrapped = array_filter(array_column($found, 'fault'), fn (string $fault) => str_starts_with($fault, 'a new with'));
+
+        $this->assertCount(count($found), $unwrapped);
     }
 
     /**

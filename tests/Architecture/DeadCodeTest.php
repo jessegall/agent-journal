@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolFileScan;
+use Tests\Architecture\Support\DeadCode;
+use Tests\Support\TimeLimits\TimeLimit;
 
 final class DeadCodeTest extends TestCase
 {
+    #[TimeLimit(seconds: 45, reason: 'It reads PHP declarations and reaches them from production sources.')]
+    public function test_no_class_is_dead(): void
+    {
+        $dead = DeadCode::of(base_path())['classes'];
+
+        $this->assertNoResults($dead, 'Delete them all with php tools/refactor remove-dead-classes --apply: ');
+    }
+
     public function test_artisan_frontend_routes_config_and_unreachable_listeners_are_found(): void
     {
-        ToolFileScan::load('dead-code.php');
-        $findings = deadCodeOf(base_path('tests/Fixtures/DeadCode'));
+        $findings = DeadCode::of(base_path('tests/Fixtures/DeadCode'));
 
         $this->assertSame(['fixture:unused'], array_values($findings['artisan']));
         $this->assertArrayHasKey('App\\Commands\\UnusedTask\\UnusedTaskCommand', $findings['commands']);

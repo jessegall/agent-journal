@@ -52,9 +52,11 @@ final class DocblockAndStringScanTest extends TestCase
     {
         $file = $this->fixture('DocblockType');
 
+        $needle = new NameUse($file->path, $line, self::CHAT.'\\'.$chatName, NameType::Type);
+        $haystack = DocblockScan::of($file);
         $this->assertContainsEquals(
-            new NameUse($file->path, $line, self::CHAT.'\\'.$chatName, NameType::Type),
-            DocblockScan::of($file),
+            $needle,
+            $haystack,
         );
     }
 
@@ -117,9 +119,11 @@ final class DocblockAndStringScanTest extends TestCase
     {
         $file = $this->fixture('StringName');
 
+        $needle = new NameUse($file->path, $line, $name, NameType::String);
+        $haystack = StringScan::of($file, $this->roots());
         $this->assertContainsEquals(
-            new NameUse($file->path, $line, $name, NameType::String),
-            StringScan::of($file, $this->roots()),
+            $needle,
+            $haystack,
         );
     }
 
@@ -137,9 +141,10 @@ final class DocblockAndStringScanTest extends TestCase
     public function test_the_project_roots_come_from_composer(): void
     {
         $namespaces = $this->roots()->namespaces;
+        $foldersMatching = DomainFileReader::foldersMatching(dirname(__DIR__, 2).'/domain/*');
         $domains = array_map(
             fn (string $package) => 'Domain\\'.basename($package).'\\',
-            DomainFileReader::foldersMatching(dirname(__DIR__, 2).'/domain/*'),
+            $foldersMatching,
         );
 
         foreach (['App\\', 'Tests\\', 'Database\\Factories\\', ...$domains] as $root) {

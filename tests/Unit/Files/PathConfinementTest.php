@@ -71,8 +71,9 @@ final class PathConfinementTest extends TestCase
         mkdir("{$this->folder}/project/public");
         symlink("{$this->folder}/project/storage/app/public", "{$this->folder}/project/public/storage");
 
+        $expected = realpath("{$this->folder}/project/storage/app/public/a.txt");
         $this->assertSame(
-            realpath("{$this->folder}/project/storage/app/public/a.txt"),
+            $expected,
             $this->confinement()->resolved(FilePath::in(RootFolder::Project, 'public/storage/a.txt')),
         );
     }
@@ -149,8 +150,9 @@ final class PathConfinementTest extends TestCase
 
     public function test_a_file_not_written_yet_resolves_below_its_nearest_existing_folder(): void
     {
+        $expected = realpath("{$this->folder}/project").'/new/deep/file.txt';
         $this->assertSame(
-            realpath("{$this->folder}/project").'/new/deep/file.txt',
+            $expected,
             $this->confinement()->resolvedForWrite(FilePath::in(RootFolder::Project, 'new/deep/file.txt')),
         );
     }

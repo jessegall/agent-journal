@@ -47,10 +47,11 @@ final class StateEventRegistrationTest extends TestCase
 
         $this->assertContains($expected, $events['@state-events']);
         // Installed domains declare state events of their own; the Notes fixture declares five.
-        $this->assertCount(5, array_filter(
+        $haystack = array_filter(
             $events[DomainEventServiceProvider::STATE_EVENTS],
             fn (string $entry) => str_ends_with($entry, '|Notes'),
-        ));
+        );
+        $this->assertCount(5, $haystack);
         $path = (string) tempnam(sys_get_temp_dir(), 'state-event-cache-');
         $this->useEventCachePath($path);
         $this->app->instance('events.cached', true);
@@ -75,7 +76,7 @@ final class StateEventRegistrationTest extends TestCase
             $this->expectExceptionMessage(InvalidListener::stateCacheChanged()->getMessage());
             $provider->boot();
         } finally {
-            $this->useEventCachePath(null);
+            $this->useEventCachePath();
             unlink($path);
         }
     }

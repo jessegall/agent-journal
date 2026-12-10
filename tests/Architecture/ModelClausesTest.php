@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\ModelClauseValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model writes a query clause (a where, an order, a when, a join) only inside a named scope or a relation; its other
- * methods chain scopes and end the query. tools/refactoring/model-clauses.php lists every other.
+ * methods chain scopes and end the query. ModelClauseValidator lists every other.
  */
 #[TimeLimit(seconds: 15, reason: 'A cold scan cache parses every model file.')]
 final class ModelClausesTest extends TestCase
@@ -34,6 +35,6 @@ final class ModelClausesTest extends TestCase
 
     private function validateOutput(string ...$paths): string
     {
-        return self::toolFaults('model-clauses.php', 'modelClauseFaultsIn', ...$paths);
+        return self::validatorFaults(ModelClauseValidator::class, ...$paths);
     }
 }

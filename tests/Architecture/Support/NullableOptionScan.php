@@ -54,7 +54,7 @@ final readonly class NullableOptionScan extends ArchitectureValidator
         return $findings;
     }
 
-    private static function makesOption(Expr $condition, Expr|null $selected, Expr|null $other): bool
+    private static function makesOption(Expr $condition, Expr|null $selected = null, Expr|null $other = null): bool
     {
         if (self::isNone($selected)) {
             return self::hasCheckedValue($condition, $other, true);
@@ -63,7 +63,7 @@ final readonly class NullableOptionScan extends ArchitectureValidator
         return self::isNone($other) && self::hasCheckedValue($condition, $selected, false);
     }
 
-    private static function isNone(Expr|null $expression): bool
+    private static function isNone(Expr|null $expression = null): bool
     {
         return $expression instanceof StaticCall && self::callsFactory($expression, None::class);
     }
@@ -80,7 +80,7 @@ final readonly class NullableOptionScan extends ArchitectureValidator
     }
 
     /** @phpstan-assert-if-true StaticCall|New_ $expression */
-    private static function isSome(Expr|null $expression): bool
+    private static function isSome(Expr|null $expression = null): bool
     {
         $isFactory = $expression instanceof StaticCall && self::callsFactory($expression, Some::class);
         $isConstructor = $expression instanceof New_

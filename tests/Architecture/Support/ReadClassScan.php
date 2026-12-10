@@ -105,7 +105,7 @@ final readonly class ReadClassScan extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private static function namesIn(Node|null $type): array
+    private static function namesIn(Node|null $type = null): array
     {
         if ($type === null) {
             return [];

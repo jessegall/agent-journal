@@ -1100,12 +1100,6 @@ startedAt: string | null,
 endedAt: string | null,
 };
 export type ProfileAudience = 'anyone' | 'owner' | 'coordinator' | 'writable';
-export type ProfileDriverChoice = {
-readonly key: string,
-readonly label: string,
-readonly models: string[],
-readonly efforts: string[],
-};
 export type ProfileDriverDefault = {
 readonly driver: string,
 readonly model: string | null,
@@ -1113,9 +1107,6 @@ readonly effort: string | null,
 };
 export type ProfileDriverDefaultSet = {
 readonly drivers: ProfileDriverDefault[],
-};
-export type ProfileDriverPreference = {
-readonly driver: string | null,
 };
 export type ProfileResource = {
 readonly key: string,
@@ -1594,6 +1585,7 @@ readonly line: string | null,
 readonly isRunning: boolean,
 readonly changedAt: string,
 };
+export type RunningToolStep = 'start' | 'finish' | 'clear';
 export type ScopeOutput = 'everywhere' | 'resolved' | 'ambiguous' | 'unknown';
 export type ScoreTier = 500 | 400 | 300 | 200 | 100;
 export type SearchRequestType = 'fresh' | 'continuation' | 'discovery';

@@ -23,8 +23,9 @@ final class PageFactListenerTest extends TestCase
     public function test_every_event_that_updates_a_page_is_received_by_the_page_listener(): void
     {
         $listeners = $this->app->make(Dispatcher::class)->getRawListeners();
+        $registry = $this->app->make(DomainRegistry::class);
         $ownership = new ListenerOwnership(
-            $this->app->make(DomainRegistry::class),
+            $registry,
             CoreListenerFolderList::all(),
             new CatalogueReflectorFactory(),
             app_path(),

@@ -71,9 +71,11 @@ final class TestJournalActingTest extends TestCase
 
         $this->assertSame($agentId, $this->journal->localAgentId('Ida'));
         $this->journal->actAsAgentId($agentId);
+        $expected = ProjectSelection::of(TestProjectFactory::local()->id);
+        $actual = $this->app->make(CurrentProject::class)->selection();
         $this->assertEquals(
-            ProjectSelection::of(TestProjectFactory::local()->id),
-            $this->app->make(CurrentProject::class)->selection(),
+            $expected,
+            $actual,
         );
     }
 
@@ -81,18 +83,22 @@ final class TestJournalActingTest extends TestCase
     {
         $this->journal->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')->actAs('Cy');
 
+        $expected = ProjectSelection::of($this->journal->projectCalled('Shop')->id);
+        $actual = $this->app->make(CurrentProject::class)->selection();
         $this->assertEquals(
-            ProjectSelection::of($this->journal->projectCalled('Shop')->id),
-            $this->app->make(CurrentProject::class)->selection(),
+            $expected,
+            $actual,
         );
     }
 
     public function test_the_owner_reads_the_project_the_browser_chose_or_all_of_them(): void
     {
         $this->journal->owner()->project('Shop')->selectProject('Shop');
+        $expected = ProjectSelection::of($this->journal->projectCalled('Shop')->id);
+        $actual = $this->app->make(CurrentProject::class)->selection();
         $this->assertEquals(
-            ProjectSelection::of($this->journal->projectCalled('Shop')->id),
-            $this->app->make(CurrentProject::class)->selection(),
+            $expected,
+            $actual,
         );
 
         $this->journal->inAllProjects();

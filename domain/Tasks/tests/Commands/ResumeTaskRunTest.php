@@ -64,9 +64,11 @@ final class ResumeTaskRunTest extends TestCase
         $worker = $this->started('Third');
         $task = $this->tasks()->createTask('task');
 
+        $record = $task->assignmentIdentity();
+        $assigneeIdentity = AssigneeIdentity::of($worker->agent()->firstOrFail());
         $holding = AssignmentRecord::create(
-            $task->assignmentIdentity(),
-            AssigneeIdentity::of($worker->agent()->firstOrFail()),
+            $record,
+            $assigneeIdentity,
         );
 
         $this->runAs($worker, new StartTaskCommand($task->id));

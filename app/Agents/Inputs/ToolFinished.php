@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Inputs;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Models\Agent;
+use App\Agents\Dtos\RunningToolChange;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
@@ -18,6 +18,7 @@ use App\Support\Inputs\Data\ToolResult;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 final readonly class ToolFinished implements HookInput
 {
@@ -64,8 +65,11 @@ final readonly class ToolFinished implements HookInput
         return Option::fromValue($this->finishedTool);
     }
 
-    public function recordTool(Agent $agent, StateReplyDecision $decision): void
+    /**
+     * @return Option<RunningToolChange>
+     */
+    public function runningToolChange(StateReplyDecision $decision): Option
     {
-        $agent->finishTool();
+        return new Some(RunningToolChange::finish());
     }
 }

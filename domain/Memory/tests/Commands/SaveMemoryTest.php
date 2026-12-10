@@ -55,9 +55,10 @@ final class SaveMemoryTest extends TestCase
             [$memory->text, $memory->weight, $memory->revision],
         );
 
+        $actual = Memory::query()->ownedBy(ActorReference::of($this->journal->agentCalled('Keeper')))->sole()->id;
         $this->assertSame(
             $memoryId,
-            Memory::query()->ownedBy(ActorReference::of($this->journal->agentCalled('Keeper')))->sole()->id,
+            $actual,
         );
     }
 

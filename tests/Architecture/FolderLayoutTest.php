@@ -96,9 +96,10 @@ final class FolderLayoutTest extends TestCase
      */
     private static function actionsFoldersIn(string $packages): array
     {
+        $foldersMatching = DomainFileReader::foldersMatching("{$packages}/*/src/Actions");
         $folders = array_map(
             fn (string $folder) => substr($folder, strlen($packages) + 1),
-            DomainFileReader::foldersMatching("{$packages}/*/src/Actions"),
+            $foldersMatching,
         );
 
         return array_values(array_filter($folders, fn (string $folder) => $folder !== 'Access/src/Actions'));

@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * What a file says about relations: "relation:name" for each relation method a model declares, and "query:name" for
  * each call outside a model that builds on the result of a call without arguments, such as $note->lines()->where().
- * A model's file and a relation trait written by tools/refactoring/relation-traits.php may query their relations.
+ * A model's file and a relation trait written by php tools/refactor relation-traits may query their relations.
  *
  * @extends ArchitectureValidator<string>
  */

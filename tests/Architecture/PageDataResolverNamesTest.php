@@ -19,7 +19,7 @@ final class PageDataResolverNamesTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/PageDataResolverNames';
 
-    private const string FIX = 'Put these lines in a file and rename them with php tools/refactoring/move.php --list=<file>:';
+    private const string FIX = 'Put these lines in a file and rename them with php tools/refactor move-classes --list=<file> --apply:';
 
     public function test_a_page_data_resolver_named_without_data_is_found_and_one_named_for_data_is_not(): void
     {
@@ -40,7 +40,7 @@ final class PageDataResolverNamesTest extends TestCase
     }
 
     /**
-     * The move.php line that renames the class for its data.
+     * The move line that renames the class for its data.
      */
     private static function moveOf(string $class): string
     {

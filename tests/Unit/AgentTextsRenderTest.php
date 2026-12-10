@@ -30,9 +30,10 @@ final class AgentTextsRenderTest extends TestCase
             preg_match_all(self::PLACEHOLDER, $line, $placeholders);
             $values = array_fill_keys(array_unique($placeholders[1]), 'value');
 
+            $render = $renderer->render(AgentText::of($key, $values));
             $this->assertDoesNotMatchRegularExpression(
                 self::PLACEHOLDER,
-                $renderer->render(AgentText::of($key, $values)),
+                $render,
                 sprintf(self::UNFILLED, $key),
             );
             $rendered++;

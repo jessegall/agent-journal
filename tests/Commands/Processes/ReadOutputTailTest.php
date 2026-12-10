@@ -31,6 +31,7 @@ final class ReadOutputTailTest extends TestCase
             ->processRunCalled('Read');
         $lines = ['first', 'second', 'third'];
         $bus = $this->app->make(CommandBus::class);
+        $bytes = base64_encode(implode("\n", $lines)."\n");
         $bus->run(new RecordRunChunkCommand(
             $run->id,
             node: 1,
@@ -38,7 +39,7 @@ final class ReadOutputTailTest extends TestCase
             operation: 'cat',
             stream: OutputStream::Stdout,
             offset: 0,
-            bytes: base64_encode(implode("\n", $lines)."\n"),
+            bytes: $bytes,
         ));
 
         $tail = $bus->run(

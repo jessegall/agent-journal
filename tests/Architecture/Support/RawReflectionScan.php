@@ -214,9 +214,11 @@ final readonly class RawReflectionScan extends ArchitectureValidator
                 : [];
         }
 
+        $natives = self::natives([$node->class->toString()]);
+
         return array_map(
             fn (string $name) => self::finding($node, "instanceof {$name}", self::INSTANTIATION_HINT),
-            self::natives([$node->class->toString()]),
+            $natives,
         );
     }
 
@@ -287,13 +289,15 @@ final readonly class RawReflectionScan extends ArchitectureValidator
     {
         $names = array_merge([], ...array_map(fn ($type) => $type === null ? [] : DeclaredTypeReader::namesIn($type), $types));
 
+        $natives = self::natives($names);
+
         return array_map(
             fn (string $name) => self::finding(
                 $node,
                 "{$name} in a public signature",
                 'a private native handle and a public answer that names no native reflector',
             ),
-            self::natives($names),
+            $natives,
         );
     }
 
@@ -302,9 +306,11 @@ final readonly class RawReflectionScan extends ArchitectureValidator
      */
     private static function typeFindings(Identifier|Name|ComplexType|null $type, Node $node): array
     {
+        $natives = self::natives($type === null ? [] : DeclaredTypeReader::namesIn($type));
+
         return array_map(
             fn (string $name) => self::finding($node, "{$name} type", 'a Reflector or the answer it gives'),
-            self::natives($type === null ? [] : DeclaredTypeReader::namesIn($type)),
+            $natives,
         );
     }
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\RuleLocation;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\RuleLocationValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,27 +19,21 @@ final class RuleLocationTest extends TestCase
 
     public function test_a_rule_or_attribute_outside_its_folder_is_listed_and_one_inside_is_not(): void
     {
+        $validator = new RuleLocationValidator([self::FIXTURE_OWNER]);
+        $misplaced = ArchitectureTester::findings($validator, [base_path('tests/Fixtures/RuleLocation')]);
+        sort($misplaced);
+
         $this->assertSame(
             [
                 'Tests\\Fixtures\\RuleLocation\\Support\\LooseAttribute',
                 'Tests\\Fixtures\\RuleLocation\\Support\\LooseRule',
             ],
-            self::locationsOf(RuleLocation::misplacedIn([base_path('tests/Fixtures/RuleLocation')], [self::FIXTURE_OWNER])),
+            self::locationsOf($misplaced),
         );
     }
 
     public function test_every_rule_and_attribute_of_the_project_sits_in_its_owners_folder(): void
     {
-        $this->assertNoResults(RuleLocation::misplacedIn([app_path(), ...DomainFileReader::domainCode()], self::owners()));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function owners(): array
-    {
-        $domains = array_map(fn (string $folder) => 'Domain\\'.basename(dirname($folder)), DomainFileReader::domainCode());
-
-        return ['App', ...$domains];
+        $this->assertNoResults(ArchitectureTester::findingsOf(RuleLocationValidator::class));
     }
 }

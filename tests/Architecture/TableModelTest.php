@@ -8,8 +8,9 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\Schema;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\TableModelValidator;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -58,21 +59,8 @@ final class TableModelTest extends TestCase
      */
     private function migratedTables(): array
     {
-        $tables = [];
-        $goneTables = [];
-
-        foreach (DomainFileReader::in(
-            [...(DomainFileReader::foldersMatching(app_path('*/Database/Migrations'))), ...(DomainFileReader::domainFolders('database/migrations'))],
-        ) as $migration) {
-            $text = (string) file_get_contents($migration);
-            // Only what the migration does going up removes a table for good; its down() undoes it.
-            $upward = strstr($text, 'function down', true) ?: $text;
-            preg_match_all("/Schema::create\\('([a-z_]+)'/", $text, $created);
-            preg_match_all("/Schema::rename\\('([a-z_]+)', '([a-z_]+)'\\)/", $text, $renamed);
-            preg_match_all("/Schema::drop(?:IfExists)?\\('([a-z_]+)'\\)/", $upward, $dropped);
-            array_push($tables, ...$created[1], ...$renamed[2]);
-            array_push($goneTables, ...$renamed[1], ...$dropped[1]);
-        }
+        $tables = $this->valuesOf('created');
+        $goneTables = $this->valuesOf('gone');
 
         return array_values(array_unique(array_diff($tables, $goneTables)));
     }
@@ -104,24 +92,26 @@ final class TableModelTest extends TestCase
     }
 
     /**
+     * What the validator found of one kind: tables created or gone, or model classes.
+     *
+     * @return list<string>
+     */
+    private function valuesOf(string $kind): array
+    {
+        $facts = ArchitectureTester::findingsOf(TableModelValidator::class);
+
+        return array_values(array_column(array_filter($facts, fn (array $fact) => $fact['kind'] === $kind), 'value'));
+    }
+
+    /**
      * @return array<string, class-string<Model>>
      */
     private function modelOfTable(): array
     {
         $models = [];
 
-        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
-            if (! str_contains($file, '/Models/')
-                || preg_match('/^namespace ([^;]+);/m', (string) file_get_contents($file), $namespace) !== 1) {
-                continue;
-            }
-
-            $class = $namespace[1].'\\'.basename($file, '.php');
-
-            if (Reflector::factory()->isSubclassOf($class, Model::class)
-                && Reflector::of($class)->not()->isAbstract()) {
-                $models[new $class()->getTable()] = $class;
-            }
+        foreach ($this->valuesOf('model') as $class) {
+            $models[new $class()->getTable()] = $class;
         }
 
         return $models;

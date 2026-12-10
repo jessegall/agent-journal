@@ -93,9 +93,10 @@ trait ArrangesSettings
 
     public function assertSetting(Setting $setting, string|bool|int|Decimal $expected): self
     {
+        $actual = $this->settingOf($setting);
         Assert::assertEquals(
             $expected,
-            $this->settingOf($setting),
+            $actual,
             "The setting {$setting->key()} holds another value.",
         );
 

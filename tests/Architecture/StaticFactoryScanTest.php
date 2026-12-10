@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\StaticFactoryScan;
-use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The scan finds a static factory called again with the same arguments in one function body and a static Reflector
@@ -17,17 +15,18 @@ final class StaticFactoryScanTest extends TestCase
 {
     public function test_each_planted_shape_is_found_and_each_look_alike_left_alone(): void
     {
-        $results = new StaticFactoryScan()->collect(
-            ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/StaticFactories/StaticFactoryUse.php'),
-        );
+        $fixture = 'tests/Fixtures/StaticFactories/StaticFactoryUse.php';
+        $found = self::validatorFindings(StaticFactoryScan::class, [$fixture]);
+        $results = array_merge([], ...array_values($found));
 
+        $actual = array_map(fn (array $result) => [$result['line'], $result['call'], $result['reason']], $results);
         $this->assertSame(
             [
                 [22, 'App\Support\Reflection\Reflector::of', StaticFactoryScan::INJECTABLE],
                 [24, 'App\Support\Reflection\Reflector::of', StaticFactoryScan::INJECTABLE],
                 [24, 'App\Support\Reflection\Reflector::of($this->name)', StaticFactoryScan::REPEATED],
             ],
-            array_map(fn (array $result) => [$result['line'], $result['call'], $result['reason']], $results),
+            $actual,
         );
     }
 }

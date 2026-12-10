@@ -6,9 +6,10 @@ namespace Tests\Architecture;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction as TransactionListener;
 use App\Support\CommandRegistry;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandReach;
-use Tests\Architecture\Support\RaiseCallerScan;
 use Tests\Architecture\Support\UnitRootList;
+use Tests\Architecture\Validators\RaiseCallerValidator;
 use Tests\Fixtures\RaiseCallers\Attributes\InCommandTransaction;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -18,7 +19,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * tests/Architecture/RaisingTransitions name is reached from a registered command's handler, is a transaction listener
  * or is a model; a public listener, a job, a console command, a controller or unreached code fails.
  */
-#[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and the domains and follows the command reach twice.')]
+#[TimeLimit(seconds: 60, reason: 'It reads the one walk and follows the command reach twice.')]
 final class ModelRaiseCallerTest extends TestCase
 {
     private const string HOW_TO_FIX = "Call a raising transition only inside a unit (%s):\n";
@@ -45,13 +46,10 @@ final class ModelRaiseCallerTest extends TestCase
             ...$roots,
             ...UnitRootList::requestListenersIn($folders, $nearReach->handlersByFile, base_path()),
         ]);
-        $callers = new RaiseCallerScan(
-            base_path(),
-            RaiseCallerScan::migrated(base_path()),
+        $violations = RaiseCallerValidator::outsideReach(
+            ArchitectureTester::findingsOf(RaiseCallerValidator::class),
             $reach->handlersByFile,
-            self::TRANSACTION_LISTENER,
         );
-        $violations = $callers->violationsIn($folders);
 
         $this->assertNoResults(
             $violations,
@@ -62,16 +60,13 @@ final class ModelRaiseCallerTest extends TestCase
     public function test_a_public_listener_and_a_console_command_calling_a_transition_fail(): void
     {
         $handler = self::FIXTURES.'/Handlers/ShipHandler.php';
-        $callers = new RaiseCallerScan(
-            base_path(),
-            ['Shipment::ship'],
-            [$handler => ['ShipHandler']],
-            InCommandTransaction::class,
-        );
+        $callers = new RaiseCallerValidator(['Shipment::ship'], InCommandTransaction::class);
 
-        $this->assertSame([
-            self::FIXTURES.'/Console/ShipCommand.php:19',
-            self::FIXTURES.'/Listeners/ShipCertified.php:19',
-        ], self::locationsOf($callers->violationsIn([base_path(self::FIXTURES)])));
+        $expected = [self::FIXTURES.'/Console/ShipCommand.php:19', self::FIXTURES.'/Listeners/ShipCertified.php:19'];
+        $found = ArchitectureTester::findingsByFile($callers, [base_path(self::FIXTURES)]);
+        $candidates = $callers->validate($found);
+        $outside = RaiseCallerValidator::outsideReach($candidates, [$handler => ['ShipHandler']]);
+        $actual = self::locationsOf($outside);
+        $this->assertSame($expected, $actual);
     }
 }

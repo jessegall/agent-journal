@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Validators\ColumnJsonValidator;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model or an Eloquent cast never writes or reads a column's JSON by hand: a column holding an object or a list of
  * them is cast to its Laravel Data class, and Laravel Data reads and writes it.
- * tools/refactoring/column-json.php lists every other.
+ * ColumnJsonValidator lists every other.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
 final class ColumnJsonTest extends TestCase
@@ -29,14 +30,15 @@ final class ColumnJsonTest extends TestCase
     {
         preg_match_all('#ColumnJson/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             ['Receipt:22', 'ReceiptLinesCast:23'],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
     }
 
     private function validateOutput(string ...$paths): string
     {
-        return self::toolFaults('column-json.php', 'columnJsonFaultsIn', ...$paths);
+        return self::validatorFaults(ColumnJsonValidator::class, ...$paths);
     }
 }

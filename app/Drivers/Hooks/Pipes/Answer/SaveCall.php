@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Commands\SaveHookCall\SaveHookCallCommand;
 use App\Agents\Models\PendingAgentMessage;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 use App\Drivers\Support\Storage\Data\RecordedStepList;
-use App\Records\Models\Link;
-use App\Resolvers\Agents\PendingAgentMessageResolver;
-use App\States\StateTypeCatalogue;
-use PhpOption\Option;
+use App\States\Engine\AnsweredStackSave;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
@@ -21,56 +21,58 @@ use PhpOption\Option;
 final readonly class SaveCall implements Pipe
 {
     public function __construct(
-        private StateTypeCatalogue $types,
+        private AnsweredStackSave $stacks,
+        private JournalCommandDispatcher $commands,
     ) {}
 
     public function handle(RenderedCall $rendered): DriverReply
     {
         $hookReply = $rendered->hookReply;
+        $hook = $rendered->call->identity;
+        $waitingMessageIds = $this->acknowledgeReceipts($rendered);
+        $recordedAs = $rendered->reply->recordedAs($hookReply->decision->replyType());
 
-        $this->acknowledgeReceipts($rendered);
+        $this->stacks->save($rendered->record, $hookReply->stack->records());
 
-        $rendered->record->saveFrames($hookReply->stack->records(), $this->types->ticking());
-        $this->recordCall($rendered);
+        $steps = RecordedStepList::of($hookReply->steps);
+
+        $command = new SaveHookCallCommand(
+            $rendered->record->id,
+            $hook->agentId,
+            $hook->sessionId,
+            $hook->hookId,
+            inputDigest: $hook->inputDigest,
+            reply: $recordedAs,
+            steps: $steps,
+            waitingMessageIds: $waitingMessageIds,
+            contextPercent: $hook->contextPercent,
+        );
+
+        $this->commands->run(ReplyHookPipeline::WORK, $command);
 
         return $rendered->reply;
     }
 
-    private function acknowledgeReceipts(RenderedCall $rendered): void
+    /**
+     * Acknowledges on the stack each context line the reply really holds, before the stack is saved, and answers the
+     * waiting messages among them; a replay returns the saved reply and never reaches here, so nothing settles twice.
+     *
+     * @return list<string>
+     */
+    private function acknowledgeReceipts(RenderedCall $rendered): array
     {
         $hookReply = $rendered->hookReply;
+        $waitingMessageIds = [];
 
-        // Only a line the reply really holds is acknowledged, on this same stack before it is saved, and a waiting
-        // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
             $hookReply->stack->acknowledgeContextLine($receiptKey);
-            $waiting = PendingAgentMessage::resolveIdInReceipt($receiptKey)->flatMap(self::waitingMessage(...));
+            $waitingMessageId = PendingAgentMessage::resolveIdInReceipt($receiptKey);
 
-            if ($waiting->isDefined()) {
-                $waiting->get()->consume();
+            if ($waitingMessageId->isDefined()) {
+                $waitingMessageIds[] = $waitingMessageId->get();
             }
         }
-    }
 
-    /**
-     * The waiting message of this id, locked; none once it was consumed.
-     *
-     * @return Option<PendingAgentMessage>
-     */
-    private static function waitingMessage(string $id): Option
-    {
-        return PendingAgentMessageResolver::option($id)->locked()->resolve();
-    }
-
-    private function recordCall(RenderedCall $rendered): void
-    {
-        $hookReply = $rendered->hookReply;
-        $stack = $rendered->record;
-
-        $recordedAs = $rendered->reply->recordedAs($hookReply->decision->replyType());
-        $recordedSteps = RecordedStepList::of($hookReply->steps);
-        $call = $stack->createHookCall($rendered->call->identity, $recordedAs, $recordedSteps);
-
-        Link::createForModels($stack, $call);
+        return $waitingMessageIds;
     }
 }

@@ -78,13 +78,14 @@ final class ReplyFrameTest extends TestCase
         $wrapped = new InboxOpened('wrapped');
         $plain = new InboxOpened('plain');
 
-        $reply = $this->drive((function () use ($wrapped, $plain): Generator {
+        $returned = (function () use ($wrapped, $plain): Generator {
             $sent = yield new AfterCommit($wrapped);
 
             yield $plain;
 
             return $sent;
-        })());
+        })();
+        $reply = $this->drive($returned);
 
         $this->assertNull($reply);
         $this->assertSame([$wrapped, $plain], $this->staged());
@@ -150,9 +151,10 @@ final class ReplyFrameTest extends TestCase
 
     public function test_an_array_of_effects_is_refused_yielded_or_declared(): void
     {
-        $yielded = $this->refusal((function (): Generator {
+        $returned = (function (): Generator {
             yield [new WriteNoteCommand('one'), new WriteNoteCommand('two')];
-        })());
+        })();
+        $yielded = $this->refusal($returned);
         $declared = $this->refusal(HandlerResult::of('result')->then([new WriteNoteCommand('one')]));
 
         $this->assertSame(['array', 'array'], [$yielded->pieceType, $declared->pieceType]);
@@ -161,9 +163,10 @@ final class ReplyFrameTest extends TestCase
 
     public function test_a_scalar_yielded_as_work_is_refused_and_a_yielded_null_is_no_effect(): void
     {
-        $scalar = $this->refusal((function (): Generator {
+        $returned = (function (): Generator {
             yield 'not work';
-        })());
+        })();
+        $scalar = $this->refusal($returned);
         $nothing = $this->drive((function (): Generator {
             yield null;
 
@@ -177,9 +180,10 @@ final class ReplyFrameTest extends TestCase
     {
         $decision = StateReplyDecision::allow();
 
-        $this->drive((function () use ($decision): Generator {
+        $returned = (function () use ($decision): Generator {
             yield $decision;
-        })());
+        })();
+        $this->drive($returned);
         $deferred = $this->refusal(HandlerResult::of('result')->then(StateReplyDecision::allow()));
 
         $this->assertSame([[$decision], StateReplyDecision::class], [$this->origin->controls, $deferred->pieceType]);
@@ -189,9 +193,10 @@ final class ReplyFrameTest extends TestCase
     {
         $state = $this->createStub(AgentState::class);
 
-        $this->drive((function () use ($state): Generator {
+        $returned = (function () use ($state): Generator {
             yield $state;
-        })());
+        })();
+        $this->drive($returned);
 
         $this->assertSame($state, $this->work->takeNextPush()?->state);
         $this->assertNull($this->work->takeNextPush());
@@ -202,7 +207,7 @@ final class ReplyFrameTest extends TestCase
         $failure = new RuntimeException('the child failed');
         $this->origin = new MockOrigin(true, fn () => throw $failure);
 
-        $caught = $this->drive((function (): Generator {
+        $returned = (function (): Generator {
             try {
                 yield new WriteNoteCommand('fails');
             } catch (RuntimeException $failed) {
@@ -210,18 +215,20 @@ final class ReplyFrameTest extends TestCase
             }
 
             return null;
-        })());
+        })();
+        $caught = $this->drive($returned);
 
         $this->assertSame($failure, $caught);
     }
 
     public function test_a_generator_with_no_yield_gives_its_terminal_once(): void
     {
-        $reply = $this->drive((function (): Generator {
+        $returned = (function (): Generator {
             yield from [];
 
             return 'terminal';
-        })());
+        })();
+        $reply = $this->drive($returned);
 
         $this->assertSame('terminal', $reply);
     }

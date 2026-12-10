@@ -43,8 +43,9 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
+        $findInstance = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
         $named = array_filter(
-            NodeIndex::findInstanceOf($file->statements, ClassLike::class),
+            $findInstance,
             fn (ClassLike $type): bool => self::isJudged($type) && self::isVerbPhrase((string) $type->name),
         );
 

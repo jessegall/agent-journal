@@ -24,8 +24,9 @@ final class ComposeBudgetTest extends TestCase
 
         $this->app->make(ComposeBudget::class)->write();
 
+        $json = (string) file_get_contents($folder.'/storage/installation/resources/compose.json');
         $configuration = json_decode(
-            (string) file_get_contents($folder.'/storage/installation/resources/compose.json'),
+            $json,
             true,
             flags: JSON_THROW_ON_ERROR,
         );

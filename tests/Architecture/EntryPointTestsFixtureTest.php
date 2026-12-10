@@ -84,6 +84,7 @@ final class EntryPointTestsFixtureTest extends TestCase
             ['tests/States/DraftingTest.php'],
         );
 
+        $actual = self::keysOf($results->untested());
         $this->assertSame([
             [EntryFault::Untested, 'App\\Commands\\Notes\\ArchiveNote'],
             [EntryFault::WithoutAttribute, 'App\\States\\Drafting'],
@@ -91,7 +92,7 @@ final class EntryPointTestsFixtureTest extends TestCase
             [EntryFault::Untested, 'App\\Mcp\\Tools\\ReadTool'],
             [EntryFault::Untested, self::STOP],
             [EntryFault::Untested, 'App\\Http\\Middleware\\Gate'],
-        ], self::keysOf($results->untested()));
+        ], $actual);
     }
 
     public function test_a_test_outside_every_type_is_listed_and_a_unit_or_stand_in_test_is_not(): void
@@ -105,11 +106,12 @@ final class EntryPointTestsFixtureTest extends TestCase
     {
         $tests = new MachineryTestScan(base_path('tests/Fixtures/EntryPointTests/Machinery'));
 
+        $actual = self::keysOf($tests->faults());
         $this->assertEqualsCanonicalizing([
             [EntryFault::NamesEntry, 'tests/Machinery/CommandSubjectTest.php'],
             [EntryFault::NamesMissingClass, 'tests/Machinery/MissingSubjectTest.php'],
             [EntryFault::NamesNoEngine, 'tests/Machinery/UnnamedTest.php'],
-        ], self::keysOf($tests->faults()));
+        ], $actual);
     }
 
     public function test_an_entry_two_test_classes_name_is_listed_with_both_files(): void

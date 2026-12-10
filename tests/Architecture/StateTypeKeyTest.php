@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\States\Attributes\StateType;
-use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Finder\Finder;
+use Tests\Architecture\Validators\StateTypeKeyValidator;
 
 /**
  * A state type key starts with the key of what owns the state: core for a Core state, the domain's own key for a
@@ -22,8 +19,7 @@ final class StateTypeKeyTest extends TestCase
     {
         $misnamed = [];
 
-        foreach ($this->stateClasses() as $class) {
-            $key = Reflector::of($class)->attribute(StateType::class)->key;
+        foreach ($this->stateTypes() as [$class, $key]) {
             $owner = self::ownerKeyOf($class);
 
             if (! str_starts_with($key, "{$owner}.")) {
@@ -42,10 +38,8 @@ final class StateTypeKeyTest extends TestCase
     {
         $later = [];
 
-        foreach ($this->stateClasses() as $class) {
-            $version = Reflector::of($class)->attribute(StateType::class)->schemaVersion;
-
-            if ($version !== 1) {
+        foreach ($this->stateTypes() as [$class, , $version]) {
+            if ($version !== '1') {
                 $later[] = "{$class} declares schema version {$version}";
             }
         }
@@ -68,33 +62,22 @@ final class StateTypeKeyTest extends TestCase
     }
 
     /**
-     * Every class under the folders that declares a state type.
+     * Every state type under the folders, each as its class, key and schema version, sorted by class.
      *
-     * @return list<class-string>
+     * @return list<array{string, string, string}>
      */
-    private function stateClasses(): array
+    private function stateTypes(): array
     {
-        $root = dirname(__DIR__, 2);
-        $finder = Finder::create()->files()->name('*.php')->contains('#[StateType(')
-            ->in(array_map(fn (string $folder) => "{$root}/{$folder}", self::FOLDERS));
-        $classes = [];
+        $types = [];
 
-        foreach ($finder as $file) {
-            $source = $file->getContents();
-
-            if (preg_match('/^namespace ([^;]+);/m', $source, $namespace) !== 1) {
-                continue;
-            }
-
-            $class = "{$namespace[1]}\\{$file->getFilenameWithoutExtension()}";
-
-            if (Reflector::exists($class) && Reflector::of($class)->hasAttribute(StateType::class)) {
-                $classes[] = $class;
+        foreach (self::validatorFindings(StateTypeKeyValidator::class, self::FOLDERS) as $facts) {
+            foreach ($facts as $fact) {
+                $types[] = explode("\t", $fact, 3);
             }
         }
 
-        sort($classes);
+        sort($types);
 
-        return $classes;
+        return $types;
     }
 }

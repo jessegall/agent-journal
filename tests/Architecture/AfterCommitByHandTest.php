@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\AfterCommitByHandScan;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\InteractsWithBus;
 
 /**
  * A handler, listener or state defers work with $this->afterCommit(...) of InteractsWithBus: no code of the app or the
@@ -28,6 +29,13 @@ final class AfterCommitByHandTest extends TestCase
         $this->assertSame([base_path(self::FIXTURE) => [21, 23], base_path(self::TRAIT) => []], $found);
     }
 
+    public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
+    {
+        $found = self::findingsAfterTool(new InteractsWithBus(), AfterCommitByHandScan::class, [self::FIXTURE]);
+
+        $this->assertSame([], $found);
+    }
+
     public function test_no_code_builds_an_after_commit_by_hand(): void
     {
         $folders = [app_path(), base_path('domain')];
@@ -41,6 +49,6 @@ final class AfterCommitByHandTest extends TestCase
             }
         }
 
-        $this->assertNoResults($built, 'Use $this->afterCommit(...); php tools/refactoring/interacts-with-bus.php --apply rewrites these.');
+        $this->assertNoResults($built, 'Use $this->afterCommit(...); php tools/refactor interacts-with-bus --apply rewrites these.');
     }
 }

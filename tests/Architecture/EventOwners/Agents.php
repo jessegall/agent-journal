@@ -229,7 +229,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Actors/ActorAttention.php',
+            'app/Actors/Commands/RequestActorAttention/RequestActorAttentionHandler.php',
             'app/Agents/Commands/NotifyAgent/NotifyAgentHandler.php',
             'app/States/ScriptState.php',
         ],

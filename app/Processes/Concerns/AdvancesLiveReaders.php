@@ -18,7 +18,7 @@ use Throwable;
 
 /**
  * Reads a locked segment on from its live position with its approved reader, a slice at a time. The class using it
- * takes what ResolvesProjectRules names, a StoredOutput named output, a RunUpdateThrottle named updateThrottle and a
+ * takes what ResolvesProjectRules names, a StoredOutput named output and a
  * LoggerInterface named log.
  */
 trait AdvancesLiveReaders
@@ -119,7 +119,6 @@ trait AdvancesLiveReaders
         }
 
         $position->advance($checkpoint);
-        $this->publishProgress($segment);
 
         if ($this->hasReaderFailure($checkpoint)) {
             $position->markFailed();
@@ -162,15 +161,5 @@ trait AdvancesLiveReaders
     private function hasOutputBytes(string $bytes): bool
     {
         return $bytes !== '';
-    }
-
-    /**
-     * Counts a live update of the segment's run unless one went out within the last second.
-     */
-    private function publishProgress(SegmentRun $segment): void
-    {
-        if ($this->updateThrottle->isDue($segment->process_run_id)) {
-            $segment->run->countUpdateOf($segment->id);
-        }
     }
 }

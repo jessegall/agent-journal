@@ -97,8 +97,9 @@ $author,
      */
     public function assertNoAnchor(string $name): self
     {
+        $condition = $this->commentCalled($name)->anchor()->exists();
         Assert::assertFalse(
-            $this->commentCalled($name)->anchor()->exists(),
+            $condition,
             "The comment {$name} has an anchor.",
         );
 

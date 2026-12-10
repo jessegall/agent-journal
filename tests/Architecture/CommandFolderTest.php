@@ -139,15 +139,17 @@ final class CommandFolderTest extends TestCase
      */
     private function classesIn(string $folder): array
     {
+        $allClasses = array_filter(
+            $this->allClasses(),
+            fn (string $class) => str_contains($class, "\\{$folder}\\") && ! str_contains(
+                $class,
+                '\\Console\\Commands\\',
+            ),
+        );
+
         return array_values(
             // A Console\\Commands folder holds Artisan adapters, never bus pairs.
-            array_filter(
-                $this->allClasses(),
-                fn (string $class) => str_contains($class, "\\{$folder}\\") && ! str_contains(
-                    $class,
-                    '\\Console\\Commands\\',
-                ),
-            ),
+            $allClasses,
         );
     }
 

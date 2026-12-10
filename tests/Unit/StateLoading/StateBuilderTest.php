@@ -46,9 +46,10 @@ final class StateBuilderTest extends TestCase
         $state = $this->build(['subject' => 'a', 'number' => 3, 'bookcase' => 'open', 'names' => []]);
 
         $this->assertSame($this->finished, $state->finished());
+        $actual = array_keys(StatePropertyAccess::of($state));
         $this->assertEqualsCanonicalizing(
             ['subject', 'number', 'bookcase', 'names', 'isOpen', 'counted'],
-            array_keys(StatePropertyAccess::of($state)),
+            $actual,
         );
     }
 

@@ -49,6 +49,6 @@ final class FolderReportScriptControllerProjectsFolderScriptGetTest extends Rout
     private function issueRequestFor(string $code): void
     {
         $digest = $this->app->make(OneTimeCode::class)->digestOf($code);
-        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest));
     }
 }

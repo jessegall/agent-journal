@@ -52,7 +52,7 @@ final readonly class PageReadScan extends ArchitectureValidator
         return in_array($call->name->toString(), ['get', 'put', 'with'], true);
     }
 
-    private static function isRefusalKey(Node|null $key): bool
+    private static function isRefusalKey(Node|null $key = null): bool
     {
         if ($key instanceof String_) {
             return $key->value === CommandRefusal::CODE_FLASH_KEY;

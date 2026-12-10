@@ -8,6 +8,7 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ConstructorShapeScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 
 /**
  * A model's named constructor always makes its row and gives it back: it never gives back null, an option or a yes or
@@ -27,7 +28,7 @@ final class ConstructorAlwaysMakesTest extends TestCase
     private const string MODELS = '/Models/';
 
     private const string FIX = 'Make the row and give it back; the caller asks has... under its parent lock first. '
-        .'php tools/refactoring/constructor-always-makes.php --apply rewrites the constructors and lists the callers:';
+        .'php tools/refactor constructors-always-make --apply rewrites the constructors and lists the callers:';
 
     public function test_each_constructor_that_does_not_always_make_its_record_is_found(): void
     {
@@ -44,11 +45,29 @@ final class ConstructorAlwaysMakesTest extends TestCase
         $this->assertSame($expected, self::findingsIn([base_path(self::FIXTURES)]));
     }
 
+    public function test_the_tool_leaves_only_the_read_for_a_person(): void
+    {
+        $found = self::findingsAfterTool(new ConstructorsAlwaysMake(), ConstructorShapeScan::class, [self::FIXTURES]);
+        $left = array_map(self::nameOf(...), $found);
+
+        $this->assertSame(['Booking::copy '.ConstructorShapeScan::READS_FIRST], $left);
+    }
+
     public function test_every_model_constructor_makes_its_record(): void
     {
         $findings = self::findingsIn([app_path(), ...DomainFileReader::domainCode()]);
 
         $this->assertNoResults($findings, self::FIX."\n".implode("\n", $findings));
+    }
+
+    /**
+     * @param  ConstructorFault  $fault
+     */
+    private static function nameOf(array $fault): string
+    {
+        $method = class_basename($fault['class']).'::'.$fault['method'];
+
+        return "{$method} {$fault['fault']}";
     }
 
     /**

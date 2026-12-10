@@ -28,10 +28,11 @@ final class MutationEventsTest extends TestCase
     public function test_every_model_mutation_raises_its_event(): void
     {
         $silentModels = $this->silentModels();
-        $silent = array_values(array_filter(
+        $silentMutations = array_filter(
             $this->silentMutationsIn(ProjectModelList::files()),
             fn (string $mutation) => ! in_array(strstr($mutation, '::', true), $silentModels, true),
-        ));
+        );
+        $silent = array_values($silentMutations);
 
         $this->assertNoResults($silent, self::HOW_TO_FIX.implode("\n", $silent));
     }

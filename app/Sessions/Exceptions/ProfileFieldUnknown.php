@@ -7,7 +7,7 @@ namespace App\Sessions\Exceptions;
 use LogicException;
 
 /**
- * A field of a profile's start policy that its provenance does not record.
+ * A field of a profile's start policy that its origin does not record.
  */
 final class ProfileFieldUnknown extends LogicException
 {

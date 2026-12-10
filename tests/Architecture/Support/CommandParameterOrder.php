@@ -24,7 +24,7 @@ final readonly class CommandParameterOrder extends ArchitectureValidator
 {
     public function key(): string
     {
-        return 'command-parameter-order-1';
+        return 'command-parameter-order:1';
     }
 
     /**
@@ -76,7 +76,7 @@ final readonly class CommandParameterOrder extends ArchitectureValidator
         return array_values($parameters);
     }
 
-    private static function isCommand(Class_ $class): bool
+    public static function isCommand(Class_ $class): bool
     {
         $parent = $class->extends?->toString() ?? '';
 

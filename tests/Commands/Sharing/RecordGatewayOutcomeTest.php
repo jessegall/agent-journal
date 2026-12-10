@@ -193,9 +193,11 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
             ],
         );
 
+        $needle = (string) $this->share->fresh()?->token_ciphertext;
+        $haystack = serialize($this->received[0]);
         $this->assertStringNotContainsString(
-            (string) $this->share->fresh()?->token_ciphertext,
-            serialize($this->received[0]),
+            $needle,
+            $haystack,
         );
     }
 

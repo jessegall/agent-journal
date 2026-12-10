@@ -10,7 +10,8 @@ use App\Mcp\Tools\ShellRequestProveTool;
 use App\Mcp\Tools\ShellRequestSampleTool;
 use App\Mcp\Tools\ShellRequestShowTool;
 use App\Mcp\Tools\ShellTypeProposeTool;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Validators\AgentTextToolNameValidator;
 
 /**
  * Agents use the journal through its tools, and the command line is for the user at a terminal: no text in app, a
@@ -18,36 +19,9 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final class AgentTextToolNamesTest extends TestCase
 {
-    private const string COMMAND_LINE = '/\bjournal (?:skill|memory|question|plan|phase|task|message|reader|command-type|command-request|output|doc|report|sequence|reminder|rule|check|worker|proof|agent|alias) [a-z]/';
-
-    /**
-     * The files that write for the user at a terminal, where a command line is the right text to show.
-     */
-    private const array FOR_THE_USER = [
-        'app/Api/Connections/RunProjectCommandPayload.php',
-    ];
-
     public function test_no_agent_text_names_a_journal_command_line(): void
     {
-        $files = DomainFileReader::in([app_path(), base_path('lang'), ...DomainFileReader::domainCode()]);
-        $allowed = self::FOR_THE_USER;
-        $found = [];
-
-        foreach ($files as $file) {
-            $relative = str_replace(base_path().'/', '', $file);
-
-            if (in_array($relative, $allowed, true)) {
-                continue;
-            }
-
-            foreach (self::textsOf((string) file_get_contents($file)) as [$line, $text]) {
-                if (preg_match(self::COMMAND_LINE, $text) === 1) {
-                    $found[] = "{$relative}:{$line}";
-                }
-            }
-        }
-
-        $this->assertNoResults($found);
+        $this->assertNoResults(ArchitectureTester::findingsOf(AgentTextToolNameValidator::class));
     }
 
     public function test_the_tools_the_texts_name_are_in_the_catalogue(): void
@@ -61,23 +35,5 @@ final class AgentTextToolNamesTest extends TestCase
         ];
 
         $this->assertSame($named, array_values(array_intersect($named, $this->app->make(JournalToolNameList::class)->toolNames())));
-    }
-
-    /**
-     * The string literals of a PHP file with their lines; comments are not texts.
-     *
-     * @return list<array{int, string}>
-     */
-    private static function textsOf(string $source): array
-    {
-        $texts = [];
-
-        foreach (token_get_all($source) as $token) {
-            if (is_array($token) && in_array($token[0], [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE], true)) {
-                $texts[] = [$token[2], $token[1]];
-            }
-        }
-
-        return $texts;
     }
 }

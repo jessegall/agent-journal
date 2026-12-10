@@ -29,9 +29,10 @@ final class ServiceReportsTest extends TestCase
         $page = $this->reports()->of(ServiceGroup::Engine);
 
         $this->assertTrue($page->isAvailable);
+        $actual = array_map(fn ($record) => [$record->name, $record->isRunning, $record->state], $page->items);
         $this->assertSame(
             [['web', true, 'running'], ['queue', false, 'stopped']],
-            array_map(fn ($record) => [$record->name, $record->isRunning, $record->state], $page->items),
+            $actual,
         );
     }
 

@@ -65,4 +65,24 @@ trait PendingFactDeliveryResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->finishedBefore($moment), $input->moment);
     }
+
+    public function dueBatch(int $limit): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->dueBatch($limit), $limit));
+    }
+
+    public function due(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->due($moment), $moment));
+    }
+
+    public function oldestDueFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestDueFirst()));
+    }
+
+    public function finishedBefore(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->finishedBefore($moment), $moment));
+    }
 }

@@ -1,0 +1,327 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools;
+
+use App\Support\Reflection\Reflector;
+use PhpParser\Comment\Doc;
+use PhpParser\Modifiers;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\BinaryOp;
+use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\Cast\Bool_;
+use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Support\NamedIfScan;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\IfQuestionAssertion;
+use Tools\Refactoring\PHP\Support\IfQuestionName;
+use Tools\Refactoring\PHP\Support\IfQuestionScope;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\TakesArguments;
+use Tools\Refactoring\PHP\Support\TreeFile;
+
+/**
+ * Fixes what NamedIfTest finds. A run without a plan prints one JSON line for each if or elseif condition that asks
+ * more than one question, with the name it would give; a run given those lines with --list=<plan file> names each
+ * condition by the name the reviewed plan holds: the condition moves into a private method that answers it.
+ *
+ * @phpstan-type Question array{file: string, line: int, start: int, condition: string, name: string, negated: bool, review: string, argumentTypes?: array<string, string>}
+ */
+final class NameIfConditions extends RefactorTool implements TakesArguments
+{
+    /**
+     * @param  array<string, array<int, Question>>  $accepted  the reviewed plan, by file path and start position
+     */
+    public function __construct(private readonly array $accepted = []) {}
+
+    public static function fromArguments(array $arguments): static
+    {
+        $accepted = [];
+
+        foreach ($arguments as $line) {
+            $entry = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+            $accepted[$entry['file']][$entry['start']] = $entry;
+        }
+
+        return new self($accepted);
+    }
+
+    protected function steps(): array
+    {
+        return [$this->accepted === [] ? $this->printPlan(...) : $this->applyPlan(...)];
+    }
+
+    private function printPlan(CodebaseTree $tree): void
+    {
+        foreach (self::unnamedConditions($tree, 'if') as [$file, $condition]) {
+            $text = self::textOf($file, $condition);
+            $scope = IfQuestionScope::for($condition);
+            $suggestion = IfQuestionName::for($condition);
+            $name = $suggestion['name'];
+            $review = match (true) {
+                $scope === null => 'Extract by hand. This condition depends on its local scope or has an unknown parameter type.',
+                $name === '' => 'Choose a name for the question.',
+                ! self::isAvailableName($name, $scope->class) => 'Choose a name absent from this class and its parents.',
+                default => '',
+            };
+
+            echo json_encode([
+                'file' => $file->path,
+                'line' => $condition->getStartLine(),
+                'start' => $condition->getStartFilePos(),
+                'condition' => $text,
+                'name' => $name,
+                'negated' => $suggestion['negated'],
+                'review' => $review,
+            ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+        }
+    }
+
+    private function applyPlan(CodebaseTree $tree): void
+    {
+        $planned = [];
+
+        foreach ($this->accepted as $entries) {
+            foreach ($entries as $entry) {
+                $planned[] = $entry['condition'];
+            }
+        }
+
+        $added = [];
+        $names = [];
+
+        foreach (self::unnamedConditions($tree, $planned) as [$file, $condition]) {
+            $entry = $this->accepted[$file->path][$condition->getStartFilePos()] ?? null;
+
+            if ($entry !== null) {
+                $this->name($file, $condition, $entry, $added, $names);
+            }
+        }
+    }
+
+    /**
+     * Moves the condition into a question method named as the plan says, or says why it cannot.
+     *
+     * @param  Question  $entry
+     * @param  array<string, array<string, true>>  $added  the question methods added, by class and lowercase name
+     * @param  array<string, array{string, bool, bool, array<string, string>}>  $names  how each added method is defined
+     */
+    private function name(TreeFile $file, Expr $condition, array $entry, array &$added, array &$names): void
+    {
+        $scope = IfQuestionScope::for($condition, $entry['argumentTypes'] ?? []);
+        $line = $entry['line'];
+
+        if ($entry['condition'] !== self::textOf($file, $condition) || $scope === null) {
+            fwrite(STDERR, "{$file->path}: line {$line}: the condition changed or needs its local scope\n");
+
+            return;
+        }
+
+        $name = $entry['name'];
+
+        if ($name === '') {
+            fwrite(STDERR, "{$file->path}: line {$line}: choose a question name in the plan\n");
+
+            return;
+        }
+
+        $key = $scope->class->namespacedName?->toString().'|'.strtolower($name);
+        $definition = [$entry['condition'], $entry['negated'], $scope->isStatic, $scope->parameters];
+        $previous = $names[$key] ?? null;
+
+        if (! self::isAvailableName($name, $scope->class) && $previous === null || $previous !== null && $previous !== $definition) {
+            fwrite(STDERR, "{$file->path}: line {$line}: choose an unused valid method name instead of {$name}\n");
+
+            return;
+        }
+
+        $parent = $condition->getAttribute('parent');
+        $call = self::callOf($name, $scope);
+        $parent->cond = $entry['negated'] ? new BooleanNot($call) : $call;
+
+        if ($previous === null) {
+            $names[$key] = $definition;
+            $scope->class->stmts[] = self::methodOf($condition, $scope, $entry);
+        }
+
+        $file->markChanged();
+    }
+
+    /**
+     * The if and elseif conditions of the files that hold the words, that ask more than one question or ask it without
+     * a name.
+     *
+     * @param  string|list<string>  $mentioning
+     * @return list<array{TreeFile, Expr}>
+     */
+    private static function unnamedConditions(CodebaseTree $tree, string|array $mentioning): array
+    {
+        $found = [];
+        $isUnnamed = static fn (Stmt\If_|Stmt\ElseIf_ $statement): bool => ! NamedIfScan::isNamedQuestion($statement->cond);
+
+        foreach ([Stmt\If_::class, Stmt\ElseIf_::class] as $class) {
+            foreach ($tree->nodesOf($class, $mentioning, $isUnnamed) as [$file, $statement]) {
+                $found[] = [$file, $statement->cond];
+            }
+        }
+
+        return $found;
+    }
+
+    private static function textOf(TreeFile $file, Expr $condition): string
+    {
+        $start = $condition->getStartFilePos();
+
+        return substr($file->code, $start, $condition->getEndFilePos() + 1 - $start);
+    }
+
+    private static function isAvailableName(string $name, ClassLike $class): bool
+    {
+        if (preg_match('/^[a-z][A-Za-z0-9]*$/D', $name) !== 1 || $class->getMethod($name) !== null) {
+            return false;
+        }
+
+        $className = $class->namespacedName?->toString();
+
+        return $className === null || ! Reflector::exists($className) || ! Reflector::of($className)->hasMethod($name);
+    }
+
+    private static function callOf(string $name, IfQuestionScope $scope): Expr
+    {
+        $arguments = array_map(static fn (string $variable) => new Arg(new Variable($variable)), array_keys($scope->parameters));
+
+        if ($scope->isStatic) {
+            return new StaticCall(new Name('self'), $name, $arguments);
+        }
+
+        return new MethodCall(new Variable('this'), $name, $arguments);
+    }
+
+    /**
+     * The private method that answers the condition as a question.
+     *
+     * @param  Question  $entry
+     */
+    private static function methodOf(Expr $condition, IfQuestionScope $scope, array $entry): ClassMethod
+    {
+        $parameters = [];
+        $parameterTags = [];
+        $defaults = self::nullableDefaults($scope->parameters);
+
+        foreach ($scope->parameters as $variable => $type) {
+            $native = self::nativeParameterType($type);
+            $parameter = new Param(new Variable($variable), isset($defaults[$variable]) ? new ConstFetch(new Name('null')) : null);
+            $parameter->type = new Identifier($native);
+            $parameters[] = $parameter;
+            $documented = IfQuestionAssertion::documentedType($type);
+
+            if ($documented !== $native) {
+                $parameterTags[] = '@param  '.$documented.'  $'.$variable;
+            }
+        }
+
+        $question = $entry['negated'] && $condition instanceof BooleanNot ? $condition->expr : $condition;
+        $inverse = $entry['negated'] && ! $condition instanceof BooleanNot;
+        $result = match (true) {
+            $inverse => self::oppositeOf($question),
+            self::returnsBoolean($question) => $question,
+            default => new Bool_($question),
+        };
+        $flags = Modifiers::PRIVATE | ($scope->isStatic ? Modifiers::STATIC : 0);
+        $method = new ClassMethod($entry['name'], [
+            'flags' => $flags,
+            'params' => $parameters,
+            'returnType' => new Identifier('bool'),
+            'stmts' => [new Return_($result)],
+        ]);
+        $tags = [...$parameterTags, ...IfQuestionAssertion::for($question, $inverse)];
+
+        if ($tags !== []) {
+            $method->setDocComment(new Doc("/**\n * ".implode("\n * ", $tags)."\n */"));
+        }
+
+        return $method;
+    }
+
+    private static function nativeParameterType(string $type): string
+    {
+        if (in_array('resource', explode('|', ltrim($type, '?')), true)) {
+            return 'mixed';
+        }
+
+        return $type;
+    }
+
+    private static function oppositeOf(Expr $expression): Expr
+    {
+        return match (true) {
+            $expression instanceof BooleanNot => $expression->expr,
+            $expression instanceof BinaryOp\Identical => new BinaryOp\NotIdentical($expression->left, $expression->right),
+            $expression instanceof BinaryOp\NotIdentical => new BinaryOp\Identical($expression->left, $expression->right),
+            $expression instanceof BinaryOp\Equal => new BinaryOp\NotEqual($expression->left, $expression->right),
+            $expression instanceof BinaryOp\NotEqual => new BinaryOp\Equal($expression->left, $expression->right),
+            $expression instanceof BinaryOp\Smaller, $expression instanceof BinaryOp\SmallerOrEqual,
+            $expression instanceof BinaryOp\Greater, $expression instanceof BinaryOp\GreaterOrEqual => new BinaryOp\Identical($expression, new ConstFetch(new Name('false'))),
+            $expression instanceof BinaryOp\BooleanAnd => new BinaryOp\BooleanOr(
+                self::oppositeOf($expression->left),
+                self::oppositeOf($expression->right),
+            ),
+            $expression instanceof BinaryOp\BooleanOr => new BinaryOp\BooleanAnd(
+                self::oppositeOf($expression->left),
+                self::oppositeOf($expression->right),
+            ),
+            default => new BooleanNot($expression),
+        };
+    }
+
+    /**
+     * @param  array<string, string>  $parameters
+     * @return array<string, string>
+     */
+    private static function nullableDefaults(array $parameters): array
+    {
+        $defaults = [];
+
+        foreach (array_reverse($parameters, true) as $name => $type) {
+            if (! str_starts_with($type, '?') && ! in_array('null', explode('|', $type), true)) {
+                break;
+            }
+
+            $defaults[$name] = ' = null';
+        }
+
+        return $defaults;
+    }
+
+    private static function returnsBoolean(Expr $expression): bool
+    {
+        if ($expression instanceof BinaryOp) {
+            $sigils = ['===', '!==', '==', '!=', '<', '>', '<=', '>=', '&&', '||', 'and', 'or', 'xor'];
+
+            return in_array($expression->getOperatorSigil(), $sigils, true);
+        }
+
+        if ($expression instanceof Expr\FuncCall && $expression->name instanceof Name) {
+            $name = $expression->name->getLast();
+            $booleans = ['str_starts_with', 'str_ends_with', 'str_contains', 'in_array', 'array_key_exists', 'file_exists',
+                'method_exists', 'class_exists', 'interface_exists', 'trait_exists'];
+
+            return str_starts_with($name, 'is_') || str_starts_with($name, 'ctype_') || in_array($name, $booleans, true);
+        }
+
+        return $expression instanceof Expr\Instanceof_ || $expression instanceof Expr\Isset_
+            || $expression instanceof Expr\Empty_ || $expression instanceof BooleanNot;
+    }
+}

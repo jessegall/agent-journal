@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Records\Commands\PruneModels;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\Prunable;
+use App\Records\Commands\RemoveLinks\RemoveLinksCommand;
 use App\Records\Concerns\RemovesLinks;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use Illuminate\Database\Eloquent\Collection;
+use Generator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * Prunes each model stored under a link alias that is Prunable, through its own prunable() query; the links of a
  * linked model's records go first, so no link points at a record that is gone.
  */
+#[Atomic]
 final readonly class PruneModelsHandler implements CommandHandler
 {
     use RemovesLinks;
@@ -28,13 +31,19 @@ final readonly class PruneModelsHandler implements CommandHandler
 
     public function __construct(private ReflectorFactory $reflectors) {}
 
-    public function handle(PruneModelsCommand $command): void
+    /**
+     * @return Generator<int, RemoveLinksCommand, mixed, void>
+     */
+    public function handle(PruneModelsCommand $command): Generator
     {
         $classes = array_unique(Relation::morphMap());
         $models = array_map($this->modelOf(...), $classes);
 
         foreach (array_filter($models, $this->isPrunable(...)) as $model) {
-            $this->forgetLinksOf($model);
+            foreach ($this->linkBatchesOf($model) as $linkIds) {
+                yield new RemoveLinksCommand($linkIds);
+            }
+
             $model->pruneAll();
         }
     }
@@ -56,22 +65,24 @@ final readonly class PruneModelsHandler implements CommandHandler
     }
 
     /**
-     * Forgets the links of every record the model is about to prune, a batch at a time.
+     * The links of every record the model is about to prune, a batch of records at a time; none for a model nothing
+     * links to.
+     *
+     * @return list<list<string>>
      */
-    private function forgetLinksOf(Prunable&Model $model): void
+    private function linkBatchesOf(Prunable&Model $model): array
     {
         if (! $this->reflectors->make($model)->uses(Linkable::class)) {
-            return;
+            return [];
         }
 
-        $model->prunable()->chunkById(self::LINK_BATCH_LIMIT, $this->forgetLinksOfRecords(...));
-    }
+        $batches = [];
+        $chunks = $model->prunable()->lazyById(self::LINK_BATCH_LIMIT)->chunk(self::LINK_BATCH_LIMIT);
 
-    /**
-     * @param  Collection<int, Model>  $records
-     */
-    private function forgetLinksOfRecords(Collection $records): void
-    {
-        $this->removeLinksOf(array_values($records->all()));
+        foreach ($chunks as $records) {
+            $batches[] = $this->linkIdsOf(array_values($records->all()));
+        }
+
+        return $batches;
     }
 }

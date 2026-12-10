@@ -52,9 +52,10 @@ final class RecordRunEventsTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new StopProcessRunCommand($run->id, 'not needed'));
 
+        $batch = RunEventBatch::from(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 2]]]);
         $bus->run(new RecordRunEventsCommand(
             $run->id,
-            RunEventBatch::from(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 2]]]),
+            $batch,
         ));
 
         $this->assertSame(

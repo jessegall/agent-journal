@@ -34,9 +34,10 @@ final class HandBuiltRequestsTest extends TestCase
         $faults = $this->faultsIn([base_path(self::FIXTURE)], new HandBuiltRequestScan());
         preg_match_all('#HandBuiltRequests/(\w+)\.php:(\d+)\t#', implode("\n", $faults), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             ['ExecStarter:18', 'ExecStarter:19'],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
     }
 
@@ -53,9 +54,10 @@ final class HandBuiltRequestsTest extends TestCase
         $faults = $this->faultsIn([base_path(self::FIXTURE)], new RepeatedRoutePrefixScan());
         preg_match_all('#HandBuiltRequests/(\w+)\.php:(\d+)\t#', implode("\n", $faults), $found, PREG_SET_ORDER);
 
+        $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
         $this->assertSame(
             ['ExecStarter:28', 'ExecStarter:33'],
-            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+            $actual,
         );
     }
 

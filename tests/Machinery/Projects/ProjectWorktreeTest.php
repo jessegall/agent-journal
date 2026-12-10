@@ -29,11 +29,11 @@ final class ProjectWorktreeTest extends TestCase
         $projectId = $folder->project_id;
 
         $tree = $agent->createProjectWorktree($folder);
-        $tree->settle($this->receipt($tree, 'another-operation', null));
+        $tree->settle($this->receipt($tree, 'another-operation'));
 
         $this->assertSame(ProjectWorktreeStatus::Preparing, $tree->status);
 
-        $tree->settle($this->receipt($tree, $tree->operation_id, null));
+        $tree->settle($this->receipt($tree, $tree->operation_id));
 
         $this->assertTrue($tree->isReadyFor($folder));
         $this->assertSame(["journal/{$projectId}/{$agentId}", 'base-1'], [$tree->branch, $tree->base_commit]);
@@ -51,7 +51,7 @@ final class ProjectWorktreeTest extends TestCase
         $this->assertTrue($tree->needsPreparingFor($folder));
     }
 
-    private function receipt(ProjectWorktree $tree, string $operationId, string|null $diagnostic): WorktreeReceiptData
+    private function receipt(ProjectWorktree $tree, string $operationId, string|null $diagnostic = null): WorktreeReceiptData
     {
         return new WorktreeReceiptData(
             $operationId,

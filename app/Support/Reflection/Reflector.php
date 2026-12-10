@@ -256,7 +256,7 @@ final class Reflector implements ReflectorContract
     /**
      * Whether two objects hold the same values in the public properties both declare: a nested object is compared whole
      * with ==, or by property when a left-out path reaches inside it, and every other value with ===. A left-out path
-     * is dotted for a nested property, such as start.provenance.
+     * is dotted for a nested property, such as start.origin.
      *
      * @param  list<string>  $leftOut
      */
@@ -958,7 +958,7 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * The left-out paths below a property, without its name: start.provenance below start is provenance.
+     * The left-out paths below a property, without its name: start.origin below start is origin.
      *
      * @param  list<string>  $out
      * @return list<string>

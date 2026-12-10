@@ -27,9 +27,11 @@ final class PipelineChainsTest extends TestCase
         $validator = $this->app->make(PipelineValidator::class);
 
         $this->assertNoResults($validator->faultsOf([CountTextPipeline::class]));
+        $expected = [CountDroppedCountPipeline::class.':', CountDroppedCountPipeline::class.':'];
+        $actual = self::locationsOf($validator->faultsOf([CountDroppedCountPipeline::class]));
         $this->assertSame(
-            [CountDroppedCountPipeline::class.':', CountDroppedCountPipeline::class.':'],
-            self::locationsOf($validator->faultsOf([CountDroppedCountPipeline::class])),
+            $expected,
+            $actual,
         );
     }
 }

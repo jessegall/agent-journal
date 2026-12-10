@@ -83,7 +83,7 @@ final readonly class CommandResultTypeScan extends ArchitectureValidator
         return [['line' => $handle->getStartLine(), 'fault' => self::NULLABLE_HANDLER]];
     }
 
-    private static function canReturnNull(Node|null $type): bool
+    private static function canReturnNull(Node|null $type = null): bool
     {
         if ($type instanceof Node\NullableType) {
             return true;

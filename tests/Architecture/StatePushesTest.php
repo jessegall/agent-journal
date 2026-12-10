@@ -28,7 +28,7 @@ final class StatePushesTest extends TestCase
     public function test_a_non_state_stack_push_is_found_and_stack_machinery_passes(): void
     {
         $fixture = base_path('tests/Fixtures/StatePushes/WritesStack.php');
-        $engine = app_path('States/Mutations/StatePush.php');
+        $engine = app_path('States/Engine/StatePush.php');
 
         $findings = ArchitectureTester::findingsByFile(StatePushScan::class, [$fixture, $engine]);
         $reported = implode("\n", $findings[$fixture]);

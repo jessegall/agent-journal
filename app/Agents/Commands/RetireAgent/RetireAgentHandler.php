@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RetireAgent;
 
 use App\Actors\ActorReference;
+use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Assignments\Commands\Support\StoresAssignments;
@@ -63,7 +64,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, EndActorInboxParticipationCommand|AfterCommit, null, AssignmentResult>
+     * @return Generator<int, RequestAgentSessionDepartureCommand|EndActorInboxParticipationCommand|AfterCommit, null, AssignmentResult>
      */
     public function handle(RetireAgentCommand $command): Generator
     {
@@ -74,6 +75,12 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         if (! $this->retireIfActive($target)) {
             return new AssignmentResult([], []);
+        }
+
+        foreach ($this->activeSessions() as $session) {
+            $session->switch?->delete();
+
+            yield new RequestAgentSessionDepartureCommand($session->id);
         }
 
         // Under the lifecycle lock an enrollment of this agent either committed before and ends here, or is refused.
@@ -90,14 +97,14 @@ final readonly class RetireAgentHandler implements CommandHandler
     }
 
     /**
-     * Each active session leaves as a stopped one does: its pending switch goes, then its departure is requested.
+     * The agent's active sessions, which leave as a stopped one does: each pending switch goes, then its departure is
+     * requested.
+     *
+     * @return Collection<int, AgentSession>
      */
-    private function endSessions(): void
+    private function activeSessions(): Collection
     {
-        foreach ($this->sessions->resolve()->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $session->switch?->delete();
-            $session->requestDeparture(CarbonImmutable::now());
-        }
+        return $this->sessions->resolve()->filter(fn (AgentSession $session) => $session->isActive());
     }
 
     private function retireIfActive(Agent $target): bool
@@ -107,7 +114,6 @@ final readonly class RetireAgentHandler implements CommandHandler
         }
 
         $target->retireAt(CarbonImmutable::now());
-        $this->endSessions();
 
         return true;
     }

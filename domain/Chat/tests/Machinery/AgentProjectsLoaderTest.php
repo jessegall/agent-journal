@@ -43,9 +43,10 @@ final class AgentProjectsLoaderTest extends TestCase
 
         $projects = $this->read('Writer');
 
+        $actual = array_map(fn (AgentProjectResource $project) => $project->projectId, $projects->assigned);
         $this->assertSame(
             [$folder->project_id],
-            array_map(fn (AgentProjectResource $project) => $project->projectId, $projects->assigned),
+            $actual,
         );
         $this->assertSame(AgentResolver::one($writer->id)->resolve()->project_revision, $projects->revision);
         $this->assertFalse($projects->isTerminal);

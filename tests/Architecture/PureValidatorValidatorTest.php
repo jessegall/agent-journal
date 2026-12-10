@@ -21,6 +21,7 @@ final class PureValidatorValidatorTest extends TestCase
         $impure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureValidator.php')]);
         $pure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureValidator.php')]);
 
+        $actual = array_map(self::faultOf(...), $impure);
         $this->assertSame([
             'preg_match()',
             'preg_match()',
@@ -33,7 +34,17 @@ final class PureValidatorValidatorTest extends TestCase
             'call_user_func()',
             'new PhpParser\\NodeFinder',
             'new PhpParser\\NodeTraverser',
-        ], array_map(self::faultOf(...), $impure));
+        ], $actual);
+        $this->assertSame([], $pure);
+    }
+
+    public function test_a_refactor_tool_that_goes_round_the_shared_tree_is_found_and_a_pure_one_passes(): void
+    {
+        $impure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureRefactorTool.php')]);
+        $pure = ArchitectureTester::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureRefactorTool.php')]);
+
+        $actual = array_map(self::faultOf(...), $impure);
+        $this->assertSame(['file_get_contents()', 'file_put_contents()', 'new PhpParser\\ParserFactory'], $actual);
         $this->assertSame([], $pure);
     }
 

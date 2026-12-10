@@ -124,10 +124,11 @@ final class RequestPlanReviewTest extends TestCase
         [$plan, $task] = $this->planWithTask();
         $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]));
 
+        $expectedMessage = PlanUnderReview::forPlan($plan->number)->getMessage();
         $this->assertThrows(
             fn () => $change($this, $plan->refresh(), $task->refresh()),
             PlanUnderReview::class,
-            PlanUnderReview::forPlan($plan->number)->getMessage(),
+            $expectedMessage,
         );
 
         $this->assertSame(PlanStatus::Reviewing, $plan->refresh()->status);
@@ -171,9 +172,11 @@ final class RequestPlanReviewTest extends TestCase
             new RequestPlanReviewCommand($plan->id, [$this->journal->actorCalled('Ada')]),
         );
 
+        $on = $this->journal->sessionOf('Reviewer');
+        $state = $this->app->make(StateBuilder::class)->make(new PlanReviewStart($plan->id, $plan->number));
         $this->journal->assertNoFrame(
-            $this->journal->sessionOf('Reviewer'),
-            $this->app->make(StateBuilder::class)->make(new PlanReviewStart($plan->id, $plan->number)),
+            $on,
+            $state,
         );
     }
 
