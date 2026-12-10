@@ -174,16 +174,6 @@ final readonly class CommandRegistry
         return $this->entry($command)->middleware;
     }
 
-    /**
-     * The Laravel rules of each ruled property, the type rule first; empty when the command declares none.
-     *
-     * @return array<string, list<string|object>>
-     */
-    public function rulesFor(string $command): array
-    {
-        return $this->entry($command)->rules;
-    }
-
     private function entry(string $command): RegisteredCommand
     {
         return $this->commands[$command];

@@ -20,7 +20,6 @@ final readonly class RegisteredCommand
      * @param  Authorize|null  $authorize  the application command's declaration; null for a trusted command
      * @param  class-string  $handler
      * @param  list<RegisteredMiddleware>  $middleware
-     * @param  array<string, list<string|object>>  $rules  each ruled property's Laravel rules, the type rule first
      */
     public function __construct(
         public string $handler,
@@ -31,7 +30,6 @@ final readonly class RegisteredCommand
         public bool $isActorScopedReceipt,
         public ReceiptRetention $retention,
         public array $middleware,
-        public array $rules,
         public Authorize|null $authorize = null,
         public ReceiptPartition|null $receiptPartition = null,
     ) {}

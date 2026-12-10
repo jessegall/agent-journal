@@ -18,7 +18,6 @@ use App\Bus\Middleware\RefuseMissingModel;
 use App\Bus\Middleware\RefuseWriteDuringRead;
 use App\Bus\Middleware\RunInTransaction;
 use App\Bus\Middleware\UnlinkDeletedRecord;
-use App\Bus\Middleware\ValidateCommand;
 use App\Bus\Middleware\ValidateJobGrant;
 use App\Sharing\Middleware\PinShareReach;
 
@@ -36,7 +35,6 @@ final class CommandFrame
         LogCommand::class,
         RefuseWriteDuringRead::class,
         BindDispatcher::class,
-        ValidateCommand::class,
         AdmitStack::class,
         RecordRefusalReceipt::class,
         RefuseMissingModel::class,

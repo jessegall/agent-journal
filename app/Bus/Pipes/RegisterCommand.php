@@ -7,20 +7,17 @@ namespace App\Bus\Pipes;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\Contracts\Pipe;
 use App\Bus\DeclaredCommand;
-use App\Bus\PropertyRuleReader;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
 use App\States\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
 
 /**
- * Registers every checked command with its handler, owner, attributes, property rules and the middleware it passes,
+ * Registers every checked command with its handler, owner, attributes and the middleware it passes,
  * ordered by stage, then owner order, then declaration order.
  */
 final readonly class RegisterCommand implements Pipe
 {
-    public function __construct(private PropertyRuleReader $propertyRules) {}
-
     public function handle(CommandDeclarationSet $declarations): CommandRegistry
     {
         $registered = [];
@@ -35,7 +32,6 @@ final readonly class RegisterCommand implements Pipe
     private function register(DeclaredCommand $declared, CommandDeclarationSet $declarations): RegisteredCommand
     {
         $middleware = $this->middlewareFor($declared, $declarations);
-        $rules = $this->propertyRules->of($declared->declaration());
 
         return new RegisteredCommand(
             handler: $declared->handler,
@@ -46,7 +42,6 @@ final readonly class RegisterCommand implements Pipe
             isActorScopedReceipt: $declared->hasActorScopedReceipt(),
             retention: $declared->retention(),
             middleware: $middleware,
-            rules: $rules,
             authorize: $declared->authorize,
             receiptPartition: $declared->receiptPartition(),
         );
