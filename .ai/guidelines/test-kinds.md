@@ -1,9 +1,9 @@
 # What a test is and how it asserts
 
-- A domain built by the Domain blueprint tests its commands only: one test file per command under
-  `domain/<Name>/tests/Commands`, that seeds what it needs, runs the command and checks its rows, its event and its
-  refusals. It writes no unit, machinery, route, MCP or architecture test of its own. The rules below hold for the old
-  code that is not rebuilt yet.
+- A domain built by the Domain blueprint tests its commands, pages and MCP tools, and nothing else: one test file each
+  under `domain/<Name>/tests/Commands`, `tests/Pages` and `tests/Mcp`, naming its subject with the engine's
+  `#[Tests(<Class>::class)]` and seeding through the engine's test helper. The rules below hold for the old code that
+  is not rebuilt yet.
 - Every entry point of the journal has its test, and a test says with an attribute what it tests:
   - every command has one test file under `tests/Commands` that seeds the state it needs through the test journal, runs the command itself (never a route, tool or host call) and covers its scenarios, refusals and edge cases (`#[TestsCommand]`);
   - every agent state has one (`#[TestsState]`), every command middleware one (`#[TestsMiddleware]`), every read one (`#[TestsRead]`);

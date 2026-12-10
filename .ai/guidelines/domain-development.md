@@ -51,7 +51,11 @@ example. Read both whole before writing or changing a domain. These are its rule
 - A page is a small class extending a layout (mostly the list layout), reading through the domain class; it changes
   things only through the domain class's writes.
 - MCP tools are named `<subject>_<verb>`, each running one command.
-- Only commands are tested: one test file per command in `domain/<Name>/tests/Commands`.
+- Commands, pages and MCP tools are always tested, and nothing else of a domain: one test file each, in
+  `domain/<Name>/tests/Commands`, `tests/Pages` (asserted with Inertia's `assertInertia`) and `tests/Mcp`. A test class
+  names its subject with the engine's `#[Tests(<Class>::class)]` and seeds through the engine's test helper; an
+  architecture rule fails on an untested command, page or tool.
+- Everything a rebuilt domain uses is new: the engine, its own classes and the engine's test helper.
 
 ## Old code
 
