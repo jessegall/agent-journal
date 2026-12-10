@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Domain\Documents\Resolvers\Scopes;
 
 use App\Models\Support\JournalBuilder;
@@ -10,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Documents\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
+
 /**
  * The narrowings of ReportResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -25,8 +27,9 @@ trait ReportResolverScopes
      */
     public function filedShareCards(array|string ...$ids): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, array|string ...$ids) => $query->scopes(['filedShareCards' => [$ids]]), $ids));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['filedShareCards' => [$ids]]), $ids));
     }
+
     /**
      * @return $this
      *
@@ -34,8 +37,9 @@ trait ReportResolverScopes
      */
     public function openForCaller(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['openForCaller' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['openForCaller' => []])));
     }
+
     /**
      * @return $this
      *
@@ -43,8 +47,9 @@ trait ReportResolverScopes
      */
     public function sharedPublished(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['sharedPublished' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['sharedPublished' => []])));
     }
+
     /**
      * @return $this
      *
@@ -52,8 +57,9 @@ trait ReportResolverScopes
      */
     public function withAnyNumber(array|Builder|Closure $numbers): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, array|Builder|Closure $numbers) => $query->scopes(['withAnyNumber' => [$numbers]]), $numbers));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|Builder|Closure $numbers) => $query->scopes(['withAnyNumber' => [$numbers]]), $numbers));
     }
+
     /**
      * @return $this
      *
@@ -61,8 +67,9 @@ trait ReportResolverScopes
      */
     public function changedBetween(CarbonImmutable $from, CarbonImmutable $until): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $from, CarbonImmutable $until) => $query->scopes(['changedBetween' => [$from, $until]]), $from, $until));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $from, CarbonImmutable $until) => $query->scopes(['changedBetween' => [$from, $until]]), $from, $until));
     }
+
     /**
      * @return $this
      *
@@ -70,8 +77,9 @@ trait ReportResolverScopes
      */
     public function numberedInJournal(int $number): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int $number) => $query->scopes(['numberedInJournal' => [$number]]), $number));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->scopes(['numberedInJournal' => [$number]]), $number));
     }
+
     /**
      * @return $this
      *
@@ -79,8 +87,9 @@ trait ReportResolverScopes
      */
     public function withReference(int|string $reference): static
     {
-        return $this->within(new RefusingClosureScope(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference), static fn() => Report::missingWithReference($reference)));
+        return $this->within(new RefusingClosureScope(new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference), static fn () => Report::missingWithReference($reference)));
     }
+
     /**
      * @return $this
      *
@@ -88,8 +97,9 @@ trait ReportResolverScopes
      */
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -97,8 +107,9 @@ trait ReportResolverScopes
      */
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -106,8 +117,9 @@ trait ReportResolverScopes
      */
     public function acrossProjects(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossProjects' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossProjects' => []])));
     }
+
     /**
      * @return $this
      *
@@ -115,8 +127,9 @@ trait ReportResolverScopes
      */
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -124,8 +137,9 @@ trait ReportResolverScopes
      */
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -133,8 +147,9 @@ trait ReportResolverScopes
      */
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -142,6 +157,6 @@ trait ReportResolverScopes
      */
     public function ofNumberGroup(string $numberGroupId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
     }
 }

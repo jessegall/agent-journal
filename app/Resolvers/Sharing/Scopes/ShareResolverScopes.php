@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace App\Resolvers\Sharing\Scopes;
 
 use App\Actors\ActorReference;
@@ -8,6 +9,7 @@ use App\Models\Support\JournalBuilder;
 use App\Sharing\Support\ShareListSelection;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of ShareResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -22,8 +24,9 @@ trait ShareResolverScopes
      */
     public function holdingAuditsPastRetention(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['holdingAuditsPastRetention' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['holdingAuditsPastRetention' => []])));
     }
+
     /**
      * @return $this
      *
@@ -31,8 +34,9 @@ trait ShareResolverScopes
      */
     public function withMemberOnLink(string $linkId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $linkId) => $query->scopes(['withMemberOnLink' => [$linkId]]), $linkId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $linkId) => $query->scopes(['withMemberOnLink' => [$linkId]]), $linkId));
     }
+
     /**
      * @return $this
      *
@@ -40,8 +44,9 @@ trait ShareResolverScopes
      */
     public function expiryBatch(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['expiryBatch' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['expiryBatch' => []])));
     }
+
     /**
      * @return $this
      *
@@ -49,8 +54,9 @@ trait ShareResolverScopes
      */
     public function proposedNow(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['proposedNow' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['proposedNow' => []])));
     }
+
     /**
      * @return $this
      *
@@ -58,8 +64,9 @@ trait ShareResolverScopes
      */
     public function newestProposalsBy(ActorReference $requester): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $requester) => $query->scopes(['newestProposalsBy' => [$requester]]), $requester));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $requester) => $query->scopes(['newestProposalsBy' => [$requester]]), $requester));
     }
+
     /**
      * @return $this
      *
@@ -67,8 +74,9 @@ trait ShareResolverScopes
      */
     public function grantedByOwner(string $userId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $userId) => $query->scopes(['grantedByOwner' => [$userId]]), $userId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $userId) => $query->scopes(['grantedByOwner' => [$userId]]), $userId));
     }
+
     /**
      * @return $this
      *
@@ -76,8 +84,9 @@ trait ShareResolverScopes
      */
     public function openedByDigest(string $digest): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $digest) => $query->scopes(['openedByDigest' => [$digest]]), $digest));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $digest) => $query->scopes(['openedByDigest' => [$digest]]), $digest));
     }
+
     /**
      * @return $this
      *
@@ -85,8 +94,9 @@ trait ShareResolverScopes
      */
     public function listPage(ShareListSelection $filters): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ShareListSelection $filters) => $query->scopes(['listPage' => [$filters]]), $filters));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ShareListSelection $filters) => $query->scopes(['listPage' => [$filters]]), $filters));
     }
+
     /**
      * @return $this
      *
@@ -94,8 +104,9 @@ trait ShareResolverScopes
      */
     public function numberedInJournal(int $number): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int $number) => $query->scopes(['numberedInJournal' => [$number]]), $number));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->scopes(['numberedInJournal' => [$number]]), $number));
     }
+
     /**
      * @return $this
      *
@@ -103,8 +114,9 @@ trait ShareResolverScopes
      */
     public function withReference(int|string $reference): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->scopes(['withReference' => [$reference]]), $reference));
     }
+
     /**
      * @return $this
      *
@@ -112,8 +124,9 @@ trait ShareResolverScopes
      */
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -121,8 +134,9 @@ trait ShareResolverScopes
      */
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -130,8 +144,9 @@ trait ShareResolverScopes
      */
     public function acrossProjects(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossProjects' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossProjects' => []])));
     }
+
     /**
      * @return $this
      *
@@ -139,8 +154,9 @@ trait ShareResolverScopes
      */
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -148,8 +164,9 @@ trait ShareResolverScopes
      */
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -157,8 +174,9 @@ trait ShareResolverScopes
      */
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -166,8 +184,9 @@ trait ShareResolverScopes
      */
     public function ofProject(string $projectId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
     }
+
     /**
      * @return $this
      *
@@ -175,8 +194,9 @@ trait ShareResolverScopes
      */
     public function ofNumberGroup(string $numberGroupId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
     }
+
     /**
      * @return $this
      *
@@ -184,6 +204,6 @@ trait ShareResolverScopes
      */
     public function ofShareGatewayConfiguration(string $shareGatewayConfigurationId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $shareGatewayConfigurationId) => $query->whereRelatedKey('shareGatewayConfiguration', $shareGatewayConfigurationId), $shareGatewayConfigurationId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shareGatewayConfigurationId) => $query->whereRelatedKey('shareGatewayConfiguration', $shareGatewayConfigurationId), $shareGatewayConfigurationId));
     }
 }

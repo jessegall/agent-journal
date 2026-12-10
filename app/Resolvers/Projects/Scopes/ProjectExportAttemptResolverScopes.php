@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace App\Resolvers\Projects\Scopes;
 
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of ProjectExportAttemptResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -21,8 +23,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function waitingOn(string $codeDigest): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $codeDigest) => $query->scopes(['waitingOn' => [$codeDigest]]), $codeDigest));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $codeDigest) => $query->scopes(['waitingOn' => [$codeDigest]]), $codeDigest));
     }
+
     /**
      * @return $this
      *
@@ -30,8 +33,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function waitingOnCodeOfAnyActor(string $digest): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $digest) => $query->scopes(['waitingOnCodeOfAnyActor' => [$digest]]), $digest));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $digest) => $query->scopes(['waitingOnCodeOfAnyActor' => [$digest]]), $digest));
     }
+
     /**
      * @return $this
      *
@@ -39,8 +43,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function openBatch(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['openBatch' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['openBatch' => []])));
     }
+
     /**
      * @return $this
      *
@@ -48,8 +53,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -57,8 +63,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function reportedWith(string $codeDigest): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $codeDigest) => $query->scopes(['reportedWith' => [$codeDigest]]), $codeDigest));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $codeDigest) => $query->scopes(['reportedWith' => [$codeDigest]]), $codeDigest));
     }
+
     /**
      * @return $this
      *
@@ -66,8 +73,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function acrossActors(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossActors' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossActors' => []])));
     }
+
     /**
      * @return $this
      *
@@ -75,8 +83,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function ownedBy(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->scopes(['ownedBy' => [$actor]]), $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->scopes(['ownedBy' => [$actor]]), $actor));
     }
+
     /**
      * @return $this
      *
@@ -84,8 +93,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function byActor(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->scopes(['byActor' => [$actor]]), $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->scopes(['byActor' => [$actor]]), $actor));
     }
+
     /**
      * @return $this
      *
@@ -93,8 +103,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function acrossOwners(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossOwners' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossOwners' => []])));
     }
+
     /**
      * @return $this
      *
@@ -102,8 +113,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -111,8 +123,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -120,8 +133,9 @@ trait ProjectExportAttemptResolverScopes
      */
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -129,6 +143,6 @@ trait ProjectExportAttemptResolverScopes
      */
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
 }

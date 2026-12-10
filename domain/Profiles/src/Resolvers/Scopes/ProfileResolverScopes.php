@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Domain\Profiles\Resolvers\Scopes;
 
 use App\Actors\ActorReference;
@@ -10,6 +11,7 @@ use App\Support\Resolver\Scopes\ClosureScope;
 use App\Support\Resolver\Scopes\RefusingClosureScope;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Models\Profile;
+
 /**
  * The narrowings of ProfileResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -24,8 +26,9 @@ trait ProfileResolverScopes
      */
     public function withKey(StartProfileKey $key): static
     {
-        return $this->within(new RefusingClosureScope(new ClosureScope(static fn(JournalBuilder $query, StartProfileKey $key) => $query->scopes(['withKey' => [$key]]), $key), static fn() => Profile::missingWithKey($key)));
+        return $this->within(new RefusingClosureScope(new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $key) => $query->scopes(['withKey' => [$key]]), $key), static fn () => Profile::missingWithKey($key)));
     }
+
     /**
      * @return $this
      *
@@ -33,8 +36,9 @@ trait ProfileResolverScopes
      */
     public function scriptsEditableBy(StartProfileKey $key, ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, StartProfileKey $key, ActorReference $actor) => $query->scopes(['scriptsEditableBy' => [$key, $actor]]), $key, $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $key, ActorReference $actor) => $query->scopes(['scriptsEditableBy' => [$key, $actor]]), $key, $actor));
     }
+
     /**
      * @param  list<string>  $keys
      * @return $this
@@ -43,8 +47,9 @@ trait ProfileResolverScopes
      */
     public function withKeys(array $keys): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, array $keys) => $query->scopes(['withKeys' => [$keys]]), $keys));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->scopes(['withKeys' => [$keys]]), $keys));
     }
+
     /**
      * @return $this
      *
@@ -52,8 +57,9 @@ trait ProfileResolverScopes
      */
     public function unretired(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['unretired' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['unretired' => []])));
     }
+
     /**
      * @return $this
      *
@@ -61,8 +67,9 @@ trait ProfileResolverScopes
      */
     public function listed(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['listed' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['listed' => []])));
     }
+
     /**
      * @return $this
      *
@@ -70,8 +77,9 @@ trait ProfileResolverScopes
      */
     public function listPage(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['listPage' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['listPage' => []])));
     }
+
     /**
      * @return $this
      *
@@ -79,8 +87,9 @@ trait ProfileResolverScopes
      */
     public function inKeyOrder(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['inKeyOrder' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['inKeyOrder' => []])));
     }
+
     /**
      * @return $this
      *
@@ -88,8 +97,9 @@ trait ProfileResolverScopes
      */
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -97,8 +107,9 @@ trait ProfileResolverScopes
      */
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -106,8 +117,9 @@ trait ProfileResolverScopes
      */
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -115,8 +127,9 @@ trait ProfileResolverScopes
      */
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -124,6 +137,6 @@ trait ProfileResolverScopes
      */
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
 }

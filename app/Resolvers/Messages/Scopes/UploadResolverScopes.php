@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace App\Resolvers\Messages\Scopes;
 
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of UploadResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -22,8 +24,9 @@ trait UploadResolverScopes
      */
     public function unsentAmong(array|string ...$ids): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, array|string ...$ids) => $query->scopes(['unsentAmong' => [$ids]]), $ids));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->scopes(['unsentAmong' => [$ids]]), $ids));
     }
+
     /**
      * @return $this
      *
@@ -31,8 +34,9 @@ trait UploadResolverScopes
      */
     public function acrossActors(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossActors' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossActors' => []])));
     }
+
     /**
      * @return $this
      *
@@ -40,8 +44,9 @@ trait UploadResolverScopes
      */
     public function ownedBy(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->scopes(['ownedBy' => [$actor]]), $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->scopes(['ownedBy' => [$actor]]), $actor));
     }
+
     /**
      * @return $this
      *
@@ -49,8 +54,9 @@ trait UploadResolverScopes
      */
     public function byActor(ActorReference $actor): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, ActorReference $actor) => $query->scopes(['byActor' => [$actor]]), $actor));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->scopes(['byActor' => [$actor]]), $actor));
     }
+
     /**
      * @return $this
      *
@@ -58,8 +64,9 @@ trait UploadResolverScopes
      */
     public function acrossOwners(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossOwners' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossOwners' => []])));
     }
+
     /**
      * @return $this
      *
@@ -67,8 +74,9 @@ trait UploadResolverScopes
      */
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -76,8 +84,9 @@ trait UploadResolverScopes
      */
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -85,8 +94,9 @@ trait UploadResolverScopes
      */
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -94,8 +104,9 @@ trait UploadResolverScopes
      */
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -103,6 +114,6 @@ trait UploadResolverScopes
      */
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
 }

@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace App\Resolvers\Shell\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
+
 /**
  * The narrowings of ShellCommandClassificationResolver: its model's relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.
  *
@@ -20,8 +22,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function ofProgram(string $program): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $program) => $query->scopes(['ofProgram' => [$program]]), $program));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $program) => $query->scopes(['ofProgram' => [$program]]), $program));
     }
+
     /**
      * @return $this
      *
@@ -29,8 +32,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function acrossProjects(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['acrossProjects' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['acrossProjects' => []])));
     }
+
     /**
      * @return $this
      *
@@ -38,8 +42,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function createdBefore(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdBefore' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -47,8 +52,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function createdAfter(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['createdAfter' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -56,8 +62,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function oldestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['oldestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -65,8 +72,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function newestFirst(): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->scopes(['newestFirst' => []])));
     }
+
     /**
      * @return $this
      *
@@ -74,8 +82,9 @@ trait ShellCommandClassificationResolverScopes
      */
     public function updatedSince(CarbonImmutable $moment): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->scopes(['updatedSince' => [$moment]]), $moment));
     }
+
     /**
      * @return $this
      *
@@ -83,6 +92,6 @@ trait ShellCommandClassificationResolverScopes
      */
     public function ofProject(string $projectId): static
     {
-        return $this->within(new ClosureScope(static fn(JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
     }
 }
