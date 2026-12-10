@@ -6,7 +6,6 @@ namespace Domain\Reporting\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Reporting\Models\ReporterRun;
@@ -27,7 +26,7 @@ final class NewestFiledRunResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ReporterRunResolver::FILED), Scoped(ReporterRunResolver::NEWEST_WINDOW_FIRST)]
+        #[Optional]
         private readonly ReporterRunResolver $run,
 
     ) {}
@@ -45,6 +44,6 @@ final class NewestFiledRunResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->run->resolve();
+        return $this->run->filed()->newestWindowFirst()->resolve();
     }
 }

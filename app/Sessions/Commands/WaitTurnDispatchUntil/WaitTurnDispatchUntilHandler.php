@@ -7,7 +7,6 @@ namespace App\Sessions\Commands\WaitTurnDispatchUntil;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
@@ -23,14 +22,14 @@ final readonly class WaitTurnDispatchUntilHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('turnDispatchId'), Lock]
+        #[Lock]
         private TurnDispatchResolver $dispatch,
 
     ) {}
 
     public function handle(WaitTurnDispatchUntilCommand $command): void
     {
-        $turnDispatch = $this->dispatch->resolve();
+        $turnDispatch = $this->dispatch->byId($command->turnDispatchId)->resolve();
 
         $until = CarbonImmutable::now()->addSeconds($command->delaySeconds);
 

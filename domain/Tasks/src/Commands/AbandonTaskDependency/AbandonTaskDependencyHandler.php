@@ -6,10 +6,8 @@ namespace Domain\Tasks\Commands\AbandonTaskDependency;
 
 use App\Bus\Attributes\Atomic;
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Tasks\Commands\EndTaskStartWait\EndTaskStartWaitCommand;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
@@ -29,7 +27,7 @@ final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind, Lock, Scoped(TaskResolver::ACROSS_PROJECTS)]
+        #[Optional, Lock]
         private TaskResolver $task,
 
     ) {}
@@ -44,7 +42,7 @@ final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
      */
     public function handle(AbandonTaskDependencyCommand $command): Generator
     {
-        $task = $this->task->resolve();
+        $task = $this->task->acrossProjects()->byId($command->taskId)->resolve();
 
         $waitId = $command->waitId;
 

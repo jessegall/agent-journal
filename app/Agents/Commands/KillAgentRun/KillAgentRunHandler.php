@@ -11,7 +11,6 @@ use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use PhpOption\Option;
 
@@ -24,7 +23,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -39,7 +38,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->agentId)->resolve();
 
         $restart = $agent->getAgentRestart($command->restartId);
         $live = $this->liveTurn($restart);

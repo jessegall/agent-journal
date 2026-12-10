@@ -11,8 +11,6 @@ use App\Setups\Dtos\Support\Setup;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\ActorScope;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,10 +26,10 @@ final readonly class EnterSetupsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(SetupRunResolver::OPEN_IN_SETUP_ORDER)]
+        #[Many]
         private SetupRunResolver $runs,
 
-        #[Many, Scoped([new ActorScope('actor')])]
+        #[Many]
         private SetupRunResolver $offered,
 
         // ----------[ Dependencies ]----------
@@ -42,7 +40,7 @@ final readonly class EnterSetupsHandler implements CommandHandler
 
     public function handle(EnterSetupsCommand $command): SetupEntryData
     {
-        $offered = $this->offered->resolve();
+        $offered = $this->offered->ownedBy($command->actor())->resolve();
 
         foreach ($this->setups->all() as $setup) {
             if ($this->isOffered($setup, $offered)) {
@@ -52,7 +50,7 @@ final readonly class EnterSetupsHandler implements CommandHandler
             SetupRun::create($command->actor(), $setup->key, $setup->firstStep()->key);
         }
 
-        $openRuns = $this->runs->resolve();
+        $openRuns = $this->runs->openInSetupOrder()->resolve();
 
         $openRunIds = $openRuns->pluck('id')->all();
 

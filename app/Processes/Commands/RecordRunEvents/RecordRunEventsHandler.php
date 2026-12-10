@@ -22,9 +22,7 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -43,7 +41,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
@@ -53,7 +51,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
-        $processRun = $this->run->resolve();
+        $processRun = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve();
 
         $batch = $command->batch->events;
 

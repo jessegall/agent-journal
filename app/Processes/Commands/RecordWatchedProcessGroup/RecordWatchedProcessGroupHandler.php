@@ -7,9 +7,7 @@ namespace App\Processes\Commands\RecordWatchedProcessGroup;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 
 /**
  * Records the group on the run, whoever started it.
@@ -23,14 +21,14 @@ final readonly class RecordWatchedProcessGroupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
 
     public function handle(RecordWatchedProcessGroupCommand $command): void
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve();
 
         $run->recordProcessGroup($command->groupId);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\AddRecordSettlement;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Document;
@@ -27,18 +26,18 @@ final readonly class AddRecordSettlementHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('parentId')]
+        #[Optional]
         private DocumentResolver $document,
 
-        #[Optional, Bind('parentId')]
+        #[Optional]
         private ReportResolver $report,
 
     ) {}
 
     public function handle(AddRecordSettlementCommand $command): RecordSettlement
     {
-        $report = $this->report->resolve();
-        $document = $this->document->resolve();
+        $report = $this->report->byId($command->parentId)->resolve();
+        $document = $this->document->byId($command->parentId)->resolve();
 
         $parent = $document->orElse($report)->get();
 

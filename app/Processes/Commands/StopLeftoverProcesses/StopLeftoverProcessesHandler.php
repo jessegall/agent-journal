@@ -10,9 +10,7 @@ use App\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -30,7 +28,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
@@ -42,7 +40,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
      */
     public function handle(StopLeftoverProcessesCommand $command): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
 
         $run->assertLost();
 

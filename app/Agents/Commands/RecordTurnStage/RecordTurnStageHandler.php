@@ -7,7 +7,6 @@ namespace App\Agents\Commands\RecordTurnStage;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -22,14 +21,14 @@ final readonly class RecordTurnStageHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(RecordTurnStageCommand $command): void
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $turn = $session->turnOf($command->turnId);
 

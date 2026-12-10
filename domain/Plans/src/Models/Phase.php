@@ -7,6 +7,7 @@ namespace Domain\Plans\Models;
 use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Contracts\RootModel;
@@ -301,7 +302,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function holdingTask(Builder $query, string $taskId): void
     {
         $query->whereIn('id', PhaseTask::query()->phaseIds()->ofTask($taskId));
@@ -313,7 +314,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function holdingAnyTask(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -326,7 +327,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofPlan(Builder $query, string $planId): void
     {
         $query->where('plan_id', $planId);
@@ -351,7 +352,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function numbered(Builder $query, int $number): void
     {
         $query->where('number', $number);

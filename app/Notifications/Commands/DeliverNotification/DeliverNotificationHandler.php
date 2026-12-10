@@ -16,7 +16,6 @@ use App\Notifications\NotificationScopeKeyFactory;
 use App\Resolvers\Notifications\NotificationOccurrenceResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -36,7 +35,7 @@ final readonly class DeliverNotificationHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(NotificationOccurrenceResolver::KEYED, 'occurrenceKey')]
+        #[Optional]
         private NotificationOccurrenceResolver $occurrence,
 
         // ----------[ Dependencies ]----------
@@ -50,7 +49,7 @@ final readonly class DeliverNotificationHandler implements CommandHandler
      */
     public function handle(DeliverNotificationCommand $command): Generator
     {
-        if ($this->occurrence->exists()) {
+        if ($this->occurrence->keyed($command->occurrenceKey)->exists()) {
             return;
         }
 

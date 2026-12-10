@@ -7,7 +7,6 @@ namespace App\Sessions\Commands\ReplaceSessionToken;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -22,14 +21,14 @@ final readonly class ReplaceSessionTokenHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(ReplaceSessionTokenCommand $command): void
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $credential = $session->sessionToken;
 

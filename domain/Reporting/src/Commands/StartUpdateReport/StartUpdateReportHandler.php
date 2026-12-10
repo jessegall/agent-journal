@@ -16,7 +16,6 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
@@ -39,10 +38,10 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ReporterRunResolver::NEWEST_WINDOW_FIRST)]
+        #[Optional]
         private ReporterRunResolver $run,
 
-        #[Many, Scoped(AccountResolver::BY_LABEL)]
+        #[Many]
         private AccountResolver $accounts,
 
         // ----------[ Dependencies ]----------
@@ -57,8 +56,8 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
      */
     public function handle(StartUpdateReportCommand $command): Generator
     {
-        $newestWindowEnd = $this->run->resolve()->map(static fn (ReporterRun $run) => $run->window_until);
-        $accounts = $this->accounts->resolve()->map(static fn (Account $account) => $account->asResource());
+        $newestWindowEnd = $this->run->newestWindowFirst()->resolve()->map(static fn (ReporterRun $run) => $run->window_until);
+        $accounts = $this->accounts->byLabel()->resolve()->map(static fn (Account $account) => $account->asResource());
         $window = $this->start->window($newestWindowEnd);
         $start = $this->start->agent($accounts);
 

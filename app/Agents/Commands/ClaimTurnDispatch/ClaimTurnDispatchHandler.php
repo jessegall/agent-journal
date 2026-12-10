@@ -10,7 +10,6 @@ use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Enums\ReadLock;
 use PhpOption\Option;
 
@@ -26,7 +25,7 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock(ReadLock::SkipLocked), Scoped(TurnDispatchResolver::NEXT_DUE)]
+        #[Optional, Lock(ReadLock::SkipLocked)]
         private TurnDispatchResolver $dispatch,
 
     ) {}
@@ -36,7 +35,7 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
      */
     public function handle(ClaimTurnDispatchCommand $command): Option
     {
-        $found = $this->dispatch->resolve();
+        $found = $this->dispatch->nextDue()->resolve();
 
         $claimed = $found->map($this->claim(...));
 

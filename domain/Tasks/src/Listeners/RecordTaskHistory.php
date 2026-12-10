@@ -7,7 +7,6 @@ namespace Domain\Tasks\Listeners;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Support\Resolver\Attributes\Bind;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Models\Task;
@@ -28,7 +27,6 @@ final readonly class RecordTaskHistory implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -39,7 +37,7 @@ final readonly class RecordTaskHistory implements Listener
 
     public function handle(TaskStateEvent $event): void
     {
-        $task = $this->task->resolve();
+        $task = $this->task->byId($event->taskId)->resolve();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
         $currentRun = $task->current_run->getOrElse(null);

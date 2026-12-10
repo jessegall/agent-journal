@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\FinishTask;
 
 use App\Bus\Attributes\HoldsFacts;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
@@ -26,7 +25,7 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private TaskResolver $task,
 
     ) {}
@@ -40,7 +39,7 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
      */
     public function handle(FinishTaskCommand $command): void
     {
-        $task = $this->task->resolve();
+        $task = $this->task->byId($command->taskId)->resolve();
 
         $this->assertCurrentTaskRun($task, $command->runNumber);
 

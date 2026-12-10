@@ -13,7 +13,6 @@ use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Data\TurnFailure;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -32,7 +31,7 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentSessionResolver::WITH_RUNNING_DRIVER)]
+        #[Many]
         private AgentSessionResolver $sessions,
 
     ) {}
@@ -42,7 +41,7 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
      */
     public function handle(StopLeftBehindDriversCommand $command): Generator
     {
-        foreach ($this->sessions->resolve() as $session) {
+        foreach ($this->sessions->withRunningDriver()->resolve() as $session) {
             $driver = $session->getSessionDriver();
 
             if ($driver->active_turn_id !== null) {

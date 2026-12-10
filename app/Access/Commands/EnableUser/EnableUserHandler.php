@@ -8,7 +8,6 @@ use App\Access\Commands\Support\AccessCommandHandler;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 
 /**
  * Locks the account and lets it sign in again.
@@ -22,14 +21,14 @@ final readonly class EnableUserHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(UserResolver::WITH_EMAIL, 'email')]
+        #[Lock]
         private UserResolver $user,
 
     ) {}
 
     public function handle(EnableUserCommand $command): void
     {
-        $user = $this->user->resolve();
+        $user = $this->user->withEmail($command->email)->resolve();
 
         $user->enable();
     }

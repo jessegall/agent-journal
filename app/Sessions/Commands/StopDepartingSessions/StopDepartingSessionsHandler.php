@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -25,7 +24,7 @@ final readonly class StopDepartingSessionsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentSessionResolver::DEPARTING_BATCH)]
+        #[Many]
         private AgentSessionResolver $sessions,
 
     ) {}
@@ -35,7 +34,7 @@ final readonly class StopDepartingSessionsHandler implements CommandHandler
      */
     public function handle(StopDepartingSessionsCommand $command): Generator
     {
-        foreach ($this->sessions->resolve() as $session) {
+        foreach ($this->sessions->departingBatch()->resolve() as $session) {
             yield new StopDepartingSession($session->id);
         }
     }

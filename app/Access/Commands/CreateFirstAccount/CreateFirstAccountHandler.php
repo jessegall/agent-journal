@@ -12,7 +12,6 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -30,7 +29,7 @@ final readonly class CreateFirstAccountHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(UserResolver::IN_ID_ORDER)]
+        #[Many]
         private UserResolver $users,
 
     ) {}
@@ -40,7 +39,7 @@ final readonly class CreateFirstAccountHandler extends AccessCommandHandler
      */
     public function handle(CreateFirstAccountCommand $command): Generator
     {
-        if ($this->users->exists()) {
+        if ($this->users->inIdOrder()->exists()) {
             throw FirstAccountRefused::accountExists();
         }
 

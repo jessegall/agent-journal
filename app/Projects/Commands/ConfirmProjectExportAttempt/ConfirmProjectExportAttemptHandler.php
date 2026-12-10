@@ -12,12 +12,10 @@ use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Data\ConfirmedProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
-use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -39,7 +37,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('linkedFolder')]
+        #[Lock, Load('linkedFolder')]
         private ProjectExportAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------
@@ -55,7 +53,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      */
     public function handle(ConfirmProjectExportAttemptCommand $command): Generator
     {
-        $attempt = $this->attempt->resolve();
+        $attempt = $this->attempt->byId($command->attemptId)->resolve();
 
         if ($attempt->isFromHostMachine()) {
             $linked = $this->linkedProjectId($attempt);

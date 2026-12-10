@@ -6,6 +6,7 @@ namespace Domain\Reporting\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -98,7 +99,7 @@ final class ReporterRun extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofReporter(Builder $query, ActorReference $reporter): void
     {
         $query->where('actor_type', $reporter->actorType())->where('actor_id', $reporter->actorId());
@@ -107,7 +108,7 @@ final class ReporterRun extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function running(Builder $query): void
     {
         $query->where('status', ReporterRunStatus::Running);
@@ -116,7 +117,7 @@ final class ReporterRun extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function filed(Builder $query): void
     {
         $query->where('status', ReporterRunStatus::Filed);
@@ -134,7 +135,7 @@ final class ReporterRun extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function newestWindowFirst(Builder $query): void
     {
         $query->orderByDesc('window_until');

@@ -7,11 +7,9 @@ namespace Domain\Documents\Http\Resolvers;
 use App\Records\Dtos\Support\RecordPageSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,7 +28,7 @@ final class ReportCountResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(ReportResolver::OPEN_FOR_CALLER, new PageScope('page'))]
+        #[Paged]
         private readonly ReportResolver $reports,
 
     ) {}
@@ -49,6 +47,6 @@ final class ReportCountResolver extends AbstractResolver
 
     protected function resolveValue(): int
     {
-        return $this->reports->resolve()->total();
+        return $this->reports->openForCaller()->resolve()->total();
     }
 }

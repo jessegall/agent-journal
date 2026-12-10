@@ -11,9 +11,7 @@ use App\Processes\Enums\Tone;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -23,7 +21,6 @@ use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
@@ -44,7 +41,6 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(new AttachedToScope(new Bind('agent')), ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, self::CHAT_LIMIT, reset: true)]
         private ChatResolver $chats,
 
     ) {}
@@ -60,7 +56,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
         $snapshot = $this->snapshotOf($command->type);
         $now = CarbonImmutable::now();
 
-        foreach ($this->chats->resolve() as $chat) {
+        foreach ($this->chats->attachedTo($command->agent)->conversations()->oldestUpTo(20)->resolve() as $chat) {
             $occurrence = new RecordIdentity(MarkChange::OCCURRENCE_TYPE, (string) Str::ulid());
 
             $agent = $command->agent;

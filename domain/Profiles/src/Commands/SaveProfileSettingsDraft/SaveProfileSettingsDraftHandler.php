@@ -6,15 +6,12 @@ namespace Domain\Profiles\Commands\SaveProfileSettingsDraft;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Generator;
 
@@ -30,10 +27,10 @@ final readonly class SaveProfileSettingsDraftHandler extends ProfileCommandHandl
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(new ProfileScope())]
+        #[Lock]
         private ProfileResolver $profile,
 
-        #[Lock, Scoped(new ProfileDraftScope())]
+        #[Lock]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
@@ -49,8 +46,8 @@ final readonly class SaveProfileSettingsDraftHandler extends ProfileCommandHandl
     {
         yield new OpenProfileDraftsCommand([$command->profile->key]);
 
-        $draft = $this->draft->resolve();
-        $profile = $this->profile->resolve();
+        $draft = $this->draft->ofProfile($command->profile)->resolve();
+        $profile = $this->profile->withKey($command->profile)->resolve();
 
         $activeRevision = $command->activeRevision;
         $settings = $command->settings;

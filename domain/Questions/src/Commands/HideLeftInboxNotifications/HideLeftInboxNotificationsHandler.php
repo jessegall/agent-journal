@@ -9,18 +9,11 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
 use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\InboxScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
-use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 use Illuminate\Database\Eloquent\Model;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Question::class, new InboxScope())]
 
 // ----------[ Attributes ]----------
 
@@ -37,7 +30,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::KEY_QUERY), Scoped(QuestionResolver::TARGETED_TO)]
+        #[Resolve(Resolve::KEY_QUERY)]
         private QuestionResolver $question,
 
     ) {}
@@ -47,7 +40,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
      */
     public function handle(HideLeftInboxNotificationsCommand $command): Generator
     {
-        $questionIds = $this->question->resolve()->pluck('id')->all();
+        $questionIds = $this->question->forInbox($command->inboxId)->targetedTo($command->recipient)->resolve()->pluck('id')->all();
 
         return yield from $this->childResult(new HideNotificationReceiptsCommand(
             recipient: $command->recipient,

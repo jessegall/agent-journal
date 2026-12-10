@@ -12,18 +12,14 @@ use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionProject;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SessionScope;
 use Generator;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(SessionRecord::class, new SessionScope())]
-
+/**
+ * Makes the session's projects those of its agent: a missing one is added, a kept one takes its new mode and one
+ * the agent left is taken off; a session that already took its projects takes the new ones too.
+ */
 // ----------[ Attributes ]----------
 
 #[Atomic]
@@ -41,7 +37,7 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Load('agent', 'projects')]
+        #[Load('agent', 'projects')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -53,7 +49,7 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
      */
     public function handle(FollowAgentProjectsCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $records = $session->projects->keyBy('project_id')->all();
         $followed = $this->followDesiredProjects($session, $records);

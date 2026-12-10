@@ -9,7 +9,6 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Attributes\HoldsFacts;
 use App\Bus\Contracts\AdvisoryLock;
 use App\States\Contracts\Work\CallerStackTargetReader;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\ResolvesTaskWaits;
@@ -45,7 +44,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -68,7 +67,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      */
     public function handle(StartTaskCommand $command): Generator
     {
-        $targetTask = $this->task->resolve();
+        $targetTask = $this->task->byId($command->taskId)->resolve();
 
         $task = $this->lockTaskForStart($targetTask);
 

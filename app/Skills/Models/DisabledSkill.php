@@ -6,6 +6,7 @@ namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -93,7 +94,7 @@ final class DisabledSkill extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofSkill(Builder $query, string $skillKey): void
     {
         $query->where('skill_key', $skillKey);

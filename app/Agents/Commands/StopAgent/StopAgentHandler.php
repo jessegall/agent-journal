@@ -12,10 +12,8 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -31,10 +29,10 @@ final readonly class StopAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(AgentSessionResolver::LIVE_FOR_AGENT)]
+        #[Optional, Lock]
         private AgentSessionResolver $session,
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -46,10 +44,10 @@ final readonly class StopAgentHandler implements CommandHandler
      */
     public function handle(StopAgentCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->liveForAgent($command->agentId)->resolve();
 
         if ($session->isEmpty()) {
-            throw StartRefused::notRunning($this->agent->resolve()->name);
+            throw StartRefused::notRunning($this->agent->byId($command->agentId)->resolve()->name);
         }
 
         yield new RequestAgentSessionDepartureCommand($session->get()->id);

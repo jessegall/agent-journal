@@ -11,7 +11,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -28,7 +27,7 @@ final readonly class StopIdleDriversHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('driver'), Scoped(AgentSessionResolver::IDLE_DRIVER_BATCH)]
+        #[Many, Load('driver')]
         private AgentSessionResolver $sessions,
 
     ) {}
@@ -38,7 +37,7 @@ final readonly class StopIdleDriversHandler implements CommandHandler
      */
     public function handle(StopIdleDriversCommand $command): Generator
     {
-        foreach ($this->sessions->resolve() as $session) {
+        foreach ($this->sessions->idleDriverBatch()->resolve() as $session) {
             $driver = $session->driver;
 
             if ($driver === null) {

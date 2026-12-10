@@ -9,11 +9,9 @@ use App\Records\Dtos\Support\RecordPageSelection;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -31,7 +29,7 @@ final class AgentsByNameResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(AgentResolver::BY_NAME, new PageScope('page'))]
+        #[Paged]
         private readonly AgentResolver $agents,
 
     ) {}
@@ -53,7 +51,7 @@ final class AgentsByNameResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        $page = $this->agents->resolve();
+        $page = $this->agents->byName()->resolve();
 
         return collect($page->items());
     }

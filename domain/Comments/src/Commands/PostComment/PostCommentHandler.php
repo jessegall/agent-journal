@@ -10,13 +10,11 @@ use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
 use Domain\Comments\Dtos\Support\CommentSubmission;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
-use Domain\Comments\Resolvers\Scopes\SubmissionScope;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
@@ -33,7 +31,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(SubmissionScope::class)]
+        #[Optional]
         private CommentResolver $comment,
 
         // ----------[ Dependencies ]----------
@@ -46,7 +44,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
     {
         $submission = CommentSubmission::submissionOf($command);
 
-        $submitted = $this->comment->resolve();
+        $submitted = $this->comment->submittedAs()->resolve();
 
         if ($submitted->isDefined()) {
             return $this->repeatedComment($submitted, $submission);

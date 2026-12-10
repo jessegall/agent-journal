@@ -7,9 +7,7 @@ namespace Domain\Sequences\Commands\AdvanceSequence;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -33,7 +31,7 @@ final readonly class AdvanceSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('sequenceRunId'), Lock, Scoped(SequenceRunResolver::FOLLOWED_BY_OR_UNASSIGNED, 'actor', reset: true)]
+        #[Lock]
         private SequenceRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -47,7 +45,7 @@ final readonly class AdvanceSequenceHandler extends SequenceCommandHandler
     /** @return Generator<int, Command<mixed>, mixed, void> */
     public function handle(AdvanceSequenceCommand $command): Generator
     {
-        $sequenceRun = $this->run->resolve();
+        $sequenceRun = $this->run->followedByOrUnassigned($command->actor())->byId($command->sequenceRunId)->resolve();
 
         $sequenceRun->advance();
 

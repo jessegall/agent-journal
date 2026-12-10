@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\Identifiable;
 use App\Models\Support\Contracts\LockingModel;
@@ -191,7 +192,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function dueBatch(Builder $query, int $limit): void
     {
         $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit);

@@ -7,7 +7,6 @@ namespace App\Accounts\Commands\EndSignIn;
 use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -22,14 +21,14 @@ final readonly class EndSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private SignInAttemptResolver $attempt,
 
     ) {}
 
     public function handle(EndSignInCommand $command): void
     {
-        $attempt = $this->attempt->resolve();
+        $attempt = $this->attempt->byId($command->attemptId)->resolve();
 
         $attempt->end($command->status, $command->reason);
     }

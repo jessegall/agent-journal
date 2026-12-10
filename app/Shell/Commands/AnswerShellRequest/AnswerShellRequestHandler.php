@@ -9,7 +9,6 @@ use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -25,18 +24,17 @@ final readonly class AnswerShellRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('shellRequestId'), Lock]
+        #[Lock]
         private ShellRequestResolver $request,
 
-        #[Bind('ruleProposalId')]
         private RuleProposalResolver $proposal,
 
     ) {}
 
     public function handle(AnswerShellRequestCommand $command): void
     {
-        $request = $this->request->resolve();
+        $request = $this->request->byId($command->shellRequestId)->resolve();
 
-        $request->replyWith($this->proposal->resolve());
+        $request->replyWith($this->proposal->byId($command->ruleProposalId)->resolve());
     }
 }

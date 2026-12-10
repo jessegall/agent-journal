@@ -6,7 +6,6 @@ namespace Domain\Sequences\Commands\StartSequenceRun;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
-use App\Support\Resolver\Attributes\Bind;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;
@@ -25,7 +24,6 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private SequenceResolver $sequence,
 
     ) {}
@@ -33,7 +31,7 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
     /** @return Generator<int, StartSequenceCommand, mixed, string> */
     public function handle(StartSequenceRunCommand $command): Generator
     {
-        $sequence = $this->sequence->resolve();
+        $sequence = $this->sequence->byId($command->sequenceId)->resolve();
 
         $run = $sequence->createSequenceRunForDefinition();
         $runId = $run->id;

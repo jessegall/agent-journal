@@ -37,6 +37,7 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
 use App\Models\Support\Accessor;
 use App\Models\Support\Attributes\ReadOnlyRelation;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
@@ -899,7 +900,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function unretiredOnIdPage(Builder $query, IdListPage $page): void
     {
         $query->unretired()->oldestFirst()->onIdPage($page);
@@ -921,7 +922,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function byName(Builder $query): void
     {
         $query->orderBy('name');
@@ -943,7 +944,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function activeMemberOfInbox(Builder $query, string $inboxId): void
     {
         $query->whereHas(
@@ -970,7 +971,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listedChildrenOf(Builder $query, string $agentId): void
     {
         $query->childrenOf($agentId)->notDeleted()
@@ -995,7 +996,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function subagentListOf(Builder $query, string $agentId): void
     {
         $query
@@ -1064,7 +1065,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function projectRemovalBatch(Builder $query, string $projectId): void
     {
         $query->workingIn($projectId)->limit(self::PROJECT_REMOVAL_BATCH);
@@ -1097,7 +1098,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function assignedListingIn(Builder $query, string $projectId): void
     {
         $query->listedWithProject($projectId)->unretired()->with(['project', 'projectRecords'])->byCreatedAt();
@@ -1109,7 +1110,7 @@ class Agent extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function otherListingOutside(Builder $query, string $projectId): void
     {
         $query->outsideProject($projectId)->unretired()->with('project')->byCreatedAt();

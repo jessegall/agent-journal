@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\RecordActivityMark;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -33,7 +30,6 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(new AttachedToScope(new Bind('agent')), ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, self::CHAT_LIMIT, reset: true)]
         private ChatResolver $chats,
 
     ) {}
@@ -45,7 +41,7 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
      */
     public function handle(RecordActivityMarkCommand $command): Generator
     {
-        foreach ($this->chats->resolve() as $chat) {
+        foreach ($this->chats->attachedTo($command->agent)->conversations()->oldestUpTo(20)->resolve() as $chat) {
             $mark = $chat->createActivityMark($command->agent, $command->type, $command->subject);
 
             yield CreateChatMessageCommand::of($chat->id, $mark, ChatMessageType::Event);
