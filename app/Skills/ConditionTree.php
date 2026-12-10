@@ -389,11 +389,6 @@ final readonly class ConditionTree
         return $this->children($node, $version, 'needs at least one condition');
     }
 
-    private function hasNamespaceSeparator(string $key): bool
-    {
-        return str_contains($key, ':');
-    }
-
     /** @param  array<array-key, mixed>  $children */
     private function hasUnexpectedChildCount(array $children): bool
     {

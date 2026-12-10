@@ -360,7 +360,7 @@ final class Profile extends JournalModel implements RootModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<StartProfileKey>  $keys
+     * @param  list<StartProfileKey|string>  $keys
      */
     #[Scope, ResolverNarrowing]
     protected function withKeys(Builder $query, array $keys): void
