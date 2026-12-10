@@ -190,13 +190,13 @@ final class ResolverMethods extends RefactorTool
         $parameter = new Node\Param(
             new Expr\Variable($isMany ? 'ids' : 'id'),
             null,
-            new Node\Identifier($isMany ? 'string|iterable' : 'string'),
+            new Node\Identifier($isMany ? 'string|array' : 'string'),
             variadic: $isMany,
         );
         $argument = new Node\Arg(new Expr\Variable($isMany ? 'ids' : 'id'), unpack: $isMany);
         $read = new Expr\StaticCall(new Node\Name($this->docName($file, $delegate)), 'byId', [$argument]);
         $delegated = new Expr\StaticCall(new Node\Name('self'), 'delegateTo', [new Node\Arg($read)]);
-        $parameterDoc = $isMany ? "\n     * @param  string|iterable<mixed>  ...\$ids  ids one by one, in lists or in nested lists" : '';
+        $parameterDoc = $isMany ? "\n     * @param  string|array<mixed>  ...\$ids  ids one by one, in lists or in nested lists" : '';
 
         return $this->factory->method($name)
             ->makePublic()

@@ -63,9 +63,9 @@ abstract class ModelResolverDelegate extends AbstractResolver
     /**
      * The records of these ids, given one by one, in lists or in nested lists.
      *
-     * @param  string|iterable<mixed>  ...$ids
+     * @param  string|array<mixed>  ...$ids
      */
-    final public static function byId(string|iterable ...$ids): static
+    final public static function byId(string|array ...$ids): static
     {
         $flatIds = IdList::flatten($ids);
 

@@ -75,10 +75,10 @@ class SkillResolver extends ModelResolver
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @param  string|array<mixed>  ...$ids  ids one by one, in lists or in nested lists
      * @return SkillResolver<Collection<int, Skill>>
      */
-    public static function collection(string|iterable ...$ids): self
+    public static function collection(string|array ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
