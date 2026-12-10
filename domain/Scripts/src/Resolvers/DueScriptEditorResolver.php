@@ -40,9 +40,9 @@ final class DueScriptEditorResolver extends AbstractResolver
         $readers = ResolverFactory::readersFor(self::class, $context);
 
         /** @var ScriptEditorResolver<Collection<int, ScriptEditor>> $editors */
-        $agents = $readers['editors'];
+        $editors = $readers['editors'];
 
-        return new self($agents, $selection);
+        return new self($editors, $selection);
     }
 
     protected function resolveValue(): Collection

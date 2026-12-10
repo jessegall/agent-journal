@@ -407,7 +407,10 @@ final class ResolverScopes extends RefactorTool
         $lines = [];
 
         foreach ($matches as $match) {
-            if ($match[2] !== 'query') {
+            // A type naming a class is written in the model's file, whose imports the trait does not share.
+            $namesClass = preg_match('/[A-Z]\w*/', Str::before($match[1], '$')) === 1;
+
+            if ($match[2] !== 'query' && ! $namesClass) {
                 $lines[] = '     * '.trim($match[1]);
             }
         }
