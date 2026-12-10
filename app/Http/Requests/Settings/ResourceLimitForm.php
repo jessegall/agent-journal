@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Settings;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\ResourceLimitCatalogue;
 use App\Settings\Setting\SettingRegistry;
@@ -46,7 +46,7 @@ final readonly class ResourceLimitForm
         return $this->catalogue->resources->isCpu($key) || $this->catalogue->resources->isMemory($key);
     }
 
-    private function validateLimit(Validator $validation, string $key, mixed $text, MachineCapacity $capacity): void
+    private function validateLimit(Validator $validation, string $key, mixed $text, MachineCapacityData $capacity): void
     {
         $cpu = $this->catalogue->resources->isCpu($key);
         $maximum = $cpu ? $capacity->cores : $capacity->memoryBytes / ResourceLimitCatalogue::BYTES_PER_GIGABYTE;

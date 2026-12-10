@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings\Resolvers;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;
@@ -13,14 +13,14 @@ use Illuminate\Http\Client\RequestException;
 use Psr\Log\LoggerInterface;
 
 /**
- * @extends PageDataResolver<MachineCapacity|null>
+ * @extends PageDataResolver<MachineCapacityData|null>
  */
 #[Scoped]
 final class MachineCapacityDataResolver extends PageDataResolver
 {
     public function __construct(private readonly DockerService $docker, private readonly LoggerInterface $logger) {}
 
-    protected function resolveValue(): MachineCapacity|null
+    protected function resolveValue(): MachineCapacityData|null
     {
         try {
             return $this->docker->machineCapacity();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Engine\Reflection\ReflectionCatalogue;
+use App\Engine\Reflection\ReflectorCache;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +18,7 @@ abstract class ReflectionTestCase extends TestCase
 
         $this->previousContainer = Container::getInstance();
         $container = new Container();
-        $container->singleton(ReflectionCatalogue::class);
+        $container->singleton(ReflectorCache::class);
         Container::setInstance($container);
     }
 

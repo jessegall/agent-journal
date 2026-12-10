@@ -24,7 +24,7 @@ use App\Shell\ProgramClassifierRegistry;
 use App\Shell\ProgramNameNormalizer;
 use App\Shell\Rules\BuiltIn\WrapperShellRuleSet;
 use App\Shell\ShellRuleRegistry;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
@@ -156,8 +156,8 @@ final class TreeClassifierTest extends TestCase
     private function classify(string $line): Classification
     {
         $container = new Container();
-        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CatalogueReflectorFactory(), []));
-        $container->bind(ReflectorFactory::class, CatalogueReflectorFactory::class);
+        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CachedReflectorFactory(), []));
+        $container->bind(ReflectorFactory::class, CachedReflectorFactory::class);
         $container->instance(ContainerContract::class, $container);
         $parser = $container->make(TreeParser::class);
         $tree = $parser->parse($line, ShellDialect::Bash);

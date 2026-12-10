@@ -12,7 +12,7 @@ use stdClass;
 /**
  * The body of a container create request, in the Engine API's names.
  */
-final class ContainerConfig extends Data
+final class ContainerConfigData extends Data
 {
     /**
      * @param  list<string>  $command
@@ -31,13 +31,13 @@ final class ContainerConfig extends Data
         #[MapOutputName('WorkingDir')]
         public readonly string $workingFolder,
         #[MapOutputName('HostConfig')]
-        public readonly HostConfig $hostConfig,
+        public readonly HostConfigData $hostConfig,
     ) {}
 
     public static function fromStart(ContainerStart $start): self
     {
         $labels = (object) $start->labels;
-        $hostConfig = HostConfig::fromStart($start);
+        $hostConfig = HostConfigData::fromStart($start);
 
         return new self(
             $start->image,

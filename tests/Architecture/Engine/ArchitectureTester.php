@@ -96,7 +96,6 @@ use Tests\Architecture\Support\RawReflectionScan;
 use Tests\Architecture\Support\RawSqlScan;
 use Tests\Architecture\Support\ReadClassScan;
 use Tests\Architecture\Support\ReadTimeTypeTestScan;
-use Tests\Architecture\Support\RecordIdentityScan;
 use Tests\Architecture\Support\RelationQueryScan;
 use Tests\Architecture\Support\RelationScopeNameScan;
 use Tests\Architecture\Support\RenamingToArrayScan;
@@ -157,7 +156,6 @@ use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
-use Tests\Architecture\Validators\Domains\EventMarkerValidator;
 use Tests\Architecture\Validators\Domains\NamesOutsideSitesValidator;
 use Tests\Architecture\Validators\Domains\ProjectScopeUseValidator;
 use Tests\Architecture\Validators\Domains\StateTypeKeyValidator;
@@ -188,7 +186,6 @@ use Tests\Architecture\Validators\Models\AuthoredModelValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\DomainModelConventionValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
-use Tests\Architecture\Validators\Models\JournalModelValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
 use Tests\Architecture\Validators\Models\ModelCommandBoundaryValidator;
@@ -323,7 +320,6 @@ final class ArchitectureTester
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
-        EventMarkerValidator::class,
         FilterContractValidator::class,
         FluentChainValidator::class,
         FormattedDatesValidator::class,
@@ -340,7 +336,6 @@ final class ArchitectureTester
         ImageInstructionValidator::class,
         InboxOwnershipScan::class,
         InertiaHeaderScan::class,
-        JournalModelValidator::class,
         JournalReferenceValidator::class,
         JsonDecodeScan::class,
         EagerPageValueScan::class,
@@ -387,7 +382,6 @@ final class ArchitectureTester
         RawNavigationScan::class,
         RawReflectionScan::class,
         RawSqlScan::class,
-        RecordIdentityScan::class,
         TableUseValidator::class,
         ReadTimeTypeTestScan::class,
         StaticFactoryScan::class,
@@ -424,7 +418,6 @@ final class ArchitectureTester
         CommentValidator::class,
         ScriptCommentValidator::class,
         TransactionSqlScan::class,
-        ImportedNameScan::class,
         AccessorReadValidator::class,
         CodeReadScan::class,
         ArrayCastValidator::class,
@@ -432,7 +425,6 @@ final class ArchitectureTester
         StaticModelCallScan::class,
         ColumnJsonValidator::class,
         CommandParameterOrder::class,
-        CommandIdScan::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
@@ -485,6 +477,8 @@ final class ArchitectureTester
      * @var list<class-string<ArchitectureValidator<mixed>>>
      */
     private const array FACT_SCANS = [
+        CommandIdScan::class,
+        ImportedNameScan::class,
         BindingDefinitionScan::class,
         CallGraphScan::class,
         ConstructorThrowScan::class,

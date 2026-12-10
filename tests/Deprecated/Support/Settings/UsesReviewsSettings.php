@@ -12,7 +12,7 @@ use App\Settings\CoreSettingCatalogue;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Files\Contracts\FileService;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
@@ -64,6 +64,6 @@ trait UsesReviewsSettings
     {
         $this->app->instance(SettingRegistry::class, $registry);
         $this->reviews = $registry->definition('Reviews');
-        $this->commands = new SettingCommandFactory($registry, new CatalogueReflectorFactory());
+        $this->commands = new SettingCommandFactory($registry, new CachedReflectorFactory());
     }
 }

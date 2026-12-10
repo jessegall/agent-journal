@@ -8,7 +8,7 @@ namespace App\Engine\Bus;
  * A command on its way through the bus's middleware: the command, the handler that takes it and the arguments of the
  * handler's handle(), filled in by the middleware.
  */
-final readonly class PendingCommand
+final readonly class CommandEnvelope
 {
     /**
      * @param  class-string<CommandHandler>  $handler
@@ -21,6 +21,6 @@ final readonly class PendingCommand
      */
     public function withArguments(array $arguments): self
     {
-        return new self($this->command, $this->handler, $arguments);
+        return clone ($this, ['arguments' => $arguments]);
     }
 }

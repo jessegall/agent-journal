@@ -21,7 +21,7 @@ use App\Settings\Dtos\TextChoiceValue;
 use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingCommandFactory;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
@@ -42,7 +42,7 @@ final class SettingCommandsTest extends TestCase
         parent::setUp();
 
         $registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettingCatalogue());
-        $this->commands = new SettingCommandFactory($registry, new CatalogueReflectorFactory());
+        $this->commands = new SettingCommandFactory($registry, new CachedReflectorFactory());
         $this->reviews = $registry->definition('Reviews');
     }
 

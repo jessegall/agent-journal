@@ -15,7 +15,7 @@ use PhpOption\Some;
  * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers; to a domain it
  * answers only what TypeReflector lets it ask.
  */
-final readonly class CatalogueReflectorFactory implements ReflectorFactory, TypeReflector
+final readonly class CachedReflectorFactory implements ReflectorFactory, TypeReflector
 {
     public function of(string|object $type): ReflectorContract
     {
@@ -87,13 +87,17 @@ final readonly class CatalogueReflectorFactory implements ReflectorFactory, Type
         return Reflector::of($value);
     }
 
-    /** @phpstan-assert-if-true object $type */
+    /**
+     * @phpstan-assert-if-true object $type
+     */
     private function isTypeObject(string|object $type): bool
     {
         return is_object($type);
     }
 
-    /** @phpstan-assert-if-true object $subject */
+    /**
+     * @phpstan-assert-if-true object $subject
+     */
     private function isSubjectObject(string|object $subject): bool
     {
         return is_object($subject);

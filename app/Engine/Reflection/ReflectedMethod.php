@@ -22,7 +22,7 @@ final class ReflectedMethod
     use InspectsDeclaredAttributes;
     use InspectsDeclaredType;
 
-    private DeclarationAttributeList $declaredAttributes;
+    private DeclarationAttributeCollection $declaredAttributes;
 
     /**
      * @var list<ReflectedParameter>
@@ -203,11 +203,11 @@ final class ReflectedMethod
         return $parameters[0]->type();
     }
 
-    private function declaredAttributes(): DeclarationAttributeList
+    private function declaredAttributes(): DeclarationAttributeCollection
     {
         $method = $this->method;
 
-        return $this->declaredAttributes ??= new DeclarationAttributeList(
+        return $this->declaredAttributes ??= new DeclarationAttributeCollection(
             static fn () => $method->getAttributes(),
             $this->label,
         );

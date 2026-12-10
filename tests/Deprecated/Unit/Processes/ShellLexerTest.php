@@ -15,7 +15,7 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;
 use App\Shell\Enums\WordSegmentType;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use Tests\Deprecated\TestCase;
 
 /**
@@ -35,7 +35,7 @@ final class ShellLexerTest extends TestCase
     {
         parent::setUp();
 
-        $this->lexer = new ShellLexer(new LexerScan(new PipelineRunner(new CatalogueReflectorFactory(), [])));
+        $this->lexer = new ShellLexer(new LexerScan(new PipelineRunner(new CachedReflectorFactory(), [])));
     }
 
     public function test_a_quoted_separator_stays_inside_one_word(): void

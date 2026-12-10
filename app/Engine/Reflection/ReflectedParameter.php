@@ -19,7 +19,7 @@ final class ReflectedParameter
     use InspectsDeclaredAttributes;
     use InspectsDeclaredType;
 
-    private readonly DeclarationAttributeList $declaredAttributes;
+    private readonly DeclarationAttributeCollection $declaredAttributes;
 
     /**
      * @var Option<DeclaredType>
@@ -29,7 +29,7 @@ final class ReflectedParameter
     public function __construct(private readonly ReflectionParameter $parameter, string $method)
     {
         $label = "parameter \${$parameter->getName()} of {$method}";
-        $this->declaredAttributes = new DeclarationAttributeList(fn () => $parameter->getAttributes(), $label);
+        $this->declaredAttributes = new DeclarationAttributeCollection(fn () => $parameter->getAttributes(), $label);
     }
 
     /**
@@ -110,7 +110,7 @@ final class ReflectedParameter
         return $this->type = $this->declaredType($type);
     }
 
-    private function declaredAttributes(): DeclarationAttributeList
+    private function declaredAttributes(): DeclarationAttributeCollection
     {
         return $this->declaredAttributes;
     }

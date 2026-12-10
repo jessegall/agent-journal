@@ -10,11 +10,11 @@ use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandEnvelope;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
-use App\Engine\Bus\PendingCommand;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
@@ -31,11 +31,11 @@ use Closure;
  */
 final readonly class TargetResolverMiddleware implements CommandMiddleware
 {
-    public function handle(PendingCommand $pending, Closure $next): mixed
+    public function handle(CommandEnvelope $envelope, Closure $next): mixed
     {
-        $arguments = $this->argumentsFor($pending->command, $pending->handler);
+        $arguments = $this->argumentsFor($envelope->command, $envelope->handler);
 
-        return $next($pending->withArguments($arguments));
+        return $next($envelope->withArguments($arguments));
     }
 
     /**

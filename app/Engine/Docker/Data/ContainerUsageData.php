@@ -9,7 +9,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class ContainerUsage extends Data
+final class ContainerUsageData extends Data
 {
     public function __construct(
         public readonly float|null $cpuPercent,
@@ -17,7 +17,9 @@ final class ContainerUsage extends Data
         public readonly int $memoryLimitBytes,
     ) {}
 
-    /** @param Fluent<string, mixed> $report */
+    /**
+     * @param  Fluent<string, mixed>  $report
+     */
     public static function fromReport(Fluent $report): self
     {
         $cached = $report->integer('memory_stats.stats.inactive_file', $report->integer('memory_stats.stats.total_inactive_file'));
@@ -30,7 +32,9 @@ final class ContainerUsage extends Data
         ]);
     }
 
-    /** @param Fluent<string, mixed> $report */
+    /**
+     * @param  Fluent<string, mixed>  $report
+     */
     private static function cpuPercentOf(Fluent $report): float|null
     {
         $total = $report->integer('cpu_stats.system_cpu_usage') - $report->integer('precpu_stats.system_cpu_usage');
@@ -45,7 +49,9 @@ final class ContainerUsage extends Data
         return max(0, $used) / $total * $cores * 100;
     }
 
-    /** @param Fluent<string, mixed> $report */
+    /**
+     * @param  Fluent<string, mixed>  $report
+     */
     private static function canMeasureCpu(Fluent $report, int $total, int $cores): bool
     {
         return $total > 0 && $cores > 0 && $report->integer('precpu_stats.system_cpu_usage') > 0;

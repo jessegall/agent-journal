@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Services\Dtos;
 
-use App\Engine\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ContainerUsageData;
 use App\Http\Requests\Services\Data\MachineUsage;
 use Illuminate\Support\Fluent;
 use Spatie\LaravelData\Dto;
@@ -14,13 +14,15 @@ use Spatie\LaravelData\Dto;
  */
 final class EngineUsageSnapshot extends Dto
 {
-    /** @param array<string, list<array<string, mixed>>> $services */
+    /**
+     * @param array<string, list<array<string, mixed>>> $services
+     */
     public function __construct(
         public readonly MachineUsage|null $machine,
         public readonly array $services,
     ) {}
 
-    public function usageOf(string $name): ContainerUsage|null
+    public function usageOf(string $name): ContainerUsageData|null
     {
         if ($this->hasNoServiceUsage($name)) {
             return null;
@@ -28,13 +30,17 @@ final class EngineUsageSnapshot extends Dto
 
         $replicas = $this->services[$name];
 
-        $usage = array_map(fn (array $replica) => ContainerUsage::fromReport(new Fluent($replica)), $replicas);
+        $usage = array_map(fn (array $replica) => ContainerUsageData::fromReport(new Fluent($replica)), $replicas);
 
         return $this->combined($usage);
     }
 
-    /** @param list<ContainerUsage> $usage */
-    private function combined(array $usage): ContainerUsage
+    /**
+
+     * @param list<ContainerUsageData> $usage
+
+     */
+    private function combined(array $usage): ContainerUsageData
     {
         $cpu = array_column($usage, 'cpuPercent');
         $used = array_column($usage, 'memoryBytes');
@@ -43,14 +49,18 @@ final class EngineUsageSnapshot extends Dto
         $samples = array_filter($cpu, is_float(...));
         $percentage = $this->percentage($samples);
 
-        return ContainerUsage::from([
+        return ContainerUsageData::from([
             'cpuPercent' => $percentage,
             'memoryBytes' => array_sum($used),
             'memoryLimitBytes' => array_sum($limit),
         ]);
     }
 
-    /** @param array<int, float> $samples */
+    /**
+
+     * @param array<int, float> $samples
+
+     */
     private function percentage(array $samples): float|null
     {
         if (! $this->hasSamples($samples)) {

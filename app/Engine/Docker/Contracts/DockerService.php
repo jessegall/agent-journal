@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Contracts;
 
-use App\Engine\Docker\Data\ContainerUsage;
-use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\ContainerUsageData;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
@@ -131,10 +131,10 @@ interface DockerService
     /**
      * What the container uses of the machine right now.
      */
-    public function containerUsage(string $containerId): ContainerUsage;
+    public function containerUsage(string $containerId): ContainerUsageData;
 
     /**
      * The processors and memory the agent daemon's machine offers.
      */
-    public function machineCapacity(): MachineCapacity;
+    public function machineCapacity(): MachineCapacityData;
 }

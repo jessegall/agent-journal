@@ -22,6 +22,7 @@ final class ProjectNames
         'domain',
         'resources/js',
         'tests',
+        'engine-tests',
         'tools',
         'scripts',
         '.docker',

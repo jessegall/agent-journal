@@ -13,18 +13,18 @@ use Spatie\LaravelData\Optional;
 /**
  * How Docker hosts a container it creates: its init process, the extra host names it resolves and its mounts.
  */
-final class HostConfig extends Data
+final class HostConfigData extends Data
 {
     /**
      * @param  list<string>  $extraHosts  each as name:address
-     * @param  list<MountConfig>  $mounts
+     * @param  list<MountConfigData>  $mounts
      */
     public function __construct(
         #[MapOutputName('Init')]
         public readonly bool $hasInit,
         #[MapOutputName('ExtraHosts')]
         public readonly array $extraHosts,
-        #[MapOutputName('Mounts'), DataCollectionOf(MountConfig::class)]
+        #[MapOutputName('Mounts'), DataCollectionOf(MountConfigData::class)]
         public readonly array $mounts,
         #[MapOutputName('NanoCpus')]
         public readonly int|Optional $nanoCpus,

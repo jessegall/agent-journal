@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Reflection;
 
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Exceptions\QuestionNotNegatable;
 use App\Engine\Reflection\Reflector;
@@ -70,7 +70,7 @@ final class ReflectorTypeQuestionsTest extends ReflectionTestCase
 
     public function test_the_factory_hands_out_the_catalogue_reflectors_for_a_name_or_an_object(): void
     {
-        $factory = new CatalogueReflectorFactory();
+        $factory = new CachedReflectorFactory();
 
         $this->assertInstanceOf(ReflectorFactory::class, $factory);
         $this->assertSame(Reflector::of(Package::class), $factory->make(Package::class));

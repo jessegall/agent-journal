@@ -8,7 +8,7 @@ use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Dtos\ShellTree;
 use App\Processes\Enums\ShellDialect;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
@@ -22,8 +22,8 @@ trait ParsesBashLines
     private function parse(string $line): ShellTree
     {
         $container = new Container();
-        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CatalogueReflectorFactory(), []));
-        $container->bind(ReflectorFactory::class, CatalogueReflectorFactory::class);
+        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CachedReflectorFactory(), []));
+        $container->bind(ReflectorFactory::class, CachedReflectorFactory::class);
         $container->instance(ContainerContract::class, $container);
 
         return $container->make(TreeParser::class)->parse($line, ShellDialect::Bash);

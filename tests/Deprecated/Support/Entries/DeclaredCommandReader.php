@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\McpCall;
 use App\Mcp\Tools\JournalTool;
-use App\Engine\Reflection\AttributeList;
+use App\Engine\Reflection\AttributeCollection;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
@@ -99,10 +99,10 @@ final readonly class DeclaredCommandReader
     }
 
     /**
-     * @param  AttributeList<DispatchesCommand>  $attributes
+     * @param  AttributeCollection<DispatchesCommand>  $attributes
      * @return list<class-string<Command<mixed>>>
      */
-    private static function commandsOf(AttributeList $attributes): array
+    private static function commandsOf(AttributeCollection $attributes): array
     {
         return array_map(fn (DispatchesCommand $dispatches) => $dispatches->command, iterator_to_array($attributes, false));
     }

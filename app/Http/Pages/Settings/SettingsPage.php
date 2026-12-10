@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Domains\DomainRegistry;
 use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
@@ -126,7 +126,7 @@ final class SettingsPage extends ListPageLayout
     }
 
     #[Computed]
-    public ClosureLazy|MachineCapacity|null $machineCapacity {
+    public ClosureLazy|MachineCapacityData|null $machineCapacity {
         get => $this->capacityForSection();
     }
 

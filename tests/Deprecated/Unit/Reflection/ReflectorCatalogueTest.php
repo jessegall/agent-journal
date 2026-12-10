@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Reflection;
 
 use App\Engine\Reflection\Exceptions\ClassMissing;
-use App\Engine\Reflection\ReflectionCatalogue;
+use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Reflection\Reflector;
 use ArrayObject;
 use Illuminate\Container\Container;
@@ -85,7 +85,7 @@ final class ReflectorCatalogueTest extends ReflectionTestCase
     {
         $first = Reflector::of(Package::class);
         $container = new Container();
-        $container->singleton(ReflectionCatalogue::class);
+        $container->singleton(ReflectorCache::class);
         Container::setInstance($container);
 
         $second = Reflector::of(Package::class);

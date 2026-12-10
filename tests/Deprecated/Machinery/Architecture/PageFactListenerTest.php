@@ -12,7 +12,7 @@ use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Contracts\LiveValueChanged;
 use App\Support\Bootstrap\CoreListenerFolderList;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\TestCase;
@@ -59,7 +59,7 @@ final class PageFactListenerTest extends TestCase
         $ownership = new ListenerOwnership(
             $this->app->make(DomainRegistry::class),
             CoreListenerFolderList::all(),
-            new CatalogueReflectorFactory(),
+            new CachedReflectorFactory(),
             app_path(),
         );
 

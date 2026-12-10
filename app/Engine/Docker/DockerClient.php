@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerImage;
-use App\Engine\Docker\Data\ContainerConfig;
-use App\Engine\Docker\Data\ContainerUsage;
-use App\Engine\Docker\Data\ExecConfig;
-use App\Engine\Docker\Data\ExecStartConfig;
-use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\ContainerConfigData;
+use App\Engine\Docker\Data\ContainerUsageData;
+use App\Engine\Docker\Data\ExecConfigData;
+use App\Engine\Docker\Data\ExecStartConfigData;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dtos\BuildStep;
 use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
@@ -104,7 +104,7 @@ final readonly class DockerClient
      */
     public function createContainer(ContainerStart $start): string
     {
-        $config = ContainerConfig::fromStart($start);
+        $config = ContainerConfigData::fromStart($start);
 
         $response = $this->containers()
             ->withQueryParameters(['name' => $start->name])
@@ -235,16 +235,16 @@ final readonly class DockerClient
         $response->throw();
     }
 
-    public function containerUsage(string $containerId): ContainerUsage
+    public function containerUsage(string $containerId): ContainerUsageData
     {
         $response = $this->containers()->get("{$containerId}/stats", ['stream' => 'false'])->throw();
 
-        return ContainerUsage::fromReport($response->fluent());
+        return ContainerUsageData::fromReport($response->fluent());
     }
 
-    public function machineCapacity(): MachineCapacity
+    public function machineCapacity(): MachineCapacityData
     {
-        return MachineCapacity::from($this->endpoint()->get('info')->throw()->json());
+        return MachineCapacityData::from($this->endpoint()->get('info')->throw()->json());
     }
 
     /**
@@ -252,7 +252,7 @@ final readonly class DockerClient
      */
     public function createExec(string $containerId, ExecStart $start): string
     {
-        $config = ExecConfig::fromStart($start);
+        $config = ExecConfigData::fromStart($start);
 
         $response = $this->containers()->post("{$containerId}/exec", $config)->throw();
 
@@ -273,7 +273,7 @@ final readonly class DockerClient
             ->async()
             ->timeout(0)
             ->withOptions(['sink' => $received])
-            ->post("{$execId}/start", ExecStartConfig::attached())
+            ->post("{$execId}/start", ExecStartConfigData::attached())
             ->buildPromise();
 
         return new ExecOutput($transfer, $received, $exchange, $execId);
@@ -281,7 +281,7 @@ final readonly class DockerClient
 
     public function startDetachedExec(string $execId): void
     {
-        $this->exec()->post("{$execId}/start", ExecStartConfig::detached())->throw();
+        $this->exec()->post("{$execId}/start", ExecStartConfigData::detached())->throw();
     }
 
     public function inspectExec(string $execId): ExecState

@@ -11,10 +11,10 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
- * One mount as the Engine API's HostConfig.Mounts takes it: an empty folder has no source, and a bind never takes
+ * One mount as the Engine API's HostConfigData.Mounts takes it: an empty folder has no source, and a bind never takes
  * along the mounts under its source.
  */
-final class MountConfig extends Data
+final class MountConfigData extends Data
 {
     public function __construct(
         #[MapOutputName('Type')]
@@ -26,7 +26,7 @@ final class MountConfig extends Data
         #[MapOutputName('ReadOnly')]
         public readonly bool $isReadOnly,
         #[MapOutputName('BindOptions')]
-        public readonly BindOption|Optional $bindOptions,
+        public readonly BindOptionData|Optional $bindOptions,
     ) {}
 
     public static function fromMount(Mount $mount): self
@@ -45,10 +45,10 @@ final class MountConfig extends Data
         };
     }
 
-    private static function bindOptionsOf(Mount $mount): BindOption|Optional
+    private static function bindOptionsOf(Mount $mount): BindOptionData|Optional
     {
         return match ($mount->type) {
-            MountType::Bind => new BindOption(true),
+            MountType::Bind => new BindOptionData(true),
             MountType::Volume, MountType::Tmpfs => Optional::create(),
         };
     }

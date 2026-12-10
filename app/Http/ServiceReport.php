@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
 use App\Http\Requests\Services\Data\ServiceCountData;
@@ -119,7 +119,7 @@ final readonly class ServiceReport
         ]);
     }
 
-    private function usageOf(ContainerSummary $container): ContainerUsage|null
+    private function usageOf(ContainerSummary $container): ContainerUsageData|null
     {
         if ($this->isContainerStopped($container)) {
             return null;

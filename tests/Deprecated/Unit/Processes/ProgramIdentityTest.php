@@ -12,7 +12,7 @@ use App\Shell\Data\ProgramSpelling;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\ProgramNameNormalizer;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
@@ -81,8 +81,8 @@ final class ProgramIdentityTest extends TestCase
     private function parser(): TreeParser
     {
         $container = new Container();
-        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CatalogueReflectorFactory(), []));
-        $container->bind(ReflectorFactory::class, CatalogueReflectorFactory::class);
+        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CachedReflectorFactory(), []));
+        $container->bind(ReflectorFactory::class, CachedReflectorFactory::class);
         $container->instance(ContainerContract::class, $container);
 
         return $container->make(TreeParser::class);

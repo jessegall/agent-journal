@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Services\Data;
 
-use App\Engine\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ContainerUsageData;
 use App\Http\Requests\Services\Dtos\EngineUsageSnapshot;
 use App\Installation\Dtos\InstallationService;
 use App\Installation\Dtos\ServiceStatus;
@@ -55,7 +55,7 @@ final class ServiceListItemData extends Data
         public readonly bool $isRunning,
         public readonly string $state,
         public readonly string|null $detail = null,
-        public readonly Optional|ContainerUsage|null $usage = null,
+        public readonly Optional|ContainerUsageData|null $usage = null,
     ) {}
 
     public static function engineItem(InstallationService $service, EngineUsageSnapshot $usage): self

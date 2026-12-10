@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection\Concerns;
 
-use App\Engine\Reflection\AttributeList;
-use App\Engine\Reflection\DeclarationAttributeList;
+use App\Engine\Reflection\AttributeCollection;
+use App\Engine\Reflection\DeclarationAttributeCollection;
 use App\Engine\Reflection\Exceptions\AttributeMissing;
 
 /**
  * The attribute reads every reflected declaration answers, a class, a method, a property or a parameter, through the
- * one DeclarationAttributeList it keeps.
+ * one DeclarationAttributeCollection it keeps.
  */
 trait InspectsDeclaredAttributes
 {
@@ -20,9 +20,9 @@ trait InspectsDeclaredAttributes
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return AttributeList<A>
+     * @return AttributeCollection<A>
      */
-    public function attributes(string $type): AttributeList
+    public function attributes(string $type): AttributeCollection
     {
         return $this->declaredAttributes()->attributes($type);
     }
@@ -33,9 +33,9 @@ trait InspectsDeclaredAttributes
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return AttributeList<A>
+     * @return AttributeCollection<A>
      */
-    public function attributesImplementing(string $type): AttributeList
+    public function attributesImplementing(string $type): AttributeCollection
     {
         return $this->declaredAttributes()->attributesImplementing($type);
     }
@@ -65,5 +65,5 @@ trait InspectsDeclaredAttributes
         return $this->declaredAttributes()->hasAttribute($type);
     }
 
-    abstract private function declaredAttributes(): DeclarationAttributeList;
+    abstract private function declaredAttributes(): DeclarationAttributeCollection;
 }

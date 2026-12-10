@@ -10,11 +10,14 @@ use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\TargetResolverMiddleware;
+use App\Engine\Reflection\CachedReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\ReflectorCache;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Boots the engine and the domains built on it: the bus and its parts, and each registered domain's migrations, route
+ * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered domain's migrations, route
  * files and listeners, as the domain lists them.
  */
 final class RebuiltDomainServiceProvider extends ServiceProvider
@@ -32,6 +35,8 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     {
         $this->app->singleton(DomainRegistry::class, fn () => DomainRegistry::fromBootstrap($this->app->basePath()));
         $this->app->singleton(HandlerRegistry::class);
+        $this->app->singleton(ReflectorCache::class);
+        $this->app->singleton(ReflectorFactory::class, CachedReflectorFactory::class);
         $this->app->singleton(TargetResolverMiddleware::class);
         $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
         $this->app->scoped(MessageCollector::class);

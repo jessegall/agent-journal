@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Engine\Docker\Data\ContainerUsage;
+use App\Engine\Docker\Data\ContainerUsageData;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Http\Requests\Services\Data\ServiceListItemData;
@@ -48,8 +48,8 @@ final readonly class InstallationChangePublisher
             $record->startedAt,
             $record->restarts,
             $record->role,
-            $record->usage instanceof ContainerUsage ? $record->usage->cpuPercent : null,
-            $record->usage instanceof ContainerUsage ? $record->usage->memoryBytes : null,
+            $record->usage instanceof ContainerUsageData ? $record->usage->cpuPercent : null,
+            $record->usage instanceof ContainerUsageData ? $record->usage->memoryBytes : null,
         ];
     }
 

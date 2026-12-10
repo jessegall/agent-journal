@@ -7,8 +7,8 @@ namespace App\Engine\Docker;
 use App\Engine\Docker\Concerns\RunsTemporaryContainers;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
-use App\Engine\Docker\Data\ContainerUsage;
-use App\Engine\Docker\Data\MachineCapacity;
+use App\Engine\Docker\Data\ContainerUsageData;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
@@ -163,12 +163,12 @@ final readonly class DockerService implements DockerServiceContract
         }
     }
 
-    public function containerUsage(string $containerId): ContainerUsage
+    public function containerUsage(string $containerId): ContainerUsageData
     {
         return $this->client->containerUsage($containerId);
     }
 
-    public function machineCapacity(): MachineCapacity
+    public function machineCapacity(): MachineCapacityData
     {
         return $this->client->machineCapacity();
     }

@@ -28,7 +28,7 @@ use Traversable;
 use UnitEnum;
 
 /**
- * What PHP declares about one class, interface, trait or enum, read once by the catalogue.
+ * What PHP declares about one class, interface, trait or enum, read once by the reflector cache.
  *
  * @template-covariant T of object
  *
@@ -43,7 +43,7 @@ final class Reflector implements ReflectorContract
      */
     private readonly ReflectionClass $type;
 
-    private readonly DeclarationAttributeList $declaredAttributes;
+    private readonly DeclarationAttributeCollection $declaredAttributes;
 
     /**
      * @var list<ReflectedProperty>
@@ -94,7 +94,7 @@ final class Reflector implements ReflectorContract
     {
         $this->type = new ReflectionClass($name);
 
-        $this->declaredAttributes = new DeclarationAttributeList(
+        $this->declaredAttributes = new DeclarationAttributeCollection(
             fn () => $this->type->getAttributes(),
             "class {$this->type->getName()}",
         );
@@ -113,25 +113,19 @@ final class Reflector implements ReflectorContract
     public static function of(string|object $target): self
     {
         $name = is_object($target) ? $target::class : $target;
-        $reflector = self::catalogue()->reflector($name, fn (string $canonical) => new self($canonical));
+        $reflector = self::cache()->reflector($name, fn (string $canonical) => new self($canonical));
 
         /**
-         * The catalogue answers the Reflector of exactly the type the name names, which is U.
+         * The cache answers the Reflector of exactly the type the name names, which is U.
          *
          * @var self<U> $reflector
          */
         return $reflector;
     }
 
-    private static function catalogue(): ReflectionCatalogue
+    private static function cache(): ReflectorCache
     {
-        $container = Container::getInstance();
-
-        if ($container->bound(ReflectionCatalogue::class)) {
-            return $container->make(ReflectionCatalogue::class);
-        }
-
-        return new ReflectionCatalogue();
+        return Container::getInstance()->make(ReflectorCache::class);
     }
 
     /**
@@ -285,7 +279,7 @@ final class Reflector implements ReflectorContract
      */
     public static function factory(): ReflectorFactory
     {
-        return new CatalogueReflectorFactory();
+        return new CachedReflectorFactory();
     }
 
     /**
@@ -893,7 +887,7 @@ final class Reflector implements ReflectorContract
         return new ReflectedMethod($method, self::of(...));
     }
 
-    private function declaredAttributes(): DeclarationAttributeList
+    private function declaredAttributes(): DeclarationAttributeCollection
     {
         return $this->declaredAttributes;
     }

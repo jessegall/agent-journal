@@ -17,7 +17,7 @@ use App\Settings\Declarations\StringSetting;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingRegistry;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use Tests\Fixtures\Domains\Migration\MigrationDomain;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
@@ -53,7 +53,7 @@ final class SettingsStoriesTest extends TestCase
 
         $this->app->instance(SettingRegistry::class, $registry);
         $this->reviews = $registry->definition('Reviews');
-        $this->commands = new SettingCommandFactory($registry, new CatalogueReflectorFactory());
+        $this->commands = new SettingCommandFactory($registry, new CachedReflectorFactory());
         $ownerId = TestId::of(7);
         $this->app->instance(AccessConfiguration::class, new AccessConfiguration($ownerId));
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser($ownerId), new OwnerAuthority('test'));

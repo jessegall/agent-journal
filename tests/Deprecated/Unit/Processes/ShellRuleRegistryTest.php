@@ -20,7 +20,7 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\ShellRuleRegistry;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
@@ -158,8 +158,8 @@ final class ShellRuleRegistryTest extends TestCase
     private function matchingRule(ShellRuleRegistry $registry, string $line): ShellRule|UnresolvedFact
     {
         $container = new Container();
-        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CatalogueReflectorFactory(), []));
-        $container->bind(ReflectorFactory::class, CatalogueReflectorFactory::class);
+        $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CachedReflectorFactory(), []));
+        $container->bind(ReflectorFactory::class, CachedReflectorFactory::class);
         $container->instance(ContainerContract::class, $container);
         $segment = $container->make(TreeParser::class)->parse($line, ShellDialect::Bash)->executableSegments()[0];
 

@@ -19,7 +19,7 @@ use PhpOption\Some;
  *
  * @implements IteratorAggregate<int, A>
  */
-final class AttributeList implements Countable, IteratorAggregate
+final class AttributeCollection implements Countable, IteratorAggregate
 {
     /**
      * @param  list<AttributeEntry<A>>  $entries
@@ -63,7 +63,9 @@ final class AttributeList implements Countable, IteratorAggregate
         }
     }
 
-    /** @phpstan-assert-if-true !array{} $this->entries */
+    /**
+     * @phpstan-assert-if-true !array{} $this->entries
+     */
     private function hasEntries(): bool
     {
         return $this->entries !== [];

@@ -9,7 +9,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class MachineCapacity extends Data
+final class MachineCapacityData extends Data
 {
     public function __construct(
         #[MapInputName('NCPU')]

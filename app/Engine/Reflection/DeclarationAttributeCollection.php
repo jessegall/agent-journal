@@ -14,7 +14,7 @@ use ReflectionAttribute;
  * kept, so overlapping selections share the same occurrences and an empty selection is a kept answer too. A class's
  * attributes are its own; its parents' are not walked.
  */
-final class DeclarationAttributeList
+final class DeclarationAttributeCollection
 {
     /**
      * @var list<AttributeOccurrence>
@@ -24,7 +24,7 @@ final class DeclarationAttributeList
     /**
      * Each selection made, by how it matches and the lowercase class it asked for.
      *
-     * @var array<string, AttributeList<object>>
+     * @var array<string, AttributeCollection<object>>
      */
     private array $selections = [];
 
@@ -40,9 +40,9 @@ final class DeclarationAttributeList
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return AttributeList<A>
+     * @return AttributeCollection<A>
      */
-    public function attributes(string $type): AttributeList
+    public function attributes(string $type): AttributeCollection
     {
         return $this->selection(AttributeMatch::Exact, $type);
     }
@@ -53,9 +53,9 @@ final class DeclarationAttributeList
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return AttributeList<A>
+     * @return AttributeCollection<A>
      */
-    public function attributesImplementing(string $type): AttributeList
+    public function attributesImplementing(string $type): AttributeCollection
     {
         return $this->selection(AttributeMatch::Implementing, $type);
     }
@@ -89,9 +89,9 @@ final class DeclarationAttributeList
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return AttributeList<A>
+     * @return AttributeCollection<A>
      */
-    private function newSelection(AttributeMatch $match, string $type): AttributeList
+    private function newSelection(AttributeMatch $match, string $type): AttributeCollection
     {
         $matching = array_filter(
             $this->occurrences(),
@@ -100,16 +100,16 @@ final class DeclarationAttributeList
 
         $entries = array_map(fn (AttributeOccurrence $occurrence) => new AttributeEntry($occurrence, $type), $matching);
 
-        return new AttributeList(array_values($entries));
+        return new AttributeCollection(array_values($entries));
     }
 
     /**
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return AttributeList<A>
+     * @return AttributeCollection<A>
      */
-    private function selection(AttributeMatch $match, string $type): AttributeList
+    private function selection(AttributeMatch $match, string $type): AttributeCollection
     {
         $key = $match->value.':'.strtolower(ltrim($type, '\\'));
 
@@ -118,7 +118,7 @@ final class DeclarationAttributeList
         /**
          * A selection is kept only under the class it was made for.
          *
-         * @var AttributeList<A> $selection
+         * @var AttributeCollection<A> $selection
          */
         return $selection;
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EngineTests;
 
 use App\Engine\Bus\CommandBus;
-use App\Engine\Bus\Exceptions\CommandInsideCommand;
+use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Testing\Attributes\EngineTest;
 use EngineTests\Fixtures\FailAfterStockingCommand;
 use EngineTests\Fixtures\NestCommand;
@@ -49,7 +49,7 @@ final class CommandBusTest extends TestDomainTestCase
 
     public function test_a_command_dispatched_inside_another_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->dispatch(new NestCommand($this->actor()->getKey())), CommandInsideCommand::class);
+        $this->assertThrows(fn () => $this->dispatch(new NestCommand($this->actor()->getKey())), NestedCommandRefused::class);
 
         $this->assertDatabaseCount('engine_shelves', 0);
     }

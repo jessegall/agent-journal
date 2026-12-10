@@ -16,7 +16,7 @@ use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
 use App\Support\Files\RootFolderPathReader;
 use App\Support\Files\RootFolderSettingReader;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Composer\InstalledVersions;
@@ -179,7 +179,7 @@ final class ProjectCode
     public static function over(
         string $root,
         Psr4ClassNameReader|null $names = null,
-        ReflectorFactory $reflectors = new CatalogueReflectorFactory(),
+        ReflectorFactory $reflectors = new CachedReflectorFactory(),
     ): self {
         $config = new Repository(['journal' => ['files' => ['root_folders' => ['project' => $root]]]]);
         $roots = new RootFolderPathReader(new RootFolderSettingReader($config));

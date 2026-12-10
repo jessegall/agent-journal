@@ -6,7 +6,7 @@ namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
-use App\Engine\Bus\Exceptions\CommandInsideCommand;
+use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher as JobDispatcher;
@@ -43,7 +43,7 @@ final class CommandBus
     public function dispatch(Command $command): mixed
     {
         if ($this->running !== null) {
-            throw CommandInsideCommand::for($command::class, $this->running::class);
+            throw NestedCommandRefused::for($command::class, $this->running::class);
         }
 
         $result = $this->runInTransaction($command);
@@ -73,18 +73,18 @@ final class CommandBus
     private function run(Command $command): mixed
     {
         $handler = $this->handlers->handlerOf($command::class);
-        $pending = new PendingCommand($command, $handler);
+        $envelope = new CommandEnvelope($command, $handler);
 
         return new Pipeline($this->container)
-            ->send($pending)
+            ->send($envelope)
             ->through($this->middleware)
             ->then($this->handle(...));
     }
 
-    private function handle(PendingCommand $pending): mixed
+    private function handle(CommandEnvelope $envelope): mixed
     {
-        $handler = $this->container->make($pending->handler);
-        $result = $handler->handle(...$pending->arguments);
+        $handler = $this->container->make($envelope->handler);
+        $result = $handler->handle(...$envelope->arguments);
 
         if (! $result instanceof Generator) {
             return $result;
