@@ -58,7 +58,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     {
         $change = $command->change;
 
-        $shownMark = $this->shownMark($change);
+        $shownMark = $this->shownMark($change, $command->inboxId());
 
         if ($shownMark->isEmpty()) {
             return None::create();
@@ -108,9 +108,9 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      *
      * @return Option<ActivityMark>
      */
-    private function shownMark(MarkChange $change): Option
+    private function shownMark(MarkChange $change, string $inboxId): Option
     {
-        $chat = $this->chat->attachedTo($change->change->address->recipient)->forInbox($change->inboxId)->active()->resolve();
+        $chat = $this->chat->attachedTo($change->address->recipient)->forInbox($inboxId)->active()->resolve();
         $existing = $chat->markOf($change->source);
 
         if ($existing->isEmpty()) {

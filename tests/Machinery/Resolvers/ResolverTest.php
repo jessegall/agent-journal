@@ -33,14 +33,14 @@ final class ResolverTest extends TestCase
         $this->assertSame($owner->name, $this->app->make(SignedInUserGreeting::class)->name());
     }
 
-    public function test_a_read_marked_locked_reads_by_id_and_by_scope_under_a_lock(): void
+    public function test_a_read_marked_locked_reads_one_and_an_optional_record_under_a_lock(): void
     {
         $owner = User::factory()->create();
         $reader = $this->app->make(LockedUserReader::class);
         DB::enableQueryLog();
 
         $reader->userWithId($owner->id);
-        $reader->userWithEmail($owner->email);
+        $reader->optionalUserWithId($owner->id);
 
         $reads = array_column(DB::getQueryLog(), 'query');
         $this->assertCount(2, array_filter($reads, self::isLockedRead(...)));
