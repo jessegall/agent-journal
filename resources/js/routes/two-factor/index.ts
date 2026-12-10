@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+import login from './login'
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::enable
 * @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:22
@@ -476,168 +477,6 @@ regenerateRecoveryCodesForm.post = (options?: RouteQueryOptions): RouteFormDefin
 
 regenerateRecoveryCodes.form = regenerateRecoveryCodesForm
 
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: login.url(options),
-    method: 'get',
-})
-
-login.definition = {
-    methods: ["get","head"],
-    url: '/two-factor-challenge',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-login.url = (options?: RouteQueryOptions) => {
-    return login.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: login.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: login.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: login.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: login.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see Http/Controllers/Web/AppCodeChallengeController.php:19
-* @route '/two-factor-challenge'
-*/
-loginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: login.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-login.form = loginForm
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-export const backup = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: backup.url(options),
-    method: 'get',
-})
-
-backup.definition = {
-    methods: ["get","head"],
-    url: '/two-factor-challenge/backup-code',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-backup.url = (options?: RouteQueryOptions) => {
-    return backup.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-backup.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: backup.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-backup.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: backup.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-const backupForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: backup.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-backupForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: backup.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Web\BackupCodeChallengeController::__invoke
-* @see Http/Controllers/Web/BackupCodeChallengeController.php:19
-* @route '/two-factor-challenge/backup-code'
-*/
-backupForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: backup.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-backup.form = backupForm
-
 const twoFactor = {
     login: Object.assign(login, login),
     enable: Object.assign(enable, enable),
@@ -647,7 +486,6 @@ const twoFactor = {
     secretKey: Object.assign(secretKey, secretKey),
     recoveryCodes: Object.assign(recoveryCodes, recoveryCodes),
     regenerateRecoveryCodes: Object.assign(regenerateRecoveryCodes, regenerateRecoveryCodes),
-    backup: Object.assign(backup, backup),
 }
 
 export default twoFactor
