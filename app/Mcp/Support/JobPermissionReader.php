@@ -8,7 +8,6 @@ use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\ReadGrant;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Enums\DiscoveryProfile;
@@ -48,13 +47,6 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
         )->getOrElse(DiscoveryProfile::Agent->value);
     }
 
-    private function allowsCommand(StartProfileAuthority $authority, DispatchesCommand $write): bool
-    {
-        return $this->commands->applicationAuthorizeOf($write->command)->map(
-            fn (Authorize $authorize) => $authority->admits($write->command, $authorize),
-        )->getOrElse(false);
-    }
-
     private function isVisible(JournalTool $tool): bool
     {
         if (! $this->actors->hasActor()) {
@@ -79,9 +71,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
             return $authority->canRunApplicationCommands();
         }
 
-        $write = $tool->writeDeclaration();
-
-        return $write->isDefined() && $this->allowsCommand($authority, $write->get());
+        return $tool->writeDeclaration()->isDefined();
     }
 
     /** @phpstan-assert-if-true JournalReadTool $tool */
