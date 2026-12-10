@@ -9,22 +9,16 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
-use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
-use App\Support\Resolver\Exceptions\ScopeRefused;
-use App\Support\Resolver\Scopes\ScopeSourceValidator;
-use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
@@ -46,8 +40,8 @@ final class ResolverFactory
     ];
 
     /**
-     * Builds a class: each model resolver parameter reads inside the class's #[Scoped] scopes, a parameter marked
-     * #[Resolver] keeps the attribute's way, a model resolver with neither is refused, and the inputs fill the rest.
+     * Builds a class: each model resolver parameter gets its reader, unnarrowed until the class narrows it where it
+     * reads (doc 279), a parameter marked #[Resolver] keeps the attribute's way, and the inputs fill the rest.
      *
      * @template C of object
      *
@@ -124,90 +118,10 @@ final class ResolverFactory
     {
         $marks = [
             Resolve::class,
-            Scoped::class,
-            Bind::class,
             Load::class,
         ];
 
         return array_any($marks, static fn (string $mark) => $parameter->attributesImplementing($mark)->count() > 0);
-    }
-
-    /**
-     * The model of the first resolver parameter that must find one record and finds none, asked without reading it;
-     * none when each finds its record.
-     *
-     * @param  class-string  $class
-     * @param  array<string, Resolver<mixed>>  $readers  the class's readers by parameter name
-     * @return Option<class-string<Model>>
-     */
-    public static function missingRecordOf(string $class, array $readers): Option
-    {
-        $constructor = Reflector::of($class)->constructor();
-
-        $parameters = $constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]);
-
-        foreach ($parameters as $parameter) {
-            $reader = $readers[$parameter->name()] ?? null;
-            $isOneRecord = self::delegateNamedBy($parameter) === ModelResolver::ONE;
-
-            if (self::hasMissingRecord($isOneRecord, $reader)) {
-                return Some::create($reader::modelClass());
-            }
-        }
-
-        return None::create();
-    }
-
-    /**
-     * The name of the class's constructor parameter that reads one record of the model, or of a model that extends it;
-     * none when the class reads no single record of it.
-     *
-     * @param  class-string  $class
-     * @param  class-string<Model>  $model
-     * @return Option<string>
-     */
-    public static function recordReaderOf(string $class, string $model): Option
-    {
-        $constructor = Reflector::of($class)->constructor();
-
-        $parameters = $constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]);
-
-        foreach ($parameters as $parameter) {
-            $target = self::readerTargetOf($parameter);
-            $readsOne = self::delegateNamedBy($parameter) === ModelResolver::ONE;
-
-            if (self::canReadSourceModel($readsOne, $target, $model)) {
-                return Some::create($parameter->name());
-            }
-        }
-
-        return None::create();
-    }
-
-    /**
-     * Checks the scopes a class declares for its resolvers before any of it runs: each against the target that reads
-     * with it, and each entry value path against the values its entry can hold.
-     *
-     * @param  class-string  $class
-     * @param  array<string, class-string>  $entries  the classes of the entry's values by name, such as command
-     *
-     * @throws ScopeRefused when a scope does not fit its target
-     * @throws EntryValueRefused at the first path word the entry cannot hold
-     */
-    public static function validateScopes(string $class, array $entries): void
-    {
-        $declaration = Reflector::of($class);
-        $constructor = $declaration->constructor();
-
-        if ($constructor->isEmpty()) {
-            return;
-        }
-
-        $scopes = ClassScopeDeclaration::of($declaration);
-
-        foreach ($constructor->get()->parameters() as $parameter) {
-            self::validateParameterScopes($parameter, $scopes, $entries);
-        }
     }
 
     /**
@@ -432,23 +346,6 @@ final class ResolverFactory
     }
 
     /**
-     * @param  array<string, class-string>  $entries
-     */
-    private static function validateParameterScopes(
-        ReflectedParameter $parameter,
-        ClassScopeDeclaration $scopes,
-        array $entries,
-    ): void {
-        $target = self::readerTargetOf($parameter);
-
-        if ($target->isDefined()) {
-            $declared = $scopes->scopesFor($parameter, $target->get());
-            $fitting = new ScopeTargetValidator($target->get())->validate($declared);
-            new ScopeSourceValidator($entries)->validate($fitting);
-        }
-    }
-
-    /**
      * @param  list<ReflectedParameter>  $parameters
      * @return array<string, Resolver<mixed>>
      */
@@ -473,26 +370,6 @@ final class ResolverFactory
     private static function usesIdBinding(string $delegate): bool
     {
         return in_array($delegate, self::DELEGATES_BY_ID, true);
-    }
-
-    /**
-     * @param  \App\Support\Resolver\Contracts\Resolver<*>|null  $reader
-     *
-     * @phpstan-assert-if-true =\App\Support\Resolver\ModelResolver<*, *> $reader
-     */
-    private static function hasMissingRecord(
-        bool $isOneRecord,
-        Resolver|null $reader = null,
-    ): bool {
-        return $isOneRecord && $reader instanceof ModelResolver && ! $reader->exists();
-    }
-
-    /**
-     * @param  \PhpOption\Option<*>  $target
-     */
-    private static function canReadSourceModel(bool $isSingle, Option $target, string $model): bool
-    {
-        return $isSingle && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
     }
 
     /**

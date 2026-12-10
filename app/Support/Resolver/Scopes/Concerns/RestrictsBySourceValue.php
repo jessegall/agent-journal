@@ -6,9 +6,9 @@ namespace App\Support\Resolver\Scopes\Concerns;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ResolverContext;
@@ -32,9 +32,9 @@ trait RestrictsBySourceValue
     public function __construct(string|ScopeSource $source = '')
     {
         $this->source = match (true) {
-            $source instanceof Bind => $source->orNamed(static::conventionalPath()),
+            $source instanceof EntryPath => $source->orNamed(static::conventionalPath()),
             $source instanceof ScopeSource => $source,
-            default => new Bind($source)->orNamed(static::conventionalPath()),
+            default => new EntryPath($source)->orNamed(static::conventionalPath()),
         };
     }
 
@@ -132,10 +132,10 @@ trait RestrictsBySourceValue
         return $value instanceof Option;
     }
 
-    /** @phpstan-assert-if-true Bind $source */
+    /** @phpstan-assert-if-true EntryPath $source */
     private static function isBind(ScopeSource $source): bool
     {
-        return $source instanceof Bind;
+        return $source instanceof EntryPath;
     }
 
     /** @param  \PhpOption\Option<*>  $value */

@@ -48,11 +48,6 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
         return array_values($visible);
     }
 
-    public function ownersOf(array $records): array
-    {
-        return Plan::projectOwnersAmong(array_map(fn (RecordIdentity $record) => $record->id, $records));
-    }
-
     /**
      * @param  list<Assignable>  $records
      * @return list<RecordIdentity>

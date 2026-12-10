@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property RecordedStepList $steps
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read AgentStackRecord $agentStackRecord
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent

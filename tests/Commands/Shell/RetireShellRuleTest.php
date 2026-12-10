@@ -7,6 +7,7 @@ namespace Tests\Commands\Shell;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Models\ProcessRun;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use App\Shell\Data\ArgumentGrammar;
@@ -36,7 +37,7 @@ final class RetireShellRuleTest extends TestCase
         $start = $this->journal->owner()->signedStart('Test agent');
         $queued = $this->admit(ActorReference::ofClass(Agent::class, $start->agent->id), 'printf queued');
         $this->journal->asOwner(
-            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
+            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed', projectSelectionKey: ProjectSelection::all()->key()),
         );
 
         $this->journal->asOwner(

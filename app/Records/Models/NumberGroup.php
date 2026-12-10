@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Events\NumberGroupRetired;
@@ -161,7 +162,7 @@ final class NumberGroup extends JournalModel implements RootModel
     }
 
     /** @param Builder<self> $query */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function named(Builder $query, string $name): void
     {
         $this->ofJournal($query, $name);

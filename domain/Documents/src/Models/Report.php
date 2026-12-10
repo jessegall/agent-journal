@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use Domain\Documents\Exceptions\ReportMissing;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -51,6 +52,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -76,6 +78,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Project $project
  * @property-read PublicationText $publication_text
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, RecordSettlement> $settlements
+ * @property-read int|null $settlements_count
  * @property-read ShareRecordCard $share_card
  * @property-read ReportView $view
  *
@@ -245,6 +249,18 @@ final class Report extends JournalModel implements
     public function isFiled(): bool
     {
         return $this->filed_at !== null;
+    }
+
+    /**
+     * The refusal of a reference no record of this type has: by its number, or by its id.
+     */
+    public static function missingWithReference(int|string $reference): ReportMissing
+    {
+        if (is_int($reference)) {
+            return ReportMissing::numbered($reference);
+        }
+
+        return ReportMissing::identified($reference);
     }
 
     // ----------[ Scopes ]----------

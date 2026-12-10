@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
+use App\Support\RecordReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
@@ -46,6 +47,6 @@ final class PublishedReportResolver extends AbstractResolver
 
     protected function resolveValue(): Report
     {
-        return $this->report->withReference($this->page->reference)->sharedPublished()->resolve();
+        return $this->report->withReference(RecordReference::idOrNumber($this->page->reference))->sharedPublished()->resolve();
     }
 }

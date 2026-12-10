@@ -31,14 +31,6 @@ interface AssignableProvider
     public function visibleRecords(array $records): array;
 
     /**
-     * Owners by id for up to 100 records, across projects and actors. Missing rows are omitted.
-     *
-     * @param  list<RecordIdentity>  $records
-     * @return array<string, ProjectOwner>
-     */
-    public function ownersOf(array $records): array;
-
-    /**
      * The records whose work is finished at the transaction's snapshot.
      *
      * @param  list<Assignable>  $records

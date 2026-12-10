@@ -71,6 +71,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, OutputAssessment> $assessments
  * @property-read int|null $assessments_count
+ * @property-read CapturedSegment $captured
  * @property-read Collection<int, OutputChunk> $chunks
  * @property-read int|null $chunks_count
  * @property-read SegmentEnd $end
@@ -80,9 +81,12 @@ use PhpOption\Option;
  * @property-read Option<ReaderPosition> $live_position
  * @property-read Option<OutputChunk> $newest_chunk
  * @property-read Option<ReaderPosition> $newest_position
+ * @property-read Collection<int, OutputChunk> $outputChunks
+ * @property-read int|null $output_chunks_count
  * @property-read SegmentRun|null $parentSegmentRun
  * @property-read Collection<int, ReaderPosition> $positions
  * @property-read int|null $positions_count
+ * @property-read ProcessRun $processRun
  * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ResultReceipt> $resultReceipts
  * @property-read int|null $result_receipts_count

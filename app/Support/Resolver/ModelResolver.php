@@ -103,7 +103,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function carrying(ModelResolverConfiguration $options): static
     {
-        return clone ($this, ['options' => $options]);
+        // A narrowed copy reads its own records, never the ones this reader already read.
+        return clone ($this->unread(), ['options' => $options]);
     }
 
     /**
@@ -134,7 +135,29 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function byId(string $id): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->whereKey($id), $id));
+        // Ids are kept in lower case; a command may carry one as a caller wrote it.
+        $key = strtolower($id);
+
+        $narrowed = $this->within(new ClosureScope(static fn (JournalBuilder $query, string $key) => $query->whereKey($key), $key));
+
+        return $narrowed->readingId($key);
+    }
+
+    /**
+     * This reader reading one record by its id, so a missing one is refused by the target's own refusal of that id.
+     */
+    private function readingId(string $id): static
+    {
+        $delegate = $this->delegate->getOrElse(null);
+        $readsOne = $delegate instanceof OneResolver || $delegate instanceof OptionResolver;
+
+        if (! $readsOne) {
+            return $this;
+        }
+
+        $byId = $delegate::byId($id)->refusingWith(static::missing(...), static::missingInScope(...));
+
+        return clone ($this->unread(), ['delegate' => Some::create($byId)]);
     }
 
     /**
@@ -144,7 +167,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function byIds(array $ids): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->whereKey($ids), $ids));
+        $keys = array_map(strtolower(...), $ids);
+
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->whereKey($keys), $keys));
     }
 
     /**
@@ -597,18 +622,5 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private function isRefusingScope(Scope $scope): bool
     {
         return $scope instanceof RefusingSourcedScope;
-    }
-
-    /**
-     * This target's record with this id, refused as missing by that id; the answer comes from one(), optional() or
-     * many(), each after locked() when the read must lock.
-     *
-     * @return ScopedRecordSelection<TModel>
-     */
-    public static function ofId(string $id): ScopedRecordSelection
-    {
-        $missing = static::missing($id);
-
-        return static::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))->refusing($missing);
     }
 }

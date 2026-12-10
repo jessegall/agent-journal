@@ -25,7 +25,7 @@ trait FindsChangedRecords
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function changedBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
     {
         $query->where('updated_at', '>=', $from)

@@ -79,16 +79,17 @@ use PhpOption\Some;
  * @property string|null $token_ciphertext
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $terminal_at
- * @property CarbonImmutable|null $approved_at
  * @property int $pruned_allowed_reads
  * @property int $pruned_denied_reads
  * @property int $pruned_lifecycle_rows
  * @property CarbonImmutable|null $last_pruned_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $approved_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareAudit> $audits
- * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareAudit> $auditsPastRetention
  * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareAudit> $auditsPastRetention
+ * @property-read int|null $audits_past_retention_count
  * @property-read ShareGatewayConfiguration|null $enabledShareGatewayConfiguration
  * @property-read ShareFact $fact
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareMember> $members

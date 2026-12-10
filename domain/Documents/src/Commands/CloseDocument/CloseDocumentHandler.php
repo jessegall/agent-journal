@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\CloseDocument;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
+use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\CloseDraft\CloseDraftCommand;
@@ -45,7 +46,7 @@ final readonly class CloseDocumentHandler extends DocumentCommandHandler
      */
     public function handle(CloseDocumentCommand $command): Generator
     {
-        $document = $this->document->withReference($command->documentNumber())->resolve();
+        $document = $this->document->withReference(RecordReference::idOrNumber($command->documentNumber()))->resolve();
 
         $closing = $this->closeOwnedDraft($document, $command->draft);
 

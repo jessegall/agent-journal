@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
+use App\Projects\Contracts\CurrentProject;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Support\Data\RecordIdentity;

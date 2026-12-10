@@ -12,7 +12,6 @@ use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
@@ -27,7 +26,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(ShellCommandClassificationResolver::OF_PROGRAM)]
+        #[Optional, Lock]
         private ShellCommandClassificationResolver $classification,
 
         private ProjectResolver $project,
@@ -40,7 +39,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
      */
     public function handle(ClassifyShellCommandCommand $command): ShellCommandClassification
     {
-        $found = $this->classification->resolve();
+        $found = $this->classification->ofProgram($command->program)->resolve();
 
         if ($found->isDefined()) {
             return $this->moveClassification($found, $command);

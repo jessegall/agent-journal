@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\EntryPath;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Str;
@@ -97,7 +97,7 @@ final class ChangeCommandSource
         $class = $factory->class("{$name}Handler")->makeFinal()->makeReadonly()->implement('CommandHandler')
             ->setDocComment(DocumentationComment::of($summary, []))
             ->addStmt($constructor)->addStmt($handle);
-        $imports = [CommandHandler::class, $model, $resolver, Bind::class, Lock::class, ...$scopeImports];
+        $imports = [CommandHandler::class, $model, $resolver, EntryPath::class, Lock::class, ...$scopeImports];
         $node = $factory->namespace($namespace);
 
         foreach (array_unique($imports) as $import) {

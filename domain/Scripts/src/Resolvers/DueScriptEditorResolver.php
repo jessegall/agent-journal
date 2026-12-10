@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
@@ -27,8 +25,11 @@ final class DueScriptEditorResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('currentScriptEditorBinding')]
-        #[Scoped(ScriptEditorResolver::DUE_SCRIPT_EDITOR, new Bind('now', 'selection'), new Bind('limit', 'selection'))]
         private readonly ScriptEditorResolver $editors,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly EditorDeadline $deadline,
 
     ) {}
 
@@ -39,13 +40,13 @@ final class DueScriptEditorResolver extends AbstractResolver
         $readers = ResolverFactory::readersFor(self::class, $context);
 
         /** @var ScriptEditorResolver<Collection<int, ScriptEditor>> $editors */
-        $agents = $readers['editors'];
+        $editors = $readers['editors'];
 
-        return new self($agents);
+        return new self($editors, $selection);
     }
 
     protected function resolveValue(): Collection
     {
-        return $this->editors->resolve();
+        return $this->editors->dueScriptEditor($this->deadline->now, $this->deadline->limit)->resolve();
     }
 }

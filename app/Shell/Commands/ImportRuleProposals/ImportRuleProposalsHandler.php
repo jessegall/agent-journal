@@ -19,7 +19,6 @@ use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalValidator;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 /**

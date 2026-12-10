@@ -119,19 +119,6 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
         $this->raise(new ClassificationRuleActivated($this->id));
     }
 
-    /**
-     * Makes an earlier approved revision of this rule the active one again.
-     *
-     * @throws ClassificationRuleRefused
-     */
-    public function restoreFrom(RuleRevision $restoredRevision, int $expectedRevision): void
-    {
-        $this->assertExpectedRevision($expectedRevision);
-        $this->assertSameRevision($restoredRevision);
-        $this->point($restoredRevision, "Revision {$restoredRevision->revision} restored.");
-        $this->raise(new ClassificationRuleRestored($this->id));
-    }
-
     // ----------[ Getters ]----------
 
     /**

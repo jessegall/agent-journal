@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ResolverContext;
 
 /**
@@ -31,17 +31,12 @@ final readonly class PageScope implements SourcedScope
         return '';
     }
 
-    public function acceptsSourceOf(string $model): bool
-    {
-        return false;
-    }
-
     public function restrict(JournalBuilder $query, ResolverContext $context): void {}
 
     private static function sourceOf(string|ScopeSource $source): ScopeSource
     {
         if (self::isSourceText($source)) {
-            return new Bind($source);
+            return new EntryPath($source);
         }
 
         return $source;

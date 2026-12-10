@@ -6,6 +6,7 @@ namespace App\Models\Support;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,7 +42,7 @@ trait ResolvesForActor
      *
      * @param  Builder<static>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function acrossOwners(Builder $query): void
     {
         Container::getInstance()->make(ActorVisibility::class)->readAcrossOwners($query, static::ownerScope());

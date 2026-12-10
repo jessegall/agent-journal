@@ -46,14 +46,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property RuleStatus $status
  * @property string|null $reason
  * @property string|null $replaces_rule_id
- * @property-read RuleDetail $details
  * @property string|null $proposer_type
  * @property string|null $proposer_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RuleDetail $details
  * @property-read NumberGroup $numberGroup
  * @property-read Project|null $project
  * @property-read RecordMetadata $record_metadata
+ * @property-read Rule|null $replacedRule
  *
  * @mixin \Eloquent
  */

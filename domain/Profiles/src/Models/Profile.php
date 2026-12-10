@@ -51,6 +51,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property-read ProfileRevision|null $currentRevision
  * @property-read int $next_revision_number
+ * @property-read Collection<int, ProfileSkill> $profileSkills
+ * @property-read int|null $profile_skills_count
  * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ProfileRevisionRetirement> $retirements
  * @property-read int|null $retirements_count
@@ -311,6 +313,14 @@ final class Profile extends JournalModel implements RootModel
                 throw ProfileDraftRefused::settingsChanged();
             }
         }
+    }
+
+    /**
+     * The refusal of a profile key no profile has.
+     */
+    public static function missingWithKey(StartProfileKey $key): ProfileMissing
+    {
+        return ProfileMissing::for($key);
     }
 
     // ----------[ Scopes ]----------

@@ -27,7 +27,6 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -35,7 +34,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Paged;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
@@ -69,8 +67,6 @@ class AppServiceProvider extends ServiceProvider
         Many::class,
         Optional::class,
         Paged::class,
-        Scoped::class,
-        Bind::class,
         Load::class,
     ];
 

@@ -24,6 +24,8 @@ final readonly class Authorize
      *                               is not named for the model (runId for a ProcessRun); null for <model>Id
      * @param  string|null  $through  the model scope that finds the record by that id when the id is not its own, such as
      *                                a task found by the run it has (hasRun)
+     * @param  list<string>  $across  the resolver narrowings that lift the caller's view before the read, such as
+     *                               acrossActors, when the policy itself decides about records of other actors
      */
     public function __construct(
         public string $policy,
@@ -32,6 +34,7 @@ final readonly class Authorize
         public string|null $argument = null,
         public string|null $record = null,
         public string|null $through = null,
+        public array $across = [],
     ) {}
 
     /**

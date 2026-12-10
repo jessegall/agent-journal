@@ -80,7 +80,7 @@ trait ArrangesProcessRuns
         }
 
         config(['journal.processes.runner' => true]);
-        $command = new RecordProcessRunCommand(ShellDialect::Bash, $line, base_path(), "process-{$name}");
+        $command = new RecordProcessRunCommand(ShellDialect::Bash, $line, base_path(), "process-{$name}", projectSelectionKey: $this->actingSelectionKey());
         $recorded = $this->run($command)->get();
         $this->processRunIds[$name] = $recorded->outcome->runId;
 
@@ -209,7 +209,7 @@ trait ArrangesProcessRuns
     {
         $id = $this->processRunIds[$name] ?? throw FixtureRefused::missingAlias('process run', $name, self::OWNER);
 
-        return ProcessRunResolver::one($id)->acrossOwners()->resolve();
+        return ProcessRunResolver::one($id)->acrossActors()->acrossProjects()->resolve();
     }
 
     /**
@@ -265,7 +265,7 @@ trait ArrangesProcessRuns
         $runId = $this->runOfOutput($number)->id;
         Event::listen($moment, function (ProcessRunConsumed|ProcessRunSpawned $event) use ($runId, $reason): void {
             if ($event->runId === $runId) {
-                ProcessRunResolver::one($runId)->acrossOwners()->resolve()->requestStop($reason);
+                ProcessRunResolver::one($runId)->acrossActors()->acrossProjects()->resolve()->requestStop($reason);
             }
         });
 
@@ -277,6 +277,6 @@ trait ArrangesProcessRuns
         $missing = FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER);
         $output = Option::fromValue(ProcessOutput::query()->numbered($number)->first())->getOrThrow($missing);
 
-        return ProcessRunResolver::one($output->process_run_id)->acrossOwners()->resolve();
+        return ProcessRunResolver::one($output->process_run_id)->acrossActors()->acrossProjects()->resolve();
     }
 }

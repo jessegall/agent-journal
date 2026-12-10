@@ -717,6 +717,14 @@ final class TestJournal
     }
 
     /**
+     * The project selection of whoever acts, as a tool call of theirs sends it.
+     */
+    private function actingSelectionKey(): string
+    {
+        return $this->app->make(CurrentProject::class)->selection()->key();
+    }
+
+    /**
      * The browser's choice of All projects, the owner's selection when none is chosen.
      */
     public function inAllProjects(): self

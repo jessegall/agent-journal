@@ -341,7 +341,7 @@ final class ProjectFolder extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function inProject(Builder $query, ProjectOwner $owner): void
     {
         if ($owner->isGlobal()) {

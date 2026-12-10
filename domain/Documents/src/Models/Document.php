@@ -85,6 +85,8 @@ use PhpOption\Option;
  * @property-read int|null $retained_drafts_count
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
+ * @property-read Collection<int, RecordSettlement> $settlements
+ * @property-read int|null $settlements_count
  * @property-read DocumentView $view
  *
  * @mixin \Eloquent
@@ -450,6 +452,18 @@ final class Document extends JournalModel implements
     public function isPublished(): bool
     {
         return $this->revisions()->closed()->exists();
+    }
+
+    /**
+     * The refusal of a reference no record of this type has: by its number, or by its id.
+     */
+    public static function missingWithReference(int|string $reference): DocumentMissing
+    {
+        if (is_int($reference)) {
+            return DocumentMissing::numbered($reference);
+        }
+
+        return DocumentMissing::identified($reference);
     }
 
     // ----------[ Scopes ]----------

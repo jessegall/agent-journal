@@ -25,10 +25,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * @property string $id
+ * @property string $dependent_task_id
+ * @property string $prerequisite_task_id
+ * @property string $created_by_type
+ * @property string $created_by_id
+ * @property CarbonImmutable|null $skipped_at
+ * @property string|null $skipped_by_type
+ * @property string|null $skipped_by_id
+ * @property string|null $skip_reason
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read Task $dependentTask
  * @property-read Collection<int, TaskDependencyHistory> $history
  * @property-read int|null $history_count
  * @property-read RecordMetadata $record_metadata
- * @property-read CarbonImmutable|null $skipped_at
  *
  * @mixin \Eloquent
  */

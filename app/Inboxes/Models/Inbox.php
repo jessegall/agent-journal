@@ -57,8 +57,14 @@ use PhpOption\Some;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property bool $is_removing
+ * @property-read string $active_member_key
  * @property-read Collection<int, InboxMember> $activeMembers
  * @property-read int|null $active_members_count
+ * @property-read Collection<int, Agent> $defaultInboxAgents
+ * @property-read int|null $default_inbox_agents_count
+ * @property-read Collection<int, User> $defaultInboxUsers
+ * @property-read int|null $default_inbox_users_count
+ * @property-read Option<EditorBinding> $editor_binding
  * @property-read InboxMemberSet|null $memberSet
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
@@ -377,7 +383,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function addressedTo(Builder $query, InboxMemberGroup $members): void
     {
         $query->addressedBy($members->key());
@@ -516,7 +522,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function attachedTo(Builder $query, ActorReference $actor): void
     {
         $query->whereIn('id', InboxMember::query()->active()->ownedBy($actor)->inboxIds());

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
@@ -27,8 +28,8 @@ final class InstallShippedReaderTest extends TestCase
         $this->journal->owner();
         $this->localProject();
 
-        $installed = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path()))->get();
-        $again = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path()))->get();
+        $installed = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path(), projectSelectionKey: ProjectSelection::all()->key()))->get();
+        $again = $this->journal->asOwner(new InstallShippedReaderCommand($reader, base_path(), projectSelectionKey: ProjectSelection::all()->key()))->get();
 
         $this->assertSame([true, false], [$installed, $again]);
         $this->assertSame(ProposalStatus::Approved, RuleProposal::query()->sole()->status);

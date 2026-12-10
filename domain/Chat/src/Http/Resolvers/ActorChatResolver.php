@@ -4,24 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Inboxes\Models\InboxMember;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Chat\Dtos\Support\ActorChatSelection;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Illuminate\Support\Collection;
 
 /**
  * @extends AbstractResolver<Collection<int, Chat>>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new AttachedToScope())]
 final class ActorChatResolver extends AbstractResolver
 {
     /**
@@ -32,8 +26,11 @@ final class ActorChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::LABEL_HOLDING, 'search', ChatResolver::NEWEST_UP_TO, InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ActorChatSelection $page,
 
     ) {}
 
@@ -44,7 +41,7 @@ final class ActorChatResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,6 +49,6 @@ final class ActorChatResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->chats->resolve();
+        return $this->chats->attachedTo($this->page->actor)->conversations()->labelHolding($this->page->search)->newestUpTo(100)->resolve();
     }
 }

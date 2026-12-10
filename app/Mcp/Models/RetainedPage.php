@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read AgentSession $agentSession
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent

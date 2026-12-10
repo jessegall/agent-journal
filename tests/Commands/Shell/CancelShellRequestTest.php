@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Shell;
 
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\CancelShellRequest\CancelShellRequestCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
@@ -65,6 +66,7 @@ final class CancelShellRequestTest extends TestCase
                 line: 'acme verify --all',
                 workingFolder: $folder,
                 reason: RequestPauseReason::UnknownCommand,
+                projectSelectionKey: ProjectSelection::all()->key(),
             ),
         )->id;
     }

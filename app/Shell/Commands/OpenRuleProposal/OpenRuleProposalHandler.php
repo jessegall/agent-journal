@@ -19,6 +19,7 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -64,7 +65,7 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
             $proposal->refresh();
         }
 
-        $replied = $this->request->byId($command->repliedShellRequestId())->resolve();
+        $replied = $this->repliedRequest($command);
 
         if ($this->isReplyWithoutProposal($existing, $replied)) {
             yield new AnswerShellRequestCommand($replied->get()->id, $proposal->id);
@@ -91,9 +92,25 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
         return $existing;
     }
 
+    /**
+     * The shell request the proposal answers, none when it answers none.
+     *
+     * @return Option<ShellRequest>
+     */
+    private function repliedRequest(OpenRuleProposalCommand $command): Option
+    {
+        $requestId = $command->repliedShellRequestId();
+
+        if ($requestId->isEmpty()) {
+            return None::create();
+        }
+
+        return $this->request->byId($requestId->get())->resolve();
+    }
+
     private function newProposal(OpenRuleProposalCommand $command, Project $project): RuleProposal
     {
-        $replied = $this->request->byId($command->repliedShellRequestId())->resolve()->getOrElse(null);
+        $replied = $this->repliedRequest($command)->getOrElse(null);
 
         return $project->createRuleProposal($command->author, $command->requestId, $command->proposed, $replied);
     }

@@ -30,13 +30,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property DriverLifecycle $lifecycle
  * @property string|null $resume_id
  * @property string|null $active_turn_id
- * @property CarbonImmutable|null $idle_since
  * @property CarbonImmutable|null $idle_due_at
- * @property CarbonImmutable|null $recovery_chosen_at
- * @property CarbonImmutable|null $removal_due_at
- * @property int $removal_attempts
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $recovery_chosen_at
+ * @property CarbonImmutable|null $idle_since
+ * @property CarbonImmutable|null $removal_due_at
+ * @property int $removal_attempts
+ * @property-read AgentSession $agentSession
  * @property-read RecordMetadata $record_metadata
  * @property-read AgentSession $session
  *

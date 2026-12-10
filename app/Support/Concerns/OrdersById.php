@@ -18,7 +18,7 @@ trait OrdersById
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy($this->getQualifiedKeyName());
@@ -29,7 +29,7 @@ trait OrdersById
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope, ResolverNarrowing]
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc($this->getQualifiedKeyName());

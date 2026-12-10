@@ -21,12 +21,4 @@ class DocumentResolver extends ModelResolver
 {
     use DocumentResolverIdeSupport;
     use DocumentResolverScopes;
-
-    /**
-     * The documents published and shared with the caller.
-     */
-    public function sharedPublished(): static
-    {
-        return $this->within(self::scopeSharedPublished());
-    }
 }

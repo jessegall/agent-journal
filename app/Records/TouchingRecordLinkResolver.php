@@ -7,9 +7,7 @@ namespace App\Records;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,8 +23,12 @@ final class TouchingRecordLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::TOUCHING_RECORDS, new Bind('all', 'records'))]
+        #[Many]
         private readonly LinkResolver $links,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly Collection $records,
 
     ) {}
 
@@ -35,12 +37,12 @@ final class TouchingRecordLinkResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['records' => new Collection($records)]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['records' => new Collection($records)]);
     }
 
     /** @return Collection<int, Link> */
     protected function resolveValue(): Collection
     {
-        return $this->links->resolve();
+        return $this->links->touchingRecords($this->records->all())->resolve();
     }
 }

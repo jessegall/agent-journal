@@ -7,6 +7,7 @@ namespace Domain\Documents\Commands\EditDocument;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\MarkdownText;
+use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\ConsumeUpload\ConsumeUploadCommand;
@@ -61,7 +62,7 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
         $change = $command->change;
         $target = $command->draft;
 
-        $document = $this->document->withReference($command->documentNumber())->resolve();
+        $document = $this->document->withReference(RecordReference::idOrNumber($command->documentNumber()))->resolve();
 
         $draft = $this->checkedDraftOf($document, $target);
         $edited = $this->edited(DraftText::of($draft), $change);

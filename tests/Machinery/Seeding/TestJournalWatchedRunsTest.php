@@ -7,6 +7,7 @@ namespace Tests\Machinery\Seeding;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Events\ProcessRunConsumed;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Enums\ShellCommandGroup;
 use App\States\StackTransaction;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -34,7 +35,7 @@ final class TestJournalWatchedRunsTest extends TestCase
         $this->journal->sessionOf('Builder')->runIn('container-1');
         $this->number = $this->journal->runAs(
             'Builder',
-            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool),
+            new StartProcessCommand(line: 'cat composer.json', name: 'read the composer file', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         )->get()->output;
     }
 

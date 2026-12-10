@@ -13,6 +13,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Projects\Dtos\ProjectSelection;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -39,7 +40,7 @@ final class RetryProcessRunTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->start = $this->journal->signedStart('Test agent');
         $this->start->startRequest($this->app);
-        $command = new RecordProcessRunCommand(ShellDialect::Bash, 'cat composer.json', base_path(), 'key-1');
+        $command = new RecordProcessRunCommand(ShellDialect::Bash, 'cat composer.json', base_path(), 'key-1', projectSelectionKey: ProjectSelection::all()->key());
         $recorded = $this->journal->runAs('Test agent', $command)->get();
         $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($recorded->outcome->runId);
         $this->run->consumeFor('test-key', (string) config('app.key'));
@@ -51,9 +52,9 @@ final class RetryProcessRunTest extends TestCase
     {
         $this->silence();
         $this->artisan('process:reconcile');
-        $other = new RetryProcessRunCommand($this->run->id, 'cat README.md', 'key-2');
+        $other = new RetryProcessRunCommand($this->run->id, 'cat README.md', 'key-2', projectSelectionKey: ProjectSelection::all()->key());
         $this->assertThrows(fn () => $this->journal->runAs('Test agent', $other), RetryRefused::class);
-        $retry = new RetryProcessRunCommand($this->run->id, 'cat composer.json', 'key-2');
+        $retry = new RetryProcessRunCommand($this->run->id, 'cat composer.json', 'key-2', projectSelectionKey: ProjectSelection::all()->key());
         $retried = $this->journal->runAs('Test agent', $retry)->get()->id;
         $this->journal->owner()->asOwner(new StopLeftoverProcessesCommand($this->run->id));
 

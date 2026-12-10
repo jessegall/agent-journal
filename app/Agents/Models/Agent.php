@@ -95,9 +95,14 @@ use PhpOption\Option;
  * @property int|null $name_number
  * @property-read Collection<int, ActivityEntry> $activityEntries
  * @property-read int|null $activity_entries_count
+ * @property-read Collection<int, AgentProject> $agentProjects
+ * @property-read int|null $agent_projects_count
+ * @property-read Collection<int, AgentSession> $agentSessions
+ * @property-read int|null $agent_sessions_count
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
  * @property-read Inbox|null $defaultInbox
+ * @property-read Option<EditorInbox> $editor_inbox
  * @property-read AgentFocus|null $focus
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
@@ -105,16 +110,16 @@ use PhpOption\Option;
  * @property-read int|null $inbox_messages_count
  * @property-read AgentSession|null $latestSession
  * @property-read AgentSession|null $liveSession
- * @property-read non-falsy-string $name_with_id
- * @property-read Option<InboxMemberGroup> $parent_inbox_members
  * @property-read Collection<int, PendingAgentMessage> $locked_waiting_messages
- * @property-read AgentProjectSetData $project_set
+ * @property-read non-falsy-string $name_with_id
  * @property-read Collection<int, AgentToolCall> $newest_tool_calls
  * @property-read AgentRestart|null $openRestart
  * @property-read Agent|null $parentAgent
+ * @property-read Option<InboxMemberGroup> $parent_inbox_members
  * @property-read Project|null $project
  * @property-read Collection<int, AgentProject> $projectRecords
  * @property-read int|null $project_records_count
+ * @property-read AgentProjectSetData $project_set
  * @property-read Collection<int, ProjectWorktree> $projectWorktrees
  * @property-read int|null $project_worktrees_count
  * @property-read RecordMetadata $record_metadata
@@ -131,6 +136,8 @@ use PhpOption\Option;
  * @property-read Collection<int, AgentToolCall> $toolCalls
  * @property-read int|null $tool_calls_count
  * @property-read Collection<int, AgentToolCall> $tool_calls_past_limit
+ * @property-read Collection<int, PendingAgentMessage> $waitingMessages
+ * @property-read int|null $waiting_messages_count
  *
  * @mixin \Eloquent
  */

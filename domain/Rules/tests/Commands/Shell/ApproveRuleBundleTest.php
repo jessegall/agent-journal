@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandClassifier;
 use App\Domains\DomainEntry;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\RuleBundle;
@@ -52,7 +53,7 @@ final class ApproveRuleBundleTest extends TestCase
         $bundle = $this->installNotes(1);
         $this->assertFalse($this->isKnown('notes-cli list'));
 
-        $this->journal->asOwner(new ApproveRuleBundleCommand($bundle->module, $bundle->version, $bundle->digest()));
+        $this->journal->asOwner(new ApproveRuleBundleCommand($bundle->module, $bundle->version, $bundle->digest(), projectSelectionKey: ProjectSelection::all()->key()));
         $this->assertTrue($this->isKnown('notes-cli list'));
 
         $this->installNotes(2);
@@ -65,7 +66,7 @@ final class ApproveRuleBundleTest extends TestCase
         $this->installNotes(2);
 
         $this->assertThrows(
-            fn () => $this->journal->asOwner(new ApproveRuleBundleCommand($old->module, $old->version, $old->digest())),
+            fn () => $this->journal->asOwner(new ApproveRuleBundleCommand($old->module, $old->version, $old->digest(), projectSelectionKey: ProjectSelection::all()->key())),
             ApprovalRefused::class,
         );
     }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ApproveBundleRequest;
 use App\Http\Responses\Processes\ReviewResponder;
+use App\Projects\Contracts\CurrentProject;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use Illuminate\Http\RedirectResponse;
 

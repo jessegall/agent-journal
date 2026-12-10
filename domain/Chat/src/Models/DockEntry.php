@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
- * @property string|null $project_id
  * @property string $chat_id
  * @property string $dockable_type
  * @property string $dockable_id

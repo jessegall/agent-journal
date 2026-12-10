@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
@@ -25,12 +26,12 @@ final class ClassifyShellCommandTest extends TestCase
         $agentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
             $agentId,
-            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool),
+            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()),
         );
         $localAgentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
             $localAgentId,
-            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script),
+            new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script, projectSelectionKey: ProjectSelection::all()->key()),
         );
 
         $classification = ShellCommandClassification::query()->acrossProjects()->where(
@@ -44,8 +45,8 @@ final class ClassifyShellCommandTest extends TestCase
     {
         $this->journal->scratchStart('Scratch');
 
-        $this->journal->run(new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool));
-        $this->journal->run(new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script));
+        $this->journal->run(new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()));
+        $this->journal->run(new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script, projectSelectionKey: ProjectSelection::all()->key()));
 
         $classification = ShellCommandClassification::query()->acrossProjects()->where(
             'program',

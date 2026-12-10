@@ -46,7 +46,7 @@ final readonly class SaveHookCallHandler implements CommandHandler
      */
     public function handle(SaveHookCallCommand $command): Generator
     {
-        $stack = $this->record->byId($command->stackId)->resolve();
+        $stack = $this->record->acrossEveryAgent()->byId($command->stackId)->resolve();
         $waitingMessages = $this->messages->byIds($command->waitingMessageIds)->resolve();
 
         foreach ($waitingMessages as $message) {

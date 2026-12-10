@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
+ * @property-read User $user
  *
  * @mixin \Eloquent
  */

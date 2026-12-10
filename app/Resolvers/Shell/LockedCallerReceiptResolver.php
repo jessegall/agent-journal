@@ -9,7 +9,6 @@ use App\Shell\Models\ShellReceipt;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -29,8 +28,12 @@ final class LockedCallerReceiptResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(ShellReceiptResolver::OF_CALLER, ShellReceiptResolver::OF_REQUEST)]
+        #[Optional, Lock]
         private readonly ShellReceiptResolver $receipt,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly CallerRequestSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class LockedCallerReceiptResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class LockedCallerReceiptResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->receipt->resolve();
+        return $this->receipt->ofCaller($this->page->caller)->ofRequest($this->page->command, $this->page->requestKey)->resolve();
     }
 }

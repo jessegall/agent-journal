@@ -40,6 +40,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read ActorReference $author
+ * @property-read Chat $chat
  * @property-read Inbox $inbox
  * @property-read RecordMetadata $record_metadata
  * @property-read Model $source

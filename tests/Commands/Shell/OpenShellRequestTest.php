@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
@@ -68,7 +69,10 @@ final class OpenShellRequestTest extends TestCase
 
     private function open(string $agent, string $folder): string
     {
-        $agentId = $this->journal->agentCalled($agent)->id;
+        $called = $this->journal->agentCalled($agent);
+        $agentId = $called->id;
+        // The agent's own project is the one its tool calls select.
+        $selection = $called->project_id === null ? ProjectSelection::all() : ProjectSelection::of($called->project_id);
 
         return $this->journal->runAsAgentId(
             $agentId,
@@ -78,6 +82,7 @@ final class OpenShellRequestTest extends TestCase
                 line: 'acme verify --all',
                 workingFolder: $folder,
                 reason: RequestPauseReason::UnknownCommand,
+                projectSelectionKey: $selection->key(),
             ),
         )->id;
     }

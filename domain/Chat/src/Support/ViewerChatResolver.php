@@ -4,25 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\InboxMember;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Illuminate\Support\Collection;
 
 /**
  * @extends AbstractResolver<Collection<int, Chat>>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new AttachedToScope(new Bind('actor', 'authentication')))]
 final class ViewerChatResolver extends AbstractResolver
 {
     /**
@@ -33,8 +28,11 @@ final class ViewerChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('activeMembers')]
-        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ResolverContext $context,
 
     ) {}
 
@@ -48,7 +46,7 @@ final class ViewerChatResolver extends AbstractResolver
         /** @var ChatResolver<Collection<int, Chat>> $chats */
         $chats = $readers['chats'];
 
-        return new self($chats);
+        return new self($chats, $context);
     }
 
     /**
@@ -56,6 +54,9 @@ final class ViewerChatResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->chats->resolve();
+        // Who views is read when the chats are, as the resolver may be built before anyone signs in.
+        $viewer = ActorReference::of($this->context->authenticatedActor());
+
+        return $this->chats->attachedTo($viewer)->conversations()->oldestUpTo(InboxMember::ATTACHED_LIMIT)->resolve();
     }
 }

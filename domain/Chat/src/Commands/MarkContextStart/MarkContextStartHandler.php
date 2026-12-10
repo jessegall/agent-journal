@@ -56,7 +56,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
         $snapshot = $this->snapshotOf($command->type);
         $now = CarbonImmutable::now();
 
-        foreach ($this->chats->attachedTo($command->agent)->conversations()->oldestUpTo(20)->resolve() as $chat) {
+        foreach ($this->chats->attachedTo($command->agent)->conversations()->oldestUpTo(self::CHAT_LIMIT)->resolve() as $chat) {
             $occurrence = new RecordIdentity(MarkChange::OCCURRENCE_TYPE, (string) Str::ulid());
 
             $agent = $command->agent;

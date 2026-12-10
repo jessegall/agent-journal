@@ -52,6 +52,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property-read ScriptEditorBinding|null $authorEditorBinding
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, ScriptTestStep> $scriptTestSteps
+ * @property-read int|null $script_test_steps_count
  * @property-read Collection<int, ScriptTestStep> $steps
  * @property-read int|null $steps_count
  * @property-read int $failed_steps_count read only after withFailedStepCount

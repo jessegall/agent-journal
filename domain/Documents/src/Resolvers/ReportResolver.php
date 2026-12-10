@@ -21,12 +21,4 @@ class ReportResolver extends ModelResolver
 {
     use ReportResolverIdeSupport;
     use ReportResolverScopes;
-
-    /**
-     * The reports published and shared with the caller.
-     */
-    public function sharedPublished(): static
-    {
-        return $this->within(self::scopeSharedPublished());
-    }
 }

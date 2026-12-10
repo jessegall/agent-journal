@@ -10,6 +10,7 @@ use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\ShellCommandClassified;
 use App\States\ClassifyShellCommandState;
@@ -74,6 +75,7 @@ final class ClassifyShellCommandStateTest extends TestCase
             dialect: ShellDialect::Bash,
             folder: '.',
             requestKey: 'unknown-run',
+            projectSelectionKey: ProjectSelection::all()->key(),
         );
 
         $this->journal->runAs('Builder', $command);

@@ -7,6 +7,7 @@ namespace Tools\Refactoring\PHP\Tools;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\ParserFactory;
+use ReflectionMethod;
 use RuntimeException;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -47,7 +48,11 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
                 throw new RuntimeException("{$match[3]} is no expression");
             }
 
-            $parsed[] = [$match[1], $match[2], $value];
+            $parsed[] = [
+                $match[1],
+                $match[2],
+                $value,
+            ];
         }
 
         return new self($parsed);
@@ -73,7 +78,7 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
             $class = $new->class instanceof Node\Name ? CodebaseTree::resolvedNameOf($new->class) : '';
 
             foreach ($this->arguments as [$named, $parameter, $value]) {
-                if ($class === $named && ! self::passes($new, $parameter)) {
+                if ($class === $named && ! self::passes($new, $named, $parameter)) {
                     $new->args[] = new Node\Arg(clone $value, name: new Node\Identifier($parameter));
                     $file->markChanged();
                 }
@@ -82,17 +87,35 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
     }
 
     /**
-     * Whether the call already passes the parameter by name, or passes as many arguments as unpacking can cover.
+     * Whether the call already passes the parameter: by name, by its place, or through unpacking.
      */
-    private static function passes(Expr\New_ $new, string $parameter): bool
+    private static function passes(Expr\New_ $new, string $class, string $parameter): bool
     {
+        $positional = 0;
+
         foreach ($new->getArgs() as $argument) {
             if ($argument->name?->toString() === $parameter || $argument->unpack) {
                 return true;
             }
+
+            $positional += $argument->name === null ? 1 : 0;
         }
 
-        return false;
+        return $positional > self::placeOf($class, $parameter);
+    }
+
+    /**
+     * The place of the parameter in the class's constructor, counted from 0.
+     */
+    private static function placeOf(string $class, string $parameter): int
+    {
+        foreach (new ReflectionMethod($class, '__construct')->getParameters() as $declared) {
+            if ($declared->getName() === $parameter) {
+                return $declared->getPosition();
+            }
+        }
+
+        throw new RuntimeException("{$class} has no parameter {$parameter}");
     }
 
     // ----------[ Tests ]----------

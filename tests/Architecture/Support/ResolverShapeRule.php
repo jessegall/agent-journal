@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Contracts\ClassScope;
@@ -17,6 +16,7 @@ use App\Support\Resolver\Delegates\KeyQueryResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
@@ -146,7 +146,7 @@ final class ResolverShapeRule
         $faults = [];
 
         $isUnmigrated = in_array(ResolverAttribute::class, $attributes, true);
-        $isBoundParameter = $fact['place'] === 'parameter' && in_array(Bind::class, $attributes, true);
+        $isBoundParameter = $fact['place'] === 'parameter' && in_array(EntryPath::class, $attributes, true);
         $isInjected = $fact['place'] === 'promoted' || $isBoundParameter;
         $implied = $isUnmigrated || ! $isInjected ? '' : ModelResolver::ONE;
         $delegate = $fact['resolvesAs'] === '' ? $implied : $fact['resolvesAs'];
@@ -216,7 +216,7 @@ final class ResolverShapeRule
         }
 
         $source = ($path === '' ? new $scope() : new $scope($path))->source;
-        $read = $source instanceof Bind ? $source->path : '';
+        $read = $source instanceof EntryPath ? $source->path : '';
 
         foreach ($models as $model) {
             foreach (Reflector::of($model)->lineage() as $type) {
@@ -342,13 +342,21 @@ final class ResolverShapeRule
     }
 
     /**
-     * Shapes 11 to 14: a public method a model resolver declares.
+     * Shape 20: any method a model resolver declares itself; shapes 11 to 19: a public one.
      *
      * @param  array<string, mixed>  $fact
      * @return list<string>
      */
     private static function definitionFaults(array $fact): array
     {
+        $isOwnRefusal = in_array($fact['name'], ['missing', 'modelClass'], true);
+        $isMachinery = str_starts_with($fact['class'], 'App\\Support\\Resolver\\');
+
+        // A resolver holds nothing written by hand: its narrowings are generated from its model (doc 279).
+        if (self::isModelResolver($fact['class']) && ! $isOwnRefusal && ! $isMachinery) {
+            return ["shape 20: {$fact['name']}() is written by hand in a resolver: make it a relation or a marked scope of the model"];
+        }
+
         if (! self::isModelResolver($fact['class']) || ! $fact['isPublic']) {
             return [];
         }

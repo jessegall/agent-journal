@@ -9,7 +9,6 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use Illuminate\Container\Container;
 use PhpOption\Option;
@@ -113,7 +112,7 @@ final readonly class ResolverContext
      *
      * @throws EntryValueRefused at the first word the entry does not hold
      */
-    public function value(Bind $value): mixed
+    public function value(EntryPath $value): mixed
     {
         $words = explode('.', $value->path);
         $entry = $value->entry === '' ? $this->subject() : $value->entry;

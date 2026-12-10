@@ -52,9 +52,10 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, EngineFrameTime> $engineFrameTimes
- * @property-read StackMeasurementLog|null $measurementLog
- * @property-read Collection<int, HookCall> $hookCalls
  * @property-read int|null $engine_frame_times_count
+ * @property-read Collection<int, HookCall> $hookCalls
+ * @property-read int|null $hook_calls_count
+ * @property-read StackMeasurementLog|null $measurementLog
  * @property-read RecordMetadata $record_metadata
  * @property-read StackTarget $target
  *
@@ -301,7 +302,7 @@ final class AgentStackRecord extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function acrossEveryAgent(Builder $query): void
     {
         $query->withoutGlobalScope(AgentSessionScope::class);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Records\Enums\RecordRole;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
@@ -29,7 +30,7 @@ final class WriteShellCommandReaderTest extends TestCase
         $agentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
             $agentId,
-            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection),
+            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection, projectSelectionKey: ProjectSelection::all()->key()),
         );
 
         $localAgentId = $this->journal->localAgentId('agent-1');

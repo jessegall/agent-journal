@@ -14,7 +14,6 @@ use App\Shell\Events\BundleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 /**

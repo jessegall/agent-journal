@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,6 +47,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Project|null $project
+ * @property-read Collection<int, ShareMember> $shareMembers
+ * @property-read int|null $share_members_count
  * @property-read Model $source
  * @property-read Model $target
  *
@@ -210,7 +213,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      */
     public function shareMembers(): HasMany
     {
-        return $this->hasMany(ShareMember::class);
+        return $this->hasMany(ShareMember::class, 'link_id');
     }
 
     // ----------[ Internals ]----------

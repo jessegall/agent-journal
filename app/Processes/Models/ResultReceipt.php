@@ -42,6 +42,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read OutputAssessment $outputAssessment
  * @property-read ProcessRun $processRun
  * @property-read Project|null $project
+ * @property-read PublishedResult $published_result
  * @property-read ReaderRevision $readerRevision
  * @property-read RecordMetadata $record_metadata
  * @property-read ResultSource $result_source

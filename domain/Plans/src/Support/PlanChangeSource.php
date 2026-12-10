@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Records\Contracts\ChangeSource;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -25,7 +23,7 @@ final readonly class PlanChangeSource implements ChangeSource
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(PlanResolver::CHANGED_BETWEEN, new Bind('from', 'window'), new Bind('until', 'window'))]
+        #[Many]
         private PlanResolver $plans,
 
     ) {}
@@ -34,7 +32,7 @@ final readonly class PlanChangeSource implements ChangeSource
     {
         $changes = [];
 
-        foreach ($this->plans->resolve() as $plan) {
+        foreach ($this->plans->changedBetween($from, $until)->resolve() as $plan) {
             $reference = "plan {$plan->number}";
             $changes[] = $plan->changeSince($from, $reference, "{$plan->title} ({$plan->status->value})");
         }

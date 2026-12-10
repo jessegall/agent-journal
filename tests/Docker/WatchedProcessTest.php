@@ -15,6 +15,7 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\StoredOutput;
+use App\Projects\Dtos\ProjectSelection;
 use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Shell\Enums\ShellCommandGroup;
@@ -72,7 +73,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand(line: 'ls / /journal-missing', name: 'list two folders', group: ShellCommandGroup::Tool))->get()->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand(line: 'ls / /journal-missing', name: 'list two folders', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()))->get()->output;
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $piece = $run->segments()->sole();
         $stored = $this->app->make(StoredOutput::class);
@@ -90,7 +91,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
-        $number = $this->journal->runAs('Builder', new StartProcessCommand(line: 'sleep 300', name: 'wait five minutes', group: ShellCommandGroup::Tool))->get()->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand(line: 'sleep 300', name: 'wait five minutes', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()))->get()->output;
         $startedAt = microtime(true);
 
         $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')
@@ -108,7 +109,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $turnContainer = $this->startedContainer();
         $this->journal->sessionOf('Builder')->runIn($turnContainer);
-        $number = $this->journal->runAs('Builder', new StartProcessCommand(line: 'sleep 3', name: 'wait three seconds', group: ShellCommandGroup::Tool))->get()->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand(line: 'sleep 3', name: 'wait three seconds', group: ShellCommandGroup::Tool, projectSelectionKey: ProjectSelection::all()->key()))->get()->output;
         $this->app->make(Docker::class)->removeContainer($turnContainer);
         $this->containerId = null;
 

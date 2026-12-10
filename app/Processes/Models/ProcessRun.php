@@ -130,17 +130,20 @@ use PhpOption\Option;
  * @property-read int|null $process_outputs_count
  * @property-read Project|null $project
  * @property-read int<0, max> $reader_seconds_left
+ * @property-read Collection<int, SegmentRun> $recentlyWrittenSegments
+ * @property-read int|null $recently_written_segments_count
  * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ResultReceipt> $resultReceipts
  * @property-read int|null $result_receipts_count
  * @property-read Collection<int, RunResultConflict> $runResultConflicts
  * @property-read int|null $run_result_conflicts_count
  * @property-read RunStatus $run_status
+ * @property-read Collection<int, SegmentRun> $segment_batch
  * @property-read Collection<int, SegmentRun> $segments
  * @property-read int|null $segments_count
  * @property-read Collection<int, SegmentRun> $segments_in_order
  * @property-read Collection<int, SegmentRun> $segments_awaiting_assessment
- * @property-read Collection<int, SegmentRun> $segment_batch
+ * @property-read Collection<int, SegmentRun> $segments_in_order
  *
  * @mixin \Eloquent
  */
@@ -1049,7 +1052,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withAllSegments(Builder $query): void
     {
         $query->with('segments');

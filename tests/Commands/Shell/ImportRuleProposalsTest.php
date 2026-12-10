@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellClassSet;
@@ -35,7 +36,7 @@ final class ImportRuleProposalsTest extends TestCase
             'rule' => AcmeDeclaration::verify()->toArray(),
         ]]], JSON_THROW_ON_ERROR);
 
-        $receipts = $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new ImportRuleProposalsCommand($file))->receipts;
+        $receipts = $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new ImportRuleProposalsCommand($file, projectSelectionKey: ProjectSelection::all()->key()))->receipts;
 
         $this->assertCount(1, $receipts);
         $this->assertSame(ProposalStatus::Pending, $receipts[0]->status);
@@ -54,7 +55,7 @@ final class ImportRuleProposalsTest extends TestCase
         $file = json_encode(['declarations' => [$declaration]]);
 
         try {
-            $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new ImportRuleProposalsCommand((string) $file));
+            $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new ImportRuleProposalsCommand((string) $file, projectSelectionKey: ProjectSelection::all()->key()));
             $this->fail('The broken file was imported.');
         } catch (DeclarationInvalid $refusal) {
             $this->assertCount(2, $refusal->fields);

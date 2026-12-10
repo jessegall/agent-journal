@@ -28,7 +28,6 @@ use App\Shell\ShellRuleRegistry;
 use App\States\StackAccess;
 use App\States\WorkInbox;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use Closure;
@@ -45,9 +44,15 @@ final readonly class RecordProcessRunHandler implements CommandHandler
     use AdmitsShellRuns;
 
     /**
+     * @param  ProjectResolver<Option<Project>>  $project
      * @param  Closure(): CommandClassifier  $classifier
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional]
+        private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
 

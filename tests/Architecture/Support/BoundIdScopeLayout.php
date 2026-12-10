@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\IdListScope;
 use App\Support\Resolver\Scopes\IdScope;
@@ -26,7 +26,7 @@ use Tools\Refactoring\PHP\Support\SourceEdit;
 
 /**
  * Moves a class's #[Scoped] that keeps a model's records only by an id, or a list of ids, of what the method is handed
- * onto the resolver property of that model as #[Bind]: #[Bind] reads the id, and #[Bind, Many] the list.
+ * onto the resolver property of that model as #[EntryPath]: #[EntryPath] reads the id, and #[EntryPath, Many] the list.
  */
 final class BoundIdScopeLayout
 {
@@ -58,7 +58,7 @@ final class BoundIdScopeLayout
     {
         foreach (NodeIndex::findInstanceOf($file->statements, Use_::class) as $use) {
             foreach ($use->uses as $item) {
-                if ($item->name->toString() === Bind::class) {
+                if ($item->name->toString() === EntryPath::class) {
                     return true;
                 }
             }
@@ -68,13 +68,13 @@ final class BoundIdScopeLayout
     }
 
     /**
-     * The import of Bind after the file's last import; the code style orders it.
+     * The import of EntryPath after the file's last import; the code style orders it.
      */
     private static function bindImport(ParsedFile $file): SourceEdit
     {
         $uses = NodeIndex::findInstanceOf($file->statements, Use_::class);
         $last = end($uses);
-        $import = 'use '.Bind::class.';';
+        $import = 'use '.EntryPath::class.';';
 
         return $last === false
             ? SourceEdit::inserting(0, '')
@@ -151,7 +151,7 @@ final class BoundIdScopeLayout
     {
         foreach ($parameter->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === Bind::class) {
+                if ($attribute->name->toString() === EntryPath::class) {
                     return true;
                 }
             }
@@ -190,13 +190,13 @@ final class BoundIdScopeLayout
     }
 
     /**
-     * The path the scope is given, as a name or inside a Bind; empty when it is given none.
+     * The path the scope is given, as a name or inside a EntryPath; empty when it is given none.
      */
     private static function pathOf(Arg|VariadicPlaceholder|null $argument = null): string
     {
         $value = $argument instanceof Arg ? $argument->value : null;
 
-        if ($value instanceof Expr\New_ && $value->class instanceof Name && $value->class->toString() === Bind::class) {
+        if ($value instanceof Expr\New_ && $value->class instanceof Name && $value->class->toString() === EntryPath::class) {
             $value = $value->args[0]->value ?? null;
         }
 

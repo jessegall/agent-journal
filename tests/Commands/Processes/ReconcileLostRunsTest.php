@@ -14,6 +14,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
+use App\Projects\Dtos\ProjectSelection;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -40,7 +41,7 @@ final class ReconcileLostRunsTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->start = $this->journal->signedStart('Test agent');
         $this->start->startRequest($this->app);
-        $command = new RecordProcessRunCommand(ShellDialect::Bash, 'cat composer.json', base_path(), 'key-1');
+        $command = new RecordProcessRunCommand(ShellDialect::Bash, 'cat composer.json', base_path(), 'key-1', projectSelectionKey: ProjectSelection::all()->key());
         $recorded = $this->journal->runAs('Test agent', $command)->get();
         $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($recorded->outcome->runId);
         $this->run->consumeFor('test-key', (string) config('app.key'));

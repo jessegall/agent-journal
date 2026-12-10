@@ -97,6 +97,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property-read ActorReference $creator
  * @property-read PlanReviewEdition|null $currentApproval
+ * @property-read Collection<int, PlanGraphChange> $graphChanges
+ * @property-read int|null $graph_changes_count
  * @property-read PlanReviewEdition|null $latestApproval
  * @property-read PlanReviewEdition|null $latestReview
  * @property-read NumberGroup $numberGroup

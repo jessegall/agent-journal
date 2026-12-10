@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $updated_at
  * @property string|null $scratch_identity
  * @property int $workspace_generation
+ * @property-read AgentSession $agentSession
  * @property-read StartPolicy $policy
  * @property-read RecordMetadata $record_metadata
  * @property-read AgentSession $session

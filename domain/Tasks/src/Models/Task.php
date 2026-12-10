@@ -97,9 +97,9 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string $project_id
+ * @property-read Collection<int, AgentFocus> $agentFocuses
+ * @property-read int|null $agent_focuses_count
  * @property-read AssignmentRecord|null $assignment
- * @property-read Collection<int, TaskVerification> $verifications
- * @property-read int|null $checks_count
  * @property-read ActorReference $creator
  * @property-read Option<TaskRun> $current_run
  * @property-read Collection<int, TaskDependency> $dependentWaits
@@ -125,6 +125,8 @@ use PhpOption\Option;
  * @property-read int|null $start_waits_for_review_count
  * @property-read string|null $state_text
  * @property-read TaskSummary $summary
+ * @property-read Collection<int, TaskVerification> $verifications
+ * @property-read int|null $verifications_count
  * @property-read Collection<int, TaskDependency> $waits
  * @property-read int|null $waits_count
  *

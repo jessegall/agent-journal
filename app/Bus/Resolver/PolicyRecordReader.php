@@ -46,11 +46,17 @@ final class PolicyRecordReader
         $id = (string) $command->{self::idNameOf($model, $authorize)};
         $through = $authorize->through;
 
-        if ($through === null) {
-            return $resolver::one($id)->resolve();
+        if ($through !== null) {
+            return $resolver::oneInScope(static fn (JournalBuilder $query) => $query->{$through}($id))->resolve();
         }
 
-        return $resolver::oneInScope(static fn (JournalBuilder $query) => $query->{$through}($id))->resolve();
+        $reader = $resolver::one(strtolower($id));
+
+        foreach ($authorize->across as $narrowing) {
+            $reader = $reader->{$narrowing}();
+        }
+
+        return $reader->resolve();
     }
 
     /**

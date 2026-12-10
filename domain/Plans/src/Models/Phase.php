@@ -54,8 +54,6 @@ use PhpOption\Option;
  * @property int $started_tasks
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Collection<int, PhaseVerification> $verifications
- * @property-read int|null $checks_count
  * @property-read NumberGroup $numberGroup
  * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
@@ -64,6 +62,8 @@ use PhpOption\Option;
  * @property-read Project $project
  * @property-read ProjectRecordMetadata $project_record
  * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, PhaseVerification> $verifications
+ * @property-read int|null $verifications_count
  *
  * @mixin \Eloquent
  */

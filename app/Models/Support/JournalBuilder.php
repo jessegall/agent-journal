@@ -161,10 +161,10 @@ class JournalBuilder extends Builder
         $related = $this->model->{$relation}();
 
         if ($related instanceof BelongsTo) {
-            return $this->where($related->getQualifiedForeignKeyName(), $id);
+            return $this->where($related->getQualifiedForeignKeyName(), strtolower($id));
         }
 
-        return $this->whereHas($relation, static fn (Builder $records) => $records->whereKey($id));
+        return $this->whereHas($relation, static fn (Builder $records) => $records->whereKey(strtolower($id)));
     }
 
     /**

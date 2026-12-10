@@ -6,11 +6,8 @@ namespace Domain\Memory\Support\Mcp;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Memory\Dtos\MemoryCard;
 use Domain\Memory\Dtos\MemoryPage;
 use Domain\Memory\Dtos\Support\MemoryPageSelection;
@@ -21,9 +18,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /**
  * @extends AbstractResolver<MemoryPage>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(Memory::class, new ActorScope('owner'))]
 final class MemoryPageResolver extends AbstractResolver
 {
     public const int PER_PAGE = 50;
@@ -35,8 +29,12 @@ final class MemoryPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(MemoryResolver::BY_WEIGHT_DESCENDING_THEN_ID, new PageScope('page'))]
+        #[Paged]
         private readonly MemoryResolver $memories,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly MemoryPageSelection $page,
 
     ) {}
 
@@ -47,12 +45,12 @@ final class MemoryPageResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): MemoryPage
     {
-        $page = $this->memories->resolve();
+        $page = $this->memories->ownedBy($this->page->owner)->byWeightDescendingThenId()->resolve();
         $memories = collect($page->items());
         $cards = [...$memories->map(MemoryCard::cardOf(...))->values()];
 

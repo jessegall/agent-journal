@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Scripts\Dtos\Support\EditorSource;
@@ -26,8 +24,11 @@ final class ScriptEditorAgentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional, Load('currentScriptEditorBinding')]
-        #[Scoped(ScriptEditorResolver::EDITING_SCRIPT, new Bind('key', 'selection'), new Bind('ownerId', 'selection'))]
         private readonly ScriptEditorResolver $editor,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly EditorSource $source,
 
     ) {}
 
@@ -40,11 +41,11 @@ final class ScriptEditorAgentResolver extends AbstractResolver
         /** @var ScriptEditorResolver<Option<ScriptEditor>> $editor */
         $editor = $readers['editor'];
 
-        return new self($editor);
+        return new self($editor, $selection);
     }
 
     protected function resolveValue(): Option
     {
-        return $this->editor->resolve();
+        return $this->editor->editingScript($this->source->key, $this->source->ownerId)->resolve();
     }
 }

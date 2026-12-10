@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadNumberedOutput;
 
+use App\Support\Resolver\Attributes\Optional;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
@@ -35,12 +36,13 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     use SummarizesSegments;
 
     /**
-     * @param  ProcessRunResolver<ProcessRun>  $run
+     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
+        #[Optional]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -60,7 +62,14 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     {
         $stream = $command->stream;
 
-        $run = $this->run->holdingOutputNumbered($command->number)->resolve();
+        $number = $command->number;
+        $found = $this->run->holdingOutputNumbered($number)->resolve();
+
+        if ($found->isEmpty()) {
+            throw OutputNumberUnknown::number($number);
+        }
+
+        $run = $found->get();
 
         $runId = $run->id;
         $tail = OutputTail::ofNoSegment($stream);
