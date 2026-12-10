@@ -209,6 +209,6 @@ final class AgentContainerRecording
 
     private static function contents(string $name): string
     {
-        return File::get(base_path("tests/Fixtures/Docker/agent-container/{$name}.json"));
+        return File::get(base_path("tests/Deprecated/Fixtures/Docker/agent-container/{$name}.json"));
     }
 }

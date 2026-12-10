@@ -8,7 +8,7 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 
 /**
  * The recorded hook payloads of one driver and the mapping its capability record expects, read from
- * tests/Fixtures/Hooks.
+ * tests/Deprecated/Fixtures/Hooks.
  */
 final readonly class ProgramFixture
 {

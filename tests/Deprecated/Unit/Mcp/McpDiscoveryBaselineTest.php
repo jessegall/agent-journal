@@ -49,7 +49,7 @@ final class McpDiscoveryBaselineTest extends TestCase
      */
     private static function baseline(string $name): array
     {
-        $json = (string) file_get_contents(base_path("tests/Fixtures/McpDiscovery/{$name}.json"));
+        $json = (string) file_get_contents(base_path("tests/Deprecated/Fixtures/McpDiscovery/{$name}.json"));
 
         return json_decode(
             $json,
