@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CommentOnReport;
 
+use App\Support\RecordReference;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -33,7 +34,7 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
 
     public function handle(CommentOnReportCommand $command): Generator
     {
-        $report = $this->report->withReference($command->reportId)->sharedPublished()->resolve();
+        $report = $this->report->withReference(RecordReference::idOrNumber($command->reportId))->sharedPublished()->resolve();
 
         $comment = $this->comments->commentOn(
             new RecordIdentity(Report::linkType(), $report->id),

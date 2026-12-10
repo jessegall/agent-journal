@@ -86,7 +86,7 @@ trait AdmitsShellRuns
             return ShellRunAdmission::decided($repeated);
         }
 
-        return $this->classifyAndAdmit($tree, $admitting, $actor, $requestKey);
+        return $this->classifyAndAdmit($tree, $admitting, $actor, $requestKey, $projectSelectionKey);
     }
 
     /**
@@ -297,8 +297,9 @@ trait AdmitsShellRuns
         ExecutionContext $context,
         ExecutionPlan $plan,
         ShellPermission $policy,
+        string $projectSelectionKey,
     ): ProcessRun {
-        $projectId = $this->isAgentWithoutProject($actor) ? null : $this->project->resolve()->get()->id;
+        $projectId = $this->isAgentWithoutProject($actor) ? null : $this->project->selectedBy($projectSelectionKey)->resolve()->get()->id;
         $sourceDigest = hash('sha256', $tree->source);
         $unclassified = $this->unclassifiedPrograms($classification, $actor);
         $inboxAddress = $this->inboxAddress();
@@ -381,7 +382,7 @@ trait AdmitsShellRuns
 
         // Two first admissions of one key at once write one run: the bus runs the one that loses the insert again,
         // and it answers the other's run.
-        $stored = $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy);
+        $stored = $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy, $projectSelectionKey);
         $run = $this->runOf($stored, $plan, $tree, $actor, array_values(array_unique($references)));
         $allowed = AccessAdmissionResult::allowed($run, $stored->id);
 
@@ -528,6 +529,7 @@ trait AdmitsShellRuns
         ExecutionContext $admitting,
         ActorReference $actor,
         string $requestKey,
+        string $projectSelectionKey,
     ): ShellRunAdmission {
         try {
             // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store

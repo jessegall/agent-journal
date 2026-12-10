@@ -88,7 +88,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     private function operationOf(ClaimGatewayOperationCommand $command): Option
     {
         if ($command->operationId !== null) {
-            return $this->named->byId($command->namedOperationId())->resolve();
+            return $this->named->byId($command->namedOperationId()->get())->resolve();
         }
 
         return $this->next->nextClaimable()->resolve();

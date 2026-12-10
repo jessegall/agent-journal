@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordProcessRun;
 
+use PhpOption\Option;
+use App\Support\Resolver\Attributes\Optional;
+use App\Resolvers\Projects\ProjectResolver;
+use App\Projects\Models\Project;
 use App\Access\Concerns\AdmitsShellRuns;
 use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Access\OutputPolicy;
@@ -40,9 +44,18 @@ final readonly class RecordProcessRunHandler implements CommandHandler
     use AdmitsShellRuns;
 
     /**
+     * @param  ProjectResolver<Option<Project>>  $project
      * @param  Closure(): CommandClassifier  $classifier
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional]
+        private ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
         private TreeParser $syntax,
         private Closure $classifier,
         private OutputPolicy $outputs,
@@ -57,6 +70,7 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         private ForegroundDeadline $deadline,
         private StackAccess $stack,
         private WorkInbox $workInbox,
+
     ) {}
 
     /**

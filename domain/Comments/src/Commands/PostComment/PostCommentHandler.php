@@ -44,7 +44,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
     {
         $submission = CommentSubmission::submissionOf($command);
 
-        $submitted = $this->comment->submittedAs()->resolve();
+        $submitted = $this->comment->submittedAs($command->actor(), $command->submissionKey)->resolve();
 
         if ($submitted->isDefined()) {
             return $this->repeatedComment($submitted, $submission);

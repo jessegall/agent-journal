@@ -41,7 +41,7 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
      */
     public function handle(RecordActivityMarkCommand $command): Generator
     {
-        foreach ($this->chats->attachedTo($command->agent)->conversations()->oldestUpTo(20)->resolve() as $chat) {
+        foreach ($this->chats->attachedTo($command->agent)->conversations()->oldestUpTo(self::CHAT_LIMIT)->resolve() as $chat) {
             $mark = $chat->createActivityMark($command->agent, $command->type, $command->subject);
 
             yield CreateChatMessageCommand::of($chat->id, $mark, ChatMessageType::Event);

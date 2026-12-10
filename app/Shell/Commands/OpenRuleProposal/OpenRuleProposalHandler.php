@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\OpenRuleProposal;
 
+use PhpOption\None;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
@@ -64,7 +65,7 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
             $proposal->refresh();
         }
 
-        $replied = $this->request->byId($command->repliedShellRequestId())->resolve();
+        $replied = $this->repliedRequest($command);
 
         if ($this->isReplyWithoutProposal($existing, $replied)) {
             yield new AnswerShellRequestCommand($replied->get()->id, $proposal->id);
@@ -91,9 +92,25 @@ final readonly class OpenRuleProposalHandler implements CommandHandler
         return $existing;
     }
 
+    /**
+     * The shell request the proposal answers, none when it answers none.
+     *
+     * @return Option<ShellRequest>
+     */
+    private function repliedRequest(OpenRuleProposalCommand $command): Option
+    {
+        $requestId = $command->repliedShellRequestId();
+
+        if ($requestId->isEmpty()) {
+            return None::create();
+        }
+
+        return $this->request->byId($requestId->get())->resolve();
+    }
+
     private function newProposal(OpenRuleProposalCommand $command, Project $project): RuleProposal
     {
-        $replied = $this->request->byId($command->repliedShellRequestId())->resolve()->getOrElse(null);
+        $replied = $this->repliedRequest($command)->getOrElse(null);
 
         return $project->createRuleProposal($command->author, $command->requestId, $command->proposed, $replied);
     }

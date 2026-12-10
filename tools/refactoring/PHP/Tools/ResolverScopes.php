@@ -381,12 +381,38 @@ final class ResolverScopes extends RefactorTool
         $scoped = new Expr\New_($this->nameFor(ClosureScope::class), [new Node\Arg($closure), ...$arguments]);
         $narrowed = new Expr\MethodCall(new Expr\Variable('this'), 'within', [new Node\Arg($scoped)]);
 
-        return $this->factory->method($scope->name->toString())
+        $method = $this->factory->method($scope->name->toString())
             ->makePublic()
             ->addParams(array_map($this->closureParameterOf(...), $values))
             ->setReturnType('static')
-            ->addStmt(new Stmt\Return_($narrowed))
-            ->getNode();
+            ->addStmt(new Stmt\Return_($narrowed));
+        $documented = self::valueTypesOf($scope);
+
+        if ($documented !== []) {
+            $method->setDocComment(new Doc("/**\n".implode("\n", $documented)."\n */"));
+        }
+
+        return $method->getNode();
+    }
+
+    /**
+     * The scope's @param lines for its values, its query left out, as the narrowing documents them.
+     *
+     * @return list<string>
+     */
+    private static function valueTypesOf(Stmt\ClassMethod $scope): array
+    {
+        $text = $scope->getDocComment()?->getText() ?? '';
+        preg_match_all('/^\s*\*\s*(@param\s+.+\$(\w+).*)$/m', $text, $matches, PREG_SET_ORDER);
+        $lines = [];
+
+        foreach ($matches as $match) {
+            if ($match[2] !== 'query') {
+                $lines[] = '     * '.trim($match[1]);
+            }
+        }
+
+        return $lines;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\WriteDraftText;
 
+use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -38,6 +39,6 @@ final readonly class WriteDraftTextHandler extends DocumentCommandHandler
 
     public function handle(WriteDraftTextCommand $command): DraftReference
     {
-        return $this->saveDraftEdit($this->document->withReference($command->documentNumber())->resolve(), $command->target, fn () => $command->text);
+        return $this->saveDraftEdit($this->document->withReference(RecordReference::idOrNumber($command->documentNumber()))->resolve(), $command->target, fn () => $command->text);
     }
 }

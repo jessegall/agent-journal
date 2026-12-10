@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\SaveSharePreview;
 
+use App\Sharing\Exceptions\ShareGatewayUnavailable;
+use PhpOption\Option;
+use App\Support\Resolver\Attributes\Optional;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\DiscoversShareScope;
@@ -18,12 +21,13 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     use DiscoversShareScope;
 
     /**
-     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     * @param  ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>  $configuration
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
+        #[Optional]
         private ShareGatewayConfigurationResolver $configuration,
 
         // ----------[ Dependencies ]----------
@@ -38,12 +42,31 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
         $owner = $command->actor();
         $root = $command->root;
 
-        $configuration = $this->configuration->enabled($command->selectedGatewayId())->resolve();
+        $configuration = $this->configurationFor($command->selectedGatewayId());
 
         $candidates = $this->discoverShareScope($root, ShareBudget::forPreview($this->meter));
         $selection = $candidates->selection($command->selectedIds);
         $preview = $configuration->createSharePreview($owner->actorId(), $root, $selection);
 
         return new SavedSharePreview($preview->id, $preview->checksum, $candidates);
+    }
+
+    /**
+     * The enabled gateway configuration the caller chose, or the default one when it chose none.
+     *
+     * @param  Option<string>  $selected
+     *
+     * @throws ShareGatewayUnavailable when the chosen one, or a default, is not enabled
+     */
+    private function configurationFor(Option $selected): ShareGatewayConfiguration
+    {
+        $enabled = $this->configuration->enabled();
+        $found = $selected->isDefined() ? $enabled->byId($selected->get())->resolve() : $enabled->markedDefault()->resolve();
+
+        if ($found->isEmpty()) {
+            throw $selected->map(ShareGatewayUnavailable::forConfiguration(...))->getOrCall(ShareGatewayUnavailable::noDefault(...));
+        }
+
+        return $found->get();
     }
 }

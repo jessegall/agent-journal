@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
+use App\Support\RecordReference;
 use App\Bus\Attributes\Atomic;
 use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
@@ -56,7 +57,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
      */
     public function handle(OpenDocumentCommand $command): Generator
     {
-        $document = $this->document->withReference($command->documentNumber)->resolve();
+        $document = $this->document->withReference(RecordReference::idOrNumber($command->documentNumber))->resolve();
 
         $expectedRevision = $command->expectedRevision;
 

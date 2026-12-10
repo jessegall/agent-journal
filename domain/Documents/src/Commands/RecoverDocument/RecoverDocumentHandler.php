@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\RecoverDocument;
 
+use App\Support\RecordReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
@@ -45,7 +46,7 @@ final readonly class RecoverDocumentHandler extends DocumentCommandHandler
      */
     public function handle(RecoverDocumentCommand $command): Generator
     {
-        $document = $this->document->withReference($command->documentNumber())->resolve();
+        $document = $this->document->withReference(RecordReference::idOrNumber($command->documentNumber()))->resolve();
 
         $closing = $this->recoverDraft($document, $command->draft);
 

@@ -363,7 +363,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function markedDefault(Builder $query): void
     {
         $query->where('is_default', true);

@@ -112,7 +112,7 @@ final readonly class ModelResolverConfiguration
 
     private function pageBinding(Scope $scope): EntryPath|null
     {
-        if ($this->isBoundPageScope($scope)) {
+        if ($this->isBoundPageScope($scope) && $scope->source instanceof EntryPath) {
             return $scope->source;
         }
 
