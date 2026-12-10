@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Commands\PrepareProfileStop;
+namespace Domain\Scripts\Commands\PrepareScriptStop;
 
 use App\Processes\Dtos\StopPreparationRequest;
 use App\States\Contracts\HookReplyCommand;
@@ -15,7 +15,7 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<RecordIdentity>
  */
-final readonly class PrepareProfileStopCommand extends ProfileCommand implements HookReplyCommand
+final readonly class PrepareScriptStopCommand extends ProfileCommand implements HookReplyCommand
 {
     public function __construct(public StopPreparationRequest $request) {}
 }

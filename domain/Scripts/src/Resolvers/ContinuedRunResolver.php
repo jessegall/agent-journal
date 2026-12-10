@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Resolvers;
+namespace Domain\Scripts\Resolvers;
 
 use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
@@ -11,30 +11,31 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileTriggerSelection;
-use Domain\Profiles\Models\ProfileRun;
+use Domain\Scripts\Models\ScriptRun;
 use PhpOption\Option;
+use Domain\Scripts\Resolvers\ScriptRunResolver;
 
 /**
  * The run a trigger is answered by: the run it started, else the actor's unfinished run on this work, which the new
  * trigger continues; none when it starts a new run.
  *
- * @extends AbstractResolver<Option<ProfileRun>>
+ * @extends AbstractResolver<Option<ScriptRun>>
  */
 final class ContinuedRunResolver extends AbstractResolver
 {
     /**
-     * @param  ProfileRunResolver<Option<ProfileRun>>  $started
-     * @param  ProfileRunResolver<Option<ProfileRun>>  $unfinished
+     * @param  ScriptRunResolver<Option<ScriptRun>>  $started
+     * @param  ScriptRunResolver<Option<ScriptRun>>  $unfinished
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ProfileRunResolver $started,
+        private readonly ScriptRunResolver $started,
 
         #[Optional]
-        private readonly ProfileRunResolver $unfinished,
+        private readonly ScriptRunResolver $unfinished,
 
         // ----------[ Dependencies ]----------
 
@@ -54,7 +55,7 @@ final class ContinuedRunResolver extends AbstractResolver
     }
 
     /**
-     * @return Option<ProfileRun>
+     * @return Option<ScriptRun>
      */
     protected function resolveValue(): Option
     {

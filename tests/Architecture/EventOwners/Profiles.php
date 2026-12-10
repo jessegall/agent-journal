@@ -13,15 +13,15 @@ use App\Accounts\Events\SignInAttemptChanged;
 use App\Drivers\DriverKey;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Data\RecordIdentity;
-use Domain\Profiles\Enums\ProfileRunStatus;
+use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Profiles\Events\ProfileActivated;
 use Domain\Profiles\Events\ProfileDraftChanged;
 use Domain\Profiles\Events\ProfileRetired;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Events\ProfileRevisionUsed;
-use Domain\Profiles\Events\ProfileRunFinished;
-use Domain\Profiles\Events\ProfileRunStarted;
-use Domain\Profiles\Events\ProfileRunSuspended;
+use Domain\Scripts\Events\ScriptRunFinished;
+use Domain\Scripts\Events\ScriptRunStarted;
+use Domain\Scripts\Events\ScriptRunSuspended;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
 use Domain\Scripts\Events\ScriptEditorRemoved;
 use Domain\Scripts\Events\ScriptTemplateChanged;
@@ -140,26 +140,26 @@ return [
         'builders' => [],
         'sample' => fn () => new ProfileRetired('profile'),
     ],
-    ProfileRunStarted::class => [
+    ScriptRunStarted::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'ProfileRun::startOn',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileRunStarted('run', 1),
+        'sample' => fn () => new ScriptRunStarted('run', 1),
     ],
-    ProfileRunSuspended::class => [
+    ScriptRunSuspended::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'ProfileRun::suspendOn',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileRunSuspended('run', 1),
+        'sample' => fn () => new ScriptRunSuspended('run', 1),
     ],
-    ProfileRunFinished::class => [
+    ScriptRunFinished::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'ProfileRun::finish',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileRunFinished('run', ProfileRunStatus::cases()[0]),
+        'sample' => fn () => new ScriptRunFinished('run', ScriptRunStatus::cases()[0]),
     ],
     ScriptEditorBindingChanged::class => [
         'role' => EventRole::RecordFact,

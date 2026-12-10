@@ -2,25 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Data;
+namespace Domain\Scripts\Data;
 
-use Domain\Profiles\Enums\ProfileRunStatus;
-use Domain\Profiles\Models\ProfileRun;
+use Domain\Scripts\Enums\ScriptRunStatus;
+use Domain\Scripts\Models\ScriptRun;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Scripts\Data\ScriptStepData;
 
 /**
  * A profile run as its actor and the editors read it: the profile revision it runs, where it stands, the line it
  * waits on, what it told the actor and the steps it recorded. Reading it changes nothing.
  */
 #[TypeScript]
-final class ProfileRunData extends Data
+final class ScriptRunData extends Data
 {
     /**
-     * @param  list<ProfileStepData>  $steps
+     * @param  list<ScriptStepData>  $steps
      */
     public function __construct(
         #[Ulid]
@@ -29,19 +30,19 @@ final class ProfileRunData extends Data
         public readonly string $profile,
         #[MapInputName('profileRevision')]
         public readonly int $revision,
-        public readonly ProfileRunStatus $status,
+        public readonly ScriptRunStatus $status,
         #[MapInputName('cursor')]
         public readonly int $line,
         public readonly string|null $message,
         #[MapInputName('results')]
-        #[DataCollectionOf(ProfileStepData::class)]
+        #[DataCollectionOf(ScriptStepData::class)]
         public readonly array $steps,
     ) {}
 
     /**
      * The run as its Resource gives it, with the steps it recorded.
      */
-    public static function fromProfileRun(ProfileRun $run): self
+    public static function fromProfileRun(ScriptRun $run): self
     {
         return self::from([...$run->asResource()->toArray(), 'results' => $run->results]);
     }

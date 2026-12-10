@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Models;
+namespace Domain\Scripts\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
@@ -11,12 +11,13 @@ use App\Records\RecordMetadata;
 use App\States\Engine\Dtos\StepOutcome;
 use App\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;
-use Domain\Profiles\Resources\ProfileStepResultResource;
+use Domain\Scripts\Resources\ScriptStepResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Domain\Scripts\Models\ScriptRun;
 
 /**
  * @property string $id
@@ -28,13 +29,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read StepOutcome $outcome
- * @property-read ProfileRun $profileRun
+ * @property-read ScriptRun $profileRun
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */
 #[Table('profile_step_results')]
-final class ProfileStepResult extends JournalModel
+final class ScriptStep extends JournalModel
 {
     use Linkable;
 
@@ -48,7 +49,7 @@ final class ProfileStepResult extends JournalModel
 
     // ----------[ Constructors ]----------
 
-    public static function create(ProfileRun $run, string $reference, StepOutcome $outcome): self
+    public static function create(ScriptRun $run, string $reference, StepOutcome $outcome): self
     {
         $result = new self();
         $result->profile_run_id = $run->id;
@@ -66,9 +67,9 @@ final class ProfileStepResult extends JournalModel
     /**
      * The row as its one Resource, the value it is sent out as.
      */
-    public function asResource(): ProfileStepResultResource
+    public function asResource(): ScriptStepResource
     {
-        return ProfileStepResultResource::from($this);
+        return ScriptStepResource::from($this);
     }
 
     // ----------[ Accessors ]----------
@@ -97,10 +98,10 @@ final class ProfileStepResult extends JournalModel
     /**
      * The profile run the record belongs to.
      *
-     * @return BelongsTo<ProfileRun, $this>
+     * @return BelongsTo<ScriptRun, $this>
      */
     public function profileRun(): BelongsTo
     {
-        return $this->belongsTo(ProfileRun::class, 'profile_run_id');
+        return $this->belongsTo(ScriptRun::class, 'profile_run_id');
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Commands\PrepareProfileStop;
+namespace Domain\Scripts\Commands\PrepareScriptStop;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
@@ -10,11 +10,11 @@ use App\Processes\Dtos\StopPreparationRequest;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Files\Dtos\WorkspaceReadReference;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
-use Domain\Profiles\Enums\ProfileRunStatus;
+use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ProfileRun;
-use Domain\Profiles\Resolvers\ContinuedRunResolver;
-use Domain\Profiles\Resolvers\NextRunSequenceResolver;
+use Domain\Scripts\Models\ScriptRun;
+use Domain\Scripts\Resolvers\ContinuedRunResolver;
+use Domain\Scripts\Resolvers\NextRunSequenceResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;
 use Domain\Scripts\Data\CompiledScript;
@@ -27,13 +27,14 @@ use Domain\Scripts\Support\ObjectReader;
 use Domain\Scripts\Support\ScriptExecution;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use PhpOption\Option;
+use Domain\Scripts\Commands\PrepareScriptStop\PrepareScriptStopCommand;
 
 /**
  * Runs the STOP handler of the profile's script for one stop, one run per stop, replaying the steps it recorded so
  * none runs twice: a script that falls through admits the stop to the final checks, and a YIELD or failure hands it
  * back. Three returns on an unchanged workspace, or changed definitions, hold the work.
  */
-final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
+final readonly class PrepareScriptStopHandler extends ProfileCommandHandler
 {
     /**
      * How many returns in a row on an unchanged workspace hold the work.
@@ -62,7 +63,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 
     ) {}
 
-    public function handle(PrepareProfileStopCommand $command): ProfileRun
+    public function handle(PrepareScriptStopCommand $command): ScriptRun
     {
         $request = $command->request;
 
@@ -70,7 +71,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 
         $continued = ContinuedRunResolver::of($request->actor, $request->work, $request->trigger)->resolve();
 
-        $run = $continued->getOrCall(fn (): ProfileRun => $this->newRun($request, $script->compiled->definitionDigest));
+        $run = $continued->getOrCall(fn (): ScriptRun => $this->newRun($request, $script->compiled->definitionDigest));
 
         if ($run->status->isUnfinished()) {
             $this->continueRun($run, $script, $request);
@@ -79,11 +80,11 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         return $run;
     }
 
-    private function newRun(StopPreparationRequest $request, string $definitionDigest): ProfileRun
+    private function newRun(StopPreparationRequest $request, string $definitionDigest): ScriptRun
     {
         $sequence = NextRunSequenceResolver::of($request->actor, $request->work)->resolve();
 
-        return ProfileRun::create(
+        return ScriptRun::create(
             $request->actor,
             $request->work,
             $request->profileKey,
@@ -94,7 +95,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         );
     }
 
-    private function continueRun(ProfileRun $run, CompiledSource $script, StopPreparationRequest $request): void
+    private function continueRun(ScriptRun $run, CompiledSource $script, StopPreparationRequest $request): void
     {
         $driver = $this->currentDriver($script);
 
@@ -122,7 +123,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         );
     }
 
-    private function go(ProfileRun $run, CompiledScript $driver, StopPreparationRequest $request): void
+    private function go(ScriptRun $run, CompiledScript $driver, StopPreparationRequest $request): void
     {
         if ($run->generation === null) {
             $entry = $this->context($run, $request, self::ENTRY_READ);
@@ -138,10 +139,10 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         }
 
         $unchanged = $run->unchangedPrevious();
-        $held = $unchanged->filter(fn (ProfileRun $previous) => $previous->status === ProfileRunStatus::Held);
+        $held = $unchanged->filter(fn (ScriptRun $previous) => $previous->status === ScriptRunStatus::Held);
 
         if ($held->isDefined()) {
-            $run->finish(ProfileRunStatus::Held, (string) $held->get()->message, $held->get()->unchanged_returns);
+            $run->finish(ScriptRunStatus::Held, (string) $held->get()->message, $held->get()->unchanged_returns);
 
             return;
         }
@@ -152,10 +153,10 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
     /**
      * Takes the handler's steps from its entry, each recorded once, then finishes the run by where the steps ended.
      *
-     * @param  Option<ProfileRun>  $unchanged  the run before this one, when the workspace has not changed since
+     * @param  Option<ScriptRun>  $unchanged  the run before this one, when the workspace has not changed since
      */
     private function walk(
-        ProfileRun $run,
+        ScriptRun $run,
         CompiledScript $driver,
         StopPreparationRequest $request,
         Option $unchanged,
@@ -188,23 +189,23 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
     }
 
     /**
-     * @param  Option<ProfileRun>  $unchanged
+     * @param  Option<ScriptRun>  $unchanged
      */
     private function finish(
-        ProfileRun $run,
+        ScriptRun $run,
         ScriptHandler $handler,
         string $next,
         string $evidence,
         Option $unchanged,
     ): void {
         if ($this->hasReachedScriptEnd($next, $handler)) {
-            $run->finish(ProfileRunStatus::FinalVerifications, '', 0);
+            $run->finish(ScriptRunStatus::FinalVerifications, '', 0);
 
             return;
         }
 
         $unchangedReturns = $unchanged
-            ->map(fn (ProfileRun $previous) => $previous->unchanged_returns + 1)
+            ->map(fn (ScriptRun $previous) => $previous->unchanged_returns + 1)
             ->getOrElse(1);
 
         if ($unchangedReturns >= self::UNCHANGED_RETURN_LIMIT) {
@@ -214,12 +215,12 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
             return;
         }
 
-        $run->finish(ProfileRunStatus::Returned, $evidence, $unchangedReturns);
+        $run->finish(ScriptRunStatus::Returned, $evidence, $unchangedReturns);
     }
 
     private function take(
         Instruction $instruction,
-        ProfileRun $run,
+        ScriptRun $run,
         StopPreparationRequest $request,
         string $instructionId,
     ): StepOutcome {
@@ -239,9 +240,9 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
     /**
      * Holds the work for the reason given.
      */
-    private function hold(ProfileRun $run, AgentText $reason, int $unchangedReturns): void
+    private function hold(ScriptRun $run, AgentText $reason, int $unchangedReturns): void
     {
-        $run->finish(ProfileRunStatus::Held, $this->texts->render($reason), $unchangedReturns);
+        $run->finish(ScriptRunStatus::Held, $this->texts->render($reason), $unchangedReturns);
     }
 
     private function hasReachedScriptEnd(string $next, ScriptHandler $handler): bool
@@ -249,7 +250,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         return $next === $handler->policy->fallthrough;
     }
 
-    private function context(ProfileRun $run, StopPreparationRequest $request, string $read): ScriptContext
+    private function context(ScriptRun $run, StopPreparationRequest $request, string $read): ScriptContext
     {
         return new ScriptContext(
             $request->actor,

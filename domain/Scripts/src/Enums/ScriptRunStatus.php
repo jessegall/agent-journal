@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Enums;
+namespace Domain\Scripts\Enums;
 
 /**
  * Where a profile script run stands: running its instructions, suspended on a step the host still owes, admitted to
  * the final checks, returned to the actor with what to do, or held for repair.
  */
-enum ProfileRunStatus: string
+enum ScriptRunStatus: string
 {
     case Running = 'running';
     case Suspended = 'suspended';

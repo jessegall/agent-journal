@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Models;
+namespace Domain\Scripts\Models;
 
+use Domain\Scripts\Models\Concerns\Api\ScriptRunRelationApi;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Attributes\ResolverNarrowing;
@@ -17,12 +18,12 @@ use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
 use Carbon\CarbonImmutable;
-use Domain\Profiles\Enums\ProfileRunStatus;
-use Domain\Profiles\Events\ProfileRunFinished;
-use Domain\Profiles\Events\ProfileRunStarted;
-use Domain\Profiles\Events\ProfileRunSuspended;
+use Domain\Scripts\Enums\ScriptRunStatus;
+use Domain\Scripts\Events\ScriptRunFinished;
+use Domain\Scripts\Events\ScriptRunStarted;
+use Domain\Scripts\Events\ScriptRunSuspended;
 use Domain\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
-use Domain\Profiles\Resources\ProfileRunResource;
+use Domain\Scripts\Resources\ScriptRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Domain\Scripts\Models\ScriptStep;
 
 /**
  * @property string $id
@@ -41,7 +43,7 @@ use PhpOption\Some;
  * @property int $profile_revision
  * @property string $definition_digest
  * @property string $trigger_reference
- * @property ProfileRunStatus $status
+ * @property ScriptRunStatus $status
  * @property int $cursor
  * @property int|null $generation
  * @property int $unchanged_returns
@@ -50,14 +52,15 @@ use PhpOption\Some;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
- * @property-read Collection<int, ProfileStepResult> $results
+ * @property-read Collection<int, ScriptStep> $results
  * @property-read int|null $results_count
  *
  * @mixin \Eloquent
  */
 #[Table('profile_runs')]
-final class ProfileRun extends JournalModel implements RootModel
+final class ScriptRun extends JournalModel implements RootModel
 {
+    use ScriptRunRelationApi;
     use BelongsToOneActor;
     use HasActorColumns;
     use Linkable;
@@ -74,7 +77,7 @@ final class ProfileRun extends JournalModel implements RootModel
             'generation' => 'integer',
             'unchanged_returns' => 'integer',
             'sequence' => 'integer',
-            'status' => ProfileRunStatus::class,
+            'status' => ScriptRunStatus::class,
             'cursor' => 'integer',
         ];
     }
@@ -110,7 +113,7 @@ final class ProfileRun extends JournalModel implements RootModel
     {
         $this->generation = $generation;
         $this->saveAndAssert();
-        $this->raise(new ProfileRunStarted($this->id, $generation));
+        $this->raise(new ScriptRunStarted($this->id, $generation));
     }
 
     /**
@@ -120,21 +123,21 @@ final class ProfileRun extends JournalModel implements RootModel
     public function suspendOn(int $line): void
     {
         $this->cursor = $line;
-        $this->status = ProfileRunStatus::Suspended;
+        $this->status = ScriptRunStatus::Suspended;
         $this->saveAndAssert();
-        $this->raise(new ProfileRunSuspended($this->id, $line));
+        $this->raise(new ScriptRunSuspended($this->id, $line));
     }
 
     /**
      * Ends the run in a finished state with what it told the actor and how many unchanged returns led to it.
      */
-    public function finish(ProfileRunStatus $status, string $message, int $unchangedReturns): void
+    public function finish(ScriptRunStatus $status, string $message, int $unchangedReturns): void
     {
         $this->status = $status;
         $this->message = $message;
         $this->unchanged_returns = $unchangedReturns;
         $this->saveAndAssert();
-        $this->raise(new ProfileRunFinished($this->id, $status));
+        $this->raise(new ScriptRunFinished($this->id, $status));
     }
 
     // ----------[ Predicates ]----------
@@ -162,9 +165,9 @@ final class ProfileRun extends JournalModel implements RootModel
     /**
      * The row as its one Resource, the value it is sent out as.
      */
-    public function asResource(): ProfileRunResource
+    public function asResource(): ScriptRunResource
     {
-        return ProfileRunResource::from($this);
+        return ScriptRunResource::from($this);
     }
 
     /**
@@ -201,18 +204,17 @@ final class ProfileRun extends JournalModel implements RootModel
     }
 
     // ----------[ Relations ]----------
-
     /**
-     * @return HasMany<ProfileStepResult, $this>
+     * @return HasMany<ScriptStep, $this>
      */
     public function results(): HasMany
     {
-        return $this->hasMany(ProfileStepResult::class);
+        return $this->hasMany(ScriptStep::class);
     }
 
     // ----------[ Internals ]----------
 
-    private function recordedResult(string $reference): ProfileStepResult|null
+    private function recordedResult(string $reference): ScriptStep|null
     {
         return $this->results()->forStep($reference)->first();
     }
@@ -229,7 +231,7 @@ final class ProfileRun extends JournalModel implements RootModel
         $this->profile_revision = $revision;
         $this->definition_digest = $definitionDigest;
         $this->trigger_reference = $reference;
-        $this->status = ProfileRunStatus::Running;
+        $this->status = ScriptRunStatus::Running;
         $this->unchanged_returns = 0;
     }
 
@@ -271,7 +273,7 @@ final class ProfileRun extends JournalModel implements RootModel
     #[Scope, ResolverNarrowing]
     protected function unfinished(Builder $query): void
     {
-        $query->whereIn('status', ProfileRunStatus::unfinished());
+        $query->whereIn('status', ScriptRunStatus::unfinished());
     }
 
     /**
@@ -282,7 +284,7 @@ final class ProfileRun extends JournalModel implements RootModel
     #[Scope]
     protected function finished(Builder $query): void
     {
-        $query->whereNotIn('status', ProfileRunStatus::unfinished());
+        $query->whereNotIn('status', ScriptRunStatus::unfinished());
     }
 
     /**

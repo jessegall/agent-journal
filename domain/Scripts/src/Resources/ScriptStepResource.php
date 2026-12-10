@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Resources;
+namespace Domain\Scripts\Resources;
 
 use App\Models\Support\Attributes\RelatedResourceOf;
 use App\Models\Support\RelatedResource;
 use App\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;
-use Domain\Profiles\Models\ProfileRun;
+use Domain\Scripts\Models\ScriptRun;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,10 +17,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A profile step result as it is sent out: the one value the model gives through asResource().
  */
 #[TypeScript]
-final class ProfileStepResultResource extends Resource
+final class ScriptStepResource extends Resource
 {
     /**
-     * @param  RelatedResource<ProfileRunResource>  $profileRun
+     * @param  RelatedResource<ScriptRunResource>  $profileRun
      */
     public function __construct(
         #[Ulid]
@@ -33,7 +33,7 @@ final class ProfileStepResultResource extends Resource
         public readonly string|null $evidence = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
-        #[RelatedResourceOf(ProfileRun::class)]
+        #[RelatedResourceOf(ScriptRun::class)]
         public readonly RelatedResource $profileRun = new RelatedResource(),
     ) {}
 }

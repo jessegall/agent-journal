@@ -8,17 +8,17 @@ use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Support\Data\RecordIdentity;
-use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopCommand;
-use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopHandler;
+use Domain\Scripts\Commands\PrepareScriptStop\PrepareScriptStopCommand;
+use Domain\Scripts\Commands\PrepareScriptStop\PrepareScriptStopHandler;
 use Domain\Profiles\Contracts\ProfileScriptReader;
-use Domain\Profiles\Enums\ProfileRunStatus;
-use Domain\Profiles\Resolvers\ProfileRunResolver;
+use Domain\Scripts\Enums\ScriptRunStatus;
+use Domain\Scripts\Resolvers\ScriptRunResolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Prepares a stop by the STOP handler of the profile's script: the stop hook runs PrepareProfileStopCommand, and the
+ * Prepares a stop by the STOP handler of the profile's script: the stop hook runs PrepareScriptStopCommand, and the
  * run it leaves says how the stop goes on.
  */
 final readonly class ProfileStopPreparation implements StopPlanner
@@ -29,11 +29,11 @@ final readonly class ProfileStopPreparation implements StopPlanner
     {
         $script = $this->profiles->scriptAt($request->profileKey, $request->startRevision);
 
-        if (! $script->handles(PrepareProfileStopHandler::TRIGGER)) {
+        if (! $script->handles(PrepareScriptStopHandler::TRIGGER)) {
             return None::create();
         }
 
-        return Some::create(new PrepareProfileStopCommand($request));
+        return Some::create(new PrepareScriptStopCommand($request));
     }
 
     public function preparationOf(Option $prepared): StopPreparation
@@ -43,13 +43,13 @@ final readonly class ProfileStopPreparation implements StopPlanner
 
     private function preparationOfRun(RecordIdentity $prepared): StopPreparation
     {
-        $run = ProfileRunResolver::one($prepared->id)->resolve();
+        $run = ScriptRunResolver::one($prepared->id)->resolve();
 
         return match ($run->status) {
-            ProfileRunStatus::Running, ProfileRunStatus::Suspended => StopPreparation::preparing(),
-            ProfileRunStatus::FinalVerifications => StopPreparation::finalVerifications(),
-            ProfileRunStatus::Returned => StopPreparation::returnToActor((string) $run->message),
-            ProfileRunStatus::Held => StopPreparation::held((string) $run->message),
+            ScriptRunStatus::Running, ScriptRunStatus::Suspended => StopPreparation::preparing(),
+            ScriptRunStatus::FinalVerifications => StopPreparation::finalVerifications(),
+            ScriptRunStatus::Returned => StopPreparation::returnToActor((string) $run->message),
+            ScriptRunStatus::Held => StopPreparation::held((string) $run->message),
         };
     }
 }

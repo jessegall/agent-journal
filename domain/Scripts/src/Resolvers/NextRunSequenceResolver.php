@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Resolvers;
+namespace Domain\Scripts\Resolvers;
 
 use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
@@ -11,8 +11,9 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileTriggerSelection;
-use Domain\Profiles\Models\ProfileRun;
+use Domain\Scripts\Models\ScriptRun;
 use PhpOption\Option;
+use Domain\Scripts\Resolvers\ScriptRunResolver;
 
 /**
  * The sequence the actor's next run on this work takes, after the others.
@@ -22,14 +23,14 @@ use PhpOption\Option;
 final class NextRunSequenceResolver extends AbstractResolver
 {
     /**
-     * @param  ProfileRunResolver<Option<ProfileRun>>  $run
+     * @param  ScriptRunResolver<Option<ScriptRun>>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        private readonly ProfileRunResolver $run,
+        private readonly ScriptRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -53,7 +54,7 @@ final class NextRunSequenceResolver extends AbstractResolver
         return $this->run->ofWork($this->page->work)->ownedBy($this->page->actor)->acrossActors()->newestSequenceFirst()->resolve()->map(self::sequenceAfter(...))->getOrElse(1);
     }
 
-    private static function sequenceAfter(ProfileRun $run): int
+    private static function sequenceAfter(ScriptRun $run): int
     {
         return $run->sequence + 1;
     }

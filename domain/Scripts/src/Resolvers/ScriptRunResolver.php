@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Resolvers;
+namespace Domain\Scripts\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -12,53 +12,53 @@ use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
-use Domain\Profiles\Models\ProfileRun;
+use Domain\Scripts\Models\ScriptRun;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * The ProfileRun records a caller may read: every method reads within them. Its own makers go here; the standard
+ * The ScriptRun records a caller may read: every method reads within them. Its own makers go here; the standard
  * ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T, ProfileRun>
+ * @extends ModelResolver<T, ScriptRun>
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method ProfileRunResolver<T> byId(string $id)
- * @method ProfileRunResolver<T> byIds(list<string> $ids)
- * @method ProfileRunResolver<T> locked(ReadLock $mode = ReadLock::Update)
- * @method ProfileRunResolver<T> ignoringMissing()
- * @method ProfileRunResolver<T> ofWork(string $work)
- * @method ProfileRunResolver<T> underTrigger(string $reference)
- * @method ProfileRunResolver<T> unfinished()
- * @method ProfileRunResolver<T> newestSequenceFirst()
- * @method ProfileRunResolver<T> acrossActors()
- * @method ProfileRunResolver<T> ownedBy(ActorReference $actor)
- * @method ProfileRunResolver<T> byActor(ActorReference $actor)
- * @method ProfileRunResolver<T> acrossOwners()
- * @method ProfileRunResolver<T> createdBefore(CarbonImmutable $moment)
- * @method ProfileRunResolver<T> createdAfter(CarbonImmutable $moment)
- * @method ProfileRunResolver<T> oldestFirst()
- * @method ProfileRunResolver<T> newestFirst()
- * @method ProfileRunResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ScriptRunResolver<T> byId(string $id)
+ * @method ScriptRunResolver<T> byIds(list<string> $ids)
+ * @method ScriptRunResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ScriptRunResolver<T> ignoringMissing()
+ * @method ScriptRunResolver<T> ofWork(string $work)
+ * @method ScriptRunResolver<T> underTrigger(string $reference)
+ * @method ScriptRunResolver<T> unfinished()
+ * @method ScriptRunResolver<T> newestSequenceFirst()
+ * @method ScriptRunResolver<T> acrossActors()
+ * @method ScriptRunResolver<T> ownedBy(ActorReference $actor)
+ * @method ScriptRunResolver<T> byActor(ActorReference $actor)
+ * @method ScriptRunResolver<T> acrossOwners()
+ * @method ScriptRunResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ScriptRunResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ScriptRunResolver<T> oldestFirst()
+ * @method ScriptRunResolver<T> newestFirst()
+ * @method ScriptRunResolver<T> updatedSince(CarbonImmutable $moment)
  */
-class ProfileRunResolver extends ModelResolver
+class ScriptRunResolver extends ModelResolver
 {
     /**
-     * @return class-string<ProfileRun>
+     * @return class-string<ScriptRun>
      */
     public static function modelClass(): string
     {
-        return ProfileRun::class;
+        return ScriptRun::class;
     }
 
     /**
      * The record of the id; a missing one is refused by name.
      *
-     * @return ProfileRunResolver<ProfileRun>
+     * @return ScriptRunResolver<ScriptRun>
      */
     public static function one(string $id): self
     {
@@ -68,7 +68,7 @@ class ProfileRunResolver extends ModelResolver
     /**
      * The record of the id, or none.
      *
-     * @return ProfileRunResolver<Option<ProfileRun>>
+     * @return ScriptRunResolver<Option<ScriptRun>>
      */
     public static function option(string $id): self
     {
@@ -79,7 +79,7 @@ class ProfileRunResolver extends ModelResolver
      * Every record of the ids, in key order; a missing one is refused by name.
      *
      * @param  string|string[]  $ids
-     * @return ProfileRunResolver<Collection<int, ProfileRun>>
+     * @return ScriptRunResolver<Collection<int, ScriptRun>>
      */
     public static function collection(string|array ...$ids): self
     {
@@ -90,7 +90,7 @@ class ProfileRunResolver extends ModelResolver
      * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
      *
      * @param  string|string[]  $ids
-     * @return ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>>
+     * @return ScriptRunResolver<LengthAwarePaginator<int, ScriptRun>>
      */
     public static function paginator(string|array ...$ids): self
     {

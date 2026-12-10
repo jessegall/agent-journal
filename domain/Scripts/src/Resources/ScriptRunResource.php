@@ -2,31 +2,32 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Resources;
+namespace Domain\Scripts\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Enums\ProfileRunStatus;
+use Domain\Scripts\Enums\ScriptRunStatus;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Scripts\Resources\ScriptStepResource;
 
 /**
  * A profile run as it is sent out: the one value the model gives through asResource().
  */
 #[TypeScript]
-final class ProfileRunResource extends Resource
+final class ScriptRunResource extends Resource
 {
     use IncludesActorFields;
     use IncludesRecordMetadata;
 
     /**
-     * @param  Collection<int, ProfileStepResultResource>  $results
+     * @param  Collection<int, ScriptStepResource>  $results
      */
     public function __construct(
         #[Hidden]
@@ -35,7 +36,7 @@ final class ProfileRunResource extends Resource
         public readonly StartProfileKey $profileKey,
         public readonly int $profileRevision,
         public readonly string $triggerReference,
-        public readonly ProfileRunStatus $status,
+        public readonly ScriptRunStatus $status,
         public readonly int $cursor,
         public readonly int|null $generation,
         public readonly int $unchangedReturns,
@@ -43,7 +44,7 @@ final class ProfileRunResource extends Resource
         public readonly int $sequence,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
-        #[DataCollectionOf(ProfileStepResultResource::class)]
+        #[DataCollectionOf(ScriptStepResource::class)]
         public readonly Collection $results = new Collection(),
     ) {}
 }
