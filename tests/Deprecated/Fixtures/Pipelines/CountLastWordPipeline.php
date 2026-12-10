@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Pipelines;
 
-use App\Bus\Contracts\PipelineDefinition;
-use App\Bus\Pipelines\Support\Step;
+use App\Deprecated\Bus\Contracts\PipelineDefinition;
+use App\Deprecated\Bus\Pipelines\Support\Step;
 
 /**
  * A fixture pipeline with steps listed inline: it drops all words but the last, one each round, then counts what is

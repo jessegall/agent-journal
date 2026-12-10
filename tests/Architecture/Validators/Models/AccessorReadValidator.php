@@ -21,8 +21,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 /**
  * A model's Attribute accessor is read by its snake case column name ($this->start_unavailable_reason), as the generated
  * property block names it, never by its camel case method name ($this->startUnavailableReason). Per file it gives each
- * camel case accessor of its models as ['accessor', model, name] and each camel case read of a known class, $this or a
- * parameter declared with a class, as ['read', line, class, name]; a domain's tests give none.
+ * camel case accessor as ['accessor', model, name] and each camel case read as ['read', line, class, name].
  *
  * @extends ArchitectureValidator<array{0: string, 1: int|string, 2: string, 3?: string}>
  */

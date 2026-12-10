@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\PinNote;
 
-use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Bus\Command;
+use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
+use App\Deprecated\Bus\Command;
 
 /**
  * This fixture reports the isolation chosen for a snapshot command.

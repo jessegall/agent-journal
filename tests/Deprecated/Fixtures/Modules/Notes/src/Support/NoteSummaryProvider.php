@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Support;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Records\Contracts\SummaryProvider;
-use App\Records\Dtos\RecordSummary;
-use App\Records\Dtos\SummaryLine;
-use App\Records\Exceptions\RecordUnavailable;
-use App\Support\IdList;
+use App\Deprecated\Records\Contracts\SummaryProvider;
+use App\Deprecated\Records\Dtos\RecordSummary;
+use App\Deprecated\Records\Dtos\SummaryLine;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Support\IdList;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**

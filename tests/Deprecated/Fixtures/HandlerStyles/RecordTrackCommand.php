@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerStyles;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * @extends Command<string>

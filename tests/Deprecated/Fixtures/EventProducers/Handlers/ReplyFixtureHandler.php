@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventProducers\Handlers;
 
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Results\AfterCommit;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\EventProducers\Events\FixtureChanged;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ListenerMigration;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Domain\Comments\CommentsDomain;
 
 final class ListenerMigrationDomain extends Domain

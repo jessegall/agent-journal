@@ -23,11 +23,11 @@ final readonly class AnswerNewMessage
     ) {}
 
     /**
-     * Queues an answer from each agent in the inbox when a person writes a message.
+     * Queues an answer from each agent in the inbox when a user writes a message.
      */
     public function handle(MessageCreated $event): void
     {
-        // An agent answers people, never another agent, so two agents in one inbox do not answer each other forever.
+        // An agent answers users, never another agent, so two agents in one inbox do not answer each other forever.
         if ($this->agents->forActorIds([$event->writerId])->isNotEmpty()) {
             return;
         }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Ticks;
 
-use App\States\Contracts\Work\SubjectState;
-use App\States\Contracts\Work\FinishingState;
-use App\States\Engine\Contracts\Work\TickableState;
-use App\States\Engine\Ticks\TickContext;
-use App\States\AgentState;
-use App\States\Attributes\StateTickGuard;
-use App\States\References\SubjectReference;
-use App\States\Engine\Support\Ticks\TickCommandList;
+use App\Deprecated\States\Contracts\Work\SubjectState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\Engine\Contracts\Work\TickableState;
+use App\Deprecated\States\Engine\Ticks\TickContext;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Attributes\StateTickGuard;
+use App\Deprecated\States\References\SubjectReference;
+use App\Deprecated\States\Engine\Support\Ticks\TickCommandList;
 use Tests\Fixtures\Hooks\States\FinishedSubjectList;
 
 /**

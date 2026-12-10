@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\LimitedItem;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * A command whose text, number and list each carry a limit.

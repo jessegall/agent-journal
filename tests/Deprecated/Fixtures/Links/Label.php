@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Links;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Concerns\BuildsJournalQueries;
-use App\Models\Support\Contracts\LockingModel;
-use App\Models\Support\JournalBuilder;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Concerns\BuildsJournalQueries;
+use App\Deprecated\Models\Support\Contracts\LockingModel;
+use App\Deprecated\Models\Support\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

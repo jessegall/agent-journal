@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PageLayoutBase\Pages;
 
-use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Layouts\ListPageLayout;
 
 /**
- * A setup step that extends the setup step base, as its layout asks.
+ * A list page that extends the list page base, as its layout asks.
  */
-final class ConfiguredPage extends SetupStepPageLayout
+abstract class ConfiguredPage extends ListPageLayout
 {
     public function component(): string
     {
@@ -19,10 +19,5 @@ final class ConfiguredPage extends SetupStepPageLayout
     protected function title(): string
     {
         return 'Configured';
-    }
-
-    protected function line(): string
-    {
-        return 'Drawn by the setup step layout.';
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelAccessors;
 
-use App\Models\Support\Accessor;
+use App\Deprecated\Models\Support\Accessor;
 use ArrayObject;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;

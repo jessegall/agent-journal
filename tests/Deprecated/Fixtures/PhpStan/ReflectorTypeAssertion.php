@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PhpStan;
 
-use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Concerns\Reflects;
-use App\Support\Reflection\Reflector;
+use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
+use App\Deprecated\Bus\Concerns\Reflects;
+use App\Engine\Reflection\Reflector;
 use Tests\Fixtures\Reflection\Attributes\Marker;
 use Tests\Fixtures\Reflection\Package;
 

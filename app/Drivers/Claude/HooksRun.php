@@ -10,7 +10,7 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use PhpOption\Some;
 
 /**
- * A Claude conversation held across `claude --print` calls: the journal names the session, the answer is what the
+ * A Claude session held across `claude --print` calls: the journal names the session, the answer is what the
  * call prints, and its hooks report what it does on the way.
  */
 final class HooksRun extends OneShotRun

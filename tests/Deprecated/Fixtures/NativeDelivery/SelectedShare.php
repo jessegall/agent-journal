@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeDelivery;
 
-use App\Access\Models\User;
-use App\Http\Pages\Resolvers\UserDataResolver;
-use App\Sharing\Models\ShareAudit;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Http\Pages\Resolvers\UserDataResolver;
+use App\Deprecated\Sharing\Models\ShareAudit;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;

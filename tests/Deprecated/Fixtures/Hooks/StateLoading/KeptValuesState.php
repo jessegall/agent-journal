@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StateLoading;
 
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
 use Tests\Fixtures\Hooks\Counting\CountedValue;
 use Tests\Fixtures\Hooks\States\FinishedSubjectList;
 use Tests\Fixtures\Web\Types\BookcaseStatus;

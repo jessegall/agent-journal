@@ -29,10 +29,9 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
- * What makes a live page prop any other way than a property typed LiveProp whose #[DataResolver] names its events in
- * `invalidatedBy`: a liveProps() list, an extraProps() that builds a live or resolved prop by hand, a property typed
- * LiveProp whose resolver names no events, a page object that makes a LiveProp by hand, a clock or hash token read in a
- * page or its resolver, and a resolver that invokes another resolver for a sibling prop.
+ * What makes a live page prop any way but a LiveProp property whose #[DataResolver] names its events in `invalidatedBy`:
+ * a liveProps() list, an extraProps() that builds a prop by hand, a LiveProp whose resolver names no events, a
+ * LiveProp made by hand, a clock or hash token in a page or its resolver, and a resolver that invokes a sibling's.
  *
  * @extends ArchitectureValidator<array{line: int, fault: string}>
  */

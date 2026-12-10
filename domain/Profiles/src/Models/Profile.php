@@ -12,8 +12,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
@@ -38,7 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property string $brief
  */
 #[Table('profiles')]
-final class Profile extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Profile extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

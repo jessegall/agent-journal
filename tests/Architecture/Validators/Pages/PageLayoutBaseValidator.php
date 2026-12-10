@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
-use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
-use App\Deprecated\Http\Layouts\Setups\SetupPageLayout;
-use App\Deprecated\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Layouts\ListPageLayout;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
@@ -35,8 +33,6 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
      */
     private const array BASE_OF_LAYOUT = [
         'ListPageLayout' => ListPageLayout::class,
-        'SetupStepPageLayout' => SetupStepPageLayout::class,
-        'SetupPageLayout' => SetupPageLayout::class,
     ];
 
     // ----------[ Rule ]----------
@@ -49,7 +45,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'page-layout-base:2:'.hash('sha1', serialize([$this->rootFolder(), $this->coreFolders()]));
+        return 'page-layout-base:3:'.hash('sha1', serialize([$this->rootFolder(), $this->coreFolders()]));
     }
 
     public function paths(): array
@@ -242,10 +238,10 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         {
             public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void
             {
-                $root = dirname(__DIR__, 2).'/Fixtures/PageLayoutBase';
+                $root = base_path('tests/Deprecated/Fixtures/PageLayoutBase');
 
                 $expected = [
-                    $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, SetupStepPageLayout::class),
+                    $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, ListPageLayout::class),
                     $this->unrenderedFault('resources/js/pages/demo/Unknown.vue', 'demo/Unknown'),
                 ];
                 $actual = $this->fixtureFaults($root, [$root.'/Pages'], [$root.'/resources', $root.'/Pages']);

@@ -12,17 +12,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * Every class outside the old code is named for what it is in plain programming terms (owner 69314, 69322): a Data
- * class is named Data, or Resource for a model's; a Dto never Data; a command Command and a handler Handler of the
- * engine's bus; a service provider ServiceProvider; a model, a Data or a Dto never a Service; and no class hides its
- * kind behind List, Map, Catalogue or the like. Files marked @deprecated are not judged. Each finding is
- * "path<TAB>class<TAB>why".
+ * Every class is named for what it is in plain programming terms: Data (a page object Page or Layout), a model's
+ * Resource, a command Command, a handler Handler; a Dto never Data, a model or a value never a Service, and no class
+ * hides its kind behind List, Map or Catalogue. Each finding is "path<TAB>class<TAB>why".
  *
  * @phpstan-type Declared array{fact: 'class', path: string, class: string, kinds: list<string>}
  *
@@ -41,6 +40,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
     private const array KINDS = [
         'data' => Data::class,
         'dto' => Dto::class,
+        'resource' => Resource::class,
         'command' => Command::class,
         'console' => ConsoleCommand::class,
         'handler' => CommandHandler::class,
@@ -52,7 +52,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'class-term:1';
+        return 'class-term:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -104,12 +104,20 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             $faults[] = 'hides its kind';
         }
 
-        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Resource')) {
-            $faults[] = 'a Data class is named Data, or Resource for a model';
+        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && $name !== 'PageObject') {
+            $faults[] = 'a Data class is named Data';
         }
 
-        if (($endsIn('Data') || $endsIn('Resource')) && ! ($is('data') && ! $is('dto'))) {
-            $faults[] = 'only a Data class is named Data or Resource';
+        if ($is('resource') && ! $endsIn('Resource')) {
+            $faults[] = 'a Resource class is named Resource';
+        }
+
+        if ($endsIn('Data') && ! ($is('data') && ! $is('dto'))) {
+            $faults[] = 'only a Data class is named Data';
+        }
+
+        if ($endsIn('Resource') && ! $is('resource')) {
+            $faults[] = 'only a Resource class is named Resource';
         }
 
         if ($is('command') && ! $endsIn('Command')) {
@@ -143,8 +151,8 @@ final readonly class ClassTermValidator extends ArchitectureValidator
     // ----------[ Tests ]----------
 
     /**
-     * A Map and a Data class named Service are found; a registry and a Data named Data are not, and a deprecated file is
-     * not judged.
+     * A Map and a Data class named Service are found; a registry and a Data named Data are not, and a file marked
+     * `@deprecated` is not judged.
      */
     public function tests(): ArchitectureValidatorTestCase
     {
@@ -161,8 +169,8 @@ final readonly class ClassTermValidator extends ArchitectureValidator
                         ['tests/Deprecated/Fixtures/ClassTerm'],
                         [
                             "tests/Deprecated/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
+                            "tests/Deprecated/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data",
                             "tests/Deprecated/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",
-                            "tests/Deprecated/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data, or Resource for a model",
                         ],
                     ),
                 ];

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\ClientDeclaration;
 
-use App\Http\Navigation\Contracts\MenuRecord;
+use App\Deprecated\Http\Navigation\Contracts\MenuRecord;
 
 /**
  * The record a fixture record menu opens on.

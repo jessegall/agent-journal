@@ -13,8 +13,8 @@ use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
@@ -38,7 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property RuleStatus $status
  */
 #[Table('rules')]
-final class Rule extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Rule extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\KeepNote;
 
-use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Command;
+use App\Deprecated\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Deprecated\Bus\Command;
 
 /**
  * A write that runs only under a request key, its receipt kept 31 days and its key refused until 365.

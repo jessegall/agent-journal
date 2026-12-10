@@ -22,7 +22,7 @@ final class HandleInertiaRequests extends Middleware
     public function __construct(private readonly Guard $guard, private readonly DomainRegistry $domains) {}
 
     /**
-     * The props every page receives: the signed-in person's app context and what the domains share.
+     * The props every page receives: the signed-in user's app context and what the domains share.
      *
      * @return array<string, mixed>
      */

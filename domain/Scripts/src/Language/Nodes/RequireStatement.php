@@ -9,7 +9,7 @@ use Domain\Scripts\Language\ScriptRun;
 
 /**
  * REQUIRE with the condition that must hold, and the condition as it was written: when it does not hold, the hook is
- * denied.
+ * refused.
  */
 final readonly class RequireStatement implements Statement
 {

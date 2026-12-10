@@ -23,8 +23,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 /**
  * Queries written outside their model do no more than chain its scopes and read, since every filter or order is a
  * named scope. Per file it gives the scopes, relations and traits of its models and traits, and each query chain as
- * data: its line, the class that writes it, the model its query() starts from or the name of its first call, and the
- * names of its calls; across files it judges the chains.
+ * data; across files it judges the chains.
  *
  * @phpstan-type Chain array{0: 'chain', 1: int, 2: string|null, 3: string|null, 4: string|null, 5: list<string|null>}
  *

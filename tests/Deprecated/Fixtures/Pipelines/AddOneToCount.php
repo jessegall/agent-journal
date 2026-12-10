@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Pipelines;
 
-use App\Bus\Contracts\Pipe;
-use App\Bus\Contracts\PipelineContext;
+use App\Deprecated\Bus\Contracts\Pipe;
+use App\Deprecated\Bus\Contracts\PipelineContext;
 use Closure;
 
 /**

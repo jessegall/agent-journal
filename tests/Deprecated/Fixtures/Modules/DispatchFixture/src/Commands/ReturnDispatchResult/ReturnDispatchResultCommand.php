@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\ReturnDispatchResult;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Draws a card by returning the draw as its answer.

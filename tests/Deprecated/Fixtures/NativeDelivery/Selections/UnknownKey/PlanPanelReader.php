@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeDelivery\Selections\UnknownKey;
 
-use App\Http\Sharing\OccurrenceSelection;
+use App\Deprecated\Http\Sharing\OccurrenceSelection;
 
 /**
  * The plan panel: each listed phase's tasks under its own key, phaseTasks_<phase>.

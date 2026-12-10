@@ -24,9 +24,7 @@ use Tests\Fixtures\EventGroups\Membership\Listeners\RecordEvent;
 /**
  * Judges how events form groups: each implements the one base event of its domain, or of its subject in Core; every
  * group interface has events and declares what they all carry; events whose names share a stem share a group; a
- * listener receives only what its type names. Each file keeps the events it declares in an event folder and the group
- * interfaces it declares in a Contracts folder. Without folders of its own it judges the project: the Events folders
- * of app's subjects and of the domains.
+ * listener receives only what its type names.
  *
  * @extends ArchitectureValidator<array{type: string, class: string, folder: string}>
  */

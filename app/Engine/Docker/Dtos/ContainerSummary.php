@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dtos;
 
+use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
 
@@ -19,6 +20,7 @@ final class ContainerSummary extends Dto
      */
     public function __construct(
         #[MapInputName('Id')]
+        #[ExternalId('Docker')]
         public readonly string $id,
         #[MapInputName('Names')]
         public readonly array $names,

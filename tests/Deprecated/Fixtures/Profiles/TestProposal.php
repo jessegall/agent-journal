@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Agents\Enums\ModelTier;
-use App\Drivers\DriverKey;
-use App\Sessions\Support\StartProfileKey;
+use App\Deprecated\Drivers\DriverKey;
+use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\PolicyOverride;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProposedProfile;

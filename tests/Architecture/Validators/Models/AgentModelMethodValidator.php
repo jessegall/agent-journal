@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use App\Agents\AgentContext;
-use App\Deprecated\States\Data\StackTarget;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
@@ -26,7 +24,10 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
  */
 final readonly class AgentModelMethodValidator extends ArchitectureValidator
 {
-    private const array AGENT_TYPES = [StackTarget::class, AgentContext::class];
+    /**
+     * The types of an agent's stack and request, which no domain model takes or gives back.
+     */
+    private const array AGENT_TYPES = ['App\Deprecated\States\Data\StackTarget', 'App\Agents\AgentContext'];
 
     // ----------[ Rule ]----------
 
@@ -76,7 +77,7 @@ final readonly class AgentModelMethodValidator extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private static function typeNames(Node|null $type): array
+    private static function typeNames(Node|null $type = null): array
     {
         return match (true) {
             $type instanceof Name => [$type->toString()],

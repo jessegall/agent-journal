@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Providers;
 
-use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
+use App\Deprecated\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Illuminate\Support\ServiceProvider;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\Models\Note;

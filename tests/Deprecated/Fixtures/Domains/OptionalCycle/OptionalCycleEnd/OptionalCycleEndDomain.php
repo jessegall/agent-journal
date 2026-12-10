@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\OptionalCycle\OptionalCycleEnd;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\OptionalCycle\OptionalCycleStart\OptionalCycleStartDomain;
 
 final class OptionalCycleEndDomain extends Domain

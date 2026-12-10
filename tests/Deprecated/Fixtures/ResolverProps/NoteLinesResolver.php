@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverProps;
 
-use App\Http\Contracts\ScrollPageResolver;
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Contracts\ScrollPageResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
 use Inertia\ScrollMetadata;
 
 /**

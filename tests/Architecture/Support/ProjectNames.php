@@ -239,8 +239,8 @@ final class ProjectNames
     }
 
     /**
-     * Whether the file is old code, its fixtures included, whose names no longer matter: it lies in a Deprecated folder or
-     * carries the @deprecated tag. A run that names a Deprecated folder itself reads it.
+     * Whether the file's names no longer matter: it lies in a folder of code marked `@deprecated` or carries the tag
+     * itself. A run that names such a folder reads it.
      */
     private static function isOldCode(string $file, string $path): bool
     {

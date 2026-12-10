@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ListenerMigration\Events;
 
-use App\States\Contracts\Events\Event;
+use App\Deprecated\States\Contracts\Events\Event;
 
 final readonly class FixtureRecordChanged implements Event
 {

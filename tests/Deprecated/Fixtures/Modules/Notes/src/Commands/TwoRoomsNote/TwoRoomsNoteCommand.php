@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote;
 
-use App\Actors\ActorReference;
-use App\Bus\Command;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Command;
 
 /**
  * Writes the notes of two rooms in one request, each room a child receipted in its own partition.

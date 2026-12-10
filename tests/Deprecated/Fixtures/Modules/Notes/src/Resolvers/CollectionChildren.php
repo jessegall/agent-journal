@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Resolvers;
 
-use App\Http\Navigation\Contracts\NavigationChildren;
-use App\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Http\Navigation\Contracts\NavigationChildren;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**

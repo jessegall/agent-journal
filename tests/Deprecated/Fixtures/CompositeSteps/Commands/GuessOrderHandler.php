@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CompositeSteps\Commands;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 
 /**
  * Ships a value whose class its code does not show, so the walk cannot know which change it reaches.

@@ -25,6 +25,13 @@ abstract class OwnTestCase extends Assert
      */
     protected readonly Application $app;
 
+    /**
+     * The exception class the running test expects to be thrown; none when it expects none.
+     *
+     * @var class-string<Throwable>|null
+     */
+    private string|null $expectedException = null;
+
     public function __construct()
     {
         $this->app = app();
@@ -39,6 +46,16 @@ abstract class OwnTestCase extends Assert
      * Cleans up after one test; a test class overrides it as it would a test case's.
      */
     protected function tearDown(): void {}
+
+    /**
+     * Says the running test must throw an exception of this class; it passes only when one comes.
+     *
+     * @param  class-string<Throwable>  $class
+     */
+    protected function expectException(string $class): void
+    {
+        $this->expectedException = $class;
+    }
 
     /**
      * Counts assertions a test made by hand; the architecture test that runs the class counts its own.
@@ -65,11 +82,19 @@ abstract class OwnTestCase extends Assert
 
         foreach ($this->ownTests() as $method) {
             foreach ($this->dataSetsOf($method) as $set => $arguments) {
+                $this->expectedException = null;
+
                 try {
                     $this->setUp();
                     $method->invokeArgs($this, $arguments);
+
+                    if ($this->expectedException !== null) {
+                        $failures[] = "{$method->getName()}{$set}: expected {$this->expectedException} to be thrown";
+                    }
                 } catch (Throwable $failure) {
-                    $failures[] = "{$method->getName()}{$set}: ".self::reasonOf($failure);
+                    if (! $this->isExpected($failure)) {
+                        $failures[] = "{$method->getName()}{$set}: ".self::reasonOf($failure);
+                    }
                 } finally {
                     $this->tearDown();
                 }
@@ -77,6 +102,14 @@ abstract class OwnTestCase extends Assert
         }
 
         return $failures;
+    }
+
+    /**
+     * Whether the test expected an exception of the failure's class.
+     */
+    private function isExpected(Throwable $failure): bool
+    {
+        return $this->expectedException !== null && $failure instanceof $this->expectedException;
     }
 
     /**

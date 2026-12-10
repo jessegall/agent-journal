@@ -13,9 +13,8 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Every service of the journal comes back by itself after a crash or a reboot, unless someone stopped it on purpose:
- * each one says restart: unless-stopped, in compose.yaml or, for a development service, in compose.override.yaml. A
- * file keeps each service as "file<TAB>service<TAB>1 or 0 for whether it says so"; the services without it are the
- * findings.
+ * each one says restart: unless-stopped, in compose.yaml or, for a development service, in compose.override.yaml. The
+ * services without it are the findings.
  *
  * @extends ArchitectureValidator<string>
  */

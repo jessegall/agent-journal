@@ -9,6 +9,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
@@ -26,7 +27,9 @@ final class IntegrationAccountResource extends Resource
      * @param  Option<string>  $connectCommand
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly IntegrationProvider $provider,

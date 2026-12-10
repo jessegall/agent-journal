@@ -27,7 +27,7 @@ final class UpdateMemoryTool extends CommandTool
         return [
             'memory' => $schema->string()->description('The id of the memory.')->required(),
             'text' => $schema->string()->description('What to keep, in one or two plain sentences.'),
-            'weight' => $schema->integer()->description('How long it lasts, from 1 to 9.'),
+            'weight' => $schema->integer()->description('How long it lasts, from 0 to 9.'),
             'status' => $schema->string()->enum(MemoryStatus::class)->description('The new status.'),
         ];
     }

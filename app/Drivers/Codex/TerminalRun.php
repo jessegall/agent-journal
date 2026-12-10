@@ -7,7 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\InteractiveRun;
 
 /**
- * A Codex conversation in its own terminal: the thread is Codex's own, learnt from the program's first hook call, and
+ * A Codex session in its own terminal: the thread is Codex's own, learnt from the program's first hook call, and
  * a later start resumes it.
  */
 final class TerminalRun extends InteractiveRun

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Domain\Tasks\Events\TaskStarted as Started;
 

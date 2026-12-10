@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Architecture\OptionalDomains\Reports;
 
-use App\Domains\Contracts\DomainAvailability;
+use App\Deprecated\Domains\Contracts\DomainAvailability;
 
 final readonly class SwitchValidator
 {

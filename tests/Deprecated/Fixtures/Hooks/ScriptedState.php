@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;

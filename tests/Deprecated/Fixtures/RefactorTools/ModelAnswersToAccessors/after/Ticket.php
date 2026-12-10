@@ -6,7 +6,7 @@ namespace Tests\Fixtures\RefactorTools\ModelAnswersToAccessors;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use App\Models\Support\Accessor;
+use App\Deprecated\Models\Support\Accessor;
 
 /**
  * A model with a text answer that belongs in an accessor and a question that stays a method.

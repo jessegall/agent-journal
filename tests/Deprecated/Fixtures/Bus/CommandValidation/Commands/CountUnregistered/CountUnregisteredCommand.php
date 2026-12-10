@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\CountUnregistered;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 use Tests\Fixtures\Bus\CommandValidation\Enums\ItemSize;
 
 /**

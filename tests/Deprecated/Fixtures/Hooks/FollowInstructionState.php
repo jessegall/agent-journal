@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\Contracts\Work\InstructingState;
-use App\States\Contracts\Work\WaitingState;
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
+use App\Deprecated\States\Contracts\Work\InstructingState;
+use App\Deprecated\States\Contracts\Work\WaitingState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
 use App\Agents\Dtos\AgentText;
 
 /**

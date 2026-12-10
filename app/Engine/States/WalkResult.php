@@ -69,7 +69,7 @@ final class WalkResult
     }
 
     /**
-     * Ends a frame: whether its receivers allowed or denied, which ends the walk.
+     * Ends a frame: whether its receivers allowed or refused, which ends the walk.
      */
     public function endFrame(): bool
     {

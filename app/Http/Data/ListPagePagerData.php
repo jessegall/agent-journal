@@ -19,13 +19,13 @@ final class ListPagePagerData extends Data
         public readonly int $page,
         public readonly int $lastPage,
         #[MapOutputName('first_page_url')]
-        public readonly string|null $firstPageUrl,
+        public readonly string|null $firstPageUrl = null,
         #[MapOutputName('prev_page_url')]
-        public readonly string|null $previousPageUrl,
+        public readonly string|null $previousPageUrl = null,
         #[MapOutputName('next_page_url')]
-        public readonly string|null $nextPageUrl,
+        public readonly string|null $nextPageUrl = null,
         #[MapOutputName('last_page_url')]
-        public readonly string|null $lastPageUrl,
+        public readonly string|null $lastPageUrl = null,
     ) {}
 
     /**

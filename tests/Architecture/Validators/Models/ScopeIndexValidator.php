@@ -20,9 +20,8 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The indexes the models' queries want. Per file it gives the indexes a create migration declares, the column use of
- * each scope of a model or trait, and each query chain with the column use of every call; across files it follows each
- * chain through its model's scopes to the columns one query uses together, and names each query no index serves with
- * the index it wants: equality columns first, then the range or order column.
+ * each scope of a model or trait, and each query chain with the column use of every call; across files it names each
+ * query no index serves with the index it wants: equality columns first, then the range or order column.
  *
  * @phpstan-type Use array{equal: list<string>, ranged: list<string>, scopes: list<string>}
  *
@@ -524,7 +523,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
     /**
      * The column a qualifyColumn('column') call names, or null for any other expression.
      */
-    private static function qualifiedColumnOf(Node|null $expression): string|null
+    private static function qualifiedColumnOf(Node|null $expression = null): string|null
     {
         $isQualified = $expression instanceof MethodCall
             && $expression->name instanceof Node\Identifier

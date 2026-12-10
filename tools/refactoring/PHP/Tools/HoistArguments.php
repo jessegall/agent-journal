@@ -33,9 +33,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Fixes what InlineArgumentsTest finds: moves the inline arguments into local variables just before their statement,
- * named after the parameter they fill. A move that would change what runs, or one with no good name, is named on the
- * error output instead. Lines "<file>:<line> <name>" of a --list file give the name an argument on that line takes
- * before any other.
+ * named after the parameter they fill. A move that would change what runs, or one with no good name, is listed on the
+ * error output instead. Lines "<file>:<line> <name>" of a --list file give the name an argument on that line takes.
  */
 final class HoistArguments extends RefactorTool implements TakesArguments
 {

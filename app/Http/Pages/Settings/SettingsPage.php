@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Settings\Resources\SettingResource;
+use App\Engine\Settings\Data\SettingData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -19,9 +19,9 @@ final class SettingsPage extends PageObject
     public string $title = 'Settings';
 
     /**
-     * @var list<SettingResource>
+     * @var list<SettingData>
      */
-    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingResource::class)]
+    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingData::class)]
     public array $settings;
 
     /**

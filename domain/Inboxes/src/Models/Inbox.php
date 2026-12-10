@@ -12,8 +12,8 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrolledLinesData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Events\InboxCreated;
@@ -35,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $label
  */
 #[Table('inboxes')]
-final class Inbox extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

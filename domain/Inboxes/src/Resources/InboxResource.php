@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Resources;
 
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
 
@@ -15,6 +16,7 @@ use Spatie\LaravelData\Resource;
 final class InboxResource extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $label,
     ) {}

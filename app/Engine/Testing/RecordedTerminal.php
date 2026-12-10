@@ -11,7 +11,7 @@ use PhpOption\Some;
 use PHPUnit\Framework\Assert;
 
 /**
- * One launch of a recorded program in its terminal: what is typed must match the next recorded keys in order, and
+ * One start of a recorded program in its terminal: what is typed must match the next recorded keys in order, and
  * each read gives the next recorded screen bytes until the recording ends with the program's exit. The hook calls
  * recorded after a screen are shown to the hook log when that screen is read.
  */

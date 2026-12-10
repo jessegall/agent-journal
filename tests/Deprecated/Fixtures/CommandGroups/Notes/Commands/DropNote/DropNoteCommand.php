@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Notes\Commands\DropNote;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Drops a note: it does not implement its group.

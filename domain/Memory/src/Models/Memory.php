@@ -12,11 +12,14 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
+use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Enums\MemoryStatus;
+use Domain\Memory\Events\MemoriesFaded;
+use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\Events\MemoryDeleted;
 use Domain\Memory\Events\MemoryUpdated;
@@ -38,13 +41,17 @@ use Spatie\LaravelData\Optional;
  * @property MemoryStatus $status
  */
 #[Table('memories')]
-final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Memory extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'text';
 
     private const int TEXT_MAX_LENGTH = 400;
+
+    private const int WEIGHT_LOWEST = 0;
+
+    private const int WEIGHT_HIGHEST = 9;
 
     private const string READER_STATUS = 'Status';
 
@@ -73,6 +80,7 @@ final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordRe
     {
         $label = trim($data->text);
         self::assertValidText($label);
+        self::assertValidWeight($data->weight);
 
         $memory = new self();
         $memory->actor_id = $actor->getKey();
@@ -80,7 +88,7 @@ final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordRe
         $memory->text = $label;
         $memory->weight = $data->weight;
         $memory->save();
-        $memory->raise(new MemoryCreated($memory->id, $memory->number));
+        $memory->raise(new MemoryCreated($memory->id, $memory->number, $memory->actor_id));
 
         return $memory;
     }
@@ -98,6 +106,7 @@ final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordRe
         }
 
         if (! $data->weight instanceof Optional) {
+            self::assertValidWeight($data->weight);
             $this->weight = $data->weight;
         }
 
@@ -108,6 +117,59 @@ final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordRe
 
         $this->save();
         $this->raise(new MemoryUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Gives each of the actor's memories its weight from the data and raises one event for them all.
+     *
+     * @param  list<self>  $memories
+     */
+    public static function weigh(Actor $actor, array $memories, WeighMemoriesData $data): void
+    {
+        $weighedIds = [];
+
+        foreach ($memories as $memory) {
+            $memory->assertOwnedBy($actor);
+            $weight = $data->weightOf($memory->id);
+
+            if ($weight === null) {
+                continue;
+            }
+
+            self::assertValidWeight($weight);
+            $memory->weight = $weight;
+            $memory->save();
+            $weighedIds[] = $memory->id;
+        }
+
+        $actorId = $actor->getKey();
+        new self()->raise(new MemoriesWeighed($actorId, $weighedIds));
+    }
+
+    /**
+     * Takes one weight from each active memory of the actor and fades the ones already at weight 0.
+     */
+    public static function fadeOf(Actor $actor): void
+    {
+        $actorId = $actor->getKey();
+        $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get();
+        $fadedIds = [];
+        $memoryIds = [];
+
+        foreach ($memories as $memory) {
+            $memoryIds[] = $memory->id;
+
+            if ($memory->weight <= self::WEIGHT_LOWEST) {
+                $memory->status = MemoryStatus::Faded;
+                $fadedIds[] = $memory->id;
+            } else {
+                $memory->weight--;
+            }
+
+            $memory->save();
+        }
+
+        new self()->raise(new MemoriesFaded($actorId, $memoryIds, $fadedIds));
     }
 
     public function delete(): bool
@@ -156,6 +218,26 @@ final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordRe
     }
 
     /**
+     * Refuses a weight outside 0 to 9.
+     */
+    private static function assertValidWeight(int $weight): void
+    {
+        if ($weight < self::WEIGHT_LOWEST || $weight > self::WEIGHT_HIGHEST) {
+            throw MemoryRefused::invalidWeight($weight);
+        }
+    }
+
+    /**
+     * Refuses a memory that belongs to another actor.
+     */
+    private function assertOwnedBy(Actor $actor): void
+    {
+        if ($this->actor_id !== $actor->getKey()) {
+            throw MemoryRefused::notOwned($this->number);
+        }
+    }
+
+    /**
      * Refuses a text that is empty or too long.
      */
     private static function assertValidText(string $value): void
@@ -176,5 +258,49 @@ final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordRe
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Limits the memories to those of the actor.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the memories to those still active.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where('status', MemoryStatus::Active->value);
+    }
+
+    /**
+     * Orders the memories heaviest first, then by number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function heaviestFirst(Builder $query): void
+    {
+        $query->orderByDesc('weight')->orderBy('number');
+    }
+
+    /**
+     * Limits the memories to the one with the number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withNumber(Builder $query, int $number): void
+    {
+        $query->where('number', $number);
     }
 }

@@ -22,14 +22,13 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * The one rename tool: renames every name holding a word or phrase of the map to hold its replacement, in PHP,
- * TypeScript and Vue, all in one run. Give every rename of a piece of work in one map. A dry run prints every rename it
- * would make, then the diffs; shell names are renamed by hand.
+ * The one rename tool: renames every name holding a word of the map in PHP, TypeScript and Vue, in one run; give every
+ * rename of a piece of work in one map. A dry run prints the diffs; shell names are renamed by hand.
  *
  *   php tools/refactor rename --map=answered:carried,answerMessage:recordMessage [--type=class,method]
  *       [--namespace=App\\Sessions] [--path=app] [--verb] [--apply]
  *
- * --verb renames only actions that start with the word. --type, --namespace and --path narrow the names chosen.
+ * --verb renames only actions that start with the word; --type, --namespace and --path limit the names chosen.
  */
 final class RenameNames extends RefactorTool implements TakesArguments
 {
@@ -423,7 +422,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
             }
 
             /**
-             * A case renaming the hear method of the case's Target namespace to listen, over the files of its folder.
+             * A case renaming one method of the case's Target namespace to listen, over the files of its folder.
              */
             private function receiverCase(string $folder, string $name): ToolFixtureCase
             {

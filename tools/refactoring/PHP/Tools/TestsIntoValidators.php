@@ -50,14 +50,13 @@ use UnexpectedValueException;
 
 /**
  * Turns the architecture tests that only ask a rule what it finds into the rule itself: a test that asserts the project
- * keeps a rule registers the rule's validator in the tester, and a test that asserts what a rule finds on fixture
- * files becomes a fixture case of the rule. A test class left with no test is deleted; every test it cannot convert is
- * printed on stderr as `<file>::<method><TAB><why>` and stays as it is.
+ * keeps a rule registers the validator, and a test of what a rule finds on fixture files becomes a fixture case. A test
+ * class left with no test is deleted; a test it cannot convert is printed on stderr as `<file>::<method><TAB><why>`.
  */
 final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 {
     /**
-     * The nesting of an expression or helper call the tool follows before it refuses.
+     * The nesting of an expression or support call the tool follows before it refuses.
      */
     private const int MAX_DEPTH = 12;
 
@@ -612,7 +611,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The test case's own helpers: the faults of a rule as lines, and what a rule finds once its tool ran.
+     * The test case's own support methods: the faults of a rule as lines, and what a rule finds once its tool ran.
      *
      * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
@@ -664,7 +663,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The arguments of a call written out, refusing a first-class callable such as helper(...).
+     * The arguments of a call written out, refusing a first-class callable such as method(...).
      *
      * @return list<Arg>
      */
@@ -888,7 +887,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     // ----------[ Following values through the test ]----------
 
     /**
-     * A copy of the expression that stands alone: locals, constants of the test and helpers of the test written out,
+     * A copy of the expression that stands alone: locals, constants of the test and support methods of the test written out,
      * every class named in full, and none of the test file's positions.
      *
      * @param  array<string, Node|null>  $environment
@@ -1016,7 +1015,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * What a helper of the test returns for the call's arguments, when it only binds locals and returns one value.
+     * What a support method of the test returns for the call's arguments, when it only binds locals and returns one value.
      *
      * @param  array<string, Node|null>  $environment
      */
@@ -1056,7 +1055,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The helper's parameters bound to the call's arguments, a variadic one to the list of the rest.
+     * The support method's parameters bound to the call's arguments, a variadic one to the list of the rest.
      *
      * @param  list<Expr>  $arguments
      * @return array<string, Node|null>
@@ -1488,7 +1487,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Tells which rules gained fixture cases that ArchitectureTest does not run yet, as they are not in VALIDATORS.
+     * Names which rules gained fixture cases that ArchitectureTest does not run yet, as they are not in VALIDATORS.
      */
     private function noteUnregistered(CodebaseTree $tree): void
     {
@@ -1566,7 +1565,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The test's own method and every helper of its class it calls, a few calls deep.
+     * The test's own method and every support method of its class it calls, a few calls deep.
      *
      * @return list<ClassMethod>
      */

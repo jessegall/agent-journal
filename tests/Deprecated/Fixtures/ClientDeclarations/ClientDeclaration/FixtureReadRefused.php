@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\ClientDeclaration;
 
-use App\Bus\Contracts\CommandRefusal;
+use App\Deprecated\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
 /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\EntryPointTests\Machinery\tests\Machinery;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * A machinery test naming a class that does not exist: the machinery check lists it.

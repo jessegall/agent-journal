@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\CatchNote;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Writes its own note, then yields a failing note and catches its failure.

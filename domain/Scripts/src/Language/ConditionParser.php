@@ -185,13 +185,13 @@ final class ConditionParser
      */
     private function current(): string
     {
-        return $this->tokens[$this->position] ?? '';
+        return $this->tokens[$this->position];
     }
 
     /**
-     * The tokens of the condition text.
+     * The tokens of the condition text, ending with an empty token that stands for the end of the text.
      *
-     * @return list<string>
+     * @return non-empty-list<string>
      */
     private function tokensOf(string $text): array
     {
@@ -212,6 +212,6 @@ final class ConditionParser
             throw ScriptSyntaxError::at($this->line, 'A condition holds one to 200 parts.');
         }
 
-        return $tokens;
+        return [...$tokens, ''];
     }
 }

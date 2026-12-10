@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LazyPageObjects;
 
-use App\Http\Pages\PageDataResolver;
+use App\Deprecated\Http\Pages\PageDataResolver;
 
 
 /**

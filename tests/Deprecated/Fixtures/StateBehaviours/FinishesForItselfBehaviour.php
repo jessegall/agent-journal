@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\StateBehaviours;
 
 use App\Agents\Inputs\StopRequested;
-use App\States\Behaviors\Behaviour;
-use App\States\Contracts\Work\FinishingState;
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Behaviors\Behaviour;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 
 final class FinishesForItselfBehaviour extends Behaviour
 {

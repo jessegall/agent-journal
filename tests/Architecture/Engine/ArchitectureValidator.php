@@ -92,7 +92,7 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
     abstract public function tests(): ArchitectureValidatorTestCase;
 
     /**
-     * The refactor tool that fixes what the rule finds, none when a person fixes it; ArchitectureTest runs it on each
+     * The refactor tool that fixes what the rule finds, none when a user fixes it; ArchitectureTest runs it on each
      * fixture case that says what the rule still finds after it.
      */
     public function fixingTool(): RefactorTool|null

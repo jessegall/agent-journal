@@ -506,7 +506,7 @@ final class ModelSections
      * Why a constructor or a mutation reads for itself: it ends a query with a read such as max or first, which a find or
      * resolve method of Queries does in one named place.
      */
-    private static function endedQueryFaultOf(ClassMethod $method, string|null $section): string|null
+    private static function endedQueryFaultOf(ClassMethod $method, string|null $section = null): string|null
     {
         if (! in_array($section, ['Constructors', 'Mutations'], true)) {
             return null;
@@ -548,7 +548,7 @@ final class ModelSections
         $constructorCount = count(self::constructorsOf($source, $class)) + self::inheritedConstructorCount($class);
         $model = $class->name?->toString() ?? '';
 
-        $validation = function (ClassMethod $method, string|null $section) use ($constructorCount, $model, $source): string|null {
+        $validation = function (ClassMethod $method, string|null $section = null) use ($constructorCount, $model, $source): string|null {
             $name = $method->name->toString();
 
             if (self::isPreamble($method)) {

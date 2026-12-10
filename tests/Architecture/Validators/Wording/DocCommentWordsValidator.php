@@ -13,7 +13,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Doc comments in plain English: a description holds none of the words that make code sound alive, and says what the
- * code does in at most two sentences, never retelling it step by step.
+ * code does in at most two sentences, never retelling its steps.
  *
  * @extends ArchitectureValidator<array{path: string, line: int, fault: string}>
  */

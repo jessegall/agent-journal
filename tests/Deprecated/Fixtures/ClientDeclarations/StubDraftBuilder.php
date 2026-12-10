@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations;
 
-use App\Http\Pages\Data\DraftedRecordData;
+use App\Deprecated\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
-use App\Http\Navigation\Contracts\DraftBuilder;
+use App\Deprecated\Http\Navigation\Contracts\DraftBuilder;
 
 /**
  * A draft producer with three questions that drafts a title from the first answer.

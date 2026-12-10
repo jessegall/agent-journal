@@ -12,8 +12,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 /**
  * A model column cast to a plain array whose type, stated in casts()'s doc comment as "@column <name> <type>", holds
  * more than scalars or is not stated: an array shape, a nested list or a mixed value. Such a column is cast to a Data
- * class, or DataCollection::class.':'.ItemData::class for a list of them, so the model hands back typed objects; a list
- * or map of scalars keeps its array cast. Each fault is "line<TAB>column <name> ...".
+ * class, or DataCollection::class.':'.ItemData::class for a list of them. Each fault is "line<TAB>column <name> ...".
  *
  * @extends ArchitectureValidator<string>
  */

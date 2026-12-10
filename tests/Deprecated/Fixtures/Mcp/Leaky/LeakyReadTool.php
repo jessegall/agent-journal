@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Mcp\Leaky;
 
-use App\Mcp\Data\ToolResult;
-use App\Mcp\Models\RetainedPage;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\JournalReadTool;
+use App\Deprecated\Mcp\Data\ToolResult;
+use App\Deprecated\Mcp\Models\RetainedPage;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\JournalReadTool;
 use Laravel\Mcp\Server\Attributes\Name;
 
 /**

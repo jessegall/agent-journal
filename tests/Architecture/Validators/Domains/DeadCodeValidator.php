@@ -28,7 +28,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * What one file gives the dead code check: the types it declares, every class it names, the members it calls, the
- * public methods and functions it declares, its artisan signature, the event each listener hears, its route names,
+ * public methods and functions it declares, its artisan signature, the event each listener listens to, its route names,
  * config keys, settings and component paths. DeadCode judges them across files and reads the non-PHP files beside them.
  *
  * @extends ArchitectureValidator<array{types: list<string>, names: list<string>, members: list<string>,

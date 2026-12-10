@@ -128,7 +128,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
                 $facts[] = str_starts_with($name, 'assert') ? "asserts {$name}" : "calls {$name}";
             }
 
-            // The values a test is handed tell its cases apart: two refusals of different inputs are no overlap.
+            // The values a test is handed set its cases apart: two refusals of different inputs are no overlap.
             if ($node instanceof String_ || $node instanceof Int_ || $node instanceof Float_) {
                 $facts[] = "says {$node->value}";
             }
@@ -262,7 +262,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
      */
     /**
      * How alike two tests' facts are in order: one minus the share of edits that turn one list into the other. Two
-     * tests that do the same things in the same order score near one; sibling cases that build other values do not.
+     * tests that do the same in the same order score near one; sibling cases with other values do not.
      *
      * @param  list<string>  $first
      * @param  list<string>  $second

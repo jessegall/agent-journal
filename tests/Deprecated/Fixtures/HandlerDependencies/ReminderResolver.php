@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerDependencies;
 
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\ModelResolver;
 
 /**
  * The resolver of the reminders, which only a handler may name.

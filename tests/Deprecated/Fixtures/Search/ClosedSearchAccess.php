@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Search;
 
-use App\Search\Contracts\SearchAccess;
-use App\Search\Data\OpenAction;
-use App\Search\Data\RecordLocation;
-use App\Search\Dtos\AdmittedConstraint;
-use App\Search\Dtos\SearchReader;
-use App\Support\Reads\Data\ReadRequest;
+use App\Deprecated\Search\Contracts\SearchAccess;
+use App\Deprecated\Search\Data\OpenAction;
+use App\Deprecated\Search\Data\RecordLocation;
+use App\Deprecated\Search\Dtos\AdmittedConstraint;
+use App\Deprecated\Search\Dtos\SearchReader;
+use App\Deprecated\Support\Reads\Data\ReadRequest;
 
 /**
  * A search policy that asks agents for logs_read and opens its records only for agents.

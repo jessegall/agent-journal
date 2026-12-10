@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Contracts;
 
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Results\AfterCommit;
-use App\Bus\Contracts\TransactionResultListener;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Results\AfterCommit;
+use App\Deprecated\Bus\Contracts\TransactionResultListener;
 use Generator;
 
 /**

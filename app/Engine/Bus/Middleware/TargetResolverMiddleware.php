@@ -115,7 +115,7 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
     {
         $actor = new KeyedActor($id);
 
-        if (! $actor instanceof $type) {
+        if (! Reflector::of($type)->isInstance($actor)) {
             throw ActorRefused::notOfType($command::class, $type);
         }
 
@@ -137,11 +137,11 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
             return $targets;
         }
 
-        if (is_a($class, Actor::class, true)) {
+        if (Reflector::matchesType($class, Actor::class)) {
             return new KeyedActor((string) $value);
         }
 
-        if (is_subclass_of($class, RootModel::class)) {
+        if (Reflector::extendsType($class, RootModel::class)) {
             return $class::lockedFind((string) $value);
         }
 

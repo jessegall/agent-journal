@@ -163,17 +163,20 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
             private const string HOW_TO_FIX = 'Render the page from the controller of a page route in its owner\'s route file.';
 
             /**
-             * The one render allowed beside the page routes' controllers: JournalController::renderPage, which every one calls.
+             * The renders allowed beside the page routes' controllers: the page controller every page route calls, the setup
+             * page's own controller and the page that answers an unknown address.
              */
             private const array ALLOWED = [
-                'app/Deprecated/Http/Controllers/JournalController.php render',
+                'app/Http/Controllers/RenderPageController.php render',
+                'app/Http/Controllers/Setup/SetupPageController.php render',
+                'app/Http/Pages/NotFoundPage.php render',
             ];
 
             public function test_a_render_is_caught(): void
             {
                 $found = [];
 
-                foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, [dirname(__DIR__, 2).'/Fixtures/DeclaredPages']) as $path => $findings) {
+                foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, [dirname(__DIR__, 2).'/Deprecated/Fixtures/DeclaredPages']) as $path => $findings) {
                     foreach ($findings as $finding) {
                         $found[] = [basename($path).":{$finding['line']}", $finding['type']];
                     }

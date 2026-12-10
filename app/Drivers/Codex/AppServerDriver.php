@@ -13,7 +13,7 @@ use App\Engine\Drivers\ProgramStart;
 
 /**
  * Codex as its app server: one long-running program spoken to in JSON-RPC over its standard input and output, with a
- * thread that holds the conversation and a turn for each prompt.
+ * thread that holds the session and a turn for each prompt.
  */
 final readonly class AppServerDriver implements Driver
 {

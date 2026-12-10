@@ -15,7 +15,7 @@ enum IntegrationProvider: string
     case Github = 'github';
 
     /**
-     * The service's name as a person reads it.
+     * The service's name as a user reads it.
      */
     public function label(): string
     {

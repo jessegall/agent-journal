@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
- * A person who signs in, on Laravel's default login; signed in, they act in the journal as this actor.
+ * A user who signs in, on Laravel's default login; signed in, they act in the journal as this actor.
  *
  * @property string $id
  * @property string $name

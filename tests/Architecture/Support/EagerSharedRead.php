@@ -115,7 +115,7 @@ final readonly class EagerSharedRead
     {
         $methods = array_map($class->getMethod(...), self::EAGER_METHODS);
 
-        return array_values(array_filter($methods, fn (ClassMethod|null $method) => $method instanceof ClassMethod));
+        return array_values(array_filter($methods, fn (ClassMethod|null $method = null) => $method instanceof ClassMethod));
     }
 
     private static function isInsideClosure(Node $read, Node $scope): bool

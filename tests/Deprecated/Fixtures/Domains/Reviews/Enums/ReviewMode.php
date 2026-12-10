@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews\Enums;
 
-use App\Actors\Contracts\ChoiceLabel;
+use App\Deprecated\Actors\Contracts\ChoiceLabel;
 
 enum ReviewMode: string implements ChoiceLabel
 {

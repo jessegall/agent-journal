@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings;
 
+use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Settings\Resources\SettingResource;
 
 /**
- * The value of every declared setting: what a person gave it, or its default.
+ * The value of every declared setting: what a user gave it, or its default.
  */
 final readonly class Settings
 {
@@ -26,9 +26,25 @@ final readonly class Settings
     }
 
     /**
+     * The value of a setting that holds a number, its default when none is stored.
+     *
+     * @throws SettingRefused when the setting holds no number
+     */
+    public function numberOf(string $key): int
+    {
+        $value = $this->valueOf($key);
+
+        if (! is_int($value)) {
+            throw SettingRefused::wrongType($key, 'number');
+        }
+
+        return $value;
+    }
+
+    /**
      * Every declared setting with its value.
      *
-     * @return list<SettingResource>
+     * @return list<SettingData>
      */
     public function all(): array
     {
@@ -38,12 +54,12 @@ final readonly class Settings
     /**
      * The setting with its stored value, or its default when none is stored.
      */
-    private function resourceOf(SettingDeclaration $declaration): SettingResource
+    private function resourceOf(SettingDeclaration $declaration): SettingData
     {
         $stored = SettingValue::query()->withKey($declaration->key)->first();
         $value = $stored === null ? $declaration->default : $stored->value;
 
-        return new SettingResource(
+        return new SettingData(
             $declaration->key,
             $declaration->label,
             $declaration->type,

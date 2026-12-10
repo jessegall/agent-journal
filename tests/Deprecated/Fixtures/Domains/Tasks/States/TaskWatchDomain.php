@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States;
 
-use App\Bus\Contracts\CommandProvider;
-use App\Domains\Concerns\HasStates;
-use App\Domains\Domain;
-use App\Records\Contracts\StateProvider;
+use App\Deprecated\Bus\Contracts\CommandProvider;
+use App\Deprecated\Domains\Concerns\HasStates;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Records\Contracts\StateProvider;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskCancelledCommand;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskFinished\RecordTaskFinishedCommand;

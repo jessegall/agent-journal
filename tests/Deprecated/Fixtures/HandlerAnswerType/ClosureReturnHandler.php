@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 
 /**
  * A closure inside handle returns its own value, which the handler maps to its declared result.

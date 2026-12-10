@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\SettingDeclaration;
 
-use App\Settings\Contracts\SettingsDefinition;
-use App\Settings\Declarations\SettingGroup;
-use App\Settings\Declarations\StringSetting;
+use App\Deprecated\Settings\Contracts\SettingsDefinition;
+use App\Deprecated\Settings\Declarations\SettingGroup;
+use App\Deprecated\Settings\Declarations\StringSetting;
 
 /**
  * A fixture definition that counts how often it is built.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Events\Tasks;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClosed;
 
 final class TasksDomain extends Domain

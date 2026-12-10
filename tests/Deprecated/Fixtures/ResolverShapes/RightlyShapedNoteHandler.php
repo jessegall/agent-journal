@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverShapes;
 
-use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Deprecated\Support\Resolver\Attributes\Resolve;
+use App\Deprecated\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Illuminate\Support\Collection;

@@ -27,7 +27,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Moves the constant values a model's static create() gives a new row (an empty text, a number, a switch, an empty list,
- * an enum case) into the model's own $attributes, leaving a model that already declares them for a person; run as
+ * an enum case) into the model's own $attributes, leaving a model that already declares them for a user; run as
  * php tools/refactor model-attribute-defaults --in=domain/Tasks [--apply].
  */
 final class ModelAttributeDefaults extends RefactorTool

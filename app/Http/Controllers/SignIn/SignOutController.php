@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 
 /**
- * Signs the person out and ends their session.
+ * Signs the user out and ends their session.
  */
 final readonly class SignOutController
 {

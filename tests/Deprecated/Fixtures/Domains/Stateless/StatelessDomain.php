@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Stateless;
 
-use App\Domains\Concerns\HasStates;
-use App\Domains\Domain;
+use App\Deprecated\Domains\Concerns\HasStates;
+use App\Deprecated\Domains\Domain;
 
 /**
  * A fixture domain that uses the states trait without declaring states.

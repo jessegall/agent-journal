@@ -8,7 +8,7 @@ use Tests\Deprecated\Support\ScanCache\FileScan;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * The names a shell script declares, read from its text: a function names an action, a variable a thing.
+ * The names a shell script declares, read from its text: a function names an action, a variable a value.
  *
  * @implements FileScan<DeclaredName>
  */

@@ -52,7 +52,7 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * A new signed-in person, acting from now on.
+     * A new signed-in user, acting from now on.
      */
     protected function actor(): Actor
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\SystemNote;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 
 final class SystemNoteHandler implements CommandHandler
 {

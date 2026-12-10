@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\DoubleRequiring;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\Tasks\TasksDomain;
 
 final class DoubleRequiringDomain extends Domain

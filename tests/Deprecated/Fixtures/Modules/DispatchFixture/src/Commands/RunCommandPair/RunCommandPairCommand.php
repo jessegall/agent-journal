@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Deals two cards, a deal fact after each draw, and fails after the second when asked to; it returns the cards.

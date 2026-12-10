@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Architecture\WireArrays;
 
-use App\Mcp\Data\ToolResult;
+use App\Deprecated\Mcp\Data\ToolResult;
 use Illuminate\Http\JsonResponse;
 use Spatie\LaravelData\Data;
 

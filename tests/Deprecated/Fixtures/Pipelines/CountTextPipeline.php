@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Pipelines;
 
-use App\Bus\Contracts\PipelineDefinition;
+use App\Deprecated\Bus\Contracts\PipelineDefinition;
 
 /**
  * A fixture pipeline of every pipe form: the context passed on, an empty text answered without the rest, then counted.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair;
 
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\AfterCommit;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Events\DispatchResultProduced;

@@ -25,7 +25,7 @@ final class CreateMemoryTool extends CommandTool
     {
         return [
             'text' => $schema->string()->description('What to keep, in one or two plain sentences.')->required(),
-            'weight' => $schema->integer()->description('How long it lasts, from 1 to 9.')->required(),
+            'weight' => $schema->integer()->description('How long it lasts, from 0 to 9.')->required(),
         ];
     }
 

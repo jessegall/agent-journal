@@ -49,10 +49,18 @@ final class RecordToolFixtures extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
+     * The run records every registered tool's fixtures, so only where a copy is kept is proven here.
      */
     public static function tests(): RefactorToolTestCase
     {
-        return new class extends RefactorToolTestCase {};
+        return new class extends RefactorToolTestCase
+        {
+            public function test_a_recorded_copy_lies_in_the_after_folder_beside_its_input(): void
+            {
+                $recorded = ToolFixtureCase::afterPathOf('/project/tests/Fixtures/RefactorTools/Tool/Input.php');
+
+                $this->assertSame('/project/tests/Fixtures/RefactorTools/Tool/after/Input.php', $recorded);
+            }
+        };
     }
 }

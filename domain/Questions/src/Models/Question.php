@@ -13,8 +13,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
@@ -42,7 +42,7 @@ use Spatie\LaravelData\Optional;
  * @property QuestionStatus $status
  */
 #[Table('questions')]
-final class Question extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Question extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

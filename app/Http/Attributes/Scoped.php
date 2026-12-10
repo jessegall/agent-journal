@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Engine\Reflection\Reflector;
 use App\Http\Pages\Contracts\ScopeValue;
 use Attribute;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +30,7 @@ final readonly class Scoped
      */
     public function applyTo(Builder $query, Request $request): void
     {
-        if (! $query->getModel() instanceof $this->model) {
+        if (! Reflector::of($this->model)->isInstance($query->getModel())) {
             return;
         }
 

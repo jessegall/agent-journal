@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Loose;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * @extends Command<mixed>

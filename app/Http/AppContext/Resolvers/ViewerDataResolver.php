@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Contracts\Auth\Guard;
 
 /**
- * The signed-in person who views the page.
+ * The signed-in user who views the page.
  *
  * @implements PageResolver<ViewerData>
  */

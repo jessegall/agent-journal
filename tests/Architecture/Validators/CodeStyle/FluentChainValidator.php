@@ -15,8 +15,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 /**
  * A public method of a fluent class that hands back another fluent class switches the chain's subject, and a verb
  * naming an inner subject flattens it. A fluent class, neither a model nor a readonly value, declares a public method
- * returning itself; a getter that ends a chain is named for what it gives back. A file keeps each fluent class it
- * declares with its public methods; faultsOf judges them together.
+ * returning itself; a getter that ends a chain is named for what it gives back.
  *
  * @extends ArchitectureValidator<array{class: string, short: string, methods: list<array{name: string,
  *     returned: string|null, isGetter: bool}>}>

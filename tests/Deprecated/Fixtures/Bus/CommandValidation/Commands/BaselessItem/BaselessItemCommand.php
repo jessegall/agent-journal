@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\BaselessItem;
 
-use App\Actors\ActorReference;
-use App\Bus\Contracts\Command;
-use App\Bus\Exceptions\CommandDispatcherMissing;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\Bus\Exceptions\CommandDispatcherMissing;
 
 /**
  * A final readonly command that implements the interface itself instead of extending the base command.

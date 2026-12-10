@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\LivePageProps;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Enums\PageData;
+use App\Deprecated\Http\Enums\PageData;
 use App\Http\Pages\PageObject;
 use Inertia\LiveProp;
 

@@ -13,7 +13,7 @@ use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 
 /**
- * What a test hears from a running program.
+ * What a test receives from a running program.
  */
 final class RecordedEvents implements DriverEvents
 {

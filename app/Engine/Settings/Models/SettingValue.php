@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The value a person gave a setting: the engine's own root.
+ * The value a user gave a setting: the engine's own root.
  *
  * @property string $id
  * @property string $key
@@ -56,7 +56,7 @@ final class SettingValue extends RootModel
         $typed = $declaration->type->valueFrom($value);
         self::assertTypeOf($declaration, $typed);
 
-        $stored = self::query()->withKey($declaration->key)->first() ?? new self();
+        $stored = self::query()->withKey($declaration->key)->firstOrNew();
         $stored->key = $declaration->key;
         $stored->value = $typed;
         $stored->save();

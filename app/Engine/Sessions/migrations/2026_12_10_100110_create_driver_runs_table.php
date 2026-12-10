@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One launch of an actor's program: the record it works for and the hash of the token its hooks call with.
+ * One start of an actor's program: the record it works for and the hash of the token its hooks call with.
  */
 return new class extends Migration
 {

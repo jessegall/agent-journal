@@ -578,7 +578,7 @@ final class NameGrammar
             substr($word, 0, -3),
             preg_replace('/ied$/', 'y', $word),
         ];
-        $isRegular = str_ends_with($word, 'ed') && array_any($stems, fn (string|null $stem) => $stem !== null && $stem !== '' && isset($verbs[$stem]));
+        $isRegular = str_ends_with($word, 'ed') && array_any($stems, fn (string|null $stem = null) => $stem !== null && $stem !== '' && isset($verbs[$stem]));
 
         return $isRegular || in_array($word, self::IRREGULAR_PARTICIPLES, true);
     }

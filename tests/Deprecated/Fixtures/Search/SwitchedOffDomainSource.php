@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Search;
 
-use App\Domains\Contracts\DomainAvailability;
+use App\Deprecated\Domains\Contracts\DomainAvailability;
 
 /**
  * Domain availability where every owner runs except the ones switched off.

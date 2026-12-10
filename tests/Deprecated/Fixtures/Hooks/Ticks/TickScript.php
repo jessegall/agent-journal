@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Ticks;
 
-use App\States\Engine\Ticks\TickContext;
-use App\States\Engine\Support\Ticks\TickCommandList;
+use App\Deprecated\States\Engine\Ticks\TickContext;
+use App\Deprecated\States\Engine\Support\Ticks\TickCommandList;
 use Closure;
 
 /**

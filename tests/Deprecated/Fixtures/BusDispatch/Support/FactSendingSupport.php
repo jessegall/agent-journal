@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\BusDispatch\Support;
 
-use App\Bus\Results\ResultFrameFactory;
+use App\Deprecated\Bus\Results\ResultFrameFactory;
 use stdClass;
 
 /**

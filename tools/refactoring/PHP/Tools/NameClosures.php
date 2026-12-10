@@ -32,9 +32,7 @@ use Tools\Refactoring\PHP\Support\TreeTypes;
 /**
  * Fixes what NestedClosuresTest finds: moves what it flags into a private method named by hand. A closure that holds
  * another closure becomes the method, and a loop given a closure as one side of a condition becomes a method that
- * answers it. The types it needs are told from the tree alone; a place the tree cannot type is named on the error
- * output and left alone. Given as lines `<file>:<line> <name>` of a --list file; a line without a name is shown with
- * the method it sits in and its text, to choose the name from.
+ * answers it. A place the tree cannot type is listed on stderr. Given as lines `<file>:<line> <name>` of a --list file.
  */
 final class NameClosures extends RefactorTool implements TakesArguments
 {
@@ -269,7 +267,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Moves the place into a private method and puts a call in its place, when the tree tells all the types it needs.
+     * Moves the place into a private method and puts a call in its place, when the tree gives all the types it needs.
      *
      * @param  array<string, mixed>  $site
      */
@@ -326,7 +324,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The return type a closure declares, or the one the tree tells; a native type, its doc type and its classes.
+     * The return type a closure declares, or the one the tree gives; a native type, its doc type and its classes.
      *
      * @return array{Node, string|null, list<string>}
      */
@@ -448,8 +446,8 @@ final class NameClosures extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The types of the variables the place takes by position, and its value's last, told from the tree alone: a
-     * closure's value is its return type. A position the tree cannot tell is left out.
+     * The types of the variables the place takes by position, and its value's last, given by the tree alone: a
+     * closure's value is its return type. A position the tree cannot type is left out.
      *
      * @param  array<string, mixed>  $site
      * @return array<int, string>

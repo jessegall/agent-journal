@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StringValueWraps;
 
-use App\Support\Values\Concerns\SerializesAsText;
-use App\Support\Values\Contracts\StringValue;
+use App\Deprecated\Support\Values\Concerns\SerializesAsText;
+use App\Deprecated\Support\Values\Contracts\StringValue;
 
 /**
  * The key of a note: the string value the wrap fixture reads.

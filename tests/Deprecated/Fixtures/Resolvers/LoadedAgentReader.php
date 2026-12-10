@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 
 /**
  * A class that reads its agent under a lock with the agent's restarts loaded in the same read.

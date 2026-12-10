@@ -10,7 +10,7 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use PhpOption\Some;
 
 /**
- * A Codex conversation held across `codex exec` calls, which print their thread, messages and the turn's end as JSON
+ * A Codex session held across `codex exec` calls, which print their thread, messages and the turn's end as JSON
  * lines; the thread is Codex's own, learnt from the first call.
  */
 final class ExecRun extends OneShotRun

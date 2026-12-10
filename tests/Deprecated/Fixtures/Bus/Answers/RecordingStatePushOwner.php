@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Answers;
 
-use App\Bus\Contracts\StatePushOwner;
-use App\States\AgentState;
-use App\States\Data\StackTarget;
+use App\Deprecated\Bus\Contracts\StatePushOwner;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Data\StackTarget;
 
 /**
  * The stack push owner of a unit test: it keeps each prepared state in order and counts the saves asked of it.

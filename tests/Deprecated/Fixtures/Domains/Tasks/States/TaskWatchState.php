@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States;
 
-use App\States\Contracts\Work\SubjectState;
-use App\States\AgentState;
-use App\States\Attributes\StateType;
-use App\States\Contracts\Work\DurableState;
-use App\States\Decisions\ContextLine;
-use App\States\References\SubjectReference;
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Contracts\Work\SubjectState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Attributes\StateType;
+use App\Deprecated\States\Contracts\Work\DurableState;
+use App\Deprecated\States\Decisions\ContextLine;
+use App\Deprecated\States\References\SubjectReference;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskCancelledCommand;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskFinished\RecordTaskFinishedCommand;
-use Tests\Support\TestText;
+use Tests\Deprecated\Support\TestText;
 
 /**
  * A fixture watcher whose context identifies the frame reacting to a Tasks fact.

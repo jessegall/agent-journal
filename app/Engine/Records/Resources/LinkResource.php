@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Resources;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 
 /**
@@ -12,6 +13,7 @@ use Spatie\LaravelData\Resource;
 final class LinkResource extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $source,
         public readonly string $target,

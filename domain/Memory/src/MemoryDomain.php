@@ -8,14 +8,21 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryHandler;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryHandler;
+use Domain\Memory\Commands\FadeMemories\FadeMemoriesHandler;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryHandler;
+use Domain\Memory\Commands\WeighMemories\WeighMemoriesHandler;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
+use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\States\MemoryRootState;
 
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
@@ -26,7 +33,7 @@ final readonly class MemoryDomain implements Domain
 
     public function requires(): array
     {
-        return [];
+        return [ActorsDomain::class];
     }
 
     public function handlers(): array
@@ -35,6 +42,8 @@ final readonly class MemoryDomain implements Domain
             CreateMemoryHandler::class,
             UpdateMemoryHandler::class,
             DeleteMemoryHandler::class,
+            WeighMemoriesHandler::class,
+            FadeMemoriesHandler::class,
         ];
     }
 
@@ -44,6 +53,7 @@ final readonly class MemoryDomain implements Domain
             CreateMemoryTool::class,
             UpdateMemoryTool::class,
             DeleteMemoryTool::class,
+            WeighMemoriesTool::class,
         ];
     }
 
@@ -74,12 +84,15 @@ final readonly class MemoryDomain implements Domain
 
     public function settings(): array
     {
-        return [];
+        return [
+            new SettingDeclaration(MemoryRootState::INJECTED_LIMIT, 'Memories shown to an agent at a session start', SettingType::Number, 20),
+            new SettingDeclaration(MemoryRootState::WORK_BEFORE_REQUIRED, 'Tool uses before an agent must make or weigh a memory', SettingType::Number, 10),
+        ];
     }
 
     public function states(): array
     {
-        return [];
+        return [MemoryRootState::class];
     }
 
     /**

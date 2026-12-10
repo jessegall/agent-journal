@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\FalseSkills;
 
-use App\Skills\Contracts\SkillProvider;
-use App\Domains\Domain;
+use App\Deprecated\Skills\Contracts\SkillProvider;
+use App\Deprecated\Domains\Domain;
 
 /**
  * A fixture domain that declares a class of its own that is no skill.

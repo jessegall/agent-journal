@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\OptionalChain\OptionalChainMiddle;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\OptionalChain\OptionalChainEnd\OptionalChainEndDomain;
 
 final class OptionalChainMiddleDomain extends Domain

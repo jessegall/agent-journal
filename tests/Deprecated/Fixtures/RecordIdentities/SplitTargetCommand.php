@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RecordIdentities;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * A command that names its target by a key and an ID instead of one typed identity.

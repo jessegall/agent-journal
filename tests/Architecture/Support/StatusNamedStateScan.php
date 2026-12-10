@@ -76,7 +76,7 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
 
             private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
 
-            private const string FIXTURE_FOLDER = 'Fixtures/Architecture/Statuses';
+            private const string FIXTURE_FOLDER = 'Deprecated/Fixtures/Architecture/Statuses';
 
             private const string HOW_TO_FIX = 'Name the value status, with every reader.';
 

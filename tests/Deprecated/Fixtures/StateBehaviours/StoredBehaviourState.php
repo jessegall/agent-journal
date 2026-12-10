@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StateBehaviours;
 
-use App\States\AgentState;
+use App\Deprecated\States\AgentState;
 
 final class StoredBehaviourState extends AgentState
 {

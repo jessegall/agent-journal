@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\Contracts\Work\InstructingState;
-use App\States\Contracts\Work\WaitingState;
-use App\States\Contracts\Work\SubjectState;
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
-use App\States\Contracts\Work\UniqueSubjectState;
-use App\States\References\SubjectReference;
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Contracts\Work\InstructingState;
+use App\Deprecated\States\Contracts\Work\WaitingState;
+use App\Deprecated\States\Contracts\Work\SubjectState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\Work\UniqueSubjectState;
+use App\Deprecated\States\References\SubjectReference;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Support\Data\RecordIdentity;
 use App\Agents\Dtos\AgentText;
-use Tests\Support\TestText;
+use Tests\Deprecated\Support\TestText;
 
 /**
  * A pretend task state for hook tests: it works on one task of the in-memory tasks and is finished once that task is

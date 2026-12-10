@@ -16,7 +16,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 
 /**
- * The types the tree itself tells: of a value from its literal, its declared types and the class around it, with no
+ * The types the tree itself gives: of a value from its literal, its declared types and the class around it, with no
  * program asked.
  */
 final class TreeTypes

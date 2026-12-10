@@ -12,8 +12,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
@@ -39,7 +39,7 @@ use Spatie\LaravelData\Optional;
  * @property DocumentStatus $status
  */
 #[Table('documents')]
-final class Document extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Document extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

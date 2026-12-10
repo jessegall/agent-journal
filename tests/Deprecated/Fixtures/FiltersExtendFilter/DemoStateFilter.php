@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\FiltersExtendFilter;
 
-use App\Http\Pages\ListPage\Contracts\Filter;
+use App\Deprecated\Http\Pages\ListPage\Contracts\Filter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 

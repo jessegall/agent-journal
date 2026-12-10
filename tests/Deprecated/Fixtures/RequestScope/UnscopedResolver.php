@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RequestScope;
 
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 
 
 /**

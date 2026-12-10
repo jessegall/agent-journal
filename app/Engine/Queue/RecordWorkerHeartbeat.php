@@ -17,7 +17,7 @@ final readonly class RecordWorkerHeartbeat
     public function __construct(
         private Filesystem $files,
         #[Config('journal.worker_heartbeat')]
-        private string|null $heartbeat,
+        private string|null $heartbeat = null,
     ) {}
 
     /**

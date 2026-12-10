@@ -15,10 +15,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * Every method of the rebuilt code says in a line of its doc comment what it does or gives back: the engine, the app's
- * pages, tools and drivers, and each rebuilt domain. A test method and a constructor need none, a method that
- * overrides or implements a described one inherits its description, and one that implements a vendor's method needs
- * only a doc comment, its tags enough. Each finding is "path:line<TAB>Class::method<TAB>what it needs".
+ * Every method of the rebuilt code says in a line of its doc comment what it does or gives back. A test method and a
+ * constructor need none, a method that implements a described one inherits its description, and one that implements a
+ * vendor's method needs only a doc comment. Each finding is "path:line<TAB>Class::method<TAB>what it needs".
  *
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
  * @phpstan-type Undescribed array{fact: 'undescribed', path: string, line: int, method: string}

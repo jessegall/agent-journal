@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 use Generator;
 
 #[Atomic]

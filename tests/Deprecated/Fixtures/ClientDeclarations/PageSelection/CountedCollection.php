@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\PageSelection;
 
-use App\Records\Contracts\CountQuery;
+use App\Deprecated\Records\Contracts\CountQuery;
 
 final readonly class CountedCollection implements CountQuery
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DataForms;
 
-use App\Bus\Support\Validation\ValidationOnRead;
+use App\Deprecated\Bus\Support\Validation\ValidationOnRead;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Dto;

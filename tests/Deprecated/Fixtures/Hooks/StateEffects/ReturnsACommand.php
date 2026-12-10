@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Agents\Inputs\StopRequested;
-use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Records\Dtos\RecordPair;
-use App\States\AgentState;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Deprecated\Records\Dtos\RecordPair;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\Support\Data\RecordIdentity;
 
 /**
  * A state that only constructs and returns a command for its caller to run, which the state effects check allows.

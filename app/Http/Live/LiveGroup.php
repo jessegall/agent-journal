@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Live;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Reflection\Reflector;
 
 /**
  * The name a live prop and a broadcast share for an event group: the group interface's short name, such as InboxEvent.
@@ -30,9 +31,9 @@ final readonly class LiveGroup
     {
         $names = [];
 
-        foreach (class_implements($event) as $interface) {
-            if (in_array(BusMessage::class, class_implements($interface), true) && $interface !== BusMessage::class) {
-                $names[] = self::nameOf($interface);
+        foreach (Reflector::of($event)->interfaces() as $interface) {
+            if ($interface->implements(BusMessage::class) && $interface->name() !== BusMessage::class) {
+                $names[] = self::nameOf($interface->name());
             }
         }
 

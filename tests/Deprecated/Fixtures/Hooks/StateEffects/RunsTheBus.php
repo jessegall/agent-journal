@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Agents\Inputs\StopRequested;
-use App\Bus\Contracts\CommandBus as Runner;
-use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Records\Dtos\RecordPair;
-use App\States\AgentState;
-use App\States\Decisions\StateReplyDecision;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Bus\Contracts\CommandBus as Runner;
+use App\Deprecated\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Deprecated\Records\Dtos\RecordPair;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Decisions\StateReplyDecision;
+use App\Deprecated\Support\Data\RecordIdentity;
 
 /**
  * A state that runs a command itself through an aliased import, which the state effects check refuses.

@@ -58,7 +58,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * Every folder of the app but its deprecated code, which no longer loads.
+     * Every folder of the app but the one holding code marked `@deprecated`, which no longer loads.
      *
      * @return list<string>
      */

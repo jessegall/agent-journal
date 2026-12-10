@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Fixtures\PureValidators;
 
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use ReflectionClass;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 use function preg_match as matches;
 

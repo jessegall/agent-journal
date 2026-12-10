@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\QueueNotes;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Writes its own note now and queues one note for each text, the last failing after its write when asked.

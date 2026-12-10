@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Counting\States;
 
-use App\States\Contracts\Work\SubjectState;
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
-use App\States\Attributes\StateType;
-use App\States\References\SubjectReference;
-use App\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Contracts\Work\SubjectState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Attributes\StateType;
+use App\Deprecated\States\References\SubjectReference;
+use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
-use Tests\Support\TestText;
+use Tests\Deprecated\Support\TestText;
 
 /**
  * A test state that counts the facts of its subject it receives, keeps the agent from stopping until it received as many as

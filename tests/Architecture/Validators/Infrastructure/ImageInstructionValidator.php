@@ -11,9 +11,8 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * No image holds an agent's instructions or skills, and only a driver's own image holds configuration, copied from its
- * own folder under .docker/drivers: every other image holds programs and packages only. Each fault is a location
- * "path:line:text" under its rule: "buildkit" for an agent image step only BuildKit runs, "instruction" for a copied
- * instruction or skill and "configuration" for a copied configuration file.
+ * own folder under .docker/drivers. Each fault is "path:line:text" under its rule: "buildkit", "instruction" or
+ * "configuration".
  *
  * @extends ArchitectureValidator<array{rule: string, location: string}>
  */

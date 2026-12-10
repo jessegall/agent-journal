@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StackPersistence;
 
-use App\States\Concerns\ResolvesTargetStacks;
+use App\Deprecated\States\Concerns\ResolvesTargetStacks;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Support\Storage\FrameRecordList;
-use App\Support\Ticks\TickingTypeList;
-use App\States\Data\StackTarget;
+use App\Deprecated\Support\Storage\FrameRecordList;
+use App\Deprecated\Support\Ticks\TickingTypeList;
+use App\Deprecated\States\Data\StackTarget;
 
 /**
  * A new action that saves a stack's frames itself, around the shared path, which the stack persistence check refuses.

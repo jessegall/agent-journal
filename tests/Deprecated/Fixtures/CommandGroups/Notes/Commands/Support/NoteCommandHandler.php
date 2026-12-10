@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Notes\Commands\Support;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 
 /**
  * The base every handler of the notes subject extends.

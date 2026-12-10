@@ -153,11 +153,11 @@ final readonly class StateTypes
      */
     private static function isOfType(Actor $actor, string $type): bool
     {
-        if ($actor instanceof $type) {
+        if (Reflector::of($type)->isInstance($actor)) {
             return true;
         }
 
-        return is_subclass_of($type, Model::class) && $type::query()->find($actor->getKey()) !== null;
+        return Reflector::extendsType($type, Model::class) && $type::query()->find($actor->getKey()) !== null;
     }
 
     /**
@@ -165,7 +165,13 @@ final readonly class StateTypes
      */
     private static function handles(string $class, string $event): bool
     {
-        return array_any(self::eventsOf($class), static fn (string $handled): bool => is_a($event, $handled, true));
+        foreach (self::eventsOf($class) as $handled) {
+            if (Reflector::matchesType($event, $handled)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

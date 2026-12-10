@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * An actor's conversation with one provider program, stored so the next message resumes it.
+ * An actor's session with one provider program, stored so the next message resumes it.
  *
  * @property string $id
  * @property string $actor_id
@@ -36,7 +36,7 @@ final class AgentSession extends RootModel
      */
     public static function record(Actor $actor, string $driver, string $providerSessionId): self
     {
-        $session = self::query()->forActor($actor)->onDriver($driver)->first() ?? new self();
+        $session = self::query()->forActor($actor)->onDriver($driver)->firstOrNew();
         $session->actor_id = $actor->getKey();
         $session->driver = $driver;
         $session->provider_session_id = $providerSessionId;

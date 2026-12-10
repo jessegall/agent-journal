@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DriverChecks;
 
-use App\Drivers\Claude\ClaudeDriver;
-use App\Drivers\Contracts\AgentDriver;
+use App\Deprecated\Drivers\Claude\ClaudeDriver;
+use App\Deprecated\Drivers\Contracts\AgentDriver;
 
 /**
  * Code that asks which driver it runs on, by its label, its key and its class, beside code that only matches two

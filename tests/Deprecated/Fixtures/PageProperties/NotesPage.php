@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PageProperties;
 
-use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\PagePropertySet;
+use App\Deprecated\Http\ChildPages\ChildPageRegistry;
+use App\Deprecated\Http\PagePropertySet;
 use App\Http\Pages\PageObject;
 use Spatie\LaravelData\Attributes\Hidden;
 

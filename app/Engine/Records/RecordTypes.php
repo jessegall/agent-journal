@@ -6,6 +6,7 @@ namespace App\Engine\Records;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
@@ -31,7 +32,7 @@ final readonly class RecordTypes
     {
         $class = Relation::getMorphedModel($type);
 
-        if ($class === null || ! is_a($class, RootModel::class, true)) {
+        if ($class === null || ! Reflector::matchesType($class, RootModel::class)) {
             throw RecordTypeUnknown::for($type);
         }
 

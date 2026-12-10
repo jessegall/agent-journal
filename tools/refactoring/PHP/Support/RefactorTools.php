@@ -10,11 +10,9 @@ use Tools\Refactoring\PHP\Tools\AddCallArguments;
 use Tools\Refactoring\PHP\Tools\AddDocTag;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
-use Tools\Refactoring\PHP\Tools\CommandParameters;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBases;
 use Tools\Refactoring\PHP\Tools\DirectFileSites;
-use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
@@ -29,7 +27,6 @@ use Tools\Refactoring\PHP\Tools\NameIfConditions;
 use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
-use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveDocTag;
@@ -41,10 +38,8 @@ use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ReplaceEnumCases;
 use Tools\Refactoring\PHP\Tools\ReplacePath;
-use Tools\Refactoring\PHP\Tools\ResolverMethods;
 use Tools\Refactoring\PHP\Tools\ResourcesFromModels;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
-use Tools\Refactoring\PHP\Tools\ScopedToNarrowings;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
@@ -89,9 +84,7 @@ final class RefactorTools
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => ReplaceEnumCases::class,
         'inverse-relations' => InverseRelations::class,
-        'scoped-to-narrowings' => ScopedToNarrowings::class,
         'add-call-arguments' => AddCallArguments::class,
-        'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,
         'move-frontend' => MoveFrontend::class,
@@ -104,11 +97,8 @@ final class RefactorTools
         'hoist-arguments' => HoistArguments::class,
         'remove-dead-classes' => RemoveDeadClasses::class,
         'merge-commands' => MergeCommands::class,
-        'extract-change-commands' => ExtractChangeCommands::class,
         'data-bases' => DataBases::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
-        'command-parameters' => CommandParameters::class,
-        'resolver-methods' => ResolverMethods::class,
         'model-answers-to-accessors' => ModelAnswersToAccessors::class,
         'variadic-ids' => VariadicIds::class,
     ];

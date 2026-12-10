@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeDelivery;
 
-use App\Http\Pages\ListPage\Data\ListPagePagerData;
+use App\Deprecated\Http\Pages\ListPage\Data\ListPagePagerData;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class NativePager

@@ -21,8 +21,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 /**
  * Judges the container bindings the code states: no interface names its implementation with #[Bind], a #[Bind] target
  * and a provider's binding implement what they are bound to and belong to its owner, and no singleton keeps a
- * per-request service alive. A closure binding is not judged. Each file keeps its namespace and its bindings; the
- * owners come from the running application, so the test passes them to judge().
+ * per-request service alive. A closure binding is not judged; the owners come from the running application.
  *
  * @extends ArchitectureValidator<array{namespace: string, definitions: list<BindingDefinition>}>
  */

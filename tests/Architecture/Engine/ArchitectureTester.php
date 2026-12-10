@@ -17,7 +17,6 @@ use Tests\Architecture\Support\ClosedHookPointScan;
 use Tests\Architecture\Support\CodeReadScan;
 use Tests\Architecture\Support\CollectionArrayScan;
 use Tests\Architecture\Support\CommandIdScan;
-use Tests\Architecture\Support\CommandParameterOrder;
 use Tests\Architecture\Support\CommandTestRequestScan;
 use Tests\Architecture\Support\ComparedValueScan;
 use Tests\Architecture\Support\ConfigKeyScan;
@@ -37,19 +36,14 @@ use Tests\Architecture\Support\ForwardingConstantScan;
 use Tests\Architecture\Support\ForwardingPipeScan;
 use Tests\Architecture\Support\FrontendGlobScan;
 use Tests\Architecture\Support\FrontendImportScan;
-use Tests\Architecture\Support\HandBuiltRequestValueScan;
 use Tests\Architecture\Support\HandlerStepSpacing;
 use Tests\Architecture\Support\HookMethodNameScan;
-use Tests\Architecture\Support\HookReplyScan;
 use Tests\Architecture\Support\HttpContainerAccessScan;
-use Tests\Architecture\Support\HttpOnlyServiceScan;
 use Tests\Architecture\Support\HttpRequestScan;
-use Tests\Architecture\Support\HttpServiceQueryScan;
 use Tests\Architecture\Support\ImportedNameScan;
 use Tests\Architecture\Support\InboxOwnershipScan;
 use Tests\Architecture\Support\InertiaHeaderScan;
 use Tests\Architecture\Support\InlineArgumentScan;
-use Tests\Architecture\Support\InterfaceOptionScan;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Architecture\Support\JournalCallScan;
 use Tests\Architecture\Support\JsonDecodeScan;
@@ -60,7 +54,6 @@ use Tests\Architecture\Support\MappedCollectionScan;
 use Tests\Architecture\Support\MethodEffectScan;
 use Tests\Architecture\Support\ModelCreateThenReadScan;
 use Tests\Architecture\Support\ModelFieldScan;
-use Tests\Architecture\Support\ModelQueryOwnershipScan;
 use Tests\Architecture\Support\ModelResourceScan;
 use Tests\Architecture\Support\ModelWriteScan;
 use Tests\Architecture\Support\MorphKeyScan;
@@ -82,7 +75,6 @@ use Tests\Architecture\Support\PageComponentScan;
 use Tests\Architecture\Support\PageDataResolverNameScan;
 use Tests\Architecture\Support\PageDeclarationScan;
 use Tests\Architecture\Support\PageReadScan;
-use Tests\Architecture\Support\PageRendersByHand;
 use Tests\Architecture\Support\ParameterCommentScan;
 use Tests\Architecture\Support\ParserMakingScan;
 use Tests\Architecture\Support\PipelineUseScan;
@@ -94,20 +86,14 @@ use Tests\Architecture\Support\RawNavigationScan;
 use Tests\Architecture\Support\RawRecordAccess;
 use Tests\Architecture\Support\RawReflectionScan;
 use Tests\Architecture\Support\RawSqlScan;
-use Tests\Architecture\Support\ReadClassScan;
 use Tests\Architecture\Support\ReadTimeTypeTestScan;
 use Tests\Architecture\Support\RelationQueryScan;
 use Tests\Architecture\Support\RelationScopeNameScan;
 use Tests\Architecture\Support\RenamingToArrayScan;
-use Tests\Architecture\Support\ReplyPieceTextScan;
 use Tests\Architecture\Support\RepositoryNameScan;
 use Tests\Architecture\Support\RequestScopeScan;
 use Tests\Architecture\Support\RequestServiceScan;
-use Tests\Architecture\Support\ResolverNameScan;
-use Tests\Architecture\Support\ResolverValueScan;
 use Tests\Architecture\Support\ResourceBuildScan;
-use Tests\Architecture\Support\RestoredScopeScan;
-use Tests\Architecture\Support\RouteNameCallsScan;
 use Tests\Architecture\Support\RulesMethodScan;
 use Tests\Architecture\Support\SilentMutationScan;
 use Tests\Architecture\Support\SingleUseIfConditionScan;
@@ -115,11 +101,9 @@ use Tests\Architecture\Support\SourceShapedValueScan;
 use Tests\Architecture\Support\StackWriteScan;
 use Tests\Architecture\Support\StateBehaviourScan;
 use Tests\Architecture\Support\StateEffectScan;
-use Tests\Architecture\Support\StatePushScan;
 use Tests\Architecture\Support\StateReturnScan;
 use Tests\Architecture\Support\StaticCacheScan;
 use Tests\Architecture\Support\StaticFactoryScan;
-use Tests\Architecture\Support\StaticModelCallScan;
 use Tests\Architecture\Support\StatusNamedStateScan;
 use Tests\Architecture\Support\StringLiteralScan;
 use Tests\Architecture\Support\StringValueWrapScan;
@@ -154,10 +138,7 @@ use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
-use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
-use Tests\Architecture\Validators\Domains\ProjectScopeUseValidator;
-use Tests\Architecture\Validators\Domains\TableUseValidator;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
@@ -180,9 +161,7 @@ use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\AgentModelMethodValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
-use Tests\Architecture\Validators\Models\AuthoredModelValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
-use Tests\Architecture\Validators\Models\DomainModelConventionValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
@@ -195,7 +174,6 @@ use Tests\Architecture\Validators\Models\OutsideQueryValidator;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
-use Tests\Architecture\Validators\Pages\CodedRefusalValidator;
 use Tests\Architecture\Validators\Pages\ListPageLayoutValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
@@ -207,19 +185,15 @@ use Tests\Architecture\Validators\Rebuild\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\ArchitectureTestValidator;
 use Tests\Architecture\Validators\Tests\PureValidatorValidator;
 use Tests\Architecture\Validators\Tests\RefactorToolValidator;
-use Tests\Architecture\Validators\Tests\TestDatabaseTraitValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Architecture\Validators\Tests\TestOverlapValidator;
-use Tests\Architecture\Validators\Tests\UnitTestDatabaseTraitValidator;
 use Tests\Architecture\Validators\Tests\WireTestsValidator;
-use Tests\Architecture\Validators\Wording\AgentTextKeyValidator;
 use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
 use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\CoreChatValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
 use Tests\Architecture\Validators\Wording\DocCommentWordsValidator;
-use Tests\Architecture\Validators\Wording\DriverWordValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\JournalReferenceValidator;
 use Tests\Architecture\Validators\Wording\OldCodeWordsValidator;
@@ -245,7 +219,7 @@ use Tests\Deprecated\Support\ScanCache\WalkTimings;
 final class ArchitectureTester
 {
     /**
-     * How much of a file's head is read to find its @deprecated tag.
+     * How much of a file's head is read to find its `@deprecated` tag.
      */
 
     /**
@@ -275,19 +249,17 @@ final class ArchitectureTester
     ];
 
     private const array VALIDATORS = [
-        AuthoredModelValidator::class,
+        AgentModelMethodValidator::class,
         PureValidatorValidator::class,
         ActorCategoryScan::class,
         ActorReferenceCopyScan::class,
         AddressQueryReadValidator::class,
-        AgentTextKeyValidator::class,
         AgentTextToolNameValidator::class,
         DockerImportValidator::class,
         CallScan::class,
         BindingRulesValidator::class,
         ChildPageScan::class,
         ClosedHookPointScan::class,
-        CodedRefusalValidator::class,
         CommandTestRequestScan::class,
         ComposeAgentDaemonSubnetValidator::class,
         ComposeCredentialValidator::class,
@@ -296,7 +268,6 @@ final class ArchitectureTester
         ConfigKeyScan::class,
         ConstructorValidationValidator::class,
         ContainerTagScan::class,
-        PageRendersByHand::class,
         FrontendImportValidator::class,
         CoreTextValidator::class,
         DataClassScan::class,
@@ -305,11 +276,7 @@ final class ArchitectureTester
         PageDeclarationScan::class,
         DirectFileAccessValidator::class,
         AgentColumnValidator::class,
-        AgentModelMethodValidator::class,
-        DomainBoundaryValidator::class,
-        DomainModelConventionValidator::class,
         DriverImplementationsValidator::class,
-        DriverWordValidator::class,
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
@@ -318,13 +285,9 @@ final class ArchitectureTester
         FormattedDatesValidator::class,
         FrontendInventedValueValidator::class,
         GatewayProgramsImageValidator::class,
-        HandBuiltRequestValueScan::class,
         RemovedAuthorizationNameValidator::class,
-        HookReplyScan::class,
         HttpContainerAccessScan::class,
-        HttpOnlyServiceScan::class,
         HttpRequestScan::class,
-        HttpServiceQueryScan::class,
         IdPropertyRuleValidator::class,
         ImageInstructionValidator::class,
         InboxOwnershipScan::class,
@@ -375,36 +338,26 @@ final class ArchitectureTester
         PipelineRulesValidator::class,
         ForwardingPipeScan::class,
         PrivateRootFolderScan::class,
-        ProjectScopeUseValidator::class,
         RawNavigationScan::class,
         RawReflectionScan::class,
         RawSqlScan::class,
-        TableUseValidator::class,
         ReadTimeTypeTestScan::class,
         StaticFactoryScan::class,
         RequestScopeScan::class,
         RequestServiceScan::class,
         CollectionArrayScan::class,
-        ResolverNameScan::class,
-        ResolverValueScan::class,
-        RestoredScopeScan::class,
-        RouteNameCallsScan::class,
         ServiceNamesValidator::class,
         SharedMarkupValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,
-        InterfaceOptionScan::class,
-        StatePushScan::class,
         SwallowedFailureScan::class,
         TableModelValidator::class,
-        TestDatabaseTraitValidator::class,
         TestClassMethodScan::class,
         ThrowOnlyGuardScan::class,
         TrailingNullScan::class,
         VerbNamedTypeScan::class,
-        UnitTestDatabaseTraitValidator::class,
         UserWordValidator::class,
         ValueConstructorScan::class,
         ValueRulesValidator::class,
@@ -419,9 +372,7 @@ final class ArchitectureTester
         CodeReadScan::class,
         ArrayCastValidator::class,
         AssignmentWriteScan::class,
-        StaticModelCallScan::class,
         ColumnJsonValidator::class,
-        CommandParameterOrder::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
@@ -432,7 +383,6 @@ final class ArchitectureTester
         LiteralSentenceAssertionScan::class,
         ModelAccessorValidator::class,
         ModelClauseValidator::class,
-        ModelQueryOwnershipScan::class,
         ModelSectionValidator::class,
         ModelThrowValidator::class,
         SilentMutationScan::class,
@@ -445,11 +395,9 @@ final class ArchitectureTester
         PageDataResolverNameScan::class,
         PruningThroughModelScan::class,
         PublicMethodStoryScan::class,
-        ReadClassScan::class,
         RefactorToolValidator::class,
         RelationQueryScan::class,
         RelationScopeNameScan::class,
-        ReplyPieceTextScan::class,
         SingleImplementationValidator::class,
         SingleKeySpreadValidator::class,
         SingleUseIfConditionScan::class,
@@ -629,6 +577,7 @@ final class ArchitectureTester
     {
         $memoKey = self::memoKeyOf($validator);
         $files = self::withoutDeprecated(self::filesAt($paths, self::fileNamesOf($validator)), self::scanOf($validator));
+        sort($files);
         $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
 
@@ -639,7 +588,8 @@ final class ArchitectureTester
         }
 
         /** @var array<string, list<TFinding>> $findings */
-        $findings = array_intersect_key($known, array_flip($files));
+        $findings = array_filter(array_replace(array_fill_keys($files, null), $known), is_array(...));
+        $findings = array_intersect_key($findings, array_flip($files));
 
         return $findings;
     }
@@ -875,12 +825,22 @@ final class ArchitectureTester
      */
     private static function filesOf(ArchitectureValidator $validator): array
     {
-        return self::withoutDeprecated(self::filesAt($validator->paths(), $validator->fileNames()), $validator);
+        $files = self::withoutDeprecated(self::filesAt($validator->paths(), $validator->fileNames()), $validator);
+
+        return array_values(array_filter($files, static fn (string $file) => ! self::isFixture($file)));
     }
 
     /**
-     * The files a rule judges: every file but those marked @deprecated, which no rule judges (owner 69324), unless the
-     * rule reads them on purpose, as the deprecated-use rule does to learn which classes are deprecated.
+     * Whether the file is a fixture, which keeps its faults and is judged only by the rule it proves.
+     */
+    private static function isFixture(string $file): bool
+    {
+        return str_contains($file, '/tests/Fixtures/') || str_contains($file, '/tests/Deprecated/Fixtures/');
+    }
+
+    /**
+     * The files a rule judges: every file but those marked `@deprecated`, which no rule judges, unless the
+     * rule reads them on purpose, as the rule that finds uses of them does.
      *
      * @param  list<string>  $files
      * @return list<string>

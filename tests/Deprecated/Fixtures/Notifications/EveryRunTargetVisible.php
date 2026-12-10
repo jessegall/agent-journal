@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Notifications;
 
-use App\Notifications\Contracts\NotificationTargetQuery;
-use App\Notifications\Dtos\NotificationLink;
-use App\Support\IdList;
+use App\Deprecated\Notifications\Contracts\NotificationTargetQuery;
+use App\Deprecated\Notifications\Dtos\NotificationLink;
+use App\Deprecated\Support\IdList;
 
 /**
  * A run target query that lets the reader see every run, so a test of the feed reads receipts without making runs.

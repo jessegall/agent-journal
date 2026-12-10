@@ -30,10 +30,8 @@ use Tools\Refactoring\PHP\Support\TreeTypes;
 
 /**
  * Fixes what TernaryWorkTest finds: turns each ternary on the listed lines into a private method named for its value,
- * where an if returns the plain branch early and the work is then returned. The types of its variables and its value
- * are told from the tree alone; a place the tree cannot name or type is named on the error output and left alone.
- * Given as lines `<file>:<line> [<name>]` of a --list file, the name being a choice for a ternary the tool cannot
- * name.
+ * where an if returns the plain branch early and the work is then returned. A place the tree cannot name or type is
+ * listed on stderr. Given as lines `<file>:<line> [<name>]` of a --list file, the name being optional.
  */
 final class NameTernaries extends RefactorTool implements TakesArguments
 {
@@ -194,7 +192,7 @@ final class NameTernaries extends RefactorTool implements TakesArguments
     }
 
     /**
-     * Replaces each ternary of the file whose types the tree tells by a call and adds its method to the class.
+     * Replaces each ternary of the file whose types the tree gives by a call and adds its method to the class.
      */
     private function rewrite(TreeFile $file): void
     {
@@ -215,7 +213,7 @@ final class NameTernaries extends RefactorTool implements TakesArguments
     }
 
     /**
-     * The types of the variables the ternary reads by place, and its value's last; a place the tree cannot tell is left out.
+     * The types of the variables the ternary reads by place, and its value's last; a place the tree cannot type is left out.
      *
      * @param  array<string, mixed>  $site
      * @return array<int, string>

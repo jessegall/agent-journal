@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Listeners;
 
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Http\Navigation\Contracts\ClientUpdate;
 
 /**
  * A Core listener the command's transaction requires.

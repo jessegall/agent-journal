@@ -32,9 +32,8 @@ use UnitEnum;
 
 /**
  * Moves every caller of a retired command onto its replacement through the list's argument templates, and lists the
- * rest on stderr for a hand fix. A --list line reads `Old\Command | New\Command | {name}, Switch::On | Extra\Import`,
- * where {name} or {n} is an old argument, {name}->id reads a property of it, and any other template argument is null,
- * true, false, a number, a quoted string or a Class::CONSTANT.
+ * rest on stderr. A --list line reads `Old\Command | New\Command | {name}, Switch::On | Extra\Import`, where {name} or
+ * {n} is an old argument, {name}->id reads its property, and any other argument is a literal or a Class::CONSTANT.
  */
 final class MergeCommands extends RefactorTool implements TakesArguments
 {

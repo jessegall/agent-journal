@@ -142,6 +142,8 @@ final class RepositoryImport extends RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The account the import clones with.
+     *
      * @return BelongsTo<IntegrationAccount, $this>
      */
     public function account(): BelongsTo

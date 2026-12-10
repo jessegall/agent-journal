@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ShareRegistration;
 
-use App\Domains\Domain;
-use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Dtos\ShareRecordDefinition;
-use App\Sharing\Contracts\ShareGatewayProvider;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Records\Contracts\ShareRecordContributor;
+use App\Deprecated\Records\Dtos\ShareRecordDefinition;
+use App\Deprecated\Sharing\Contracts\ShareGatewayProvider;
 
 final class ShareRegistrationDomain extends Domain implements ShareGatewayProvider, ShareRecordContributor
 {

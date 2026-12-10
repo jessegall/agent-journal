@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\MissingShareCapability;
 
-use App\Domains\Domain;
-use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Dtos\ShareRecordDefinition;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Records\Contracts\ShareRecordContributor;
+use App\Deprecated\Records\Dtos\ShareRecordDefinition;
 use Tests\Fixtures\Domains\ShareRegistration\FixtureShareProvider;
 
 /**

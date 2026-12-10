@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Counting;
 
-use App\Domains\Concerns\HasStates;
-use App\Records\Contracts\StateProvider;
-use App\Domains\Domain;
+use App\Deprecated\Domains\Concerns\HasStates;
+use App\Deprecated\Records\Contracts\StateProvider;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\Counting\States\CountFactsState;
 
 /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Exceptions\ConversationNotStarted;
+use App\Drivers\Exceptions\SessionNotStarted;
 use PhpOption\Option;
 
 /**
- * A run's conversation id, which the program gives once it starts the conversation.
+ * A run's session id, which the program gives once it starts it.
  */
 trait HasSessionId
 {
@@ -18,11 +18,11 @@ trait HasSessionId
     protected Option $sessionId;
 
     /**
-     * The id of the conversation the program started or resumed.
+     * The id of the session the program started or resumed.
      */
     public function sessionId(): string
     {
-        $notStarted = ConversationNotStarted::in(static::class);
+        $notStarted = SessionNotStarted::in(static::class);
 
         return $this->sessionId->getOrThrow($notStarted);
     }

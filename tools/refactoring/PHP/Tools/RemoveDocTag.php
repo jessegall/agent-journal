@@ -15,8 +15,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Takes a doc comment tag, such as @deprecated, off every class, interface, trait and enum of the tree that carries
- * it: the tag's line goes with the empty line before it, and a doc comment left empty goes whole. Narrow the tree with
+ * Takes a doc comment tag, such as `@deprecated`, off every class, interface, trait and enum of the tree that carries
+ * it: the tag's line goes with the empty line before it, and a doc comment left empty goes whole. Limit the tree with
  * --in:
  *
  *   php tools/refactor remove-doc-tag "@deprecated" --in=app/Engine/Docker [--apply]

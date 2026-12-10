@@ -7,7 +7,7 @@ namespace Tests\Fixtures\PageLayoutBase\Pages;
 use App\Http\Pages\PageObject;
 
 /**
- * A setup step that skips the setup step base and would set the frame's texts itself.
+ * A list page that skips the list page base and would set the frame's texts itself.
  */
 final class BarePage extends PageObject
 {

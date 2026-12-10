@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Pipelines;
 
-use App\Bus\Contracts\Pipe;
+use App\Deprecated\Bus\Contracts\Pipe;
 use RuntimeException;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Answers;
 
-use App\Bus\Contracts\ChildOperation;
+use App\Deprecated\Bus\Contracts\ChildOperation;
 use Closure;
 
 /**

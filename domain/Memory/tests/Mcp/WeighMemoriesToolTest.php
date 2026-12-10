@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Memory\Tests\Mcp;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
+use Domain\Memory\MemoryStore;
+
+#[Tests(WeighMemoriesTool::class)]
+final class WeighMemoriesToolTest extends EngineTestCase
+{
+    public function test_memories_are_weighed_by_number(): void
+    {
+        $store = $this->domain(MemoryStore::class);
+        $actor = $this->actor();
+        $first = $store->create($actor, new CreateMemoryData('Run only the domain tests.', 5));
+        $second = $store->create($actor, new CreateMemoryData('Keep the diff small.', 5));
+
+        JournalServer::tool(WeighMemoriesTool::class, ['memories' => [
+            ['number' => $first->number, 'weight' => 8],
+            ['number' => $second->number, 'weight' => 0],
+        ]])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('memories', ['id' => $first->id, 'weight' => 8]);
+        $this->assertDatabaseHas('memories', ['id' => $second->id, 'weight' => 0]);
+    }
+}

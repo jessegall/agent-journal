@@ -105,8 +105,8 @@ final readonly class TestClassMethodScan extends ArchitectureValidator
             {
                 $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
                 $paths = DomainFileReader::in($folders);
-                $fixtures = base_path('tests/Fixtures').'/';
-                $tests = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
+                $fixtures = [base_path('tests/Fixtures').'/', base_path('tests/Deprecated/Fixtures').'/'];
+                $tests = array_filter($paths, fn (string $path): bool => ! array_any($fixtures, fn (string $folder): bool => str_starts_with($path, $folder)));
                 $findings = $this->collisionsIn(array_values($tests));
 
                 $this->assertNoResults($findings);

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Binders;
 
-use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\ShareBudget;
-use App\Records\Contracts\ShareRecordProvider;
-use App\Support\Data\RecordIdentity;
-use App\Support\ShareContentRequest;
-use App\Support\SharedContent;
-use App\Support\ShareRecordCard;
-use App\Support\ShareRecordPage;
-use App\Support\ShareRelationRequest;
-use App\Support\ShareSelection;
-use App\Support\ShareTargetRequest;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Records\Contracts\ShareBudget;
+use App\Deprecated\Records\Contracts\ShareRecordProvider;
+use App\Deprecated\Support\Data\RecordIdentity;
+use App\Deprecated\Support\ShareContentRequest;
+use App\Deprecated\Support\SharedContent;
+use App\Deprecated\Support\ShareRecordCard;
+use App\Deprecated\Support\ShareRecordPage;
+use App\Deprecated\Support\ShareRelationRequest;
+use App\Deprecated\Support\ShareSelection;
+use App\Deprecated\Support\ShareTargetRequest;
 
 /**
  * Reads every batch of binder pages at the versions BinderPublication names; the record with the

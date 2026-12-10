@@ -6,11 +6,11 @@ namespace Tests\Fixtures\ResolverRelationships;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Models\SessionSwitch;
+use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
+use App\Deprecated\Sessions\Models\SessionSwitch;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
+use App\Deprecated\Support\Resolver\Attributes\Load;
+use App\Deprecated\Support\Resolver\Attributes\Lock;
 
 final readonly class ReadSessionHandler
 {

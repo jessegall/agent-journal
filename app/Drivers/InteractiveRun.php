@@ -23,7 +23,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A conversation held in the provider's own program running in a terminal: the first prompt is the program's last
+ * A session held in the provider's own program running in a terminal: the first prompt is the program's last
  * argument, later prompts are typed while the program is idle, and the run's Stop hook call ends each turn with the
  * program's closing words. The program's exit before the Stop hook fails the turn.
  */
@@ -99,7 +99,7 @@ abstract class InteractiveRun implements RunningDriver
     abstract protected function program(): string;
 
     /**
-     * The program's arguments, ending with the prompt: those of a new conversation, or of one resuming the session.
+     * The program's arguments, ending with the prompt: those of a new session, or of one resuming the session.
      *
      * @return list<string>
      */

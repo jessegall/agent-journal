@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use App\States\AgentState;
-use App\States\Attributes\StateType;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Attributes\StateType;
 
 /**
  * A guide a note listener puts on top of the stack: it decides nothing and leaves every hook to the states below.

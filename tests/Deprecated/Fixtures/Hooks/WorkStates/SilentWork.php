@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\WorkStates;
 
-use App\States\AgentState;
-use App\States\Contracts\Work\WorkState;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\Work\WorkState;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Fixtures\Hooks\SubjectId;
 
 /**

@@ -7,8 +7,8 @@ namespace Tests\Fixtures\PureValidators;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * @extends ArchitectureValidator<mixed>

@@ -9,7 +9,7 @@ readonly label: string,
 readonly unreadLabel: string,
 readonly href: string,
 };
-export type NotificationBellProps = {
+export type NotificationBellPropsData = {
 notificationBell?: NotificationBellData,
 unreadNotifications?: number,
 };

@@ -243,7 +243,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
             }
         }
 
-        return array_values(array_filter($props, static fn (array|null $prop): bool => $prop !== null));
+        return array_values(array_filter($props, static fn (array|null $prop = null): bool => $prop !== null));
     }
 
     /**
@@ -278,7 +278,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     /**
      * Whether a type names one of the lazy prop types.
      */
-    private static function isLazyType(Name|Identifier|ComplexType|null $type): bool
+    private static function isLazyType(Name|Identifier|ComplexType|null $type = null): bool
     {
         $types = $type instanceof UnionType || $type instanceof IntersectionType ? $type->types : [$type];
 

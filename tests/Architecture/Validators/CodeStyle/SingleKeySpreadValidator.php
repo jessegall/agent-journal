@@ -125,7 +125,7 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
     /**
      * The key of an array literal of one fixed key; none for any other value.
      */
-    private static function keyOfLiteral(Node|null $value): string|null
+    private static function keyOfLiteral(Node|null $value = null): string|null
     {
         if (! $value instanceof Array_ || count($value->items) !== 1) {
             return null;

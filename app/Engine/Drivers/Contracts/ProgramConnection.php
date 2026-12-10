@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Contracts;
 use PhpOption\Option;
 
 /**
- * The lines going to and coming from one launched program.
+ * The lines going to and coming from one started program.
  */
 interface ProgramConnection
 {

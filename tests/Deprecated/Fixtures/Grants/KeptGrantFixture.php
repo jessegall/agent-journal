@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Grants;
 
-use App\Access\Grants\Concerns\KeepsGrant;
-use App\Access\Grants\Contracts\KeptGrant;
-use App\Access\Grants\Dtos\Approval;
+use App\Deprecated\Access\Grants\Concerns\KeepsGrant;
+use App\Deprecated\Access\Grants\Contracts\KeptGrant;
+use App\Deprecated\Access\Grants\Dtos\Approval;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
 

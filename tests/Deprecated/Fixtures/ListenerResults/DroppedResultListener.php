@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ListenerResults;
 
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\Events\Listener;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Bus\Contracts\Events\Listener;
 use Generator;
 use stdClass;
 

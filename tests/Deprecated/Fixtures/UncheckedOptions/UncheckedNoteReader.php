@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\UncheckedOptions;
 
-use App\Support\Resolver\Attributes\Optional;
+use App\Deprecated\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 use Tests\Fixtures\ResolverShapes\NoteRecord;
 use Tests\Fixtures\ResolverShapes\NoteRecordResolver;

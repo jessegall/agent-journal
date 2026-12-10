@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\WrappedTextKeys;
 
-use App\Actors\Contracts\AgentTextRenderer;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
 
 /**

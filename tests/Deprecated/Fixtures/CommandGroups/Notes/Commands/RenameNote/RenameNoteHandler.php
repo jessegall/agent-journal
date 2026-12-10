@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 
 /**
  * Renames a note without the handler base of its subject.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\EntryPointTests\Kinds\tests\Wire;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 
 /**
  * A test over the wire, of its attribute's kind: the kind check passes it.

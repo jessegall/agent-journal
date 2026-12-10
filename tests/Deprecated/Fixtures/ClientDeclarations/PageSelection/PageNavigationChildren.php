@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\PageSelection;
 
-use App\Http\Navigation\Contracts\NavigationChildren;
-use App\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Http\Navigation\Contracts\NavigationChildren;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
 
 final readonly class PageNavigationChildren implements NavigationChildren
 {

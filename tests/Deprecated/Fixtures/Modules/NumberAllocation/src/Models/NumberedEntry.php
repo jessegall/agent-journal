@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\NumberAllocation\Models;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Concerns\HasNumber;
-use App\Models\Support\Contracts\LockingModel;
-use App\Records\Contracts\Numbered;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Concerns\HasNumber;
+use App\Deprecated\Models\Support\Contracts\LockingModel;
+use App\Deprecated\Records\Contracts\Numbered;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

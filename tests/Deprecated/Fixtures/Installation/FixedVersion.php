@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Installation;
 
-use App\Http\Contracts\InstalledVersion;
+use App\Deprecated\Http\Contracts\InstalledVersion;
 
 /**
  * An installed version that is always the same.

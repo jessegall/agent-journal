@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Reflection\Reflector;
 
 /**
  * Walks an actor's states from the top for one hook or event. Each frame's state answers first, then its behaviours in
- * order, and the walk stops after the first frame that allowed or denied.
+ * order, and the walk stops after the first frame that allowed or refused.
  */
 final readonly class StackWalk
 {
@@ -71,13 +72,15 @@ final readonly class StackWalk
      */
     private function request(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
     {
-        if (method_exists($receiver, $method)) {
+        $reflector = Reflector::of($receiver);
+
+        if ($reflector->hasPublicInstanceMethod($method)) {
             $this->gather($result, $receiver, $receiver->{$method}($input));
 
             return;
         }
 
-        if ($input instanceof BusMessage && method_exists($receiver, self::ANY_EVENT)) {
+        if ($input instanceof BusMessage && $reflector->hasPublicInstanceMethod(self::ANY_EVENT)) {
             $this->gather($result, $receiver, $receiver->{self::ANY_EVENT}($input));
         }
     }

@@ -9,7 +9,7 @@ use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 
 /**
- * One launch of a recorded program. A line read skips the recorded input still to come, since input and output arrive
+ * One start of a recorded program. A line read skips the recorded input still to come, since input and output arrive
  * at their own pace in a real run, and each line written must match the next recorded input in order.
  */
 final class RecordedConnection implements ProgramConnection

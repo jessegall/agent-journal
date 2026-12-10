@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\QueueDispatch;
 
-use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\HandlerResult;
+use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Results\HandlerResult;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 
 final class QueueDispatchHandler implements CommandHandler

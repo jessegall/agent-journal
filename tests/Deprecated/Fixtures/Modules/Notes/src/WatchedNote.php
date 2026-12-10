@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use App\States\Engine\Enums\NoSubject;
-use App\States\Contracts\StartPayload;
-use App\States\References\SubjectReference;
+use App\Deprecated\States\Engine\Enums\NoSubject;
+use App\Deprecated\States\Contracts\StartPayload;
+use App\Deprecated\States\References\SubjectReference;
 
 /**
  * What the note-watching state starts from: the subject run it watches, none by default.

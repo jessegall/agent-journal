@@ -6,7 +6,7 @@ namespace Tests\Fixtures\EntryPointTests\Machinery\tests\Machinery;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * A machinery test naming a command: the machinery check sends it to the command's test.

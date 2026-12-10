@@ -89,7 +89,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
-     * A prop reloaded whenever one of its event groups changes, heard on the viewer's channel.
+     * A prop reloaded whenever one of its event groups changes, received on the viewer's channel.
      */
     private function liveProp(Closure $read): LiveProp
     {

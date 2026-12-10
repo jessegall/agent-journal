@@ -362,7 +362,7 @@ readonly title: string,
 readonly line: string | null,
 readonly address: string,
 };
-export type SettingResource = {
+export type SettingData = {
 readonly key: string,
 readonly label: string,
 readonly type: SettingType,
@@ -377,7 +377,7 @@ readonly value: string | number | boolean,
 };
 export type SettingsPage = {
 title: string,
-settings: SettingResource[],
+settings: SettingData[],
 };
 export type SetupActionData = {
 readonly label: string,

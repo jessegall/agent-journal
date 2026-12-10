@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
@@ -543,7 +544,7 @@ final class PageDeclarationIndex
     /** @phpstan-assert-if-true class-string $name */
     private static function isResolverClass(string $name): bool
     {
-        return str_ends_with($name, 'DataResolver') && class_exists($name);
+        return str_ends_with($name, 'DataResolver') && Reflector::isExistingClass($name);
     }
 
     private static function nameOf(Param $param): string|null
@@ -627,7 +628,7 @@ final class PageDeclarationIndex
     }
 
     /** @return list<string> */
-    private static function dataTypesOf(Node|null $type): array
+    private static function dataTypesOf(Node|null $type = null): array
     {
         $types = match (true) {
             $type instanceof UnionType => $type->types,

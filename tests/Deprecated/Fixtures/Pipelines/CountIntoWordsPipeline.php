@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Pipelines;
 
-use App\Bus\Contracts\PipelineDefinition;
+use App\Deprecated\Bus\Contracts\PipelineDefinition;
 
 /**
  * A fixture pipeline that declares WordText as its output but ends on the Counted its one pipe hands out.

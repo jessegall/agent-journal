@@ -11,8 +11,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
@@ -37,7 +37,7 @@ use Spatie\LaravelData\Optional;
  * @property string $source
  */
 #[Table('scripts')]
-final class Script extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Script extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

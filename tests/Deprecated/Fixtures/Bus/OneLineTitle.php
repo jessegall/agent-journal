@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus;
 
-use App\Data\Attributes\Rules\OneLine;
+use App\Deprecated\Data\Attributes\Rules\OneLine;
 use Spatie\LaravelData\Data;
 
 /**

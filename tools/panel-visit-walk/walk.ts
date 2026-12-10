@@ -1,8 +1,7 @@
 /**
- * Walks usePanelVisit in three scenarios: the request log opens a request beside a filter field that keeps its value
- * while a superseded open stays hidden; a Subagents fold closed before it loads gives focus back and shows nothing late;
- * two opened tool calls each show the arguments they sent when their replies arrive reversed. Needs AGENTS_URL:
- * a chat page whose agent dispatched a subagent with children and at least two tool calls.
+ * Walks usePanelVisit in three scenarios: the request log opens a request beside a filter field that keeps its value;
+ * a Subagents fold closed before it loads gives focus back; two opened tool calls show the arguments they sent when
+ * their replies arrive reversed. Needs AGENTS_URL: a chat page whose agent dispatched a subagent with two tool calls.
  *
  *   JOURNAL_URL=http://localhost:54700 JOURNAL_EMAIL=ada@example.test JOURNAL_PASSWORD=... JOURNAL_BACKUP_CODE=... \
  *       AGENTS_URL=http://localhost:54700/chat/... node --experimental-strip-types tools/panel-visit-walk/walk.ts

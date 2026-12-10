@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\BadSettings;
 
-use App\Settings\Contracts\SettingsDefinition;
-use App\Settings\Contracts\SettingsProvider;
-use App\Settings\Declarations\SettingGroup;
-use App\Settings\Declarations\StringSetting;
-use App\Domains\Domain;
+use App\Deprecated\Settings\Contracts\SettingsDefinition;
+use App\Deprecated\Settings\Contracts\SettingsProvider;
+use App\Deprecated\Settings\Declarations\SettingGroup;
+use App\Deprecated\Settings\Declarations\StringSetting;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Settings\SettingsList;
 
 final class BadSettingsDomain extends Domain implements SettingsProvider

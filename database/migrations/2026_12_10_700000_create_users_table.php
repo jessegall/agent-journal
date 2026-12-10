@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The people who sign in, on Laravel's default login: each acts in the journal as the engine's actor.
+ * The users who sign in, on Laravel's default login: each acts in the journal as the engine's actor.
  */
 return new class extends Migration
 {

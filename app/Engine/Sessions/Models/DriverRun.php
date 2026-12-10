@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One launch of an actor's program, named by the token its hooks call with: the engine's own root.
+ * One start of an actor's program, named by the token its hooks call with: the engine's own root.
  *
  * @property string $id
  * @property string $actor_id
@@ -95,6 +95,8 @@ final class DriverRun extends RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The hook calls the run's program made.
+     *
      * @return HasMany<DriverRunHookCall, $this>
      */
     public function hookCalls(): HasMany

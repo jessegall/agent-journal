@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * An actor's conversation with one provider program: the driver it runs on and the provider's own session id.
+ * An actor's session with one provider program: the driver it runs on and the provider's own session id.
  */
 return new class extends Migration
 {

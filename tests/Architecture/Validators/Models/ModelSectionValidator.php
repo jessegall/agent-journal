@@ -209,7 +209,7 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
 
             /**
              * The faults of the models of app and the domains, read with every call of app, the domains and the tests, which
-             * tell a builder only its model calls from one used outside.
+             * separate a builder only its model calls from one used outside.
              */
             private function projectFaults(): string
             {

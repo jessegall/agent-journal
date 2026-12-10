@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverShapes;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\ModelResolver;
 
 /**
  * A model resolver that breaks each definition rule once, beside a rightly shaped narrowing.

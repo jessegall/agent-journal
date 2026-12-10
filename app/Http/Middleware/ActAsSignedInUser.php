@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Makes the signed-in person the engine's current actor for the request.
+ * Makes the signed-in user the engine's current actor for the request.
  */
 final readonly class ActAsSignedInUser
 {

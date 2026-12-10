@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\ChatMarkType;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Data;
 final class CreateChatMarkData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $inboxId,
         public readonly ChatMarkType $type,
         #[Max(200)]

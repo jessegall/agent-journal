@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelWrites\Models\Accounts;
 
-use App\Models\Support\Concerns\BuildsJournalQueries;
-use App\Models\Support\Contracts\LockingModel;
-use App\Models\Support\JournalBuilder;
+use App\Deprecated\Models\Support\Concerns\BuildsJournalQueries;
+use App\Deprecated\Models\Support\Contracts\LockingModel;
+use App\Deprecated\Models\Support\JournalBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**

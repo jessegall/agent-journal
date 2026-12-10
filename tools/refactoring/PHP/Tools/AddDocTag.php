@@ -15,9 +15,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Puts a doc comment tag, such as @deprecated, on every class, interface, trait and enum of the tree that does not
- * carry it yet: as the last line of its doc comment, or in a doc comment of its own when it has none. Narrow the tree
- * with --in:
+ * Puts a doc comment tag, such as `@deprecated`, on every class, interface, trait and enum of the tree that does not
+ * carry it yet: as the last line of its doc comment, or in a doc comment of its own. Limit the tree with --in:
  *
  *   php tools/refactor add-doc-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
  *

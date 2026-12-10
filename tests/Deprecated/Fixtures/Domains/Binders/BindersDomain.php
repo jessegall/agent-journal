@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Binders;
 
-use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Dtos\ShareRecordDefinition;
-use App\Domains\Domain;
+use App\Deprecated\Records\Contracts\ShareRecordContributor;
+use App\Deprecated\Records\Dtos\ShareRecordDefinition;
+use App\Deprecated\Domains\Domain;
 
 final class BindersDomain extends Domain implements ShareRecordContributor
 {

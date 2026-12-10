@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Notes\Commands\AddNote;
 
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\ProjectTarget;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\ProjectTarget;
 use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
 
 /**

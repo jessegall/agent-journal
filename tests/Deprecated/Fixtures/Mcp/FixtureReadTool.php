@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Mcp;
 
-use App\Bus\Contracts\CommandBus;
-use App\Mcp\Data\NextAction;
-use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\JournalReadTool;
-use App\Records\Models\SettingsRecord;
-use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Dtos\SettingReference;
-use App\Settings\Dtos\TextSettingValue;
-use App\Settings\Setting\SettingRegistry;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Mcp\Data\NextAction;
+use App\Deprecated\Mcp\Data\ToolResult;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\JournalReadTool;
+use App\Deprecated\Records\Models\SettingsRecord;
+use App\Deprecated\Settings\Commands\SetSetting\SetSettingCommand;
+use App\Deprecated\Settings\Dtos\SettingReference;
+use App\Deprecated\Settings\Dtos\TextSettingValue;
+use App\Deprecated\Settings\Setting\SettingRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

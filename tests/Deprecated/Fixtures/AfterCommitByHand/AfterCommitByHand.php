@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\AfterCommitByHand;
 
-use App\Bus\Results\AfterCommit;
+use App\Deprecated\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\HandlerAnswerType\CardDrawn;
 

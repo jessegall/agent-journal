@@ -13,8 +13,8 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dtos\GithubIdentity;
@@ -36,7 +36,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * An actor's account with an outside service. It waits for its token behind a one-time code, then holds the service's
+ * An actor's account with an outside service: it waits for its token behind a one-time code, then holds the service's
  * login and the reference of the sealed token. The root of the Integrations domain.
  *
  * @property string $id
@@ -52,7 +52,7 @@ use PhpOption\Some;
  * @property Option<string> $connect_command
  */
 #[Table('integration_accounts')]
-final class IntegrationAccount extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class IntegrationAccount extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
@@ -232,6 +232,8 @@ final class IntegrationAccount extends RootModel implements ShowsAsListItem, Sho
     // ----------[ Relations ]----------
 
     /**
+     * The repository imports made with this account.
+     *
      * @return HasMany<RepositoryImport, $this>
      */
     public function imports(): HasMany

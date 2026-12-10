@@ -14,8 +14,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
 use Domain\Agents\Events\AgentCreated;
@@ -41,7 +41,7 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $account_id
  */
 #[Table('agents')]
-final class Agent extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Agent extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

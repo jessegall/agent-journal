@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Bus\Contracts\Command;
-use App\States\Contracts\Events\Event;
-use App\States\AgentState;
-use App\States\Decisions\Contracts\ReplyPiece;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\States\Contracts\Events\Event;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Decisions\Contracts\ReplyPiece;
 use App\Agents\Inputs\ShellCommandRequested;
 use Closure;
 use Generator;

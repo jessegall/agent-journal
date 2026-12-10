@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Layouts\Commands\ValidateLayout;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * A command of the layout fixture: a pair in the final Commands layout.

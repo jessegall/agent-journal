@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Optional\OptionalDependency;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 final class OptionalDependencyDomain extends Domain
 {

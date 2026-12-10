@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Models;
 
-use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Concerns\BuildsJournalQueries;
-use App\Models\Support\Concerns\HasNumber;
-use App\Models\Support\Contracts\LockingModel;
-use App\Models\Support\JournalBuilder;
-use App\Records\Contracts\Commentable;
-use App\Records\Contracts\Numbered;
-use App\Records\Reads\Contracts\TextContent;
-use App\Support\Text\Dtos\TextVersion;
+use App\Deprecated\Mcp\Concerns\Linkable;
+use App\Deprecated\Models\Support\Concerns\BuildsJournalQueries;
+use App\Deprecated\Models\Support\Concerns\HasNumber;
+use App\Deprecated\Models\Support\Contracts\LockingModel;
+use App\Deprecated\Models\Support\JournalBuilder;
+use App\Deprecated\Records\Contracts\Commentable;
+use App\Deprecated\Records\Contracts\Numbered;
+use App\Deprecated\Records\Reads\Contracts\TextContent;
+use App\Deprecated\Support\Text\Dtos\TextVersion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;

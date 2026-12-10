@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\States\AgentState;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\StateReceiver;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -17,9 +17,8 @@ use Tests\Deprecated\Support\ScanCache\ScanCache;
 
 /**
  * Finds the code nothing reachable uses, following every class each file names from what the framework or the journal
- * reaches on its own; a test does not count. Commands are kept and listed apart when nothing dispatches them: each gets
- * an MCP tool or is removed. DeadCodeValidator reads the PHP files, and this class reads the non-PHP files beside them
- * and judges the facts across files.
+ * reaches on its own; a test does not count. A command nothing dispatches is listed apart: it gets an MCP tool or is
+ * removed. DeadCodeValidator reads the PHP files; this class reads the rest and judges the facts across files.
  */
 final class DeadCode
 {
@@ -284,7 +283,7 @@ final class DeadCode
      */
     private static function isRelationOf(string $owner, string $method): bool
     {
-        if (! is_subclass_of($owner, Model::class) || ! method_exists($owner, $method)) {
+        if (! Reflector::extendsType($owner, Model::class) || ! Reflector::of($owner)->hasMethod($method)) {
             return false;
         }
 
@@ -306,11 +305,11 @@ final class DeadCode
             return true;
         }
 
-        if (str_starts_with($method, 'on') && is_a($owner, AgentState::class, true)) {
+        if (str_starts_with($method, 'on') && Reflector::matchesType($owner, StateReceiver::class)) {
             return true;
         }
 
-        if (str_starts_with($method, 'broadcast') && is_a($owner, ShouldBroadcast::class, true)) {
+        if (str_starts_with($method, 'broadcast') && Reflector::matchesType($owner, ShouldBroadcast::class)) {
             return true;
         }
 
@@ -360,7 +359,7 @@ final class DeadCode
         $hook = $isModelHook ? Model::class : ShouldBroadcast::class;
 
         foreach ($users as $user) {
-            if ($user !== $trait && is_a($user, $hook, true) && Reflector::of($user)->uses($trait)) {
+            if ($user !== $trait && Reflector::matchesType($user, $hook) && Reflector::of($user)->uses($trait)) {
                 return true;
             }
         }
@@ -379,7 +378,7 @@ final class DeadCode
     }
 
     /**
-     * Whether the file is code the walk judges: no old code marked deprecated, which it leaves out.
+     * Whether the file is code the walk judges: none marked `@deprecated`, which it leaves out.
      */
     private static function isCurrentCode(string $file): bool
     {

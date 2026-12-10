@@ -31,4 +31,20 @@ final class MemoryRefused extends RuntimeException
     {
         return new self('memory.ended', "Memory {$number} has ended; it cannot move to {$status}.");
     }
+
+    /**
+     * The refusal for a weight outside 0 to 9.
+     */
+    public static function invalidWeight(int $weight): self
+    {
+        return new self('memory.invalid_weight', "A memory's weight is from 0 to 9, not {$weight}.");
+    }
+
+    /**
+     * The refusal for weighing a memory that belongs to another actor.
+     */
+    public static function notOwned(int $number): self
+    {
+        return new self('memory.not_owned', "Memory {$number} belongs to another actor.");
+    }
 }

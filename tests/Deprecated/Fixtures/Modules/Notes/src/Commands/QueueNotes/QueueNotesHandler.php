@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\QueueNotes;
 
-use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\HandlerResult;
+use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Results\HandlerResult;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 

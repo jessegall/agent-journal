@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Deprecated\Bus\Contracts\CommandRefusal;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -204,11 +205,11 @@ final readonly class PageReadScan extends ArchitectureValidator
     {
         $parent = $node->getAttribute('parent');
 
-        while ($parent instanceof Node && ! $parent instanceof $type) {
+        while ($parent instanceof Node && ! Reflector::of($type)->isInstance($parent)) {
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent instanceof $type ? $parent : null;
+        return Reflector::of($type)->asInstance($parent)->getOrElse(null);
     }
 
     // ----------[ Tests ]----------

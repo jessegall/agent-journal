@@ -12,8 +12,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Events\ProjectCreated;
@@ -36,7 +36,7 @@ use Spatie\LaravelData\Optional;
  * @property string $folder
  */
 #[Table('projects')]
-final class Project extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Project extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

@@ -13,7 +13,7 @@ use App\Http\Enums\Icon;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationHandler;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationHandler;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationHandler;
-use Domain\Notifications\Http\Data\NotificationBellProps;
+use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -99,6 +99,6 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
      */
     public function sharedProps(): array
     {
-        return NotificationBellProps::from([])->props();
+        return NotificationBellPropsData::from([])->props();
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Reflection;
 
-use App\Bus\Concerns\Reflects;
-use App\Support\Reflection\Reflector;
+use App\Deprecated\Bus\Concerns\Reflects;
+use App\Engine\Reflection\Reflector;
 
 /**
  * A final readonly class that reflects itself.

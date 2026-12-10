@@ -20,10 +20,10 @@ final class ScriptsRootStateTest extends EngineTestCase
 {
     public function test_a_saved_script_answers_an_agent_s_hook(): void
     {
-        $person = $this->actor();
+        $user = $this->actor();
         $agent = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
-        $this->domain(ScriptsStore::class)->create($person, new CreateScriptData('Review', $source));
+        $this->domain(ScriptsStore::class)->create($user, new CreateScriptData('Review', $source));
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review']);
 
         $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));

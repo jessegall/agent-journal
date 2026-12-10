@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\TwoCycle\TwoCycleStart;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\TwoCycle\TwoCycleEnd\TwoCycleEndDomain;
 
 final class TwoCycleStartDomain extends Domain

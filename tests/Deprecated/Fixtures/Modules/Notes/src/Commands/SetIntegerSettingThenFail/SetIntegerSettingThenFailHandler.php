@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommandHandler;
-use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Dtos\IntegerSettingValue;
+use App\Deprecated\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Deprecated\Settings\Commands\SetSetting\SetSettingCommand;
+use App\Deprecated\Settings\Dtos\IntegerSettingValue;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 
 final class SetIntegerSettingThenFailHandler implements CommandHandler

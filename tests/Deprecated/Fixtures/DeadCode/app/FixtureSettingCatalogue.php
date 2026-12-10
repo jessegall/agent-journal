@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Settings\Declarations\StringSetting;
+use App\Deprecated\Settings\Declarations\StringSetting;
 
 final readonly class FixtureSettingCatalogue
 {

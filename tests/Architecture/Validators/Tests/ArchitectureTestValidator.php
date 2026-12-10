@@ -105,7 +105,7 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether the static call judges code: a listed class, or ParsedFile reading a path or code that is not a snippet.
+     * Whether the static call judges code: a listed class, or ParsedFile reading a path or code that is not an excerpt.
      */
     private static function isJudgingStatic(StaticCall $call): bool
     {
@@ -120,7 +120,7 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether the code handed to fromCode is a literal text, the snippet a fixture test parses.
+     * Whether the code handed to fromCode is a literal text, the excerpt a fixture test parses.
      */
     private static function isSnippet(StaticCall $call): bool
     {

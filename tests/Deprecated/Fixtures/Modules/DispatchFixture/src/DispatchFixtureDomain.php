@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture;
 
-use App\Bus\CommandScope;
-use App\Bus\Contracts\CommandMiddlewareProvider;
-use App\Bus\Contracts\CommandProvider;
-use App\Bus\MiddlewareDeclaration;
-use App\Domains\Domain;
+use App\Deprecated\Bus\CommandScope;
+use App\Deprecated\Bus\Contracts\CommandMiddlewareProvider;
+use App\Deprecated\Bus\Contracts\CommandProvider;
+use App\Deprecated\Bus\MiddlewareDeclaration;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\FinishDispatch\FinishDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch\PrivateDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\QueueDispatch\QueueDispatchCommand;

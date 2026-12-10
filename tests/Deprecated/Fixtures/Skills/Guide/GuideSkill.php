@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills\Guide;
 
-use App\Skills\Support\Reads\Data\MarkdownExcerpt;
-use App\Skills\Conditions\SkillConditionFactory;
-use App\Skills\Contracts\Skill;
-use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSectionList;
-use App\Skills\Data\SkillSection;
+use App\Deprecated\Skills\Support\Reads\Data\MarkdownExcerpt;
+use App\Deprecated\Skills\Conditions\SkillConditionFactory;
+use App\Deprecated\Skills\Contracts\Skill;
+use App\Deprecated\Skills\Contracts\SkillCondition;
+use App\Deprecated\Skills\Dtos\SkillSectionList;
+use App\Deprecated\Skills\Data\SkillSection;
 
 /**
  * A fixture skill with one written section and one taken from a heading of a Markdown file.

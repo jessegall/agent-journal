@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews\Settings;
 
-use App\Settings\Contracts\SettingsDefinition;
-use App\Settings\Declarations\BooleanSetting;
-use App\Settings\Declarations\ChoiceSetting;
-use App\Settings\Declarations\DecimalSetting;
-use App\Settings\Declarations\EnumSetting;
-use App\Settings\Declarations\IntegerSetting;
-use App\Settings\Declarations\SettingGroup;
-use App\Settings\Declarations\StringSetting;
-use App\Settings\Declarations\ToggleGroup;
-use App\Settings\Dtos\Choice;
-use App\Settings\Dtos\Decimal;
+use App\Deprecated\Settings\Contracts\SettingsDefinition;
+use App\Deprecated\Settings\Declarations\BooleanSetting;
+use App\Deprecated\Settings\Declarations\ChoiceSetting;
+use App\Deprecated\Settings\Declarations\DecimalSetting;
+use App\Deprecated\Settings\Declarations\EnumSetting;
+use App\Deprecated\Settings\Declarations\IntegerSetting;
+use App\Deprecated\Settings\Declarations\SettingGroup;
+use App\Deprecated\Settings\Declarations\StringSetting;
+use App\Deprecated\Settings\Declarations\ToggleGroup;
+use App\Deprecated\Settings\Dtos\Choice;
+use App\Deprecated\Settings\Dtos\Decimal;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 

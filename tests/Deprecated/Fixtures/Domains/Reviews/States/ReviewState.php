@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews\States;
 
-use App\Settings\Contracts\EnabledSettingsGroup;
-use App\Settings\DisabledSettingsGroup;
-use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
-use App\States\AgentState;
-use App\States\Attributes\StateType;
-use App\States\Contracts\Work\ConditionalState;
+use App\Deprecated\Settings\Contracts\EnabledSettingsGroup;
+use App\Deprecated\Settings\DisabledSettingsGroup;
+use App\Deprecated\Http\Pages\Resolvers\CurrentSettingsDataResolver;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Attributes\StateType;
+use App\Deprecated\States\Contracts\Work\ConditionalState;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 
 /**

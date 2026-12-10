@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\Contracts\Work\CurrentState;
-use App\States\Frames\Frame;
-use App\States\StateTypeCatalogue;
-use App\States\Data\StackTarget;
+use App\Deprecated\States\Contracts\Work\CurrentState;
+use App\Deprecated\States\Frames\Frame;
+use App\Deprecated\States\StateTypeCatalogue;
+use App\Deprecated\States\Data\StackTarget;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

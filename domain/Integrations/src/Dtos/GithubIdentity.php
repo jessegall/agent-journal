@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dtos;
 
+use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -12,6 +13,7 @@ use Spatie\LaravelData\Dto;
 final class GithubIdentity extends Dto
 {
     public function __construct(
+        #[ExternalId('GitHub')]
         public readonly string $remoteId,
         public readonly string $login,
     ) {}

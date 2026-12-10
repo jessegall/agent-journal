@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\ClientDeclaration;
 
-use App\Http\Navigation\Declarations\NavigationItem;
+use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
 
 /**
  * What ListedChildren lists, set by a test between reads.

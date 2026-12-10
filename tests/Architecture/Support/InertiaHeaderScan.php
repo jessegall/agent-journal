@@ -53,7 +53,7 @@ final readonly class InertiaHeaderScan extends ArchitectureValidator
     // ----------[ Tests ]----------
 
     /**
-     * Rule 142: a test reaches an Inertia page through assertInertia and its reloads, never through headers it builds.
+     * A test reaches an Inertia page through assertInertia and its reloads, never through headers it builds.
      */
     public function tests(): ArchitectureValidatorTestCase
     {

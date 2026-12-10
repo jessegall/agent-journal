@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Architecture\ActorCategory;
 
-use App\Actors\ActorReference;
+use App\Deprecated\Actors\ActorReference;
 
 final readonly class ActorChoice
 {

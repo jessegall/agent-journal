@@ -19,7 +19,7 @@ use LogicException;
 
 /**
  * A Docker that keeps the images it was asked to build and the containers it was asked to start, for a test that checks
- * what a launch asks of Docker; every call a launch does not make fails.
+ * what a start asks of Docker; every call a start does not make fails.
  */
 final class SeenDocker implements DockerService
 {

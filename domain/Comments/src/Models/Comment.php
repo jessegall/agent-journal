@@ -13,8 +13,8 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentCreated;
@@ -37,7 +37,7 @@ use Spatie\LaravelData\Optional;
  * @property string $record
  */
 #[Table('comments')]
-final class Comment extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Comment extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

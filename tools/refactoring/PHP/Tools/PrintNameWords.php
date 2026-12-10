@@ -14,10 +14,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Prints every distinct word the project's names use, most used first, as "count<TAB>word<TAB>example names", so a
- * word that should not be there can be found and added to tools/refactoring/naming/forbidden-words.txt. It changes no
- * file. The words after its name narrow it: since=<commit> keeps only the words no identifier of that commit's code
- * used, type=<kind> only the names of one kind (method, class, property).
+ * Prints every distinct word the project's names use, most used first, as "count<TAB>word<TAB>example names", to find
+ * a word for tools/refactoring/naming/forbidden-words.txt. Since=<commit> keeps only the words that commit's code
+ * did not use, and type=<kind> only the names of one kind.
  *
  *   php tools/refactor name-words
  *   php tools/refactor name-words since=<commit> type=method
@@ -111,7 +110,7 @@ final class PrintNameWords extends RefactorTool implements TakesArguments
     // ----------[ Tests ]----------
 
     /**
-     * The words after the tool's name narrow it: since and type are read, and without them nothing is narrowed. The run
+     * The words after the tool's name limit it: since and type are read, and without them nothing is limited. The run
      * itself reads every name of the project, so only its arguments are proven here.
      */
     public static function tests(): RefactorToolTestCase

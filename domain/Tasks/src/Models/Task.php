@@ -13,8 +13,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -44,7 +44,7 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $outcome
  */
 #[Table('tasks')]
-final class Task extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Task extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

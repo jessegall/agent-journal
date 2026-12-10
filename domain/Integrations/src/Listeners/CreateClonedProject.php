@@ -14,7 +14,7 @@ use Domain\Projects\ProjectsStore;
 
 /**
  * Creates the project of a cloned repository and gives it to the import, after the import's update commits. An import
- * that holds its project already is left alone, so hearing the same event twice makes one project.
+ * that holds its project already is left alone, so the same event twice makes one project.
  */
 final readonly class CreateClonedProject
 {

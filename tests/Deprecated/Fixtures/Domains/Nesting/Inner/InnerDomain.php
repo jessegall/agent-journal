@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Nesting\Inner;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 final class InnerDomain extends Domain
 {

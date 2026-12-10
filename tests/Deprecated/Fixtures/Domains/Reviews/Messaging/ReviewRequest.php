@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews\Messaging;
 
-use App\Bus\Contracts\CommandBus;
+use App\Deprecated\Bus\Contracts\CommandBus;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 
 /**

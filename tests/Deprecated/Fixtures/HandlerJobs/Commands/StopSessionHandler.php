@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerJobs\Commands;
 
-use App\Bus\Results\AfterCommit;
-use App\Sessions\Jobs\StopDepartingSession;
+use App\Deprecated\Bus\Results\AfterCommit;
+use App\Deprecated\Sessions\Jobs\StopDepartingSession;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class StopSessionHandler

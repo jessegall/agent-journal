@@ -22,7 +22,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Makes a model answer its resource with XResource::from($this) where asResource() hands the resource the model's own
  * columns in its order, and puts that resource on laravel-data's Resource with snake case input names; a model whose
- * resource takes anything else is left for a person. Run as php tools/refactor resources-from-models [--apply].
+ * resource takes anything else is left for a user. Run as php tools/refactor resources-from-models [--apply].
  */
 final class ResourcesFromModels extends RefactorTool
 {

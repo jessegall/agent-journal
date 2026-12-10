@@ -26,12 +26,6 @@ readonly class WordLineValidator extends ArchitectureValidator
         .'|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/';
 
     /**
-     * Terminal emulators supply TERM_PROGRAM and TERM_PROGRAM_VERSION, so their names remain readable as supplied.
-     * The programs/ folder names shipped executables.
-     */
-    public const string DRIVER_WORDS = '/(?-i:\bTERM_PROGRAM(?:_VERSION)?\b)(*SKIP)(*F)|program(?!s\/)/i';
-
-    /**
      * The file names of code: PHP, TypeScript and Vue.
      */
     public const array CODE_FILES = ['*.php', '*.ts', '*.vue'];

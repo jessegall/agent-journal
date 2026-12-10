@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Processes;
 
-use App\Processes\Data\ExecutableBinding;
-use App\Processes\Declarations\Data\VerificationContract;
-use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\EmptyRunPolicy;
-use App\Shell\Data\ExitBranch;
-use App\Shell\Data\ExitPolicy;
-use App\Shell\Data\OutputContract;
-use App\Shell\Data\ProgramSpelling;
-use App\Shell\Data\ProgressPolicy;
-use App\Shell\Dtos\ProposedRule;
-use App\Shell\Data\ReaderReference;
-use App\Shell\Data\RuleExample;
-use App\Shell\Data\RuleScope;
-use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\ShellRule;
-use App\Shell\Enums\EmptySelection;
-use App\Shell\Enums\FramingType;
-use App\Shell\Enums\Outcome;
-use App\Shell\Enums\OutputEncoding;
-use App\Shell\Enums\ShellClass;
-use App\Shell\Enums\ShellType;
-use App\Shell\Enums\StreamUse;
-use App\Shell\Enums\SummaryRule;
-use App\Shell\Enums\ToolType;
+use App\Deprecated\Processes\Data\ExecutableBinding;
+use App\Deprecated\Processes\Declarations\Data\VerificationContract;
+use App\Deprecated\Shell\Data\ArgumentGrammar;
+use App\Deprecated\Shell\Data\EmptyRunPolicy;
+use App\Deprecated\Shell\Data\ExitBranch;
+use App\Deprecated\Shell\Data\ExitPolicy;
+use App\Deprecated\Shell\Data\OutputContract;
+use App\Deprecated\Shell\Data\ProgramSpelling;
+use App\Deprecated\Shell\Data\ProgressPolicy;
+use App\Deprecated\Shell\Dtos\ProposedRule;
+use App\Deprecated\Shell\Data\ReaderReference;
+use App\Deprecated\Shell\Data\RuleExample;
+use App\Deprecated\Shell\Data\RuleScope;
+use App\Deprecated\Shell\Data\ShellClassSet;
+use App\Deprecated\Shell\Data\ShellRule;
+use App\Deprecated\Shell\Enums\EmptySelection;
+use App\Deprecated\Shell\Enums\FramingType;
+use App\Deprecated\Shell\Enums\Outcome;
+use App\Deprecated\Shell\Enums\OutputEncoding;
+use App\Deprecated\Shell\Enums\ShellClass;
+use App\Deprecated\Shell\Enums\ShellType;
+use App\Deprecated\Shell\Enums\StreamUse;
+use App\Deprecated\Shell\Enums\SummaryRule;
+use App\Deprecated\Shell\Enums\ToolType;
 
 /**
  * The hypothetical acme verify check as a project declaration with its proven exits.

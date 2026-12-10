@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The value a person gave a setting; a setting without one answers its declared default.
+ * The value a user gave a setting; a setting without one answers its declared default.
  */
 return new class extends Migration
 {

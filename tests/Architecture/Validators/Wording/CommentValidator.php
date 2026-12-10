@@ -14,9 +14,9 @@ use Tests\Deprecated\Support\ScanCache\NodeIndex;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * A comment of a PHP file that tells history, narrates the code's steps, holds a forbidden word or runs past three lines
+ * A comment of a PHP file that narrates history, narrates the code's steps, holds a forbidden word or runs past three lines
  * of prose. The words come from tools/refactoring/naming; the comments of the other languages are judged by
- * ScriptCommentValidator. Each fault is "line<TAB>kind "word": why".
+ * ScriptCommentValidator. Each fault is "path:line<TAB>kind "word": why".
  *
  * @extends ArchitectureValidator<string>
  */
@@ -28,7 +28,7 @@ final readonly class CommentValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'comments:1';
+        return 'comments:2';
     }
 
     public function paths(): array
@@ -61,7 +61,7 @@ final readonly class CommentValidator extends ArchitectureValidator
 
         foreach (self::commentsOf($file, str_starts_with($path, 'config/')) as [$line, $prose]) {
             foreach (CommentProse::faultsOf($prose, $rules) as $fault) {
-                $faults[] = "{$line}\t{$fault}";
+                $faults[] = "{$path}:{$line}\t{$fault}";
             }
         }
 
@@ -156,8 +156,8 @@ final readonly class CommentValidator extends ArchitectureValidator
                         'a comment telling history and one of four lines of prose fail, a plain comment passes',
                         ['tests/Deprecated/Fixtures/CommentValidator/Sample.php'],
                         [
-                            "7\thistory \"previously\": a comment says what the code is, not what it was",
-                            "12\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
+                            "tests/Deprecated/Fixtures/CommentValidator/Sample.php:7\thistory \"previously\": a comment says what the code is, not what it was",
+                            "tests/Deprecated/Fixtures/CommentValidator/Sample.php:12\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
                         ],
                     ),
                 ];

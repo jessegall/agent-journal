@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StateLoading;
 
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
 
 /**
  * A state handed a flag worked out for it, which the state machine forbids.

@@ -11,10 +11,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Renames class members and their references, or variables, by the rules in
- * tools/refactoring/naming/renaming-members.md. A rename is `method|property|constant <class> <old> <new>`, `variable <folder|file[:line]> <old> <new>` or
- * `argument <file:line> <old> <new>`, given as words or as lines of a --list file; `with=<class>,<class>` renames the
- * member of those classes as well.
+ * Renames class members and their references, or variables, by the rules in tools/refactoring/naming/renaming-members.md.
+ * A rename is `method|property|constant <class> <old> <new>`, `variable <folder|file[:line]> <old> <new>` or
+ * `argument <file:line> <old> <new>`, as words or lines of a --list file; `with=<class>,<class>` renames those classes' too.
  */
 final class RenameMember extends RefactorTool implements TakesArguments
 {

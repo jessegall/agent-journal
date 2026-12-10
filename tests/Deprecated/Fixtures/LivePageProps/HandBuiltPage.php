@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LivePageProps;
 
-use App\Http\Contracts\LiveValueMarker;
+use App\Deprecated\Http\Contracts\LiveValueMarker;
 use App\Http\Pages\PageObject;
 
 final class HandBuiltPage extends PageObject

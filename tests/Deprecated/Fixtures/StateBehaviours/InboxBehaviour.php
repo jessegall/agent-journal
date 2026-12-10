@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\StateBehaviours;
 
 use App\Inboxes\Events\InboxOpened;
-use App\States\Behaviors\Behaviour;
+use App\Deprecated\States\Behaviors\Behaviour;
 
 final class InboxBehaviour extends Behaviour
 {

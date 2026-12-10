@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote;
 
-use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 use Generator;
 use Tests\Fixtures\Modules\Notes\Commands\RoomNote\CapacityNoteCommand;
 

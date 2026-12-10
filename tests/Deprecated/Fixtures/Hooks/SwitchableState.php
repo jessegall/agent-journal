@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\States\AgentState;
-use App\States\Contracts\Work\ConditionalState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\Work\ConditionalState;
 
 /**
  * A test state that is on or off as it was built, and counts how often it was asked.

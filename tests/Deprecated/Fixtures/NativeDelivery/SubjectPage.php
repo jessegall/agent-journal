@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeDelivery;
 
-use App\Http\Enums\PageData;
-use App\Http\Events\LiveValueInvalidated;
+use App\Deprecated\Http\Enums\PageData;
+use App\Deprecated\Http\Events\LiveValueInvalidated;
 use Generator;
 
 /** A page listener whose one scoped fact refreshes several fields under the events of what it changed. */

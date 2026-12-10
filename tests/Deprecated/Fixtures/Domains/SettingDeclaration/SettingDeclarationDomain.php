@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\SettingDeclaration;
 
-use App\Domains\Domain;
-use App\Settings\Contracts\SettingsProvider;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Settings\Contracts\SettingsProvider;
 
 final class SettingDeclarationDomain extends Domain implements SettingsProvider
 {

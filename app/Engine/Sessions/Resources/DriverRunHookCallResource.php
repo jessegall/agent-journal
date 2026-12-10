@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Resources;
 
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
 
@@ -23,6 +24,7 @@ final class DriverRunHookCallResource extends Resource
      * @param  array<string, mixed>  $payload
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $event,

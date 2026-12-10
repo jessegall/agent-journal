@@ -8,7 +8,7 @@ use App\Drivers\InteractiveRun;
 use PhpOption\Some;
 
 /**
- * A Claude conversation in its own terminal: the journal names the session, and a later start resumes it.
+ * A Claude session in its own terminal: the journal names the session, and a later start resumes it.
  */
 final class TerminalRun extends InteractiveRun
 {

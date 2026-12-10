@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Event;
 #[Tests(BroadcastRecordChanges::class)]
 final class BroadcastRecordChangesTest extends TestDomainTestCase
 {
-    public function test_a_domain_event_is_broadcast_to_every_person_by_its_group(): void
+    public function test_a_domain_event_is_broadcast_to_every_user_by_its_group(): void
     {
         $user = new User();
         $user->name = 'Ada';

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\States;
 
-use App\States\Contracts\Work\SubjectState;
-use App\States\Contracts\Work\FinishingState;
-use App\States\AgentState;
-use App\States\Contracts\Work\UniqueSubjectState;
-use App\States\References\SubjectReference;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\States\Contracts\Work\SubjectState;
+use App\Deprecated\States\Contracts\Work\FinishingState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\Work\UniqueSubjectState;
+use App\Deprecated\States\References\SubjectReference;
+use App\Deprecated\Support\Data\RecordIdentity;
 use Tests\Fixtures\Hooks\SubjectId;
 
 /**

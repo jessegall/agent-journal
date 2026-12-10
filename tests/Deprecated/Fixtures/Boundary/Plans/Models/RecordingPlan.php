@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Plans\Models;
 
-use App\Models\Support\Contracts\EventSource;
-use App\Records\Concerns\RaisesEvents;
+use App\Deprecated\Models\Support\Contracts\EventSource;
+use App\Deprecated\Records\Concerns\RaisesEvents;
 use Illuminate\Database\Eloquent\Model;
 
 /**

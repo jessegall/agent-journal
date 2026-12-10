@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews;
 
-use App\Domains\Concerns\HasStates;
-use App\States\Contracts\Work\IncomingWorkProvider;
-use App\Records\Contracts\StateProvider;
-use App\Settings\Contracts\SettingsProvider;
-use App\Domains\Domain;
+use App\Deprecated\Domains\Concerns\HasStates;
+use App\Deprecated\States\Contracts\Work\IncomingWorkProvider;
+use App\Deprecated\Records\Contracts\StateProvider;
+use App\Deprecated\Settings\Contracts\SettingsProvider;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Fixtures\Domains\Reviews\States\ReviewState;
 use Tests\Fixtures\Domains\Reviews\Work\ReviewInbox;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedGroup;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Opens a group and answers its id.

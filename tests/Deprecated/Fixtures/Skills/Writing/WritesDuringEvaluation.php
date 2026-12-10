@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills\Writing;
 
-use App\Bus\JournalCommandDispatcher;
-use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
-use App\Skills\Contracts\SkillConditionEvaluator;
-use App\Skills\Data\SkillRecipient;
-use App\Skills\Dtos\ConditionResult;
+use App\Deprecated\Bus\JournalCommandDispatcher;
+use App\Deprecated\Records\Commands\InstallNumbers\InstallNumbersCommand;
+use App\Deprecated\Skills\Contracts\SkillConditionEvaluator;
+use App\Deprecated\Skills\Data\SkillRecipient;
+use App\Deprecated\Skills\Dtos\ConditionResult;
 use Spatie\LaravelData\Data;
 
 /**

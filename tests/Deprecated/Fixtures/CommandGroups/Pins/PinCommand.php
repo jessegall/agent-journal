@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Pins;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * The pins subject's base command.

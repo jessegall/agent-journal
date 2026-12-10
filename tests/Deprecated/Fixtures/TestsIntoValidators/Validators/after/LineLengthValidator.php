@@ -6,7 +6,7 @@ namespace Tests\Fixtures\TestsIntoValidators\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A line of a file that runs past 120 characters; each fault is "line<TAB>text".

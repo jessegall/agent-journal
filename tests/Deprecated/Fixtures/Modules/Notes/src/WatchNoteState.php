@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use App\Bus\Contracts\Command;
-use App\States\Engine\Enums\NoSubject;
-use App\States\AgentState;
-use App\States\Attributes\StateType;
-use App\States\References\SubjectReference;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\States\Engine\Enums\NoSubject;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Attributes\StateType;
+use App\Deprecated\States\References\SubjectReference;
 use Generator;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 

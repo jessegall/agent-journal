@@ -26,10 +26,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Lays out the bottom of every class of a test home: its tests() under a Tests divider, with the class's fixtures() moved
- * into the anonymous test class. Each old test class of the home moves into the class it tests as that tests(): its
- * constants, properties and methods, as written, become an anonymous class extending the home's test case, its class
- * comment the comment of tests(), and its file is deleted. A test that cannot move is printed on stderr with why, and
- * stays.
+ * into the anonymous test class. Each test class of the home moves into the class it tests as that tests(), and its
+ * file is deleted. A test that cannot move is printed on stderr with why, and stays.
  */
 abstract class TestSections extends RefactorTool implements SkipsFailures
 {

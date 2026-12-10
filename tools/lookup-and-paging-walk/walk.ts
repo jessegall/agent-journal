@@ -1,5 +1,5 @@
 /**
- * Walks four things the page asks for again: the document and report panels opened from another page, the numbered
+ * Walks four reads the page asks for again: the document and report panels opened from another page, the numbered
  * pager in both directions, the focus that returns to a followed task link after Back, and an agent moved between two
  * projects while their viewers and a bystander look on.
  *

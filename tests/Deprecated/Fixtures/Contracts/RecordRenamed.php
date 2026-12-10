@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Contracts;
 
-use App\States\Contracts\Events\Event;
+use App\Deprecated\States\Contracts\Events\Event;
 
 /**
  * The fact a RaisingRecord raises when it is renamed.

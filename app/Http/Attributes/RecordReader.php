@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;
 use Attribute;
 use Illuminate\Container\Container;
@@ -35,7 +35,7 @@ final readonly class RecordReader implements InjectsPropertyValue
         $request = Container::getInstance()->make($this->request);
 
         /**
-         * @var ShowsAsRecordReader $record
+         * @var ReadableRecord $record
          */
         $record = $request->record();
 

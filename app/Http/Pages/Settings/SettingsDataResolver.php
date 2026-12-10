@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Settings\Resources\SettingResource;
+use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Settings;
 use App\Http\Pages\Contracts\PageResolver;
 
 /**
  * Every setting the domains declare, with its value.
  *
- * @implements PageResolver<list<SettingResource>>
+ * @implements PageResolver<list<SettingData>>
  */
 final readonly class SettingsDataResolver implements PageResolver
 {

@@ -53,6 +53,24 @@ final readonly class MemoryStore
         return Memory::query()->newestNumberFirst();
     }
 
+    /**
+     * The id of the memory with the number; fails when there is none.
+     */
+    public function idOfNumber(int $number): string
+    {
+        return Memory::query()->withNumber($number)->firstOrFail()->id;
+    }
+
+    /**
+     * The actor's active memories, heaviest first then by number, at most the limit.
+     *
+     * @return list<Memory>
+     */
+    public function heaviestOf(Actor $actor, int $limit): array
+    {
+        return Memory::query()->ofActor($actor->getKey())->active()->heaviestFirst()->limit($limit)->get()->all();
+    }
+
     // ----------[ Writes ]----------
 
     /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\YieldedCommandOverlap;
 
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
-use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Attributes\Atomic;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use Generator;
 

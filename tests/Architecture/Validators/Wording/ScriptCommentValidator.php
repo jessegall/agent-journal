@@ -11,7 +11,7 @@ use Tests\Architecture\Support\CommentProse;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * A comment of a frontend script or component, a Go file or a shell script that tells history, narrates the code's
+ * A comment of a frontend script or component, a Go file or a shell script that narrates history, narrates the code's
  * steps, holds a forbidden word or runs past three lines of prose; CommentValidator judges the PHP files. Each fault is
  * "line<TAB>kind "word": why".
  *
@@ -25,7 +25,7 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'script-comments:1';
+        return 'script-comments:2';
     }
 
     public function fileNames(): array
@@ -65,7 +65,7 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
 
         foreach (self::commentsOf($file) as [$line, $prose]) {
             foreach (CommentProse::faultsOf($prose, $rules) as $fault) {
-                $faults[] = "{$line}\t{$fault}";
+                $faults[] = "{$path}:{$line}\t{$fault}";
             }
         }
 
@@ -108,8 +108,8 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
                         'a script comment telling history and one of four lines of prose fail, a plain comment passes',
                         ['tests/Deprecated/Fixtures/ScriptCommentValidator/sample.ts'],
                         [
-                            "1\thistory \"previously\": a comment says what the code is, not what it was",
-                            "7\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
+                            "tests/Deprecated/Fixtures/ScriptCommentValidator/sample.ts:1\thistory \"previously\": a comment says what the code is, not what it was",
+                            "tests/Deprecated/Fixtures/ScriptCommentValidator/sample.ts:7\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
                         ],
                     ),
                 ];

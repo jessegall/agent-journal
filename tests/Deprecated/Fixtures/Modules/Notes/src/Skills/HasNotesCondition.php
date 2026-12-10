@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Skills;
 
-use App\Skills\Contracts\SkillConditionEvaluator;
-use App\Skills\Dtos\ConditionResult;
-use App\Skills\Data\SkillRecipient;
+use App\Deprecated\Skills\Contracts\SkillConditionEvaluator;
+use App\Deprecated\Skills\Dtos\ConditionResult;
+use App\Deprecated\Skills\Data\SkillRecipient;
 use Spatie\LaravelData\Data;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\OpenTransactionNote;
 
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 use Illuminate\Database\ConnectionInterface;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 

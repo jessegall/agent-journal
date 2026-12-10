@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Searching\Tasks;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Search\Dtos\RefreshCandidateQuery;
-use App\Search\Dtos\SearchBatch;
-use App\Search\Dtos\SearchQuery;
-use App\Domains\Domain;
-use App\Support\SearchSource;
+use App\Deprecated\Search\Dtos\RefreshCandidateQuery;
+use App\Deprecated\Search\Dtos\SearchBatch;
+use App\Deprecated\Search\Dtos\SearchQuery;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Support\SearchSource;
 use Tests\Fixtures\Search\OpenSearchAccess;
 
 /**

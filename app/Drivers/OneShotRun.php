@@ -16,8 +16,8 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\ProgramStart;
 
 /**
- * A conversation run as one program call per prompt: each call reads the prompt, answers and exits, and the next call
- * resumes the conversation by its session id.
+ * A run made of one program call per prompt: each call reads the prompt, answers and exits, and the next call
+ * resumes the session by its id.
  */
 abstract class OneShotRun implements RunningDriver
 {

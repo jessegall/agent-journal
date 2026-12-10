@@ -21,8 +21,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 /**
  * Fixes what TestNameValidator finds: a test that names what it tests in #[Tests] or #[EngineTest] but is called
  * otherwise is renamed to that subject with Test (TaskWatchDeliveryTest testing StateEventDelivery becomes
- * StateEventDeliveryTest), or, when that name is taken, to the subject followed by its own words
- * (StateEventDeliveryTaskWatchTest).
+ * StateEventDeliveryTest), or, when that name is taken, to the subject and its own words.
  */
 final class TestNamesAfterSubjects extends RefactorTool
 {

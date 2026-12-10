@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Ticks;
 
-use App\States\Data\StackTarget;
-use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
-use App\States\Contracts\Work\WorkOccurrenceGuard;
-use App\Support\References\WorkOccurrence;
+use App\Deprecated\States\Data\StackTarget;
+use App\Deprecated\States\Engine\References\Exceptions\WorkOccurrenceStale;
+use App\Deprecated\States\Contracts\Work\WorkOccurrenceGuard;
+use App\Deprecated\Support\References\WorkOccurrence;
 
 /**
  * The occurrence guard of the ticking fixtures: an occurrence a test names as over is refused; the rest are live.

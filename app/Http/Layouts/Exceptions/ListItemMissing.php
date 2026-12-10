@@ -12,10 +12,10 @@ use LogicException;
 final class ListItemMissing extends LogicException
 {
     /**
-     * Refuses a record class without ShowsAsListItem, on a page that does not list it its own way.
+     * Refuses a record class without ListedRecord, on a page that does not list it its own way.
      */
     public static function of(string $class): self
     {
-        return new self("{$class} does not implement ShowsAsListItem, and its list page does not override itemOf().");
+        return new self("{$class} does not implement ListedRecord, and its list page does not override itemOf().");
     }
 }

@@ -23,14 +23,14 @@ final class AnswerNewMessageTest extends EngineTestCase
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
-        $person = $this->actor();
+        $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $agentActor = $actors->findOrFail($actors->create($person)->id);
-        $this->domain(AgentsStore::class)->create($person, $agentActor, new CreateAgentData('Ada'));
+        $agentActor = $actors->findOrFail($actors->create($user)->id);
+        $this->domain(AgentsStore::class)->create($user, $agentActor, new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($person, new CreateInboxData('Talk'), [$person, $agentActor]);
+        $inbox = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agentActor]);
 
-        $question = $inboxes->createMessage($person, $inbox->id, new CreateMessageData('Reply with exactly the word: apple'));
+        $question = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Reply with exactly the word: apple'));
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,

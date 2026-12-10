@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\EngineCopyNote;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * An engine command that runs WriteNote, which does not allow the engine, as a nested command.

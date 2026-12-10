@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Actors\Resources;
 
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
 
@@ -14,5 +15,8 @@ use Spatie\LaravelData\Resource;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ActorResource extends Resource
 {
-    public function __construct(public readonly string $id) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+    ) {}
 }

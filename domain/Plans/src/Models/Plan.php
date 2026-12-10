@@ -12,8 +12,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
@@ -40,7 +40,7 @@ use Spatie\LaravelData\Optional;
  * @property PlanStatus $status
  */
 #[Table('plans')]
-final class Plan extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Plan extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

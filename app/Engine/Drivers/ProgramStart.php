@@ -7,7 +7,7 @@ namespace App\Engine\Drivers;
 use PhpOption\Option;
 
 /**
- * A program to launch: its name, its arguments in order, the folder it runs in and the account it runs on.
+ * A program to start: its name, its arguments in order, the folder it runs in and the account it runs on.
  */
 final readonly class ProgramStart
 {

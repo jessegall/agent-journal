@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Leaky;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 final class LeakyDomain extends Domain
 {

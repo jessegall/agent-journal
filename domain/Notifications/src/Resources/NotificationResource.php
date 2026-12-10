@@ -6,6 +6,7 @@ namespace Domain\Notifications\Resources;
 
 use Domain\Notifications\Enums\NotificationStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
 
@@ -16,7 +17,9 @@ use Spatie\LaravelData\Resource;
 final class NotificationResource extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,

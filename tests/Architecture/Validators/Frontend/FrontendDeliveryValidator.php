@@ -12,10 +12,9 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
- * How browser code reaches the server. A fact is "line, tab, fault" for a raw fetch call (also through a name that
- * holds fetch), an import of axios, a header literal that dispatches page reads, a replaced router function, a
- * hand-grown page array, counted pages, a made request key, or shared busy or draft state. Echo and the presence
- * heartbeat may call fetch.
+ * How browser code reaches the server. A fact is "line, tab, fault" for a raw fetch call, an import of axios, a header
+ * literal that dispatches page reads, a replaced router function, a hand-grown page array, counted pages, a made
+ * request key, or shared busy or draft state. Echo and the presence heartbeat may call fetch.
  *
  * @extends ArchitectureValidator<string>
  */

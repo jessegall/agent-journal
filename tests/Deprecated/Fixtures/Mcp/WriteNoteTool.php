@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Mcp;
 
-use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\JournalWriteTool;
+use App\Deprecated\Bus\Attributes\DispatchesCommand;
+use App\Deprecated\Mcp\Data\ToolResult;
+use App\Deprecated\Mcp\Support\ToolArgumentSet;
+use App\Deprecated\Mcp\Tools\JournalWriteTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

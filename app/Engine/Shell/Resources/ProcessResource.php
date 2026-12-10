@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Shell\Enums\ProcessState;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
@@ -19,7 +20,9 @@ use Spatie\LaravelData\Resource;
 final class ProcessResource extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $command,
         #[WithCastAndTransformer(OptionCast::class)]

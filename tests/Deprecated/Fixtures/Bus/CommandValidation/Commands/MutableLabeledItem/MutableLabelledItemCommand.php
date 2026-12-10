@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\MutableLabeledItem;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 use Tests\Fixtures\Bus\CommandValidation\Data\MutableLabel;
 
 /**

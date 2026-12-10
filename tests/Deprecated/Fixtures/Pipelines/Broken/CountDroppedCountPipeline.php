@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Pipelines\Broken;
 
-use App\Bus\Contracts\PipelineDefinition;
+use App\Deprecated\Bus\Contracts\PipelineDefinition;
 use Tests\Fixtures\Pipelines\Counted;
 use Tests\Fixtures\Pipelines\CountWord;
 use Tests\Fixtures\Pipelines\DropFirstWord;

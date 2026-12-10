@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Answers;
 
-use App\Bus\Contracts\ResultOrigin;
-use App\Bus\Contracts\ChildOperation;
-use App\Bus\Contracts\Command;
-use App\States\Contracts\Events\Event;
-use App\States\AgentState;
-use App\States\Decisions\ContextLine;
-use App\States\Decisions\MessageLine;
-use App\States\Decisions\StateReplyDecision;
-use App\States\Data\StackTarget;
+use App\Deprecated\Bus\Contracts\ResultOrigin;
+use App\Deprecated\Bus\Contracts\ChildOperation;
+use App\Deprecated\Bus\Contracts\Command;
+use App\Deprecated\States\Contracts\Events\Event;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Decisions\ContextLine;
+use App\Deprecated\States\Decisions\MessageLine;
+use App\Deprecated\States\Decisions\StateReplyDecision;
+use App\Deprecated\States\Data\StackTarget;
 use Closure;
 
 /**

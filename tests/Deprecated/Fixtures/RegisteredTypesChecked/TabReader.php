@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RegisteredTypesChecked;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 
 final class TabReader
 {

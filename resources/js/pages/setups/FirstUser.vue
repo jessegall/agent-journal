@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
+import Button from "@components/button/Button.vue";
+import Input from "@components/form/Input.vue";
 
 /**
  * The journal's first user: a name, an email and a password, which signs them in.
@@ -14,10 +16,10 @@ function createFirstUser(): void {
 
 <template>
     <form @submit.prevent="createFirstUser">
-        <input v-model="form.name" name="name" autocomplete="name" />
-        <input v-model="form.email" name="email" type="email" autocomplete="email" />
-        <input v-model="form.password" name="password" type="password" autocomplete="new-password" />
-        <input v-model="form.password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" />
-        <button type="submit" :disabled="form.processing">Create</button>
+        <Input v-model="form.name" name="name" autocomplete="name" />
+        <Input v-model="form.email" name="email" type="email" autocomplete="email" />
+        <Input v-model="form.password" name="password" type="password" autocomplete="new-password" />
+        <Input v-model="form.password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" />
+        <Button type="submit" variant="primary" :pending="form.processing">Create</Button>
     </form>
 </template>

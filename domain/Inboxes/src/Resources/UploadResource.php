@@ -7,6 +7,7 @@ namespace Domain\Inboxes\Resources;
 use App\Casts\OptionCast;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
@@ -18,10 +19,13 @@ use Spatie\LaravelData\Resource;
 final class UploadResource extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $inboxId,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $messageId,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $name,
         public readonly string $mimeType,

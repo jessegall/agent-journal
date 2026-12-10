@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\ClientDeclaration;
 
-use App\Records\Contracts\CountQuery;
+use App\Deprecated\Records\Contracts\CountQuery;
 
 final class NavigationItemCount implements CountQuery
 {

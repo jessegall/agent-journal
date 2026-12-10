@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Deprecated\Http\Navigation\DeclaredPageCatalogue;
 use Illuminate\Support\Facades\Route;
 use Tests\Fixtures\Modules\Notes\Http\Controllers\NotesPageController;
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Agents\Models\Agent;
-use App\Domains\DomainRegistry;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Contracts\SessionRevisionRevoked;
-use App\Sessions\Support\StartProfileKey;
-use App\Skills\Enums\SkillAccess;
+use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Sessions\Contracts\AgentProfileReader;
+use App\Deprecated\Sessions\Contracts\SessionRevisionRevoked;
+use App\Deprecated\Sessions\Support\StartProfileKey;
+use App\Deprecated\Skills\Enums\SkillAccess;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
@@ -32,7 +32,7 @@ use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
-use Tests\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
  * The journal's profiles as a test needs them: the profiles the project configures installed only when the test asks,

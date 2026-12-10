@@ -371,7 +371,7 @@ final class CodebaseTree
     }
 
     /**
-     * Whether the file is code a tool changes: no old code marked deprecated.
+     * Whether the file is code a tool changes: none marked `@deprecated`.
      */
     private static function isCurrentCode(string $path): bool
     {

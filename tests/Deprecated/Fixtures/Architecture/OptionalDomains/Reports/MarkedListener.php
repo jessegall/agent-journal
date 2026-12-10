@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Architecture\OptionalDomains\Reports;
 
-use App\Domains\Attributes\DependsOn;
+use App\Deprecated\Domains\Attributes\DependsOn;
 use Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain;
 use Tests\Fixtures\Architecture\OptionalDomains\Notifications\SendNotice;
 

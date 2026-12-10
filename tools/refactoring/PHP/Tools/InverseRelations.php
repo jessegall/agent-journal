@@ -18,8 +18,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Gives each model the inverse of every relation that points at it: a belongsTo gets its hasMany, a hasMany or hasOne
  * its belongsTo, a belongsToMany its belongsToMany over the same pivot. An inverse is written only where its model may
- * name the other: inside one domain, or from a domain model to a core one, never from core to a domain. A model that
- * already relates to the other, or already has a method of the inverse's name, is left and printed on stderr.
+ * name the other: inside one domain, or from a domain model to a core one. A model that already has it is left.
  */
 final class InverseRelations extends RefactorTool implements SkipsFailures
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Projects;
 
-use App\Bus\Command;
-use App\Projects\Dtos\ProjectOwner;
-use App\Projects\ProjectTarget;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Projects\Dtos\ProjectOwner;
+use App\Deprecated\Projects\ProjectTarget;
 
 /**
  * A write of a record of the owner given, which targets that project, or Global.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\States;
 
-use App\States\AgentState;
-use App\States\Contracts\Work\UniqueState;
+use App\Deprecated\States\AgentState;
+use App\Deprecated\States\Contracts\Work\UniqueState;
 
 /**
  * A test state of which the stack keeps one frame, whatever subject it is pushed for.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Binders;
 
-use App\Records\Contracts\Shareable;
-use App\Records\Dtos\ShareRelationSet;
-use App\Support\Data\RecordIdentity;
+use App\Deprecated\Records\Contracts\Shareable;
+use App\Deprecated\Records\Dtos\ShareRelationSet;
+use App\Deprecated\Support\Data\RecordIdentity;
 
 final class BinderPage implements Shareable
 {

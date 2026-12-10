@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\ClientDeclaration;
 
-use App\Notifications\Exceptions\NotificationCursorInvalid;
+use App\Deprecated\Notifications\Exceptions\NotificationCursorInvalid;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

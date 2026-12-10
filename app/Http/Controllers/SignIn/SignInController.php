@@ -11,7 +11,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Signs a person in with their email and password, on Laravel's default login.
+ * Signs a user in with their email and password, on Laravel's default login.
  */
 final readonly class SignInController
 {

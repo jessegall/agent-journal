@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\NumberAllocation;
 
-use App\Bus\Contracts\CommandProvider;
-use App\Domains\Domain;
+use App\Deprecated\Bus\Contracts\CommandProvider;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry\CreateNumberedEntryCommand;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedGroup\CreateNumberedGroupCommand;
 

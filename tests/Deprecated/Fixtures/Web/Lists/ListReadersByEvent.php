@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Web\Lists;
 
-use App\Http\Contracts\ListAudience;
-use App\Http\Dtos\ListSubject;
-use App\Support\IdList;
+use App\Deprecated\Http\Contracts\ListAudience;
+use App\Deprecated\Http\Dtos\ListSubject;
+use App\Deprecated\Support\IdList;
 
 /** The users a test lets read each list, keyed by the list's event name. */
 final readonly class ListReadersByEvent implements ListAudience

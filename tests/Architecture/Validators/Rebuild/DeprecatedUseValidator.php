@@ -14,10 +14,8 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * A rebuilt domain uses no old code: every file in the folder of a class that implements the engine's Domain contract
- * names no class, interface, trait or enum that is old: one in an App\Deprecated namespace, or whose doc comment carries
- * the deprecated tag. The old files themselves are never walked; a name is judged by its class. Each finding is
- * "path:line<TAB>class".
+ * A rebuilt domain uses nothing marked `@deprecated`: no file in its folder names a type in the `App\Deprecated`
+ * namespace or one whose doc comment carries the tag. Each finding is "path:line<TAB>class".
  *
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
  * @phpstan-type NameUse array{fact: 'use', path: string, line: int, class: string}
@@ -32,7 +30,7 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
     public const string DOMAIN_CONTRACT = 'App\\Engine\\Domains\\Contracts\\Domain';
 
     /**
-     * The namespace of the old code moved aside whole.
+     * The namespace of the code marked `@deprecated`, moved aside whole.
      */
     private const string OLD_NAMESPACE = 'App\\Deprecated\\';
 
@@ -68,7 +66,7 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
     }
 
     /**
-     * Each use of a deprecated type inside a rebuilt domain's folder, once per line and type.
+     * Each use of a type marked `@deprecated` inside a rebuilt domain's folder, once per line and type.
      *
      * @param  array<string, list<Deprecated|RebuiltDomain|NameUse>>  $facts
      * @return list<string>
@@ -108,7 +106,7 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether a name the file uses is old code: in an App\Deprecated namespace, or a project class marked @deprecated.
+     * Whether a name the file uses is in the `App\Deprecated` namespace or is a project class marked `@deprecated`.
      */
     private static function isOld(ParsedFile $file, string $class): bool
     {
@@ -144,7 +142,7 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
     // ----------[ Tests ]----------
 
     /**
-     * A rebuilt domain's file that names a deprecated class is found; the same use outside a rebuilt domain is not.
+     * A rebuilt domain's file that names a class marked `@deprecated` is found; the same use outside a rebuilt domain is not.
      */
     public function tests(): ArchitectureValidatorTestCase
     {

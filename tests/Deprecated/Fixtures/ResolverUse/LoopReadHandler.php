@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverUse;
 
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 
 /**
  * Reads one inbox for each id, a query on every pass of the loop.

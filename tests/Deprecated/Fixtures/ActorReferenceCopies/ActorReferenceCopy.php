@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ActorReferenceCopies;
 
-use App\Actors\Contracts\Actor;
-use App\Actors\ActorReference;
-use App\Bus\Command;
+use App\Deprecated\Actors\Contracts\Actor;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Bus\Command;
 
 /**
  * A copy of a reference, of a command's dispatcher, and a reference made from an actor, which is the one call allowed.

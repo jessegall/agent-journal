@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\PageSelection;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 
 /**
  * A fixture domain for page props; the tests declare its pages and sections themselves.

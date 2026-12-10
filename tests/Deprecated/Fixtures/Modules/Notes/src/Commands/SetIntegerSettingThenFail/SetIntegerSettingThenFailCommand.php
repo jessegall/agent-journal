@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail;
 
-use App\Bus\Command;
-use App\Settings\Dtos\SettingReference;
+use App\Deprecated\Bus\Command;
+use App\Deprecated\Settings\Dtos\SettingReference;
 
 /**
  * Changes a whole-number setting as a nested command, then fails, so the change rolls back with the outer command.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\CommandValidation\Commands\UnreadableRuleItem;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * A command with a validation attribute whose argument no rule can be made of.

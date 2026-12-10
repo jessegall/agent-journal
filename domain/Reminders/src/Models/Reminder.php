@@ -12,8 +12,8 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
-use App\Http\Pages\Contracts\ShowsAsListItem;
-use App\Http\Pages\Contracts\ShowsAsRecordReader;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
@@ -39,7 +39,7 @@ use Spatie\LaravelData\Optional;
  * @property ReminderStatus $status
  */
 #[Table('reminders')]
-final class Reminder extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
+final class Reminder extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 

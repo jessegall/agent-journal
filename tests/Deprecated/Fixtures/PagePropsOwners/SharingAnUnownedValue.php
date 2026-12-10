@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PagePropsOwners;
 
-use App\Http\Middleware\Web\HandleInertiaRequest;
+use App\Deprecated\Http\Middleware\Web\HandleInertiaRequest;
 use Illuminate\Http\Request;
 
 /**

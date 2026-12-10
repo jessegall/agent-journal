@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
@@ -22,9 +23,12 @@ final class RepositoryImportResource extends Resource
      * @param  Option<string>  $projectId
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
+        #[Ulid]
         public readonly string $accountId,
         public readonly string $repository,
         public readonly string $folder,

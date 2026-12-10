@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Plans\Required;
 
-use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Bus\Contracts\CommandFactCollector;
-use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Records\Exceptions\RecordWriteRefused;
+use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Deprecated\Bus\Attributes\Listeners\TransactionListenerConsent;
+use App\Deprecated\Bus\Contracts\CommandFactCollector;
+use App\Deprecated\Bus\Exceptions\RaisedOutsideUnit;
+use App\Deprecated\Records\Exceptions\RecordWriteRefused;
 
 /**
  * A domain listener the command's transaction requires, using the seams and exceptions Core exports for it.

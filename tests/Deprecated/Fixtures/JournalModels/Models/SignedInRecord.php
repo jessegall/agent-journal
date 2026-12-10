@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\JournalModels\Models;
 
-use App\Models\Support\Contracts\Identifiable;
-use App\Models\Support\HasUlidKey;
+use App\Deprecated\Models\Support\Contracts\Identifiable;
+use App\Deprecated\Models\Support\HasUlidKey;
 use Illuminate\Foundation\Auth\User;
 
 /**

@@ -11,7 +11,7 @@ use App\Engine\Drivers\ProgramStart;
 use PHPUnit\Framework\Assert;
 
 /**
- * A program played from a real, sanitized recording. Each launch takes the recording's next generation, checks its
+ * A program played from a real, sanitized recording. Each start takes the recording's next generation, checks its
  * arguments, and answers each line written with the recorded output.
  */
 final class RecordedProgram implements ProgramLauncher
@@ -63,7 +63,7 @@ final class RecordedProgram implements ProgramLauncher
     }
 
     /**
-     * Launches the next recorded program run, checking the arguments against the recording.
+     * Starts the next recorded program run, checking the arguments against the recording.
      */
     public function launch(ProgramStart $start): ProgramConnection
     {
@@ -82,7 +82,7 @@ final class RecordedProgram implements ProgramLauncher
     }
 
     /**
-     * The next recorded launch's entries, after checking it was started with the recorded arguments.
+     * The next recorded start's entries, after checking it was started with the recorded arguments.
      *
      * @return list<array{direction: string, generation: string, line: string}>
      */

@@ -15,7 +15,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\Exceptions\ListItemMissing;
-use App\Http\Pages\Contracts\ShowsAsListItem;
+use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -101,7 +101,7 @@ abstract class ListPageLayout extends PageObject
      */
     protected function itemOf(Model $record): ListPageItemData
     {
-        if (! $record instanceof ShowsAsListItem) {
+        if (! $record instanceof ListedRecord) {
             throw ListItemMissing::of($record::class);
         }
 

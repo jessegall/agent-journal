@@ -9,14 +9,14 @@ use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Sends a RecordsChanged broadcast for every event group a domain event belongs to, to every signed-in person's channel.
+ * Sends a RecordsChanged broadcast for every event group a domain event belongs to, to every signed-in user's channel.
  */
 final readonly class BroadcastRecordChanges
 {
     public function __construct(private Dispatcher $events) {}
 
     /**
-     * Broadcasts the change of each of the event's groups to every person.
+     * Broadcasts the change of each of the event's groups to every user.
      */
     public function handle(BusMessage $event): void
     {

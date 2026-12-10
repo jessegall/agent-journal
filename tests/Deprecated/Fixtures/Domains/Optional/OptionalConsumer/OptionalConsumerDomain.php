@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Optional\OptionalConsumer;
 
-use App\Domains\Domain;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Domains\Optional\OptionalDependency\OptionalDependencyDomain;
 
 final class OptionalConsumerDomain extends Domain

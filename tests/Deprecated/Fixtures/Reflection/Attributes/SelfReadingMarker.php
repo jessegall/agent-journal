@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Reflection\Attributes;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Attribute;
 use Tests\Fixtures\Reflection\SelfReadingPackage;
 

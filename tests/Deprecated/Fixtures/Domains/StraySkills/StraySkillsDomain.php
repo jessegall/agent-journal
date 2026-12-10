@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\StraySkills;
 
-use App\Skills\Contracts\SkillProvider;
-use App\Domains\Domain;
+use App\Deprecated\Skills\Contracts\SkillProvider;
+use App\Deprecated\Domains\Domain;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 
 /**

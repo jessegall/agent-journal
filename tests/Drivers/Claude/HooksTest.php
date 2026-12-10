@@ -29,8 +29,8 @@ final class HooksTest extends EngineTestCase
         $hooks = new Hooks();
         $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit']);
 
-        $reply = $hooks->replyOf($call, HookAnswer::neutral('Read message 3'));
+        $reply = $hooks->replyOf($call, HookAnswer::neutral('Read the note'));
 
-        $this->assertSame(['stdout' => 'Read message 3', 'stderr' => '', 'exitCode' => 0], $reply);
+        $this->assertSame(['stdout' => 'Read the note', 'stderr' => '', 'exitCode' => 0], $reply);
     }
 }

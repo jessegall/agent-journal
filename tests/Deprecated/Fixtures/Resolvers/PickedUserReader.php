@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
-use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\ModelResolver;
+use App\Deprecated\Support\Resolver\Attributes\Resolve;
+use App\Deprecated\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Deprecated\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Access\Models\User;
-use App\Resolvers\Access\UserResolver;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\IdScope;
-use App\Models\Support\JournalBuilder;
+use App\Deprecated\Support\Resolver\Scopes\IdScope;
+use App\Deprecated\Models\Support\JournalBuilder;
 use Closure;
 
 /**

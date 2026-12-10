@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\AuditNote;
 
-use App\Bus\Command;
+use App\Deprecated\Bus\Command;
 
 /**
  * Writes a note and dispatches its audit with a plain dispatch from the handler, then fails when asked to.

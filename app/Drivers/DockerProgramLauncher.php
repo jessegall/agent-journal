@@ -38,7 +38,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     ];
 
     /**
-     * The same, with the program in a pseudo-terminal of its own session, so it runs as it does for a person.
+     * The same, with the program in a pseudo-terminal of its own session, so it runs as it does for a user.
      */
     private const array TERMINAL_COMMAND = [
         'socat',

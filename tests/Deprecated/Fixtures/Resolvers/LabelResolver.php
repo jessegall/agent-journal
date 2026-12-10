@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
-use App\Support\Resolver\AbstractResolver;
+use App\Deprecated\Support\Resolver\AbstractResolver;
 
 /**
  * A resolver of one label from nothing: the resolver classes test passes it.

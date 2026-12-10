@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Declarations;
 
-use App\States\AgentState;
+use App\Deprecated\States\AgentState;
 use Domain\Plans\Events\PlanProgressChanged;
 
 /**

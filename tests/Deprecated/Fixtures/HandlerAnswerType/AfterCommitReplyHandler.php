@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Bus\Results\AfterCommit;
-use App\Bus\Contracts\CommandHandler;
+use App\Deprecated\Bus\Results\AfterCommit;
+use App\Deprecated\Bus\Contracts\CommandHandler;
 use Generator;
 
 final class AfterCommitReplyHandler implements CommandHandler

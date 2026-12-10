@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\FileAccess;
 
-use App\Shell\Attributes\OutsideTheRootFolder;
-use App\Support\Files\Enums\RootFolderExemption;
+use App\Deprecated\Shell\Attributes\OutsideTheRootFolder;
+use App\Deprecated\Support\Files\Enums\RootFolderExemption;
 use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;

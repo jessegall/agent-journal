@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverInstantiation;
 
-use App\Support\Resolver\CallbackResolver;
-use App\Support\Resolver\ResolverFactory;
+use App\Deprecated\Support\Resolver\CallbackResolver;
+use App\Deprecated\Support\Resolver\ResolverFactory;
 use Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver;
 
 /**

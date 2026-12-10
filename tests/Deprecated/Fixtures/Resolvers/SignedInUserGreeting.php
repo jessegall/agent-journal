@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Resolvers;
 
-use App\Access\Models\User;
-use App\Http\Pages\Resolvers\AuthenticatedUserResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Deprecated\Access\Models\User;
+use App\Deprecated\Http\Pages\Resolvers\AuthenticatedUserResolver;
+use App\Deprecated\Support\Resolver\Attributes\Resolver;
 
 /**
  * A class given the signed-in user's resolver by the container.

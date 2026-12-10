@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\ToolRegistration;
 
-use App\Domains\Domain;
-use App\Mcp\Contracts\McpToolProvider;
+use App\Deprecated\Domains\Domain;
+use App\Deprecated\Mcp\Contracts\McpToolProvider;
 use Tests\Fixtures\Domains\ToolRegistration\Mcp\RegisteredReadTool;
 
 /**
