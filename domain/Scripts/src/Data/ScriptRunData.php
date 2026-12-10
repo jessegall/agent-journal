@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Domain\Scripts\Data\ScriptStepData;
 
 /**
- * A profile run as its actor and the editors read it: the profile revision it runs, where it stands, the line it
+ * A script run as its actor and the editors read it: the profile revision it runs, where it stands, the line it
  * waits on, what it told the actor and the steps it recorded. Reading it changes nothing.
  */
 #[TypeScript]

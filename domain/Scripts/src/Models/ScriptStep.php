@@ -96,7 +96,7 @@ final class ScriptStep extends JournalModel
     }
 
     /**
-     * The profile run the record belongs to.
+     * The script run the record belongs to.
      *
      * @return BelongsTo<ScriptRun, $this>
      */

@@ -7,7 +7,7 @@ namespace Domain\Scripts\Dtos\Support;
 use App\Actors\ActorReference;
 
 /**
- * The profile runs a caller asks about: the actor's runs on one piece of work, and the trigger that asks.
+ * The script runs a caller asks about: the actor's runs on one piece of work, and the trigger that asks.
  */
 final readonly class ScriptTriggerSelection
 {

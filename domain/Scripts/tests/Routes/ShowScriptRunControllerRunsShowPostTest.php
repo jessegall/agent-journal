@@ -16,7 +16,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * A signed-in user reads one of their own profile runs with its step results: nothing is sent on.
+ * A signed-in user reads one of their own script runs with its recorded steps: nothing is sent on.
  */
 #[TestsRoute('POST', 'scripts.runs.show')]
 final class ShowScriptRunControllerRunsShowPostTest extends GuardedRouteEntryTestCase

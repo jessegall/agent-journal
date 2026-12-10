@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One recorded step of a profile run: how it ended, the port it left by and its bounded evidence.
+ * One recorded step of a script run: how it ended, the port it left by and its bounded evidence.
  */
 #[TypeScript]
 final class ScriptStepData extends Data
