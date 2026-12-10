@@ -112,7 +112,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
 
     private function isShown(string $runId): bool
     {
-        $card = $this->chat->holdingRunCard($runId->runId)->resolve()->flatMap(static fn (Chat $chat) => $chat->processCardOf($runId));
+        $card = $this->chat->holdingRunCard($runId)->resolve()->flatMap(static fn (Chat $chat) => $chat->processCardOf($runId));
 
         return $card->filter(self::hasShown(...))->isDefined();
     }

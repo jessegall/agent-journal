@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RunTaskVerification;
 
+use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Lock;
@@ -58,18 +59,18 @@ final readonly class RunTaskVerificationHandler extends TaskCommandHandler
         $caller = $command->actor();
         $processRunId = $command->processRunId;
 
-        $this->assertVerificationAvailable($processRunId);
+        $this->assertVerificationAvailable($processRunId, $command->actor());
 
         return $run->createTaskVerification($command->operation, $caller, $processRunId);
     }
 
-    private function assertVerificationAvailable(string $processRunId): void
+    private function assertVerificationAvailable(string $processRunId, ActorReference $actor): void
     {
-        if (! $this->run->ownedBy($processRunId->actor)->byId($processRunId->processRunId)->exists()) {
+        if (! $this->run->ownedBy($actor)->byId($processRunId)->exists()) {
             throw ProcessRunOfAnotherActor::forRun($processRunId);
         }
 
-        if ($this->checkedTask->acrossProjects()->checkedByProcessRun($processRunId->processRunId)->exists()) {
+        if ($this->checkedTask->acrossProjects()->checkedByProcessRun($processRunId)->exists()) {
             throw TaskVerificationRefused::alreadyRegistered($processRunId);
         }
     }

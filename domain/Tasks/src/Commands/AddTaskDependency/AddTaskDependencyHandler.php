@@ -66,7 +66,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
     private function assertDistinctTasks(string $dependentTaskId, string $prerequisiteTaskId): void
     {
         if ($this->namesSameTask($dependentTaskId, $prerequisiteTaskId)) {
-            throw TaskDependencyRefused::onItself($this->task->byId($dependentTaskId->dependentTaskId)->resolve()->number);
+            throw TaskDependencyRefused::onItself($this->task->byId($dependentTaskId)->resolve()->number);
         }
     }
 
