@@ -340,7 +340,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, Prunable, R
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function unexpired(Builder $query): void
     {
         $query->where('expires_at', '>', CarbonImmutable::now());
