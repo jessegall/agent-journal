@@ -369,7 +369,10 @@ final class ResolverScopes extends RefactorTool
         $values = array_slice($scope->params, 1);
         $query = new Node\Param(new Expr\Variable('query'), null, $this->nameFor(JournalBuilder::class));
         $arguments = array_map(self::argumentOf(...), $values);
-        $call = new Expr\MethodCall(new Expr\Variable('query'), $scope->name->toString(), $arguments);
+        // Laravel's scopes() applies the model's named scope, so the call reads the same on every model's builder.
+        $scopeValues = new Expr\Array_(array_map(static fn (Node\Arg $argument) => new Node\ArrayItem($argument->value), $arguments));
+        $named = new Expr\Array_([new Node\ArrayItem($scopeValues, new Node\Scalar\String_($scope->name->toString()))]);
+        $call = new Expr\MethodCall(new Expr\Variable('query'), 'scopes', [new Node\Arg($named)]);
         $parameters = [
             $query,
             ...array_map($this->closureParameterOf(...), $values),
