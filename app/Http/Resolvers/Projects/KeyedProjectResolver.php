@@ -8,7 +8,6 @@ use App\Projects\Dtos\Support\ProjectKeySelection;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 
@@ -26,8 +25,11 @@ final class KeyedProjectResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(ProjectResolver::WITH_KEY)]
         private readonly ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProjectKeySelection $page,
 
     ) {}
 
@@ -39,11 +41,11 @@ final class KeyedProjectResolver extends AbstractResolver
         $selection = new ProjectKeySelection($key);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): Project
     {
-        return $this->project->resolve();
+        return $this->project->withKey($this->page->key)->resolve();
     }
 }

@@ -27,7 +27,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class DispatchToYield extends RefactorTool
 {
-    private const array DISPATCHER_PROPERTIES = ['events', 'dispatcher', 'bus', 'commands'];
+    private const array DISPATCHER_PROPERTIES = [
+        'events',
+        'dispatcher',
+        'bus',
+        'commands',
+    ];
 
     // ----------[ Steps ]----------
 

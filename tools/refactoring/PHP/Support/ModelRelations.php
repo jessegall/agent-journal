@@ -24,7 +24,12 @@ final class ModelRelations
     /**
      * The relation kinds read.
      */
-    public const array KINDS = ['belongsTo', 'hasMany', 'hasOne', 'belongsToMany'];
+    public const array KINDS = [
+        'belongsTo',
+        'hasMany',
+        'hasOne',
+        'belongsToMany',
+    ];
 
     /**
      * Each plain relation of the class: [method, kind, related class, string arguments after the class as written].
@@ -41,7 +46,12 @@ final class ModelRelations
             $related = $call === null ? null : self::classArgumentOf($call);
 
             if ($call !== null && $related !== null && in_array($kind, self::KINDS, true)) {
-                $found[] = [$method->name->toString(), $kind, $related, self::extraArgumentsOf($call)];
+                $found[] = [
+                    $method->name->toString(),
+                    $kind,
+                    $related,
+                    self::extraArgumentsOf($call),
+                ];
             }
         }
 
@@ -59,7 +69,11 @@ final class ModelRelations
         $isOwnCall = $returned instanceof MethodCall && $returned->var instanceof Variable
             && $returned->var->name === 'this' && $returned->name instanceof Identifier;
 
-        return $isOwnCall ? $returned : null;
+        if ($isOwnCall) {
+            return $returned;
+        }
+
+        return null;
     }
 
     private static function classArgumentOf(MethodCall $call): string|null
@@ -68,7 +82,11 @@ final class ModelRelations
         $value = $first instanceof Arg ? $first->value : null;
         $isClass = $value instanceof ClassConstFetch && $value->class instanceof Name;
 
-        return $isClass ? CodebaseTree::resolvedNameOf($value->class) : null;
+        if ($isClass) {
+            return CodebaseTree::resolvedNameOf($value->class);
+        }
+
+        return null;
     }
 
     /**

@@ -21,9 +21,7 @@ final class FilePathTest extends TestCase
     public static function climbingPaths(): iterable
     {
         yield 'a parent folder' => ['../x'];
-
         yield 'a parent folder that lands back inside' => ['app/../app/x'];
-
         yield 'the root' => ['/x'];
     }
 

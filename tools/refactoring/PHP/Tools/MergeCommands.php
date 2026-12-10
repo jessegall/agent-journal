@@ -349,7 +349,11 @@ final class MergeCommands extends RefactorTool implements TakesArguments
 
     private static function nameOf(string $class): Name
     {
-        return str_starts_with($class, '\\') ? new Name\FullyQualified(substr($class, 1)) : new Name($class);
+        if (str_starts_with($class, '\\')) {
+            return new Name\FullyQualified(substr($class, 1));
+        }
+
+        return new Name($class);
     }
 
     /**
@@ -381,7 +385,11 @@ final class MergeCommands extends RefactorTool implements TakesArguments
 
     private static function constructorOf(string $class): ReflectionMethod|null
     {
-        return class_exists($class) ? new ReflectionClass($class)->getConstructor() : null;
+        if (class_exists($class)) {
+            return new ReflectionClass($class)->getConstructor();
+        }
+
+        return null;
     }
 
     private static function nodeOfDefault(mixed $default): Expr

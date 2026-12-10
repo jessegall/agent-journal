@@ -109,6 +109,16 @@ final class SessionPolicy extends JournalModel implements SessionRecord
         ));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -119,16 +129,6 @@ final class SessionPolicy extends JournalModel implements SessionRecord
     private function assertUnedited(): never
     {
         throw SessionPolicyFrozen::forSession($this->session_id);
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<AgentSession, $this>
-     */
-    public function agentSession(): BelongsTo
-    {
-        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 
     // ----------[ Internals ]----------

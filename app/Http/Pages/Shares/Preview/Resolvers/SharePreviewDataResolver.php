@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares\Preview\Resolvers;
 
-use PhpOption\Option;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
@@ -23,6 +22,7 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordReference;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * The owner's preview of sharing the record the page names: its linked candidates found now, each marked shared when

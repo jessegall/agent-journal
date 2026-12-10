@@ -9,7 +9,6 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class TerminalRunResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ProcessRunResolver::TERMINAL_OF, 'agentId')]
+        #[Many]
         private readonly ProcessRunResolver $runs,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AgentSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class TerminalRunResolver extends AbstractResolver
         $selection = new AgentSelection($agentId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class TerminalRunResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->runs->resolve();
+        return $this->runs->terminalOf($this->page->agentId)->resolve();
     }
 }

@@ -9,7 +9,6 @@ use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class SessionHistoryResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentSessionResolver::HISTORY_OF, 'agentId')]
+        #[Many]
         private readonly AgentSessionResolver $sessions,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AgentSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class SessionHistoryResolver extends AbstractResolver
         $selection = new AgentSelection($agentId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class SessionHistoryResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->sessions->resolve()->all());
+        return array_values($this->sessions->historyOf($this->page->agentId)->resolve()->all());
     }
 }

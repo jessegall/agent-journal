@@ -9,7 +9,6 @@ use App\Records\Models\AssignmentRecord;
 use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class RecordAssignmentsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AssignmentRecordResolver::OF_ANY_RECORDS_OLDEST)]
+        #[Many]
         private readonly AssignmentRecordResolver $records,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordAssignmentSelection $page,
 
     ) {}
 
@@ -43,7 +46,7 @@ final class RecordAssignmentsResolver extends AbstractResolver
         $selection = new RecordAssignmentSelection($idsByType, $limit);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -51,6 +54,6 @@ final class RecordAssignmentsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->records->resolve();
+        return $this->records->ofAnyRecordsOldest($this->page->idsByType, $this->page->limit)->resolve();
     }
 }

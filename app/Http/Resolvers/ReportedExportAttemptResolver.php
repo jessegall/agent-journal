@@ -9,7 +9,6 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +27,12 @@ final class ReportedExportAttemptResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ProjectExportAttemptResolver::ACROSS_ACTORS, ProjectExportAttemptResolver::REPORTED_WITH)]
+        #[Optional]
         private readonly ProjectExportAttemptResolver $attempt,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ReportCodeSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class ReportedExportAttemptResolver extends AbstractResolver
         $selection = new ReportCodeSelection($digest);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class ReportedExportAttemptResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->attempt->resolve();
+        return $this->attempt->acrossActors()->reportedWith($this->page->codeDigest)->resolve();
     }
 }

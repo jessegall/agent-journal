@@ -112,9 +112,8 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
 
     /** @phpstan-assert-if-true =\Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference $type */
     private static function isClassStringReference(
-        \Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode $type,
-    ): bool
-    {
+        TypeScriptNode $type,
+    ): bool {
         return $type instanceof TypeScriptReference && $type->reference instanceof ClassStringReference;
     }
 }

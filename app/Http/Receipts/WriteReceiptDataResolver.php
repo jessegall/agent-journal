@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Receipts;
 
-use PhpOption\Option;
 use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * @extends PageDataResolver<ReceiptStatus|null>

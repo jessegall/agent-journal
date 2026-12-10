@@ -9,7 +9,6 @@ use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class ListedChildResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentResolver::LISTED_CHILDREN_OF)]
+        #[Many]
         private readonly AgentResolver $agents,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AgentSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class ListedChildResolver extends AbstractResolver
         $selection = new AgentSelection($parentId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class ListedChildResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->agents->resolve()->all());
+        return array_values($this->agents->listedChildrenOf($this->page->agentId)->resolve()->all());
     }
 }

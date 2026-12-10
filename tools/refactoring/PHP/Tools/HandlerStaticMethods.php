@@ -98,7 +98,10 @@ final class HandlerStaticMethods extends RefactorTool
                 if ($node instanceof Stmt\Class_ || $node instanceof Stmt\Trait_) {
                     $name = $node->namespacedName?->toString() ?? '';
                     $this->noteOutsideCalls($node);
-                    $this->types[] = [$name, $this->methodsReachedFrom($name)];
+                    $this->types[] = [
+                        $name,
+                        $this->methodsReachedFrom($name),
+                    ];
                 }
 
                 if ($node instanceof Stmt\ClassMethod && $this->types !== []) {
@@ -130,7 +133,11 @@ final class HandlerStaticMethods extends RefactorTool
                     $this->dropStaticFromReaching($node);
                 }
 
-                return $node instanceof Expr\StaticCall ? $this->instanceCall($node) : null;
+                if ($node instanceof Expr\StaticCall) {
+                    return $this->instanceCall($node);
+                }
+
+                return null;
             }
 
             private function enterMethod(Stmt\ClassMethod $method): void

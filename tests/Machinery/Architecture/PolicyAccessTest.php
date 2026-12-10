@@ -7,11 +7,11 @@ namespace Tests\Machinery\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\AccessNeedleScan;
 use Tests\Architecture\Support\PolicyModelScan;
+use Tests\Architecture\TestCase;
 use Tests\Fixtures\PolicyAccess\ArchivePolicy;
 use Tests\Fixtures\PolicyAccess\NotebookPolicy;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /** Checks that the Gate answers access questions and each model has one policy. */
 #[TimeLimit(seconds: 15, reason: 'Reads policy declarations and access questions across application code.')]

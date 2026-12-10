@@ -37,7 +37,6 @@ final class ModelSameRecordTest extends TestCase
     public static function fixtureFiles(): iterable
     {
         yield 'own row, alias, constructor insert and own methods' => [self::FIXTURES.'/Models/SelfRecordWriter.php', []];
-
         yield 'every foreign form' => [self::RAW_FIXTURES.'/ForeignWriter.php', [
             '31 ForeignWriter::renameOldest writes another row of its class: $oldest->save()',
             '36 ForeignWriter::closeChildren writes through a relation: $this->children()->update([\'closed\' => true])',
@@ -50,11 +49,9 @@ final class ModelSameRecordTest extends TestCase
             '74 ForeignWriter::callByName calls a method by a dynamic name: $this->{$method}()',
             '100 ForeignWriter::runExport starts a process: new \Symfony\Component\Process\Process([\'true\'])',
         ]];
-
         yield 'a trait body' => [self::FIXTURES.'/Models/Concerns/PrunesEveryRecord.php', [
             '14 PrunesEveryRecord::pruneEveryRecord writes rows by query: self::query()->delete()',
         ]];
-
         yield 'the shape of SignInAttempt::finish' => [self::FIXTURES.'/Models/Accounts/SignInAttempt.php', [
             '23 SignInAttempt::finish calls Account::endSignInAgain, which writes: \Tests\Fixtures\ModelWrites\Models\Accounts\Account::lockedForJournal($this->account_id)->endSignInAgain($this)',
         ]];

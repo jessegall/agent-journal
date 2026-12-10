@@ -7,7 +7,6 @@ namespace Domain\Plans\Http\Resolvers;
 use App\Records\Dtos\Support\RecordNumberSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Models\Plan;
@@ -28,8 +27,12 @@ final class NumberedPlanResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(PlanResolver::NUMBERED_IN_JOURNAL)]
+        #[Optional]
         private readonly PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordNumberSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class NumberedPlanResolver extends AbstractResolver
         $selection = new RecordNumberSelection($number);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class NumberedPlanResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->plan->resolve();
+        return $this->plan->numberedInJournal($this->page->number)->resolve();
     }
 }

@@ -25,7 +25,6 @@ final class ScanSmokeTest extends TestCase
     public static function folders(): iterable
     {
         yield 'Laravel support' => ['vendor/laravel/framework/src/Illuminate/Support'];
-
         yield 'Eloquent' => ['vendor/laravel/framework/src/Illuminate/Database/Eloquent'];
     }
 

@@ -96,9 +96,7 @@ final readonly class EventMarkerValidator extends ArchitectureValidator
             public static function markedFolders(): iterable
             {
                 yield 'events' => ['events'];
-
                 yield 'listeners' => ['listeners'];
-
                 yield 'handlers' => ['handlers'];
             }
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
-use App\Resolvers\Dtos\Support\AssigneeSelection;
 use App\Records\Models\AssignmentRecord;
+use App\Resolvers\Dtos\Support\AssigneeSelection;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Lock;

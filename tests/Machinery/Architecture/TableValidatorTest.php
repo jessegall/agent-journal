@@ -9,11 +9,11 @@ use Tests\Architecture\Support\TableType;
 use Tests\Architecture\Support\TableUse;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
+use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\TableUseValidator;
 use Tests\Fixtures\Boundary\Tables\Tasks\Models\Task;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class TableValidatorTest extends TestCase

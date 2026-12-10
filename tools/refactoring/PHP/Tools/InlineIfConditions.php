@@ -52,7 +52,10 @@ final class InlineIfConditions extends RefactorTool
     {
         $inside = static fn (Node $node): bool => self::holdsStatements($node) && self::isInside($node, $function);
 
-        return [$function, ...$file->find($inside)];
+        return [
+            $function,
+            ...$file->find($inside),
+        ];
     }
 
     private static function holdsStatements(Node $node): bool
@@ -132,7 +135,11 @@ final class InlineIfConditions extends RefactorTool
             return null;
         }
 
-        return $isNegated ? self::negated($question) : $question;
+        if ($isNegated) {
+            return self::negated($question);
+        }
+
+        return $question;
     }
 
     /**
@@ -148,7 +155,11 @@ final class InlineIfConditions extends RefactorTool
         $isCall = $question instanceof Expr\FuncCall || $question instanceof Expr\MethodCall
             || $question instanceof Expr\NullsafeMethodCall || $question instanceof Expr\StaticCall;
 
-        return $isCall ? new Expr\BooleanNot($question) : null;
+        if ($isCall) {
+            return new Expr\BooleanNot($question);
+        }
+
+        return null;
     }
 
     /**

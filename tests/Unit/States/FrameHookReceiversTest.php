@@ -40,11 +40,8 @@ final class FrameHookReceiversTest extends TestCase
     public static function decisions(): iterable
     {
         yield 'state allows' => [StateReplyDecision::allow(), StateReplyDecision::deny('sibling'), ReplyType::Allow];
-
         yield 'state denies' => [StateReplyDecision::deny('state'), StateReplyDecision::allow(), ReplyType::Deny];
-
         yield 'behavior alone decides' => [StateReplyDecision::delegate(), StateReplyDecision::allow(), ReplyType::Allow];
-
         yield 'frame allow supersedes sibling rewrite' => [StateReplyDecision::rewrite('ls'), StateReplyDecision::allow(), ReplyType::Allow];
     }
 
@@ -132,7 +129,6 @@ final class FrameHookReceiversTest extends TestCase
                     public function onShellCommandRequested(ShellCommandRequested $input): Generator
                     {
                         yield $this->decision;
-
                         yield new ContextLine(FrameHookReceiversTest::SIBLING_LINE);
                     }
 

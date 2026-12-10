@@ -75,6 +75,7 @@ final class ProjectNames
             array_push($phpNames, ...ScanCache::findings($phpScan, $batch));
             ScanCache::forget();
         }
+
         $names = DeclaredNames::withTraitOverrides($phpNames);
         unset($phpNames);
 

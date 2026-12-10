@@ -10,10 +10,10 @@ use App\Records\Support\RecordRegistry;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRootList;
+use Tests\Architecture\TestCase;
 use Tests\Fixtures\Bus\Layouts\Commands\ValidateLayout\ValidateLayoutCommand;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Every class sits in the folder of its type. A domain root holds only its Domain class beside its role folders;

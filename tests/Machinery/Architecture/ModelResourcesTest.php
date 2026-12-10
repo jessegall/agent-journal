@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\ModelResourceRule;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Every model of the journal gives its own one Resource through asResource(), so its fields go out only through it.

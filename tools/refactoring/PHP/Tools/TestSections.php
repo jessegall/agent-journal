@@ -42,14 +42,25 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
      * gives it.
      */
     private const array CASE_METHODS = [
-        'locationsOf', 'validatorFaults', 'validatorFindings', 'findingsAfterTool', 'faultLines', 'modelPaths',
-        'addToAssertionCount', 'fail', 'markTestSkipped', 'markTestIncomplete',
+        'locationsOf',
+        'validatorFaults',
+        'validatorFindings',
+        'findingsAfterTool',
+        'faultLines',
+        'modelPaths',
+        'addToAssertionCount',
+        'fail',
+        'markTestSkipped',
+        'markTestIncomplete',
     ];
 
     /**
      * The properties a moved test may read on itself beside its own: what the validator test case gives it.
      */
-    private const array CASE_PROPERTIES = ['validator', 'app'];
+    private const array CASE_PROPERTIES = [
+        'validator',
+        'app',
+    ];
 
     /**
      * The tests that move, by the validator each moves into.
@@ -288,8 +299,22 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             return $testsText;
         }
 
-        $owned = ['public function fixtures(', '$this->validator', "new {$owner}(", "new {$owner}(", "{$owner}::", "{$owner}::"];
-        $moved = str_replace(['public static function fixtures(', '$this', 'new self(', 'new static(', 'self::', 'static::'], $owned, $fixturesText);
+        $owned = [
+            'public function fixtures(',
+            '$this->validator',
+            "new {$owner}(",
+            "new {$owner}(",
+            "{$owner}::",
+            "{$owner}::",
+        ];
+        $moved = str_replace([
+            'public static function fixtures(',
+            '$this',
+            'new self(',
+            'new static(',
+            'self::',
+            'static::',
+        ], $owned, $fixturesText);
         $members = self::indented(rtrim($moved, "\n"), 8)."\n";
         $testCase = ClassNameText::shortName($this->home()->testCase);
         $empty = "extends {$testCase} {};";
@@ -361,7 +386,11 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
      */
     private function dividers(): array
     {
-        return [self::FIXTURES_DIVIDER, self::TESTS_DIVIDER, $this->home()->bodyDivider];
+        return [
+            self::FIXTURES_DIVIDER,
+            self::TESTS_DIVIDER,
+            $this->home()->bodyDivider,
+        ];
     }
 
     /**
@@ -463,7 +492,10 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             }
         }
 
-        foreach (['setUpBeforeClass', 'tearDownAfterClass'] as $hook) {
+        foreach ([
+            'setUpBeforeClass',
+            'tearDownAfterClass',
+        ] as $hook) {
             if (in_array($hook, $methods, true)) {
                 throw TestMoveRefused::needsTestCase("{$hook}()");
             }
@@ -519,7 +551,10 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             throw TestMoveRefused::needsTestCase('parent::'.($member ?? ''));
         }
 
-        if ($node instanceof PropertyFetch && $isOnItself && ! in_array($member, [...$properties, ...self::CASE_PROPERTIES], true)) {
+        if ($node instanceof PropertyFetch && $isOnItself && ! in_array($member, [
+            ...$properties,
+            ...self::CASE_PROPERTIES,
+        ], true)) {
             throw TestMoveRefused::needsTestCase("\$this->{$member}");
         }
 
@@ -632,7 +667,11 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
      */
     private static function textOf(string $code, ClassMethod|null $method): string
     {
-        return $method === null ? '' : self::linesOf($code, $method, $method);
+        if ($method === null) {
+            return '';
+        }
+
+        return self::linesOf($code, $method, $method);
     }
 
     private static function indented(string $text, int $spaces): string
@@ -649,10 +688,17 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
     private static function section(string $divider, string $text): string
     {
         $lines = explode("\n", $text);
-        $kept = array_filter($lines, static fn (string $line): bool => ! in_array($line, [self::FIXTURES_DIVIDER, self::TESTS_DIVIDER], true));
+        $kept = array_filter($lines, static fn (string $line): bool => ! in_array($line, [
+            self::FIXTURES_DIVIDER,
+            self::TESTS_DIVIDER,
+        ], true));
         $method = ltrim(implode("\n", $kept), "\n");
 
-        return $method === '' ? '' : "\n{$divider}\n\n{$method}";
+        if ($method === '') {
+            return '';
+        }
+
+        return "\n{$divider}\n\n{$method}";
     }
 
     /**
@@ -681,7 +727,11 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             $body = str_replace("\n\n\n", "\n\n", $body);
         }
 
-        return ['before' => substr($code, 0, $open + 1), 'body' => $body, 'after' => substr($code, $close)];
+        return [
+            'before' => substr($code, 0, $open + 1),
+            'body' => $body,
+            'after' => substr($code, $close),
+        ];
     }
 
     /**
@@ -726,7 +776,11 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         $first = $class->stmts[0] ?? null;
         $last = $class->stmts[count($class->stmts) - 1] ?? null;
 
-        return $first === null || $last === null ? '' : self::linesOf($test->committedCode(), $first, $last);
+        if ($first === null || $last === null) {
+            return '';
+        }
+
+        return self::linesOf($test->committedCode(), $first, $last);
     }
 
     /**

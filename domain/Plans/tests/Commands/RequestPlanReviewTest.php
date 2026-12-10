@@ -69,23 +69,18 @@ final class RequestPlanReviewTest extends TestCase
         yield 'editing the plan' => [fn (self $test, Plan $plan) => $test->runCommand(
             new EditPlanCommand($plan->id, $plan->revision, 'Another title'),
         )];
-
         yield 'cancelling the plan' => [fn (self $test, Plan $plan) => $test->runCommand(
             new CancelPlanCommand($plan->id, $plan->revision, 'Not needed.'),
         )];
-
         yield 'adding a phase' => [fn (self $test, Plan $plan) => $test->runCommand(new AddPhaseCommand($plan->id, 'Checking'))];
-
         yield 'adding a task to a phase' => [function (self $test, Plan $plan): void {
             $phase = $plan->phases()->sole();
-
             $test->runCommand(new AddPhaseTasksCommand(
                 $phase->id,
                 expectedRevision: $phase->revision,
                 taskIds: [Task::factory()->create()->id],
             ));
         }];
-
         yield 'editing a task of the plan' => [fn (self $test, Plan $plan, Task $task) => $test->runCommand(
             new EditTaskCommand($task->id, $task->revision, brief: self::NEW_BRIEF),
         )];

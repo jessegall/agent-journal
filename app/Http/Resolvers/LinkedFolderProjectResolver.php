@@ -10,7 +10,6 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -29,8 +28,12 @@ final class LinkedFolderProjectResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Load('linkedFolder'), Scoped(ProjectResolver::HOLDING_LINKED_FOLDER_KEY, 'digest')]
+        #[Optional, Load('linkedFolder')]
         private readonly ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly FolderKeySelection $page,
 
     ) {}
 
@@ -42,7 +45,7 @@ final class LinkedFolderProjectResolver extends AbstractResolver
         $selection = new FolderKeySelection($digest);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +53,6 @@ final class LinkedFolderProjectResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->project->resolve();
+        return $this->project->holdingLinkedFolderKey($this->page->digest)->resolve();
     }
 }

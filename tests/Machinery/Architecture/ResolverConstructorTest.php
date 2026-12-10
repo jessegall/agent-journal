@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\ResolverConstructorFormat;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * The constructor of a class that injects model resolvers lists them first, under a Resolvers divider, each with its attributes on one

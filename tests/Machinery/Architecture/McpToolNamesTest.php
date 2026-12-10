@@ -8,8 +8,8 @@ use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
 use App\Mcp\Tools\ProcessStartTool;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Mcp\Names\QuestionPostTool;
 use Tests\Architecture\TestCase;
+use Tests\Fixtures\Mcp\Names\QuestionPostTool;
 
 final class McpToolNamesTest extends TestCase
 {

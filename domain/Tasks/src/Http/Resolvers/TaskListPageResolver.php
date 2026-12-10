@@ -6,11 +6,9 @@ namespace Domain\Tasks\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Tasks\Dtos\Support\TaskListPageSelection;
 use Domain\Tasks\Dtos\Support\TaskListQuery;
 use Domain\Tasks\Models\Task;
@@ -31,8 +29,12 @@ final class TaskListPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(TaskResolver::LISTED_BY, 'list', new PageScope('page'))]
+        #[Paged]
         private readonly TaskResolver $tasks,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly TaskListPageSelection $page,
 
     ) {}
 
@@ -44,7 +46,7 @@ final class TaskListPageResolver extends AbstractResolver
         $selection = new TaskListPageSelection($list, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,6 +54,6 @@ final class TaskListPageResolver extends AbstractResolver
      */
     protected function resolveValue(): LengthAwarePaginator
     {
-        return $this->tasks->resolve();
+        return $this->tasks->listedBy($this->page->list)->resolve();
     }
 }

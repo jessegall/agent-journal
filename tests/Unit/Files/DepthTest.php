@@ -27,7 +27,6 @@ final class DepthTest extends TestCase
     public static function refusedLevels(): iterable
     {
         yield 'no level' => [0];
-
         yield 'one past the limit' => [17];
     }
 

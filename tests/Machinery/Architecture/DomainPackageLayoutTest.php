@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Architecture;
 
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Every domain is a package in Laravel's own layout: its code in domain/<Name>/src, its migrations, factories and

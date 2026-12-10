@@ -84,7 +84,12 @@ final class RuleTestSections extends TestSections
             private function codesAfterRun(): array
             {
                 $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/RuleTestSections/project'));
-                $names = ['SampleRule', 'UnlistedRule', 'BaseRule', 'PlainHelper'];
+                $names = [
+                    'SampleRule',
+                    'UnlistedRule',
+                    'BaseRule',
+                    'PlainHelper',
+                ];
                 $paths = array_map(fn (string $name): string => (string) realpath("{$root}/".self::RULES."{$name}.php"), $names);
                 $tree = new CodebaseTree($paths, $root);
 

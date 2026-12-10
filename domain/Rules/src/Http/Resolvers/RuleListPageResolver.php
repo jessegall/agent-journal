@@ -6,11 +6,9 @@ namespace Domain\Rules\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Rules\Dtos\Support\RuleListPageSelection;
 use Domain\Rules\Dtos\Support\RuleListQuery;
 use Domain\Rules\Models\Rule;
@@ -31,8 +29,12 @@ final class RuleListPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(RuleResolver::LISTED_BY, 'list', new PageScope('page'))]
+        #[Paged]
         private readonly RuleResolver $rules,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RuleListPageSelection $page,
 
     ) {}
 
@@ -44,7 +46,7 @@ final class RuleListPageResolver extends AbstractResolver
         $selection = new RuleListPageSelection($list, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,6 +54,6 @@ final class RuleListPageResolver extends AbstractResolver
      */
     protected function resolveValue(): LengthAwarePaginator
     {
-        return $this->rules->resolve();
+        return $this->rules->listedBy($this->page->list)->resolve();
     }
 }

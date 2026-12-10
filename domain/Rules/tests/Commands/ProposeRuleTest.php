@@ -46,19 +46,16 @@ final class ProposeRuleTest extends TestCase
             'Reason',
             'text',
         ];
-
         yield 'an empty text' => [
             '',
             'Reason',
             'text',
         ];
-
         yield 'a long reason' => [
             'Text',
             str_repeat('é', Rule::REASON_CHARACTER_LIMIT + 1),
             'reason',
         ];
-
         yield 'an empty reason' => [
             'Text',
             '',

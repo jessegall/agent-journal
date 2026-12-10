@@ -20,8 +20,6 @@ use Generator;
  * Makes the session's projects those of its agent: a missing one is added, a kept one takes its new mode and one
  * the agent left is taken off; a session that already took its projects takes the new ones too.
  */
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 /**

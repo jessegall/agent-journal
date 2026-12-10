@@ -76,19 +76,16 @@ final class CreatePlanTest extends TestCase
             'Brief',
             'title',
         ];
-
         yield 'a two-line title' => [
             "Release\nnow",
             'Brief',
             'title',
         ];
-
         yield 'an empty title' => [
             '',
             'Brief',
             'title',
         ];
-
         yield 'a long brief' => [
             'Release',
             str_repeat('é', Plan::BRIEF_CHARACTER_LIMIT + 1),

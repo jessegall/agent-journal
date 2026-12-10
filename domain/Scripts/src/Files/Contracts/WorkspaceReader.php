@@ -6,8 +6,8 @@ namespace Domain\Scripts\Files\Contracts;
 
 use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
-use Domain\Scripts\Files\Dtos\WorkspaceFact;
 use App\Support\Files\Dtos\WorkspaceReadReference;
+use Domain\Scripts\Files\Dtos\WorkspaceFact;
 
 interface WorkspaceReader
 {

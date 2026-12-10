@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Mcp\Exceptions\OperationUnavailable;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
+use App\Mcp\Exceptions\OperationUnavailable;
 use App\Support\RecordedWrite;
 
 /**

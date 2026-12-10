@@ -23,7 +23,10 @@ $phpunitArguments = array_values(array_filter(array_slice($argv, 1), static fn (
 
 // The architecture test is the one file every run reads, unless the run names another.
 $namesFile = array_filter($phpunitArguments, static fn (string $argument): bool => str_ends_with($argument, '.php')) !== [];
-$phpunitArguments = $namesFile ? $phpunitArguments : [...$phpunitArguments, 'tests/Architecture/ArchitectureTest.php'];
+$phpunitArguments = $namesFile ? $phpunitArguments : [
+    ...$phpunitArguments,
+    'tests/Architecture/ArchitectureTest.php',
+];
 
 $app = require __DIR__.'/../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
@@ -39,7 +42,11 @@ echo "Architecture tests to run: {$total}\n";
 
 // As many shards as a test run of so many tests starts workers, each on a fresh copy of the migrated database.
 $shards = processesForTests($total);
-$database = prepareWorkerDatabases($root, [...getenv(), 'APP_ENV' => 'testing', 'DB_DATABASE' => 'journal_hooks_test'], $shards);
+$database = prepareWorkerDatabases($root, [
+    ...getenv(),
+    'APP_ENV' => 'testing',
+    'DB_DATABASE' => 'journal_hooks_test',
+], $shards);
 
 /** @var InvokedProcessPool $running */
 $running = Process::pool(static function (Pool $pool) use ($shards, $folder, $root, $phpunitArguments): void {
@@ -54,7 +61,10 @@ $running = Process::pool(static function (Pool $pool) use ($shards, $folder, $ro
             'LARAVEL_PARALLEL_TESTING' => '1',
         ];
         $command = [
-            PHP_BINARY, 'vendor/bin/phpunit', '--log-junit', "{$folder}/architecture-times-{$number}.xml",
+            PHP_BINARY,
+            'vendor/bin/phpunit',
+            '--log-junit',
+            "{$folder}/architecture-times-{$number}.xml",
             ...$phpunitArguments,
         ];
 
@@ -65,7 +75,11 @@ $running = Process::pool(static function (Pool $pool) use ($shards, $folder, $ro
 // A stop of the run stops every shard before this script ends.
 pcntl_async_signals(true);
 
-foreach ([SIGTERM, SIGINT, SIGHUP] as $signal) {
+foreach ([
+    SIGTERM,
+    SIGINT,
+    SIGHUP,
+] as $signal) {
     pcntl_signal($signal, static function () use ($running): void {
         $running->stop(5);
 

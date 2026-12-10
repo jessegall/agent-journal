@@ -69,7 +69,12 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     /**
      * The attributes of a node that say how the printer writes it; every other attribute belongs to the test's file.
      */
-    private const array KEPT_ATTRIBUTES = ['kind', 'rawValue', 'docLabel', 'docIndentation'];
+    private const array KEPT_ATTRIBUTES = [
+        'kind',
+        'rawValue',
+        'docLabel',
+        'docIndentation',
+    ];
 
     /**
      * The rules that gained fixture cases, by class, with the file that asked.
@@ -339,7 +344,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     {
         $variable = $assignment->var;
 
-        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : null;
+        if ($variable instanceof Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return null;
     }
 
     private static function isAssertion(MethodCall $call): bool
@@ -377,7 +386,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     {
         $words = str_replace('_', ' ', substr($method, str_starts_with($method, 'test_') ? 5 : 4));
 
-        return $count === 1 ? $words : "{$words} ({$number})";
+        if ($count === 1) {
+            return $words;
+        }
+
+        return "{$words} ({$number})";
     }
 
     /**
@@ -394,8 +407,16 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
 
         [$expected, $actual, $message] = match ($name) {
-            'assertNoResults', 'assertEmpty' => [new Array_([]), $arguments[0] ?? null, $arguments[1] ?? null],
-            'assertSame', 'assertEquals' => [$arguments[0] ?? null, $arguments[1] ?? null, $arguments[2] ?? null],
+            'assertNoResults', 'assertEmpty' => [
+                new Array_([]),
+                $arguments[0] ?? null,
+                $arguments[1] ?? null,
+            ],
+            'assertSame', 'assertEquals' => [
+                $arguments[0] ?? null,
+                $arguments[1] ?? null,
+                $arguments[2] ?? null,
+            ],
             default => throw new UnexpectedValueException("{$name} is not a comparison of what a rule finds"),
         };
 
@@ -428,7 +449,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             self::assertInTree($tree, $validator);
         }
 
-        return ['type' => 'project', 'validator' => $validator, 'message' => $text];
+        return [
+            'type' => 'project',
+            'validator' => $validator,
+            'message' => $text,
+        ];
     }
 
     /**
@@ -449,7 +474,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             }
         }
 
-        return $isOwn || trim($text) === '' ? null : trim($text);
+        if ($isOwn || trim($text) === '') {
+            return null;
+        }
+
+        return trim($text);
     }
 
     /**
@@ -463,7 +492,10 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return [$expression];
         }
 
-        return [...self::concatenated($expression->left), ...self::concatenated($expression->right)];
+        return [
+            ...self::concatenated($expression->left),
+            ...self::concatenated($expression->right),
+        ];
     }
 
     /**
@@ -671,7 +703,10 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             && $scan->name->toString() === 'class' && $scan->class instanceof Name;
 
         if ($isClassName) {
-            return [$scan->class->toString(), null];
+            return [
+                $scan->class->toString(),
+                null,
+            ];
         }
 
         if ($scan instanceof New_ && $scan->class instanceof Name) {
@@ -681,7 +716,10 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
                 self::assertPure($judge);
             }
 
-            return [$scan->class->toString(), $judge];
+            return [
+                $scan->class->toString(),
+                $judge,
+            ];
         }
 
         throw new UnexpectedValueException('the rule it asks is not named by its class');
@@ -749,7 +787,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $arguments = self::argsOf($call);
 
         if ($function === 'base_path') {
-            return $arguments === [] ? '' : self::literalOf($arguments[0]->value);
+            if ($arguments === []) {
+                return '';
+            }
+
+            return self::literalOf($arguments[0]->value);
         }
 
         $list = $arguments[1]->value ?? null;
@@ -1116,7 +1158,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         $last = end($statements);
         $list = $last instanceof Return_ ? $last->expr : null;
 
-        return $list instanceof Array_ ? $list : null;
+        if ($list instanceof Array_) {
+            return $list;
+        }
+
+        return null;
     }
 
     /**
@@ -1161,7 +1207,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             $strings[] = $item->value instanceof String_ ? $item->value->value : null;
         }
 
-        return in_array(null, $strings, true) ? null : $strings;
+        if (in_array(null, $strings, true)) {
+            return null;
+        }
+
+        return $strings;
     }
 
     // ----------[ Changing the tree ]----------
@@ -1403,7 +1453,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
             public function leaveNode(Node $node): Node|null
             {
-                return $node instanceof FullyQualified ? ($this->name)($node->toString()) : null;
+                if ($node instanceof FullyQualified) {
+                    return ($this->name)($node->toString());
+                }
+
+                return null;
             }
         };
 
@@ -1484,12 +1538,19 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
         foreach ($rules as $number => $rule) {
             if ($paths === []) {
-                $actions[] = ['type' => 'project', 'validator' => $rule, 'message' => null];
+                $actions[] = [
+                    'type' => 'project',
+                    'validator' => $rule,
+                    'message' => null,
+                ];
 
                 continue;
             }
 
-            [$judge, $settings] = self::judgeIn($bodies, $rule, $tree->root(), $class) ?? [null, []];
+            [$judge, $settings] = self::judgeIn($bodies, $rule, $tree->root(), $class) ?? [
+                null,
+                [],
+            ];
             $found = $this->findingsNow($tree, $rule, $settings, $paths);
             $actions[] = [
                 'type' => 'case',
@@ -1727,7 +1788,10 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
                 $arguments[] = new Arg(self::settingNode($value, "{$root}/"), false, false, [], $argument->name);
             }
 
-            return [new New_(new FullyQualified($rule), $arguments), $settings];
+            return [
+                new New_(new FullyQualified($rule), $arguments),
+                $settings,
+            ];
         }
 
         return null;
@@ -1798,7 +1862,11 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             $class = CodebaseTree::resolvedNameOf($part->class);
             $name = $part->name->toString();
 
-            return $name === 'class' ? $class : constant("{$class}::{$name}");
+            if ($name === 'class') {
+                return $class;
+            }
+
+            return constant("{$class}::{$name}");
         }
 
         if ($part instanceof FuncCall && $part->name instanceof Name) {

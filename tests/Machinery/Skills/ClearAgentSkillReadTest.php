@@ -47,9 +47,7 @@ final class ClearAgentSkillReadTest extends TestCase
     public static function boundariesThatKeepReads(): iterable
     {
         yield 'a clear' => [ContextStartType::Clear];
-
         yield 'a compaction' => [ContextStartType::Compact];
-
         yield 'a resume' => [ContextStartType::Resume];
     }
 

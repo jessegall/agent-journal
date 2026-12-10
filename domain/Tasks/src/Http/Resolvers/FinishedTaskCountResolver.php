@@ -6,11 +6,9 @@ namespace Domain\Tasks\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\Support\FinishedTaskWindow;
 use Domain\Tasks\Models\Task;
@@ -31,8 +29,12 @@ final class FinishedTaskCountResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(TaskResolver::FINISHED_SINCE, new PageScope('page'))]
+        #[Paged]
         private readonly TaskResolver $tasks,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly FinishedTaskWindow $page,
 
     ) {}
 
@@ -45,11 +47,11 @@ final class FinishedTaskCountResolver extends AbstractResolver
         $window = new FinishedTaskWindow($since, $page);
         $context = ResolverContext::of(['page' => $window]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $window]);
     }
 
     protected function resolveValue(): int
     {
-        return $this->tasks->resolve()->total();
+        return $this->tasks->finishedSince($this->page->since)->resolve()->total();
     }
 }

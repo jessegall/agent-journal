@@ -31,8 +31,6 @@ use PhpOption\Some;
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 /**

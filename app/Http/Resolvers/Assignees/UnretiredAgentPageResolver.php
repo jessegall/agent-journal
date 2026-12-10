@@ -10,7 +10,6 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\IdListPage;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -29,8 +28,12 @@ final class UnretiredAgentPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentResolver::UNRETIRED_ON_ID_PAGE)]
+        #[Many]
         private readonly AgentResolver $agents,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly IdPageSelection $page,
 
     ) {}
 
@@ -42,7 +45,7 @@ final class UnretiredAgentPageResolver extends AbstractResolver
         $selection = new IdPageSelection($page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +53,6 @@ final class UnretiredAgentPageResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->agents->resolve();
+        return $this->agents->unretiredOnIdPage($this->page->page)->resolve();
     }
 }

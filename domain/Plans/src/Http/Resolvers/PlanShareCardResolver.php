@@ -8,7 +8,6 @@ use App\Records\Dtos\Support\RecordIdSelection;
 use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Models\Plan;
@@ -29,8 +28,12 @@ final class PlanShareCardResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(PlanResolver::SHARE_CARDS_AMONG)]
+        #[Many]
         private readonly PlanResolver $plans,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordIdSelection $page,
 
     ) {}
 
@@ -46,7 +49,7 @@ final class PlanShareCardResolver extends AbstractResolver
         $selection = new RecordIdSelection($flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -54,6 +57,6 @@ final class PlanShareCardResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->plans->resolve();
+        return $this->plans->shareCardsAmong($this->page->ids)->resolve();
     }
 }

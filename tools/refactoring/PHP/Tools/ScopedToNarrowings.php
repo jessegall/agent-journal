@@ -23,11 +23,12 @@ use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\LoadScope;
 use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
+use Illuminate\Database\Eloquent\Model;
 use PhpParser\BuilderFactory;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;
-use PhpParser\Node;
 use PhpParser\Modifiers;
+use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use ReflectionFunction;
@@ -35,9 +36,9 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use RuntimeException;
-use Throwable;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Throwable;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -155,7 +156,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 throw new RuntimeException('$'.self::nameOf($parameter).' carries scopes but is never read');
             }
 
-            $changes[] = [$parameter, $calls, $reads];
+            $changes[] = [
+                $parameter,
+                $calls,
+                $reads,
+            ];
         }
 
         $hasClassScopes = self::hasClassScopes($class);
@@ -169,7 +174,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         foreach ($changes as [, $calls, $reads]) {
             foreach ($reads as [$read, $input]) {
-                $replacements[] = [$read, $this->narrowed($read, $calls, $input)];
+                $replacements[] = [
+                    $read,
+                    $this->narrowed($read, $calls, $input),
+                ];
             }
         }
 
@@ -201,7 +209,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         foreach ($class->getMethods() as $method) {
             foreach ($method->params as $parameter) {
                 if (self::resolverClassOf($parameter) !== null) {
-                    $found[] = [$method, $parameter];
+                    $found[] = [
+                        $method,
+                        $parameter,
+                    ];
                 }
             }
         }
@@ -212,13 +223,17 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     /**
      * The model resolver class the parameter is typed as, if it is one.
      *
-     * @return class-string<ModelResolver<mixed, \Illuminate\Database\Eloquent\Model>>|null
+     * @return class-string<ModelResolver<mixed, Model>>|null
      */
     private static function resolverClassOf(Node\Param $parameter): string|null
     {
         $type = $parameter->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($parameter->type) : '';
 
-        return $type !== '' && class_exists($type) && is_subclass_of($type, ModelResolver::class) ? $type : null;
+        if ($type !== '' && class_exists($type) && is_subclass_of($type, ModelResolver::class)) {
+            return $type;
+        }
+
+        return null;
     }
 
     private static function reflectedParameterOf(Reflector $class, string $method, Node\Param $parameter): ReflectedParameter|null
@@ -266,9 +281,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         if ($isValueFree) {
             $predicate = new $scope()->predicate();
-            $this->calledScopes["{$model}::{$predicate}"] = [$model, $predicate];
+            $this->calledScopes["{$model}::{$predicate}"] = [
+                $model,
+                $predicate,
+            ];
 
-            return [$predicate, []];
+            return [
+                $predicate,
+                [],
+            ];
         }
 
         if (is_string($scope)) {
@@ -276,7 +297,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         }
 
         if ($scope instanceof IdScope || $scope instanceof IdListScope) {
-            return [$scope instanceof IdScope ? 'byId' : 'byIds', [self::pathOf($scope->source)]];
+            return [
+                $scope instanceof IdScope ? 'byId' : 'byIds',
+                [self::pathOf($scope->source)],
+            ];
         }
 
         if ($scope instanceof ClosureScope) {
@@ -289,9 +313,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             throw new RuntimeException(class_basename($scope).' reads no value by a path');
         }
 
-        $this->calledScopes["{$model}::{$scope->predicate()}"] = [$model, $scope->predicate()];
+        $this->calledScopes["{$model}::{$scope->predicate()}"] = [
+            $model,
+            $scope->predicate(),
+        ];
 
-        return [$scope->predicate(), [self::pathOf($source)]];
+        return [
+            $scope->predicate(),
+            [self::pathOf($source)],
+        ];
     }
 
     /**
@@ -311,9 +341,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             throw new RuntimeException('a closure scope that calls no model scope');
         }
 
-        $this->calledScopes["{$model}::{$match[1]}"] = [$model, $match[1]];
+        $this->calledScopes["{$model}::{$match[1]}"] = [
+            $model,
+            $match[1],
+        ];
 
-        return [$match[1], array_map(self::valueOf(...), $values)];
+        return [
+            $match[1],
+            array_map(self::valueOf(...), $values),
+        ];
     }
 
     private static function valueOf(mixed $value): mixed
@@ -360,7 +396,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 : $node instanceof Expr\Variable && $node->name === $name);
 
             foreach ($found as $read) {
-                $reads[] = [$read, self::inputOf($method, $name) ?? self::builtInputFetch($built)];
+                $reads[] = [
+                    $read,
+                    self::inputOf($method, $name) ?? self::builtInputFetch($built),
+                ];
             }
         }
 
@@ -390,7 +429,12 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             $type = self::constructedTypeOf($method, $variable->name);
 
             if ($type !== '') {
-                return [$item->key->value, $type, $builds[0], $variable];
+                return [
+                    $item->key->value,
+                    $type,
+                    $builds[0],
+                    $variable,
+                ];
             }
         }
 
@@ -441,7 +485,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             return null;
         }
 
-        return new Expr\PropertyFetch(new Expr\Variable('this'), $built[0], ['holderClass' => $built[1], 'isBuiltInput' => true]);
+        return new Expr\PropertyFetch(new Expr\Variable('this'), $built[0], [
+            'holderClass' => $built[1],
+            'isBuiltInput' => true,
+        ]);
     }
 
     /**
@@ -494,7 +541,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $name = $first === null ? '' : self::nameOf($first);
         $type = $first?->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($first->type) : '';
 
-        return $name === '' || $name === $resolver ? null : new Expr\Variable($name, ['holderClass' => $type]);
+        if ($name === '' || $name === $resolver) {
+            return null;
+        }
+
+        return new Expr\Variable($name, ['holderClass' => $type]);
     }
 
     /**
@@ -563,7 +614,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             default => null,
         };
 
-        return $type instanceof ReflectionNamedType && ! $type->isBuiltin() ? $type->getName() : '';
+        if ($type instanceof ReflectionNamedType && ! $type->isBuiltin()) {
+            return $type->getName();
+        }
+
+        return '';
     }
 
     private static function hasScopeAttributes(Node\Param $parameter): bool
@@ -609,7 +664,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $name = $class->name?->getStartFilePos() ?? $start;
         $header = substr($code, $start, max(0, $name - $start));
 
-        return preg_match('~/\*\*.*?\*/~s', $header, $match) === 1 ? $match[0] : '';
+        if (preg_match('~/\*\*.*?\*/~s', $header, $match) === 1) {
+            return $match[0];
+        }
+
+        return '';
     }
 
     private static function isKeptComment(Comment $comment): bool
@@ -701,7 +760,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     private function markCalledScopes(CodebaseTree $tree): void
     {
         foreach ($this->calledScopes as [$model, $scope]) {
-            $owners = [$model, ...array_values(class_uses_recursive($model)), ...array_values(class_parents($model))];
+            $owners = [
+                $model,
+                ...array_values(class_uses_recursive($model)),
+                ...array_values(class_parents($model)),
+            ];
 
             foreach ($owners as $owner) {
                 $method = $tree->methodOf($owner, $scope);
@@ -736,7 +799,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
     private static function nameOf(Node\Param $parameter): string
     {
-        return $parameter->var instanceof Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Expr\Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

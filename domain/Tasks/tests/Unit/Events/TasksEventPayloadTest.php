@@ -37,7 +37,6 @@ final class TasksEventPayloadTest extends TestCase
                 'historyEntryId' => 'string',
             ],
         ];
-
         yield 'TaskCancelled' => [
             TaskCancelled::class,
             [
@@ -46,7 +45,6 @@ final class TasksEventPayloadTest extends TestCase
                 'historyEntryId' => 'string',
             ],
         ];
-
         yield 'TaskVerificationRecorded' => [
             TaskVerificationRecorded::class,
             [
@@ -54,14 +52,12 @@ final class TasksEventPayloadTest extends TestCase
                 'verificationId' => 'string',
             ],
         ];
-
         yield 'TaskDescribed' => [
             TaskDescribed::class,
             [
                 'taskId' => 'string',
             ],
         ];
-
         yield 'TaskFinished' => [
             TaskFinished::class,
             [
@@ -70,7 +66,6 @@ final class TasksEventPayloadTest extends TestCase
                 'historyEntryId' => 'string',
             ],
         ];
-
         yield 'TaskLogged' => [
             TaskLogged::class,
             [
@@ -78,7 +73,6 @@ final class TasksEventPayloadTest extends TestCase
                 'entryId' => 'string',
             ],
         ];
-
         yield 'TaskStarted' => [
             TaskStarted::class,
             [
@@ -88,7 +82,6 @@ final class TasksEventPayloadTest extends TestCase
                 'historyEntryId' => 'string',
             ],
         ];
-
         yield 'TaskDependencyChanged' => [
             TaskDependencyChanged::class,
             [

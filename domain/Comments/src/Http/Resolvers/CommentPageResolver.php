@@ -9,7 +9,6 @@ use App\Support\IdListPage;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Comments\Dtos\Support\CommentPageSelection;
@@ -31,8 +30,12 @@ final class CommentPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('anchor'), Scoped(CommentResolver::ON_TARGET_ID_PAGE)]
+        #[Many, Load('anchor')]
         private readonly CommentResolver $comments,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly CommentPageSelection $page,
 
     ) {}
 
@@ -44,7 +47,7 @@ final class CommentPageResolver extends AbstractResolver
         $selection = new CommentPageSelection($target, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,6 +55,6 @@ final class CommentPageResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->comments->resolve();
+        return $this->comments->onTargetIdPage($this->page->target, $this->page->page)->resolve();
     }
 }

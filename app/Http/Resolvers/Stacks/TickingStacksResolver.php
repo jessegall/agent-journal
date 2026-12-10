@@ -9,7 +9,6 @@ use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Dtos\Support\TickingStackSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class TickingStacksResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentStackRecordResolver::TICKING_OPEN_BATCH_FROM)]
+        #[Many]
         private readonly AgentStackRecordResolver $records,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly TickingStackSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class TickingStacksResolver extends AbstractResolver
         $selection = new TickingStackSelection($stackId, $limit);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class TickingStacksResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->records->resolve();
+        return $this->records->tickingOpenBatchFrom($this->page->stackId, $this->page->limit)->resolve();
     }
 }

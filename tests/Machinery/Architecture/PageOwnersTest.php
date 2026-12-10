@@ -8,11 +8,11 @@ use App\Support\Reflection\Reflector;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\PageComponentFileScan;
+use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\FrontendImportValidator;
 use Tests\Support\Entries\PageConstantScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Every page file is a page a controller renders, or a part some code imports.

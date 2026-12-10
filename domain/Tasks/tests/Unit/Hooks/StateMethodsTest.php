@@ -58,7 +58,6 @@ final class StateMethodsTest extends TestCase
                 {
                     return false;
                 }
-
                 public function onTaskStart(TaskStarted $event): null
                 {
                     return null;
@@ -66,7 +65,6 @@ final class StateMethodsTest extends TestCase
             },
             '::onTaskStart must be named onTaskStarted.',
         ];
-
         yield 'non-concrete parameter' => [
             new class extends AgentState
             {
@@ -74,7 +72,6 @@ final class StateMethodsTest extends TestCase
                 {
                     return false;
                 }
-
                 public function onTaskStarted(Event $event): null
                 {
                     return null;
@@ -82,7 +79,6 @@ final class StateMethodsTest extends TestCase
             },
             '::onTaskStarted must be a public instance method with one required Event.',
         ];
-
         yield 'static method' => [
             new class extends AgentState
             {
@@ -90,7 +86,6 @@ final class StateMethodsTest extends TestCase
                 {
                     return false;
                 }
-
                 public static function onTaskStarted(TaskStarted $event): null
                 {
                     return null;
@@ -98,7 +93,6 @@ final class StateMethodsTest extends TestCase
             },
             '::onTaskStarted must be a public instance method with one required Event.',
         ];
-
         yield 'nullable answer' => [
             new class extends AgentState
             {
@@ -106,7 +100,6 @@ final class StateMethodsTest extends TestCase
                 {
                     return false;
                 }
-
                 public function onTaskStarted(TaskStarted $event): StateReplyDecision|null
                 {
                     return null;
@@ -114,7 +107,6 @@ final class StateMethodsTest extends TestCase
             },
             '::onTaskStarted must return void or what a hook returns',
         ];
-
         yield 'array answer' => [
             new class extends AgentState
             {
@@ -122,7 +114,6 @@ final class StateMethodsTest extends TestCase
                 {
                     return false;
                 }
-
                 /**
                  * @return list<StateReplyDecision>
                  */

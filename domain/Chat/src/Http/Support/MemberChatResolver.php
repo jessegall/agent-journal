@@ -7,7 +7,6 @@ namespace Domain\Chat\Http\Support;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Chat\Dtos\Support\MemberChatSelection;
@@ -27,8 +26,12 @@ final class MemberChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ChatResolver::ADDRESSED_TO, ChatResolver::WITHOUT_SCRIPT_EDITOR)]
+        #[Optional]
         private readonly ChatResolver $chat,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly MemberChatSelection $page,
 
     ) {}
 
@@ -40,7 +43,7 @@ final class MemberChatResolver extends AbstractResolver
         $selection = new MemberChatSelection($members);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -48,6 +51,6 @@ final class MemberChatResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->chat->resolve();
+        return $this->chat->addressedTo($this->page->members)->withoutScriptEditor()->resolve();
     }
 }

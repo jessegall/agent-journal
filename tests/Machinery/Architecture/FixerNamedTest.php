@@ -6,9 +6,9 @@ namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TextMentionScan;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Support\RefactorTools;
-use Tests\Architecture\TestCase;
 
 /**
  * A refactoring tool that fixes what an architecture test finds names that test in its doc comment, and the test names

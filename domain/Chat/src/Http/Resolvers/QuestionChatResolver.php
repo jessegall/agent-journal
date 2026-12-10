@@ -8,7 +8,6 @@ use App\Records\Dtos\Support\RecordIdSelection;
 use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Chat\Models\Chat;
@@ -29,8 +28,12 @@ final class QuestionChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ChatResolver::WITH_QUESTION_ENTRIES, 'ids')]
+        #[Many]
         private readonly ChatResolver $chats,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordIdSelection $page,
 
     ) {}
 
@@ -46,7 +49,7 @@ final class QuestionChatResolver extends AbstractResolver
         $selection = new RecordIdSelection($flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -54,6 +57,6 @@ final class QuestionChatResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->chats->resolve();
+        return $this->chats->withQuestionEntries($this->page->ids)->resolve();
     }
 }

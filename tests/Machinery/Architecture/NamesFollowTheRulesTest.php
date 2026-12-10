@@ -9,8 +9,8 @@ use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameGrammar;
 use Tests\Architecture\Support\NameVocabulary;
 use Tests\Architecture\Support\ProjectNames;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Architecture\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every name of the project, in PHP, the frontend, the shell scripts and the file names, follows the

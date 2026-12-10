@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\CopyingFactoryRule;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * A Data, Dto or Resource is hydrated from its source by Spatie, its renamed fields mapped with #[MapInputName]; a

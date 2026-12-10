@@ -6,9 +6,9 @@ namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\AfterCommitByHandScan;
+use Tests\Architecture\TestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Tools\InteractsWithBus;
-use Tests\Architecture\TestCase;
 
 /**
  * A handler, listener or state defers work with $this->afterCommit(...) of InteractsWithBus: no code of the app or the

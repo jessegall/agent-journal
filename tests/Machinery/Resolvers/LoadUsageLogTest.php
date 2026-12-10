@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Resolvers;
 
+use App\Bus\Resolver\LoadUsageLog;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Bus\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\File;

@@ -137,7 +137,11 @@ final class CommandParameters extends RefactorTool
         $class = self::enclosingClass($call);
         $name = $call->class->toLowerString() === 'parent' ? $class?->extends : $class?->namespacedName;
 
-        return $name === null ? null : strtolower(CodebaseTree::resolvedNameOf($name));
+        if ($name === null) {
+            return null;
+        }
+
+        return strtolower(CodebaseTree::resolvedNameOf($name));
     }
 
     private static function enclosingClass(Node $node): Class_|null
@@ -148,7 +152,11 @@ final class CommandParameters extends RefactorTool
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent instanceof Class_ ? $parent : null;
+        if ($parent instanceof Class_) {
+            return $parent;
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

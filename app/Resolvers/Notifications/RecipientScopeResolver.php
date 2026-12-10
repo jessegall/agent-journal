@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Notifications;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Dtos\Support\RecipientScopeSelection;
 use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Dtos\Support\RecipientScopeSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;

@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Bus\Resolver\LoadUsageLog;
 use App\Data\Validation\BuiltValueRuleResolver;
 use App\Domains\Bootstrap\TraitRequirementValidator;
 use App\Http\ChildPages\ChildPageRegistry;
@@ -36,7 +37,6 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Bus\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\WorkerHeartbeat;

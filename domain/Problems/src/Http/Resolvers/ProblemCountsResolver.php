@@ -8,11 +8,9 @@ use App\Actors\ActorReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Problems\Dtos\Support\ProblemCountSelection;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
@@ -38,17 +36,21 @@ final class ProblemCountsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(ProblemResolver::CLOSED_AS_CLEARED, new PageScope('page'))]
+        #[Paged]
         private readonly ProblemResolver $cleared,
 
-        #[Paged, Scoped(ProblemResolver::CLOSED_AS_FIXED, new PageScope('page'))]
+        #[Paged]
         private readonly ProblemResolver $fixed,
 
-        #[Paged, Scoped(ProblemResolver::IGNORED_BY, 'owner', new PageScope('page'))]
+        #[Paged]
         private readonly ProblemResolver $ignored,
 
-        #[Optional, Scoped(ProblemChangeResolver::NEWEST_SEQUENCE_FIRST)]
+        #[Optional]
         private readonly ProblemChangeResolver $change,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProblemCountSelection $page,
 
     ) {}
 
@@ -61,7 +63,7 @@ final class ProblemCountsResolver extends AbstractResolver
         $selection = new ProblemCountSelection($owner, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -69,12 +71,12 @@ final class ProblemCountsResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        $newest = $this->change->resolve();
+        $newest = $this->change->newestSequenceFirst()->resolve();
 
         return [
-            'cleared' => $this->cleared->resolve()->total(),
-            'fixed' => $this->fixed->resolve()->total(),
-            'ignored' => $this->ignored->resolve()->total(),
+            'cleared' => $this->cleared->closedAsCleared()->resolve()->total(),
+            'fixed' => $this->fixed->closedAsFixed()->resolve()->total(),
+            'ignored' => $this->ignored->ignoredBy($this->page->owner)->resolve()->total(),
             'transitionSequence' => $newest->map(static fn (ProblemChange $change) => $change->sequence)->getOrElse(0),
         ];
     }

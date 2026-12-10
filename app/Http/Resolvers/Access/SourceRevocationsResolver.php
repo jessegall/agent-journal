@@ -9,7 +9,6 @@ use App\Access\Models\PermissionRevocation;
 use App\Resolvers\Access\PermissionRevocationResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class SourceRevocationsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(PermissionRevocationResolver::OF_SOURCE, PermissionRevocationResolver::OLDEST_FIRST)]
+        #[Many]
         private readonly PermissionRevocationResolver $revocations,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RevocationSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class SourceRevocationsResolver extends AbstractResolver
         $selection = new RevocationSelection($source);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class SourceRevocationsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->revocations->resolve();
+        return $this->revocations->ofSource($this->page->source)->oldestFirst()->resolve();
     }
 }

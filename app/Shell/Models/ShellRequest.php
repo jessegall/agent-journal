@@ -326,6 +326,16 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
         return Accessor::get(fn () => $this->status->nextStep($this->id, $this->operation));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -346,16 +356,6 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
         if (! $this->status->allows($next)) {
             throw $this->refusal($next);
         }
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Internals ]----------

@@ -81,7 +81,10 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     {
         $owner = $class->namespacedName?->toString() ?? '';
 
-        return array_map(static fn (array $relation): array => [$owner, ...$relation], ModelRelations::of($class));
+        return array_map(static fn (array $relation): array => [
+            $owner,
+            ...$relation,
+        ], ModelRelations::of($class));
     }
 
     /**
@@ -122,7 +125,12 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
             }
 
             $relatedPairs["{$related}|{$owner}"] = true;
-            $missing[$file->path][] = [$name, self::inverseText($kind, $owner, $name, $arguments), ucfirst(self::INVERSE_OF[$kind]), $owner];
+            $missing[$file->path][] = [
+                $name,
+                self::inverseText($kind, $owner, $name, $arguments),
+                ucfirst(self::INVERSE_OF[$kind]),
+                $owner,
+            ];
         }
 
         return $missing;
@@ -141,7 +149,11 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
 
     private static function domainOf(string $class): string
     {
-        return str_starts_with($class, 'Domain\\') ? explode('\\', $class)[1] : '';
+        if (str_starts_with($class, 'Domain\\')) {
+            return explode('\\', $class)[1];
+        }
+
+        return '';
     }
 
     /**
@@ -154,7 +166,10 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     {
         $short = Str::camel(ClassNameText::shortName($owner));
         $name = self::INVERSE_OF[$kind] === 'belongsTo' ? $short : Str::plural($short);
-        $plainNames = [Str::camel(ClassNameText::shortName($related)), Str::plural(Str::camel(ClassNameText::shortName($related)))];
+        $plainNames = [
+            Str::camel(ClassNameText::shortName($related)),
+            Str::plural(Str::camel(ClassNameText::shortName($related))),
+        ];
 
         // Only a belongsTo names a role of the record it points at; a hasMany names its children, so its inverse is the
         // owner's plain name.
@@ -167,7 +182,11 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
         $isKeyRole = $kind !== 'belongsTo' && $keyName !== Str::snake($short) && str_ends_with($keyName, Str::snake($short));
         $keyed = $isKeyRole ? Str::camel($keyName) : $name;
 
-        return $isRole ? $method.ucfirst($name) : $keyed;
+        if ($isRole) {
+            return $method.ucfirst($name);
+        }
+
+        return $keyed;
     }
 
     /**
@@ -241,7 +260,11 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
             $next = $later === [] ? false : min($later);
         }
 
-        return $next === false ? (int) strrpos($code, "}\n") : $next;
+        if ($next === false) {
+            return (int) strrpos($code, "}\n");
+        }
+
+        return $next;
     }
 
     private static function withImport(string $code, string $class): string

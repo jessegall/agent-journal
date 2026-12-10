@@ -213,7 +213,10 @@ final class NameClosures extends RefactorTool implements TakesArguments
         foreach (new NodeFinder()->findInstanceOf($statements, BinaryOp::class) as $condition) {
             $isCondition = $condition instanceof BinaryOp\BooleanAnd || $condition instanceof BinaryOp\BooleanOr;
 
-            foreach ($isCondition ? [$condition->left, $condition->right] : [] as $side) {
+            foreach ($isCondition ? [
+                $condition->left,
+                $condition->right,
+            ] : [] as $side) {
                 $side = $side instanceof Expr\BooleanNot ? $side->expr : $side;
 
                 if ($side instanceof Expr\CallLike && self::takesClosure($side) && $side->getStartLine() === $line) {
@@ -330,12 +333,20 @@ final class NameClosures extends RefactorTool implements TakesArguments
     private function returnOf(Node $node, string $described): array
     {
         if (($node instanceof Closure || $node instanceof ArrowFunction) && $node->returnType !== null) {
-            return [$node->returnType, null, []];
+            return [
+                $node->returnType,
+                null,
+                [],
+            ];
         }
 
         [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($described);
 
-        return [new Identifier($native), $documented, $classes];
+        return [
+            new Identifier($native),
+            $documented,
+            $classes,
+        ];
     }
 
     /**
@@ -349,7 +360,10 @@ final class NameClosures extends RefactorTool implements TakesArguments
         $parameterArguments = array_map(static fn (Param $parameter) => new Arg(new Expr\Variable($parameter->var->name)), $site['parameters']);
         $variableArguments = array_map(static fn (string $variable) => new Arg(new Expr\Variable($variable)), $site['variables']);
         $isCallable = $site['isClosure'] && $site['variables'] === [];
-        $arguments = $isCallable ? [new VariadicPlaceholder()] : [...$parameterArguments, ...$variableArguments];
+        $arguments = $isCallable ? [new VariadicPlaceholder()] : [
+            ...$parameterArguments,
+            ...$variableArguments,
+        ];
         $call = $site['isStatic']
             ? new Expr\StaticCall(new Name('self'), $site['name'], $arguments)
             : new Expr\MethodCall(new Expr\Variable('this'), $site['name'], $arguments);
@@ -426,7 +440,11 @@ final class NameClosures extends RefactorTool implements TakesArguments
     {
         $documentation = MethodExtraction::enclosingMethodOf($node)?->getDocComment()?->getText() ?? '';
 
-        return preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $documentation, $match) === 1 ? $match[1] : null;
+        if (preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $documentation, $match) === 1) {
+            return $match[1];
+        }
+
+        return null;
     }
 
     /**

@@ -38,6 +38,7 @@ use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\MethodEffectScan;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
 use Tests\Architecture\Support\QueryStartValidator;
+use Tests\Architecture\TestCase;
 use Tests\Fixtures\HandlerDependencies\DatabaseReminderStore;
 use Tests\Fixtures\HandlerDependencies\FireReminderHandler;
 use Tests\Fixtures\HandlerDependencies\ReminderArchiver;
@@ -53,7 +54,6 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
 use UnitEnum;
-use Tests\Architecture\TestCase;
 
 /**
  * A class a command handler uses is idempotent: through every method the handler calls, at any depth, it reads no

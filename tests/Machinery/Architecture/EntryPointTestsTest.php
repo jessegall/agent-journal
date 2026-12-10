@@ -25,9 +25,9 @@ use Tests\Architecture\Support\EntryPoints\PageRecordingReader;
 use Tests\Architecture\Support\EntryPoints\RouteEntryList;
 use Tests\Architecture\Support\EntryPoints\StateEntryList;
 use Tests\Architecture\Support\MachineryTestScan;
+use Tests\Architecture\TestCase;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Every way into the journal is read from the booted code and compared with the entries the tests name in their Tests

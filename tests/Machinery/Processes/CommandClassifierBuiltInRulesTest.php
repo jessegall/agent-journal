@@ -32,29 +32,17 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     public static function familyClasses(): iterable
     {
         yield 'rg reads' => ['rg -n pattern src', [ShellClass::Read]];
-
         yield 'ls -la reads' => ['ls -la', [ShellClass::Read]];
-
         yield 'head -20 reads' => ['head -20 notes.txt', [ShellClass::Read]];
-
         yield 'sed -i edits' => ["sed -i 's/a/b/' file.txt", [ShellClass::Read, ShellClass::Edit]];
-
         yield 'sed prints' => ["sed -n '1,5p' file.txt", [ShellClass::Read]];
-
         yield 'id reads the user' => ['id -u', [ShellClass::Read]];
-
         yield 'test reads a file\'s state' => ['test -r /home/journal/.account/planted', [ShellClass::Read]];
-
         yield 'rm -f deletes' => ['rm -f old.log', [ShellClass::Delete]];
-
         yield 'mv moves' => ['mv a b', [ShellClass::Read, ShellClass::Write, ShellClass::Delete]];
-
         yield 'curl saving' => ['curl -o f https://example.com', [ShellClass::Write, ShellClass::Network]];
-
         yield 'curl fetching' => ['curl -fsSL https://example.com', [ShellClass::Network]];
-
         yield 'kill' => ['kill -9 123', [ShellClass::ProcessControl]];
-
         yield 'npm install' => [
             'npm install',
             [
@@ -65,46 +53,33 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
                 ShellClass::PackageInstall,
             ],
         ];
-
         yield 'pint fixes' => ['vendor/bin/pint', [ShellClass::Read, ShellClass::Edit, ShellClass::Verification]];
-
         yield 'vite build' => ['vite build', [ShellClass::Read, ShellClass::Write, ShellClass::Build]];
-
         yield 'npx vite build' => ['npx vite build', []];
-
         yield 'git status --short' => ['git status --short', [ShellClass::Read, ShellClass::VersionControl]];
-
         yield 'git -C dir log' => [
             'git -C sub --no-pager log --oneline -5',
             [ShellClass::Read, ShellClass::VersionControl],
         ];
-
         yield 'git branch --list' => ['git branch --list', [ShellClass::Read, ShellClass::VersionControl]];
-
         yield 'git branch topic' => [
             'git branch topic',
             [ShellClass::Read, ShellClass::Write, ShellClass::VersionControl],
         ];
-
         yield 'git branch -D topic' => [
             'git branch -D topic',
             [ShellClass::Read, ShellClass::Delete, ShellClass::VersionControl],
         ];
-
         yield 'git diff --ext-diff' => ['git diff --ext-diff', []];
-
         yield 'git -c is unresolved' => ['git -c core.pager=less log', []];
-
         yield 'git fetch' => [
             'git fetch --all --prune',
             [ShellClass::Read, ShellClass::Write, ShellClass::Network, ShellClass::VersionControl],
         ];
-
         yield 'git push --force' => [
             'git push --force origin main',
             [ShellClass::Read, ShellClass::Write, ShellClass::Network, ShellClass::VersionControl],
         ];
-
         yield 'git push --delete' => [
             'git push --delete origin old',
             [
@@ -115,12 +90,10 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
                 ShellClass::VersionControl,
             ],
         ];
-
         yield 'git ls-remote' => [
             'git ls-remote origin',
             [ShellClass::Read, ShellClass::Network, ShellClass::VersionControl],
         ];
-
         yield 'git reset --hard' => [
             'git reset --hard HEAD~1',
             [
@@ -157,15 +130,10 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     public static function validations(): iterable
     {
         yield 'artisan test' => ['php artisan test --compact --filter Foo'];
-
         yield 'phpstan' => ['vendor/bin/phpstan analyse --memory-limit=1G'];
-
         yield 'pint check' => ['vendor/bin/pint --test'];
-
         yield 'the judge' => ['.journal/plugins/code-commandments/bin/commandments-release judge --changes'];
-
         yield 'vue-tsc' => ['vue-tsc --noEmit'];
-
         yield 'php8.3 spelling' => ['php8.3 artisan test'];
     }
 
@@ -186,15 +154,10 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     public static function runnersBuildsAndInspections(): iterable
     {
         yield 'artisan test runs tests' => ['php artisan test --compact --filter Foo', true];
-
         yield 'phpunit runs tests' => ['vendor/bin/phpunit', true];
-
         yield 'vite build builds' => ['vite build', true];
-
         yield 'phpstan only checks' => ['vendor/bin/phpstan analyse --memory-limit=1G', false];
-
         yield 'vue-tsc only checks' => ['vue-tsc --noEmit', false];
-
         yield 'git status is ordinary' => ['git status --short', false];
     }
 

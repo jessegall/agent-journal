@@ -805,6 +805,7 @@ final class ArchitectureTester
 
             return;
         }
+
         $seconds = round(microtime(true) - $started, 1);
         self::notify("Architecture walk: done in {$seconds}s");
 

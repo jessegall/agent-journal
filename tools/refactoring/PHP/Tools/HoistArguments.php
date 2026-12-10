@@ -198,9 +198,15 @@ final class HoistArguments extends RefactorTool implements TakesArguments
             $statement = self::statementOf($argument);
             $function = $statement === null ? null : self::functionOf($statement);
             [$reason, $previous] = $statement === null || $function === null
-                ? ['not in a statement of a function', []]
+                ? [
+                    'not in a statement of a function',
+                    [],
+                ]
                 : self::unsafeReason($argument, $statement);
-            $arguments = [...$previous, $argument];
+            $arguments = [
+                ...$previous,
+                $argument,
+            ];
             $names = $reason === null ? self::namesFor($arguments, $function, [], $this->selectedFor($file)) : null;
 
             if ($reason !== null || $names === null) {
@@ -566,7 +572,10 @@ final class HoistArguments extends RefactorTool implements TakesArguments
     private static function functionOfName(Node\Name $name): ReflectionFunction|null
     {
         $namespaced = $name->getAttribute('namespacedName');
-        $candidates = array_filter([$namespaced instanceof Node\Name ? $namespaced->toString() : null, $name->toString()]);
+        $candidates = array_filter([
+            $namespaced instanceof Node\Name ? $namespaced->toString() : null,
+            $name->toString(),
+        ]);
 
         foreach ($candidates as $candidate) {
             if (function_exists($candidate)) {

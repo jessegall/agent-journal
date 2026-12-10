@@ -12,12 +12,12 @@ use App\Support\Resolver\ModelResolverConfiguration;
 use App\Support\Resolver\ResolverFactory;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TypesDeclared;
+use Tests\Architecture\TestCase;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
-use Tests\Architecture\TestCase;
 
 /**
  * Commands, handlers and command middleware sit where the bus finds them: every class in a

@@ -11,8 +11,8 @@ use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Architecture\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The listener that notifies the open pages is typed on the group of facts that change a page, so every event of Core

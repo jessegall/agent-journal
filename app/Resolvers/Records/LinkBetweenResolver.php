@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
-use App\Resolvers\Dtos\Support\RecordPairSelection;
 use App\Records\Models\Link;
+use App\Resolvers\Dtos\Support\RecordPairSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;

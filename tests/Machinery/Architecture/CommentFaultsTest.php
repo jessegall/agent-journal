@@ -6,10 +6,10 @@ namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommentProse;
+use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\CommentValidator;
 use Tests\Architecture\Validators\ScriptCommentValidator;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * The comments check (CommentValidator for PHP, ScriptCommentValidator for the other languages) refuses a comment that
