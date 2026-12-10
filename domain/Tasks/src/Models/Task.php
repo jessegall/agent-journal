@@ -239,4 +239,15 @@ final class Task extends RootModel implements ShowsAsListItem, ShowsAsRecordRead
     {
         $query->where('actor_id', $actorId);
     }
+
+    /**
+     * Keeps the tasks being worked on, lowest number first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedLowestNumberFirst(Builder $query): void
+    {
+        $query->where('status', TaskStatus::Started)->orderBy('number');
+    }
 }

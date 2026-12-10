@@ -59,6 +59,18 @@ final readonly class TasksStore
     }
 
     /**
+     * The tasks the actor has started and not yet logged to an end, lowest number first.
+     *
+     * @return list<Task>
+     */
+    public function startedTasksOf(string $actorId): array
+    {
+        $tasks = Task::query()->ownedBy($actorId)->startedLowestNumberFirst()->get();
+
+        return array_values($tasks->all());
+    }
+
+    /**
      * The task's log, in order.
      *
      * @return Collection<int, TaskLog>

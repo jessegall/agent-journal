@@ -9,6 +9,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskHandler;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogHandler;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskHandler;
@@ -18,6 +19,7 @@ use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\States\TasksRootState;
 
 /**
  * The Tasks domain: units of work and their logs.
@@ -28,7 +30,7 @@ final readonly class TasksDomain implements Domain
 
     public function requires(): array
     {
-        return [];
+        return [ActorsDomain::class];
     }
 
     public function handlers(): array
@@ -83,7 +85,7 @@ final readonly class TasksDomain implements Domain
 
     public function states(): array
     {
-        return [];
+        return [TasksRootState::class];
     }
 
     /**
