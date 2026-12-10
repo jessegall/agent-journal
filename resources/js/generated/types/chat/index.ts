@@ -411,7 +411,7 @@ chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
-export type NumberedName = 'Agent' | 'Chat';
+export type NumberedName = 'Chat';
 export type OversizedDockCardData = {
 readonly entryId: string,
 readonly type: 'oversized',
