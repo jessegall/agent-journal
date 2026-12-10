@@ -622,7 +622,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $name = $first === null ? '' : self::nameOf($first);
         $type = $first?->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($first->type) : '';
 
-        if ($name === '' || $name === $resolver) {
+        // A first parameter that holds no object, such as an id, is not what the method is handed.
+        $isObject = $type !== '' && (class_exists($type) || interface_exists($type));
+
+        if ($name === '' || $name === $resolver || ! $isObject) {
             return null;
         }
 
