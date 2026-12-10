@@ -6,7 +6,6 @@ namespace Domain\Comments\Support;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Comments\Dtos\Support\CommentCursor;
@@ -33,7 +32,6 @@ final class PublicCommentPageResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(CommentResolver::PUBLIC_EXCERPTS, 'parent', 'cursor', PublicCommentPageResolver::EXCERPT_CHARACTERS, 'fetched')]
         private readonly CommentResolver $comments,
 
         // ----------[ Dependencies ]----------
@@ -58,7 +56,8 @@ final class PublicCommentPageResolver extends AbstractResolver
 
     protected function resolveValue(): PublicCommentPage
     {
-        $records = $this->comments->resolve();
+        $selection = $this->selection;
+        $records = $this->comments->publicExcerpts($selection->parent, $selection->cursor(), self::EXCERPT_CHARACTERS, $selection->fetched())->resolve();
         $shown = $records->take($this->selection->size());
         $comments = array_values($shown->map(self::publicCommentOf(...))->all());
         $next = self::nextAfter($records, $shown);

@@ -8,7 +8,6 @@ use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileKeySelection;
@@ -29,7 +28,7 @@ final class WorkingDraftResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Load('currentRevision'), Scoped(ProfileDraftResolver::OF_PROFILE)]
+        #[Optional, Load('currentRevision')]
         private readonly ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
@@ -51,7 +50,7 @@ final class WorkingDraftResolver extends AbstractResolver
 
     protected function resolveValue(): ProfileDraft
     {
-        return $this->draft->resolve()->getOrCall($this->emptyDraft(...));
+        return $this->draft->ofProfile($this->profile)->resolve()->getOrCall($this->emptyDraft(...));
     }
 
     private function emptyDraft(): ProfileDraft

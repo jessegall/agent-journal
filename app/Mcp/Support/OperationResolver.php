@@ -10,7 +10,6 @@ use App\Shell\Models\ShellReceipt;
 use App\Support\RecordedWrite;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,7 +27,6 @@ final class OperationResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ShellReceiptResolver::WITH_CONTRACT_MAJOR, ShellReceipt::CONTRACT_MAJOR, ShellReceiptResolver::WITH_REQUEST_KEY, ShellReceiptResolver::NEWEST_CREATED_FIRST)]
         private readonly ShellReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------
@@ -57,7 +55,7 @@ final class OperationResolver extends AbstractResolver
      */
     protected function resolveValue(): RecordedWrite
     {
-        $found = $this->receipt->resolve();
+        $found = $this->receipt->withContractMajor(ShellReceipt::CONTRACT_MAJOR)->withRequestKey($this->requestKey)->newestCreatedFirst()->resolve();
 
         if ($found->isEmpty()) {
             throw OperationUnavailable::for($this->requestKey);
