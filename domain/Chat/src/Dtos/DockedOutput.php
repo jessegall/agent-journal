@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;

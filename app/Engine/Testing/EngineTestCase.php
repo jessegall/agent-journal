@@ -27,6 +27,18 @@ abstract class EngineTestCase extends TestCase
 
     private EventFake|null $events = null;
 
+    /**
+     * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
+     * it on itself.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutExceptionHandling();
+        $this->withoutVite();
+    }
+
     public function createApplication(): Application
     {
         /**

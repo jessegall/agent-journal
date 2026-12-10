@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Pages\Rules;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Data\RuleView;
@@ -61,7 +61,11 @@ final class RuleShowPage extends RulesPageLayout
         return $rule->id;
     }
 
-    /** @phpstan-assert-if-true RuleView $rule */
+    /**
+
+     * @phpstan-assert-if-true RuleView $rule
+
+     */
     private function isRuleView(mixed $rule): bool
     {
         return $rule instanceof RuleView;

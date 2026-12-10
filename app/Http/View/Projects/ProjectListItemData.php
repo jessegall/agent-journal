@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 
 /**

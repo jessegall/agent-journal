@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Processes\Enums\Tone;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\Enums\CardWidth;
@@ -140,7 +140,11 @@ final class MarkSnapshot extends Data
         return SnapshotText::within($this->detail, $detailBytes);
     }
 
-    /** @phpstan-assert-if-true !'' $this->detail */
+    /**
+
+     * @phpstan-assert-if-true !'' $this->detail
+
+     */
     private function hasDetail(): bool
     {
         return $this->detail !== '';

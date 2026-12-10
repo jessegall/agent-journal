@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Installation\Contracts\AppContext;

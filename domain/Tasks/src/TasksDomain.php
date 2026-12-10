@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;
@@ -18,7 +15,7 @@ use App\Domains\Domain;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
@@ -30,7 +27,6 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Middleware\RememberRefusedTaskStart;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;

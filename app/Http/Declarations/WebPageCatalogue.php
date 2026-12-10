@@ -26,7 +26,7 @@ use App\Http\Navigation\Data\NavigationGroupData;
 use App\Http\Navigation\Data\NavigationItemData;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Pages\AppContext\ShellData;
 use App\Http\Pages\Data\DraftedRecordData;

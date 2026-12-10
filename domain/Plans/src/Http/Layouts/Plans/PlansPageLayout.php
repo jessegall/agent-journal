@@ -10,7 +10,7 @@ use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\ListPage\Search\TitleSearch;
 use App\Http\Navigation\Contracts\DraftBuilderRegistry;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\CreationOptionData;
 use App\Http\Pages\ListPage\Data\FormData;

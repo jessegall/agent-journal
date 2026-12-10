@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use App\Access\Contracts\PolicyProvider;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Messages\Models\Message;

@@ -7,7 +7,7 @@ namespace Domain\Profiles;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\TypeProvider;
 use App\Skills\Contracts\SkillProvider;

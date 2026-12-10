@@ -9,7 +9,7 @@ use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
 use App\Http\Enums\PageData;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\NumberedPage;

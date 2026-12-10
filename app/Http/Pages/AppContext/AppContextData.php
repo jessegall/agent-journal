@@ -23,7 +23,7 @@ use App\Http\InstallationUpdateReader;
 use App\Http\Navigation\Contracts\NavigationBuilder;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Resolvers\UserDataResolver;
@@ -396,7 +396,11 @@ final class AppContextData extends Data
 
     // ----------[ Internals ]----------
 
-    /** @return Lazy|list<EligibleAccountsData> */
+    /**
+
+     * @return Lazy|list<EligibleAccountsData>
+
+     */
     private function resolveStartAccounts(): Lazy|array
     {
         return $this->ownerUser()

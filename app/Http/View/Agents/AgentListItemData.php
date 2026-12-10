@@ -6,7 +6,7 @@ namespace App\Http\View\Agents;
 
 use App\Agents\Models\Agent;
 use App\Drivers\DriverService;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 

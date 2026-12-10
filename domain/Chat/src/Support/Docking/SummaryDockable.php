@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Records\Dtos\RecordStanding;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -122,7 +122,11 @@ final readonly class SummaryDockable implements Dockable
         return new StateLabel($key, $standing->word, $standing->tone);
     }
 
-    /** @return list<DockElement> */
+    /**
+
+     * @return list<DockElement>
+
+     */
     private function elementsFor(CardContext $context): array
     {
         $elements = [];

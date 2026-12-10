@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Unit\Search;
 
 use App\Domains\DomainRegistry;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;

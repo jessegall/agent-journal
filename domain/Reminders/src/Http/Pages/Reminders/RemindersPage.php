@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Dtos\ListSubject;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Reminders\Http\View\ReminderListItemData;

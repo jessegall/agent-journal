@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
@@ -25,7 +22,6 @@ use Domain\Rules\Mcp\Tools\ProposeRuleTool;
 use Domain\Rules\Mcp\Tools\RuleReadTool;
 use Domain\Rules\Mcp\Tools\RulesListTool;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\Support\Mcp\ActiveRulesOverview;
 use Domain\Rules\Support\RuleRecordProvider;
 use Domain\Rules\Support\RuleReferenceRecognizer;

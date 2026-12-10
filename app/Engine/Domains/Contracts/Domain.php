@@ -46,7 +46,7 @@ interface Domain
     public function migrations(): string;
 
     /**
-     * The domain's route files.
+     * The domain's route files, loaded with the web middleware.
      *
      * @return list<string>
      */

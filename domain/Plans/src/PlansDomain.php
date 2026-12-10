@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Concerns\HasLinkRecords;
@@ -15,7 +12,7 @@ use App\Domains\Domain;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
@@ -27,7 +24,6 @@ use App\Support\SearchSource;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Support\Mcp\HeldPlansOverview;
 use Domain\Plans\Support\PhaseAssignmentProvider;
 use Domain\Plans\Support\PhaseLinkSource;

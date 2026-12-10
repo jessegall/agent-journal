@@ -7,7 +7,7 @@ namespace App\Http\Declarations;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogListItemData;

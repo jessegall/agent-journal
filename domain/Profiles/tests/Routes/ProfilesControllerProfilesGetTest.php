@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;

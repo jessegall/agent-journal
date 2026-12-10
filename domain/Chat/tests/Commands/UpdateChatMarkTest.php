@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Processes\Enums\Tone;
 use App\Skills\Models\SkillReadEntry;
 use App\States\Data\ChangeOrigin;

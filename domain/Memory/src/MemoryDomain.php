@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Memory;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
@@ -17,7 +14,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
 use App\Support\SearchSource;
 use Domain\Memory\Mcp\Resources\MemoryResource;
-use Domain\Memory\Policies\MemoryPolicy;
 use Domain\Memory\Support\MemorySearchAccess;
 use Domain\Memory\Support\MemorySearchProvider;
 use Domain\Memory\Support\Skills\MemorySkill;

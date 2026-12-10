@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Navigation\Declarations;
 
 use App\Http\Navigation\Contracts\NavigationChildren;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Records\Contracts\CountQuery;
 
@@ -152,7 +152,11 @@ final class NavigationItem
         }
     }
 
-    /** @param array<mixed> $arguments */
+    /**
+
+     * @param array<mixed> $arguments
+
+     */
     private static function hasNamedTextArguments(array $arguments): bool
     {
         return array_all(

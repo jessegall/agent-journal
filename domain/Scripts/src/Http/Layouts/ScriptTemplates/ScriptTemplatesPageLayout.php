@@ -8,7 +8,7 @@ use App\Http\Dtos\ListSubject;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
@@ -177,7 +177,11 @@ abstract class ScriptTemplatesPageLayout extends ListPageLayout
         return route(ScriptTemplateShowPage::ROUTE, ['template' => $choice->key], false);
     }
 
-    /** @phpstan-assert-if-true ScriptExample $script */
+    /**
+
+     * @phpstan-assert-if-true ScriptExample $script
+
+     */
     private function isScriptExample(
         ScriptTemplate|ScriptExample $script,
     ): bool {

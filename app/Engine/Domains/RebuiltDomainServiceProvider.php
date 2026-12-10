@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Actors\Contracts\CurrentActor as CurrentActorContract;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Contracts\CommandBus as CommandBusContract;
@@ -11,10 +12,13 @@ use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\TargetResolverMiddleware;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -42,6 +46,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
+        $this->app->alias(CurrentActor::class, CurrentActorContract::class);
         $this->app->scoped(CommandBus::class);
         $this->app->alias(CommandBus::class, CommandBusContract::class);
     }
@@ -52,8 +57,11 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($domain->migrations());
 
             foreach ($domain->routes() as $routes) {
-                $this->loadRoutesFrom($routes);
+                Route::middleware('web')->group($routes);
             }
+
+            $pagePaths = [...config('inertia.pages.paths'), self::pagesOf($domain)];
+            config(['inertia.pages.paths' => $pagePaths]);
 
             foreach ($domain->listeners() as $event => $listeners) {
                 foreach ($listeners as $listener) {
@@ -69,5 +77,18 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     private function middleware(): array
     {
         return array_map($this->app->make(...), self::MIDDLEWARE);
+    }
+
+    /**
+     * The folder of a domain's Vue pages, where the app keeps its own, under the domain's folder: where Inertia finds the
+     * components its pages name.
+     */
+    private static function pagesOf(Domain $domain): string
+    {
+        $source = Reflector::of($domain)->fileName()->get();
+
+        $appPages = substr(resource_path('js/pages'), strlen(base_path()));
+
+        return dirname($source, 2).$appPages;
     }
 }

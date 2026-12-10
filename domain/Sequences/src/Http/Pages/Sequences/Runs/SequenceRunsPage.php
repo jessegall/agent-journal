@@ -11,7 +11,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Dtos\ListSubject;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
@@ -223,7 +223,11 @@ final class SequenceRunsPage extends ListPageLayout
         return "{$run->name} · step {$run->current_step} of {$stepCount} · {$stepTitle}";
     }
 
-    /** @param list<ActorReference> $followers */
+    /**
+
+     * @param list<ActorReference> $followers
+
+     */
     private static function hasFollowerChoice(array $followers): bool
     {
         return count($followers) >= 2;

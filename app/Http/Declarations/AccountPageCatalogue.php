@@ -30,7 +30,7 @@ use App\Accounts\Enums\UsageWindowSlot;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Records\Contracts\TypeProvider;
 use App\Sessions\Enums\PolicyOriginType;
 

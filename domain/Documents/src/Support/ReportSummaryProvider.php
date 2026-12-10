@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;

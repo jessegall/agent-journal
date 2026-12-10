@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Processes\Enums\Tone;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordStanding;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -13,7 +13,6 @@ use App\Records\Dtos\SummaryProgress;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\IdList;
 use Domain\Plans\Dtos\PlanCard;
-use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Database\Eloquent\Collection;

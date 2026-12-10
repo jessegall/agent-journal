@@ -35,6 +35,7 @@ use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Data\UpdateMessageData;
 use Domain\Inboxes\Models\Inbox;
+use Domain\Inboxes\Models\Message;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
 use Domain\Inboxes\Resources\UploadResource;
@@ -90,7 +91,7 @@ final readonly class InboxesDomain implements Domain
 
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     // ----------[ Reads ]----------
@@ -124,6 +125,16 @@ final readonly class InboxesDomain implements Domain
     public function listQuery(Actor $actor): Builder
     {
         return Inbox::query()->withMember($actor)->newestFirst();
+    }
+
+    /**
+     * The inbox's messages, newest first.
+     *
+     * @return Collection<int, Message>
+     */
+    public function messagesOf(Inbox $inbox): Collection
+    {
+        return $inbox->messages()->newestFirst()->get();
     }
 
     // ----------[ Writes ]----------

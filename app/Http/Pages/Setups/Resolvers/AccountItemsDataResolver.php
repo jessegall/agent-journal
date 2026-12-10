@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups\Resolvers;
 use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Enums\AccountStatus;
 use App\Drivers\DriverService;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\PageDataResolver;

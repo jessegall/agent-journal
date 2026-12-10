@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Http\ChildPages\ChildPagePropertyReader;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Inboxes\Dtos\InboxMemberGroup;

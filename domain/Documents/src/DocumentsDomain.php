@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
@@ -16,7 +13,7 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
@@ -33,9 +30,6 @@ use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Policies\ReportPolicy;
-use Domain\Documents\Policies\UploadPolicy;
 use Domain\Documents\Support\Document\DocumentReferenceRecognizer;
 use Domain\Documents\Support\Document\DocumentSearchAccess;
 use Domain\Documents\Support\Document\DocumentSearchProvider;

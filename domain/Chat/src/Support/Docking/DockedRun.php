@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Processes\Enums\SegmentEndType;
 use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
@@ -129,7 +129,11 @@ final readonly class DockedRun implements Dockable
         return $last?->end_type === SegmentEndType::Exited && $last->end_code === 0;
     }
 
-    /** @phpstan-assert-if-true !=null $last */
+    /**
+
+     * @phpstan-assert-if-true !=null $last
+
+     */
     private function hasFinalSegment(bool $hasEnded, SegmentRun|null $last = null): bool
     {
         return $hasEnded && $last !== null;

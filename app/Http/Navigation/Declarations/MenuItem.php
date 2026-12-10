@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Declarations;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Support\Resolver\Contracts\Resolver;
 use Spatie\LaravelData\Optional;
 

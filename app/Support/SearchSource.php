@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Records\Contracts\ReferenceRecognizer;
 use App\Search\ClosureSearchProvider;
 use App\Search\Contracts\SearchAccess;

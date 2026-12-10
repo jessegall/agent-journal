@@ -7,7 +7,7 @@ namespace App\Http\Declarations;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\RepositoryData;
 use App\Projects\Data\RepositoryImportData;

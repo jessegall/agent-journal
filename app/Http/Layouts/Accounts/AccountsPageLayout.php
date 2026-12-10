@@ -12,7 +12,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Dtos\ListSubject;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\Navigation\Enums\Icon;
+use App\Engine\Pages\Enums\Icon;
 use App\Http\Pages\Accounts\AccountShowPage;
 use App\Http\Pages\Accounts\Resolvers\AccountsBackDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
