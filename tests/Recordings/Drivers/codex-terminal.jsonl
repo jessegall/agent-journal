@@ -1,0 +1,118 @@
+{"direction":"argv","generation":"1","line":"[\"--model\",\"gpt-6-luna\",\"--dangerously-bypass-approvals-and-sandbox\",\"Reply with exactly the word: apple\"]"}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2004h\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[>4;0m\\u001b[>7u\\u001b[?1004h\\u001b[?u\\u001b[8$p\\u001b[?1007$p\\u001b[c\\u001b[6n\\u001b]10;?\\u001b\\\\\\u001b]11;?\\u001b\\\\\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[?25l\\u001b[?1049h\\u001b[>4;0m\\u001b[>7u\\u001b[?1007l\\u001b[?1000h\\u001b[?1002h\\u001b[?1003h\\u001b[?1006h\\u001b[?25l\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b[?2026l\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\""}
+{"direction":"screen","generation":"1","line":"\"\""}
+{"direction":"screen","generation":"1","line":"\"\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\""}
+{"direction":"screen","generation":"1","line":"\"\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]7501;state=idle:app=codex\\u001b\\\\\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]7501;state=working:app=codex\\u001b\\\\\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b]0;\\u280b scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2819 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2839 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2838 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u283c scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2834 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2826 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2827 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2807 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u280f scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u280b scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2819 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2839 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2838 scratch\\u0007\""}
+{"direction":"hook","generation":"1","line":"{\"number\":1,\"event\":\"SessionStart\",\"payload\":{\"session_id\":\"00000000-0000-4000-8000-000000000001\",\"transcript_path\":\"/home/agent/.codex/sessions/2026/12/10/rollout-2026-12-10T21-53-05-00000000-0000-4000-8000-000000000001.jsonl\",\"cwd\":\"/projects/scratch\",\"hook_event_name\":\"SessionStart\",\"model\":\"gpt-6-luna\",\"permission_mode\":\"bypassPermissions\",\"source\":\"startup\"}}"}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u283c scratch\\u0007\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2834 scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2826 scratch\\u0007\""}
+{"direction":"hook","generation":"1","line":"{\"number\":2,\"event\":\"UserPromptSubmit\",\"payload\":{\"session_id\":\"00000000-0000-4000-8000-000000000001\",\"turn_id\":\"00000000-0000-4000-8000-000000000002\",\"transcript_path\":\"/home/agent/.codex/sessions/2026/12/10/rollout-2026-12-10T21-53-05-00000000-0000-4000-8000-000000000001.jsonl\",\"cwd\":\"/projects/scratch\",\"hook_event_name\":\"UserPromptSubmit\",\"model\":\"gpt-6-luna\",\"permission_mode\":\"bypassPermissions\",\"prompt\":\"Reply with exactly the word: apple\"}}"}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\\u001b]0;\\u2826 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2827 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2807 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u280f Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u280b Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2819 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2839 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2838 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u283c Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2834 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2826 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2827 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"hook","generation":"1","line":"{\"number\":3,\"event\":\"Stop\",\"payload\":{\"session_id\":\"00000000-0000-4000-8000-000000000001\",\"turn_id\":\"00000000-0000-4000-8000-000000000002\",\"transcript_path\":\"/home/agent/.codex/sessions/2026/12/10/rollout-2026-12-10T21-53-05-00000000-0000-4000-8000-000000000001.jsonl\",\"cwd\":\"/projects/scratch\",\"hook_event_name\":\"Stop\",\"model\":\"gpt-6-luna\",\"permission_mode\":\"bypassPermissions\",\"stop_hook_active\":false,\"last_assistant_message\":\"apple\",\"journal_context_tokens\":11170,\"journal_context_window\":258400}}"}
+{"direction":"type","generation":"1","line":"\"Now reply with exactly the word: banana\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]7501;state=done:app=codex\\u001b\\\\\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\""}
+{"direction":"type","generation":"1","line":"\"\\r\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]7501;state=working:app=codex\\u001b\\\\\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2838 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u283c Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"hook","generation":"1","line":"{\"number\":4,\"event\":\"UserPromptSubmit\",\"payload\":{\"session_id\":\"00000000-0000-4000-8000-000000000001\",\"turn_id\":\"00000000-0000-4000-8000-000000000003\",\"transcript_path\":\"/home/agent/.codex/sessions/2026/12/10/rollout-2026-12-10T21-53-05-00000000-0000-4000-8000-000000000001.jsonl\",\"cwd\":\"/projects/scratch\",\"hook_event_name\":\"UserPromptSubmit\",\"model\":\"gpt-6-luna\",\"permission_mode\":\"bypassPermissions\",\"prompt\":\"Now reply with exactly the word: banana\",\"journal_context_tokens\":11170,\"journal_context_window\":258400}}"}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2834 Reply with exactly the word: apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2834 Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2826 Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2827 Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2807 Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u280f Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u280b Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2819 Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2839 Reply with apple | scratch\\u0007\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b[?2026h\\u001b[39m\\u001b[49m\\u001b[0m\\u001b[?2026l\""}
+{"direction":"screen","generation":"1","line":"\"\\u001b]0;\\u2838 Reply with apple | scratch\\u0007\""}
+{"direction":"hook","generation":"1","line":"{\"number\":5,\"event\":\"Stop\",\"payload\":{\"session_id\":\"00000000-0000-4000-8000-000000000001\",\"turn_id\":\"00000000-0000-4000-8000-000000000003\",\"transcript_path\":\"/home/agent/.codex/sessions/2026/12/10/rollout-2026-12-10T21-53-05-00000000-0000-4000-8000-000000000001.jsonl\",\"cwd\":\"/projects/scratch\",\"hook_event_name\":\"Stop\",\"model\":\"gpt-6-luna\",\"permission_mode\":\"bypassPermissions\",\"stop_hook_active\":false,\"last_assistant_message\":\"banana\",\"journal_context_tokens\":11189,\"journal_context_window\":258400}}"}

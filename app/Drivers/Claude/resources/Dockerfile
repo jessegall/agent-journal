@@ -1,5 +1,5 @@
 # Claude Code, installed from npm, with its settings already written so it asks nothing on its first start: the
-# journal's hooks and MCP server, permissions bypassed inside the container, and the workspace trusted.
+# journal's hooks and MCP server, permissions bypassed inside the container, and the workspaces trusted.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nodejs npm \
     && npm install -g @anthropic-ai/claude-code \

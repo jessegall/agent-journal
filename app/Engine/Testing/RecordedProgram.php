@@ -22,6 +22,16 @@ final class RecordedProgram implements ProgramLauncher
     public array $launches = [];
 
     /**
+     * @var list<RecordedTerminal>
+     */
+    public array $terminals = [];
+
+    /**
+     * The hook calls the recorded terminals show, which a driver in a terminal reads as its run's hook log.
+     */
+    public readonly RecordedHookLog $hookLog;
+
+    /**
      * @var array<string, list<array{direction: string, line: string}>>
      */
     private array $generations = [];
@@ -31,6 +41,8 @@ final class RecordedProgram implements ProgramLauncher
      */
     public function __construct(array $recording)
     {
+        $this->hookLog = new RecordedHookLog();
+
         foreach ($recording as $entry) {
             $this->generations[$entry['generation']][] = [
                 'direction' => $entry['direction'],
@@ -63,8 +75,10 @@ final class RecordedProgram implements ProgramLauncher
     public function launchTerminal(ProgramStart $start): TerminalConnection
     {
         $entries = $this->nextLaunchOf($start);
+        $terminal = new RecordedTerminal($entries, $this->hookLog);
+        $this->terminals[] = $terminal;
 
-        return new RecordedTerminal($entries);
+        return $terminal;
     }
 
     /**

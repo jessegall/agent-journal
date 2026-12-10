@@ -13,6 +13,11 @@ use PhpOption\Option;
 final readonly class DriverStart
 {
     /**
+     * The environment variable that holds the token the program's hooks call with.
+     */
+    public const string TOKEN_VARIABLE = 'JOURNAL_TOKEN';
+
+    /**
      * @param  Option<string>  $resumedSessionId
      * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
@@ -34,5 +39,15 @@ final readonly class DriverStart
     public function withEnvironment(array $environment): self
     {
         return clone ($this, ['environment' => [...$this->environment, ...$environment]]);
+    }
+
+    /**
+     * The token the program's hooks call with; none when the start has none.
+     *
+     * @return Option<string>
+     */
+    public function hookToken(): Option
+    {
+        return Option::fromValue($this->environment[self::TOKEN_VARIABLE] ?? null);
     }
 }

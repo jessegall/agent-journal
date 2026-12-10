@@ -4,6 +4,10 @@
         "/home/agent": {
             "hasTrustDialogAccepted": true,
             "hasCompletedProjectOnboarding": true
+        },
+        "/projects/scratch": {
+            "hasTrustDialogAccepted": true,
+            "hasCompletedProjectOnboarding": true
         }
     }
 }

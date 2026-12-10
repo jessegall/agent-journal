@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Codex;
+
+use App\Drivers\InteractiveRun;
+
+/**
+ * A Codex conversation in its own terminal: the thread is Codex's own, learnt from the program's first hook call, and
+ * a later start resumes it.
+ */
+final class TerminalRun extends InteractiveRun
+{
+    /**
+     * No approval or sandbox in the agent's own container.
+     */
+    private const array OPTIONS = [
+        '--dangerously-bypass-approvals-and-sandbox',
+    ];
+
+    protected function program(): string
+    {
+        return 'codex';
+    }
+
+    protected function argumentsFor(string $prompt): array
+    {
+        $options = [
+            '--model',
+            $this->start->model,
+            ...self::OPTIONS,
+        ];
+
+        if ($this->sessionId->isEmpty()) {
+            return [
+                ...$options,
+                $prompt,
+            ];
+        }
+
+        return [
+            'resume',
+            ...$options,
+            $this->sessionId(),
+            $prompt,
+        ];
+    }
+}

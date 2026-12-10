@@ -46,7 +46,8 @@ final readonly class Sessions
         $agentId = $agent->getKey();
         $driverRun = $this->commands->dispatch(new CreateDriverRunCommand($agentId, $settings->subject, $token));
 
-        $run = $this->drivers->driverFor($settings->driver)->start($start->withEnvironment(['JOURNAL_TOKEN' => $token]), $collector);
+        $tokenedStart = $start->withEnvironment([DriverStart::TOKEN_VARIABLE => $token]);
+        $run = $this->drivers->driverFor($settings->driver)->start($tokenedStart, $collector);
         $run->send($prompt);
         $run->stop();
         $this->commands->dispatch(new DeleteDriverRunCommand($agentId, $driverRun->id));

@@ -6,8 +6,10 @@ namespace App\Drivers;
 
 use App\Drivers\Claude\HooksDriver;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver as ClaudeTerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\ExecDriver;
+use App\Drivers\Codex\TerminalDriver as CodexTerminalDriver;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -25,6 +27,8 @@ final class DriverServiceProvider extends ServiceProvider
         AppServerDriver::KEY => AppServerDriver::class,
         ExecDriver::KEY => ExecDriver::class,
         HooksDriver::KEY => HooksDriver::class,
+        ClaudeTerminalDriver::KEY => ClaudeTerminalDriver::class,
+        CodexTerminalDriver::KEY => CodexTerminalDriver::class,
     ];
 
     public function register(): void

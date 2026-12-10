@@ -13,10 +13,12 @@ use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\TargetResolverMiddleware;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
+use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\States\StateListeners;
@@ -52,6 +54,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(DomainRegistry::class);
+        $this->app->bind(HookLog::class, DriverRunHookLog::class);
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ReflectorCache::class);

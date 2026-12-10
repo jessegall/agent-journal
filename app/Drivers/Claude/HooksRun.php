@@ -15,14 +15,6 @@ use PhpOption\Some;
  */
 final class HooksRun extends OneShotRun
 {
-    /**
-     * The agent image holds the journal's hooks and settings as Claude's managed configuration.
-     */
-    private const array SETTINGS = [
-        '--setting-sources',
-        'project',
-    ];
-
     protected function program(): string
     {
         return 'claude';
@@ -34,7 +26,7 @@ final class HooksRun extends OneShotRun
             '--print',
             '--model',
             $this->start->model,
-            ...self::SETTINGS,
+            ...Hooks::SETTINGS,
         ];
 
         if ($this->sessionId->isEmpty()) {

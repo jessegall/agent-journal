@@ -9,10 +9,12 @@ use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One launch of an actor's program, named by the token its hooks call with: the engine's own root.
@@ -44,12 +46,21 @@ final class DriverRun extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Records one hook call of the run and raises the event for it.
+     * Records one hook call of the run, after the ones it has, and raises the event for it.
      */
     public function listen(HookCall $call): void
     {
         $this->touch();
-        $this->raise(new HookCalled($this->id, $this->actor_id, $this->subject, $call->event, $call->toolName, $call->shell));
+        DriverRunHookCall::create($this, $this->nextHookCallNumber(), $call);
+        $called = new HookCalled(
+            $this->id,
+            $this->actor_id,
+            $this->subject,
+            $call->event,
+            $call->toolName,
+            $call->shell,
+        );
+        $this->raise($called);
     }
 
     // ----------[ Getters ]----------
@@ -62,9 +73,33 @@ final class DriverRun extends RootModel
         return new KeyedActor($this->actor_id);
     }
 
+    /**
+     * The hook calls recorded after the one with the given number, in their order.
+     *
+     * @return list<DriverRunHookCallResource>
+     */
+    public function hookCallsAfter(int $number): array
+    {
+        $calls = $this->hookCalls()->after($number)->get();
+
+        $resources = $calls->map->asResource();
+
+        return array_values($resources->all());
+    }
+
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function hookCalls(): HasMany
+    {
+        return $this->hasMany(DriverRunHookCall::class, 'driver_run_id');
     }
 
     // ----------[ Queries ]----------
@@ -88,5 +123,15 @@ final class DriverRun extends RootModel
     protected function withToken(Builder $query, string $token): void
     {
         $query->where('token_hash', self::hashOf($token));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The number the run's next hook call takes.
+     */
+    private function nextHookCallNumber(): int
+    {
+        return (int) $this->hookCalls()->max('number') + 1;
     }
 }

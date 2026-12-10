@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers\Claude;
+
+use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Exceptions\PromptRefused;
+use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\DriverExit;
+use App\Engine\Drivers\DriverOutput;
+use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\Enums\DriverExitReason;
+use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\HookAnswer;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedProgram;
+use PhpOption\None;
+use PhpOption\Some;
+use Tests\Drivers\RecordedEvents;
+
+#[Tests(TerminalDriver::class)]
+final class TerminalDriverTest extends EngineTestCase
+{
+    private const string SESSION = '00000000-0000-4000-8000-000000000001';
+
+    private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
+
+    public function test_the_first_prompt_is_the_last_argument_and_the_next_is_typed_while_idle(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $events = new RecordedEvents();
+        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+
+        $run->send('Reply with exactly the word: apple');
+        $run->send('Now reply with exactly the word: banana');
+        $run->stop();
+        $run->stop();
+
+        $this->assertCount(1, $program->launches);
+        $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
+        $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
+        $this->assertSame([DriverExitReason::Stopped], $events->exits);
+        $this->assertSame(self::SESSION, $run->sessionId());
+    }
+
+    public function test_a_prompt_sent_while_the_program_is_busy_is_refused(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $refusals = [];
+        $events = new class($refusals) implements DriverEvents
+        {
+            public RunningDriver|null $run = null;
+
+            /**
+             * @param  list<string>  $refusals
+             */
+            public function __construct(private array &$refusals) {}
+
+            public function output(DriverOutput $output): void
+            {
+                try {
+                    $this->run?->send('Another prompt');
+                } catch (PromptRefused $refused) {
+                    $this->refusals[] = $refused::class;
+                }
+
+                $this->run = null;
+            }
+
+            public function hook(HookCall $call): HookAnswer
+            {
+                return HookAnswer::neutral();
+            }
+
+            public function ended(DriverExit $exit): void {}
+        };
+        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+        $events->run = $run;
+
+        $run->send('Reply with exactly the word: apple');
+
+        $this->assertSame([PromptRefused::class], $refusals);
+    }
+
+    public function test_a_resumed_conversation_names_its_session_and_ends_its_turn_on_the_stop_hook(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
+        $events = new RecordedEvents();
+        $start = new DriverStart(None::create(), 'haiku', '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
+        $run = new TerminalDriver($program, $program->hookLog)->start($start, $events);
+
+        $run->send('Reply with exactly the word: cherry');
+
+        $this->assertSame(['cherry', 'cherry'], $events->texts);
+        $this->assertSame(self::SESSION, $run->sessionId());
+    }
+
+    public function test_a_program_that_exits_before_its_stop_hook_fails_the_turn(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
+        $events = new RecordedEvents();
+        $run = new TerminalDriver($program, $program->hookLog)->start($this->newStart(), $events);
+
+        $run->send('/exit');
+
+        $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
+        $this->assertTrue($program->terminals[0]->isClosed);
+    }
+
+    /**
+     * A start for a new conversation whose hook calls arrive under the test token.
+     */
+    private function newStart(): DriverStart
+    {
+        return new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+    }
+}
