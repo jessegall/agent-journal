@@ -35,6 +35,7 @@ final readonly class RenameMembersStep implements RefactorStep
         'app',
         'domain',
         'tests',
+        'engine-tests',
         'routes',
         'bootstrap',
         'config',
@@ -325,21 +326,22 @@ final readonly class RenameMembersStep implements RefactorStep
                 }
 
                 $related = [];
-                $parent = $type instanceof Node\Stmt\Class_ ? $type->extends?->toString() : null;
+                $parentName = $type instanceof Node\Stmt\Class_ ? $type->extends : null;
+                $parent = $parentName === null ? null : self::fullName($parentName);
 
                 if ($type instanceof Node\Stmt\Class_) {
                     $related = array_map(
-                        static fn (Node\Name $name) => $name->toString(),
+                        self::fullName(...),
                         array_values(array_filter([$type->extends, ...$type->implements])),
                     );
                 }
 
                 if ($type instanceof Node\Stmt\Interface_) {
-                    $related = array_map(static fn (Node\Name $name) => $name->toString(), $type->extends);
+                    $related = array_map(self::fullName(...), $type->extends);
                 }
 
                 foreach ($type->getTraitUses() as $use) {
-                    array_push($related, ...array_map(static fn (Node\Name $name) => $name->toString(), $use->traits));
+                    array_push($related, ...array_map(self::fullName(...), $use->traits));
                 }
 
                 $self = $type->namespacedName->toString();
@@ -602,7 +604,7 @@ final readonly class RenameMembersStep implements RefactorStep
         return match (true) {
             $receiver instanceof Node\Expr\Variable && $receiver->name === 'this' => self::enclosingClass($receiver),
             $receiver instanceof Node\Expr\Variable && is_string($receiver->name) => self::variableType($receiver, $receiver->name, $index),
-            $receiver instanceof Node\Expr\New_ && $receiver->class instanceof Node\Name => $receiver->class->toString(),
+            $receiver instanceof Node\Expr\New_ && $receiver->class instanceof Node\Name => self::fullName($receiver->class),
             $receiver instanceof Node\Expr\FuncCall && $receiver->name instanceof Node\Name
                 && in_array($receiver->name->toLowerString(), ['app', 'resolve'], true) => self::madeClass($receiver),
             $receiver instanceof Node\Expr\MethodCall && $receiver->name instanceof Node\Identifier
@@ -639,7 +641,7 @@ final readonly class RenameMembersStep implements RefactorStep
             return self::enclosingClass($name);
         }
 
-        return $name->toString();
+        return self::fullName($name);
     }
 
     /**
@@ -747,10 +749,20 @@ final readonly class RenameMembersStep implements RefactorStep
         };
     }
 
+    /**
+     * The full name a written class name stands for, once the file's imports and namespace are applied.
+     */
+    private static function fullName(Node\Name $name): string
+    {
+        $resolved = $name->getAttribute('resolvedName');
+
+        return $resolved instanceof Node\Name ? $resolved->toString() : $name->toString();
+    }
+
     private static function classTypeName(Node\Name|Node\Identifier $type): string|null
     {
         if ($type instanceof Node\Name) {
-            return $type->toString();
+            return self::fullName($type);
         }
 
         return null;
@@ -814,7 +826,7 @@ final readonly class RenameMembersStep implements RefactorStep
     ): array {
         $sites = [];
         // self, static and parent name the class the code stands in, so they belong to the family only inside one of it
-        $inFamily = static fn (Node|null $class): bool => $class instanceof Node\Name && (isset($family[$class->toString()]) || (in_array(
+        $inFamily = static fn (Node|null $class): bool => $class instanceof Node\Name && (isset($family[self::fullName($class)]) || (in_array(
             $class->toLowerString(),
             ['self', 'static', 'parent'],
             true,
@@ -879,7 +891,7 @@ final readonly class RenameMembersStep implements RefactorStep
             return isset($family[self::declaringType($call)]);
         }
 
-        return isset($family[$call->class->toString()]);
+        return isset($family[self::fullName($call->class)]);
     }
 
     /**
@@ -1113,7 +1125,7 @@ final readonly class RenameMembersStep implements RefactorStep
         $classOf = static fn (Node\Expr\New_ $node): string|null => match (true) {
             ! $node->class instanceof Node\Name => null,
             in_array($node->class->toLowerString(), ['self', 'static'], true) => self::enclosingClass($node),
-            default => $node->class->toString(),
+            default => self::fullName($node->class),
         };
         $callsFunction = static fn (Node $node): bool => match (true) {
             $functionName === null => false,

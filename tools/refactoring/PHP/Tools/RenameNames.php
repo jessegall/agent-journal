@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools;
 
 use Illuminate\Container\Container;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWords;
 use Tests\Architecture\Support\ProjectNames;
@@ -403,6 +404,40 @@ final class RenameNames extends RefactorTool implements TakesArguments
         return new class extends RefactorToolTestCase
         {
             private const string FIXTURE = 'tests/Deprecated/Fixtures/Architecture/Names';
+
+            private const string RECEIVER_FIXTURES = 'tests/Fixtures/RefactorTools/RenameNames';
+
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    $this->receiverCase('TypedProperty', 'a call through a typed property is renamed'),
+                    $this->receiverCase('TypedParameter', 'a call on a typed parameter is renamed'),
+                    $this->receiverCase('LocalFromNew', 'a call on a local made with new is renamed'),
+                    $this->receiverCase('LocalFromCall', 'a call on a local given by a typed return is renamed'),
+                    $this->receiverCase('UniqueUnknown', 'an unknown receiver is renamed when one class has it'),
+                    $this->receiverCase('SharedUnknown', 'an unknown receiver is left when classes share it'),
+                ];
+            }
+
+            /**
+             * A case renaming the hear method of the case's Target namespace to listen, over the files of its folder.
+             */
+            private function receiverCase(string $folder, string $name): ToolFixtureCase
+            {
+                $namespace = 'Tests\\Fixtures\\RefactorTools\\RenameNames\\'.$folder.'\\Target';
+                $path = self::RECEIVER_FIXTURES.'/'.$folder;
+                $others = $folder === 'UniqueUnknown' ? [] : ["{$path}/Other/Radio.php"];
+                $tool = RenameNames::fromArguments(['--map=hear:listen', '--namespace='.$namespace, '--path='.$path]);
+
+                return new ToolFixtureCase($name, $tool, [
+                    "{$path}/Caller.php",
+                    "{$path}/Target/Walk.php",
+                    ...$others,
+                ]);
+            }
 
             public function test_one_rename_run_lists_every_pair_of_its_map_for_php_and_frontend_names(): void
             {

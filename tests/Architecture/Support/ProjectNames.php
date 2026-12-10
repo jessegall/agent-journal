@@ -50,6 +50,7 @@ final class ProjectNames
     {
         $root = dirname(__DIR__, 3);
         $files = self::projectFiles($paths);
+        $skipsOldCode = ! array_any($paths, static fn (string $path): bool => str_contains($path, self::DEPRECATED_FOLDER));
         $php = [];
         $frontend = [];
         $shell = [];
@@ -57,7 +58,7 @@ final class ProjectNames
         foreach ($files as $file) {
             $path = "{$root}/{$file}";
 
-            if (self::isOldCode($file, $path)) {
+            if ($skipsOldCode && self::isOldCode($file, $path)) {
                 continue;
             }
 
@@ -239,7 +240,7 @@ final class ProjectNames
 
     /**
      * Whether the file is old code, its fixtures included, whose names no longer matter: it lies in a Deprecated folder or
-     * carries the @deprecated tag.
+     * carries the @deprecated tag. A run that names a Deprecated folder itself reads it.
      */
     private static function isOldCode(string $file, string $path): bool
     {
