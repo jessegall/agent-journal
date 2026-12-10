@@ -402,11 +402,7 @@ final class ResolverScopes extends RefactorTool
             ->addParams(array_map($this->closureParameterOf(...), $values))
             ->setReturnType('static')
             ->addStmt(new Stmt\Return_($narrowed));
-        $documented = self::valueTypesOf($scope);
-
-        if ($documented !== []) {
-            $method->setDocComment(new Doc("/**\n".implode("\n", $documented)."\n */"));
-        }
+        $method->setDocComment(self::narrowingDoc(self::valueTypesOf($scope)));
 
         return $method->getNode();
     }
@@ -459,7 +455,26 @@ final class ResolverScopes extends RefactorTool
             ->addParam($value)
             ->setReturnType('static')
             ->addStmt(new Stmt\Return_($narrowed))
+            ->setDocComment(self::narrowingDoc([]))
             ->getNode();
+    }
+
+    /**
+     * A narrowing's doc: its value types, then $this for the editor, which keeps the resolver's template through it,
+     * and static for PHPStan, as the narrowing returns a narrowed copy.
+     *
+     * @param  list<string>  $valueTypes
+     */
+    private static function narrowingDoc(array $valueTypes): Doc
+    {
+        $returns = [
+            '     * @return $this',
+            '     *',
+            '     * @phpstan-return static',
+        ];
+        $lines = $valueTypes === [] ? $returns : [...$valueTypes, ...$returns];
+
+        return new Doc("/**\n".implode("\n", $lines)."\n     */");
     }
 
     /**

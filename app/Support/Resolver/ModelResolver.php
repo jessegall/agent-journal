@@ -132,6 +132,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 
     /**
      * This reader narrowed to the record with the id, which the command names: $this->inbox->byId($command->inboxId).
+     *
+     * @return $this
+     *
+     * @phpstan-return static
      */
     final public function byId(string $id): static
     {
@@ -164,6 +168,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This reader narrowed to the records with the ids, which the command names.
      *
      * @param  list<string>  $ids
+     * @return $this
+     *
+     * @phpstan-return static
      */
     final public function byIds(array $ids): static
     {
@@ -192,6 +199,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * This reader reading its records under the lock, for code the container does not build, such as a state:
      * InboxResolver::one($id)->locked().
+     *
+     * @return $this
+     *
+     * @phpstan-return static
      */
     public function locked(ReadLock $mode = ReadLock::Update): static
     {
@@ -204,6 +215,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * This reader skipping the ids no record has, where a missing record is no fault, such as a list of the records
      * among these ids that still exist: TaskResolver::collection($ids)->ignoringMissing().
+     *
+     * @return $this
+     *
+     * @phpstan-return static
      */
     public function ignoringMissing(): static
     {
