@@ -29,6 +29,20 @@ final class User extends Authenticatable implements Actor
         return ['password' => 'hashed'];
     }
 
+    /**
+     * The journal's first user.
+     */
+    public static function createFirst(string $name, string $email, string $password): self
+    {
+        $user = new self();
+        $user->name = $name;
+        $user->email = $email;
+        $user->password = $password;
+        $user->save();
+
+        return $user;
+    }
+
     public function getKey(): string
     {
         return (string) parent::getKey();

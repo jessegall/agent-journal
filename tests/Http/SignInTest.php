@@ -17,6 +17,8 @@ final class SignInTest extends EngineTestCase
 {
     public function test_the_sign_in_page_shows_an_empty_form(): void
     {
+        $this->user();
+
         $this->get('/login')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('login/Index')
             ->where('form.email', ''));
