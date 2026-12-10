@@ -144,7 +144,7 @@ final readonly class ReadCommandHandler implements Pipe
     private function handlerBeside(string $command): string
     {
         $file = Reflector::of($command)->fileName()->get();
-        $beside = ProjectCode::in(dirname($file).'/*', CommandHandler::class);
+        $beside = ProjectCode::in(dirname($file), CommandHandler::class);
         $handlers = array_values(array_filter($beside, static fn (string $handler) => self::handles($handler, $command)));
         $named = Str::replaceLast('Command', 'Handler', $command);
 
