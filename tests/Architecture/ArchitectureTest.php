@@ -220,8 +220,14 @@ final class ArchitectureTest extends TestCase
      */
     private static function relative(mixed $value): mixed
     {
+        $prefix = base_path().'/';
+
+        if (is_string($value) && str_starts_with($value, $prefix)) {
+            return substr($value, strlen($prefix));
+        }
+
         if (is_string($value)) {
-            return str_replace(base_path().'/', '', $value);
+            return $value;
         }
 
         return is_array($value) ? array_map(self::relative(...), $value) : $value;
