@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Deprecated\Settings\Contracts\Setting;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Closure;
@@ -17,7 +16,6 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Namespace_;
-use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\ArchitectureValidator;
@@ -70,14 +68,7 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
             }
 
             foreach ($class->getProperties() as $property) {
-                $isSetting = self::declaresSetting($property);
-
                 foreach ($property->props as $field) {
-                    if ($isSetting) {
-                        $name = $field->name->toString();
-                        $settings[sprintf('%s::$%s', $type, $name)] = $name;
-                    }
-
                     if ($field->name->toString() === 'signature' && $field->default instanceof String_) {
                         $signature = strtok(trim($field->default->value), " \t\n\r");
 
@@ -166,17 +157,6 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
         $resolved = $name->getAttribute('resolvedName');
 
         return $resolved instanceof Name ? $resolved->toString() : $name->toString();
-    }
-
-    private static function declaresSetting(Property $property): bool
-    {
-        if (! $property->isPublic() || ! $property->type instanceof Name) {
-            return false;
-        }
-
-        $type = $property->type->getAttribute('resolvedName');
-
-        return $type instanceof Name && ParsedFile::matchesType($type->toString(), Setting::class);
     }
 
     /**

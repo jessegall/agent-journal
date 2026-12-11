@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Support\Files\Enums\RootFolderExemption;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
 
@@ -166,12 +165,7 @@ final readonly class DirectFileAccess
      */
     private static function exemptionLines(): string
     {
-        $lines = array_map(
-            fn (RootFolderExemption $exemption) => "#   {$exemption->name}: {$exemption->description()}\n",
-            RootFolderExemption::cases(),
-        );
-
-        return implode('', $lines)."\n";
+        return "\n";
     }
 
     /**

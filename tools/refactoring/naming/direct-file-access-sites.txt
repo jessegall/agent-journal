@@ -3,7 +3,7 @@
 # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
 # #[OutsideTheRootFolders(RootFolderExemption::...)], for a reason the user settled.
 # tests/Architecture/DirectFileAccessTest.php fails on a site that is not listed and on a listed site the code no
-# longer has. Regenerate with: php tools/refactor direct-file-sites --apply
+# longer has. Edit it by hand.
 # The exemptions:
 #   CommandFileSystem: the classified command's own file system: its folder, tools and worktree
 #   UserNamedFile: a file the user names on the command line, wherever it lies

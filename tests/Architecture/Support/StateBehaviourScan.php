@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\States\AgentState;
-use App\Deprecated\States\Behaviors\Behaviour;
+use App\Engine\States\ActorState;
+use App\Engine\States\Behaviour;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
@@ -48,7 +48,7 @@ final readonly class StateBehaviourScan extends ArchitectureValidator
             }
 
             $isBehaviour = ParsedFile::matchesType($parent, Behaviour::class);
-            $isState = ParsedFile::matchesType($parent, AgentState::class);
+            $isState = ParsedFile::matchesType($parent, ActorState::class);
 
             if ($isState || $isBehaviour) {
                 array_push($findings, ...$this->participantFindings($class, $isBehaviour));

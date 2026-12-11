@@ -22,7 +22,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every container tag a file gives with ->tag() and every tag it collects with ->tagged(), each spelled as the
- * constant's full name (App\Deprecated\Providers\TypeScriptServiceProvider::PROVIDER_TAG) or the tag's own text.
+ * constant's full name (such as App\Http\TypeScriptServiceProvider::TAG) or the tag's own text.
  *
  * @extends ArchitectureValidator<array{line: int, use: string, tag: string}>
  */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Models\Support\JournalModel;
+use App\Engine\Domains\DomainModel;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
@@ -52,7 +52,7 @@ final class ModelFieldRule
 
         $isValue = $rawJson || Reflector::extendsType($value, BaseData::class);
 
-        if (! $isValue || ! Reflector::extendsType($model, JournalModel::class)) {
+        if (! $isValue || ! Reflector::extendsType($model, DomainModel::class)) {
             return false;
         }
 

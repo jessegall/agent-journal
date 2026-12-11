@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Domains\DomainEntry;
-
 /**
  * A domain or Core, with the namespace it owns.
  */
@@ -17,11 +15,6 @@ final readonly class PublicOwner
         public string $name,
         public string $namespace,
     ) {}
-
-    public static function fromDomain(DomainEntry $entry): self
-    {
-        return new self($entry->name, $entry->namespace);
-    }
 
     public static function core(): self
     {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Support\Files\Exceptions\RootFolderUnavailable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use JsonException;
 use PhpParser\Node;
@@ -99,17 +98,8 @@ final readonly class SwallowedFailureScan extends ArchitectureValidator
 
         $types = array_map(fn (Name $type) => $type->toString(), $catch->types);
 
-        if ($types === [RootFolderUnavailable::class]) {
-            return NodeIndex::findFirst($attempt->stmts, self::readsDiskSpace(...)) !== null;
-        }
-
         return in_array(JsonException::class, $types, true) && array_diff($types, self::INPUT_FAILURES) === []
             && NodeIndex::findFirst($attempt->stmts, self::decodesJson(...)) !== null;
-    }
-
-    private static function readsDiskSpace(Node $node): bool
-    {
-        return $node instanceof Expr\MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'freeSpace';
     }
 
     private static function decodesJson(Node $node): bool

@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Bus\Contracts\Command;
-use App\Deprecated\Support\Resolver\Contracts\SourcedScope;
+use App\Engine\Bus\Command;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -60,12 +57,6 @@ final readonly class CommandIdScan extends ArchitectureValidator
                 array_push($facts, ...self::modelScopesOf($class, $name));
             }
 
-            $path = self::conventionalPathOf($class);
-
-            if (ParsedFile::matchesType($name, SourcedScope::class) && self::regexMatch(self::ID_NAME, $path) === 1) {
-                $facts[] = ['fact' => 'scope', 'class' => $name, 'line' => $class->getStartLine(), 'ids' => [$path]];
-            }
-
             if (ParsedFile::matchesType($name, Command::class) && ! $class->isAbstract()) {
                 $facts[] = ['fact' => 'command', 'class' => $name, 'line' => $class->getStartLine(), 'ids' => self::idsOf($class)];
             }
@@ -105,16 +96,6 @@ final readonly class CommandIdScan extends ArchitectureValidator
         }
 
         return false;
-    }
-
-    /**
-     * The string a scope class's conventionalPath() returns; empty when it has none.
-     */
-    private static function conventionalPathOf(Class_ $class): string
-    {
-        $return = NodeIndex::findFirstInstanceOf($class->getMethod('conventionalPath')->stmts ?? [], Return_::class);
-
-        return $return?->expr instanceof String_ ? $return->expr->value : '';
     }
 
     private static function nameOf(Param $parameter): string

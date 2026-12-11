@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Support\Resolver\AbstractResolver;
-use App\Deprecated\Support\Resolver\Attributes\Resolve;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -311,10 +309,6 @@ final class MethodTypeReader
             };
         }
 
-        if ($method === 'resolve' && Reflector::extendsType($receiver, AbstractResolver::class)) {
-            return $this->resolvedTypeOf($receiver, $call->var);
-        }
-
         return self::relationQueryOf($receiver, $method) ?? self::returnTypeOf($receiver, $method);
     }
 
@@ -420,50 +414,6 @@ final class MethodTypeReader
         $type = $this->typeOf($value, $depth);
 
         return $type === null || self::isList($type) ? null : "{$type}[]";
-    }
-
-    /**
-     * What a resolver's resolve() gives: its model, or a list of it for a property marked optional or for more than
-     * one record, and for a resolver built with option, collection or paginator.
-     */
-    private function resolvedTypeOf(string $resolver, Expr $source): string|null
-    {
-        $declaration = Reflector::find($resolver)->get();
-        $isConcrete = $declaration->hasMethod('modelClass') && ! $declaration->method('modelClass')->isAbstract();
-        $model = $isConcrete ? $resolver::modelClass() : null;
-
-        if (! is_string($model)) {
-            return null;
-        }
-
-        return $this->resolvesMany($source) ? "{$model}[]" : $model;
-    }
-
-    private function resolvesMany(Expr $source): bool
-    {
-        while ($source instanceof Expr\MethodCall && $source->args === []) {
-            $source = $source->var;
-        }
-
-        $isBuiltForMany = $source instanceof Expr\StaticCall && $source->name instanceof Node\Identifier
-            && in_array($source->name->toString(), ['option', 'collection', 'paginator'], true);
-
-        if ($isBuiltForMany) {
-            return true;
-        }
-
-        $isPropertyOfThis = $source instanceof Expr\PropertyFetch && $source->var instanceof Expr\Variable
-            && $source->var->name === 'this' && $source->name instanceof Node\Identifier;
-
-        $name = $isPropertyOfThis ? $source->name->toString() : '';
-
-        if ($name === '' || ! Reflector::isExistingClass($this->class) || ! Reflector::of($this->class)->hasProperty($name)) {
-            return false;
-        }
-
-        $resolves = Reflector::of($this->class)->property($name)->attributesImplementing(Resolve::class);
-
-        return array_any(iterator_to_array($resolves, false), static fn (Resolve $resolve) => $resolve->delegate !== Resolve::ONE);
     }
 
     private function classNameOf(Node $class): string|null

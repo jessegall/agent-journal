@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use App\Deprecated\States\AgentState;
-use App\Deprecated\States\Contracts\Events\Event;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\ActorState;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
@@ -91,7 +91,7 @@ final readonly class IfQuestionScope
         $state = $class->namespacedName?->toString();
         $first = ltrim((string) reset($parameters), '?\\');
 
-        return $state !== null && is_a($state, AgentState::class, true) && is_a($first, Event::class, true);
+        return $state !== null && is_a($state, ActorState::class, true) && is_a($first, BusMessage::class, true);
     }
 
     private static function checkedType(string $type): string|null

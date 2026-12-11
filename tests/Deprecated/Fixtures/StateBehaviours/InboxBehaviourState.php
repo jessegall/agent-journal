@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StateBehaviours;
 
-use App\Deprecated\States\AgentState;
+use App\Engine\States\ActorState as AgentState;
 use Tests\Fixtures\StateBehaviours\InboxBehaviour as WatchesInbox;
 
 class InboxBehaviourState extends AgentState

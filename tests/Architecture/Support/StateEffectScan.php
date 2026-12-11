@@ -24,9 +24,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StateEffectScan extends ArchitectureValidator
 {
-    public const string STATE = 'App\Deprecated\States\AgentState';
+    public const string STATE = 'App\Engine\States\ActorState';
 
-    public const string PARTICIPANT = 'App\Deprecated\States\StateParticipant';
+    public const string PARTICIPANT = 'App\Engine\States\StateReceiver';
 
     /**
      * Method names that run, write, send or start, on any receiver.

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Bus\Contracts\CommandHandler;
-use App\Deprecated\Models\Support\Concerns\IsReadOnly;
+use App\Engine\Bus\CommandHandler;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
@@ -171,7 +170,7 @@ final readonly class CallGraphScan extends ArchitectureValidator
      */
     private static function isChange(string $class, Stmt\ClassMethod $method, ParsedFile $file): bool
     {
-        $isModel = ParsedFile::extendsType($class, Model::class) && ! ParsedFile::reflectionOf($class)->uses(IsReadOnly::class);
+        $isModel = ParsedFile::extendsType($class, Model::class);
 
         if (! $isModel || ! $method->isPublic()) {
             return false;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Agents\Inputs\StopRequested;
-use App\Deprecated\Bus\Contracts\CommandBus as Runner;
+use App\Engine\Bus\Contracts\CommandBus as Runner;
 use App\Deprecated\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Deprecated\Records\Dtos\RecordPair;
-use App\Deprecated\States\AgentState;
+use App\Engine\States\ActorState as AgentState;
 use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Deprecated\Support\Data\RecordIdentity;
 

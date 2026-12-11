@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
-use Tests\Architecture\Support\ActorCategoryScan;
-use Tests\Architecture\Support\ActorReferenceCopyScan;
-use Tests\Architecture\Support\AssignmentWriteScan;
 use Tests\Architecture\Support\BaselineScan;
 use Tests\Architecture\Support\BindingDefinitionScan;
 use Tests\Architecture\Support\CallGraphScan;
@@ -26,14 +23,11 @@ use Tests\Architecture\Support\ContainerTagScan;
 use Tests\Architecture\Support\CopyingFactoryScan;
 use Tests\Architecture\Support\DataClassScan;
 use Tests\Architecture\Support\DataExitScan;
-use Tests\Architecture\Support\DependsOnResultScan;
-use Tests\Architecture\Support\DomainSwitchQuestionScan;
 use Tests\Architecture\Support\EagerPageValueScan;
 use Tests\Architecture\Support\EmptyDefaultScan;
 use Tests\Architecture\Support\FileFunctionScan;
 use Tests\Architecture\Support\FormattedDateArgumentScan;
 use Tests\Architecture\Support\ForwardingConstantScan;
-use Tests\Architecture\Support\ForwardingPipeScan;
 use Tests\Architecture\Support\FrontendGlobScan;
 use Tests\Architecture\Support\FrontendImportScan;
 use Tests\Architecture\Support\HandlerStepSpacing;
@@ -75,7 +69,6 @@ use Tests\Architecture\Support\PageDataResolverNameScan;
 use Tests\Architecture\Support\PageReadScan;
 use Tests\Architecture\Support\ParameterCommentScan;
 use Tests\Architecture\Support\ParserMakingScan;
-use Tests\Architecture\Support\PrivateRootFolderScan;
 use Tests\Architecture\Support\PruningThroughModelScan;
 use Tests\Architecture\Support\PublicMethodDeclarationScan;
 use Tests\Architecture\Support\PublicMethodStoryScan;
@@ -97,7 +90,6 @@ use Tests\Architecture\Support\SourceShapedValueScan;
 use Tests\Architecture\Support\StackWriteScan;
 use Tests\Architecture\Support\StateBehaviourScan;
 use Tests\Architecture\Support\StateEffectScan;
-use Tests\Architecture\Support\StateReturnScan;
 use Tests\Architecture\Support\StaticCacheScan;
 use Tests\Architecture\Support\StaticFactoryScan;
 use Tests\Architecture\Support\StatusNamedStateScan;
@@ -121,10 +113,8 @@ use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\DirectFileAccessValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
-use Tests\Architecture\Validators\CodeStyle\PipelineRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
-use Tests\Architecture\Validators\CodeStyle\VariadicIdsValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\DataExitValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
@@ -153,7 +143,6 @@ use Tests\Architecture\Validators\Infrastructure\GatewayProgramsImageValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
-use Tests\Architecture\Validators\Models\AgentModelMethodValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
@@ -243,10 +232,7 @@ final class ArchitectureTester
     ];
 
     private const array VALIDATORS = [
-        AgentModelMethodValidator::class,
         PureValidatorValidator::class,
-        ActorCategoryScan::class,
-        ActorReferenceCopyScan::class,
         AddressQueryReadValidator::class,
         AgentTextToolNameValidator::class,
         DockerImportValidator::class,
@@ -325,9 +311,6 @@ final class ArchitectureTester
         PageTextValidator::class,
         FrontendDeliveryValidator::class,
         ParameterCommentScan::class,
-        PipelineRulesValidator::class,
-        ForwardingPipeScan::class,
-        PrivateRootFolderScan::class,
         RawNavigationScan::class,
         RawReflectionScan::class,
         RawSqlScan::class,
@@ -350,7 +333,6 @@ final class ArchitectureTester
         UserWordValidator::class,
         ValueConstructorScan::class,
         ValueRulesValidator::class,
-        VariadicIdsValidator::class,
         WireArrayScan::class,
         WireTestsValidator::class,
         WrappedTextKeyScan::class,
@@ -360,7 +342,6 @@ final class ArchitectureTester
         AccessorReadValidator::class,
         CodeReadScan::class,
         ArrayCastValidator::class,
-        AssignmentWriteScan::class,
         ColumnJsonValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
@@ -392,7 +373,6 @@ final class ArchitectureTester
         SingleUseIfConditionScan::class,
         StackWriteScan::class,
         StateEffectScan::class,
-        StateReturnScan::class,
         StaticCacheScan::class,
         StatusNamedStateScan::class,
         TernaryWorkScan::class,
@@ -416,8 +396,6 @@ final class ArchitectureTester
         ConstructorThrowScan::class,
         CopyingFactoryScan::class,
         DataExitScan::class,
-        DependsOnResultScan::class,
-        DomainSwitchQuestionScan::class,
         FileFunctionScan::class,
         FormattedDateArgumentScan::class,
         FrontendGlobScan::class,

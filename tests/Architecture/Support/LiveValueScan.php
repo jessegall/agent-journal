@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Http\Attributes\DataResolver;
-use App\Deprecated\Http\DelayedResolver;
-use App\Deprecated\Http\Pages\PageDataResolver;
+use App\Http\Attributes\DataResolver;
+use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\PageObject;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -41,7 +40,7 @@ final readonly class LiveValueScan extends ArchitectureValidator
 
     private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
 
-    private const array SIBLING_TYPES = [PageDataResolver::class, DataResolver::class, DelayedResolver::class];
+    private const array SIBLING_TYPES = [PageResolver::class, DataResolver::class];
 
     // ----------[ Rule ]----------
 
@@ -121,7 +120,7 @@ final readonly class LiveValueScan extends ArchitectureValidator
     private static function isPageResolver(Class_ $class): bool
     {
         return $class->extends !== null
-            && ParsedFile::matchesType($class->extends->toString(), PageDataResolver::class);
+            && ParsedFile::matchesType($class->extends->toString(), PageResolver::class);
     }
 
     /**

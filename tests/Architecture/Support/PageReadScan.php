@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Bus\Contracts\CommandRefusal;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
@@ -35,6 +34,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageReadScan extends ArchitectureValidator
 {
+    /**
+     * The flash key a refusal's code was sent under.
+     */
+    private const string REFUSAL_FLASH_KEY = 'refusal_code';
+
     private const array REFUSAL_METHODS = ['get', 'put', 'with', 'remember', 'pull', 'share'];
 
     private const array REFUSAL_STATICS = ['get', 'put', 'remember', 'pull', 'share'];
@@ -131,7 +135,7 @@ final readonly class PageReadScan extends ArchitectureValidator
         }
 
         return match (true) {
-            $key instanceof String_ => $key->value === CommandRefusal::CODE_FLASH_KEY,
+            $key instanceof String_ => $key->value === self::REFUSAL_FLASH_KEY,
             $key instanceof ClassConstFetch => self::isRefusalConstant($key, $depth),
             $key instanceof Variable => self::isRefusalVariable($key, $depth),
             default => false,
@@ -145,10 +149,6 @@ final readonly class PageReadScan extends ArchitectureValidator
         }
 
         $name = $fetch->name->toString();
-
-        if ($fetch->class->toString() === CommandRefusal::class) {
-            return $name === 'CODE_FLASH_KEY';
-        }
 
         if (! in_array($fetch->class->toString(), ['self', 'static'], true)) {
             return false;
@@ -226,7 +226,7 @@ final readonly class PageReadScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Deprecated/Fixtures/NativeDelivery/Refusal'], [13, 17, 22, 28, 35])];
+                return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Deprecated/Fixtures/NativeDelivery/Refusal'], [13, 22, 35])];
             }
         };
     }

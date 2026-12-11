@@ -12,7 +12,6 @@ use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBases;
-use Tools\Refactoring\PHP\Tools\DirectFileSites;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
@@ -46,7 +45,6 @@ use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
 use Tools\Refactoring\PHP\Tools\ToolTestSections;
 use Tools\Refactoring\PHP\Tools\TrailingNulls;
 use Tools\Refactoring\PHP\Tools\UnreadLoads;
-use Tools\Refactoring\PHP\Tools\VariadicIds;
 
 /**
  * Every refactor tool, by the name it is run with, as the architecture validators are listed in ArchitectureTester.
@@ -87,7 +85,6 @@ final class RefactorTools
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,
         'move-frontend' => MoveFrontend::class,
-        'direct-file-sites' => DirectFileSites::class,
         'guideline-code' => GuidelineCode::class,
         'name-closures' => NameClosures::class,
         'name-ternaries' => NameTernaries::class,
@@ -98,7 +95,6 @@ final class RefactorTools
         'merge-commands' => MergeCommands::class,
         'data-bases' => DataBases::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
-        'variadic-ids' => VariadicIds::class,
     ];
 
     /**

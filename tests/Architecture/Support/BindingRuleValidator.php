@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Actors\ActorReference;
-use App\Deprecated\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
@@ -43,7 +42,7 @@ final readonly class BindingRuleValidator
      * Values of one request that Core builds by a closure on each resolution, and the contract of the request's actor,
      * whose scoped store Core's provider binds, so they are per-request wherever the provider is not judged.
      */
-    private const array PER_REQUEST_VALUES = [ActorReference::class, CurrentActor::class];
+    private const array PER_REQUEST_VALUES = [CurrentActor::class];
 
     /**
      * @param  list<PublicOwner>  $owners

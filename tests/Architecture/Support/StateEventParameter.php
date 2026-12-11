@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\States\AgentState;
-use App\Deprecated\States\Contracts\Events\Event;
-use App\Deprecated\States\Declarations\StateMethodRegistry;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\ActorState;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 
 /**
- * Identifies a state event parameter from its resolved source name and effective signature.
+ * Identifies a state event parameter: the first parameter of a state's method, typed with an event.
  */
 final class StateEventParameter
 {
     public static function matches(Param $parameter): bool
     {
-        if (! $parameter->type instanceof Name
-            || ! Reflector::factory()->isSubclassOf($parameter->type->toString(), Event::class)) {
+        if (! $parameter->type instanceof Name || ! self::isEvent($parameter->type->toString())) {
             return false;
         }
 
@@ -41,12 +40,16 @@ final class StateEventParameter
 
         $declared = Reflector::exists($name) ? Reflector::of($name) : null;
 
-        if ($declared === null || (! $declared->isSubclassOf(AgentState::class) && ! $declared->isTrait())) {
-            return false;
-        }
+        return $declared !== null && ($declared->isSubclassOf(ActorState::class) || $declared->isTrait());
+    }
 
-        $event = new StateMethodRegistry()->eventFor($declared->method($method->name->toString()));
+    /**
+     * Whether the type is an event: a bus message that is no command.
+     */
+    private static function isEvent(string $type): bool
+    {
+        $reflector = Reflector::factory();
 
-        return $event === $parameter->type->toString();
+        return $reflector->isSubclassOf($type, BusMessage::class) && ! $reflector->isSubclassOf($type, Command::class);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Models\Support\JournalModel;
+use App\Engine\Domains\DomainModel;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
 
@@ -88,7 +88,7 @@ final class ModelResourceRule
     }
 
     /**
-     * Whether the class extends JournalModel, directly or through classes the scan read.
+     * Whether the class extends DomainModel, directly or through classes the scan read.
      *
      * @param  array<string, string>  $parents
      */
@@ -97,7 +97,7 @@ final class ModelResourceRule
         $parent = $parents[$class] ?? null;
 
         while ($parent !== null) {
-            if ($parent === JournalModel::class) {
+            if ($parent === DomainModel::class) {
                 return true;
             }
 

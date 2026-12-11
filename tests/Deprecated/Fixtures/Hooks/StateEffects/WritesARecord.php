@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StateEffects;
 
-use App\Deprecated\States\AgentState;
+use App\Engine\States\ActorState as AgentState;
 use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Illuminate\Database\Eloquent\Model;

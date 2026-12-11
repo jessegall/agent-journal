@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Sharing\Models\Share;
-use App\Deprecated\Support\Registry;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -44,9 +42,6 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
      * would share one store between two owners or keep a stale read.
      */
     private const array FRESH_EACH_CALL = [
-        Registry::class.'::once',
-        Registry::class.'::replacing',
-        Share::class.'::liveFor',
     ];
 
     // ----------[ Rule ]----------

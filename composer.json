@@ -102,7 +102,6 @@
             "Tests\\Fixtures\\": "tests/Deprecated/Fixtures/",
             "Tests\\": "tests/",
             "Tools\\CodeStyle\\": "tools/code-style/",
-            "Tools\\ModelDocs\\": "tools/model-docs/",
             "Tools\\Refactoring\\PHP\\": "tools/refactoring/PHP/"
         }
     },
@@ -154,8 +153,7 @@
         ],
         "ide:helpers": [
             "@php -d memory_limit=1G artisan ide-helper:generate",
-            "@php artisan ide-helper:meta",
-            "@php -d memory_limit=1G tools/model-docs/scope-stubs.php"
+            "@php artisan ide-helper:meta"
         ],
         "types:check": [
             "phpstan analyse --memory-limit=1G"
