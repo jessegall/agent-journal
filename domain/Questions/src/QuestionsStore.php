@@ -43,7 +43,7 @@ final readonly class QuestionsStore
      */
     public function byIds(array $ids): array
     {
-        return Question::query()->withIds($ids)->get()->keyBy('id')->all();
+        return Question::query()->findMany($ids)->keyBy('id')->all();
     }
 
     /**

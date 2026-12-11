@@ -14,6 +14,6 @@ final readonly class UserNames implements ActorNameSource
 {
     public function namesOf(array $actorIds): array
     {
-        return User::query()->withIds($actorIds)->pluck('name', 'id')->all();
+        return User::query()->findMany($actorIds)->pluck('name', 'id')->all();
     }
 }

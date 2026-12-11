@@ -50,7 +50,6 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
- * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
  *
  * @mixin \Eloquent
  */
@@ -194,18 +193,6 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Internals ]----------
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the questions with the ids.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function withIds(Builder $query, array $ids): void
-    {
-        $query->whereKey($ids);
-    }
 
     /**
      * Orders the questions by number, newest first.

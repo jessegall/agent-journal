@@ -88,7 +88,7 @@ final class Message extends ChildModel
         $message->answers_message_id = Option::fromValue($data->answersMessageId);
         $message->save();
 
-        foreach ($inbox->uploads()->withIds($data->uploadIds)->get() as $upload) {
+        foreach ($inbox->uploads()->findMany($data->uploadIds) as $upload) {
             $upload->attachTo($message);
         }
 

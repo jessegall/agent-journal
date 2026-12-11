@@ -11,9 +11,7 @@ use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Events\UploadAttached;
 use Domain\Inboxes\Events\UploadCreated;
 use Domain\Inboxes\Resources\UploadResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -39,7 +37,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
  *
  * @mixin \Eloquent
  */
@@ -161,15 +158,4 @@ final class Upload extends ChildModel
 
     // ----------[ Scopes ]----------
 
-    /**
-     * Limits the query to the uploads with the ids.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function withIds(Builder $query, array $ids): void
-    {
-        $query->whereKey($ids);
-    }
 }
