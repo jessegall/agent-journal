@@ -15,4 +15,12 @@ describe("EmptyState", () => {
         expect(view.find("button").exists()).toBe(true);
         expect(view.classes()).toEqual(expect.arrayContaining(["pt-8", "pb-9"]));
     });
+
+    it("draws its icon on the title line, before the title", () => {
+        const view = mount(EmptyState, { props: { title: "Chats", icon: "speech" } });
+        const title = view.get("[data-empty-state-title]");
+
+        expect(title.find("svg").exists()).toBe(true);
+        expect(title.text()).toBe("Chats");
+    });
 });

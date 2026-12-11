@@ -14,12 +14,19 @@ defineProps<{
 <template>
     <div
         class="flex flex-col items-center justify-center text-center text-empty text-text-3"
-        :class="[{ 'absolute inset-0': fill }, { spacious: 'px-6 py-12', compact: 'px-2 py-1', panel: 'p-6', results: 'px-6 pt-8 pb-9' }[density ?? 'spacious']]"
+        :class="[
+            { 'absolute inset-0': fill },
+            { spacious: 'px-6 py-12', compact: 'px-2 py-1', panel: 'p-6', results: 'px-6 pt-8 pb-9' }[
+                density ?? 'spacious'
+            ],
+        ]"
     >
-        <template v-if="icon">
-            <Icon :name="icon" :size="20" class="mb-2" />
-        </template>
-        <p class="font-medium text-text-2">{{ title }}</p>
+        <p class="flex items-center gap-1.5 font-medium text-text-2" data-empty-state-title>
+            <template v-if="icon">
+                <Icon :name="icon" :size="16" class="shrink-0" />
+            </template>
+            <span>{{ title }}</span>
+        </p>
         <template v-if="text">
             <p class="mt-1 max-w-[42ch]">{{ text }}</p>
         </template>
