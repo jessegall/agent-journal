@@ -9,13 +9,16 @@ use App\Engine\Domains\ListQuery;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\ChatStore;
+use Domain\Chat\Data\ChatListItemData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -57,16 +60,27 @@ abstract class ChatsPageLayout extends ListPageLayout
     }
 
     /**
-     * Draws an inbox as a chat list item with its label.
+     * Draws an inbox as a chat list item with its label and how many of its messages the viewer has not read.
      *
      * @param  Inbox  $record
-     * @return ListPageItemData
+     * @return ChatListItemData
      */
     final protected function itemOf(Model $record): ListPageItemData
     {
         $href = route('chats.show', $record->id);
+        $count = Option::fromValue($record->unread_count, 0);
 
-        return new ListPageItemData($record->id, $record->label, null, $href, Icon::Speech);
+        return new ChatListItemData($record->id, $record->label, $href, $count);
+    }
+
+    /**
+     * The chat's own list item, with its unread count and a chevron.
+     *
+     * @return Option<PageComponentData>
+     */
+    final protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/list/ChatItem');
     }
 
     /**

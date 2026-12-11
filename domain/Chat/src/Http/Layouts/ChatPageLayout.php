@@ -57,9 +57,27 @@ abstract class ChatPageLayout extends PageObject
     protected function panels(): array
     {
         return [
-            new ChatPanelData('activity', 'Activity', Icon::Activity, 'No tools used yet.'),
-            new ChatPanelData('subagents', 'Subagents', Icon::Agents, 'No subagents started yet.'),
-            new ChatPanelData('terminal', 'Terminal', Icon::Terminal, 'No commands run yet.'),
+            new ChatPanelData(
+                'activity',
+                'Activity',
+                Icon::Activity,
+                'No tools used yet',
+                'Each tool the agent uses shows here as it works, with what it was given and what it gave back.',
+            ),
+            new ChatPanelData(
+                'subagents',
+                'Subagents',
+                Icon::Agents,
+                'No subagents started yet',
+                'A subagent the agent starts for a side job shows here with its brief and its answer.',
+            ),
+            new ChatPanelData(
+                'terminal',
+                'Terminal',
+                Icon::Terminal,
+                'No commands run yet',
+                'Each command the agent runs in its shell shows here with what it printed.',
+            ),
         ];
     }
 

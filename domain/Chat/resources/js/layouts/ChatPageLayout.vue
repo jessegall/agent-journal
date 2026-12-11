@@ -106,7 +106,7 @@ function closePanel(): void {
                     <span>{{ layout.newChatLabel }}</span>
                 </Button>
                 <span class="flex-1"></span>
-                <span class="flex flex-none items-center gap-0.5">
+                <span class="flex flex-none items-center gap-0.5 pl-2">
                     <IconButton
                         icon="activity"
                         :label="layout.inspectorLabel"
@@ -136,10 +136,10 @@ function closePanel(): void {
             <template v-if="openPanel">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" :aria-label="layout.widthLabel" />
                 <BesidePanel :label="layout.inspectorLabel" data-chat-split @close="closePanel">
-                    <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border pr-3 pl-1">
+                    <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border pr-3">
                         <Tabs
                             v-model="openTab"
-                            class="h-full min-w-0 flex-1"
+                            class="relative z-10 -mb-px h-[calc(100%+1px)] min-w-0 flex-1"
                             :tabs="panelTabs"
                             :label="layout.inspectorLabel"
                             variant="toolbar"
@@ -154,7 +154,7 @@ function closePanel(): void {
                             @click="closePanel"
                         />
                     </div>
-                    <div class="min-h-0 flex-1 overflow-y-auto">
+                    <div class="relative min-h-0 flex-1 overflow-y-auto">
                         <slot name="panel" :panel="openPanel" />
                     </div>
                 </BesidePanel>

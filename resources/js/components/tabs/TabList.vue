@@ -32,7 +32,7 @@ async function move(event: KeyboardEvent): Promise<void> {
     tabs[targets[event.key]].focus();
 }
 
-const tabGap = computed(() => (props.variant === "toolbar" ? "gap-3.5" : "gap-4"));
+const tabGap = computed(() => (props.variant === "toolbar" ? "gap-1" : "gap-4"));
 </script>
 
 <template>
@@ -47,7 +47,7 @@ const tabGap = computed(() => (props.variant === "toolbar" ? "gap-3.5" : "gap-4"
                 inline: 'mt-2.5 mb-1.5 border-b border-line',
                 pagehead: 'h-13 items-center',
                 filters: 'border-b border-line px-3',
-                toolbar: 'h-full items-stretch',
+                toolbar: 'h-full items-stretch [&_[role=tab]]:px-2 [&_[role=tab]]:py-0 [&>div]:items-stretch',
                 bare: 'min-w-0 items-stretch overflow-x-auto [scrollbar-width:none]',
             }[variant ?? 'inline'],
         ]"

@@ -630,7 +630,9 @@ final readonly class ChatStore
         $typedRequests = [];
 
         foreach ($requests as $request) {
-            if ($request->toolType === $type) {
+            $isOfType = $request->toolType === $type;
+
+            if ($isOfType) {
                 $typedRequests[] = $request;
             }
         }

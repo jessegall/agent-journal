@@ -3,7 +3,14 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import ChatActivityList from "./ChatActivityList.vue";
 
-const texts = { emptyText: "Nothing yet", inputLabel: "Input", outputLabel: "Output", noOutputText: "No output yet" };
+const texts = {
+    emptyText: "Nothing yet",
+    emptyLine: "Tools show here",
+    emptyIcon: "activity" as const,
+    inputLabel: "Input",
+    outputLabel: "Output",
+    noOutputText: "No output yet",
+};
 
 describe("ChatActivityList", () => {
     it("draws each tool with what it was given, and the empty text when there is none", () => {

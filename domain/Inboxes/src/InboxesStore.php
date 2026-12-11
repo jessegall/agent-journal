@@ -77,13 +77,13 @@ final readonly class InboxesStore
     }
 
     /**
-     * The inboxes the actor is in, newest first, for a list page to search and page.
+     * The inboxes the actor is in, newest first, each with its unread count, for a list page to search and page.
      *
      * @return ListQuery<Inbox>
      */
     public function listQuery(Actor $actor): ListQuery
     {
-        return new ListQuery(Inbox::query()->withMember($actor)->newestFirst());
+        return new ListQuery(Inbox::query()->withMember($actor)->newestFirst()->withUnreadCount($actor));
     }
 
     /**
@@ -128,7 +128,11 @@ final readonly class InboxesStore
      */
     public function updateMember(Actor $actor, string $inboxId, UpdateInboxMemberData $data): InboxResource
     {
-        return $this->commands->dispatch(new UpdateInboxMemberCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new UpdateInboxMemberCommand(
+            $actor->getKey(),
+            $inboxId,
+            $data,
+        ));
     }
 
     /**

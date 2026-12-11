@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 use Inertia\Testing\AssertableInertia;
@@ -25,6 +26,21 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $chat->id)
             ->where('frame.actions.primary.href', route('chats.new'))
             ->where('frame.start.title', 'Chats'));
+    }
+
+    public function test_each_chat_carries_how_many_messages_the_viewer_has_not_read(): void
+    {
+        $other = $this->actor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create($other, new CreateInboxData('Talk'), [$other, $viewer]);
+        $inboxes->createMessage($other, $chat->id, new CreateMessageData('One'));
+        $inboxes->createMessage($other, $chat->id, new CreateMessageData('Two'));
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $chat->id)
+            ->where('results.items.0.count', 2)
+            ->where('frame.itemComponent.path', 'components/list/ChatItem'));
     }
 
     private function chat(): InboxResource

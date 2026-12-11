@@ -2,7 +2,7 @@
 import JsonTree from "@components/display/JsonTree.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Spinner from "@components/feedback/Spinner.vue";
-import Icon from "@components/icon/Icon.vue";
+import Icon, { type IconName } from "@components/icon/Icon.vue";
 import DisclosureItem from "@components/list/DisclosureItem.vue";
 import type { ChatActivityData } from "@generated/types/chat";
 
@@ -13,6 +13,8 @@ import type { ChatActivityData } from "@generated/types/chat";
 defineProps<{
     lines: ChatActivityData[] | undefined;
     emptyText: string;
+    emptyLine: string;
+    emptyIcon: IconName;
     inputLabel: string;
     outputLabel: string;
     noOutputText: string;
@@ -24,7 +26,7 @@ defineProps<{
         <div class="flex justify-center p-4"><Spinner /></div>
     </template>
     <template v-else-if="lines.length === 0">
-        <EmptyState density="panel" :title="emptyText" />
+        <EmptyState density="panel" fill :icon="emptyIcon" :title="emptyText" :text="emptyLine" />
     </template>
     <template v-else>
         <ol data-chat-activity>

@@ -27,8 +27,14 @@ const layout: ChatLayoutData = {
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
     panels: [
-        { prop: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet" },
-        { prop: "subagents", label: "Subagents", icon: "agents", emptyText: "No subagents started yet" },
+        { prop: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet", emptyLine: "Tools" },
+        {
+            prop: "subagents",
+            label: "Subagents",
+            icon: "agents",
+            emptyText: "No subagents started yet",
+            emptyLine: "Subagents",
+        },
     ],
     closePanelLabel: "Close the panel",
     widthLabel: "Width of the chat",

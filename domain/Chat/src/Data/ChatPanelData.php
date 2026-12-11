@@ -19,5 +19,6 @@ final class ChatPanelData extends Data
         public readonly string $label,
         public readonly Icon $icon,
         public readonly string $emptyText,
+        public readonly string $emptyLine,
     ) {}
 }

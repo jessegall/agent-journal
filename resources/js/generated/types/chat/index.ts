@@ -85,6 +85,16 @@ readonly widthLabel: string,
 readonly newChatLabel: string,
 readonly newChatHref: string,
 };
+export type ChatListItemData = {
+readonly count: number | null,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+};
 export type ChatMarkDetailData = {
 readonly label: string,
 readonly value: string,
@@ -109,6 +119,7 @@ readonly prop: string,
 readonly label: string,
 readonly icon: Icon,
 readonly emptyText: string,
+readonly emptyLine: string,
 };
 export type ChatQuestionData = {
 readonly number: number,

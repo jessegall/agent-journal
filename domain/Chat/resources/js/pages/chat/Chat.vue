@@ -248,6 +248,8 @@ watch(() => props.entries, markRead, { immediate: true });
             <ChatActivityList
                 :lines="linesOf(panel)"
                 :empty-text="panel.emptyText"
+                :empty-line="panel.emptyLine"
+                :empty-icon="panel.icon"
                 :input-label="layout.inputLabel"
                 :output-label="layout.outputLabel"
                 :no-output-text="layout.noOutputText"
