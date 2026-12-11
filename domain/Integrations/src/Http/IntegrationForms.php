@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http;
+
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Enums\CreationFieldType;
+use Domain\Integrations\Resources\IntegrationAccountResource;
+
+/**
+ * The forms of an integration account's reader: Clone a repository into a project, and Disconnect.
+ */
+final readonly class IntegrationForms
+{
+    /**
+     * The word on the Clone button.
+     */
+    public const string CLONE = 'Clone a repository';
+
+    /**
+     * The word on the Disconnect button.
+     */
+    public const string DISCONNECT = 'Disconnect';
+
+    /**
+     * The form that clones one of the account's repositories into a new project.
+     */
+    public static function clone(IntegrationAccountResource $account): CreationFormData
+    {
+        $url = route('integrations.imports.store', $account->id);
+        $fields = [new CreationFieldData('repository', 'Repository', CreationFieldType::Text, 'owner/name')];
+
+        return CreationFormData::of('integrations.clone', self::CLONE, $fields, 'Clone', $url);
+    }
+
+    /**
+     * The form that disconnects the account and erases the journal's copy of its token.
+     */
+    public static function disconnect(IntegrationAccountResource $account): CreationFormData
+    {
+        $url = route('integrations.remove', $account->id);
+        $title = "Disconnect {$account->provider->label()}";
+
+        return CreationFormData::of('integrations.disconnect', $title, [], self::DISCONNECT, $url);
+    }
+}

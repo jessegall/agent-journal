@@ -41,4 +41,12 @@ final class IntegrationAccountResource extends Resource
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $connectCommand,
     ) {}
+
+    /**
+     * The notice that says the account is disconnected.
+     */
+    public function disconnectedNotice(): string
+    {
+        return "{$this->provider->label()} disconnected.";
+    }
 }

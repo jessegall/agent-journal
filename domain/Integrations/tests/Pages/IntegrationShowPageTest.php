@@ -7,6 +7,8 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Data\CreateRepositoryImportData;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Http\IntegrationForms;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -27,8 +29,9 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->component('integrations/Index')
             ->where('selectedKey', $account->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.fields.0.value', 'waiting')
-            ->where('reader.fields.1.value', fn (string $line) => str_contains($line, $code)));
+            ->where('reader.state.label', IntegrationAccountStatus::Waiting->label())
+            ->where('reader.fields.0.value', fn (string $line) => str_contains($line, $code))
+            ->where('reader.secondaryActions.0.label', IntegrationForms::DISCONNECT));
     }
 
     public function test_a_connected_account_shows_its_login_and_its_imports(): void
@@ -42,8 +45,9 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->domain(IntegrationsStore::class)->createImport($actor, $account->id, $data);
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields.1.value', self::FAKE_LOGIN)
-            ->has('reader.fields', 2)
+            ->where('reader.state.label', IntegrationAccountStatus::Connected->label())
+            ->where('reader.fields.0.value', self::FAKE_LOGIN)
+            ->where('reader.primaryActions.0.label', IntegrationForms::CLONE)
             ->where('reader.sections.0.title', 'Imports')
             ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
             ->where('reader.sections.0.lines.0.note', 'waiting'));

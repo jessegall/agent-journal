@@ -170,11 +170,12 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      */
     public function toRecordReader(): RecordReaderData
     {
-        $reader = RecordReaderData::titled("Integration {$this->number}")
-            ->withSubtitle($this->provider->label())
-            ->withField('Status', $this->status->value)
-            ->withFieldWhenSet('Login', $this->login)
+        $reader = RecordReaderData::titled($this->provider->label())
+            ->withMeta("Integration {$this->number}")
+            ->withState($this->status->label(), $this->status->tone())
+            ->withFieldWhenSet('Connected as', $this->login)
             ->withFieldWhenSet('Run this line to connect', $this->connect_command);
+        $reader = $this->status->withActionsOn($reader, $this->asResource());
 
         $lines = $this->importLines();
 
@@ -191,7 +192,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
     public function toListItem(): ListPageItemData
     {
         $href = route('integrations.show', $this->id);
-        $label = "#{$this->number} {$this->provider->label()}";
+        $label = $this->provider->label();
         $item = ListPageItemData::of($this->id, $label, Icon::Github, $href);
 
         return $item->withLine($this->login->getOrElse('Waiting for its token'));

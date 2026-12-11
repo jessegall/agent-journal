@@ -36,4 +36,12 @@ final class RepositoryImportResource extends Resource
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $projectId,
     ) {}
+
+    /**
+     * The notice that says the clone has started.
+     */
+    public function startedNotice(): string
+    {
+        return "Cloning {$this->repository}.";
+    }
 }
