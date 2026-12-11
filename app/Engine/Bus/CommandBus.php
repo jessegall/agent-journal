@@ -81,7 +81,7 @@ final class CommandBus implements CommandBusContract
         $this->running = $command;
 
         try {
-            return $this->database->transaction(fn (): mixed => $this->run($command));
+            return $this->database->transaction(fn (): mixed => $this->sendThroughMiddleware($command));
         } catch (Throwable $failure) {
             $this->messages->clear();
 
@@ -94,7 +94,7 @@ final class CommandBus implements CommandBusContract
     /**
      * Passes the command through the middleware to its handler.
      */
-    private function run(Command $command): mixed
+    private function sendThroughMiddleware(Command $command): mixed
     {
         $handler = $this->handlers->handlerOf($command::class);
         $envelope = new CommandEnvelope($command, $handler);

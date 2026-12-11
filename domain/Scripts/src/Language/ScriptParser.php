@@ -81,7 +81,7 @@ final class ScriptParser
         [$trigger, $isEvent] = $this->triggerOf($line);
         $this->position++;
         $statements = $this->body(0);
-        $this->end($line);
+        $this->consumeEndLine($line);
 
         return new ScriptHandler($trigger, $isEvent, $statements);
     }
@@ -180,7 +180,7 @@ final class ScriptParser
             $otherwise = $this->body($depth);
         }
 
-        $this->end($line);
+        $this->consumeEndLine($line);
 
         return new IfStatement($condition, $then, $otherwise);
     }
@@ -261,7 +261,7 @@ final class ScriptParser
     /**
      * Consumes the END line of the handler.
      */
-    private function end(ScriptLine $opening): void
+    private function consumeEndLine(ScriptLine $opening): void
     {
         if ($this->isMissingEnd()) {
             throw ScriptSyntaxError::at($opening->number, "{$opening->keyword} has no END.");
