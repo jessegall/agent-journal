@@ -37,7 +37,6 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $label
- * @property int $unread_count how many messages an actor has not read, when read with withUnreadCount
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, InboxMember> $members
@@ -48,6 +47,7 @@ use Illuminate\Support\Carbon;
  * @property-read int|null $reactions_count
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
+ * @property-read int $unread_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -80,6 +80,11 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      * The query value that names the page of messages, apart from the list's own page.
      */
     private const string MESSAGES_PAGE_NAME = 'messages_page';
+
+    protected function casts(): array
+    {
+        return ['unread_count' => 'integer'];
+    }
 
     // ----------[ Constructors ]----------
 

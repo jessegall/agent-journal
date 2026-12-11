@@ -31,9 +31,9 @@ use Spatie\LaravelData\Optional;
  * @property Carbon $code_expires_at
  * @property Option<string> $folder
  * @property Option<string> $remote
- * @property Option<string> $key_digest
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $key_digest
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

@@ -24,12 +24,12 @@ use PhpOption\Option;
  * @property string $driver_run_id
  * @property int $number
  * @property string $event
+ * @property array<array-key, mixed> $payload
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property Option<string> $tool_name
  * @property ToolType $tool_type
  * @property Option<string> $detail
- * @property array<string, mixed> $payload
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)

@@ -41,14 +41,14 @@ use Spatie\LaravelData\Optional;
  * @property string $title
  * @property string $brief
  * @property PlanStatus $status
- * @property-read int $task_count the plan's tasks, read with the withTaskProgress scope
- * @property-read int $finished_task_count the plan's tasks that have ended, read with the withTaskProgress scope
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
  * @property-read Collection<int, Phase> $phases
  * @property-read int|null $phases_count
+ * @property-read int $task_count
+ * @property-read int $finished_task_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingTask(string $taskId)
@@ -83,7 +83,11 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
 
     protected function casts(): array
     {
-        return ['status' => PlanStatus::class];
+        return [
+            'status' => PlanStatus::class,
+            'task_count' => 'integer',
+            'finished_task_count' => 'integer',
+        ];
     }
 
     // ----------[ Constructors ]----------

@@ -33,6 +33,11 @@ use Illuminate\Support\Carbon;
 #[Table('setting_values')]
 final class SettingValue extends RootModel
 {
+    /**
+     * The value is stored as JSON.
+     *
+     * @column value string|int|bool
+     */
     protected function casts(): array
     {
         return ['value' => 'json'];

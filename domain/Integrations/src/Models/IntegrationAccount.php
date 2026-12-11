@@ -50,9 +50,9 @@ use PhpOption\Some;
  * @property Option<string> $login
  * @property Option<string> $remote_id
  * @property Option<string> $secret_ref
- * @property Option<string> $connect_command
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
  *

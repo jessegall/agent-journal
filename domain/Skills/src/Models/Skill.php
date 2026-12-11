@@ -41,9 +41,9 @@ use Spatie\LaravelData\Optional;
  * @property string $name
  * @property string $description
  * @property string $body
- * @property bool $is_required
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $is_required
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count
  *

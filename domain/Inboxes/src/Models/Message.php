@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @property int $number
  * @property string $body
  * @property Option<string> $answers_message_id
- * @property Carbon $created_at
+ * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count

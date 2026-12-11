@@ -38,9 +38,9 @@ use Spatie\LaravelData\Optional;
  * @property string $program
  * @property string $model
  * @property string $brief
- * @property bool $is_coordinator
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $is_coordinator
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> coordinatorFirst()

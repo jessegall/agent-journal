@@ -33,10 +33,10 @@ use Spatie\LaravelData\Optional;
  * @property string $actor_id
  * @property ChatMarkType $type
  * @property string $subject
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property Option<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
- * @property Carbon $created_at
- * @property Carbon|null $updated_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOldestFirst(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

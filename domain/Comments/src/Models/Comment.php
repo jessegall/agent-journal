@@ -40,9 +40,9 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $text
  * @property string $record
- * @property Option<string> $answers_comment_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $answers_comment_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

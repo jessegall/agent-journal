@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\ModelDocs;
+
+use App\Casts\OptionCast;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\Reflector;
+use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
+use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use PhpOption\Option;
+use Spatie\LaravelData\DataCollection;
+
+/**
+ * Types the model properties the IDE generator reads too loosely: Option and Data collection columns, count aliases
+ * the casts name, accessors by their Attribute doc, and columns a "@column <name> <type>" line in casts() states.
+ */
+final class ModelPropertyTypeHook implements ModelHookInterface
+{
+    private const string COLLECTION_PREFIX = DataCollection::class.':';
+
+    /**
+     * The builtin types of the casts a count alias may carry.
+     */
+    private const array ALIAS_TYPES = [
+        'int' => 'int',
+        'integer' => 'int',
+        'bool' => 'bool',
+        'boolean' => 'bool',
+        'float' => 'float',
+        'string' => 'string',
+    ];
+
+    /**
+     * The column types that read as an int.
+     */
+    private const string INTEGER_COLUMN = '/^(int|integer|bigint|smallint|tinyint)/';
+
+    private const string ACCESSOR_TYPE = '/@return\s+Attribute<(.+),\s*[^,>]+>/';
+
+    private const string COLUMN_TAG = '/@column\s+(\S+)\s+(\S+)/';
+
+    /**
+     * {@inheritDoc}
+     */
+    public function run(ModelsCommand $command, Model $model): void
+    {
+        $columns = $this->columnTypesOf($model);
+
+        foreach ($model->getCasts() as $name => $cast) {
+            $this->typeCast($command, $name, $cast, $columns);
+        }
+
+        $type = Reflector::of($model);
+
+        foreach ($type->methods() as $method) {
+            $this->typeAccessor($command, $method);
+        }
+
+        $comment = $type->hasMethod('casts') ? $type->method('casts')->documentationComment()->getOrElse('') : '';
+        preg_match_all(self::COLUMN_TAG, $comment, $tags, PREG_SET_ORDER);
+
+        foreach ($tags as [, $column, $columnType]) {
+            $command->setProperty($column, $columnType, true, true);
+        }
+    }
+
+    /**
+     * Each column of the model's table with the type its values read as.
+     *
+     * @return array<string, string>
+     */
+    private function columnTypesOf(Model $model): array
+    {
+        $types = [];
+
+        foreach ($model->getConnection()->getSchemaBuilder()->getColumns($model->getTable()) as $column) {
+            $isInteger = preg_match(self::INTEGER_COLUMN, (string) $column['type_name']) === 1;
+            $types[$column['name']] = $isInteger ? 'int' : 'string';
+        }
+
+        return $types;
+    }
+
+    /**
+     * Types the cast's property when the generator reads it too loosely.
+     *
+     * @param  array<string, string>  $columns
+     */
+    private function typeCast(ModelsCommand $command, string $name, string $cast, array $columns): void
+    {
+        if (! isset($columns[$name])) {
+            $command->setProperty($name, self::ALIAS_TYPES[$cast] ?? 'mixed', true, false);
+
+            return;
+        }
+
+        if ($cast === OptionCast::class) {
+            $command->setProperty($name, '\\'.Option::class."<{$columns[$name]}>", true, true);
+        }
+
+        if (str_starts_with($cast, self::COLLECTION_PREFIX)) {
+            $dataClass = substr($cast, strlen(self::COLLECTION_PREFIX));
+            $command->setProperty($name, '\\'.DataCollection::class."<int, \\{$dataClass}>", true, true);
+        }
+    }
+
+    /**
+     * Types an accessor's property as the value its Attribute doc states.
+     */
+    private function typeAccessor(ModelsCommand $command, ReflectedMethod $method): void
+    {
+        $isAccessor = $method->returnType()->filter(self::isAttribute(...))->isDefined();
+        $comment = $method->documentationComment()->getOrElse('');
+
+        if (! $isAccessor || preg_match(self::ACCESSOR_TYPE, $comment, $match) !== 1) {
+            return;
+        }
+
+        $command->setProperty(Str::snake($method->name()), $match[1], true, null);
+    }
+
+    /**
+     * Whether the declared type is Eloquent's Attribute.
+     */
+    private static function isAttribute(DeclaredType $type): bool
+    {
+        return $type->isNamedAs(Attribute::class);
+    }
+}

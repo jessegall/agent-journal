@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $actor_id
  * @property int $depth
  * @property string $type
- * @property array<string, mixed> $data
+ * @property array<array-key, mixed> $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

@@ -43,10 +43,10 @@ use Spatie\LaravelData\Optional;
  * @property string $driver
  * @property string $model
  * @property Option<string> $account_id
- * @property Option<string> $effort
- * @property Option<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $effort
+ * @property Option<string> $project_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

@@ -150,8 +150,9 @@
             "@php -d memory_limit=512M artisan typescript:transform"
         ],
         "models:docs": [
-            "@php -d memory_limit=1G artisan ide-helper:models --write --no-interaction",
+            "@php -d memory_limit=1G artisan ide-helper:models --write --reset --no-interaction",
             "@php -r \"is_file('_ide_helper_models.php') && unlink('_ide_helper_models.php');\"",
+            "@php -d memory_limit=1G tools/model-docs/scope-stubs.php",
             "pint --dirty --format agent"
         ],
         "ide:helpers": [
