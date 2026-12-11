@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Domain\Profiles\Http\Controllers\UpdateProfileController;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Illuminate\Support\Facades\Route;
 
 Route::page('/profiles', ProfilesIndexPage::class)->name('profiles.index');
 Route::page('/profiles/{profile}', ProfileShowPage::class)->name('profiles.show');
+Route::post('/profiles/{profile}', UpdateProfileController::class)->name('profiles.update');

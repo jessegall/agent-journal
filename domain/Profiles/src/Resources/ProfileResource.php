@@ -26,4 +26,12 @@ final class ProfileResource extends Resource
         public readonly string $model,
         public readonly string $brief,
     ) {}
+
+    /**
+     * The notice that says the profile is saved.
+     */
+    public function savedNotice(): string
+    {
+        return "Profile {$this->number} saved.";
+    }
 }

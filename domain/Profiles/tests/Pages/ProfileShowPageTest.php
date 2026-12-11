@@ -6,6 +6,7 @@ namespace Domain\Profiles\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Support\SafeMarkdown;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\ProfilesStore;
@@ -23,9 +24,11 @@ final class ProfileShowPageTest extends EngineTestCase
             ->component('profiles/Index')
             ->where('selectedKey', $profile->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Worker')
+            ->where('reader.meta', "Profile {$profile->number}")
+            ->where('reader.title', 'Worker')
             ->where('reader.fields.0.value', 'claude')
-            ->where('reader.body', 'Write the code the task asks for.'));
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Write the code the task asks for.'))
+            ->where('reader.forms.0.fields.0.value', 'Worker'));
     }
 
     public function test_an_unknown_profile_is_not_found(): void

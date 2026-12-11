@@ -20,6 +20,7 @@ use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Http\ProfileEditForm;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -121,11 +122,14 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Profile {$this->number}")
-            ->withSubtitle($this->name)
+        $form = ProfileEditForm::of($this->asResource());
+
+        return RecordReaderData::titled($this->name)
+            ->withMeta("Profile {$this->number}")
             ->withField(self::READER_PROGRAM, $this->program)
             ->withField(self::READER_MODEL, $this->model)
-            ->withBody($this->brief);
+            ->withMarkdownBody($this->brief)
+            ->withPrimaryForm(ProfileEditForm::LABEL, $form);
     }
 
     /**
@@ -133,7 +137,10 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, "#{$this->number} {$this->name}", Icon::Profiles, route('profiles.show', $this->id));
+        $href = route('profiles.show', $this->id);
+
+        return ListPageItemData::of($this->id, $this->name, Icon::Profiles, $href)
+            ->withLine("{$this->program} · {$this->model}");
     }
 
     // ----------[ Asserts ]----------

@@ -179,9 +179,84 @@ showForm.head = (args: { profile: string | number } | [profile: string | number 
 
 show.form = showForm
 
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @route '/profiles/{profile}'
+*/
+export const update = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
+update.definition = {
+    methods: ["post"],
+    url: '/profiles/{profile}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @route '/profiles/{profile}'
+*/
+update.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return update.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @route '/profiles/{profile}'
+*/
+update.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @route '/profiles/{profile}'
+*/
+const updateForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: update.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Profiles\Http\Controllers\UpdateProfileController::__invoke
+* @see domain/Profiles/src/Http/Controllers/UpdateProfileController.php:27
+* @route '/profiles/{profile}'
+*/
+updateForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: update.url(args, options),
+    method: 'post',
+})
+
+update.form = updateForm
+
 const profiles = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    update: Object.assign(update, update),
 }
 
 export default profiles
