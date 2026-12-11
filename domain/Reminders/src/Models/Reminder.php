@@ -11,11 +11,11 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
+use Domain\Reminders\Data\ReminderListItemData;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderCreated;
@@ -146,10 +146,10 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
     public function toListItem(): ListPageItemData
     {
         $href = route('reminders.show', $this->id);
-        $label = "#{$this->number} {$this->title}";
+        $dueAt = $this->due_at->toIso8601String();
+        $state = $this->status->label();
 
-        return ListPageItemData::of($this->id, $label, Icon::Reminder, $href)
-            ->withLine($this->status->value);
+        return new ReminderListItemData($this->id, $this->title, $href, $dueAt, $state);
     }
 
     // ----------[ Asserts ]----------

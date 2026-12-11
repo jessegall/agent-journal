@@ -9,7 +9,7 @@ import type { ListPageItemData } from "@/generated/types/core";
  * The list page's row: an item's icon and mark, its label and line, opening the item when it has an address. A page
  * that draws its own row fills only what differs.
  */
-defineProps<{ item: ListPageItemData; selected: boolean }>();
+withDefaults(defineProps<{ item: ListPageItemData; selected?: boolean }>(), { selected: false });
 </script>
 
 <template>

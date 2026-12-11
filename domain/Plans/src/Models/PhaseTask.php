@@ -6,6 +6,7 @@ namespace Domain\Plans\Models;
 
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Resources\PhaseTaskResource;
+use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,7 +58,40 @@ final class PhaseTask extends ChildModel
         return $this->belongsTo(Plan::class, 'plan_id');
     }
 
+    /**
+     * The task this place holds.
+     *
+     * @return BelongsTo<Task, $this>
+     */
+    public function plannedTask(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'task_id');
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps the tasks that have ended.
+     *
+     * @param  Builder<Task>  $tasks
+     */
+    private static function endedTask(Builder $tasks): void
+    {
+        $tasks->scopes(['finished']);
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the places whose task has ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function finished(Builder $query): void
+    {
+        $query->whereHas('plannedTask', self::endedTask(...));
+    }
 
     /**
      * Limits the query to the places that hold the task.

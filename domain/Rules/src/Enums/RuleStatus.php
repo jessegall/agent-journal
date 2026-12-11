@@ -18,6 +18,18 @@ enum RuleStatus: string
     case Refused = 'refused';
 
     /**
+     * The word a rule's row names its status by.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Proposed => 'Proposed',
+            self::Active => 'Active',
+            self::Refused => 'Denied',
+        };
+    }
+
+    /**
      * Whether the rule has ended.
      */
     public function isEnded(): bool

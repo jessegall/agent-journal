@@ -38,6 +38,8 @@ use Spatie\LaravelData\Optional;
  * @property string $title
  * @property string $brief
  * @property PlanStatus $status
+ * @property-read int $task_count the plan's tasks, read with the withTaskProgress scope
+ * @property-read int $finished_task_count the plan's tasks that have ended, read with the withTaskProgress scope
  */
 #[Table('plans')]
 final class Plan extends RootModel implements ListedRecord, ReadableRecord
@@ -169,8 +171,12 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, "#{$this->number} {$this->title}", Icon::Plan, route('plans.show', $this->id))
-            ->withLine($this->status->value);
+        $label = "Plan {$this->number} · {$this->title}";
+        $href = route('plans.show', $this->id);
+        $progress = $this->progressLine();
+
+        return ListPageItemData::of($this->id, $label, Icon::Plan, $href)
+            ->withLine($progress);
     }
 
     /**
@@ -233,6 +239,28 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
+    /**
+     * How far the plan has come, as its row shows it.
+     */
+    private function progressLine(): string
+    {
+        return match (true) {
+            $this->status === PlanStatus::Cancelled => 'Cancelled',
+            $this->task_count === 0 => 'No tasks',
+            default => "{$this->finished_task_count} of {$this->task_count} tasks done",
+        };
+    }
+
+    /**
+     * Keeps the plan's places whose task has ended.
+     *
+     * @param  Builder<PhaseTask>  $phaseTasks
+     */
+    private static function finishedOnly(Builder $phaseTasks): void
+    {
+        $phaseTasks->scopes(['finished']);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -255,5 +283,19 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     protected function holdingTask(Builder $query, string $taskId): void
     {
         $query->whereHas('phaseTasks', static fn (Builder $places) => $places->where('task_id', $taskId));
+    }
+
+    /**
+     * Counts the plan's tasks, and those of them that have ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTaskProgress(Builder $query): void
+    {
+        $query->withCount([
+            'phaseTasks as task_count',
+            'phaseTasks as finished_task_count' => self::finishedOnly(...),
+        ]);
     }
 }

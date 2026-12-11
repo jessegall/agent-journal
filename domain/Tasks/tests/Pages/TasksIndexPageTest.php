@@ -28,7 +28,7 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.start.title', 'Tasks')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
-            ->where('results.items.0.line', 'open'));
+            ->where('results.items.0.line', 'Open'));
     }
 
     public function test_the_page_offers_a_new_task_action(): void
@@ -81,6 +81,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $written->id)
+            ->where('results.items.0.line', 'Done')
             ->has('filters.choices', 3)
             ->where('filters.choices.2.isCurrent', true));
     }

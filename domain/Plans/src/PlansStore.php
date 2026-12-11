@@ -59,7 +59,7 @@ final readonly class PlansStore
      */
     public function listQuery(): Builder
     {
-        return Plan::query()->newestNumberFirst();
+        return Plan::query()->newestNumberFirst()->withTaskProgress();
     }
 
     /**

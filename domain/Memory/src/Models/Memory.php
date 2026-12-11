@@ -188,8 +188,12 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, "#{$this->number} {$this->text}", Icon::Memory, route('memories.show', $this->id))
-            ->withLine($this->status->value);
+        $href = route('memories.show', $this->id);
+        $standing = $this->status === MemoryStatus::Faded ? 'Faded' : "Weight {$this->weight}";
+        $line = "Memory {$this->number} · {$standing}";
+
+        return ListPageItemData::of($this->id, $this->text, Icon::Memory, $href)
+            ->withLine($line);
     }
 
     // ----------[ Asserts ]----------

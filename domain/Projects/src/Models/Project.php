@@ -170,9 +170,9 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     public function toListItem(): ListPageItemData
     {
         $href = route('projects.show', $this->id);
-        $label = "#{$this->number} {$this->name}";
 
-        return ListPageItemData::of($this->id, $label, Icon::Project, $href);
+        return ListPageItemData::of($this->id, $this->name, Icon::Project, $href)
+            ->withLine($this->folder);
     }
 
     // ----------[ Asserts ]----------

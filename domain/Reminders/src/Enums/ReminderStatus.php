@@ -18,6 +18,18 @@ enum ReminderStatus: string
     case Cancelled = 'cancelled';
 
     /**
+     * The word a reminder's row names its status by.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Waiting => 'Waiting',
+            self::Done => 'Done',
+            self::Cancelled => 'Cancelled',
+        };
+    }
+
+    /**
      * Whether the reminder has ended.
      */
     public function isEnded(): bool

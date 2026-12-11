@@ -10,6 +10,7 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\RemindersStore;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -55,5 +56,10 @@ abstract class RemindersPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('reminders.index');
+    }
+
+    final protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/list/ReminderItem');
     }
 }

@@ -163,10 +163,11 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     public function toListItem(): ListPageItemData
     {
         $href = route('tasks.show', $this->id);
-        $label = "#{$this->number} {$this->title}";
+        $label = "Task {$this->number} · {$this->title}";
+        $standing = $this->status->standingWord();
 
         return ListPageItemData::of($this->id, $label, Icon::Tasks, $href)
-            ->withLine($this->status->value);
+            ->withLine($standing);
     }
 
     // ----------[ Relations ]----------

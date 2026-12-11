@@ -30,6 +30,21 @@ enum TaskStatus: string
     }
 
     /**
+     * The word a task's row names its status by.
+     */
+    public function standingWord(): string
+    {
+        return match ($this) {
+            self::Open => 'Open',
+            self::Started => 'Working',
+            self::Blocked => 'Blocked',
+            self::Testing => 'Testing',
+            self::Completed => 'Done',
+            self::Cancelled => 'Cancelled',
+        };
+    }
+
+    /**
      * Whether the task has ended.
      */
     public function isEnded(): bool

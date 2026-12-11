@@ -13,6 +13,8 @@ use Domain\Plans\PlansStore;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksStore;
 use Inertia\Testing\AssertableInertia;
@@ -30,6 +32,22 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Plans')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));
+    }
+
+    public function test_a_plan_row_shows_how_many_of_its_tasks_are_done(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $plans = $this->domain(PlansStore::class);
+        $done = $this->task();
+        $plans->addPhaseTask($this->actor(), $plan->id, $phase->id, $done->id);
+        $plans->addPhaseTask($this->actor(), $plan->id, $phase->id, $this->task()->id);
+        $finished = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
+        $this->domain(TasksStore::class)->update($this->actor(), $done->id, $finished);
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
+            ->where('results.items.0.line', '1 of 2 tasks done'));
     }
 
     private function plan(): PlanResource

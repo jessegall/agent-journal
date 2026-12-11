@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it, such as busy or done.
  */
 #[TypeScript]
-final class ListPageItemData extends Data
+class ListPageItemData extends Data
 {
     public function __construct(
         public readonly string $key,

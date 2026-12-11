@@ -235,6 +235,16 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * The page's own row component, for rows that draw more than a label and a line; none for the default row.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function itemComponent(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * A component of the page's own owner, by its path from the owner's resources/js folder: the domain the page
      * belongs to, or core.
      *
@@ -301,6 +311,7 @@ abstract class ListPageLayout extends PageObject
     private function frameOf(): ListFrameData
     {
         $slot = $this->slotComponent()->getOrCall(Optional::create(...));
+        $item = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
 
         return new ListFrameData(
@@ -310,7 +321,7 @@ abstract class ListPageLayout extends PageObject
             $this->note()->getOrElse(null),
             $this->emptyNotice(),
             $start,
-            Optional::create(),
+            $item,
             $slot,
             $this->creationForms(),
         );
