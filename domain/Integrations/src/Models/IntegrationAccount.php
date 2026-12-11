@@ -24,6 +24,7 @@ use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -70,6 +71,7 @@ use PhpOption\Some;
 #[Table('integration_accounts')]
 final class IntegrationAccount extends RootModel implements ListedRecord, ReadableRecord
 {
+    use IntegrationAccountRelationApi;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'login';

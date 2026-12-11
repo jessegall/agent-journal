@@ -23,6 +23,7 @@ use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Http\PlanStatusAction;
+use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -64,6 +65,7 @@ use Spatie\LaravelData\Optional;
 final class Plan extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
+    use PlanRelationApi;
 
     protected const string WORDS_COLUMN = 'title';
 

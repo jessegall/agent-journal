@@ -22,6 +22,7 @@ use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Http\SkillRequirement;
+use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -61,6 +62,7 @@ use Spatie\LaravelData\Optional;
 final class Skill extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
+    use SkillRelationApi;
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -142,7 +144,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
             return;
         }
 
-        SkillReader::create($this, $actor);
+        $this->createReader($actor);
         $this->raise(new SkillRead($this->id, $actor->getKey(), $this->name));
     }
 

@@ -23,6 +23,7 @@ use Domain\Inboxes\Events\InboxMemberRemoved;
 use Domain\Inboxes\Events\InboxUpdated;
 use Domain\Inboxes\Exceptions\InboxRefused;
 use Domain\Inboxes\Http\InboxForms;
+use Domain\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use Domain\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -62,6 +63,7 @@ use Illuminate\Support\Carbon;
 #[Table('inboxes')]
 final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 {
+    use InboxRelationApi;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'label';
@@ -130,7 +132,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     public function addMember(Actor $actor): void
     {
         $this->assertNotMember($actor);
-        InboxMember::create($this, $actor);
+        $this->createMember($actor);
         $this->raise(new InboxMemberAdded($this->id, $actor->getKey()));
     }
 

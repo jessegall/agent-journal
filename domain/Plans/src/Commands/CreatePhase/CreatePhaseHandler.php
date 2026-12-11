@@ -18,6 +18,6 @@ final readonly class CreatePhaseHandler extends CommandHandler
      */
     public function handle(Plan $plan, CreatePhaseData $data): Phase
     {
-        return Phase::create($plan, $data);
+        return $plan->createPhase($data);
     }
 }

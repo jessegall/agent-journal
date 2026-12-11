@@ -22,6 +22,7 @@ use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -58,6 +59,7 @@ use Spatie\LaravelData\Optional;
 final class Project extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
+    use ProjectRelationApi;
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -118,7 +120,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $link = $this->link()->first();
 
         if ($link === null) {
-            ProjectLink::create($this);
+            $this->createLink();
 
             return;
         }

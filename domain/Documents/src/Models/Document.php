@@ -23,6 +23,7 @@ use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Http\DocumentAction;
+use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -58,6 +59,7 @@ use Spatie\LaravelData\Optional;
 #[Table('documents')]
 final class Document extends RootModel implements ListedRecord, ReadableRecord
 {
+    use DocumentRelationApi;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
@@ -104,7 +106,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         $document->abstract = $data->abstract;
         $document->body = $data->body;
         $document->save();
-        DocumentRevision::create($document, $actor);
+        $document->createRevision($actor);
         $document->raise(new DocumentCreated($document->id, $document->number));
 
         return $document;
@@ -139,7 +141,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         $this->save();
 
         if ($isTextChanged) {
-            DocumentRevision::create($this, $actor);
+            $this->createRevision($actor);
         }
 
         $this->raise(new DocumentUpdated($this->id, $this->number));

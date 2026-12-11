@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\QueryOptionCalls;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
 use Tools\Refactoring\PHP\Tools\RedundantScopes;
+use Tools\Refactoring\PHP\Tools\RelationApi;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveDocTag;
@@ -68,6 +69,7 @@ final class RefactorTools
         'reorder-call-arguments' => ReorderCallArguments::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,
+        'relation-api' => RelationApi::class,
         'return-tags' => ReturnTags::class,
         'shared-prefix-names' => SharedPrefixNames::class,
         'split-long-strings' => SplitLongStrings::class,

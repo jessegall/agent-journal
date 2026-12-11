@@ -12,12 +12,15 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
+use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * One start of an actor's program, named by the token its hooks call with: the engine's own root.
@@ -26,11 +29,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $actor_id
  * @property string $subject
  * @property string $token_hash
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property bool $is_ended
+ * @property-read Collection<int, DriverRunHookCall> $hookCalls
+ * @property-read int|null $hook_calls_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
+ * @method static \App\Engine\Domains\ModelQuery<static> open()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
+ *
+ * @mixin \Eloquent
  */
 #[Table('driver_runs')]
 final class DriverRun extends RootModel
 {
+    use DriverRunRelationApi;
+
     protected $attributes = [
         'is_ended' => false,
     ];
@@ -64,7 +84,7 @@ final class DriverRun extends RootModel
     public function listen(HookCall $call): void
     {
         $this->touch();
-        DriverRunHookCall::create($this, $this->nextHookCallNumber(), $call);
+        $this->createHookCall($this->nextHookCallNumber(), $call);
 
         $called = new HookCalled(
             $this->id,

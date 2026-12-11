@@ -19,6 +19,7 @@ use Domain\Inboxes\Events\MessageRead;
 use Domain\Inboxes\Events\MessageReaderRemoved;
 use Domain\Inboxes\Events\MessageUpdated;
 use Domain\Inboxes\Exceptions\MessageRefused;
+use Domain\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -61,6 +62,8 @@ use PhpOption\Option;
 #[Table('messages')]
 final class Message extends ChildModel
 {
+    use MessageRelationApi;
+
     /**
      * @return array<string, string>
      */
@@ -132,7 +135,7 @@ final class Message extends ChildModel
             return;
         }
 
-        MessageReader::create($this, $actor);
+        $this->createReader($actor);
         $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
     }
 
@@ -158,7 +161,7 @@ final class Message extends ChildModel
             return;
         }
 
-        MessageReaction::create($this, $actor, $reaction);
+        $this->createReaction($actor, $reaction);
         $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $reaction));
     }
 

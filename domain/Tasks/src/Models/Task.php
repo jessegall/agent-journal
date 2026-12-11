@@ -23,6 +23,7 @@ use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\TaskStatusAction;
+use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -66,6 +67,7 @@ use Spatie\LaravelData\Optional;
 final class Task extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
+    use TaskRelationApi;
 
     protected const string WORDS_COLUMN = 'title';
 

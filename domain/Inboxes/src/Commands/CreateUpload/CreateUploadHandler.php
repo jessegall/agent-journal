@@ -19,6 +19,6 @@ final readonly class CreateUploadHandler extends CommandHandler
      */
     public function handle(Inbox $inbox, Actor $actor, CreateUploadData $data): Upload
     {
-        return Upload::create($inbox, $actor, $data);
+        return $inbox->createUpload($actor, $data);
     }
 }

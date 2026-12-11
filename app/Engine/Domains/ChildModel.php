@@ -27,7 +27,11 @@ abstract class ChildModel extends DomainModel
         $child = new static();
         $foreignKey = $child->root()->getForeignKeyName();
 
-        return $child->newQuery()->where($foreignKey, $root->getKey())->whereKey($id)->lockForUpdate()->firstOrFail();
+        return $child->newQuery()
+            ->where($foreignKey, $root->getKey())
+            ->whereKey($id)
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 
     // ----------[ Relations ]----------

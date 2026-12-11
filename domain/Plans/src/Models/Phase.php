@@ -11,6 +11,7 @@ use Domain\Plans\Events\PhaseCreated;
 use Domain\Plans\Events\PhaseDeleted;
 use Domain\Plans\Events\PhaseTaskAdded;
 use Domain\Plans\Exceptions\PlanRefused;
+use Domain\Plans\Models\Concerns\Api\PhaseRelationApi;
 use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -45,6 +46,7 @@ use Spatie\LaravelData\Optional;
 #[Table('plan_phases')]
 final class Phase extends ChildModel
 {
+    use PhaseRelationApi;
     // ----------[ Constructors ]----------
 
     /**
@@ -87,7 +89,7 @@ final class Phase extends ChildModel
     {
         $this->assertNotPlanned($plan, $taskId);
         $position = (int) $this->phaseTasks()->max('position') + 1;
-        $place = PhaseTask::create($this, $taskId, $position);
+        $place = $this->createPhaseTask($taskId, $position);
         $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $taskId));
 
         return $place;
