@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Http;
+
+use App\Engine\Records\RecordReference;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\RecordReaderData;
+use App\Http\Enums\CreationFieldType;
+use App\Http\Pages\Contracts\ReaderAddition;
+use Domain\Comments\CommentsStore;
+
+/**
+ * The comments on a record, oldest first, and the action that comments on it, added to the record's reader; a
+ * comment's own reader gets none.
+ */
+final readonly class CommentsReaderAddition implements ReaderAddition
+{
+    /**
+     * The word on the reader's Comment button.
+     */
+    public const string COMMENT = 'Comment';
+
+    private const string SECTION = 'Comments';
+
+    private const string COMMENT_TYPE = 'comment';
+
+    public function __construct(private CommentsStore $comments) {}
+
+    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    {
+        if ($record->type === self::COMMENT_TYPE) {
+            return $reader;
+        }
+
+        $text = $record->toText();
+        $lines = $this->comments->linesOn($text);
+        $form = self::formFor($text);
+        $withAction = $reader->withSecondaryForm(self::COMMENT, $form);
+
+        if ($lines === []) {
+            return $withAction;
+        }
+
+        return $withAction->withSection(self::SECTION, $lines);
+    }
+
+    /**
+     * The form that writes a comment on the record.
+     */
+    private static function formFor(string $record): CreationFormData
+    {
+        $url = route('comments.store', ['record' => $record]);
+        $fields = [new CreationFieldData('text', self::COMMENT, CreationFieldType::Multiline, 'What you want to say')];
+
+        return CreationFormData::of('comments.create', self::COMMENT, $fields, self::COMMENT, $url);
+    }
+}

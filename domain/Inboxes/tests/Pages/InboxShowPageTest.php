@@ -31,7 +31,7 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
             ->where('reader.primaryActions.0.label', InboxForms::WRITE)
-            ->has('reader.secondaryActions', 2)
+            ->has('reader.secondaryActions', 3)
             ->has('reader.sections', 1)
             ->has('reader.sections.0.lines', 1)
             ->has('messages.items', 2)

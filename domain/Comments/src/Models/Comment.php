@@ -11,6 +11,7 @@ use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -124,6 +125,14 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
         return ListPageItemData::of($this->id, "#{$this->number} {$this->text}", Icon::Speech, route('comments.show', $this->id));
     }
 
+    /**
+     * The comment as a line of the reader of the record it is on.
+     */
+    public function toReaderLine(): ReaderLineData
+    {
+        return new ReaderLineData($this->text, "Comment {$this->number}");
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -147,5 +156,27 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Keeps the comments on a record.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onRecord(Builder $query, string $record): void
+    {
+        $query->where('record', $record);
+    }
+
+    /**
+     * Orders the comments by number, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestNumberFirst(Builder $query): void
+    {
+        $query->orderBy('number');
     }
 }

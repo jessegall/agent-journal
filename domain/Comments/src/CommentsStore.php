@@ -6,6 +6,7 @@ namespace Domain\Comments;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Http\Data\ReaderLineData;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
@@ -51,6 +52,18 @@ final readonly class CommentsStore
     public function listQuery(): Builder
     {
         return Comment::query()->newestNumberFirst();
+    }
+
+    /**
+     * The comments on a record as reader lines, oldest first.
+     *
+     * @return list<ReaderLineData>
+     */
+    public function linesOn(string $record): array
+    {
+        $comments = Comment::query()->onRecord($record)->oldestNumberFirst()->get();
+
+        return array_values($comments->map->toReaderLine()->all());
     }
 
     // ----------[ Writes ]----------

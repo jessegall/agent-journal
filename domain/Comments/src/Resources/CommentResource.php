@@ -24,4 +24,12 @@ final class CommentResource extends Resource
         public readonly string $text,
         public readonly string $record,
     ) {}
+
+    /**
+     * The notice that says the comment is added.
+     */
+    public function addedNotice(): string
+    {
+        return "Comment {$this->number} added.";
+    }
 }
