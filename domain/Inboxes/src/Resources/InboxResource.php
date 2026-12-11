@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Resource;
  * An inbox as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class InboxResource extends Resource
+final class InboxResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -24,7 +25,7 @@ final class InboxResource extends Resource
     /**
      * The notice that says the inbox is saved.
      */
-    public function savedNotice(): string
+    public function actionNotice(): string
     {
         return "{$this->label} saved.";
     }

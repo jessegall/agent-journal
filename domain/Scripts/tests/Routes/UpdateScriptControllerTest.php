@@ -21,7 +21,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
         $response = $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['name' => 'Review', 'source' => $source]);
 
-        $response->assertRedirect("/scripts/{$script->id}")->assertInertiaFlash('notice', $script->savedNotice());
+        $response->assertRedirect("/scripts/{$script->id}")->assertInertiaFlash('notice', $script->actionNotice());
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $source]);
     }
 

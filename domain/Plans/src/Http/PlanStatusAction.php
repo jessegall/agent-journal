@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordReaderData;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 
 /**
@@ -36,7 +38,7 @@ enum PlanStatusAction: string
      */
     public function addTo(RecordReaderData $reader, string $planId, int $number): RecordReaderData
     {
-        $url = route('plans.status', ['plan' => $planId, 'status' => $this->status()]);
+        $url = ReaderActionAddress::of(UpdatePlanCommand::class, $planId, ['status' => $this->status()]);
         $title = "{$this->label()} plan {$number}";
         $form = CreationFormData::of("plans.{$this->value}", $title, [], $this->submitLabel(), $url);
 

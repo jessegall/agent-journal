@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
 use App\Http\Enums\StateTone;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Resources\SkillResource;
 
 /**
@@ -63,7 +65,7 @@ enum SkillRequiredToggle
     public function formFor(SkillResource $skill): CreationFormData
     {
         $isRequiredNext = $this === self::Optional;
-        $url = route('skills.update', ['skill' => $skill->id, 'required' => (int) $isRequiredNext]);
+        $url = ReaderActionAddress::of(UpdateSkillCommand::class, $skill->id, ['required' => (int) $isRequiredNext]);
         $title = "{$this->label()}: {$skill->name}";
 
         return CreationFormData::of('skills.required', $title, [], $this->label(), $url);

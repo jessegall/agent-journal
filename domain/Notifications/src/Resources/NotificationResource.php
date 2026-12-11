@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Notifications\Enums\NotificationStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -14,7 +15,7 @@ use Spatie\LaravelData\Resource;
  * A notification as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class NotificationResource extends Resource
+final class NotificationResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -31,7 +32,7 @@ final class NotificationResource extends Resource
     /**
      * The notice that says where the notification now stands.
      */
-    public function statusNotice(): string
+    public function actionNotice(): string
     {
         return "Notification {$this->number}: {$this->status->label()}.";
     }

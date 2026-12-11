@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Resource;
  * A comment as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class CommentResource extends Resource
+final class CommentResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -28,7 +29,7 @@ final class CommentResource extends Resource
     /**
      * The notice that says the comment is added.
      */
-    public function addedNotice(): string
+    public function actionNotice(): string
     {
         return "Comment {$this->number} added.";
     }

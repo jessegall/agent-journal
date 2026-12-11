@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
 
@@ -39,6 +40,22 @@ final readonly class PageActionResponder
     public function backWithError(string $field, string $error): RedirectResponse
     {
         return $this->redirect->back()->withErrors([$field => $error]);
+    }
+
+    /**
+     * Goes where the action names after it, a page of the journal such as the list after a delete, or back, and shows
+     * the notice.
+     */
+    public function afterAction(Request $request, string $notice): RedirectResponse
+    {
+        $after = $request->string('after')->toString();
+        $isJournalPage = str_starts_with($after, '/') && ! str_starts_with($after, '//');
+
+        if ($isJournalPage) {
+            return $this->toWithNotice($after, $notice);
+        }
+
+        return $this->backWithNotice($notice);
     }
 
     /**

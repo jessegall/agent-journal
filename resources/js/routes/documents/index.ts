@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 export const show = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 show.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ show.url = (args: { document: string | number } | [document: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 show.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ show.get = (args: { document: string | number } | [document: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 show.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ show.head = (args: { document: string | number } | [document: string | number ] 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 const showForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const showForm = (args: { document: string | number } | [document: string | numb
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 showForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ showForm.get = (args: { document: string | number } | [document: string | number
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 showForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -179,84 +179,9 @@ showForm.head = (args: { document: string | number } | [document: string | numbe
 
 show.form = showForm
 
-/**
-* @see \Domain\Documents\Http\Controllers\UpdateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/UpdateDocumentController.php:27
-* @route '/documents/{document}'
-*/
-export const update = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: update.url(args, options),
-    method: 'post',
-})
-
-update.definition = {
-    methods: ["post"],
-    url: '/documents/{document}',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Documents\Http\Controllers\UpdateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/UpdateDocumentController.php:27
-* @route '/documents/{document}'
-*/
-update.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { document: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            document: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        document: args.document,
-    }
-
-    return update.definition.url
-            .replace('{document}', parsedArgs.document.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Documents\Http\Controllers\UpdateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/UpdateDocumentController.php:27
-* @route '/documents/{document}'
-*/
-update.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: update.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Documents\Http\Controllers\UpdateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/UpdateDocumentController.php:27
-* @route '/documents/{document}'
-*/
-const updateForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Documents\Http\Controllers\UpdateDocumentController::__invoke
-* @see domain/Documents/src/Http/Controllers/UpdateDocumentController.php:27
-* @route '/documents/{document}'
-*/
-updateForm.post = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-update.form = updateForm
-
 const documents = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    update: Object.assign(update, update),
 }
 
 export default documents

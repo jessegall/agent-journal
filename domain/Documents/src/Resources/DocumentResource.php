@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Documents\Enums\DocumentStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -14,7 +15,7 @@ use Spatie\LaravelData\Resource;
  * A document as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class DocumentResource extends Resource
+final class DocumentResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -31,7 +32,7 @@ final class DocumentResource extends Resource
     /**
      * The notice that says the document is saved.
      */
-    public function savedNotice(): string
+    public function actionNotice(): string
     {
         return "Doc {$this->number} saved.";
     }

@@ -179,66 +179,9 @@ showForm.head = (args: { comment: string | number } | [comment: string | number 
 
 show.form = showForm
 
-/**
-* @see \Domain\Comments\Http\Controllers\CreateCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/CreateCommentController.php:27
-* @route '/comments'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/comments',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Comments\Http\Controllers\CreateCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/CreateCommentController.php:27
-* @route '/comments'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Comments\Http\Controllers\CreateCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/CreateCommentController.php:27
-* @route '/comments'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Comments\Http\Controllers\CreateCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/CreateCommentController.php:27
-* @route '/comments'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Comments\Http\Controllers\CreateCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/CreateCommentController.php:27
-* @route '/comments'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm
-
 const comments = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, store),
 }
 
 export default comments

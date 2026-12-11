@@ -11,12 +11,9 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -26,6 +23,7 @@ use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
+use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Resources\CommentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -55,8 +53,6 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     private const string READER_RECORD = 'Record';
 
     private const string READER_ANSWERS = 'Answers';
-
-    private const string REPLY = 'Reply';
 
     /**
      * @return array<string, string>
@@ -131,13 +127,13 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     public function toRecordReader(): RecordReaderData
     {
         $answered = $this->answeredNumber()->map(self::commentLabel(...));
-        $reply = CreationFormData::of('comments.reply', self::REPLY, $this->replyFields(), self::REPLY, $this->replyAddress());
+        $reply = CommentReplyForm::of($this->asResource());
 
         return RecordReaderData::titled($this->text)
             ->withMeta("Comment {$this->number}")
             ->withField(self::READER_RECORD, $this->record)
             ->withFieldWhenSet(self::READER_ANSWERS, $answered)
-            ->withPrimaryForm(self::REPLY, $reply);
+            ->withPrimaryForm(CommentReplyForm::LABEL, $reply);
     }
 
     /**
@@ -210,24 +206,6 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     private static function answersNote(int $number): string
     {
         return " · answers comment {$number}";
-    }
-
-    /**
-     * The one field of the Reply form.
-     *
-     * @return list<CreationFieldData>
-     */
-    private function replyFields(): array
-    {
-        return [new CreationFieldData('text', self::REPLY, CreationFieldType::Multiline, 'Your answer')];
-    }
-
-    /**
-     * Where the Reply form posts: a comment on the same record that answers this one.
-     */
-    private function replyAddress(): string
-    {
-        return route('comments.store', ['record' => $this->record, 'answersCommentId' => $this->id]);
     }
 
     // ----------[ Scopes ]----------

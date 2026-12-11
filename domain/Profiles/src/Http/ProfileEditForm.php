@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Enums\CreationFieldType;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
 
 /**
@@ -25,7 +27,7 @@ final readonly class ProfileEditForm
     public static function of(ProfileResource $profile): CreationFormData
     {
         $title = "Edit profile {$profile->number}";
-        $url = route('profiles.update', $profile->id);
+        $url = ReaderActionAddress::of(UpdateProfileCommand::class, $profile->id);
         $fields = [
             new CreationFieldData('name', 'Name', CreationFieldType::Text, 'Reviewer', $profile->name),
             new CreationFieldData('program', 'Program', CreationFieldType::Text, 'claude', $profile->program),

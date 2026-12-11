@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Rules\Enums\RuleStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -14,7 +15,7 @@ use Spatie\LaravelData\Resource;
  * A rule as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class RuleResource extends Resource
+final class RuleResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -37,16 +38,8 @@ final class RuleResource extends Resource
     /**
      * The notice that says where the rule now stands.
      */
-    public function statusNotice(): string
+    public function actionNotice(): string
     {
         return "Rule {$this->number}: {$this->status->label()}.";
-    }
-
-    /**
-     * The notice that says the rule is gone.
-     */
-    public function removedNotice(): string
-    {
-        return "Rule {$this->number} removed.";
     }
 }

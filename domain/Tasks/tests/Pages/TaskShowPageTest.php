@@ -6,8 +6,11 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksStore;
@@ -29,7 +32,7 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.title', 'Fix the socket')
             ->where('reader.state.label', 'Open')
             ->where('reader.primaryActions.0.label', 'Start')
-            ->where('reader.forms.0.url', route('tasks.status', ['task' => $task->id, 'status' => 'started']))
+            ->where('reader.forms.0.url', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
             ->where('reader.body', 'It drops.')
             ->where('reader.sections.0.lines.0.text', 'Started.'));
     }

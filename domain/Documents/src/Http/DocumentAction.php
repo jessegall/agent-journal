@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\CreationFieldType;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -78,9 +80,9 @@ enum DocumentAction: string
     private function url(string $documentId): string
     {
         return match ($this) {
-            self::Edit => route('documents.update', $documentId),
-            self::Settle => route('documents.update', ['document' => $documentId, 'status' => DocumentStatus::Settled]),
-            self::Reopen => route('documents.update', ['document' => $documentId, 'status' => DocumentStatus::Open]),
+            self::Edit => ReaderActionAddress::of(UpdateDocumentCommand::class, $documentId),
+            self::Settle => ReaderActionAddress::of(UpdateDocumentCommand::class, $documentId, ['status' => DocumentStatus::Settled]),
+            self::Reopen => ReaderActionAddress::of(UpdateDocumentCommand::class, $documentId, ['status' => DocumentStatus::Open]),
         };
     }
 

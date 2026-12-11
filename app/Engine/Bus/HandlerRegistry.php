@@ -28,6 +28,9 @@ use App\Engine\States\Commands\ListenEvent\ListenEventHandler;
 use App\Engine\States\Commands\ListenHook\ListenHookHandler;
 use App\Engine\States\Commands\PushActorState\PushActorStateHandler;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesHandler;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -78,6 +81,24 @@ final class HandlerRegistry
     public function handlerOf(string $command): string
     {
         return $this->all()[$command] ?? throw HandlerMissing::for($command);
+    }
+
+    /**
+     * The command a registered handler handles, by the command's short class name; none for a name no handler handles.
+     *
+     * @return Option<class-string<Command>>
+     */
+    public function commandNamed(string $name): Option
+    {
+        foreach (array_keys($this->all()) as $command) {
+            $isNamed = class_basename($command) === $name;
+
+            if ($isNamed) {
+                return new Some($command);
+            }
+        }
+
+        return None::create();
     }
 
     /**

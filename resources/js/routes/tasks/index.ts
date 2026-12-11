@@ -334,86 +334,11 @@ storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 store.form = storeForm
 
-/**
-* @see \Domain\Tasks\Http\Controllers\UpdateTaskStatusController::__invoke
-* @see domain/Tasks/src/Http/Controllers/UpdateTaskStatusController.php:28
-* @route '/tasks/{task}/status'
-*/
-export const status = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: status.url(args, options),
-    method: 'post',
-})
-
-status.definition = {
-    methods: ["post"],
-    url: '/tasks/{task}/status',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Tasks\Http\Controllers\UpdateTaskStatusController::__invoke
-* @see domain/Tasks/src/Http/Controllers/UpdateTaskStatusController.php:28
-* @route '/tasks/{task}/status'
-*/
-status.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { task: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            task: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        task: args.task,
-    }
-
-    return status.definition.url
-            .replace('{task}', parsedArgs.task.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Tasks\Http\Controllers\UpdateTaskStatusController::__invoke
-* @see domain/Tasks/src/Http/Controllers/UpdateTaskStatusController.php:28
-* @route '/tasks/{task}/status'
-*/
-status.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: status.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Tasks\Http\Controllers\UpdateTaskStatusController::__invoke
-* @see domain/Tasks/src/Http/Controllers/UpdateTaskStatusController.php:28
-* @route '/tasks/{task}/status'
-*/
-const statusForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: status.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Tasks\Http\Controllers\UpdateTaskStatusController::__invoke
-* @see domain/Tasks/src/Http/Controllers/UpdateTaskStatusController.php:28
-* @route '/tasks/{task}/status'
-*/
-statusForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: status.url(args, options),
-    method: 'post',
-})
-
-status.form = statusForm
-
 const tasks = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     actor: Object.assign(actor, actor),
     store: Object.assign(store, store),
-    status: Object.assign(status, status),
 }
 
 export default tasks

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\CreationFieldType;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**
@@ -78,7 +80,7 @@ enum TaskStatusAction: string
      */
     private function formFor(string $taskId, int $number): CreationFormData
     {
-        $url = route('tasks.status', ['task' => $taskId, 'status' => $this->status()]);
+        $url = ReaderActionAddress::of(UpdateTaskCommand::class, $taskId, ['status' => $this->status()]);
         $title = "{$this->label()} task {$number}";
         $submit = $this->submitLabel();
 

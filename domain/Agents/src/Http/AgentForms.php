@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
+use Domain\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Agents\Resources\AgentResource;
 
 /**
@@ -27,7 +30,7 @@ final readonly class AgentForms
      */
     public static function rename(AgentResource $agent): CreationFormData
     {
-        $url = route('agents.update', $agent->id);
+        $url = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id);
 
         return CreationFormData::rename('agents.rename', $agent->name, 'name', $url);
     }
@@ -37,7 +40,10 @@ final readonly class AgentForms
      */
     public static function delete(AgentResource $agent): CreationFormData
     {
-        $url = route('agents.remove', $agent->id);
+        $url = ReaderActionAddress::of(DeleteAgentCommand::class, $agent->id, [
+            'after' => route('agents.index', absolute: false),
+            'notice' => $agent->deletedNotice(),
+        ]);
 
         return CreationFormData::confirm('agents.delete', "Delete {$agent->name}", self::DELETE, $url);
     }

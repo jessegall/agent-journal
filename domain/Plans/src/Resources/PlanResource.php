@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Plans\Enums\PlanStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -14,7 +15,7 @@ use Spatie\LaravelData\Resource;
  * A plan as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class PlanResource extends Resource
+final class PlanResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -30,7 +31,7 @@ final class PlanResource extends Resource
     /**
      * The notice that says where the plan now stands.
      */
-    public function statusNotice(): string
+    public function actionNotice(): string
     {
         return "Plan {$this->number}: {$this->status->label()}.";
     }

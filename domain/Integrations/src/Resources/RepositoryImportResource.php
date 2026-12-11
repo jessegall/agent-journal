@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resources;
 
 use App\Casts\OptionCast;
+use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -17,7 +18,7 @@ use Spatie\LaravelData\Resource;
  * A repository import as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class RepositoryImportResource extends Resource
+final class RepositoryImportResource extends Resource implements ActionNotice
 {
     /**
      * @param  Option<string>  $projectId
@@ -40,7 +41,7 @@ final class RepositoryImportResource extends Resource
     /**
      * The notice that says the clone has started.
      */
-    public function startedNotice(): string
+    public function actionNotice(): string
     {
         return "Cloning {$this->repository}.";
     }

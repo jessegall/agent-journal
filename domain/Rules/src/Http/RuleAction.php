@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordReaderData;
+use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 
 /**
@@ -36,7 +39,7 @@ enum RuleAction: string
     public function addTo(RecordReaderData $reader, string $ruleId, int $number): RecordReaderData
     {
         $title = "{$this->label()} rule {$number}";
-        $form = CreationFormData::of("rules.{$this->value}", $title, [], $this->label(), $this->url($ruleId));
+        $form = CreationFormData::of("rules.{$this->value}", $title, [], $this->label(), $this->url($ruleId, $number));
 
         return match ($this) {
             self::Approve => $reader->withPrimaryForm($this->label(), $form),
@@ -59,12 +62,15 @@ enum RuleAction: string
     /**
      * Where the action's form posts: the rule's status, or its removal.
      */
-    private function url(string $ruleId): string
+    private function url(string $ruleId, int $number): string
     {
         return match ($this) {
-            self::Approve => route('rules.status', ['rule' => $ruleId, 'status' => RuleStatus::Active]),
-            self::Deny => route('rules.status', ['rule' => $ruleId, 'status' => RuleStatus::Refused]),
-            self::Remove => route('rules.remove', $ruleId),
+            self::Approve => ReaderActionAddress::of(UpdateRuleCommand::class, $ruleId, ['status' => RuleStatus::Active]),
+            self::Deny => ReaderActionAddress::of(UpdateRuleCommand::class, $ruleId, ['status' => RuleStatus::Refused]),
+            self::Remove => ReaderActionAddress::of(DeleteRuleCommand::class, $ruleId, [
+                'after' => route('rules.index', absolute: false),
+                'notice' => "Rule {$number} removed.",
+            ]),
         };
     }
 }

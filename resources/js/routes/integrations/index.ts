@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
-import imports from './imports'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -181,80 +180,6 @@ showForm.head = (args: { integration: string | number } | [integration: string |
 show.form = showForm
 
 /**
-* @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DeleteIntegrationAccountController.php:27
-* @route '/integrations/{integration}/remove'
-*/
-export const remove = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: remove.url(args, options),
-    method: 'post',
-})
-
-remove.definition = {
-    methods: ["post"],
-    url: '/integrations/{integration}/remove',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DeleteIntegrationAccountController.php:27
-* @route '/integrations/{integration}/remove'
-*/
-remove.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { integration: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            integration: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        integration: args.integration,
-    }
-
-    return remove.definition.url
-            .replace('{integration}', parsedArgs.integration.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DeleteIntegrationAccountController.php:27
-* @route '/integrations/{integration}/remove'
-*/
-remove.post = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: remove.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DeleteIntegrationAccountController.php:27
-* @route '/integrations/{integration}/remove'
-*/
-const removeForm = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: remove.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/DeleteIntegrationAccountController.php:27
-* @route '/integrations/{integration}/remove'
-*/
-removeForm.post = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: remove.url(args, options),
-    method: 'post',
-})
-
-remove.form = removeForm
-
-/**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
 * @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
@@ -412,8 +337,6 @@ connect.form = connectForm
 const integrations = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    imports: Object.assign(imports, imports),
-    remove: Object.assign(remove, remove),
     script: Object.assign(script, script),
     connect: Object.assign(connect, connect),
 }

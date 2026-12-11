@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Resource;
  * A skill as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class SkillResource extends Resource
+final class SkillResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -30,7 +31,7 @@ final class SkillResource extends Resource
     /**
      * The notice that says whether the skill is now required.
      */
-    public function requiredNotice(): string
+    public function actionNotice(): string
     {
         $setting = $this->isRequired ? 'required' : 'optional';
 

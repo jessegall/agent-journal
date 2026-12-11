@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordReaderData;
+use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Enums\NotificationStatus;
 
 /**
@@ -33,7 +35,7 @@ enum NotificationAction: string
     public function addTo(RecordReaderData $reader, string $notificationId): RecordReaderData
     {
         $status = $this->status();
-        $url = route('notifications.status', ['notification' => $notificationId, 'status' => $status]);
+        $url = ReaderActionAddress::of(UpdateNotificationCommand::class, $notificationId, ['status' => $status]);
         $form = CreationFormData::of("notifications.{$this->value}", $this->label(), [], $this->label(), $url);
 
         return $reader->withPrimaryForm($this->label(), $form);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resources;
 
 use App\Casts\OptionCast;
+use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -17,7 +18,7 @@ use Spatie\LaravelData\Resource;
  * A task as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class TaskResource extends Resource
+final class TaskResource extends Resource implements ActionNotice
 {
     /**
      * @param  Option<string>  $outcome
@@ -46,7 +47,7 @@ final class TaskResource extends Resource
     /**
      * The notice that says where the task now stands.
      */
-    public function statusNotice(): string
+    public function actionNotice(): string
     {
         return "Task {$this->number}: {$this->status->standingWord()}.";
     }

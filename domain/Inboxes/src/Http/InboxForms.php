@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Enums\CreationFieldType;
+use Domain\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Inboxes\Resources\InboxResource;
 
 /**
@@ -34,7 +38,7 @@ final readonly class InboxForms
      */
     public static function write(InboxResource $inbox): CreationFormData
     {
-        $url = route('inboxes.messages.store', $inbox->id);
+        $url = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
         $fields = [new CreationFieldData('body', 'Message', CreationFieldType::Multiline, 'Write to the inbox')];
 
         return CreationFormData::of('inboxes.write', "Write to {$inbox->label}", $fields, 'Send', $url);
@@ -45,7 +49,7 @@ final readonly class InboxForms
      */
     public static function rename(InboxResource $inbox): CreationFormData
     {
-        $url = route('inboxes.update', $inbox->id);
+        $url = ReaderActionAddress::of(UpdateInboxCommand::class, $inbox->id);
 
         return CreationFormData::rename('inboxes.rename', $inbox->label, 'label', $url);
     }
@@ -55,7 +59,10 @@ final readonly class InboxForms
      */
     public static function delete(InboxResource $inbox): CreationFormData
     {
-        $url = route('inboxes.remove', $inbox->id);
+        $url = ReaderActionAddress::of(DeleteInboxCommand::class, $inbox->id, [
+            'after' => route('inboxes.index', absolute: false),
+            'notice' => $inbox->deletedNotice(),
+        ]);
 
         return CreationFormData::confirm('inboxes.delete', "Delete {$inbox->label}", self::DELETE, $url);
     }

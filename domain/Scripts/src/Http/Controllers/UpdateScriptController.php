@@ -38,6 +38,6 @@ final readonly class UpdateScriptController
             return $this->responder->backWithError(self::SOURCE_FIELD, $refused->getMessage());
         }
 
-        return $this->responder->backWithNotice($updated->savedNotice());
+        return $this->responder->backWithNotice($updated->actionNotice());
     }
 }

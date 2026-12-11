@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Resources;
 
 use App\Casts\OptionCast;
+use App\Http\Pages\Contracts\ActionNotice;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -16,7 +17,7 @@ use Spatie\LaravelData\Resource;
  * A message as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class MessageResource extends Resource
+final class MessageResource extends Resource implements ActionNotice
 {
     /**
      * @param  Option<string>  $answersMessageId
@@ -37,7 +38,7 @@ final class MessageResource extends Resource
     /**
      * The notice that says the message is sent.
      */
-    public function sentNotice(): string
+    public function actionNotice(): string
     {
         return "Message {$this->number} sent.";
     }

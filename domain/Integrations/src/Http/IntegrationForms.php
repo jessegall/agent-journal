@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http;
 
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Enums\CreationFieldType;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
@@ -29,7 +32,7 @@ final readonly class IntegrationForms
      */
     public static function clone(IntegrationAccountResource $account): CreationFormData
     {
-        $url = route('integrations.imports.store', $account->id);
+        $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
         $fields = [new CreationFieldData('repository', 'Repository', CreationFieldType::Text, 'owner/name')];
 
         return CreationFormData::of('integrations.clone', self::CLONE, $fields, 'Clone', $url);
@@ -40,7 +43,10 @@ final readonly class IntegrationForms
      */
     public static function disconnect(IntegrationAccountResource $account): CreationFormData
     {
-        $url = route('integrations.remove', $account->id);
+        $url = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, [
+            'after' => route('integrations.index', absolute: false),
+            'notice' => $account->disconnectedNotice(),
+        ]);
         $title = "Disconnect {$account->provider->label()}";
 
         return CreationFormData::of('integrations.disconnect', $title, [], self::DISCONNECT, $url);

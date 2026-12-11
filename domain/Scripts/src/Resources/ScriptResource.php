@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resources;
 
+use App\Http\Pages\Contracts\ActionNotice;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Resource;
  * A script as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class ScriptResource extends Resource
+final class ScriptResource extends Resource implements ActionNotice
 {
     public function __construct(
         #[Ulid]
@@ -27,7 +28,7 @@ final class ScriptResource extends Resource
     /**
      * The notice that says the script is saved.
      */
-    public function savedNotice(): string
+    public function actionNotice(): string
     {
         return "{$this->name} saved.";
     }

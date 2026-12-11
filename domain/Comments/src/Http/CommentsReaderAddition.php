@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Comments\Http;
 
 use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\CreationFieldType;
 use App\Http\Pages\Contracts\ReaderAddition;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\CommentsStore;
 
 /**
@@ -61,7 +63,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
      */
     private static function formFor(string $record): CreationFormData
     {
-        $url = route('comments.store', ['record' => $record]);
+        $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
         $fields = [new CreationFieldData('text', self::COMMENT, CreationFieldType::Multiline, 'What you want to say')];
 
         return CreationFormData::of('comments.create', self::COMMENT, $fields, self::COMMENT, $url);
