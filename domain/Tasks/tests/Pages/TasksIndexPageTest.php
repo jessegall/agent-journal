@@ -23,6 +23,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('tasks/Index')
             ->where('frame.title', 'Tasks')
+            ->where('frame.start.title', 'Tasks')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.0.line', 'open'));

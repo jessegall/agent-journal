@@ -42,6 +42,11 @@ abstract class ListPageLayout extends PageObject
 {
     private const int PAGE_SIZE = 50;
 
+    /**
+     * What the start state says after the page's own line.
+     */
+    private const string CHOOSE_ONE = 'Choose one to read it.';
+
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
     /**
@@ -114,6 +119,20 @@ abstract class ListPageLayout extends PageObject
      * What the page says while it lists nothing.
      */
     abstract protected function emptyNotice(): PageNoticeData;
+
+    /**
+     * What the reader beside the list shows while nothing is chosen: the page's mark, its name, what it is for and
+     * that a row opens; none for a page whose rows open elsewhere.
+     *
+     * @return Option<PageNoticeData>
+     */
+    protected function startNotice(): Option
+    {
+        $empty = $this->emptyNotice();
+        $text = "{$empty->text} ".self::CHOOSE_ONE;
+
+        return new Some(new PageNoticeData($empty->icon, $this->title(), $text));
+    }
 
     /**
      * The actions of the page's bar and of its empty state: the primary create action and any beside it; none unless
@@ -240,6 +259,7 @@ abstract class ListPageLayout extends PageObject
     private function frameOf(): ListFrameData
     {
         $slot = $this->slotComponent()->getOrCall(Optional::create(...));
+        $start = $this->startNotice()->getOrCall(Optional::create(...));
 
         return new ListFrameData(
             $this->title(),
@@ -247,7 +267,7 @@ abstract class ListPageLayout extends PageObject
             $this->views(),
             null,
             $this->emptyNotice(),
-            Optional::create(),
+            $start,
             Optional::create(),
             $slot,
             $this->creationForms(),

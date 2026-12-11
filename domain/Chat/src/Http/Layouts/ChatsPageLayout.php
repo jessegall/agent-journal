@@ -16,6 +16,8 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\None;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -90,5 +92,15 @@ abstract class ChatsPageLayout extends ListPageLayout
         $create = PageActionData::visit('New chat', $href);
 
         return PageActionSetData::withOptions($create, []);
+    }
+
+    /**
+     * No start state: chats open on a page of their own.
+     *
+     * @return Option<PageNoticeData>
+     */
+    protected function startNotice(): Option
+    {
+        return None::create();
     }
 }

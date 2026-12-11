@@ -18,6 +18,8 @@ use Domain\Agents\Http\Resolvers\AccountLoginsResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
+use PhpOption\None;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
@@ -102,5 +104,15 @@ final class AccountsIndexPage extends ListPageLayout
     protected function listHref(): string
     {
         return route('accounts.index');
+    }
+
+    /**
+     * No start state: accounts open nothing beside the list.
+     *
+     * @return Option<PageNoticeData>
+     */
+    protected function startNotice(): Option
+    {
+        return None::create();
     }
 }
