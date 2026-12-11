@@ -24,7 +24,7 @@ final readonly class ProfilesStore
     /**
      * The name of the profile the journal ships as the default, chosen first on the New chat page.
      */
-    public const string DEFAULT_PROFILE = 'Default';
+    public const string DEFAULT_PROFILE = 'Coordinator';
 
     public function __construct(private CommandBus $commands) {}
 
@@ -55,7 +55,7 @@ final readonly class ProfilesStore
      */
     public function listQuery(): Builder
     {
-        return Profile::query()->newestNumberFirst();
+        return Profile::query()->coordinatorFirst()->newestNumberFirst();
     }
 
     // ----------[ Writes ]----------

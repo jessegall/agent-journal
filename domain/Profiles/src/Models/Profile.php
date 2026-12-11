@@ -37,6 +37,7 @@ use Spatie\LaravelData\Optional;
  * @property string $program
  * @property string $model
  * @property string $brief
+ * @property bool $is_coordinator
  */
 #[Table('profiles')]
 final class Profile extends RootModel implements ListedRecord, ReadableRecord
@@ -50,6 +51,25 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     private const string READER_PROGRAM = 'Program';
 
     private const string READER_MODEL = 'Model';
+
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_coordinator' => false,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_coordinator' => 'boolean',
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -68,6 +88,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
         $profile->program = $data->program;
         $profile->model = $data->model;
         $profile->brief = $data->brief;
+        $profile->is_coordinator = $data->isCoordinator;
         $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
@@ -166,5 +187,16 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Puts the coordinator, the main agent's profile, before every other profile.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function coordinatorFirst(Builder $query): void
+    {
+        $query->orderByDesc('is_coordinator');
     }
 }
