@@ -73,13 +73,28 @@ const look = computed(() => {
             </span>
         </template>
         <span
-            class="absolute -top-3 right-2 hidden items-center gap-0.5 rounded-field border border-line bg-bg p-0.5 group-focus-within/message:flex group-hover/message:flex"
+            class="absolute -top-3 right-2 items-center gap-0.5 rounded-field border border-line bg-bg p-0.5 transition-[width] group-focus-within/message:flex group-hover/message:flex"
+            :class="isPicking ? 'flex' : 'hidden'"
             data-chat-message-actions
         >
-            <IconButton icon="reply" size="xs" :label="REPLY_LABEL" data-chat-reply @click="emit('reply')" />
-            <IconButton icon="speech" size="xs" :label="QUOTE_LABEL" data-chat-quote @click="emit('quote')" />
-            <IconButton icon="copy" size="xs" :label="COPY_LABEL" data-chat-copy @click="copyText" />
-            <IconButton icon="smile" size="xs" :label="REACT_LABEL" data-chat-react @click="isPicking = !isPicking" />
+            <template v-if="isPicking">
+                <template v-for="choice in reactionChoices" :key="choice">
+                    <Button
+                        variant="bare"
+                        size="small"
+                        class="px-1.5"
+                        :data-chat-reaction-choice="choice"
+                        @click="react(choice)"
+                        >{{ choice }}</Button
+                    >
+                </template>
+            </template>
+            <template v-else>
+                <IconButton icon="reply" size="xs" :label="REPLY_LABEL" data-chat-reply @click="emit('reply')" />
+                <IconButton icon="speech" size="xs" :label="QUOTE_LABEL" data-chat-quote @click="emit('quote')" />
+                <IconButton icon="copy" size="xs" :label="COPY_LABEL" data-chat-copy @click="copyText" />
+                <IconButton icon="smile" size="xs" :label="REACT_LABEL" data-chat-react @click="isPicking = true" />
+            </template>
         </span>
         <template v-if="message.replyTo !== null && showsReplyTo">
             <a
@@ -126,23 +141,6 @@ const look = computed(() => {
         </template>
         <template v-else>
             <RichText class="text-body" :html="message.html" />
-        </template>
-        <template v-if="isPicking">
-            <span
-                class="flex items-center gap-0.5 self-start rounded-field border border-line bg-bg p-0.5"
-                data-chat-reaction-picker
-            >
-                <template v-for="choice in reactionChoices" :key="choice">
-                    <Button
-                        variant="bare"
-                        size="small"
-                        class="px-1.5"
-                        :data-chat-reaction-choice="choice"
-                        @click="react(choice)"
-                        >{{ choice }}</Button
-                    >
-                </template>
-            </span>
         </template>
         <template v-if="message.reactions.length > 0">
             <span class="mt-1 flex flex-wrap gap-1" data-chat-reactions>
