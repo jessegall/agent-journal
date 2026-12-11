@@ -90,9 +90,7 @@ final readonly class ProjectsStore
      */
     public function linkOf(Project $project): Option
     {
-        $link = $project->link()->first();
-
-        return Option::fromValue($link);
+        return $project->linkOf();
     }
 
     // ----------[ Writes ]----------

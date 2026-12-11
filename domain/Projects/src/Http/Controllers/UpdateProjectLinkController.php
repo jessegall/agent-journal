@@ -23,9 +23,9 @@ final readonly class UpdateProjectLinkController
     private const int REFUSED = 403;
 
     public function __construct(
-        private ProjectsStore $projects,
         #[Config('journal.projects.host_folder')]
         private string|null $hostFolder,
+        private ProjectsStore $projects,
     ) {}
 
     /**
@@ -53,12 +53,20 @@ final readonly class UpdateProjectLinkController
     private function answerFor(ProjectLink $link, int $number): string
     {
         $lines = ['key='.$link->key()->get()];
-        $folder = Option::fromValue($this->hostFolder)->filter(static fn (string $root): bool => $root !== '');
+        $folder = Option::fromValue($this->hostFolder)->filter(self::isNamed(...));
 
         foreach ($folder as $root) {
             $lines[] = "copy={$root}/project-{$number}";
         }
 
         return implode("\n", $lines)."\n";
+    }
+
+    /**
+     * Whether the setting names a folder.
+     */
+    private static function isNamed(string $folder): bool
+    {
+        return $folder !== '';
     }
 }

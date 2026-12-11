@@ -20,8 +20,6 @@ use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
-use Domain\Projects\Events\ProjectLinkCreated;
-use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectResource;
@@ -106,11 +104,11 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
 
         if ($link === null) {
             ProjectLink::create($this);
-        } else {
-            $link->waitOnNewCode();
+
+            return;
         }
 
-        $this->raise(new ProjectLinkCreated($this->id, $this->number));
+        $link->waitOnNewCode($this);
     }
 
     /**
@@ -120,8 +118,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     {
         $this->assertHasLink();
         $link = $this->link()->firstOrFail();
-        $link->updateWith($data);
-        $this->raise(new ProjectLinkUpdated($this->id, $this->number));
+        $link->updateWith($this, $data);
     }
 
     public function delete(): bool
@@ -182,7 +179,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<ProjectLink>
      */
-    private function linkOf(): Option
+    public function linkOf(): Option
     {
         $link = $this->link()->first();
 

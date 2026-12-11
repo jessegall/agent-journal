@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Events\ProjectLinkCreated;
+use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectLinkResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -72,7 +74,7 @@ final class ProjectLink extends ChildModel
         $link->remote = None::create();
         $link->key_digest = None::create();
         $link->save();
-        $link->waitOnNewCode();
+        $link->waitOnNewCode($project);
 
         return $link;
     }
@@ -80,21 +82,24 @@ final class ProjectLink extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Waits on a new code, which replaces any code the link waited on and any folder it was linked to.
+     * Waits on a new code, which replaces any code the link waited on and any folder it was linked to, and raises
+     * the event for it.
      */
-    public function waitOnNewCode(): void
+    public function waitOnNewCode(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
         $this->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $this->code_digest = Some::create(self::digestOf($this->codeValue()));
         $this->key_digest = None::create();
         $this->save();
+        $this->raise(new ProjectLinkCreated($project->id, $project->number));
     }
 
     /**
-     * Links to the folder the script reported, once the code it came with holds, and spends the code.
+     * Links to the folder the script reported, once the code it came with holds, spends the code and raises the event
+     * for it.
      */
-    public function updateWith(UpdateProjectLinkData $data): void
+    public function updateWith(Project $project, UpdateProjectLinkData $data): void
     {
         $this->assertAcceptsCode($data->code);
         $remote = self::remoteOf($data->remote);
@@ -105,6 +110,7 @@ final class ProjectLink extends ChildModel
         $this->code_digest = None::create();
         $this->key_digest = $this->key()->map(self::digestOf(...));
         $this->save();
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
     }
 
     // ----------[ Getters ]----------
@@ -151,7 +157,9 @@ final class ProjectLink extends ChildModel
      */
     public function assertAcceptsCode(string $code): void
     {
-        if (! $this->isWaitingOnCode() || ! $this->hasDigestOf($code)) {
+        $isRefused = ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
+
+        if ($isRefused) {
             throw ProjectRefused::linkCodeRefused();
         }
     }
