@@ -145,6 +145,21 @@ final readonly class ImageInstructionValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            public function test_no_agent_image_step_needs_buildkit_which_the_agents_docker_builds_without(): void
+            {
+                $this->assertNoResults($this->faultPlacesOf('buildkit'));
+            }
+
+            public function test_no_image_build_copies_an_agents_instructions_or_skills(): void
+            {
+                $this->assertNoResults($this->faultPlacesOf('instruction'));
+            }
+
+            public function test_no_image_build_but_a_drivers_copies_a_configuration_file(): void
+            {
+                $this->assertNoResults($this->faultPlacesOf('configuration'));
+            }
+
             public function test_a_driver_folder_can_copy_its_configuration_but_none_from_outside_it(): void
             {
                 $codex = '.docker/drivers/codex/Dockerfile:9:';
@@ -185,7 +200,7 @@ final readonly class ImageInstructionValidator extends ArchitectureValidator
                     fn (array $fault) => $fault['rule'] === $rule,
                 );
 
-                return array_values(array_column($found, 'location'));
+                return array_column($found, 'location');
             }
         };
     }

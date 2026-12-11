@@ -14,6 +14,7 @@ use App\Mcp\Tools\UpdateSettingTool;
 use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
+use Laravel\Mcp\Server\Tool;
 
 /**
  * The journal's MCP server: every tool the listed domains name.
@@ -23,7 +24,7 @@ final class JournalServer extends Server
     /**
      * The tools of the engine's own commands, beside the domains' tools.
      *
-     * @var list<class-string>
+     * @var list<class-string<Tool>>
      */
     private const array ENGINE_TOOLS = [
         CreateLinkTool::class,
@@ -52,13 +53,13 @@ final class JournalServer extends Server
     /**
      * Gives the engine's tools and the tools of every domain.
      *
-     * @return list<class-string>
+     * @return list<class-string<Tool>>
      */
     private static function domainTools(): array
     {
         $domains = Container::getInstance()->make(DomainRegistry::class)->domains();
         $tools = array_map(static fn (Domain $domain): array => $domain->mcpTools(), $domains);
 
-        return array_values(array_merge(self::ENGINE_TOOLS, ...$tools));
+        return array_merge(self::ENGINE_TOOLS, ...$tools);
     }
 }

@@ -13,13 +13,19 @@ use Domain\Memory\Models\Memory;
  */
 final class MemoryRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'memory';
-
     /**
      * The memory the address names; not found when it does not exist.
      */
     public function record(): Memory
     {
         return $this->store(MemoryStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the memory's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'memory';
     }
 }

@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
@@ -82,9 +86,11 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
 
         foreach ($factsByFile as $file => $facts) {
             foreach ($facts as $fact) {
-                if ($fact[0] === 'read' && in_array($fact[3] ?? '', $accessors[$fact[2]] ?? [], true)) {
-                    $snake = Str::snake($fact[3] ?? '');
-                    $faults[] = "{$file}:{$fact[1]}\treads {$fact[2]}'s accessor as ->{$fact[3]}: read it as ->{$snake}";
+                $read = $fact[3] ?? '';
+
+                if ($fact[0] === 'read' && in_array($read, $accessors[$fact[2]] ?? [], true)) {
+                    $snake = Str::snake($read);
+                    $faults[] = "{$file}:{$fact[1]}\treads {$fact[2]}'s accessor as ->{$read}: read it as ->{$snake}";
                 }
             }
         }
@@ -139,12 +145,13 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
                     $types['this'] = $className;
                 }
 
-                foreach (NodeIndex::find($function->getStmts() ?? [], self::isNamedFetch(...)) as $fetch) {
-                    $name = $fetch->name->toString();
-                    $type = $types[$fetch->var->name] ?? null;
+                foreach (NodeIndex::findInstanceOf($function->getStmts() ?? [], Expr::class) as $fetch) {
+                    foreach (self::namedReadOf($fetch) as [$variable, $name]) {
+                        $type = $types[$variable] ?? null;
 
-                    if ($type !== null && self::regexMatch('/[A-Z]/', $name) === 1) {
-                        $reads[] = [$fetch->getStartLine(), $type, $name];
+                        if ($type !== null && self::regexMatch('/[A-Z]/', $name) === 1) {
+                            $reads[] = [$fetch->getStartLine(), $type, $name];
+                        }
                     }
                 }
             }
@@ -174,13 +181,20 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether the node reads a property of a plain variable by a written name.
+     * The variable and the property a node reads by their written names; none for any other node.
+     *
+     * @return Option<array{string, string}>
      */
-    private static function isNamedFetch(Node $node): bool
+    private static function namedReadOf(Node $node): Option
     {
-        return ($node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch)
-            && $node->var instanceof Variable && is_string($node->var->name)
-            && $node->name instanceof Node\Identifier;
+        if (! ($node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch)) {
+            return None::create();
+        }
+
+        $variable = $node->var instanceof Variable ? $node->var->name : null;
+        $isNamed = is_string($variable) && $node->name instanceof Node\Identifier;
+
+        return $isNamed ? new Some([$variable, $node->name->toString()]) : None::create();
     }
 
     // ----------[ Tests ]----------

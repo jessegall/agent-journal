@@ -13,13 +13,19 @@ use Domain\Plans\PlansStore;
  */
 final class PlanRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'plan';
-
     /**
      * The plan the address names; not found when it does not exist.
      */
     public function record(): Plan
     {
         return $this->store(PlansStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the plan's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'plan';
     }
 }

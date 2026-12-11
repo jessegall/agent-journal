@@ -155,7 +155,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $phases = $this->phases()->inOrder()->get()->map->toReaderLine()->all();
+        $phases = array_values($this->phases()->inOrder()->get()->map->toReaderLine()->all());
 
         return RecordReaderData::titled("Plan {$this->number}")
             ->withSubtitle($this->title)

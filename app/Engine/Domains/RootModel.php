@@ -10,6 +10,8 @@ use PhpOption\Option;
 
 /**
  * The root of a domain: a model addressed by its own id. Only a root is a command's target.
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class RootModel extends DomainModel
 {

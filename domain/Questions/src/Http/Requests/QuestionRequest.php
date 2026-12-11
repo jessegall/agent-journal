@@ -13,13 +13,19 @@ use Domain\Questions\QuestionsStore;
  */
 final class QuestionRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'question';
-
     /**
      * The question the address names; not found when it does not exist.
      */
     public function record(): Question
     {
         return $this->store(QuestionsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the question's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'question';
     }
 }

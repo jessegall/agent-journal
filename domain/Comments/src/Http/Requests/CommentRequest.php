@@ -13,13 +13,19 @@ use Domain\Comments\Models\Comment;
  */
 final class CommentRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'comment';
-
     /**
      * The comment the address names; not found when it does not exist.
      */
     public function record(): Comment
     {
         return $this->store(CommentsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the comment's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'comment';
     }
 }

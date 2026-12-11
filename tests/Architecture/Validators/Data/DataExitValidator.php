@@ -231,7 +231,7 @@ final readonly class DataExitValidator extends ArchitectureValidator
     /**
      * The tool that fixes what the rule finds.
      */
-    public function fixingTool(): RefactorTool|null
+    public function fixingTool(): RefactorTool
     {
         return new DataBases();
     }

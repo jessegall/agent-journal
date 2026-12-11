@@ -26,8 +26,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  * data; across files it judges the chains.
  *
  * @phpstan-type Chain array{0: 'chain', 1: int, 2: string|null, 3: string|null, 4: string|null, 5: list<string|null>}
+ * @phpstan-type Fact Chain|array{'traitTraits'|'modelTraits', string, list<string>}|array{'traitScope'|'scope'|'parent', string, string}|array{'relation', string}
  *
- * @extends ArchitectureValidator<list<mixed>>
+ * @extends ArchitectureValidator<Fact>
  */
 final readonly class OutsideQueryValidator extends ArchitectureValidator
 {
@@ -192,7 +193,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
     /**
      * The chains that reach into a model from outside, as "file:line<TAB>fault", from each file's facts.
      *
-     * @param  array<string, list<list<mixed>>>  $factsByFile
+     * @param  array<string, list<Fact>>  $factsByFile
      * @return list<string>
      */
     public static function faultsOf(array $factsByFile): array
@@ -220,7 +221,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
     /**
      * Every model's scopes, its own and its traits', every relation name, and every model's traits.
      *
-     * @param  array<string, list<list<mixed>>>  $factsByFile
+     * @param  array<string, list<Fact>>  $factsByFile
      * @return array{array<string, list<string>>, array<string, true>, array<string, list<string>>}
      */
     private static function contextOf(array $factsByFile): array

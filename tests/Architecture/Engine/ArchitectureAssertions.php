@@ -89,9 +89,11 @@ trait ArchitectureAssertions
      * What the rule still finds in the files under the paths once the tool ran on them, judged as it judges the
      * project, with nothing written: a rule's test proves that the tool it names fixes what it finds.
      *
-     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @template TFinding
+     *
+     * @param  class-string<ArchitectureValidator<TFinding>>  $validator
      * @param  list<string>  $paths  folders and files relative to the project
-     * @return list<mixed>
+     * @return list<TFinding>
      */
     protected static function findingsAfterTool(RefactorTool $tool, string $validator, array $paths): array
     {

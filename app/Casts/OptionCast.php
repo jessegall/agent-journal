@@ -41,6 +41,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
 
     /**
      * @param  array<string, mixed>  $properties
+     * @param  CreationContext<*>  $context
      * @return Option<mixed>
      */
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): Option

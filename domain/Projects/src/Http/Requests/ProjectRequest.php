@@ -13,13 +13,19 @@ use Domain\Projects\ProjectsStore;
  */
 final class ProjectRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'project';
-
     /**
      * The project the address names; not found when it does not exist.
      */
     public function record(): Project
     {
         return $this->store(ProjectsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the project's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'project';
     }
 }

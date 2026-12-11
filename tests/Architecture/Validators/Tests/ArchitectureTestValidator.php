@@ -109,7 +109,7 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
      */
     private static function isJudgingStatic(StaticCall $call): bool
     {
-        $class = self::shortNameOf($call->class);
+        $class = $call->class instanceof Name ? self::shortNameOf($call->class) : '';
         $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
 
         if ($class === 'ParsedFile') {

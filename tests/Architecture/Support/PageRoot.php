@@ -22,9 +22,4 @@ final readonly class PageRoot
         public string|null $resolver,
         public array $dataTypes,
     ) {}
-
-    public function location(): string
-    {
-        return PageSelectionScan::relative($this->file).":{$this->line}";
-    }
 }

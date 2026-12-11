@@ -92,7 +92,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
         $account->provider = $data->provider;
         $account->status = IntegrationAccountStatus::Waiting;
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
-        $account->code_digest = self::digestOf($account->codeValue());
+        $account->code_digest = new Some(self::digestOf($account->codeValue()));
         $account->save();
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
@@ -112,9 +112,9 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
         $this->assertAcceptsCode($data->code);
 
         $this->status = IntegrationAccountStatus::Connected;
-        $this->login = $identity->login;
-        $this->remote_id = $identity->remoteId;
-        $this->secret_ref = $secretReference;
+        $this->login = new Some($identity->login);
+        $this->remote_id = new Some($identity->remoteId);
+        $this->secret_ref = new Some($secretReference);
         $this->code_digest = None::create();
         $this->save();
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));

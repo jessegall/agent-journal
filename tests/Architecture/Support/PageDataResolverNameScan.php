@@ -9,6 +9,7 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -83,13 +84,19 @@ final readonly class PageDataResolverNameScan extends ArchitectureValidator
                 return [new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Deprecated/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']), new FixtureCase('every page data resolver is named for data', ['tests/Deprecated/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver'])];
             }
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/PageDataResolverNames';
-
             private const string FIX = 'Put these lines in a file and rename them with php tools/refactor move-classes --list=<file> --apply:';
 
             public function test_a_misnamed_resolver_is_renamed_with_data_before_resolver(): void
             {
                 $this->assertSame('App\\Http\\ProjectsDataResolver', PageDataResolverNameScan::dataNameOf('App\\Http\\ProjectsResolver'));
+            }
+
+            public function test_every_page_data_resolver_is_named_for_data(): void
+            {
+                $found = self::findingsIn([app_path(), ...DomainFileReader::domainCode()]);
+                $moves = array_map(self::moveOf(...), $found);
+
+                $this->assertNoResults($moves, self::FIX);
             }
 
             /**

@@ -6,11 +6,14 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Exceptions\ChildModelReadRefused;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
  * A model that only exists under its root. It is reached through its root's relations and never read on its own: every
  * static query method refuses.
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class ChildModel extends DomainModel
 {
@@ -32,7 +35,7 @@ abstract class ChildModel extends DomainModel
     /**
      * The record this one belongs to.
      *
-     * @return BelongsTo<DomainModel, $this>
+     * @return BelongsTo<covariant DomainModel, covariant $this>
      */
     abstract public function root(): BelongsTo;
 
@@ -44,6 +47,11 @@ abstract class ChildModel extends DomainModel
         throw ChildModelReadRefused::for(static::class);
     }
 
+    /**
+     * Refuses to read every child.
+     *
+     * @param  list<string>|string  $columns
+     */
     #[Override]
     public static function all($columns = ['*'])
     {
@@ -68,12 +76,23 @@ abstract class ChildModel extends DomainModel
         throw ChildModelReadRefused::for(static::class);
     }
 
+    /**
+     * Refuses to delete children by their ids.
+     *
+     * @param  Collection<int, int|string>|array<int, int|string>|int|string  $ids
+     */
     #[Override]
     public static function destroy($ids)
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    /**
+     * Refuses every forwarded static call.
+     *
+     * @param  string  $method
+     * @param  list<mixed>  $parameters
+     */
     #[Override]
     public static function __callStatic($method, $parameters)
     {

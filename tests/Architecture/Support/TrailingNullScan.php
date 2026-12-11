@@ -303,10 +303,10 @@ final readonly class TrailingNullScan extends ArchitectureValidator
 
     // ----------[ Tests ]----------
 
-    /** @phpstan-import-type NullFinding from TrailingNullScan */
     public function tests(): ArchitectureValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new /** @phpstan-import-type NullFinding from TrailingNullScan */
+        class($this) extends ArchitectureValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

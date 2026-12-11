@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals;
 
+use Domain\Terminals\Exceptions\TerminalBundleUnreadable;
 use Illuminate\Filesystem\Filesystem;
 use PharData;
 
@@ -45,7 +46,14 @@ final readonly class TerminalBundle
      */
     public function digest(): string
     {
-        return hash_file('sha256', $this->archive());
+        $archive = $this->archive();
+        $digest = $this->files->hash($archive, 'sha256');
+
+        if ($digest === false) {
+            throw TerminalBundleUnreadable::at($archive);
+        }
+
+        return $digest;
     }
 
     /**

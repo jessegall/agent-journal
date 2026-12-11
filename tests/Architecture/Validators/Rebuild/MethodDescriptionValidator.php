@@ -91,10 +91,11 @@ final readonly class MethodDescriptionValidator extends ArchitectureValidator
         $findings = [];
 
         foreach ($all as $fact) {
-            $isRebuilt = $fact['fact'] === 'undescribed'
-                && array_any($folders, static fn (string $folder): bool => str_starts_with($fact['path'], $folder));
+            if ($fact['fact'] !== 'undescribed') {
+                continue;
+            }
 
-            if ($isRebuilt) {
+            if (array_any($folders, static fn (string $folder): bool => str_starts_with($fact['path'], $folder))) {
                 $findings[] = "{$fact['path']}:{$fact['line']}\t{$fact['method']}";
             }
         }

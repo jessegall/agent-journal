@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use PhpParser\Node;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
@@ -61,8 +65,12 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
                 continue;
             }
 
-            foreach (NodeIndex::find($method->stmts ?? [], self::isClauseCall(...)) as $call) {
-                $faults[] = "{$call->getStartLine()}\tmethod {$method->name} writes {$call->name} by hand; name it as a scope";
+            $calls = NodeIndex::findInstanceOf($method->stmts ?? [], CallLike::class);
+
+            foreach ($calls as $call) {
+                foreach (self::clauseOf($call) as $clause) {
+                    $faults[] = "{$call->getStartLine()}\tmethod {$method->name} writes {$clause} by hand; name it as a scope";
+                }
             }
         }
 
@@ -92,22 +100,22 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether a node calls a query clause: any clause on a builder, or a where or orderBy a model class is called with
-     * statically, so a factory such as SkillRevisionConflict::latest() is no clause.
+     * The name of the query clause a node calls: any clause on a builder, or a where or orderBy a model class is called
+     * with statically, so a factory such as SkillRevisionConflict::latest() is no clause.
+     *
+     * @return Option<string>
      */
-    private static function isClauseCall(Node $node): bool
+    private static function clauseOf(Node $node): Option
     {
         if (! ($node instanceof MethodCall || $node instanceof StaticCall) || ! $node->name instanceof Identifier) {
-            return false;
+            return None::create();
         }
 
         $name = $node->name->toString();
+        $isClause = self::regexMatch(self::CLAUSE, $name) === 1
+            && (! $node instanceof StaticCall || self::regexMatch('/^(where|orderBy)/', $name) === 1);
 
-        if ($node instanceof StaticCall) {
-            return self::regexMatch(self::CLAUSE, $name) === 1 && self::regexMatch('/^(where|orderBy)/', $name) === 1;
-        }
-
-        return self::regexMatch(self::CLAUSE, $name) === 1;
+        return $isClause ? new Some($name) : None::create();
     }
 
     // ----------[ Tests ]----------

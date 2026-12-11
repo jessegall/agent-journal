@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\States\ActorState;
+use Laravel\Mcp\Server\Tool;
 
 /**
  * A domain built on the engine: the one class another domain, a page, a listener or a tool uses. It lists by hand what
@@ -34,7 +35,7 @@ interface Domain
     /**
      * The domain's MCP tools.
      *
-     * @return list<class-string>
+     * @return list<class-string<Tool>>
      */
     public function mcpTools(): array;
 

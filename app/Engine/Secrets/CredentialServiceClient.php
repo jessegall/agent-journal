@@ -78,7 +78,7 @@ final readonly class CredentialServiceClient implements SecretStore
         $isRefusal = $response->header(self::REFUSAL_HEADER) !== '';
 
         if ($this->isUnexpectedFailure($response, $isRefusal)) {
-            throw SecretServiceUnreachable::during($operation);
+            throw SecretServiceUnreachable::answering($operation, $response->status());
         }
 
         return $response;

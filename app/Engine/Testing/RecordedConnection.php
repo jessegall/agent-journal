@@ -129,7 +129,7 @@ final class RecordedConnection implements ProgramConnection
     {
         $matching = array_filter($entries, static fn (array $entry): bool => $entry['direction'] === $direction);
 
-        return array_values(array_column($matching, 'line'));
+        return array_column($matching, 'line');
     }
 
     /**

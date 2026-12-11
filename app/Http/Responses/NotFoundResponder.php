@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\UrlGenerator;
@@ -36,6 +37,8 @@ final readonly class NotFoundResponder
 
     /**
      * Shows that the record the address names does not exist.
+     *
+     * @param  ModelNotFoundException<Model>  $missing
      */
     public function forMissingRecord(Request $request, ModelNotFoundException $missing): Response
     {

@@ -55,13 +55,12 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * Reads a recording from a file, one entry to a line.
      */
-    #[DecodesAnyJson]
     public static function fromFile(string $path): self
     {
         $text = (string) file_get_contents($path);
         $parts = explode("\n", $text);
         $lines = array_filter($parts);
-        $recording = array_map(static fn (string $line): array => json_decode($line, true, flags: JSON_THROW_ON_ERROR), $lines);
+        $recording = array_map(self::entryOf(...), $lines);
 
         return new self(array_values($recording));
     }
@@ -88,7 +87,7 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * The next recorded start's entries, after checking it was started with the recorded arguments.
      *
-     * @return list<array{direction: string, generation: string, line: string}>
+     * @return list<array{direction: string, line: string}>
      */
     private function nextLaunchOf(ProgramStart $start): array
     {
@@ -98,5 +97,16 @@ final class RecordedProgram implements ProgramLauncher
         RecordedConnection::assertMatchesRecording($generation[0]['line'], $start->arguments, $message);
 
         return array_slice($generation, 1);
+    }
+
+    /**
+     * The entry one line of a recording holds.
+     *
+     * @return array{direction: string, generation: string, line: string}
+     */
+    #[DecodesAnyJson]
+    private static function entryOf(string $line): array
+    {
+        return json_decode($line, true, flags: JSON_THROW_ON_ERROR);
     }
 }

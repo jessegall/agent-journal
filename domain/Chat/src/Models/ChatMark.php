@@ -16,6 +16,7 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * A short line about what an actor in a chat is doing, drawn between the chat's messages: the root of the Chat domain.
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_id
  * @property ChatMarkType $type
  * @property string $subject
+ * @property Carbon $created_at
  */
 #[Table('chat_marks')]
 final class ChatMark extends RootModel
@@ -75,7 +77,7 @@ final class ChatMark extends RootModel
     public function asEntry(): ChatEntryData
     {
         $text = trim("{$this->type->value} {$this->subject}");
-        $at = (string) $this->created_at?->toIso8601String();
+        $at = $this->created_at->toIso8601String();
 
         return new ChatEntryData($this->id, ChatEntryType::Mark, $this->actor_id, $text, $at);
     }

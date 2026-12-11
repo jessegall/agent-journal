@@ -18,6 +18,9 @@ use Spatie\LaravelData\Resource;
 #[MapInputName(SnakeCaseMapper::class)]
 final class UploadResource extends Resource
 {
+    /**
+     * @param  Option<string>  $messageId
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,

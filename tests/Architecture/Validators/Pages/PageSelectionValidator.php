@@ -257,7 +257,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     /**
      * One prop, or none when it is hidden from the page.
      *
-     * @param  list<AttributeGroup>  $groups
+     * @param  array<AttributeGroup>  $groups
      * @return array{name: string, isLazy: bool, resolver: string|null}|null
      */
     private static function propOf(
@@ -288,7 +288,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     /**
      * The class a DataResolver or RecordReader attribute names.
      *
-     * @param  list<Attribute>  $attributes
+     * @param  array<Attribute>  $attributes
      */
     private static function resolverOf(array $attributes): string|null
     {
@@ -386,12 +386,12 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     {
         self::regexMatchAll(self::RELOAD_LIST, $code, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        return array_map(static fn (array $match): array => [
+        return array_values(array_map(static fn (array $match): array => [
             'trigger' => $match[1][0],
             'keys' => self::literalsIn($match[2][0]),
             'offset' => $match[0][1],
             'length' => strlen($match[0][0]),
-        ], $matches);
+        ], $matches));
     }
 
     /**
@@ -403,12 +403,12 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     {
         self::regexMatchAll(self::DATA_ATTRIBUTE, $code, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        return array_map(static fn (array $match): array => [
+        return array_values(array_map(static fn (array $match): array => [
             'trigger' => 'data',
             'keys' => $match[1][0] === ':' ? self::literalsIn($match[2][0]) : array_map(trim(...), explode(',', $match[2][0])),
             'offset' => $match[0][1],
             'length' => strlen($match[0][0]),
-        ], $matches);
+        ], $matches));
     }
 
     /**
@@ -420,12 +420,12 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
     {
         self::regexMatchAll(self::PROP_READER, $code, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        return array_map(static fn (array $match): array => [
+        return array_values(array_map(static fn (array $match): array => [
             'trigger' => 'useProp',
             'keys' => [$match[1][0]],
             'offset' => $match[0][1],
             'length' => strlen($match[0][0]),
-        ], $matches);
+        ], $matches));
     }
 
     /**

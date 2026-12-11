@@ -64,13 +64,11 @@ final class ModelAccessors
             }
         }
 
-        $type = Reflector::of($class);
-
         foreach ($finder->findInstanceOf($method, Node\Expr\MethodCall::class) as $call) {
             $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
             $isSelf = $call->var instanceof Node\Expr\Variable && $call->var->name === 'this';
 
-            if (! $isSelf || in_array($name, $followed, true) || ! $type->hasMethod($name)) {
+            if (! $isSelf || in_array($name, $followed, true)) {
                 continue;
             }
 
@@ -98,9 +96,9 @@ final class ModelAccessors
             return $imported[1].substr($name, strlen($short));
         }
 
-        preg_match('/^namespace\s+([^;]+);/m', $source, $namespace);
+        $isNamespaced = preg_match('/^namespace\s+([^;]+);/m', $source, $namespace) === 1;
 
-        return $namespace[1].'\\'.$name;
+        return $isNamespaced ? $namespace[1].'\\'.$name : $name;
     }
 
     /**

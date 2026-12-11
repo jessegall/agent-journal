@@ -37,13 +37,6 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
      */
     private const array NOT_FACTORIES = ['exists'];
 
-    /**
-     * Static calls that must run each time: each builds a new mutable store or reads rows, so holding the first answer
-     * would share one store between two owners or keep a stale read.
-     */
-    private const array FRESH_EACH_CALL = [
-    ];
-
     // ----------[ Rule ]----------
 
     public function key(): string
@@ -78,8 +71,7 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
                 if ($call->args === []
                     || $call->isFirstClassCallable()
                     || $call->class->isSpecialClassName()
-                    || self::buildsAFailure($call->class)
-                    || in_array($printed, self::FRESH_EACH_CALL, true)) {
+                    || self::buildsAFailure($call->class)) {
                     continue;
                 }
 

@@ -274,7 +274,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
         foreach ($catches as $catch) {
             if (self::isInside($regions, $catch[0][1])) {
-                $inner[] = [$catch[1][1], 'variable', $catch[1][0]];
+                $inner[] = [(int) $catch[1][1], 'variable', (string) $catch[1][0]];
             }
         }
     }
@@ -327,13 +327,13 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
         self::regexMatchAll(self::SINGLE_ARROW, $clean, $arrows, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
         foreach ($arrows as $arrow) {
-            $at = $arrow[1][1];
+            $at = (int) $arrow[1][1];
 
             if (self::followsReturnColon($clean, $at) || self::followsTypeOperator($clean, $at)) {
                 continue;
             }
 
-            $inner[] = [$at, 'parameter', $arrow[1][0]];
+            $inner[] = [$at, 'parameter', (string) $arrow[1][0]];
             $after = self::skipSpace($clean, $arrow[0][1] + strlen($arrow[0][0]));
 
             if (($clean[$after] ?? '') === '{') {

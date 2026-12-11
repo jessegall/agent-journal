@@ -420,7 +420,7 @@ final class Reflector implements ReflectorContract
     /**
      * Whether the value is an object of this type or of a subtype of it.
      *
-     * @phpstan-assert-if-true T $value
+     * @phpstan-assert-if-true =T $value
      */
     public function isInstance(mixed $value): bool
     {

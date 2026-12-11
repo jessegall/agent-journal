@@ -13,13 +13,19 @@ use Domain\Inboxes\Models\Inbox;
  */
 final class InboxRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'inbox';
-
     /**
      * The inbox the address names; not found when it does not exist.
      */
     public function record(): Inbox
     {
         return $this->store(InboxesStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the inbox's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'inbox';
     }
 }

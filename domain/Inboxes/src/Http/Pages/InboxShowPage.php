@@ -34,6 +34,9 @@ final class InboxShowPage extends InboxesPageLayout
     #[RecordReader(InboxRequest::class)]
     public ClosureLazy|RecordReaderData $reader;
 
+    /**
+     * @phpstan-var ScrollProp<ScrolledLinesData>|ScrolledLinesData
+     */
     #[DataResolver(InboxMessagesDataResolver::class)]
     public ScrollProp|ScrolledLinesData $messages;
 

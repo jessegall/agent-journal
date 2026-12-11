@@ -145,7 +145,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     {
         $actorId = $actor->getKey();
         $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get();
-        $memoryIds = $memories->modelKeys();
+        $memoryIds = array_values($memories->map(static fn (self $memory) => $memory->id)->all());
         $fadedIds = [];
 
         foreach ($memories as $memory) {

@@ -147,7 +147,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
 
         self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_OFFSET_CAPTURE);
 
-        return array_map(fn (array $block) => [$block[0], $block[1]], $blocks[1]);
+        return array_values(array_map(static fn (array $block) => [(string) $block[0], (int) $block[1]], $blocks[1]));
     }
 
     /**

@@ -183,7 +183,8 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
      */
     public function tests(): ArchitectureValidatorTestCase
     {
-        return new class($this) extends ArchitectureValidatorTestCase
+        return new /** @phpstan-import-type ConstructorFault from ConstructorShapeScan */
+        class($this) extends ArchitectureValidatorTestCase
         {
             /**
              * @return list<FixtureCase>

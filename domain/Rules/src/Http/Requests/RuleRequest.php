@@ -13,13 +13,19 @@ use Domain\Rules\RulesStore;
  */
 final class RuleRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'rule';
-
     /**
      * The rule the address names; not found when it does not exist.
      */
     public function record(): Rule
     {
         return $this->store(RulesStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the rule's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'rule';
     }
 }

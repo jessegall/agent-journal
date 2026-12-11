@@ -137,7 +137,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $members = $this->members()->get()->map->toReaderLine()->all();
+        $members = array_values($this->members()->get()->map->toReaderLine()->all());
 
         return RecordReaderData::titled($this->label)
             ->withSection(self::READER_MEMBERS, $members);

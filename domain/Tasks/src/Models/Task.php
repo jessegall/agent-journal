@@ -147,7 +147,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $lines = $this->logs()->inOrder()->get()->map->toReaderLine()->all();
+        $lines = array_values($this->logs()->inOrder()->get()->map->toReaderLine()->all());
 
         return RecordReaderData::titled("Task {$this->number}")
             ->withSubtitle($this->title)
@@ -253,6 +253,8 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
 
     /**
      * Whether an outcome is given for a task that has ended.
+     *
+     * @phpstan-assert-if-true string $data->outcome
      */
     private function isOutcomeGivenAfterEnd(UpdateTaskData $data): bool
     {

@@ -19,6 +19,9 @@ use Spatie\LaravelData\Resource;
 #[MapInputName(SnakeCaseMapper::class)]
 final class TaskResource extends Resource
 {
+    /**
+     * @param  Option<string>  $outcome
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,

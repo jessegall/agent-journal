@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use Closure;
 use Illuminate\Container\Container;
 
 /**
@@ -16,12 +17,22 @@ final readonly class RequestContainerListener
     /**
      * @param  class-string  $listener
      */
-    public function __construct(private string $listener) {}
+    private function __construct(private string $listener) {}
+
+    /**
+     * The closure the dispatcher keeps for a listener class.
+     *
+     * @param  class-string  $listener
+     */
+    public static function for(string $listener): Closure
+    {
+        return new self($listener)->handle(...);
+    }
 
     /**
      * Makes the listener and hands it the event.
      */
-    public function __invoke(object $event): void
+    public function handle(object $event): void
     {
         $listener = Container::getInstance()->make($this->listener);
         $listener->handle($event);

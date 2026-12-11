@@ -19,6 +19,8 @@ use Tests\Support\ScanCache\ScanCache;
  * Finds the code nothing reachable uses, following every class each file names from what the framework or the journal
  * reaches on its own; a test does not count. A command nothing dispatches is listed apart: it gets an MCP tool or is
  * removed. DeadCodeValidator reads the PHP files; this class reads the rest and judges the facts across files.
+ *
+ * @phpstan-import-type DeadCodeFacts from DeadCodeValidator
  */
 final class DeadCode
 {
@@ -186,7 +188,7 @@ final class DeadCode
     }
 
     /**
-     * @param  array<string, string>  $names
+     * @param  array<string, true>  $names
      */
     private static function isNamedAmong(array $names, string $method): bool
     {
@@ -196,7 +198,7 @@ final class DeadCode
     }
 
     /**
-     * @param  array<string, list<array<string, mixed>>>  $scanned
+     * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @param  list<string>  $testFiles
      * @param  list<string>  $files
      * @param  list<string>  $rootFiles
@@ -359,7 +361,7 @@ final class DeadCode
         $hook = $isModelHook ? Model::class : ShouldBroadcast::class;
 
         foreach ($users as $user) {
-            if ($user !== $trait && Reflector::matchesType($user, $hook) && Reflector::of($user)->uses($trait)) {
+            if ($user !== $trait && Reflector::extendsType($user, $hook) && Reflector::of($user)->uses($trait)) {
                 return true;
             }
         }
@@ -544,7 +546,7 @@ final class DeadCode
     }
 
     /**
-     * @param  array<string, list<array<string, mixed>>>  $scanned
+     * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @param  list<string>  $paths
      * @param  array<string, array<string, true>>  $references
      * @return array<string, string>
@@ -567,7 +569,7 @@ final class DeadCode
     }
 
     /**
-     * @param  array<string, list<array<string, mixed>>>  $scanned
+     * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @param  list<string>  $paths
      * @return array<string, string>
      */
@@ -599,7 +601,7 @@ final class DeadCode
     }
 
     /**
-     * @param  array<string, list<array<string, mixed>>>  $scanned
+     * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @param  list<string>  $paths
      * @param  array<string, array<string, true>>  $references
      * @return array<string, string>
@@ -647,7 +649,7 @@ final class DeadCode
     }
 
     /**
-     * @param  array<string, list<array<string, mixed>>>  $scanned
+     * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @return list<string>
      */
     private static function deadFrontendFiles(string $root, array $scanned): array

@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Inertia\ResponseFactory;
 
 /**
  * Inertia's middleware for the journal's pages: the root view, and the app context every signed-in page shares.
@@ -19,7 +20,11 @@ final class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
-    public function __construct(private readonly Guard $guard, private readonly DomainRegistry $domains) {}
+    public function __construct(
+        private readonly Guard $guard,
+        private readonly DomainRegistry $domains,
+        private readonly ResponseFactory $inertia,
+    ) {}
 
     /**
      * The props every page receives: the signed-in user's app context and what the domains share.
@@ -34,12 +39,11 @@ final class HandleInertiaRequests extends Middleware
             return $shared;
         }
 
-        $context = AppContextData::from([]);
+        $this->inertia->share(AppContextData::from([]));
         $domainProps = $this->domainProps();
 
         return [
             ...$shared,
-            $context,
             ...$domainProps,
         ];
     }

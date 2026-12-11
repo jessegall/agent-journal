@@ -191,7 +191,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
             {
                 $facts = ArchitectureTester::findingsOf(TableModelValidator::class);
 
-                return array_values(array_column(array_filter($facts, fn (array $fact) => $fact['kind'] === $kind), 'value'));
+                return array_column(array_filter($facts, fn (array $fact) => $fact['kind'] === $kind), 'value');
             }
 
             /**
@@ -202,6 +202,8 @@ final readonly class TableModelValidator extends ArchitectureValidator
                 $models = [];
 
                 foreach ($this->valuesOf('model') as $class) {
+                    $isModel = Reflector::extendsType($class, Model::class);
+                    $this->assertTrue($isModel, "{$class} is no model");
                     $models[new $class()->getTable()] = $class;
                 }
 

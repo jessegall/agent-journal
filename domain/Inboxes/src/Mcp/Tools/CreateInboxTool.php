@@ -36,7 +36,7 @@ final class CreateInboxTool extends CommandTool
     {
         $data = CreateInboxData::validateAndCreate(['label' => $request->string('label')->toString()]);
 
-        $memberIds = $request->array('members');
+        $memberIds = array_values($request->array('members'));
 
         return new CreateInboxCommand($actor->getKey(), $data, $memberIds);
     }

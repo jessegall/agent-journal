@@ -174,7 +174,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     {
         foreach ($listeners as $event => $eventListeners) {
             foreach ($eventListeners as $listener) {
-                $events->listen($event, new RequestContainerListener($listener));
+                $events->listen($event, RequestContainerListener::for($listener));
             }
         }
     }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
@@ -56,11 +59,11 @@ final readonly class AgentColumnValidator extends ArchitectureValidator
         $faults = [];
         $calls = NodeIndex::findInstanceOf($file->statements, StaticCall::class);
 
-        foreach (array_filter($calls, self::changesTable(...)) as $call) {
-            $table = $call->args[0]->value->value;
-
-            foreach (self::columnsOf($call->args[1]->value) as $column) {
-                $faults["{$table}.{$column}"] = $call->getStartLine()."\t{$table}.{$column}";
+        foreach ($calls as $call) {
+            foreach (self::tableChangeOf($call) as [$table, $change]) {
+                foreach (self::columnsOf($change) as $column) {
+                    $faults["{$table}.{$column}"] = $call->getStartLine()."\t{$table}.{$column}";
+                }
             }
         }
 
@@ -72,22 +75,25 @@ final readonly class AgentColumnValidator extends ArchitectureValidator
         return 'A table names an agent or a session; name an actor (actor_type, actor_id) or use a frame on the stack.';
     }
 
-    private static function changesTable(StaticCall $call): bool
+    /**
+     * The table a Schema call creates or changes and the closure that does it; none for any other call.
+     *
+     * @return Option<array{string, Closure}>
+     */
+    private static function tableChangeOf(StaticCall $call): Option
     {
         $isSchema = $call->class instanceof Name && $call->class->getLast() === 'Schema';
         $isChange = $call->name instanceof Identifier && in_array($call->name->toString(), ['create', 'table'], true);
+        $table = $call->args[0] ?? null;
+        $change = $call->args[1] ?? null;
 
-        return $isSchema && $isChange && self::isTableAndClosure($call->args);
-    }
+        if (! $isSchema || ! $isChange || ! $table instanceof Arg || ! $change instanceof Arg) {
+            return None::create();
+        }
 
-    /**
-     * @param  array<array-key, mixed>  $args
-     */
-    private static function isTableAndClosure(array $args): bool
-    {
-        $isNamed = isset($args[0], $args[1]) && $args[0] instanceof Arg && $args[1] instanceof Arg;
+        $isNamed = $table->value instanceof String_ && $change->value instanceof Closure;
 
-        return $isNamed && $args[0]->value instanceof String_ && $args[1]->value instanceof Closure;
+        return $isNamed ? new Some([$table->value->value, $change->value]) : None::create();
     }
 
     /**

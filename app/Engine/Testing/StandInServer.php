@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
+use App\Engine\Testing\Exceptions\StandInServerUnavailable;
 use Symfony\Component\Process\Process;
 
 /**
@@ -57,6 +58,11 @@ final readonly class StandInServer
     private static function freePort(): int
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
+
+        if ($socket === false) {
+            throw StandInServerUnavailable::noFreePort();
+        }
+
         $name = (string) stream_socket_get_name($socket, false);
         fclose($socket);
 

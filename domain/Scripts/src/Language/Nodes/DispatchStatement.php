@@ -18,7 +18,6 @@ use Throwable;
 final readonly class DispatchStatement implements Statement
 {
     /**
-     * @param  class-string  $command
      * @param  array<string, Operand>  $arguments
      */
     public function __construct(public string $command, public array $arguments) {}
@@ -31,15 +30,22 @@ final readonly class DispatchStatement implements Statement
         $values = array_map(static fn (Operand $operand): mixed => $operand->valueIn($run->objects), $this->arguments);
 
         try {
+            $this->assertRunnable();
+
             yield $run->commandOf($this->command, $values);
         } catch (Throwable $failure) {
             yield new ContextLine("The script could not dispatch {$this->command}: {$failure->getMessage()}");
         }
     }
 
+    /**
+     * Refuses a command name that is no command.
+     *
+     * @phpstan-assert class-string<Command> $this->command
+     */
     public function assertRunnable(): void
     {
-        if (! Reflector::isTypeAssignableTo($this->command, Command::class)) {
+        if (! Reflector::extendsType($this->command, Command::class)) {
             throw ScriptSyntaxError::at(0, "No command {$this->command} exists.");
         }
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelSections;
 
-use App\Deprecated\Support\Concerns\InsertsRecordSets;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -12,8 +11,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class BatchNamedCreate extends Model
 {
-    use InsertsRecordSets;
-
     // ----------[ Constructors ]----------
 
     /**

@@ -291,6 +291,12 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
         return 1 - end($previous) / $longest;
     }
 
+    /**
+     * The share of the facts of both lists that both hold.
+     *
+     * @param  list<string>  $first
+     * @param  list<string>  $second
+     */
     private static function jaccard(array $first, array $second): float
     {
         $first = array_values(array_unique($first));
@@ -363,7 +369,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
                     ...DomainFileReader::foldersMatching(base_path('domain/*/tests/Unit')),
                 ];
 
-                return array_values(array_map(static fn (string $folder) => substr($folder, strlen(base_path()) + 1), $folders));
+                return array_map(static fn (string $folder) => substr($folder, strlen(base_path()) + 1), $folders);
             }
 
             /**

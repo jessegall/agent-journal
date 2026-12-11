@@ -6,6 +6,7 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\Contracts\AnyEventReceiver;
 
 /**
  * Walks an actor's states from the top for one hook or event. Each frame's state answers first, then its behaviours in
@@ -13,11 +14,6 @@ use App\Engine\Reflection\Reflector;
  */
 final readonly class StackWalk
 {
-    /**
-     * The method every receiver is called with for an event.
-     */
-    public const string ANY_EVENT = 'onEvent';
-
     /**
      * Passes the input to the states from the top down until one answers.
      *
@@ -80,8 +76,10 @@ final readonly class StackWalk
             return;
         }
 
-        if ($this->isMessageForAnyEvent($input, $reflector)) {
-            $this->gather($result, $receiver, $receiver->{self::ANY_EVENT}($input));
+        $isEventForAnyReceiver = $input instanceof BusMessage && $receiver instanceof AnyEventReceiver;
+
+        if ($isEventForAnyReceiver) {
+            $this->gather($result, $receiver, $receiver->onEvent($input));
         }
     }
 
@@ -95,17 +93,5 @@ final readonly class StackWalk
         foreach ($yields as $yielded) {
             $result->take($receiver, $yielded);
         }
-    }
-
-    /**
-     * Whether the input is a bus message and the receiver answers any event.
-     *
-     * @param  Reflector<object>  $reflector
-     *
-     * @phpstan-assert-if-true =BusMessage $input
-     */
-    private function isMessageForAnyEvent(object $input, Reflector $reflector): bool
-    {
-        return $input instanceof BusMessage && $reflector->hasPublicInstanceMethod(self::ANY_EVENT);
     }
 }

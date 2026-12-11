@@ -13,13 +13,19 @@ use Domain\Tasks\TasksStore;
  */
 final class TaskRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'task';
-
     /**
      * The task the address names; not found when it does not exist.
      */
     public function record(): Task
     {
         return $this->store(TasksStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the task's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'task';
     }
 }

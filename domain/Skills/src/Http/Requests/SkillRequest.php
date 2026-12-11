@@ -13,13 +13,19 @@ use Domain\Skills\SkillsStore;
  */
 final class SkillRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'skill';
-
     /**
      * The skill the address names; not found when it does not exist.
      */
     public function record(): Skill
     {
         return $this->store(SkillsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the skill's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'skill';
     }
 }

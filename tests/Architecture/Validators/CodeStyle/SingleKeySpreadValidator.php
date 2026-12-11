@@ -133,7 +133,7 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
 
         $item = $value->items[0];
 
-        if (! $item instanceof ArrayItem || $item->unpack || ! $item->key instanceof String_) {
+        if ($item->unpack || ! $item->key instanceof String_) {
             return null;
         }
 
@@ -146,8 +146,8 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
     private static function keyFilledInto(ClassMethod $method, Variable $local): string|null
     {
         $keys = [];
-        $writes = NodeIndex::find($method->stmts ?? [], fn (Node $node) => $node instanceof Assign
-            && self::namesLocal($node->var, $local));
+        $assigns = NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class);
+        $writes = array_filter($assigns, fn (Assign $assign) => self::namesLocal($assign->var, $local));
 
         foreach ($writes as $write) {
             if ($write->var instanceof Variable) {
@@ -158,7 +158,7 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
                 continue;
             }
 
-            if (! $write->var->dim instanceof String_) {
+            if (! $write->var instanceof ArrayDimFetch || ! $write->var->dim instanceof String_) {
                 return null;
             }
 
@@ -230,7 +230,9 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
 
         $spreads = [];
 
-        foreach (NodeIndex::find($class->stmts, fn (Node $node) => $node instanceof ArrayItem && $node->unpack) as $spread) {
+        $items = NodeIndex::findInstanceOf($class->stmts, ArrayItem::class);
+
+        foreach (array_filter($items, fn (ArrayItem $item) => $item->unpack) as $spread) {
             $called = self::calledMethodOnSelf($spread->value);
 
             if ($called !== null) {

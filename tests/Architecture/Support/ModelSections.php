@@ -196,12 +196,12 @@ final class ModelSections
         $callers = [];
 
         foreach ($class->getMethods() as $caller) {
-            $calls = new NodeFinder()->find($caller->stmts ?? [], fn (Node $node) => $node instanceof StaticCall
-                && $node->class instanceof Name && in_array($node->class->toLowerString(), ['self', 'static'], true)
-                && $node->name instanceof Identifier);
+            foreach (new NodeFinder()->findInstanceOf($caller->stmts ?? [], StaticCall::class) as $call) {
+                $isOwn = $call->class instanceof Name && in_array($call->class->toLowerString(), ['self', 'static'], true);
 
-            foreach ($calls as $call) {
-                $callers[$call->name->toString()][] = $caller->name->toString();
+                if ($isOwn && $call->name instanceof Identifier) {
+                    $callers[$call->name->toString()][] = $caller->name->toString();
+                }
             }
         }
 
@@ -244,6 +244,19 @@ final class ModelSections
     }
 
     /**
+     * The arguments of the assert a statement calls; none when it calls none.
+     *
+     * @return array<Node\Arg>
+     */
+    private static function assertedArgumentsOf(Node\Stmt $statement): array
+    {
+        $call = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
+        $isCall = $call instanceof MethodCall || $call instanceof StaticCall;
+
+        return $isCall && self::isModelAssertion($statement) ? $call->getArgs() : [];
+    }
+
+    /**
      * The read a statement binds, as the name of its variable, when it reads one row that may be missing: ->first() or
      * ->find(...); null for any other statement.
      */
@@ -266,8 +279,8 @@ final class ModelSections
      */
     private static function judgesAbsence(Node\Stmt $statement, string $variable): bool
     {
-        $handed = self::isModelAssertion($statement) && array_any(
-            $statement->expr->getArgs(),
+        $handed = array_any(
+            self::assertedArgumentsOf($statement),
             fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\Variable && $argument->value->name === $variable,
         );
         $throws = $statement instanceof Node\Stmt\If_
@@ -300,7 +313,7 @@ final class ModelSections
                 $inner = $parameter->type instanceof NullableType ? [$parameter->type->type] : $types;
                 $takesModel = array_any($inner, fn ($type) => $type instanceof Name);
 
-                if ($isNullable && $takesModel && $parameter->var instanceof Node\Expr\Variable) {
+                if ($isNullable && $takesModel && $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
                     $faults[] = "{$method->getStartLine()}\tassert {$name} takes the nullable \${$parameter->var->name}: an assert guards a"
                         .' precondition, so read the row with firstOr or findOr instead';
                 }
@@ -319,8 +332,8 @@ final class ModelSections
                 }
 
                 // An assert of what a call returned checks that call, not a precondition.
-                $validatesACall = self::isModelAssertion($statement) && array_any(
-                    $statement->expr->getArgs(),
+                $validatesACall = array_any(
+                    self::assertedArgumentsOf($statement),
                     fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\CallLike,
                 );
 

@@ -92,7 +92,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
             ...self::unimportedPageFindings(array_keys($imports), $importers, $roots),
         ];
 
-        return array_values($findings);
+        return $findings;
     }
 
     public function message(): string

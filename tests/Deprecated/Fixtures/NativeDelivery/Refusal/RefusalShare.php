@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeDelivery\Refusal;
 
-use App\Deprecated\Bus\Contracts\CommandRefusal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 final readonly class RefusalShare
 {
-    private const string CODE_ALIAS = CommandRefusal::CODE_FLASH_KEY;
+    private const string CODE_ALIAS = 'refusal_code';
 
     public function share(Request $request): mixed
     {
-        return $request->session()->get(CommandRefusal::CODE_FLASH_KEY);
+        return $request->session()->get('refusal_code');
     }
 
     public function respond(RedirectResponse $redirect): RedirectResponse

@@ -22,10 +22,10 @@ final readonly class StateListeners
      */
     public function listenOn(Dispatcher $events): void
     {
-        $events->listen(BusMessage::class, new RequestContainerListener(NotifyStates::class));
+        $events->listen(BusMessage::class, RequestContainerListener::for(NotifyStates::class));
 
         foreach ($this->types->actorTypes() as $actorType) {
-            $events->listen("eloquent.created: {$actorType}", new RequestContainerListener(PushRootStates::class));
+            $events->listen("eloquent.created: {$actorType}", RequestContainerListener::for(PushRootStates::class));
         }
     }
 }

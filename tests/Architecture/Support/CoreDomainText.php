@@ -23,7 +23,6 @@ final class CoreDomainText
      * The files that install the domains, which may name them.
      */
     private const array COMPOSITION = [
-        'bootstrap/domains.php',
         'config/journal.php',
         'bootstrap/providers.php',
         'bootstrap/app.php',
