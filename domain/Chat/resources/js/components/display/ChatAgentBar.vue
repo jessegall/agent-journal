@@ -25,8 +25,6 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
                 :menu-label="bar.menuLabel"
                 :open-agent-label="bar.openAgentLabel"
                 :activity-label="bar.activityLabel"
-                :model-label="bar.modelLabel"
-                :effort-label="bar.effortLabel"
                 @activity="emit('activity')"
             />
         </template>

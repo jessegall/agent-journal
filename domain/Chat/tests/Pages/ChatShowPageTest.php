@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -12,6 +13,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsStore;
+use Domain\Agents\AgentsStore;
+use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\ChatStore;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -47,6 +51,23 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.2.text', 'Done')
             ->where('agentBar.isWorking', true)
             ->has('agentBar.doing'));
+    }
+
+    public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $participant = $actors->findOrFail($actors->create($actor)->id);
+        $this->domain(AgentsStore::class)->create($actor, $participant, new CreateAgentData('Ada'));
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor, $participant]);
+        $modelCount = count(AccountProvider::Claude->models());
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('agentBar.agent.settings', 2)
+            ->has('agentBar.agent.settings.0.choices', $modelCount)
+            ->where('agentBar.agent.settings.0.choices.1.label', 'haiku')
+            ->where('agentBar.agent.settings.0.choices.1.isCurrent', true)
+            ->where('agentBar.agent.settings.1.choices.0.isCurrent', false));
     }
 
     public function test_the_tabs_show_every_chat_of_the_viewer_the_newest_first(): void

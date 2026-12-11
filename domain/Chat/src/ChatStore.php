@@ -25,8 +25,8 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
+use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatAuthorData;
-use Domain\Chat\Data\ChatChoiceData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -119,8 +119,6 @@ final readonly class ChatStore
             self::MENU_LABEL,
             self::OPEN_AGENT_LABEL,
             self::ACTIVITY_LABEL,
-            self::MODEL_LABEL,
-            self::EFFORT_LABEL,
         );
     }
 
@@ -536,32 +534,27 @@ final readonly class ChatStore
         $href = route('agents.show', $agent->id);
 
         $provider = AccountProvider::ofAgentDriver($agent->driver);
-        $models = $provider->map(self::modelsOf(...))->getOrElse([]);
-        $efforts = $provider->map(self::effortsOf(...))->getOrElse([]);
-        $modelChoices = array_map(static fn (string $model): ChatChoiceData => ChatChoiceData::ofAgentSetting($agent->id, 'model', $model, $agent->model), $models);
+        $settings = $provider
+            ->map(fn (AccountProvider $known): array => $this->settingsOf($agent, $known))
+            ->getOrElse([]);
+
+        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model}", $href, $settings);
+    }
+
+    /**
+     * The settings of the agent its menu offers: the provider's models and efforts, each marked where it is the agent's.
+     *
+     * @return list<ChatAgentSettingData>
+     */
+    private function settingsOf(Agent $agent, AccountProvider $provider): array
+    {
         $currentEffort = $agent->effort->getOrElse('');
-        $effortChoices = array_map(static fn (string $effort): ChatChoiceData => ChatChoiceData::ofAgentSetting($agent->id, 'effort', $effort, $currentEffort), $efforts);
+        $models = $provider->models();
+        $efforts = $provider->efforts();
 
-        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model}", $href, $modelChoices, $effortChoices);
-    }
-
-    /**
-     * The models a provider's agents run on.
-     *
-     * @return list<string>
-     */
-    private static function modelsOf(AccountProvider $provider): array
-    {
-        return $provider->models();
-    }
-
-    /**
-     * The efforts a provider's agents run with.
-     *
-     * @return list<string>
-     */
-    private static function effortsOf(AccountProvider $provider): array
-    {
-        return $provider->efforts();
+        return [
+            ChatAgentSettingData::ofValues(self::MODEL_LABEL, $agent->id, 'model', $models, $agent->model),
+            ChatAgentSettingData::ofValues(self::EFFORT_LABEL, $agent->id, 'effort', $efforts, $currentEffort),
+        ];
     }
 }

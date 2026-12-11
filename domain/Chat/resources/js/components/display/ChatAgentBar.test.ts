@@ -17,14 +17,16 @@ const bar = {
         mark: { label: "Claude", markUrl: "/claude.svg", hasOwnColours: true },
         line: "Claude · sonnet",
         href: "/agents/a1",
-        models: [{ label: "sonnet", url: "/actions/UpdateAgentCommand/a1?model=sonnet", isCurrent: true }],
-        efforts: [],
+        settings: [
+            {
+                title: "Model",
+                choices: [{ label: "sonnet", url: "/actions/UpdateAgentCommand/a1?model=sonnet", isCurrent: true }],
+            },
+        ],
     },
     menuLabel: "Agent menu",
     openAgentLabel: "Open the agent",
     activityLabel: "Recent activity",
-    modelLabel: "Model",
-    effortLabel: "Effort",
 };
 
 it("shows what the agent is doing and opens its menu with its page and recent activity", async () => {
@@ -35,7 +37,7 @@ it("shows what the agent is doing and opens its menu with its page and recent ac
     await view.get("[data-agent-menu-trigger]").trigger("click");
     expect(document.querySelector("[data-agent-menu] a")?.getAttribute("href")).toBe("/agents/a1");
 
-    expect(document.querySelector("[data-agent-models]")?.textContent).toContain("sonnet");
+    expect(document.querySelector("[data-agent-setting='model']")?.textContent).toContain("sonnet");
 
     (document.querySelector("[data-agent-activity]") as HTMLButtonElement).click();
     expect(view.emitted("activity")).toHaveLength(1);

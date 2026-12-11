@@ -27,7 +27,5 @@ final class ChatAgentBarData extends Data
         public readonly string $menuLabel,
         public readonly string $openAgentLabel,
         public readonly string $activityLabel,
-        public readonly string $modelLabel,
-        public readonly string $effortLabel,
     ) {}
 }

@@ -11,23 +11,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The agent of a chat as its menu shows it: its name, its driver's mark, its driver and model, its page, and the
- * models and efforts it can run on, each a choice.
+ * settings it can change, such as its model and effort.
  */
 #[TypeScript]
 final class ChatAgentData extends Data
 {
     /**
-     * @param  list<ChatChoiceData>  $models
-     * @param  list<ChatChoiceData>  $efforts
+     * @param  list<ChatAgentSettingData>  $settings
      */
     public function __construct(
         public readonly string $name,
         public readonly DriverMarkData $mark,
         public readonly string $line,
         public readonly string $href,
-        #[DataCollectionOf(ChatChoiceData::class)]
-        public readonly array $models,
-        #[DataCollectionOf(ChatChoiceData::class)]
-        public readonly array $efforts,
+        #[DataCollectionOf(ChatAgentSettingData::class)]
+        public readonly array $settings,
     ) {}
 }

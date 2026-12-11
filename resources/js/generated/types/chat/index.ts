@@ -14,16 +14,17 @@ readonly agent: ChatAgentData | null,
 readonly menuLabel: string,
 readonly openAgentLabel: string,
 readonly activityLabel: string,
-readonly modelLabel: string,
-readonly effortLabel: string,
 };
 export type ChatAgentData = {
 readonly name: string,
 readonly mark: DriverMarkData,
 readonly line: string,
 readonly href: string,
-readonly models: ChatChoiceData[],
-readonly efforts: ChatChoiceData[],
+readonly settings: ChatAgentSettingData[],
+};
+export type ChatAgentSettingData = {
+readonly title: string,
+readonly choices: ChatChoiceData[],
 };
 export type ChatAuthorData = {
 readonly name: string,
