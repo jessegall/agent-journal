@@ -105,18 +105,17 @@ final class DriverRun extends RootModel
     public function listen(HookCall $call): void
     {
         $this->touch();
+
         $this->createHookCall($this->nextHookCallNumber(), $call);
 
-        $called = new HookCalled(
+        $this->raise(new HookCalled(
             $this->id,
             $this->actor_id,
             $this->subject,
             $call->event,
             $call->toolName,
             $call->shellCall,
-        );
-
-        $this->raise($called);
+        ));
     }
 
     /**
