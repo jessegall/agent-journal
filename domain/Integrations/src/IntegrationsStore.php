@@ -103,7 +103,6 @@ final readonly class IntegrationsStore
         UpdateIntegrationAccountData $data,
     ): IntegrationAccountResource {
         return $this->commands->dispatch(new UpdateIntegrationAccountCommand(
-            $actor->getKey(),
             $accountId,
             $data,
         ));
@@ -114,7 +113,7 @@ final readonly class IntegrationsStore
      */
     public function delete(Actor $actor, string $accountId): void
     {
-        $this->commands->dispatch(new DeleteIntegrationAccountCommand($actor->getKey(), $accountId));
+        $this->commands->dispatch(new DeleteIntegrationAccountCommand($accountId));
     }
 
     /**
@@ -156,7 +155,6 @@ final readonly class IntegrationsStore
         UpdateRepositoryImportData $data,
     ): RepositoryImportResource {
         return $this->commands->dispatch(new UpdateRepositoryImportCommand(
-            $actor->getKey(),
             $importId,
             $data,
             None::create(),

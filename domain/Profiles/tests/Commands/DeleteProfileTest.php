@@ -20,7 +20,7 @@ final class DeleteProfileTest extends EngineTestCase
         $profile = $this->profile();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteProfileCommand($this->actor()->getKey(), $profile->id));
+        $this->dispatch(new DeleteProfileCommand($profile->id));
 
         $this->assertDatabaseCount('profiles', 0);
         $this->assertRaised(ProfileDeleted::class);

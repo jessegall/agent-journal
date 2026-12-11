@@ -38,6 +38,6 @@ final class CreateInboxTool extends CommandTool
 
         $memberIds = array_values($request->array('members'));
 
-        return new CreateInboxCommand($actor->getKey(), $data, $memberIds);
+        return new CreateInboxCommand($data, $memberIds);
     }
 }

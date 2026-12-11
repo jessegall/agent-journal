@@ -42,6 +42,6 @@ final class CreateAgentTool extends CommandTool
 
         $accountId = $request->string('account')->toString();
 
-        return new CreateAgentCommand($actor->getKey(), $participantId, $accountId, $data, None::create());
+        return new CreateAgentCommand($participantId, $accountId, $data, None::create());
     }
 }

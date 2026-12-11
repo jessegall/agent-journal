@@ -59,7 +59,10 @@ final class HandleInertiaRequests extends Middleware
 
         foreach ($this->domains->domains() as $domain) {
             if ($domain instanceof SharedPropsProvider) {
-                $props = [...$props, ...$domain->sharedProps()];
+                $props = [
+                    ...$props,
+                    ...$domain->sharedProps(),
+                ];
             }
         }
 

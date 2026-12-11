@@ -32,6 +32,6 @@ final class ResetSettingTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new ResetSettingCommand($actor->getKey(), $request->string('key')->toString());
+        return new ResetSettingCommand($request->string('key')->toString());
     }
 }

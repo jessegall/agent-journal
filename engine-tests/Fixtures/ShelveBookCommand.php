@@ -14,8 +14,6 @@ use App\Engine\Bus\Command;
 final readonly class ShelveBookCommand extends Command
 {
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         #[Target(Shelf::class)]
         public string $shelfId,
         public string $title,

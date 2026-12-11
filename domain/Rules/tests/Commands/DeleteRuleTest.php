@@ -20,7 +20,7 @@ final class DeleteRuleTest extends EngineTestCase
         $rule = $this->rule();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteRuleCommand($this->actor()->getKey(), $rule->id));
+        $this->dispatch(new DeleteRuleCommand($rule->id));
 
         $this->assertDatabaseCount('rules', 0);
         $this->assertRaised(RuleDeleted::class);

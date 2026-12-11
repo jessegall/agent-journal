@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see app/Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
 * @route '/accounts/logins'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see app/Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
 * @route '/accounts/logins'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see app/Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
 * @route '/accounts/logins'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see app/Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
 * @route '/accounts/logins'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see app/Http/Controllers/Accounts/StartAccountLoginController.php:28
+* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
 * @route '/accounts/logins'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 export const code = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ code.definition = {
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 code.url = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ code.url = (args: { login: string | number } | [login: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 code.post = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +109,7 @@ code.post = (args: { login: string | number } | [login: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 const codeForm = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -119,7 +119,7 @@ const codeForm = (args: { login: string | number } | [login: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see app/Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
+* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
 * @route '/accounts/logins/{login}/code'
 */
 codeForm.post = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

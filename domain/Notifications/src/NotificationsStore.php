@@ -91,7 +91,6 @@ final readonly class NotificationsStore
     public function update(Actor $actor, string $notificationId, UpdateNotificationData $data): NotificationResource
     {
         return $this->commands->dispatch(new UpdateNotificationCommand(
-            $actor->getKey(),
             $notificationId,
             $data,
         ));
@@ -102,7 +101,7 @@ final readonly class NotificationsStore
      */
     public function delete(Actor $actor, string $notificationId): void
     {
-        $this->commands->dispatch(new DeleteNotificationCommand($actor->getKey(), $notificationId));
+        $this->commands->dispatch(new DeleteNotificationCommand($notificationId));
     }
 
     /**

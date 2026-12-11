@@ -32,6 +32,6 @@ final class DeleteProfileTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteProfileCommand($actor->getKey(), $request->string('profile')->toString());
+        return new DeleteProfileCommand($request->string('profile')->toString());
     }
 }

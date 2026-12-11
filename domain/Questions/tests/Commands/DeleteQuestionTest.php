@@ -20,7 +20,7 @@ final class DeleteQuestionTest extends EngineTestCase
         $question = $this->question();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteQuestionCommand($this->actor()->getKey(), $question->id));
+        $this->dispatch(new DeleteQuestionCommand($question->id));
 
         $this->assertDatabaseCount('questions', 0);
         $this->assertRaised(QuestionDeleted::class);

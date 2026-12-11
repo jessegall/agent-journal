@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
-use Tests\Support\ScanCache\ParsedFile;
 /**
  * One architecture rule's look at one file: what it finds there depends only on that file, so the finding can be kept
  * for as long as the file and the rule stay the same.

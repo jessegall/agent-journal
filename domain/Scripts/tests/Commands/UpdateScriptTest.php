@@ -25,7 +25,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->recordEvents();
         $data = new UpdateScriptData(name: self::SAMPLE_CAREFUL_REVIEW);
 
-        $updated = $this->dispatch(new UpdateScriptCommand($this->actor()->getKey(), $script->id, $data));
+        $updated = $this->dispatch(new UpdateScriptCommand($script->id, $data));
 
         $this->assertSame(self::SAMPLE_CAREFUL_REVIEW, $updated->name);
         $this->assertSame($script->source, $updated->source);
@@ -36,7 +36,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $data = new UpdateScriptData(source: "ON Nowhere\nEND\n");
-        $command = new UpdateScriptCommand($this->actor()->getKey(), $script->id, $data);
+        $command = new UpdateScriptCommand($script->id, $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
     }

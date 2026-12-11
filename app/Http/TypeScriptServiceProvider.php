@@ -40,7 +40,10 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
      */
     protected function configure(TypeScriptTransformerConfigFactory $config): void
     {
-        $sources = [...$this->appSources(), ...$this->domainSources()];
+        $sources = [
+            ...$this->appSources(),
+            ...$this->domainSources(),
+        ];
 
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension())

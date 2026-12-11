@@ -130,6 +130,10 @@ final readonly class ScopeStubWriter
             return 'mixed';
         }
 
-        return $type->isBuiltin() ? $type->name() : '\\'.$type->className();
+        if ($type->isBuiltin()) {
+            return $type->name();
+        }
+
+        return '\\'.$type->className();
     }
 }

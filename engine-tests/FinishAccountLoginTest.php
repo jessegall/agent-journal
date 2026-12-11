@@ -22,12 +22,12 @@ final class FinishAccountLoginTest extends EngineTestCase
     {
         $login = $this->startedLogin(AccountProvider::Codex);
 
-        $this->dispatch(new FinishAccountLoginCommand($login->actor_id, $login->id, false, 'Cancelled.'));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Cancelled.'));
 
         $login->refresh();
         $this->assertSame([AccountLoginStatus::Failed, 'Cancelled.'], [$login->status, $login->failure->get()]);
         $this->expectException(AccountRefused::class);
-        $this->dispatch(new FinishAccountLoginCommand($login->actor_id, $login->id, false, 'Again.'));
+        $this->dispatch(new FinishAccountLoginCommand($login->id, false, 'Again.'));
     }
 
     /**

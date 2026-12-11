@@ -32,6 +32,6 @@ final class DeleteReminderTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteReminderCommand($actor->getKey(), $request->string('reminder')->toString());
+        return new DeleteReminderCommand($request->string('reminder')->toString());
     }
 }

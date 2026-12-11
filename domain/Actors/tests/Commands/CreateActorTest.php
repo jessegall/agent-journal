@@ -16,7 +16,7 @@ final class CreateActorTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $actor = $this->dispatch(new CreateActorCommand($this->actor()->getKey()));
+        $actor = $this->dispatch(new CreateActorCommand());
 
         $this->assertDatabaseHas('actors', ['id' => $actor->id]);
         $this->assertRaised(ActorCreated::class, fn (ActorCreated $event) => $event->actorId === $actor->id);

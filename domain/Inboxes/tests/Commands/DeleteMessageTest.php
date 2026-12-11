@@ -24,7 +24,7 @@ final class DeleteMessageTest extends EngineTestCase
         $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Gone soon'));
         $this->recordEvents();
 
-        $this->dispatch(new DeleteMessageCommand($writer->getKey(), $inbox->id, $message->id));
+        $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
 
         $this->assertDatabaseMissing('messages', ['id' => $message->id]);
         $this->assertRaised(MessageDeleted::class);

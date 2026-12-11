@@ -18,9 +18,9 @@ use Domain\Questions\QuestionsDomain;
 use Domain\Reminders\RemindersDomain;
 use Domain\Rules\RulesDomain;
 use Domain\Scripts\ScriptsDomain;
-use Domain\Terminals\TerminalsDomain;
 use Domain\Skills\SkillsDomain;
 use Domain\Tasks\TasksDomain;
+use Domain\Terminals\TerminalsDomain;
 
 return [
 

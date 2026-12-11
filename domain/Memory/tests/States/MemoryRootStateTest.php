@@ -49,7 +49,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->remember($agent, 'First.', 5);
         $this->remember($agent, 'Second.', 4);
         $this->remember($agent, 'Third.', 3);
-        $this->dispatch(new UpdateSettingCommand($agent->getKey(), MemoryRootState::SESSION_START_MEMORY_LIMIT, 2));
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::SESSION_START_MEMORY_LIMIT, 2));
 
         $lines = $this->hook($agent, 'SessionStart')->context;
 

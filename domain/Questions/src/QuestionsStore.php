@@ -82,7 +82,6 @@ final readonly class QuestionsStore
     public function update(Actor $actor, string $questionId, UpdateQuestionData $data): QuestionResource
     {
         return $this->commands->dispatch(new UpdateQuestionCommand(
-            $actor->getKey(),
             $questionId,
             $data,
         ));
@@ -93,6 +92,6 @@ final readonly class QuestionsStore
      */
     public function delete(Actor $actor, string $questionId): void
     {
-        $this->commands->dispatch(new DeleteQuestionCommand($actor->getKey(), $questionId));
+        $this->commands->dispatch(new DeleteQuestionCommand($questionId));
     }
 }

@@ -34,8 +34,8 @@ final class NotificationBellPropsData extends Data implements ProvidesInertiaPro
     /**
      * @var list<ListPageItemData>
      */
-    #[DataResolver(RecentNotificationItemsDataResolver::class, invalidatedBy: [NotificationEvent::class])]
     #[DataCollectionOf(ListPageItemData::class)]
+    #[DataResolver(RecentNotificationItemsDataResolver::class, invalidatedBy: [NotificationEvent::class])]
     public LiveProp|array $recentNotificationItems;
 
     /**

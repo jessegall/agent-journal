@@ -20,7 +20,11 @@ final class FakeSecretStore implements SecretStore
     public function seal(string $secret, string $owner): string
     {
         $reference = 'k2-'.str_pad((string) (count($this->kept) + 1), 26, '0', STR_PAD_LEFT);
-        $this->kept[$reference] = ['secret' => $secret, 'owner' => $owner];
+
+        $this->kept[$reference] = [
+            'secret' => $secret,
+            'owner' => $owner,
+        ];
 
         return $reference;
     }

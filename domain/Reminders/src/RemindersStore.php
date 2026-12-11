@@ -69,7 +69,6 @@ final readonly class RemindersStore
     public function update(Actor $actor, string $reminderId, UpdateReminderData $data): ReminderResource
     {
         return $this->commands->dispatch(new UpdateReminderCommand(
-            $actor->getKey(),
             $reminderId,
             $data,
         ));
@@ -80,6 +79,6 @@ final readonly class RemindersStore
      */
     public function delete(Actor $actor, string $reminderId): void
     {
-        $this->commands->dispatch(new DeleteReminderCommand($actor->getKey(), $reminderId));
+        $this->commands->dispatch(new DeleteReminderCommand($reminderId));
     }
 }

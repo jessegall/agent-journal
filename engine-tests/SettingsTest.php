@@ -20,10 +20,10 @@ final class SettingsTest extends TestDomainTestCase
 
         $this->assertSame('Shelf', $settings->valueOf('shelves.label_prefix'));
 
-        $this->dispatch(new UpdateSettingCommand($actor, 'shelves.label_prefix', 'Rack'));
+        $this->dispatch(new UpdateSettingCommand('shelves.label_prefix', 'Rack'));
         $this->assertSame('Rack', $settings->valueOf('shelves.label_prefix'));
 
-        $this->dispatch(new ResetSettingCommand($actor, 'shelves.label_prefix'));
+        $this->dispatch(new ResetSettingCommand('shelves.label_prefix'));
         $this->assertSame('Shelf', $settings->valueOf('shelves.label_prefix'));
     }
 
@@ -31,7 +31,7 @@ final class SettingsTest extends TestDomainTestCase
     {
         $actor = $this->actor()->getKey();
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateSettingCommand($actor, 'nothing.here', 'x')), SettingRefused::class);
-        $this->assertThrows(fn () => $this->dispatch(new UpdateSettingCommand($actor, 'shelves.label_prefix', 3)), SettingRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateSettingCommand('nothing.here', 'x')), SettingRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateSettingCommand('shelves.label_prefix', 3)), SettingRefused::class);
     }
 }

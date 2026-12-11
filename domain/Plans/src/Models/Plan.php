@@ -182,11 +182,13 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     {
         $this->loadCount($this->taskProgressCounts());
         $phases = $this->phases()->inOrder()->with('phaseTasks.task')->get()->all();
+
         $reader = RecordReaderData::titled($this->title)
             ->withMeta("Plan {$this->number}")
             ->withState($this->status->label(), $this->status->tone())
             ->withField(self::READER_PROGRESS, $this->progressLine())
             ->withBody($this->brief);
+
         $reader = array_reduce($phases, self::withPhase(...), $reader);
         $actions = PlanStatusAction::offeredFor($this->status);
 

@@ -30,7 +30,7 @@ final readonly class FileChangesController
         }
 
         $data = RecordFileChangesData::from($request->json()->all());
-        $this->commands->dispatch(new RecordFileChangesCommand($run->get()->actor_id, $run->get()->id, $data));
+        $this->commands->dispatch(new RecordFileChangesCommand($run->get()->id, $data));
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }

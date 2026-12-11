@@ -42,8 +42,8 @@ final class AppContextData extends Data implements ProvidesInertiaProperties
      *
      * @var list<SearchResultData>
      */
-    #[DataResolver(SearchResultsResolver::class)]
     #[DataCollectionOf(SearchResultData::class)]
+    #[DataResolver(SearchResultsResolver::class)]
     public OptionalProp|array $searchResults;
 
     /**

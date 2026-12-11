@@ -37,6 +37,11 @@ final class StreamJsonRequest
             'content' => $prompt,
         ];
 
-        return ['type' => 'user', 'session_id' => '', 'parent_tool_use_id' => null, 'message' => $message];
+        return [
+            'type' => 'user',
+            'session_id' => '',
+            'parent_tool_use_id' => null,
+            'message' => $message,
+        ];
     }
 }

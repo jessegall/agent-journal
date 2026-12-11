@@ -30,8 +30,14 @@ enum DocumentAction: string
     public static function offeredFor(DocumentStatus $status): array
     {
         return match ($status) {
-            DocumentStatus::Open => [self::Edit, self::Settle],
-            DocumentStatus::Settled => [self::Edit, self::Reopen],
+            DocumentStatus::Open => [
+                self::Edit,
+                self::Settle,
+            ],
+            DocumentStatus::Settled => [
+                self::Edit,
+                self::Reopen,
+            ],
         };
     }
 

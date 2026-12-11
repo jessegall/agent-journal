@@ -7,7 +7,6 @@ namespace Tests\Support;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Tests\Support\HookDatabase;
 
 /**
  * Runs a test on the dedicated Postgres hook database through Laravel's DatabaseTransactions: it checks the database,

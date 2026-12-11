@@ -94,7 +94,6 @@ final readonly class TasksStore
     public function update(Actor $actor, string $taskId, UpdateTaskData $data): TaskResource
     {
         return $this->commands->dispatch(new UpdateTaskCommand(
-            $actor->getKey(),
             $taskId,
             $data,
         ));
@@ -105,7 +104,7 @@ final readonly class TasksStore
      */
     public function delete(Actor $actor, string $taskId): void
     {
-        $this->commands->dispatch(new DeleteTaskCommand($actor->getKey(), $taskId));
+        $this->commands->dispatch(new DeleteTaskCommand($taskId));
     }
 
     /**

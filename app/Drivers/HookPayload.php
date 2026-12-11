@@ -115,7 +115,10 @@ final readonly class HookPayload
         $lines = [];
 
         foreach ($this->line->entries(self::TOOL_RESPONSE, self::PATCH) as $hunk) {
-            $lines = [...$lines, ...$hunk->texts(self::PATCH_LINES)];
+            $lines = [
+                ...$lines,
+                ...$hunk->texts(self::PATCH_LINES),
+            ];
         }
 
         return $lines;

@@ -15,6 +15,6 @@ final readonly class NestHandler extends CommandHandler
 
     public function handle(NestCommand $command): void
     {
-        $this->commands->dispatch(new StockShelfCommand($command->actorId, 'Nested'));
+        $this->commands->dispatch(new StockShelfCommand('Nested'));
     }
 }

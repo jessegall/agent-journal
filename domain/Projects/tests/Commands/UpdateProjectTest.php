@@ -23,7 +23,7 @@ final class UpdateProjectTest extends EngineTestCase
         $project = $this->project();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProjectCommand($this->actor()->getKey(), $project->id, new UpdateProjectData(name: self::SAMPLE_AGENT_JOURNAL_6)));
+        $updated = $this->dispatch(new UpdateProjectCommand($project->id, new UpdateProjectData(name: self::SAMPLE_AGENT_JOURNAL_6)));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
         $this->assertRaised(ProjectUpdated::class);

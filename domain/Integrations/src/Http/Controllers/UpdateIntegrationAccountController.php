@@ -29,6 +29,7 @@ final readonly class UpdateIntegrationAccountController
         try {
             $account = $this->integrations->findWaitingOnCode($request->code())
                 ->getOrThrow(IntegrationAccountRefused::codeRefused());
+
             $actor = new KeyedActor($account->actor_id);
             $data = new UpdateIntegrationAccountData($request->code(), $request->token());
 

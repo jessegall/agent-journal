@@ -20,7 +20,7 @@ final class DeleteCommentTest extends EngineTestCase
         $comment = $this->comment();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteCommentCommand($this->actor()->getKey(), $comment->id));
+        $this->dispatch(new DeleteCommentCommand($comment->id));
 
         $this->assertDatabaseCount('comments', 0);
         $this->assertRaised(CommentDeleted::class);

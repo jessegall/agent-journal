@@ -180,6 +180,86 @@ RenderPageController50f73b146f88f0eae35ee1cb418e6246.form = RenderPageController
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+const RenderPageController577f898b9efe99e2813f63fd231bd8c7 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController577f898b9efe99e2813f63fd231bd8c7.url(options),
+    method: 'get',
+})
+
+RenderPageController577f898b9efe99e2813f63fd231bd8c7.definition = {
+    methods: ["get","head"],
+    url: '/accounts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+RenderPageController577f898b9efe99e2813f63fd231bd8c7.url = (options?: RouteQueryOptions) => {
+    return RenderPageController577f898b9efe99e2813f63fd231bd8c7.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+RenderPageController577f898b9efe99e2813f63fd231bd8c7.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController577f898b9efe99e2813f63fd231bd8c7.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+RenderPageController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController577f898b9efe99e2813f63fd231bd8c7.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+const RenderPageController577f898b9efe99e2813f63fd231bd8c7Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController577f898b9efe99e2813f63fd231bd8c7.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+RenderPageController577f898b9efe99e2813f63fd231bd8c7Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController577f898b9efe99e2813f63fd231bd8c7.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/accounts'
+*/
+RenderPageController577f898b9efe99e2813f63fd231bd8c7Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController577f898b9efe99e2813f63fd231bd8c7.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+RenderPageController577f898b9efe99e2813f63fd231bd8c7.form = RenderPageController577f898b9efe99e2813f63fd231bd8c7Form
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 const RenderPageController7b2eda49dbab55e777d154efbde5f8c5 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -435,6 +515,86 @@ RenderPageController0d958d3c255923e9dcb1e53539810c55Form.head = (options?: Route
 })
 
 RenderPageController0d958d3c255923e9dcb1e53539810c55.form = RenderPageController0d958d3c255923e9dcb1e53539810c55Form
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+const RenderPageController8beedc4f25f7b92745906ae8c70fa222 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController8beedc4f25f7b92745906ae8c70fa222.url(options),
+    method: 'get',
+})
+
+RenderPageController8beedc4f25f7b92745906ae8c70fa222.definition = {
+    methods: ["get","head"],
+    url: '/chats/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+RenderPageController8beedc4f25f7b92745906ae8c70fa222.url = (options?: RouteQueryOptions) => {
+    return RenderPageController8beedc4f25f7b92745906ae8c70fa222.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+RenderPageController8beedc4f25f7b92745906ae8c70fa222.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController8beedc4f25f7b92745906ae8c70fa222.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+RenderPageController8beedc4f25f7b92745906ae8c70fa222.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController8beedc4f25f7b92745906ae8c70fa222.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+const RenderPageController8beedc4f25f7b92745906ae8c70fa222Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController8beedc4f25f7b92745906ae8c70fa222.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+RenderPageController8beedc4f25f7b92745906ae8c70fa222Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController8beedc4f25f7b92745906ae8c70fa222.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/chats/new'
+*/
+RenderPageController8beedc4f25f7b92745906ae8c70fa222Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: RenderPageController8beedc4f25f7b92745906ae8c70fa222.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+RenderPageController8beedc4f25f7b92745906ae8c70fa222.form = RenderPageController8beedc4f25f7b92745906ae8c70fa222Form
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -3373,9 +3533,11 @@ RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.form = RenderPageController
 const RenderPageController = {
     '/agents': RenderPageController0d7e397564ddf1e4f5234d37d8bd0502,
     '/agents/{agent}': RenderPageController50f73b146f88f0eae35ee1cb418e6246,
+    '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
     '/inboxes': RenderPageController7b2eda49dbab55e777d154efbde5f8c5,
     '/inboxes/{inbox}': RenderPageController8a029ea37b546119e74bd8424e069293,
     '/chats': RenderPageController0d958d3c255923e9dcb1e53539810c55,
+    '/chats/new': RenderPageController8beedc4f25f7b92745906ae8c70fa222,
     '/chats/{inbox}': RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc,
     '/tasks': RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610,
     '/tasks/{task}': RenderPageControllera9210b42b2fb5ac9933186a51e3242ee,

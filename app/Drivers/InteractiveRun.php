@@ -122,6 +122,7 @@ abstract class InteractiveRun implements RunningDriver
     private function launchWith(string $prompt): TerminalConnection
     {
         $arguments = $this->argumentsFor($prompt);
+
         $program = new ProgramStartOptions(
             $this->program(),
             $arguments,

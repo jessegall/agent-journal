@@ -54,6 +54,7 @@ use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
 use Tools\Refactoring\PHP\Tools\ToolTestSections;
 use Tools\Refactoring\PHP\Tools\TrailingNulls;
 use Tools\Refactoring\PHP\Tools\UnreadLoads;
+use Tools\Refactoring\PHP\Tools\UnusedCommandProperties;
 
 /**
  * Every refactor tool, by the name it is run with, as the architecture validators are listed in ArchitectureTester.
@@ -76,6 +77,7 @@ final class RefactorTools
         'find-attribute' => FindAttribute::class,
         'inline-locals' => InlineLocals::class,
         'tested-fallbacks' => TestedFallbacks::class,
+        'unused-command-properties' => UnusedCommandProperties::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

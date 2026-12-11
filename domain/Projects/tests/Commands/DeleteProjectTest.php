@@ -20,7 +20,7 @@ final class DeleteProjectTest extends EngineTestCase
         $project = $this->project();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteProjectCommand($this->actor()->getKey(), $project->id));
+        $this->dispatch(new DeleteProjectCommand($project->id));
 
         $this->assertDatabaseCount('projects', 0);
         $this->assertRaised(ProjectDeleted::class);

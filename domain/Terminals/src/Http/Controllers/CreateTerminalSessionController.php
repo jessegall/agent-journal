@@ -26,6 +26,7 @@ final readonly class CreateTerminalSessionController
     {
         $ownerId = $request->owner()->getKey();
         $projectId = $request->project()->id;
+
         $command = new CreateTerminalSessionCommand(
             $ownerId,
             $projectId,

@@ -38,7 +38,12 @@ final readonly class RepositoryCloner
         $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
 
         $name = 'journal-git-clone-'.Str::lower((string) Str::ulid());
-        $environment = ['GITHUB_TOKEN' => $token, 'REPOSITORY' => $repository];
+
+        $environment = [
+            'GITHUB_TOKEN' => $token,
+            'REPOSITORY' => $repository,
+        ];
+
         $mounts = [new Mount($folder, self::CONTAINER_CLONE_FOLDER, false)];
         $start = new ContainerStart(self::CLONE_IMAGE, $name, [self::CLONE_SCRIPT_PATH], $environment, mounts: $mounts);
 

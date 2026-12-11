@@ -25,7 +25,7 @@ final class CreateChatControllerTest extends EngineTestCase
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $viewer = $this->actor();
         $account = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
-        $this->dispatch(new CreateAccountCommand($viewer->getKey(), self::ACCOUNT, $account));
+        $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $account));
 
         $response = $this->post('/chats', ['label' => self::LABEL, 'account' => self::ACCOUNT, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 

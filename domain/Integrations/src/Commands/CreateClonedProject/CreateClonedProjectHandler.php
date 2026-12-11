@@ -40,6 +40,6 @@ final readonly class CreateClonedProjectHandler extends CommandHandler
         $changes = new UpdateRepositoryImportData(RepositoryImportStatus::Cloned);
         $projectId = new Some($project->id);
 
-        yield new UpdateRepositoryImportCommand($command->actorId, $command->importId, $changes, $projectId);
+        yield new UpdateRepositoryImportCommand($command->importId, $changes, $projectId);
     }
 }

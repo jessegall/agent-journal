@@ -449,11 +449,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
                 $others = $folder === 'UniqueUnknown' ? [] : ["{$path}/Other/Radio.php"];
                 $tool = RenameNames::fromArguments(['--map=hear:listen', '--namespace='.$namespace, '--path='.$path]);
 
-                return new ToolFixtureCase($name, $tool, [
-                    "{$path}/Caller.php",
-                    "{$path}/Target/Walk.php",
-                    ...$others,
-                ]);
+                return new ToolFixtureCase($name, $tool, ["{$path}/Caller.php", "{$path}/Target/Walk.php", ...$others]);
             }
 
             public function test_one_rename_run_lists_every_pair_of_its_map_for_php_and_frontend_names(): void

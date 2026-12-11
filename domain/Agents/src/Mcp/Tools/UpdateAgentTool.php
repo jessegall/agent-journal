@@ -36,6 +36,6 @@ final class UpdateAgentTool extends CommandTool
     {
         $data = UpdateAgentData::validateAndCreate(['name' => $request->string('name')->toString()]);
 
-        return new UpdateAgentCommand($actor->getKey(), $request->string('agent')->toString(), $data);
+        return new UpdateAgentCommand($request->string('agent')->toString(), $data);
     }
 }

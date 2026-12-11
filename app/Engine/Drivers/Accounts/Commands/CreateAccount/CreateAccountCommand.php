@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Commands\CreateAccount;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 
@@ -14,8 +13,6 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 final readonly class CreateAccountCommand extends Command
 {
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         public string $accountId,
         public CreateAccountData $data,
     ) {}

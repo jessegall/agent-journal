@@ -23,7 +23,11 @@ enum SkillRequirement
      */
     public static function of(bool $isRequired): self
     {
-        return $isRequired ? self::Required : self::Optional;
+        if ($isRequired) {
+            return self::Required;
+        }
+
+        return self::Optional;
     }
 
     /**

@@ -27,8 +27,14 @@ enum PlanStatusAction: string
     public static function offeredFor(PlanStatus $status): array
     {
         return match ($status) {
-            PlanStatus::Draft => [self::Start, self::Cancel],
-            PlanStatus::Started => [self::Finish, self::Cancel],
+            PlanStatus::Draft => [
+                self::Start,
+                self::Cancel,
+            ],
+            PlanStatus::Started => [
+                self::Finish,
+                self::Cancel,
+            ],
             PlanStatus::Completed, PlanStatus::Cancelled => [],
         };
     }

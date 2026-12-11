@@ -123,7 +123,10 @@ final class Phase extends ChildModel
         $places = $this->phaseTasks->sortBy('position')->all();
         $tasks = array_map(self::taskLineOf(...), $places);
 
-        return [$goal, ...array_values($tasks)];
+        return [
+            $goal,
+            ...array_values($tasks),
+        ];
     }
 
     // ----------[ Relations ]----------

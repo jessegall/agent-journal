@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\UpdateChatReaction;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Inboxes\Data\MessageReactionData;
 use Domain\Inboxes\Models\Inbox;
@@ -15,7 +16,7 @@ use Domain\Inboxes\Models\Message;
 /**
  * Adds the actor's reaction to a chat message, or removes it when the actor already gave it.
  */
-final readonly class UpdateChatReactionCommand extends ChatCommand
+final readonly class UpdateChatReactionCommand extends ChatCommand implements AuthenticatedCommand
 {
     public function __construct(
         #[AuthenticatedActor]

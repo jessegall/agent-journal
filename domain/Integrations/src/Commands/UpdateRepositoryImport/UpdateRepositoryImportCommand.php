@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\UpdateRepositoryImport;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Integrations\Commands\RepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -20,8 +19,6 @@ final readonly class UpdateRepositoryImportCommand extends RepositoryImportComma
      * @param  Option<string>  $projectId  the project a cloned import became; none until it has one
      */
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         #[Target(RepositoryImport::class)]
         public string $importId,
         public UpdateRepositoryImportData $data,

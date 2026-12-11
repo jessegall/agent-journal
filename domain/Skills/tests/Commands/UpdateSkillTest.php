@@ -25,7 +25,7 @@ final class UpdateSkillTest extends EngineTestCase
         $skill = $this->skill();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateSkillCommand($this->actor()->getKey(), $skill->id, new UpdateSkillData(body: self::REVISED_BODY)));
+        $updated = $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::REVISED_BODY)));
 
         $this->assertSame(self::REVISED_BODY, $updated->body);
         $this->assertRaised(SkillUpdated::class);

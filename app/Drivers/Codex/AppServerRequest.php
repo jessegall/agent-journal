@@ -70,10 +70,7 @@ final class AppServerRequest
      */
     public static function resumeThread(string $threadId): array
     {
-        return self::request(self::THREAD_ID, 'thread/resume', [
-            'threadId' => $threadId,
-            ...self::POLICY,
-        ]);
+        return self::request(self::THREAD_ID, 'thread/resume', ['threadId' => $threadId, ...self::POLICY]);
     }
 
     /**
@@ -99,6 +96,10 @@ final class AppServerRequest
      */
     private static function request(string $id, string $method, array $params): array
     {
-        return ['id' => $id, 'method' => $method, 'params' => $params];
+        return [
+            'id' => $id,
+            'method' => $method,
+            'params' => $params,
+        ];
     }
 }

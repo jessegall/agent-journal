@@ -30,7 +30,7 @@ final readonly class StockThenFailTogetherHandler extends CommandHandler
      */
     private static function stepsOf(string $actorId): Generator
     {
-        yield new StockShelfCommand($actorId, 'First');
-        yield new FailAfterStockingCommand($actorId);
+        yield new StockShelfCommand('First');
+        yield new FailAfterStockingCommand();
     }
 }

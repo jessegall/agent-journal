@@ -29,7 +29,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $this->dispatch(new UpdateRepositoryImportCommand($this->owner->getKey(), $import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Cloned), None::create()));
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Cloned), None::create()));
 
         $this->assertDatabaseCount('projects', 1);
         $this->assertDatabaseHas('projects', ['name' => 'hello', 'folder' => $import->folder]);
@@ -40,7 +40,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     {
         $import = $this->waitingImport();
 
-        $updated = $this->dispatch(new UpdateRepositoryImportCommand($this->owner->getKey(), $import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Failed), None::create()));
+        $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Failed), None::create()));
 
         $this->assertSame(RepositoryImportStatus::Failed, $updated->status);
         $this->assertDatabaseCount('projects', 0);
@@ -49,8 +49,8 @@ final class UpdateRepositoryImportTest extends EngineTestCase
     public function test_an_import_that_ended_cannot_move_again(): void
     {
         $import = $this->waitingImport();
-        $this->dispatch(new UpdateRepositoryImportCommand($this->owner->getKey(), $import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Failed), None::create()));
-        $command = new UpdateRepositoryImportCommand($this->owner->getKey(), $import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Cloned), None::create());
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Failed), None::create()));
+        $command = new UpdateRepositoryImportCommand($import->id, new UpdateRepositoryImportData(RepositoryImportStatus::Cloned), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
     }

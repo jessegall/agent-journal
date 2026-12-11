@@ -93,7 +93,6 @@ final readonly class ProfilesStore
     public function update(Actor $actor, string $profileId, UpdateProfileData $data): ProfileResource
     {
         return $this->commands->dispatch(new UpdateProfileCommand(
-            $actor->getKey(),
             $profileId,
             $data,
         ));
@@ -104,6 +103,6 @@ final readonly class ProfilesStore
      */
     public function delete(Actor $actor, string $profileId): void
     {
-        $this->commands->dispatch(new DeleteProfileCommand($actor->getKey(), $profileId));
+        $this->commands->dispatch(new DeleteProfileCommand($profileId));
     }
 }

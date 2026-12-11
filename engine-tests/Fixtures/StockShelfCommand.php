@@ -13,8 +13,6 @@ use App\Engine\Bus\Command;
 final readonly class StockShelfCommand extends Command
 {
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         public string $label,
     ) {}
 }

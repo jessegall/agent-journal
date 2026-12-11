@@ -60,6 +60,6 @@ final readonly class HookController
      */
     private function record(DriverRun $run, HookCall $call): void
     {
-        $this->commands->dispatch(new RecordHookCallCommand($run->actor_id, $run->id, $call));
+        $this->commands->dispatch(new RecordHookCallCommand($run->id, $call));
     }
 }

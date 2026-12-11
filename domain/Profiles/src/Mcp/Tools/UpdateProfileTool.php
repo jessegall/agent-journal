@@ -40,6 +40,6 @@ final class UpdateProfileTool extends CommandTool
         $changes = $request->only(['name', 'program', 'model', 'brief']);
         $data = UpdateProfileData::validateAndCreate($changes);
 
-        return new UpdateProfileCommand($actor->getKey(), $request->string('profile')->toString(), $data);
+        return new UpdateProfileCommand($request->string('profile')->toString(), $data);
     }
 }

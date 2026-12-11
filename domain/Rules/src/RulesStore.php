@@ -79,7 +79,6 @@ final readonly class RulesStore
     public function update(Actor $actor, string $ruleId, UpdateRuleData $data): RuleResource
     {
         return $this->commands->dispatch(new UpdateRuleCommand(
-            $actor->getKey(),
             $ruleId,
             $data,
         ));
@@ -90,6 +89,6 @@ final readonly class RulesStore
      */
     public function delete(Actor $actor, string $ruleId): void
     {
-        $this->commands->dispatch(new DeleteRuleCommand($actor->getKey(), $ruleId));
+        $this->commands->dispatch(new DeleteRuleCommand($ruleId));
     }
 }

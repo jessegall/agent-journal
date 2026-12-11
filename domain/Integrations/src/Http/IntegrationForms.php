@@ -47,6 +47,7 @@ final readonly class IntegrationForms
             'after' => route('integrations.index', absolute: false),
             'notice' => $account->disconnectedNotice(),
         ]);
+
         $title = "Disconnect {$account->provider->label()}";
 
         return CreationFormData::of('integrations.disconnect', $title, [], self::DISCONNECT, $url);

@@ -32,6 +32,6 @@ final class DeleteInboxTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteInboxCommand($actor->getKey(), $request->string('inbox')->toString());
+        return new DeleteInboxCommand($request->string('inbox')->toString());
     }
 }

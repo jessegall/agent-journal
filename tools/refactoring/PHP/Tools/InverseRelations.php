@@ -204,7 +204,10 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
             'belongsToMany' => array_filter([$arguments[0] ?? '', $arguments[2] ?? '', $arguments[1] ?? '']),
             // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
             // model may name its foreign key differently.
-            'belongsTo' => array_filter([($arguments[0] ?? '') === '' ? Str::snake($method).'_id' : $arguments[0], $arguments[1] ?? '']),
+            'belongsTo' => array_filter([
+                ($arguments[0] ?? '') === '' ? Str::snake($method).'_id' : $arguments[0],
+                $arguments[1] ?? '',
+            ]),
             default => array_filter([$arguments[0] ?? '', $arguments[1] ?? '']),
         };
         $quoted = array_map(static fn (string $key): string => "'{$key}'", array_values($keys));

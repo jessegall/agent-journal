@@ -92,7 +92,13 @@ final class RemoveDocTag extends RefactorTool implements TakesArguments
             $isEmpty = preg_match('/^\/\*\*\s*\*\/$/', $stripped) === 1;
             $end = $doc->getEndFilePos();
 
-            $replacements[$doc->getStartFilePos()] = $isEmpty ? [$end + 1, ''] : [$end, $stripped];
+            $replacements[$doc->getStartFilePos()] = $isEmpty ? [
+                $end + 1,
+                '',
+            ] : [
+                $end,
+                $stripped,
+            ];
         }
 
         return $replacements;

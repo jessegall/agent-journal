@@ -90,6 +90,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new agent for an actor that has none yet, with the next agent number.
      *

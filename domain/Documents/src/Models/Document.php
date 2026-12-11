@@ -67,7 +67,11 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     /**
      * The columns that hold a document's text; a save that changes one makes a revision.
      */
-    private const array TEXT_COLUMNS = ['title', 'abstract', 'body'];
+    private const array TEXT_COLUMNS = [
+        'title',
+        'abstract',
+        'body',
+    ];
 
     private const string READER_REVISION = 'Revision';
 
@@ -174,6 +178,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
             ->withMarkdownBody($this->body)
             ->withField(self::READER_REVISION, $this->latestRevisionNumber())
             ->withSection(self::READER_HISTORY, $this->revisionLines());
+
         $actions = DocumentAction::offeredFor($this->status);
 
         return array_reduce($actions, $this->withAction(...), $reader);
@@ -211,8 +216,6 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Orders the documents by number, newest first.
      *
@@ -223,6 +226,8 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     {
         $query->orderByDesc('number');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The reader with one action of the document on it.

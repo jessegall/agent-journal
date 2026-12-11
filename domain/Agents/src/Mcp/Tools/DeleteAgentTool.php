@@ -32,6 +32,6 @@ final class DeleteAgentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteAgentCommand($actor->getKey(), $request->string('agent')->toString());
+        return new DeleteAgentCommand($request->string('agent')->toString());
     }
 }

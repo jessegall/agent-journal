@@ -29,6 +29,7 @@ final readonly class ShowConnectScriptController
             'connectAddress' => route('integrations.connect'),
             'code' => $code,
         ];
+
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::VIEW, $data)->render();
 
         return new Response($script, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);

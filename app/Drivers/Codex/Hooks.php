@@ -43,6 +43,9 @@ final readonly class Hooks extends JsonHooks
      */
     public static function effortArguments(DriverStartOptions $start): array
     {
-        return $start->effort->map(static fn (string $effort): array => ['--config', "model_reasoning_effort=\"{$effort}\""])->getOrElse([]);
+        return $start->effort->map(static fn (string $effort): array => [
+            '--config',
+            "model_reasoning_effort=\"{$effort}\"",
+        ])->getOrElse([]);
     }
 }

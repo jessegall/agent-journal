@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 const NotFoundResponder = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ NotFoundResponder.definition = {
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponder.url = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ NotFoundResponder.url = (args: { fallbackPlaceholder: string | number } | [fallb
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponder.get = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ NotFoundResponder.get = (args: { fallbackPlaceholder: string | number } | [fallb
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponder.head = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ NotFoundResponder.head = (args: { fallbackPlaceholder: string | number } | [fall
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 const NotFoundResponderForm = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const NotFoundResponderForm = (args: { fallbackPlaceholder: string | number } | 
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponderForm.get = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ NotFoundResponderForm.get = (args: { fallbackPlaceholder: string | number } | [f
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:32
+* @see Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponderForm.head = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -32,6 +32,6 @@ final class DeleteLinkTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteLinkCommand($actor->getKey(), $request->string('link')->toString());
+        return new DeleteLinkCommand($request->string('link')->toString());
     }
 }

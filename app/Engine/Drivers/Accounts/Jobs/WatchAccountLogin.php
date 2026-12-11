@@ -63,7 +63,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         }
 
         foreach ($login->provider->loginChallengeIn($output) as $challenge) {
-            $commands->dispatch(new ShowAccountLoginChallengeCommand($login->actor_id, $login->id, $challenge));
+            $commands->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
         }
     }
 
@@ -80,7 +80,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $isLoginHeld = $launcher->finish($login->id, $login->provider, $this->containerId);
         $failure = $this->failureOf($output, $isRunning);
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->actor_id, $login->id, $isLoginHeld, $failure));
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, $isLoginHeld, $failure));
     }
 
     /**

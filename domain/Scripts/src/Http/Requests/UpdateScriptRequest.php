@@ -22,8 +22,18 @@ final class UpdateScriptRequest extends RecordRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'source' => ['sometimes', 'required', 'string', 'max:20000'],
+            'name' => [
+                'sometimes',
+                'required',
+                'string',
+                'max:120',
+            ],
+            'source' => [
+                'sometimes',
+                'required',
+                'string',
+                'max:20000',
+            ],
         ];
     }
 

@@ -12,8 +12,7 @@ use App\Engine\Bus\Command;
  */
 final readonly class FailAfterStockingCommand extends Command
 {
-    public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
-    ) {}
+    public function __construct()
+    {
+    }
 }

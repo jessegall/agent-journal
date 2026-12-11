@@ -33,6 +33,6 @@ final class RemoveInboxMemberTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new RemoveInboxMemberCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('member')->toString());
+        return new RemoveInboxMemberCommand($request->string('inbox')->toString(), $request->string('member')->toString());
     }
 }

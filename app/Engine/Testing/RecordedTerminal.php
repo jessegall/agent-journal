@@ -101,7 +101,10 @@ final class RecordedTerminal implements TerminalConnection
 
         foreach ($entries as $entry) {
             if ($entry['direction'] === 'screen') {
-                $screens[] = ['bytes' => self::decodedBytesOf($entry['line']), 'hooks' => []];
+                $screens[] = [
+                    'bytes' => self::decodedBytesOf($entry['line']),
+                    'hooks' => [],
+                ];
             }
 
             if (self::isHookAfterScreens($entry, $screens)) {

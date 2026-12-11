@@ -131,7 +131,6 @@
             "@php tools/refactor relation-api --apply",
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php",
             "pint --parallel",
-            "@php tools/refactor resolver-constructors --apply",
             "@php tools/refactor guideline-code --apply"
         ],
         "lint:check": [

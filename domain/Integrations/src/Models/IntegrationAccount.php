@@ -193,6 +193,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
             ->withState($this->status->label(), $this->status->tone())
             ->withFieldWhenSet('Connected as', $this->login)
             ->withFieldWhenSet('Run this line to connect', $this->connect_command);
+
         $reader = $this->status->withActionsOn($reader, $this->asResource());
 
         $lines = $this->importLines();

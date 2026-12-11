@@ -6,6 +6,7 @@ namespace Domain\Inboxes\Commands\CreateUpload;
 
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Inboxes\Commands\MessageCommand;
 use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Models\Inbox;
@@ -13,7 +14,7 @@ use Domain\Inboxes\Models\Inbox;
 /**
  * Stores a file in an inbox, for the message it will be given to.
  */
-final readonly class CreateUploadCommand extends MessageCommand
+final readonly class CreateUploadCommand extends MessageCommand implements AuthenticatedCommand
 {
     public function __construct(
         #[AuthenticatedActor]

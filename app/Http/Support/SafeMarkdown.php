@@ -14,9 +14,6 @@ final readonly class SafeMarkdown
      */
     public static function htmlOf(string $markdown): string
     {
-        return (string) str($markdown)->markdown([
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-        ]);
+        return (string) str($markdown)->markdown(['html_input' => 'escape', 'allow_unsafe_links' => false]);
     }
 }

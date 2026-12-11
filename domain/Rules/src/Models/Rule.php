@@ -137,6 +137,7 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
         $reader = RecordReaderData::titled($this->text)
             ->withMeta("Rule {$this->number}")
             ->withState($this->status->label(), $this->status->tone());
+
         $actions = RuleAction::offeredFor($this->status);
 
         return array_reduce($actions, $this->withAction(...), $reader);
@@ -182,8 +183,6 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Orders the rules by number, newest first.
      *
@@ -194,6 +193,8 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
     {
         $query->orderByDesc('number');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Keeps the rules that hold, oldest first.

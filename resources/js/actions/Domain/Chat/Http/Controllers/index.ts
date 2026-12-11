@@ -1,7 +1,19 @@
+import CreateChatController from './CreateChatController'
 import WriteChatMessageController from './WriteChatMessageController'
+import ReadChatController from './ReadChatController'
+import CloseChatTabController from './CloseChatTabController'
+import ToggleChatReactionController from './ToggleChatReactionController'
+import DownloadChatUploadController from './DownloadChatUploadController'
+import AnswerChatQuestionController from './AnswerChatQuestionController'
 
 const Controllers = {
+    CreateChatController: Object.assign(CreateChatController, CreateChatController),
     WriteChatMessageController: Object.assign(WriteChatMessageController, WriteChatMessageController),
+    ReadChatController: Object.assign(ReadChatController, ReadChatController),
+    CloseChatTabController: Object.assign(CloseChatTabController, CloseChatTabController),
+    ToggleChatReactionController: Object.assign(ToggleChatReactionController, ToggleChatReactionController),
+    DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
+    AnswerChatQuestionController: Object.assign(AnswerChatQuestionController, AnswerChatQuestionController),
 }
 
 export default Controllers

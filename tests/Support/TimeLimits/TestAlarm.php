@@ -8,7 +8,6 @@ use App\Engine\Reflection\Reflector;
 use Tests\Support\TimeLimits\Exceptions\ProcessorTimeUnreadable;
 use Tests\Support\TimeLimits\Exceptions\TestTimedOut;
 use Tests\Support\UnitTestClass;
-use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The alarm that stops a test past its limit by raising TestTimedOut on SIGALRM: DEFAULT_SECONDS, UNIT_SECONDS for a

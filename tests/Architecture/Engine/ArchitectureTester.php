@@ -131,6 +131,7 @@ use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
+use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tests\Architecture\Validators\Domains\WritesOutsideHandlersValidator;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
@@ -362,6 +363,7 @@ final class ArchitectureTester
         HandlerCommandFirstValidator::class,
         HandlerReturnsRecordValidator::class,
         CommandDataIdsValidator::class,
+        UnusedCommandPropertyValidator::class,
         PropertyAttributeValidator::class,
         ReturnTagValidator::class,
         CollectionValuesValidator::class,

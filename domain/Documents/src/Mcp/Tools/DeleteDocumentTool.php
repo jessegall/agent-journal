@@ -32,6 +32,6 @@ final class DeleteDocumentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteDocumentCommand($actor->getKey(), $request->string('document')->toString());
+        return new DeleteDocumentCommand($request->string('document')->toString());
     }
 }

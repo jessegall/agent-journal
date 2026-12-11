@@ -20,7 +20,7 @@ final class DeleteMemoryTest extends EngineTestCase
         $memory = $this->memory();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteMemoryCommand($this->actor()->getKey(), $memory->id));
+        $this->dispatch(new DeleteMemoryCommand($memory->id));
 
         $this->assertDatabaseCount('memories', 0);
         $this->assertRaised(MemoryDeleted::class);

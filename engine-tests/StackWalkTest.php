@@ -40,8 +40,8 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->listen('SessionStart');
 
-        $this->dispatch(new StockShelfCommand($this->someone->getKey(), 'First'));
-        $this->dispatch(new StockShelfCommand($this->someone->getKey(), 'Second'));
+        $this->dispatch(new StockShelfCommand('First'));
+        $this->dispatch(new StockShelfCommand('Second'));
 
         $this->assertSame(['shelves.check', 'shelves.root'], $this->stackTypes());
     }

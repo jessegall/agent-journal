@@ -23,7 +23,7 @@ final class DeleteAgentTest extends EngineTestCase
         $agent = $this->domain(AgentsStore::class)->create($this->actor(), $participant, $this->accountId(), new CreateAgentData('Ada'));
         $this->recordEvents();
 
-        $this->dispatch(new DeleteAgentCommand($this->actor()->getKey(), $agent->id));
+        $this->dispatch(new DeleteAgentCommand($agent->id));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
         $this->assertDatabaseHas('actors', ['id' => $participant->getKey()]);
@@ -33,7 +33,7 @@ final class DeleteAgentTest extends EngineTestCase
     public function test_an_unknown_agent_is_not_found(): void
     {
         $this->assertThrows(
-            fn () => $this->dispatch(new DeleteAgentCommand($this->actor()->getKey(), '01JABCDEFGHJKMNPQRSTVWXYZ0')),
+            fn () => $this->dispatch(new DeleteAgentCommand('01JABCDEFGHJKMNPQRSTVWXYZ0')),
             ModelNotFoundException::class,
         );
     }

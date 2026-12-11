@@ -39,10 +39,17 @@ final readonly class CreateChatHandler extends CommandHandler
     private static function stepsOf(CreateChatCommand $command, Account $account): Generator
     {
         $actorId = $command->actorId;
-        $participant = yield new CreateActorCommand($actorId);
+        $participant = yield new CreateActorCommand();
         $agentData = self::agentDataOf($command->data, $account);
-        yield new CreateAgentCommand($actorId, $participant->id, $command->accountId, $agentData, $command->projectId);
-        yield new CreateInboxCommand($actorId, new CreateInboxData($command->data->label), [
+
+        yield new CreateAgentCommand(
+            $participant->id,
+            $command->accountId,
+            $agentData,
+            $command->projectId
+        );
+
+        yield new CreateInboxCommand(new CreateInboxData($command->data->label), [
             $actorId,
             $participant->id,
         ]);

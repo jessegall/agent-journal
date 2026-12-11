@@ -23,7 +23,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $this->assertSame(1, $secrets->count());
 
-        $this->dispatch(new DeleteIntegrationAccountCommand($actor->getKey(), $account->id));
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $this->assertDatabaseCount('integration_accounts', 0);
         $this->assertSame(0, $secrets->count());
@@ -36,7 +36,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $account = $this->waitingAccount($actor);
         $this->recordEvents();
 
-        $this->dispatch(new DeleteIntegrationAccountCommand($actor->getKey(), $account->id));
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $this->assertDatabaseCount('integration_accounts', 0);
         $this->assertRaised(IntegrationAccountDeleted::class, fn (IntegrationAccountDeleted $event) => $event->secretReference->isEmpty());

@@ -212,7 +212,10 @@ final class ConditionParser
             throw ScriptSyntaxError::at($this->line, 'A condition holds one to 200 parts.');
         }
 
-        return [...$tokens, ''];
+        return [
+            ...$tokens,
+            '',
+        ];
     }
 
     /**

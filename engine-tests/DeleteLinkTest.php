@@ -19,7 +19,7 @@ final class DeleteLinkTest extends EngineTestCase
         $link = $this->dispatch(new CreateLinkCommand($actor, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
         $this->recordEvents();
 
-        $this->dispatch(new DeleteLinkCommand($actor, $link->id));
+        $this->dispatch(new DeleteLinkCommand($link->id));
 
         $this->assertDatabaseCount('record_links', 0);
         $this->assertRaised(LinkDeleted::class);

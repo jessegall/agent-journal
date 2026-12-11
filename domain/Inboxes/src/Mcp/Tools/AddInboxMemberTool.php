@@ -33,6 +33,6 @@ final class AddInboxMemberTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new AddInboxMemberCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('member')->toString());
+        return new AddInboxMemberCommand($request->string('inbox')->toString(), $request->string('member')->toString());
     }
 }

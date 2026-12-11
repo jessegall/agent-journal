@@ -88,7 +88,6 @@ final readonly class CommentsStore
     public function update(Actor $actor, string $commentId, UpdateCommentData $data): CommentResource
     {
         return $this->commands->dispatch(new UpdateCommentCommand(
-            $actor->getKey(),
             $commentId,
             $data,
         ));
@@ -99,6 +98,6 @@ final readonly class CommentsStore
      */
     public function delete(Actor $actor, string $commentId): void
     {
-        $this->commands->dispatch(new DeleteCommentCommand($actor->getKey(), $commentId));
+        $this->commands->dispatch(new DeleteCommentCommand($commentId));
     }
 }

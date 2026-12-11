@@ -150,7 +150,10 @@ final class RelationApiWriter
 
                 if ($create !== null) {
                     $parent = $model->namespacedName?->toString() ?? '';
-                    $creates[$create['child']] ??= [$parent, $create['name']];
+                    $creates[$create['child']] ??= [
+                        $parent,
+                        $create['name'],
+                    ];
                 }
             }
         }
@@ -206,7 +209,10 @@ final class RelationApiWriter
 
         if ($create !== null) {
             $methods[] = $create['code'];
-            $imports = [...$imports, ...$create['imports']];
+            $imports = [
+                ...$imports,
+                ...$create['imports'],
+            ];
         }
 
         if ($methods === []) {
@@ -231,7 +237,11 @@ final class RelationApiWriter
      */
     private function relationTypeOf(ClassMethod $method): string
     {
-        return $method->returnType instanceof Name ? $method->returnType->getLast() : '';
+        if ($method->returnType instanceof Name) {
+            return $method->returnType->getLast();
+        }
+
+        return '';
     }
 
     /**
@@ -389,7 +399,10 @@ final class RelationApiWriter
             $arguments[] = ($parameter->variadic ? '...' : '').'$'.$this->parameterName($parameter);
         }
 
-        $tags = [...$this->parameterTags($constructor, $rest), "@return {$relatedName}"];
+        $tags = [
+            ...$this->parameterTags($constructor, $rest),
+            "@return {$relatedName}",
+        ];
         $words = Str::lower(Str::snake($record, ' '));
         $passed = implode(', ', $arguments);
         $code = $this->method(
@@ -420,7 +433,11 @@ final class RelationApiWriter
         $modelName = $model->namespacedName?->toString() ?? '';
         $takesParent = $first?->type instanceof Name && CodebaseTree::resolvedNameOf($first->type) === $modelName;
 
-        return $takesParent && $constructor->isStatic() ? $constructor : null;
+        if ($takesParent && $constructor->isStatic()) {
+            return $constructor;
+        }
+
+        return null;
     }
 
     /**
@@ -489,7 +506,11 @@ final class RelationApiWriter
             return Str::afterLast($resolved, '\\');
         }
 
-        return $type instanceof Identifier ? $type->toString() : 'mixed';
+        if ($type instanceof Identifier) {
+            return $type->toString();
+        }
+
+        return 'mixed';
     }
 
     /**
@@ -515,7 +536,11 @@ final class RelationApiWriter
      */
     private function parameterName(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**
@@ -537,7 +562,11 @@ final class RelationApiWriter
 
         $base = $model->getMethod($kind);
 
-        return $base === null ? null : $this->relatedOf($model, $base, $depth + 1);
+        if ($base === null) {
+            return null;
+        }
+
+        return $this->relatedOf($model, $base, $depth + 1);
     }
 
     /**
@@ -552,7 +581,11 @@ final class RelationApiWriter
             $returned = $returned->var;
         }
 
-        return $returned instanceof MethodCall ? $returned : null;
+        if ($returned instanceof MethodCall) {
+            return $returned;
+        }
+
+        return null;
     }
 
     /**
@@ -572,7 +605,11 @@ final class RelationApiWriter
         $value = $first?->value;
         $isClass = $value instanceof ClassConstFetch && $value->class instanceof Name;
 
-        return $isClass ? CodebaseTree::resolvedNameOf($value->class) : null;
+        if ($isClass) {
+            return CodebaseTree::resolvedNameOf($value->class);
+        }
+
+        return null;
     }
 
     /**

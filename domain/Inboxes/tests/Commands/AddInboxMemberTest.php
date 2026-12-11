@@ -24,7 +24,7 @@ final class AddInboxMemberTest extends EngineTestCase
         $member = KeyedActor::fresh();
         $this->recordEvents();
 
-        $this->dispatch(new AddInboxMemberCommand($this->actor()->getKey(), $inbox->id, $member->getKey()));
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey()));
 
         $this->assertDatabaseHas('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $member->getKey()]);
         $this->assertRaised(InboxMemberAdded::class, fn (InboxMemberAdded $event) => $event->memberId === $member->getKey());
@@ -36,7 +36,7 @@ final class AddInboxMemberTest extends EngineTestCase
         $inbox = $this->inboxWith($member);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new AddInboxMemberCommand($this->actor()->getKey(), $inbox->id, $member->getKey())),
+            fn () => $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey())),
             InboxRefused::class,
         );
     }

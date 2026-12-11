@@ -72,7 +72,11 @@ final class ReturnTags extends RefactorTool
         $length = $returnType->getEndFilePos() - $start + 1;
         $text = substr($file->code, $start, $length);
 
-        return str_starts_with($text, '?') ? substr($text, 1).'|null' : $text;
+        if (str_starts_with($text, '?')) {
+            return substr($text, 1).'|null';
+        }
+
+        return $text;
     }
 
     /**

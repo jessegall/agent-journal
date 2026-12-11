@@ -83,6 +83,7 @@ final class EngineServiceProvider extends ServiceProvider
 
         foreach ($domains->domains() as $domain) {
             $this->bootDomain($domain, $events);
+
             $recordTypes = [
                 ...$recordTypes,
                 ...$domain->recordTypes(),

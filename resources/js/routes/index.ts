@@ -300,7 +300,7 @@ setup.form = setupForm
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:38
+* @see Http/Controllers/Hooks/HookController.php:42
 * @route '/hooks/{provider}'
 */
 export const hooks = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -315,7 +315,7 @@ hooks.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:38
+* @see Http/Controllers/Hooks/HookController.php:42
 * @route '/hooks/{provider}'
 */
 hooks.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -342,7 +342,7 @@ hooks.url = (args: { provider: string | number } | [provider: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:38
+* @see Http/Controllers/Hooks/HookController.php:42
 * @route '/hooks/{provider}'
 */
 hooks.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -352,7 +352,7 @@ hooks.post = (args: { provider: string | number } | [provider: string | number ]
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:38
+* @see Http/Controllers/Hooks/HookController.php:42
 * @route '/hooks/{provider}'
 */
 const hooksForm = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -362,7 +362,7 @@ const hooksForm = (args: { provider: string | number } | [provider: string | num
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:38
+* @see Http/Controllers/Hooks/HookController.php:42
 * @route '/hooks/{provider}'
 */
 hooksForm.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -371,6 +371,62 @@ hooksForm.post = (args: { provider: string | number } | [provider: string | numb
 })
 
 hooks.form = hooksForm
+
+/**
+* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
+* @see Http/Controllers/Hooks/FileChangesController.php:24
+* @route '/file-changes'
+*/
+export const fileChanges = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: fileChanges.url(options),
+    method: 'post',
+})
+
+fileChanges.definition = {
+    methods: ["post"],
+    url: '/file-changes',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
+* @see Http/Controllers/Hooks/FileChangesController.php:24
+* @route '/file-changes'
+*/
+fileChanges.url = (options?: RouteQueryOptions) => {
+    return fileChanges.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
+* @see Http/Controllers/Hooks/FileChangesController.php:24
+* @route '/file-changes'
+*/
+fileChanges.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: fileChanges.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
+* @see Http/Controllers/Hooks/FileChangesController.php:24
+* @route '/file-changes'
+*/
+const fileChangesForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: fileChanges.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
+* @see Http/Controllers/Hooks/FileChangesController.php:24
+* @route '/file-changes'
+*/
+fileChangesForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: fileChanges.url(options),
+    method: 'post',
+})
+
+fileChanges.form = fileChangesForm
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke

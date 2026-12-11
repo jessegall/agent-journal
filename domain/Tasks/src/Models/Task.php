@@ -169,12 +169,14 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     public function toRecordReader(): RecordReaderData
     {
         $lines = $this->logs()->inOrder()->get()->map->toReaderLine()->values()->all();
+
         $reader = RecordReaderData::titled($this->title)
             ->withMeta("Task {$this->number}")
             ->withState($this->status->label(), $this->status->tone())
             ->withFieldWhenSet($this->outcomeLabel(), $this->outcome)
             ->withBody($this->brief)
             ->withSection(self::READER_LOG, $lines);
+
         $actions = TaskStatusAction::offeredFor($this->status);
 
         return array_reduce($actions, $this->withAction(...), $reader);
@@ -330,6 +332,10 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     private function outcomeLabel(): string
     {
-        return $this->status === TaskStatus::Cancelled ? self::READER_CANCEL_REASON : self::READER_RESULT;
+        if ($this->status === TaskStatus::Cancelled) {
+            return self::READER_CANCEL_REASON;
+        }
+
+        return self::READER_RESULT;
     }
 }

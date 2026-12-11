@@ -30,9 +30,9 @@ final class AddPhaseTaskTest extends EngineTestCase
         $actor = $this->actor()->getKey();
         $this->recordEvents();
 
-        $one = $this->dispatch(new AddPhaseTaskCommand($actor, $plan->id, $build->id, $first->id));
-        $two = $this->dispatch(new AddPhaseTaskCommand($actor, $plan->id, $build->id, $this->task()->id));
-        $again = new AddPhaseTaskCommand($actor, $plan->id, $ship->id, $first->id);
+        $one = $this->dispatch(new AddPhaseTaskCommand($plan->id, $build->id, $first->id));
+        $two = $this->dispatch(new AddPhaseTaskCommand($plan->id, $build->id, $this->task()->id));
+        $again = new AddPhaseTaskCommand($plan->id, $ship->id, $first->id);
 
         $this->assertSame([1, 2], [$one->position, $two->position]);
         $this->assertRaised(PhaseTaskAdded::class);

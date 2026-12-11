@@ -26,7 +26,7 @@ final class AgentsRootStateTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsStore::class)->create(KeyedActor::fresh())->id;
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
-        $this->dispatch(new StopDriverRunCommand($actorId, $run->id));
+        $this->dispatch(new StopDriverRunCommand($run->id));
 
         $stopped = $this->toolRequestOf($actorId);
         $next = $this->toolRequestOf($actorId);
@@ -38,7 +38,7 @@ final class AgentsRootStateTest extends EngineTestCase
     {
         $actorId = $this->domain(ActorsStore::class)->create(KeyedActor::fresh())->id;
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
-        $this->dispatch(new StopDriverRunCommand($actorId, $run->id));
+        $this->dispatch(new StopDriverRunCommand($run->id));
         $start = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
         $this->dispatch(new ListenHookCommand($actorId, $start));
 

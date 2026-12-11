@@ -40,6 +40,6 @@ final class UpdateSkillTool extends CommandTool
         $changes = $request->only(['name', 'description', 'body', 'required']);
         $data = UpdateSkillData::validateAndCreate($changes);
 
-        return new UpdateSkillCommand($actor->getKey(), $request->string('skill')->toString(), $data);
+        return new UpdateSkillCommand($request->string('skill')->toString(), $data);
     }
 }

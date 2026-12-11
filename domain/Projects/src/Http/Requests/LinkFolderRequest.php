@@ -21,8 +21,16 @@ final class LinkFolderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'folder' => ['required', 'string', 'max:1000'],
-            'remote' => ['sometimes', 'string', 'max:1000'],
+            'folder' => [
+                'required',
+                'string',
+                'max:1000',
+            ],
+            'remote' => [
+                'sometimes',
+                'string',
+                'max:1000',
+            ],
         ];
     }
 

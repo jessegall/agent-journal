@@ -7,7 +7,6 @@ namespace Tests\Support\Parallel;
 use Illuminate\Testing\ParallelRunner;
 use ParaTest\Options;
 use Symfony\Component\Console\Output\OutputInterface;
-use Tests\Support\Parallel\CrashTolerantRunner;
 
 /**
  * Laravel's parallel runner, which gives each process its own database, over the crash tolerant ParaTest runner.

@@ -188,8 +188,6 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Orders the profiles by number, newest first.
      *
@@ -200,6 +198,8 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     {
         $query->orderByDesc('number');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Puts the coordinator, the main agent's profile, before every other profile.

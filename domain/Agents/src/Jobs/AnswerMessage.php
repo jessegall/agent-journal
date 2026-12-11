@@ -67,6 +67,7 @@ final readonly class AnswerMessage implements ShouldQueue
         $answered = $message->answers_message_id->map(
             fn (string $answeredId): Message => $inboxes->messageOf($this->inboxId, $answeredId),
         );
+
         $quote = $answered->map(self::quoteOf(...));
         $body = $message->body;
         $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);

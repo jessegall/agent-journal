@@ -39,8 +39,8 @@ final class AccountsIndexPage extends ListPageLayout
      *
      * @var list<AccountLoginResource>
      */
-    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
     #[DataCollectionOf(AccountLoginResource::class)]
+    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
     public LiveProp|array $accountLogins;
 
     /**

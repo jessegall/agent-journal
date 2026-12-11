@@ -32,6 +32,7 @@ final readonly class ShowProjectLinkScriptController
     public function __invoke(string $code): Response
     {
         $this->projects->findWaitingOnLinkCode($code)->getOrThrow(new NotFoundHttpException());
+
         $data = [
             'linkAddress' => route('projects.link-folder'),
             'journalAddress' => url('/'),
@@ -40,6 +41,7 @@ final readonly class ShowProjectLinkScriptController
             'projectCommand' => $this->files->get(base_path(self::PROJECT_STUB_PATH)),
             'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
         ];
+
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();
 
         return new Response($script, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
@@ -53,6 +55,10 @@ final readonly class ShowProjectLinkScriptController
         $host = (string) parse_url(url('/'), PHP_URL_HOST);
         $name = preg_replace('/[^a-z0-9.-]/', '', strtolower($host));
 
-        return $name === '' ? self::DEFAULT_SERVER_NAME : $name;
+        if ($name === '') {
+            return self::DEFAULT_SERVER_NAME;
+        }
+
+        return $name;
     }
 }

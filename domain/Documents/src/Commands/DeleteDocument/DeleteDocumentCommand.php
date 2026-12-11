@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\DeleteDocument;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Models\Document;
@@ -15,8 +14,6 @@ use Domain\Documents\Models\Document;
 final readonly class DeleteDocumentCommand extends DocumentCommand
 {
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         #[Target(Document::class)]
         public string $documentId,
     ) {}

@@ -25,6 +25,7 @@ return new class extends Migration
         });
 
         $documents = DB::table('documents')->get();
+
         $firstRevisions = $documents->map(static fn (object $document): array => [
             'id' => (string) Str::ulid(),
             'document_id' => $document->id,

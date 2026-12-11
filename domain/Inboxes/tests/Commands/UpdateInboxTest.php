@@ -22,7 +22,7 @@ final class UpdateInboxTest extends EngineTestCase
         $inbox = $this->inboxWith();
         $this->recordEvents();
 
-        $this->dispatch(new UpdateInboxCommand($this->actor()->getKey(), $inbox->id, new UpdateInboxData('Renamed')));
+        $this->dispatch(new UpdateInboxCommand($inbox->id, new UpdateInboxData('Renamed')));
 
         $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Renamed']);
         $this->assertRaised(InboxUpdated::class);

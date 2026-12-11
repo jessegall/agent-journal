@@ -19,8 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A provider login as the add account dialog follows it: its provider and name, how far it came, what it asks the
  * user to do, and why it failed.
  */
-#[MapInputName(SnakeCaseMapper::class)]
 #[TypeScript]
+#[MapInputName(SnakeCaseMapper::class)]
 final class AccountLoginResource extends Resource
 {
     /**

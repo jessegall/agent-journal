@@ -52,8 +52,10 @@ example. Read both whole before writing or changing a domain. These are its rule
 
 ## Commands and handlers
 
-- A command holds `#[AuthenticatedActor] public string $actorId` when its handler uses the actor, always as that
-  explicit property (owner 72162, 72165); a command whose handler does not use it carries none. Its root targets
+- A command whose handler uses the actor implements `AuthenticatedCommand` and holds
+  `#[AuthenticatedActor] public string $actorId` (owner 72162, 72182, 72216); a command whose handler does not use it
+  carries none, and keeps no other property its handler does not use (`UnusedCommandPropertyValidator`,
+  `php tools/refactor unused-command-properties --apply`). Its root targets
   `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
   `public string $<role>Id`, and at most one Data of plain values checked by attributes.
 - Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values
@@ -91,8 +93,20 @@ example. Read both whole before writing or changing a domain. These are its rule
   domain: the domains it `requires()`, its commands, MCP tools, listeners, migrations, routes, record types, search
   provider, settings, states and its `navigation()` (a `Navigation` of `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
-- Each domain has one `<Name>Store` (`TasksStore`): the only part another domain, a page, a listener, a state or a tool
-  touches. Its reads return models or an `Option`, never null; its writes dispatch commands and give back their result.
+- Each domain has one `<Name>Store` (`TasksStore`), for access from outside the domain only (owner 72244, 72247):
+  another domain, or core, reads and writes the domain through it and nothing else. Its reads return the domain's own
+  models or an `Option`, never null; its writes dispatch the domain's own commands and give back their result.
+- The domain is the only place that queries its own models (owner 72251): code outside it (core, another domain, a
+  page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
+  domain only through its store.
+- Nothing inside a domain uses its own store: the domain's pages, resolvers, listeners, states, tools and handlers read
+  its models through their scopes and dispatch its commands themselves.
+- A store never reaches outside its domain: it uses only its own models, commands, Data, Resources and the engine,
+  and never passes a question or a write on to another domain (`ChatStore::isAgent` asking `AgentsStore` is wrong; the
+  caller asks `AgentsStore`). What combines several domains, such as a page's data, lives in the caller, which asks each
+  other domain's store itself. A store holds only what other domains really need, never a god class of the domain.
+  One code validator flags all three faults: a store reaching outside its domain, a domain using its own store, and
+  code outside a domain querying its models (task 5550).
 - A store never returns a query builder or a relation (`StoreQueryValidator`): a list page's read returns a
   `ListQuery` (`new ListQuery(Task::query()->newestNumberFirst())`), which the page narrows and pages, and every other
   read returns the records themselves.
@@ -104,8 +118,8 @@ example. Read both whole before writing or changing a domain. These are its rule
 
 ## Pages, tools and tests
 
-- A page is a small class extending a layout (mostly the list layout), reading through the domain's store; it changes
-  things only through the store's writes. Each record a page addresses has its own form request on `RecordRequest`
+- A page is a small class extending a layout (mostly the list layout), reading its own domain's models through their
+  scopes and another domain through that domain's store; it changes things only by dispatching commands. Each record a page addresses has its own form request on `RecordRequest`
   (see "Pages are configured by the backend").
 - MCP tools are named `<subject>_<verb>`, each running one command.
 - Commands, pages and MCP tools are always tested, and nothing else of a domain: one test file each, in

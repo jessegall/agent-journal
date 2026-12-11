@@ -64,6 +64,7 @@ final class ActorFrame extends RootModel
     }
 
     // ----------[ Internals ]----------
+
     /**
      * Creates the frame at a depth of the actor's stack.
      *
@@ -83,6 +84,7 @@ final class ActorFrame extends RootModel
     }
 
     // ----------[ Queries ]----------
+
     /**
      * A frame on top of the actor's stack.
      *

@@ -11,8 +11,10 @@ use Illuminate\Support\Facades\Route;
 // The journal command on the user's machine calls these with its linked folder's key, never with a session.
 Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('throttle:60,1')->group(function (): void {
     Route::get('/terminal/bundle', ShowTerminalBundleDigestController::class)->name('terminals.bundle-digest');
+
     Route::get('/terminal/bundle/{digest}', ShowTerminalBundleController::class)
         ->where('digest', '[0-9a-f]{64}')
         ->name('terminals.bundle');
+
     Route::post('/terminal/sessions', CreateTerminalSessionController::class)->name('terminals.sessions');
 });

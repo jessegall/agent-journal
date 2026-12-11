@@ -36,6 +36,6 @@ final class UpdateSettingTool extends CommandTool
         $key = $request->string('key')->toString();
         $value = $request->string('value')->toString();
 
-        return new UpdateSettingCommand($actor->getKey(), $key, $value);
+        return new UpdateSettingCommand($key, $value);
     }
 }

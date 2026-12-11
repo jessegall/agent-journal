@@ -23,7 +23,7 @@ final class UpdateNotificationTest extends EngineTestCase
         $notification = $this->notification();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateNotificationCommand($this->actor()->getKey(), $notification->id, new UpdateNotificationData(title: self::SAMPLE_TASK_12_IS)));
+        $updated = $this->dispatch(new UpdateNotificationCommand($notification->id, new UpdateNotificationData(title: self::SAMPLE_TASK_12_IS)));
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $updated->title);
         $this->assertRaised(NotificationUpdated::class);

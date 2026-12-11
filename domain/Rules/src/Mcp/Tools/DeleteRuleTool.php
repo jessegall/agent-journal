@@ -32,6 +32,6 @@ final class DeleteRuleTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteRuleCommand($actor->getKey(), $request->string('rule')->toString());
+        return new DeleteRuleCommand($request->string('rule')->toString());
     }
 }

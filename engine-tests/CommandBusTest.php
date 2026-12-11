@@ -24,7 +24,7 @@ final class CommandBusTest extends TestDomainTestCase
     {
         $this->recordEvents();
 
-        $shelf = $this->dispatch(new StockShelfCommand($this->actor()->getKey(), 'Fiction'));
+        $shelf = $this->dispatch(new StockShelfCommand('Fiction'));
 
         $this->assertInstanceOf(ShelfResource::class, $shelf);
         $this->assertDatabaseHas('engine_shelves', ['id' => $shelf->id, 'label' => 'Fiction']);
@@ -35,7 +35,7 @@ final class CommandBusTest extends TestDomainTestCase
     {
         $this->recordEvents();
 
-        $this->assertThrows(fn () => $this->dispatch(new FailAfterStockingCommand($this->actor()->getKey())), RuntimeException::class);
+        $this->assertThrows(fn () => $this->dispatch(new FailAfterStockingCommand()), RuntimeException::class);
 
         $this->assertDatabaseCount('engine_shelves', 0);
         $this->assertNotRaised(ShelfStocked::class);
@@ -43,7 +43,7 @@ final class CommandBusTest extends TestDomainTestCase
 
     public function test_a_yielded_command_runs_after_the_one_that_yielded_it(): void
     {
-        $first = $this->dispatch(new StockTwoShelvesCommand($this->actor()->getKey()));
+        $first = $this->dispatch(new StockTwoShelvesCommand());
 
         $this->assertSame('First', $first->label);
         $this->assertDatabaseHas('engine_shelves', ['label' => 'Second']);
@@ -51,7 +51,7 @@ final class CommandBusTest extends TestDomainTestCase
 
     public function test_a_command_dispatched_inside_another_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->dispatch(new NestCommand($this->actor()->getKey())), NestedCommandRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new NestCommand()), NestedCommandRefused::class);
 
         $this->assertDatabaseCount('engine_shelves', 0);
     }

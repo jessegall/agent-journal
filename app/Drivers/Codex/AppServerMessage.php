@@ -19,13 +19,29 @@ final readonly class AppServerMessage
 
     private const string TURN_COMPLETED = 'turn/completed';
 
-    private const array THREAD_ID = ['result', 'thread', 'id'];
+    private const array THREAD_ID = [
+        'result',
+        'thread',
+        'id',
+    ];
 
-    private const array ITEM_TYPE = ['params', 'item', 'type'];
+    private const array ITEM_TYPE = [
+        'params',
+        'item',
+        'type',
+    ];
 
-    private const array ITEM_TEXT = ['params', 'item', 'text'];
+    private const array ITEM_TEXT = [
+        'params',
+        'item',
+        'text',
+    ];
 
-    private const array TURN_STATUS = ['params', 'turn', 'status'];
+    private const array TURN_STATUS = [
+        'params',
+        'turn',
+        'status',
+    ];
 
     private const string AGENT_MESSAGE = 'agentMessage';
 

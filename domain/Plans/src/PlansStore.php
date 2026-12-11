@@ -88,7 +88,6 @@ final readonly class PlansStore
     public function update(Actor $actor, string $planId, UpdatePlanData $data): PlanResource
     {
         return $this->commands->dispatch(new UpdatePlanCommand(
-            $actor->getKey(),
             $planId,
             $data,
         ));
@@ -99,7 +98,7 @@ final readonly class PlansStore
      */
     public function delete(Actor $actor, string $planId): void
     {
-        $this->commands->dispatch(new DeletePlanCommand($actor->getKey(), $planId));
+        $this->commands->dispatch(new DeletePlanCommand($planId));
     }
 
     /**
@@ -108,7 +107,6 @@ final readonly class PlansStore
     public function createPhase(Actor $actor, string $planId, CreatePhaseData $data): PhaseResource
     {
         return $this->commands->dispatch(new CreatePhaseCommand(
-            $actor->getKey(),
             $planId,
             $data,
         ));
@@ -119,7 +117,7 @@ final readonly class PlansStore
      */
     public function deletePhase(Actor $actor, string $planId, string $phaseId): void
     {
-        $this->commands->dispatch(new DeletePhaseCommand($actor->getKey(), $planId, $phaseId));
+        $this->commands->dispatch(new DeletePhaseCommand($planId, $phaseId));
     }
 
     /**
@@ -128,7 +126,6 @@ final readonly class PlansStore
     public function addPhaseTask(Actor $actor, string $planId, string $phaseId, string $taskId): PhaseTaskResource
     {
         return $this->commands->dispatch(new AddPhaseTaskCommand(
-            $actor->getKey(),
             $planId,
             $phaseId,
             $taskId,
@@ -141,7 +138,6 @@ final readonly class PlansStore
     public function removeTask(Actor $actor, string $planId, string $taskId): PlanResource
     {
         return $this->commands->dispatch(new RemovePlanTaskCommand(
-            $actor->getKey(),
             $planId,
             $taskId,
         ));

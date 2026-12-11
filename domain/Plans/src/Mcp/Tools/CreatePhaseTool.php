@@ -39,6 +39,6 @@ final class CreatePhaseTool extends CommandTool
         $goal = $request->string('goal')->toString();
         $data = CreatePhaseData::validateAndCreate(['title' => $title, 'goal' => $goal]);
 
-        return new CreatePhaseCommand($actor->getKey(), $request->string('plan')->toString(), $data);
+        return new CreatePhaseCommand($request->string('plan')->toString(), $data);
     }
 }

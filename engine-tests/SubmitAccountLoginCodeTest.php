@@ -26,9 +26,9 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
         config(['journal.accounts.root' => $root]);
         $login = $this->startedLogin(AccountProvider::Claude);
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
-        $this->dispatch(new ShowAccountLoginChallengeCommand($login->actor_id, $login->id, $challenge));
+        $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
-        $this->dispatch(new SubmitAccountLoginCodeCommand($login->actor_id, $login->id, ' fake-code '));
+        $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, ' fake-code '));
 
         $this->assertSame('fake-code', file_get_contents("{$root}/logins/{$login->id}/reply/code"));
     }
@@ -38,7 +38,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
         $login = $this->startedLogin(AccountProvider::Codex);
 
         $this->expectException(AccountRefused::class);
-        $this->dispatch(new SubmitAccountLoginCodeCommand($login->actor_id, $login->id, 'fake-code'));
+        $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, 'fake-code'));
     }
 
     /**

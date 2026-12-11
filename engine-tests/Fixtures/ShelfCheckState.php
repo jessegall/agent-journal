@@ -40,7 +40,7 @@ final class ShelfCheckState extends ActorState
      */
     public function onExit(): iterable
     {
-        yield new StockShelfCommand($this->actorId, 'Checked shelf');
+        yield new StockShelfCommand('Checked shelf');
     }
 
     // ----------[ Hooks ]----------

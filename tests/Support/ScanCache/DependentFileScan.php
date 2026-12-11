@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
-use Tests\Support\ScanCache\FileScan;
 /**
  * A scan whose findings in a file also depend on other files, such as a handler's on its command: the cache judges
  * the file again whenever one of them changes.

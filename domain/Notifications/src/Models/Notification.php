@@ -189,8 +189,6 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
 
     // ----------[ Internals ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Orders the notifications by number, newest first.
      *
@@ -201,6 +199,8 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
     {
         $query->orderByDesc('number');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Keeps the notifications addressed to the recipient.

@@ -97,7 +97,6 @@ final readonly class MemoryStore
     public function update(Actor $actor, string $memoryId, UpdateMemoryData $data): MemoryResource
     {
         return $this->commands->dispatch(new UpdateMemoryCommand(
-            $actor->getKey(),
             $memoryId,
             $data,
         ));
@@ -108,6 +107,6 @@ final readonly class MemoryStore
      */
     public function delete(Actor $actor, string $memoryId): void
     {
-        $this->commands->dispatch(new DeleteMemoryCommand($actor->getKey(), $memoryId));
+        $this->commands->dispatch(new DeleteMemoryCommand($memoryId));
     }
 }

@@ -27,7 +27,7 @@ final class DeletePlanTest extends EngineTestCase
         $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $this->task()->id);
         $this->recordEvents();
 
-        $this->dispatch(new DeletePlanCommand($this->actor()->getKey(), $plan->id));
+        $this->dispatch(new DeletePlanCommand($plan->id));
 
         $this->assertDatabaseCount('plans', 0);
         $this->assertDatabaseCount('plan_phases', 0);

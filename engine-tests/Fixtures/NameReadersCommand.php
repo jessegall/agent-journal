@@ -18,8 +18,6 @@ final readonly class NameReadersCommand extends Command
      * @param  list<string>  $readerIds
      */
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         #[Target(Actor::class)]
         public array $readerIds,
     ) {}

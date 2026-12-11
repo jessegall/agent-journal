@@ -99,7 +99,10 @@ abstract class ProjectsPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', route('projects.store'));
 
-        return [$form, ...$this->recordForms()];
+        return [
+            $form,
+            ...$this->recordForms(),
+        ];
     }
 
     final protected function listHref(): string

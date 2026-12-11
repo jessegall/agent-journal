@@ -21,7 +21,7 @@ final class UpdateProfileTest extends EngineTestCase
         $profile = $this->profile();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProfileCommand($this->actor()->getKey(), $profile->id, new UpdateProfileData(model: 'opus')));
+        $updated = $this->dispatch(new UpdateProfileCommand($profile->id, new UpdateProfileData(model: 'opus')));
 
         $this->assertSame('opus', $updated->model);
         $this->assertRaised(ProfileUpdated::class);

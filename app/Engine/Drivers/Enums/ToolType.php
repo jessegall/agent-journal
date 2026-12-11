@@ -16,4 +16,15 @@ enum ToolType: string
     case Journal = 'journal';
     case Subagent = 'subagent';
     case Other = 'other';
+
+    /**
+     * Whether a state that counts tool uses lets this tool through uncounted: reading and the journal's own tools.
+     */
+    public function isAlwaysAllowed(): bool
+    {
+        return match ($this) {
+            self::Read, self::Journal => true,
+            self::Write, self::Shell, self::Subagent, self::Other => false,
+        };
+    }
 }

@@ -20,8 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A file a driver run changed, as it is read back: its path, the path it moved from, what happened to it, its counts and
  * its changed lines.
  */
-#[MapInputName(SnakeCaseMapper::class)]
 #[TypeScript]
+#[MapInputName(SnakeCaseMapper::class)]
 final class DriverRunFileChangeResource extends Resource
 {
     /**

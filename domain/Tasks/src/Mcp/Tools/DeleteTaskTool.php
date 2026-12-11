@@ -32,6 +32,6 @@ final class DeleteTaskTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteTaskCommand($actor->getKey(), $request->string('task')->toString());
+        return new DeleteTaskCommand($request->string('task')->toString());
     }
 }

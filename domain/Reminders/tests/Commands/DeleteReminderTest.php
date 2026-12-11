@@ -21,7 +21,7 @@ final class DeleteReminderTest extends EngineTestCase
         $reminder = $this->reminder();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteReminderCommand($this->actor()->getKey(), $reminder->id));
+        $this->dispatch(new DeleteReminderCommand($reminder->id));
 
         $this->assertDatabaseCount('reminders', 0);
         $this->assertRaised(ReminderDeleted::class);

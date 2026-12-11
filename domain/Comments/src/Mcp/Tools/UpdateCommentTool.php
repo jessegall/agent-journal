@@ -38,6 +38,6 @@ final class UpdateCommentTool extends CommandTool
         $changes = $request->only(['text', 'record']);
         $data = UpdateCommentData::validateAndCreate($changes);
 
-        return new UpdateCommentCommand($actor->getKey(), $request->string('comment')->toString(), $data);
+        return new UpdateCommentCommand($request->string('comment')->toString(), $data);
     }
 }

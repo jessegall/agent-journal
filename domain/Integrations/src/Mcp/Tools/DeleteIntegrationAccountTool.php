@@ -32,6 +32,6 @@ final class DeleteIntegrationAccountTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteIntegrationAccountCommand($actor->getKey(), $request->string('integration')->toString());
+        return new DeleteIntegrationAccountCommand($request->string('integration')->toString());
     }
 }

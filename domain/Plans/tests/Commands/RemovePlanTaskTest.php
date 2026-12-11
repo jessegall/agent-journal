@@ -28,7 +28,7 @@ final class RemovePlanTaskTest extends EngineTestCase
         $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
         $this->recordEvents();
 
-        $this->dispatch(new RemovePlanTaskCommand($this->actor()->getKey(), $plan->id, $task->id));
+        $this->dispatch(new RemovePlanTaskCommand($plan->id, $task->id));
 
         $this->assertDatabaseCount('plan_phase_tasks', 0);
         $this->assertRaised(PlanTaskRemoved::class);

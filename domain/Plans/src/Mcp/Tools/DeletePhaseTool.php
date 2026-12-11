@@ -33,6 +33,6 @@ final class DeletePhaseTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeletePhaseCommand($actor->getKey(), $request->string('plan')->toString(), $request->string('phase')->toString());
+        return new DeletePhaseCommand($request->string('plan')->toString(), $request->string('phase')->toString());
     }
 }

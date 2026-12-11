@@ -85,7 +85,10 @@ final class ReplaceEnumCases extends RefactorTool implements TakesArguments
                 return [
                     new ToolFixtureCase(
                         'the old case is replaced, the kept case and another enum stay',
-                        ReplaceEnumCases::fromArguments(['Tests\\Fixtures\\RefactorTools\\ReplaceEnumCases\\Support\\Light', 'Amber:Red']),
+                        ReplaceEnumCases::fromArguments([
+                            'Tests\\Fixtures\\RefactorTools\\ReplaceEnumCases\\Support\\Light',
+                            'Amber:Red',
+                        ]),
                         ['tests/Fixtures/RefactorTools/ReplaceEnumCases/Crossing.php'],
                     ),
                 ];

@@ -39,6 +39,6 @@ final class UpdateRuleTool extends CommandTool
         $changes = $request->only(['text', 'status']);
         $data = UpdateRuleData::validateAndCreate($changes);
 
-        return new UpdateRuleCommand($actor->getKey(), $request->string('rule')->toString(), $data);
+        return new UpdateRuleCommand($request->string('rule')->toString(), $data);
     }
 }

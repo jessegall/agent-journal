@@ -24,7 +24,7 @@ final class CreateProjectLinkTest extends EngineTestCase
         $project = $this->project($actor);
         $this->recordEvents();
 
-        $this->dispatch(new CreateProjectLinkCommand($actor->getKey(), $project->id));
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
 
         $this->assertTrue($this->codeOf($project)->isDefined());
         $this->assertRaised(ProjectLinkCreated::class);
@@ -34,11 +34,11 @@ final class CreateProjectLinkTest extends EngineTestCase
     {
         $actor = $this->actor();
         $project = $this->project($actor);
-        $this->dispatch(new CreateProjectLinkCommand($actor->getKey(), $project->id));
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
         $first = $this->codeOf($project)->get();
         $this->travel(2)->seconds();
 
-        $this->dispatch(new CreateProjectLinkCommand($actor->getKey(), $project->id));
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
 
         $this->assertNotSame($first, $this->codeOf($project)->get());
     }

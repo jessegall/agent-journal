@@ -20,7 +20,7 @@ final class DeleteDocumentTest extends EngineTestCase
         $document = $this->document();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteDocumentCommand($this->actor()->getKey(), $document->id));
+        $this->dispatch(new DeleteDocumentCommand($document->id));
 
         $this->assertDatabaseCount('documents', 0);
         $this->assertRaised(DocumentDeleted::class);

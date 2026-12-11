@@ -32,6 +32,6 @@ final class DeleteCommentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteCommentCommand($actor->getKey(), $request->string('comment')->toString());
+        return new DeleteCommentCommand($request->string('comment')->toString());
     }
 }

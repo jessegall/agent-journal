@@ -20,7 +20,7 @@ final class DeleteSkillTest extends EngineTestCase
         $skill = $this->skill();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteSkillCommand($this->actor()->getKey(), $skill->id));
+        $this->dispatch(new DeleteSkillCommand($skill->id));
 
         $this->assertDatabaseCount('skills', 0);
         $this->assertRaised(SkillDeleted::class);

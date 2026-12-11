@@ -32,6 +32,6 @@ final class DeleteChatMarkTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteChatMarkCommand($actor->getKey(), $request->string('mark')->toString());
+        return new DeleteChatMarkCommand($request->string('mark')->toString());
     }
 }

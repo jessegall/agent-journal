@@ -26,8 +26,8 @@ final class CreatePhaseTest extends EngineTestCase
         $actor = $this->actor()->getKey();
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreatePhaseCommand($actor, $plan->id, new CreatePhaseData('Build', 'It runs.')));
-        $second = $this->dispatch(new CreatePhaseCommand($actor, $plan->id, new CreatePhaseData('Ship', 'It is out.')));
+        $first = $this->dispatch(new CreatePhaseCommand($plan->id, new CreatePhaseData('Build', 'It runs.')));
+        $second = $this->dispatch(new CreatePhaseCommand($plan->id, new CreatePhaseData('Ship', 'It is out.')));
 
         $this->assertSame([1, 2], [$first->position, $second->position]);
         $this->assertRaised(PhaseCreated::class);

@@ -37,7 +37,7 @@ final readonly class Sessions
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token);
         $sessionId = $this->runTurn($start, $settings, $token, $prompt, $collector);
-        $this->commands->dispatch(new EndDriverRunCommand($agent->getKey(), $driverRun->id));
+        $this->commands->dispatch(new EndDriverRunCommand($driverRun->id));
         $this->recordSession($agent, $settings, $sessionId);
 
         return $collector->answer();
@@ -96,7 +96,7 @@ final readonly class Sessions
     private function recordSession(Actor $agent, SessionSettings $settings, string $sessionId): void
     {
         $agentId = $agent->getKey();
-        $command = new RecordAgentSessionCommand($agentId, $agentId, $settings->driver, $sessionId);
+        $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId);
         $this->commands->dispatch($command);
     }
 

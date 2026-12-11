@@ -22,13 +22,33 @@ final class CredentialServiceRequest extends FormRequest
      */
     public function rules(): array
     {
-        $reference = ['required', 'string', 'regex:/^k[0-9]+-[0-9a-z]{26}$/'];
-        $owner = ['required', 'string', 'max:200'];
-        $secret = ['required', 'string', 'max:1000'];
+        $reference = [
+            'required',
+            'string',
+            'regex:/^k[0-9]+-[0-9a-z]{26}$/',
+        ];
+
+        $owner = [
+            'required',
+            'string',
+            'max:200',
+        ];
+
+        $secret = [
+            'required',
+            'string',
+            'max:1000',
+        ];
 
         return match (true) {
-            $this->routeIs(self::SEAL) => ['secret' => $secret, 'owner' => $owner],
-            $this->routeIs(self::OPEN) => ['reference' => $reference, 'owner' => $owner],
+            $this->routeIs(self::SEAL) => [
+                'secret' => $secret,
+                'owner' => $owner,
+            ],
+            $this->routeIs(self::OPEN) => [
+                'reference' => $reference,
+                'owner' => $owner,
+            ],
             default => ['reference' => $reference],
         };
     }

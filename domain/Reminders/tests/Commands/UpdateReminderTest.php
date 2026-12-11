@@ -26,7 +26,7 @@ final class UpdateReminderTest extends EngineTestCase
         $reminder = $this->reminder();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateReminderCommand($this->actor()->getKey(), $reminder->id, new UpdateReminderData(title: self::SAMPLE_CHECK_THE_RELEASE)));
+        $updated = $this->dispatch(new UpdateReminderCommand($reminder->id, new UpdateReminderData(title: self::SAMPLE_CHECK_THE_RELEASE)));
 
         $this->assertSame(self::SAMPLE_CHECK_THE_RELEASE, $updated->title);
         $this->assertRaised(ReminderUpdated::class);
@@ -36,8 +36,8 @@ final class UpdateReminderTest extends EngineTestCase
     {
         $reminder = $this->reminder();
         $actor = $this->actor()->getKey();
-        $this->dispatch(new UpdateReminderCommand($actor, $reminder->id, new UpdateReminderData(status: ReminderStatus::Done)));
-        $moved = new UpdateReminderCommand($actor, $reminder->id, new UpdateReminderData(status: ReminderStatus::Waiting));
+        $this->dispatch(new UpdateReminderCommand($reminder->id, new UpdateReminderData(status: ReminderStatus::Done)));
+        $moved = new UpdateReminderCommand($reminder->id, new UpdateReminderData(status: ReminderStatus::Waiting));
 
         $this->assertThrows(fn () => $this->dispatch($moved), ReminderRefused::class);
     }

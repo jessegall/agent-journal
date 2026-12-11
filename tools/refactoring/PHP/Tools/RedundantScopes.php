@@ -153,7 +153,10 @@ final class RedundantScopes extends RefactorTool
                 $isRedundant = $statement instanceof ClassMethod
                     && isset($scopes[$statement->name->toString()])
                     && RedundantScopeValidator::builderMethodRepeatedBy($statement) !== null;
-                $kept = $isRedundant ? $kept : [...$kept, $statement];
+                $kept = $isRedundant ? $kept : [
+                    ...$kept,
+                    $statement,
+                ];
             }
 
             if (count($kept) !== count($type->stmts)) {

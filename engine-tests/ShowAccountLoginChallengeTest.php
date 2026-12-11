@@ -24,7 +24,7 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
         $login = $this->startedLogin(AccountProvider::Codex);
         $challenge = new LoginChallengeData('https://auth.openai.com/codex/device', new Some('FAKE-CODE1'));
 
-        $this->dispatch(new ShowAccountLoginChallengeCommand($login->actor_id, $login->id, $challenge));
+        $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
         $login->refresh();
         $this->assertSame(AccountLoginStatus::Waiting, $login->status);

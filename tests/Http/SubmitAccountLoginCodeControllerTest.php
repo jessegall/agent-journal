@@ -26,7 +26,7 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $login = $this->dispatch(new StartAccountLoginCommand($actorId, new StartAccountLoginData(AccountProvider::Claude, 'Main')));
         $challenge = new LoginChallengeData('https://claude.ai/oauth/authorize?z-FAKE', None::create());
-        $this->dispatch(new ShowAccountLoginChallengeCommand($actorId, $login->id, $challenge));
+        $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
 
         $this->from('/agents')->post("/accounts/logins/{$login->id}/code", ['code' => 'fake-code'])->assertRedirect('/agents');
 

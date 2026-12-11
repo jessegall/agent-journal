@@ -189,7 +189,11 @@ enum AccountProvider: string
     public function loginFileContentsFor(string $secret): string
     {
         $login = match ($this) {
-            self::Claude => ['claudeAiOauth' => ['accessToken' => $secret, 'refreshToken' => null, 'scopes' => ['user:inference']]],
+            self::Claude => ['claudeAiOauth' => [
+                'accessToken' => $secret,
+                'refreshToken' => null,
+                'scopes' => ['user:inference'],
+            ]],
             self::Codex => ['OPENAI_API_KEY' => $secret],
         };
 

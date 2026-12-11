@@ -19,8 +19,16 @@ final class CreateProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
-            'folder' => ['required', 'string', 'max:400'],
+            'name' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+            'folder' => [
+                'required',
+                'string',
+                'max:400',
+            ],
         ];
     }
 

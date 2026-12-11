@@ -21,6 +21,7 @@ final class ReflectedEnumCase
     public function __construct(private readonly ReflectionEnumUnitCase $case)
     {
         $label = "enum case {$case->getDeclaringClass()->getName()}::{$case->getName()}";
+
         $this->declaredAttributes = new DeclarationAttributeCollection(
             fn () => $case->getAttributes(),
             $label,

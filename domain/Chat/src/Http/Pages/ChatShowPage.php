@@ -35,12 +35,12 @@ final class ChatShowPage extends ChatPageLayout
     /**
      * @var list<ChatEntryData>
      */
+    #[DataCollectionOf(ChatEntryData::class)]
     #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: [
         InboxEvent::class,
         MessageEvent::class,
         ChatEvent::class,
     ])]
-    #[DataCollectionOf(ChatEntryData::class)]
     public LiveProp|array $entries;
 
     #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class])]
@@ -49,28 +49,28 @@ final class ChatShowPage extends ChatPageLayout
     /**
      * @var list<ChatActivityData>
      */
-    #[DataResolver(ChatActivityDataResolver::class)]
     #[DataCollectionOf(ChatActivityData::class)]
+    #[DataResolver(ChatActivityDataResolver::class)]
     public OptionalProp|array $activity;
 
     /**
      * @var list<ChatActivityData>
      */
-    #[DataResolver(ChatSubagentsDataResolver::class)]
     #[DataCollectionOf(ChatActivityData::class)]
+    #[DataResolver(ChatSubagentsDataResolver::class)]
     public OptionalProp|array $subagents;
 
     /**
      * @var list<ChatActivityData>
      */
-    #[DataResolver(ChatTerminalDataResolver::class)]
     #[DataCollectionOf(ChatActivityData::class)]
+    #[DataResolver(ChatTerminalDataResolver::class)]
     public OptionalProp|array $terminal;
 
     /**
      * @var list<ChatFileEditData>
      */
-    #[DataResolver(ChatFileEditsDataResolver::class)]
     #[DataCollectionOf(ChatFileEditData::class)]
+    #[DataResolver(ChatFileEditsDataResolver::class)]
     public OptionalProp|array $edits;
 }

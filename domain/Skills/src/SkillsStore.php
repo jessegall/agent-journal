@@ -81,7 +81,6 @@ final readonly class SkillsStore
     public function update(Actor $actor, string $skillId, UpdateSkillData $data): SkillResource
     {
         return $this->commands->dispatch(new UpdateSkillCommand(
-            $actor->getKey(),
             $skillId,
             $data,
         ));
@@ -100,6 +99,6 @@ final readonly class SkillsStore
      */
     public function delete(Actor $actor, string $skillId): void
     {
-        $this->commands->dispatch(new DeleteSkillCommand($actor->getKey(), $skillId));
+        $this->commands->dispatch(new DeleteSkillCommand($skillId));
     }
 }

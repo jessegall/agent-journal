@@ -23,7 +23,7 @@ final class UpdateMemoryTest extends EngineTestCase
         $memory = $this->memory();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateMemoryCommand($this->actor()->getKey(), $memory->id, new UpdateMemoryData(text: self::SAMPLE_RUN_ONLY_THE)));
+        $updated = $this->dispatch(new UpdateMemoryCommand($memory->id, new UpdateMemoryData(text: self::SAMPLE_RUN_ONLY_THE)));
 
         $this->assertSame(self::SAMPLE_RUN_ONLY_THE, $updated->text);
         $this->assertRaised(MemoryUpdated::class);

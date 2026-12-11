@@ -16,8 +16,8 @@ final class UpdateIntegrationAccountData extends Data
     public function __construct(
         #[Max(100)]
         public readonly string $code,
-        #[SensitiveParameter]
         #[Max(255)]
+        #[SensitiveParameter]
         public readonly string $token,
     ) {}
 }

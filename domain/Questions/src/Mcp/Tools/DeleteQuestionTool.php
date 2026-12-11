@@ -32,6 +32,6 @@ final class DeleteQuestionTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteQuestionCommand($actor->getKey(), $request->string('question')->toString());
+        return new DeleteQuestionCommand($request->string('question')->toString());
     }
 }

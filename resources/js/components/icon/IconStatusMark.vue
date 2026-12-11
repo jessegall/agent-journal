@@ -29,11 +29,21 @@ const FILLS: Record<IconStatus, string> = {
         data-icon-status
     >
         <SwitchCase :value="status">
-            <template #locked><Icon name="lock" :size="10" /></template>
-            <template #done><span class="text-[70cqh] leading-none font-bold">✓</span></template>
-            <template #failed><span class="text-[75cqh] leading-none font-bold">!</span></template>
-            <template #busy><Spinner class="size-[80cqh]!" /></template>
-            <template #ended><span class="size-[45%] rounded-full bg-text-4" /></template>
+            <template #locked>
+                <Icon name="lock" :size="10" />
+            </template>
+            <template #done>
+                <span class="text-[70cqh] leading-none font-bold">✓</span>
+            </template>
+            <template #failed>
+                <span class="text-[75cqh] leading-none font-bold">!</span>
+            </template>
+            <template #busy>
+                <Spinner class="size-[80cqh]!" />
+            </template>
+            <template #ended>
+                <span class="size-[45%] rounded-full bg-text-4" />
+            </template>
         </SwitchCase>
     </span>
 </template>

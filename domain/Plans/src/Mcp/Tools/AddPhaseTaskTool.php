@@ -34,6 +34,6 @@ final class AddPhaseTaskTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new AddPhaseTaskCommand($actor->getKey(), $request->string('plan')->toString(), $request->string('phase')->toString(), $request->string('task')->toString());
+        return new AddPhaseTaskCommand($request->string('plan')->toString(), $request->string('phase')->toString(), $request->string('task')->toString());
     }
 }

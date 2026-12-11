@@ -41,6 +41,6 @@ final class UpdateQuestionTool extends CommandTool
         $changes = $request->only(['title', 'context', 'answer', 'status']);
         $data = UpdateQuestionData::validateAndCreate($changes);
 
-        return new UpdateQuestionCommand($actor->getKey(), $request->string('question')->toString(), $data);
+        return new UpdateQuestionCommand($request->string('question')->toString(), $data);
     }
 }

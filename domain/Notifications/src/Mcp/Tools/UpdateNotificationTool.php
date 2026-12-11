@@ -41,6 +41,6 @@ final class UpdateNotificationTool extends CommandTool
         $changes = $request->only(['title', 'text', 'recipient', 'status']);
         $data = UpdateNotificationData::validateAndCreate($changes);
 
-        return new UpdateNotificationCommand($actor->getKey(), $request->string('notification')->toString(), $data);
+        return new UpdateNotificationCommand($request->string('notification')->toString(), $data);
     }
 }

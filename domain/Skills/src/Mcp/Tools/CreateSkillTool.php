@@ -40,6 +40,7 @@ final class CreateSkillTool extends CommandTool
         $description = $request->string('description')->toString();
         $body = $request->string('body')->toString();
         $isRequired = $request->boolean('required');
+
         $data = CreateSkillData::validateAndCreate([
             'name' => $name,
             'description' => $description,

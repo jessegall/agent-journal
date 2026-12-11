@@ -843,7 +843,11 @@ final readonly class RenameMembersStep implements RefactorStep
     {
         $resolved = $name->getAttribute('resolvedName');
 
-        return $resolved instanceof Node\Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Node\Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     private static function classTypeName(Node\Name|Node\Identifier $type): string|null

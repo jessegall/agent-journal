@@ -32,6 +32,6 @@ final class DeletePlanTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeletePlanCommand($actor->getKey(), $request->string('plan')->toString());
+        return new DeletePlanCommand($request->string('plan')->toString());
     }
 }

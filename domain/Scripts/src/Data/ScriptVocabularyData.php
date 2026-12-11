@@ -18,7 +18,18 @@ final class ScriptVocabularyData extends Data
     /**
      * The statements and parts of a handler the parser reads.
      */
-    private const array KEYWORDS = ['ON', 'EVENT', 'IF', 'ELSE', 'END', 'YIELD', 'STOP', 'RUN', 'REQUIRE', 'DISPATCH'];
+    private const array KEYWORDS = [
+        'ON',
+        'EVENT',
+        'IF',
+        'ELSE',
+        'END',
+        'YIELD',
+        'STOP',
+        'RUN',
+        'REQUIRE',
+        'DISPATCH',
+    ];
 
     /**
      * @param  list<string>  $keywords

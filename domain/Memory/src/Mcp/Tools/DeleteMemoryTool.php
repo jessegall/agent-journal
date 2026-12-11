@@ -32,6 +32,6 @@ final class DeleteMemoryTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteMemoryCommand($actor->getKey(), $request->string('memory')->toString());
+        return new DeleteMemoryCommand($request->string('memory')->toString());
     }
 }

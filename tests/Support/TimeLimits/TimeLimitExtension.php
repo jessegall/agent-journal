@@ -15,8 +15,6 @@ use PHPUnit\Runner\Extension\Extension;
 use PHPUnit\Runner\Extension\Facade;
 use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
-use Tests\Support\TimeLimits\TestAlarm;
-use Tests\Support\TimeLimits\InterruptedModelBoot;
 
 /**
  * Gives every test a time limit (TestAlarm): a test that runs past it fails by name instead of stalling the run.

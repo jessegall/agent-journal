@@ -23,7 +23,7 @@ final class UpdateCommentTest extends EngineTestCase
         $comment = $this->comment();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateCommentCommand($this->actor()->getKey(), $comment->id, new UpdateCommentData(text: self::SAMPLE_THIS_NEEDS_TWO)));
+        $updated = $this->dispatch(new UpdateCommentCommand($comment->id, new UpdateCommentData(text: self::SAMPLE_THIS_NEEDS_TWO)));
 
         $this->assertSame(self::SAMPLE_THIS_NEEDS_TWO, $updated->text);
         $this->assertRaised(CommentUpdated::class);

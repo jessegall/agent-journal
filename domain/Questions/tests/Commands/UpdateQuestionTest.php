@@ -23,7 +23,7 @@ final class UpdateQuestionTest extends EngineTestCase
         $question = $this->question();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateQuestionCommand($this->actor()->getKey(), $question->id, new UpdateQuestionData(answer: 'Postgres.')));
+        $updated = $this->dispatch(new UpdateQuestionCommand($question->id, new UpdateQuestionData(answer: 'Postgres.')));
 
         $this->assertSame('Postgres.', $updated->answer->get());
         $this->assertRaised(QuestionUpdated::class);
@@ -33,8 +33,8 @@ final class UpdateQuestionTest extends EngineTestCase
     {
         $question = $this->question();
         $actor = $this->actor()->getKey();
-        $this->dispatch(new UpdateQuestionCommand($actor, $question->id, new UpdateQuestionData(status: QuestionStatus::Answered)));
-        $moved = new UpdateQuestionCommand($actor, $question->id, new UpdateQuestionData(status: QuestionStatus::Open));
+        $this->dispatch(new UpdateQuestionCommand($question->id, new UpdateQuestionData(status: QuestionStatus::Answered)));
+        $moved = new UpdateQuestionCommand($question->id, new UpdateQuestionData(status: QuestionStatus::Open));
 
         $this->assertThrows(fn () => $this->dispatch($moved), QuestionRefused::class);
     }

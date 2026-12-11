@@ -23,7 +23,7 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateAgentCommand($this->actor()->getKey(), $agent->id, new UpdateAgentData('Grace')));
+        $updated = $this->dispatch(new UpdateAgentCommand($agent->id, new UpdateAgentData('Grace')));
 
         $this->assertSame([$agent->number, $agent->actorId, 'Grace'], [$updated->number, $updated->actorId, $updated->name]);
         $this->assertRaised(AgentUpdated::class);
@@ -34,7 +34,7 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
         $data = new UpdateAgentData(model: 'opus', effort: 'high');
 
-        $this->dispatch(new UpdateAgentCommand($this->actor()->getKey(), $agent->id, $data));
+        $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
         $stored = $this->domain(AgentsStore::class)->findOrFail($agent->id);
         $this->assertSame(['opus', 'high'], [$stored->model, $stored->effort->get()]);
@@ -45,7 +45,7 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
         $this->recordEvents();
 
-        $this->dispatch(new UpdateAgentCommand($this->actor()->getKey(), $agent->id, new UpdateAgentData('Ada')));
+        $this->dispatch(new UpdateAgentCommand($agent->id, new UpdateAgentData('Ada')));
 
         $this->assertNotRaised(AgentUpdated::class);
     }
@@ -53,7 +53,7 @@ final class UpdateAgentTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $agent = $this->agent();
-        $command = new UpdateAgentCommand($this->actor()->getKey(), $agent->id, new UpdateAgentData(''));
+        $command = new UpdateAgentCommand($agent->id, new UpdateAgentData(''));
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
         $this->assertDatabaseHas('agents', ['id' => $agent->id, 'name' => 'Ada']);

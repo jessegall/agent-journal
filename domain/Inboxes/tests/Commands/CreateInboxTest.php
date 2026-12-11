@@ -24,7 +24,7 @@ final class CreateInboxTest extends EngineTestCase
         $this->recordEvents();
         $member = KeyedActor::fresh();
 
-        $inbox = $this->dispatch(new CreateInboxCommand($this->actor()->getKey(), new CreateInboxData('Team'), [$member->getKey()]));
+        $inbox = $this->dispatch(new CreateInboxCommand(new CreateInboxData('Team'), [$member->getKey()]));
 
         $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Team']);
         $this->assertDatabaseHas('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $member->getKey()]);
@@ -35,7 +35,7 @@ final class CreateInboxTest extends EngineTestCase
     public function test_a_member_named_twice_rolls_the_inbox_back(): void
     {
         $member = KeyedActor::fresh();
-        $command = new CreateInboxCommand($this->actor()->getKey(), new CreateInboxData('Team'), [$member->getKey(), $member->getKey()]);
+        $command = new CreateInboxCommand(new CreateInboxData('Team'), [$member->getKey(), $member->getKey()]);
 
         $this->assertThrows(fn () => $this->dispatch($command), InboxRefused::class);
         $this->assertDatabaseCount('inboxes', 0);

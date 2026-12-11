@@ -19,7 +19,11 @@ final class CreateRuleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'text' => ['required', 'string', 'max:2000'],
+            'text' => [
+                'required',
+                'string',
+                'max:2000',
+            ],
         ];
     }
 

@@ -24,7 +24,7 @@ final class DeleteInboxTest extends EngineTestCase
         $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
         $this->recordEvents();
 
-        $this->dispatch(new DeleteInboxCommand($writer->getKey(), $inbox->id));
+        $this->dispatch(new DeleteInboxCommand($inbox->id));
 
         $this->assertDatabaseCount('inboxes', 0);
         $this->assertDatabaseCount('inbox_members', 0);

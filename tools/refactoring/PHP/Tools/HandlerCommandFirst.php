@@ -41,7 +41,10 @@ final class HandlerCommandFirst extends RefactorTool
 
                 $position = HandlerCommandFirstValidator::commandPositionIn($class, $handle) ?? 0;
                 $command = array_splice($handle->params, $position, 1);
-                $handle->params = [...$command, ...$handle->params];
+                $handle->params = [
+                    ...$command,
+                    ...$handle->params,
+                ];
                 $file->markChanged();
             }
         }

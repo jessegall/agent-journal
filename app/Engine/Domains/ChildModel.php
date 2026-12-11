@@ -17,7 +17,16 @@ use Override;
  */
 abstract class ChildModel extends DomainModel
 {
-    // ----------[ Constructors ]----------
+    // ----------[ Relations ]----------
+
+    /**
+     * The record this one belongs to.
+     *
+     * @return BelongsTo<covariant DomainModel, covariant $this>
+     */
+    abstract public function root(): BelongsTo;
+
+    // ----------[ Queries ]----------
 
     /**
      * The child with this id under the root, locked for the running command; refused when the root has none.
@@ -33,17 +42,6 @@ abstract class ChildModel extends DomainModel
             ->lockForUpdate()
             ->firstOrFail();
     }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The record this one belongs to.
-     *
-     * @return BelongsTo<covariant DomainModel, covariant $this>
-     */
-    abstract public function root(): BelongsTo;
-
-    // ----------[ Queries ]----------
 
     /**
      * @return mixed

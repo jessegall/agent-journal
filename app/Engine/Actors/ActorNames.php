@@ -32,7 +32,10 @@ final readonly class ActorNames
         $names = $this->users->namesOf($actorIds);
 
         foreach ($this->sources() as $source) {
-            $names = [...$names, ...$source->namesOf($actorIds)];
+            $names = [
+                ...$names,
+                ...$source->namesOf($actorIds),
+            ];
         }
 
         return $names;

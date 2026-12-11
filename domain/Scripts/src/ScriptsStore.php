@@ -79,7 +79,6 @@ final readonly class ScriptsStore
     public function update(Actor $actor, string $scriptId, UpdateScriptData $data): ScriptResource
     {
         return $this->commands->dispatch(new UpdateScriptCommand(
-            $actor->getKey(),
             $scriptId,
             $data,
         ));
@@ -90,6 +89,6 @@ final readonly class ScriptsStore
      */
     public function delete(Actor $actor, string $scriptId): void
     {
-        $this->commands->dispatch(new DeleteScriptCommand($actor->getKey(), $scriptId));
+        $this->commands->dispatch(new DeleteScriptCommand($scriptId));
     }
 }

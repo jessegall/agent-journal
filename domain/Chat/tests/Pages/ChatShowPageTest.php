@@ -233,7 +233,7 @@ final class ChatShowPageTest extends EngineTestCase
             new FileChangeRowData(FileChangeRowData::ADDED, 'new line'),
         ];
         $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $rows)];
-        $this->dispatch(new RecordFileChangesCommand($actor->getKey(), $runId, new RecordFileChangesData($changes)));
+        $this->dispatch(new RecordFileChangesCommand($runId, new RecordFileChangesData($changes)));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('edits')
@@ -252,7 +252,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
 
-        $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $call));
+        $this->dispatch(new RecordHookCallCommand($runId, $call));
     }
 
     /**
@@ -268,7 +268,7 @@ final class ChatShowPageTest extends EngineTestCase
         $request = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
         $finish = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $request));
-        $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $finish));
+        $this->dispatch(new RecordHookCallCommand($runId, $request));
+        $this->dispatch(new RecordHookCallCommand($runId, $finish));
     }
 }

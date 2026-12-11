@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Behaviours;
 
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Behaviour;
 use App\Engine\States\Contracts\ToolUseCounter;
@@ -16,8 +15,6 @@ use App\Engine\States\StateAnswer;
  */
 final class ToolUseCountdown extends Behaviour
 {
-    private const array ALWAYS_ALLOWED = [ToolType::Read, ToolType::Journal];
-
     public function __construct(
         private readonly ToolUseCounter $owner,
         private readonly int $limit,
@@ -51,7 +48,7 @@ final class ToolUseCountdown extends Behaviour
      */
     private function isAllowedWithoutCounting(HookCall $call): bool
     {
-        return ! $this->owner->isCounting() || in_array($call->toolType, self::ALWAYS_ALLOWED, true);
+        return ! $this->owner->isCounting() || $call->toolType->isAlwaysAllowed();
     }
 
     /**

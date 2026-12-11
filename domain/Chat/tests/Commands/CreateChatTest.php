@@ -52,6 +52,6 @@ final class CreateChatTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $account = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
-        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), self::ACCOUNT, $account));
+        $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $account));
     }
 }

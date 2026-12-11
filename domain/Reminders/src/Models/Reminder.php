@@ -183,8 +183,6 @@ final class Reminder extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Orders the reminders by number, newest first.
      *

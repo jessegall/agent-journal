@@ -164,7 +164,10 @@ final readonly class ChatStore
         $lines = [];
 
         foreach ($this->runsOf($inboxId) as $run) {
-            $lines = [...$lines, ...self::toolCallsOfRun($run, $type)];
+            $lines = [
+                ...$lines,
+                ...self::toolCallsOfRun($run, $type),
+            ];
         }
 
         return array_slice($lines, 0, self::ACTIVITY_LIMIT);
@@ -180,7 +183,10 @@ final readonly class ChatStore
         $edits = [];
 
         foreach ($this->runsOf($inboxId) as $run) {
-            $edits = [...$edits, ...self::fileEditsOfRun($run)];
+            $edits = [
+                ...$edits,
+                ...self::fileEditsOfRun($run),
+            ];
         }
 
         return array_slice($edits, 0, self::ACTIVITY_LIMIT);
@@ -388,7 +394,7 @@ final readonly class ChatStore
      */
     public function deleteMark(Actor $actor, string $markId): void
     {
-        $this->commands->dispatch(new DeleteChatMarkCommand($actor->getKey(), $markId));
+        $this->commands->dispatch(new DeleteChatMarkCommand($markId));
     }
 
     // ----------[ Internals ]----------
@@ -407,6 +413,7 @@ final readonly class ChatStore
     ): array {
         $messages = $messageModels->map($authors->entryOfMessage(...))->all();
         $marks = $markModels->map($authors->entryOfMark(...))->all();
+
         $entries = [
             ...$messages,
             ...$marks,
@@ -451,10 +458,12 @@ final readonly class ChatStore
     ): ChatEntryFactory {
         $messageActorIds = $messages->pluck('actor_id')->all();
         $markActorIds = $marks->pluck('actor_id')->all();
+
         $allActorIds = [
             ...$messageActorIds,
             ...$markActorIds,
         ];
+
         $uniqueActorIds = array_unique($allActorIds);
         $actorIds = array_values($uniqueActorIds);
         $authors = $this->authorsOf($actorIds);
@@ -724,6 +733,7 @@ final readonly class ChatStore
         $href = route('agents.show', $agent->id);
 
         $provider = AccountProvider::ofAgentDriver($agent->driver);
+
         $settings = $provider
             ->map(fn (AccountProvider $known): array => $this->settingsOf($agent, $known))
             ->getOrElse([]);

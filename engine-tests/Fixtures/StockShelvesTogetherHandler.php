@@ -30,7 +30,7 @@ final readonly class StockShelvesTogetherHandler extends CommandHandler
      */
     private static function stepsOf(string $actorId): Generator
     {
-        $first = yield new StockShelfCommand($actorId, 'First');
-        yield new StockShelfCommand($actorId, "After {$first->label}");
+        $first = yield new StockShelfCommand('First');
+        yield new StockShelfCommand("After {$first->label}");
     }
 }

@@ -80,6 +80,6 @@ final readonly class DocumentsStore
      */
     public function delete(Actor $actor, string $documentId): void
     {
-        $this->commands->dispatch(new DeleteDocumentCommand($actor->getKey(), $documentId));
+        $this->commands->dispatch(new DeleteDocumentCommand($documentId));
     }
 }

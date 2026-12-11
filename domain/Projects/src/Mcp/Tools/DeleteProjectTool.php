@@ -32,6 +32,6 @@ final class DeleteProjectTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteProjectCommand($actor->getKey(), $request->string('project')->toString());
+        return new DeleteProjectCommand($request->string('project')->toString());
     }
 }

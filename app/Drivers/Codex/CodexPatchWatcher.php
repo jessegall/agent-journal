@@ -62,7 +62,12 @@ final readonly class CodexPatchWatcher implements FileWatcher
             $header = self::headerOf($line);
 
             foreach ($header as [$type, $path]) {
-                $parts[] = ['path' => $path, 'type' => $type, 'movedTo' => '', 'lines' => []];
+                $parts[] = [
+                    'path' => $path,
+                    'type' => $type,
+                    'movedTo' => '',
+                    'lines' => [],
+                ];
             }
 
             $isPartLine = $header->isEmpty() && $parts !== [];

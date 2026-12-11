@@ -358,10 +358,8 @@ abstract class ListPageLayout extends PageObject
             return None::create();
         }
 
-        $searchHref = $this->layoutRequest->fullUrlWithoutQuery([
-            self::SEARCH_PARAMETER,
-            self::PAGE_PARAMETER,
-        ]);
+        $searchHref = $this->layoutRequest->fullUrlWithoutQuery([self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
+
         $search = new ListSearchData(
             label: "Search {$this->lowerTitle()}",
             words: $this->searchWords(),
@@ -403,10 +401,12 @@ abstract class ListPageLayout extends PageObject
     private function choiceOf(ListFilter&BackedEnum $filter): PageLinkData
     {
         $filterValue = Option::fromValue($filter->value)->filterNot(self::isNoFilter(...))->getOrElse(null);
+
         $href = $this->layoutRequest->fullUrlWithQuery([
             self::FILTER_PARAMETER => $filterValue,
             self::PAGE_PARAMETER => null,
         ]);
+
         $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
 
         return new PageLinkData($filter->label(), $href, $isCurrent);

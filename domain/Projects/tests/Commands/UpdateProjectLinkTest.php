@@ -26,7 +26,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->recordEvents();
         $data = new UpdateProjectLinkData($code, '/Users/someone/journal', 'git@example.com:someone/journal.git');
 
-        $this->dispatch(new UpdateProjectLinkCommand($actor->getKey(), $project->id, $data));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
 
         $link = $this->linkOf($project);
         $this->assertSame('/Users/someone/journal', $link->folder->get());
@@ -46,7 +46,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->expectException(ProjectRefused::class);
 
         $data = new UpdateProjectLinkData(str_repeat('0', 64), '/Users/someone/journal');
-        $this->dispatch(new UpdateProjectLinkCommand($actor->getKey(), $project->id, $data));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
     public function test_a_code_that_ran_out_is_refused(): void
@@ -58,7 +58,7 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->expectException(ProjectRefused::class);
 
         $data = new UpdateProjectLinkData($code, '/Users/someone/journal');
-        $this->dispatch(new UpdateProjectLinkCommand($actor->getKey(), $project->id, $data));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
     /**

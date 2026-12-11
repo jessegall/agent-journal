@@ -30,8 +30,8 @@ final class AccountsSetupPage extends PageObject
     /**
      * @var ClosureLazy|list<AccountResource>
      */
-    #[DataResolver(ConnectedAccountsResolver::class)]
     #[DataCollectionOf(AccountResource::class)]
+    #[DataResolver(ConnectedAccountsResolver::class)]
     public ClosureLazy|array $accounts;
 
     public string $labelLabel = 'Name';

@@ -32,6 +32,6 @@ final class DeleteScriptTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteScriptCommand($actor->getKey(), $request->string('script')->toString());
+        return new DeleteScriptCommand($request->string('script')->toString());
     }
 }

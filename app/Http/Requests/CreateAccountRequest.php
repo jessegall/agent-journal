@@ -23,9 +23,20 @@ final class CreateAccountRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', Rule::enum(AccountProvider::class)],
-            'label' => ['required', 'string', 'max:120'],
-            'secret' => ['required', 'string', 'max:4000'],
+            'provider' => [
+                'required',
+                Rule::enum(AccountProvider::class),
+            ],
+            'label' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+            'secret' => [
+                'required',
+                'string',
+                'max:4000',
+            ],
         ];
     }
 

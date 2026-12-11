@@ -30,7 +30,7 @@ final readonly class SubmitAccountLoginCodeController
         $loginId = $request->recordId();
         $actorId = $this->current->actor()->getKey();
         $code = $request->code();
-        $this->commands->dispatch(new SubmitAccountLoginCodeCommand($actorId, $loginId, $code));
+        $this->commands->dispatch(new SubmitAccountLoginCodeCommand($loginId, $code));
 
         return $this->redirect->back();
     }

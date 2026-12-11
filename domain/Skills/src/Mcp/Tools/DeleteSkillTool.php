@@ -32,6 +32,6 @@ final class DeleteSkillTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteSkillCommand($actor->getKey(), $request->string('skill')->toString());
+        return new DeleteSkillCommand($request->string('skill')->toString());
     }
 }

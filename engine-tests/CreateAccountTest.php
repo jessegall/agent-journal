@@ -20,7 +20,7 @@ final class CreateAccountTest extends EngineTestCase
         $root = $this->accountsRoot();
         $data = new CreateAccountData(AccountProvider::Claude, 'Main', 'a-setup-token');
 
-        $account = $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), self::FOLDER, $data));
+        $account = $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
         $this->assertSame([self::FOLDER, AccountProvider::Claude], [$account->id, $account->provider]);
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/.credentials.json'), true);
@@ -32,7 +32,7 @@ final class CreateAccountTest extends EngineTestCase
         $root = $this->accountsRoot();
         $data = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
 
-        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), self::FOLDER, $data));
+        $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/auth.json'), true);
         $this->assertSame(['OPENAI_API_KEY' => 'an-api-key'], $login);

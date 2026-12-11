@@ -54,6 +54,7 @@ final readonly class NotFoundResponder
     private function render(Request $request, string $text): Response
     {
         $homeUrl = $this->urls->route('home', absolute: false);
+
         $props = [
             'title' => self::TITLE,
             'text' => $text,

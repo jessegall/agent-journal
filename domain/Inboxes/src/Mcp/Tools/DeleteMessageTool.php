@@ -33,6 +33,6 @@ final class DeleteMessageTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new DeleteMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $request->string('message')->toString());
+        return new DeleteMessageCommand($request->string('inbox')->toString(), $request->string('message')->toString());
     }
 }

@@ -37,7 +37,11 @@ final readonly class CredentialServiceClient implements SecretStore
 
     public function seal(#[SensitiveParameter] string $secret, string $owner): string
     {
-        $sent = ['secret' => $secret, 'owner' => $owner];
+        $sent = [
+            'secret' => $secret,
+            'owner' => $owner,
+        ];
+
         $response = $this->send('seal', $sent);
 
         return (string) $response->json('reference');
@@ -45,7 +49,11 @@ final readonly class CredentialServiceClient implements SecretStore
 
     public function open(string $reference, string $owner): string
     {
-        $sent = ['reference' => $reference, 'owner' => $owner];
+        $sent = [
+            'reference' => $reference,
+            'owner' => $owner,
+        ];
+
         $response = $this->send('open', $sent);
 
         if ($response->header(self::REFUSAL_HEADER) === self::UNREADABLE) {

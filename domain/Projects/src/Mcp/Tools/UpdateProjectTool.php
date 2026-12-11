@@ -38,6 +38,6 @@ final class UpdateProjectTool extends CommandTool
         $changes = $request->only(['name', 'folder']);
         $data = UpdateProjectData::validateAndCreate($changes);
 
-        return new UpdateProjectCommand($actor->getKey(), $request->string('project')->toString(), $data);
+        return new UpdateProjectCommand($request->string('project')->toString(), $data);
     }
 }

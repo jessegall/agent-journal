@@ -26,7 +26,11 @@ final readonly class CommentReplyForm
      */
     public static function of(CommentResource $comment): CreationFormData
     {
-        $values = ['record' => $comment->record, 'answersCommentId' => $comment->id];
+        $values = [
+            'record' => $comment->record,
+            'answersCommentId' => $comment->id,
+        ];
+
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values);
         $fields = [new CreationFieldData('text', self::LABEL, CreationFieldType::Multiline, 'Your answer')];
 

@@ -23,10 +23,24 @@ final class CreateTerminalSessionRequest extends TerminalRequest
     public function rules(): array
     {
         return [
-            'command' => ['required', 'in:claude,codex'],
-            'name' => ['required', 'string', 'max:120'],
-            'model' => ['required', 'string', 'max:64'],
-            'token_digest' => ['required', 'regex:/^[0-9a-f]{64}$/'],
+            'command' => [
+                'required',
+                'in:claude,codex',
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+            'model' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'token_digest' => [
+                'required',
+                'regex:/^[0-9a-f]{64}$/',
+            ],
         ];
     }
 

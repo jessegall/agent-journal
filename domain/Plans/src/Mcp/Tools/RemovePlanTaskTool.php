@@ -33,6 +33,6 @@ final class RemovePlanTaskTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        return new RemovePlanTaskCommand($actor->getKey(), $request->string('plan')->toString(), $request->string('task')->toString());
+        return new RemovePlanTaskCommand($request->string('plan')->toString(), $request->string('task')->toString());
     }
 }

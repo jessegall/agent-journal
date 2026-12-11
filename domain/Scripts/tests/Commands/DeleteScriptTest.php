@@ -20,7 +20,7 @@ final class DeleteScriptTest extends EngineTestCase
         $script = $this->script();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteScriptCommand($this->actor()->getKey(), $script->id));
+        $this->dispatch(new DeleteScriptCommand($script->id));
 
         $this->assertDatabaseCount('scripts', 0);
         $this->assertRaised(ScriptDeleted::class);

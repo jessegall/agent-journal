@@ -21,8 +21,11 @@ Route::page('/chats/{inbox}', ChatShowPage::class)->name('chats.show');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
 Route::post('/chats/{inbox}/read', ReadChatController::class)->name('chats.read');
 Route::post('/chats/{inbox}/close', CloseChatTabController::class)->name('chats.close');
+
 Route::post('/chats/{inbox}/messages/{message}/reactions', ToggleChatReactionController::class)
     ->name('chats.messages.reactions');
+
 Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
+
 Route::post('/chats/{inbox}/questions/{question}/answer', AnswerChatQuestionController::class)
     ->name('chats.questions.answer');

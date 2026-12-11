@@ -45,6 +45,6 @@ final readonly class ActorsStore
      */
     public function create(ActorContract $actor): ActorResource
     {
-        return $this->commands->dispatch(new CreateActorCommand($actor->getKey()));
+        return $this->commands->dispatch(new CreateActorCommand());
     }
 }

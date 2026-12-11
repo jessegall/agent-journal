@@ -43,10 +43,12 @@ final readonly class AgentImages
         $own = __DIR__.'/'.ucfirst($provider).'/resources';
         $baseFiles = $this->filesIn($base);
         $ownFiles = $this->filesIn($own);
+
         $contents = [
             ...$baseFiles,
             ...$ownFiles,
         ];
+
         $contents['Dockerfile'] = $this->dockerfileFor($base, $own);
 
         return $contents;

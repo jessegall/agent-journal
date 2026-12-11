@@ -29,7 +29,7 @@ final class RecordFileChangesTest extends EngineTestCase
         ];
         $this->recordEvents();
 
-        $this->dispatch(new RecordFileChangesCommand($actorId, $run->id, new RecordFileChangesData($changes)));
+        $this->dispatch(new RecordFileChangesCommand($run->id, new RecordFileChangesData($changes)));
 
         $this->assertDatabaseHas('driver_run_file_changes', ['driver_run_id' => $run->id, 'path' => 'notes.md', 'added' => 1]);
         $this->assertDatabaseHas('driver_run_file_changes', ['path' => 'docs/new.md', 'moved_from' => 'old.md', 'type' => 'move']);

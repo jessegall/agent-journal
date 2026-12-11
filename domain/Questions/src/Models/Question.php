@@ -191,8 +191,6 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Orders the questions by number, newest first.
      *

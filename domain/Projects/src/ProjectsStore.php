@@ -118,7 +118,6 @@ final readonly class ProjectsStore
     public function update(Actor $actor, string $projectId, UpdateProjectData $data): ProjectResource
     {
         return $this->commands->dispatch(new UpdateProjectCommand(
-            $actor->getKey(),
             $projectId,
             $data,
         ));
@@ -129,7 +128,7 @@ final readonly class ProjectsStore
      */
     public function createLink(Actor $actor, string $projectId): ProjectResource
     {
-        return $this->commands->dispatch(new CreateProjectLinkCommand($actor->getKey(), $projectId));
+        return $this->commands->dispatch(new CreateProjectLinkCommand($projectId));
     }
 
     /**
@@ -137,7 +136,7 @@ final readonly class ProjectsStore
      */
     public function linkFolder(Actor $actor, string $projectId, UpdateProjectLinkData $data): ProjectResource
     {
-        $command = new UpdateProjectLinkCommand($actor->getKey(), $projectId, $data);
+        $command = new UpdateProjectLinkCommand($projectId, $data);
 
         return $this->commands->dispatch($command);
     }
@@ -147,6 +146,6 @@ final readonly class ProjectsStore
      */
     public function delete(Actor $actor, string $projectId): void
     {
-        $this->commands->dispatch(new DeleteProjectCommand($actor->getKey(), $projectId));
+        $this->commands->dispatch(new DeleteProjectCommand($projectId));
     }
 }

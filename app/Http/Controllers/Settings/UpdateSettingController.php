@@ -41,7 +41,7 @@ final readonly class UpdateSettingController
         $actorId = $this->current->actor()->getKey();
 
         try {
-            $this->commands->dispatch(new UpdateSettingCommand($actorId, $request->key(), $request->value()));
+            $this->commands->dispatch(new UpdateSettingCommand($request->key(), $request->value()));
         } catch (SettingRefused $refused) {
             return $this->responder->backWithError(self::VALUE_FIELD, $refused->getMessage());
         }

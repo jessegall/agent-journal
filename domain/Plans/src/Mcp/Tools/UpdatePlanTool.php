@@ -40,6 +40,6 @@ final class UpdatePlanTool extends CommandTool
         $changes = $request->only(['title', 'brief', 'status']);
         $data = UpdatePlanData::validateAndCreate($changes);
 
-        return new UpdatePlanCommand($actor->getKey(), $request->string('plan')->toString(), $data);
+        return new UpdatePlanCommand($request->string('plan')->toString(), $data);
     }
 }

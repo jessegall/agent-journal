@@ -106,7 +106,10 @@ final class RemoveInterface extends RefactorTool implements TakesArguments
         preg_match('/\s+(?:implements|extends)\s+$/', $head, $clause);
         $length = strlen($clause[0] ?? '');
 
-        return [$start - $length, $end];
+        return [
+            $start - $length,
+            $end,
+        ];
     }
 
     // ----------[ Tests ]----------

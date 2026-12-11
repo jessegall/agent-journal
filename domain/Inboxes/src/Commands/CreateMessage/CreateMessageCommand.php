@@ -6,6 +6,7 @@ namespace Domain\Inboxes\Commands\CreateMessage;
 
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Inboxes\Commands\MessageCommand;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Models\Inbox;
@@ -14,7 +15,7 @@ use PhpOption\Option;
 /**
  * Writes a message in an inbox, as the actor the command names.
  */
-final readonly class CreateMessageCommand extends MessageCommand
+final readonly class CreateMessageCommand extends MessageCommand implements AuthenticatedCommand
 {
     /**
      * @param  Option<string>  $answersMessageId  the message it answers; none for a message that answers none

@@ -146,7 +146,11 @@ final class Reflector implements ReflectorContract
         try {
             return self::isExistingClass($name) || interface_exists($name) || trait_exists($name);
         } catch (Error $failure) {
-            return self::isMissingType($failure) ? false : throw $failure;
+            if (self::isMissingType($failure)) {
+                return false;
+            }
+
+            throw $failure;
         }
     }
 

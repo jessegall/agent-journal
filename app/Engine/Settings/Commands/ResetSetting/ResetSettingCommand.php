@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings\Commands\ResetSetting;
 
-use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Command;
 
 /**
@@ -13,8 +12,6 @@ use App\Engine\Bus\Command;
 final readonly class ResetSettingCommand extends Command
 {
     public function __construct(
-        #[AuthenticatedActor]
-        public string $actorId,
         public string $key,
     ) {}
 }

@@ -20,7 +20,7 @@ final class DeleteNotificationTest extends EngineTestCase
         $notification = $this->notification();
         $this->recordEvents();
 
-        $this->dispatch(new DeleteNotificationCommand($this->actor()->getKey(), $notification->id));
+        $this->dispatch(new DeleteNotificationCommand($notification->id));
 
         $this->assertDatabaseCount('notifications', 0);
         $this->assertRaised(NotificationDeleted::class);

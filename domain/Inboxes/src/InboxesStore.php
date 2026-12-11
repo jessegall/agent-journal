@@ -222,7 +222,6 @@ final readonly class InboxesStore
         $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
         return $this->commands->dispatch(new CreateInboxCommand(
-            $actor->getKey(),
             $data,
             $memberIds,
         ));
@@ -234,7 +233,6 @@ final readonly class InboxesStore
     public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource
     {
         return $this->commands->dispatch(new UpdateInboxCommand(
-            $actor->getKey(),
             $inboxId,
             $data,
         ));
@@ -245,7 +243,7 @@ final readonly class InboxesStore
      */
     public function delete(Actor $actor, string $inboxId): void
     {
-        $this->commands->dispatch(new DeleteInboxCommand($actor->getKey(), $inboxId));
+        $this->commands->dispatch(new DeleteInboxCommand($inboxId));
     }
 
     /**
@@ -254,7 +252,6 @@ final readonly class InboxesStore
     public function addMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
         return $this->commands->dispatch(new AddInboxMemberCommand(
-            $actor->getKey(),
             $inboxId,
             $member->getKey(),
         ));
@@ -266,7 +263,6 @@ final readonly class InboxesStore
     public function removeMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
         return $this->commands->dispatch(new RemoveInboxMemberCommand(
-            $actor->getKey(),
             $inboxId,
             $member->getKey(),
         ));
@@ -335,7 +331,7 @@ final readonly class InboxesStore
      */
     public function deleteMessage(Actor $actor, string $inboxId, string $messageId): void
     {
-        $this->commands->dispatch(new DeleteMessageCommand($actor->getKey(), $inboxId, $messageId));
+        $this->commands->dispatch(new DeleteMessageCommand($inboxId, $messageId));
     }
 
     /**
@@ -360,6 +356,7 @@ final readonly class InboxesStore
         Reaction $reaction,
     ): MessageResource {
         $data = new MessageReactionData($reaction);
+
         $command = new AddMessageReactionCommand(
             $actor->getKey(),
             $inboxId,
@@ -380,6 +377,7 @@ final readonly class InboxesStore
         Reaction $reaction,
     ): MessageResource {
         $data = new MessageReactionData($reaction);
+
         $command = new RemoveMessageReactionCommand(
             $actor->getKey(),
             $inboxId,

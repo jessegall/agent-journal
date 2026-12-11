@@ -54,7 +54,10 @@ final class RelationApi extends RefactorTool
             foreach ($file->nodesOf(Class_::class) as $model) {
                 if ($writer->isModel($model) && ! $this->isGenerated($file) && ! $this->isFixture($file)) {
                     $files = $writer->filesOf($model, $file->path);
-                    $expected = [...$expected, ...$files];
+                    $expected = [
+                        ...$expected,
+                        ...$files,
+                    ];
                     $this->useApiTrait($file, $model, $writer->apiTraitOf($model), $files !== []);
                 }
             }
@@ -83,12 +86,18 @@ final class RelationApi extends RefactorTool
         foreach ($model->stmts as $statement) {
             $isApiUse = $statement instanceof TraitUse && $this->namesTrait($statement, $shortName);
             $isUsed = $isUsed || $isApiUse;
-            $kept = $isApiUse && ! $hasApi ? $kept : [...$kept, $statement];
+            $kept = $isApiUse && ! $hasApi ? $kept : [
+                ...$kept,
+                $statement,
+            ];
         }
 
         if ($hasApi && ! $isUsed) {
             $file->import($apiTrait);
-            $model->stmts = [new TraitUse([new Name($shortName)]), ...$model->stmts];
+            $model->stmts = [
+                new TraitUse([new Name($shortName)]),
+                ...$model->stmts,
+            ];
             $file->markChanged();
         }
 
@@ -235,7 +244,11 @@ final class RelationApi extends RefactorTool
 
             private function treeAfterRun(): CodebaseTree
             {
-                $names = ['Shelf.php', 'Book.php', 'Library.php'];
+                $names = [
+                    'Shelf.php',
+                    'Book.php',
+                    'Library.php',
+                ];
                 $paths = array_map($this->path(...), $names);
                 $tree = new CodebaseTree($paths);
                 new RelationApi()->run($tree, new Committer(false), new Container());

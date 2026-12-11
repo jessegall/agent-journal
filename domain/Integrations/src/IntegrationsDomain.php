@@ -36,7 +36,10 @@ final readonly class IntegrationsDomain implements Domain
 
     public function requires(): array
     {
-        return [ActorsDomain::class, ProjectsDomain::class];
+        return [
+            ActorsDomain::class,
+            ProjectsDomain::class,
+        ];
     }
 
     public function handlers(): array

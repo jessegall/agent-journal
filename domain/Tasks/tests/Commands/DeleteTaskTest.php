@@ -22,7 +22,7 @@ final class DeleteTaskTest extends EngineTestCase
         $this->domain(TasksStore::class)->createLog($this->actor(), $task->id, new CreateTaskLogData('Started.'));
         $this->recordEvents();
 
-        $this->dispatch(new DeleteTaskCommand($this->actor()->getKey(), $task->id));
+        $this->dispatch(new DeleteTaskCommand($task->id));
 
         $this->assertDatabaseCount('tasks', 0);
         $this->assertDatabaseCount('task_logs', 0);

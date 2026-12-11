@@ -103,10 +103,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
             image: $image,
             name: $name,
             command: $command,
-            mounts: [
-                $configMount,
-                new Mount($replyFolder, $replyTarget, true),
-            ],
+            mounts: [$configMount, new Mount($replyFolder, $replyTarget, true)],
             labels: [self::LABEL => $loginId],
         );
     }

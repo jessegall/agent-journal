@@ -51,22 +51,35 @@ final readonly class NavigationDataResolver implements PageResolver
         $entries = [];
 
         foreach ($this->domains->domains() as $domain) {
-            $entries = [...$entries, ...$domain->navigation()->entries];
+            $entries = [
+                ...$entries,
+                ...$domain->navigation()->entries,
+            ];
         }
 
         $appPages = new NavigationItem('settings', 'Settings', Icon::Settings);
         $items = [];
         $groups = [new NavigationGroupData(self::GROUP, 'Journal')];
 
-        foreach ([...$entries, $appPages] as $entry) {
+        foreach ([
+            ...$entries,
+            $appPages,
+        ] as $entry) {
             if ($entry instanceof NavigationGroup) {
                 $groups[] = new NavigationGroupData($entry->key, $entry->label);
-                $items = [...$items, ...$this->itemsOf($entry->items, $entry->key)];
+
+                $items = [
+                    ...$items,
+                    ...$this->itemsOf($entry->items, $entry->key),
+                ];
 
                 continue;
             }
 
-            $items = [...$items, ...$this->itemsOf([$entry], self::GROUP)];
+            $items = [
+                ...$items,
+                ...$this->itemsOf([$entry], self::GROUP),
+            ];
         }
 
         $current = $this->currentKeysOf($items, $request);
@@ -92,6 +105,7 @@ final readonly class NavigationDataResolver implements PageResolver
             $url = $this->urls->route($page->routeName, absolute: false);
             $children = $this->itemsOf($page->children, $group);
             $key = $page->routeName;
+
             $items[] = NavigationItemData::from([
                 'key' => $key,
                 'label' => $page->label,
@@ -122,7 +136,11 @@ final readonly class NavigationDataResolver implements PageResolver
             $childKeys = $this->currentKeysOf($item->children, $request);
 
             if ($this->isCurrent($childKeys, $request, $item)) {
-                $keys = [...$keys, $item->key, ...$childKeys];
+                $keys = [
+                    ...$keys,
+                    $item->key,
+                    ...$childKeys,
+                ];
             }
         }
 

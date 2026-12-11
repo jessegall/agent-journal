@@ -38,7 +38,7 @@ final class ProcessesTest extends TestDomainTestCase
         $this->listen('PreToolUse', $call);
         $this->listen('PostToolUse', $call);
         $process = $this->app->make(Processes::class)->findByToolCall(self::RUN_ID, 'call-2')->get();
-        $finish = new FinishProcessCommand($this->actor()->getKey(), $process->id, $call);
+        $finish = new FinishProcessCommand($process->id, $call);
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
     }
