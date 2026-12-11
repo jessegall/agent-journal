@@ -23,7 +23,11 @@ final class RuleShowPageTest extends EngineTestCase
             ->component('rules/Index')
             ->where('selectedKey', $rule->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.body', 'Write plain English.'));
+            ->where('reader.meta', "Rule {$rule->number}")
+            ->where('reader.title', 'Write plain English.')
+            ->where('reader.state.label', 'Proposed')
+            ->where('reader.primaryActions.0.label', 'Approve')
+            ->where('reader.secondaryActions.0.label', 'Deny'));
     }
 
     public function test_an_unknown_rule_is_not_found(): void

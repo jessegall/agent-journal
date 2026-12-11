@@ -22,6 +22,7 @@ use Domain\Rules\Events\RuleCreated;
 use Domain\Rules\Events\RuleDeleted;
 use Domain\Rules\Events\RuleUpdated;
 use Domain\Rules\Exceptions\RuleRefused;
+use Domain\Rules\Http\RuleAction;
 use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -45,8 +46,6 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'text';
 
     private const int TEXT_MAX_LENGTH = 2000;
-
-    private const string READER_STATUS = 'Status';
 
     /**
      * The values a new row starts with.
@@ -123,9 +122,12 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Rule {$this->number}")
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withBody($this->text);
+        $reader = RecordReaderData::titled($this->text)
+            ->withMeta("Rule {$this->number}")
+            ->withState($this->status->label(), $this->status->tone());
+        $actions = RuleAction::offeredFor($this->status);
+
+        return array_reduce($actions, $this->withAction(...), $reader);
     }
 
     /**
@@ -190,5 +192,13 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
     protected function holdingOldestFirst(Builder $query): void
     {
         $query->where('status', RuleStatus::Active)->orderBy('number');
+    }
+
+    /**
+     * The reader with one action of the rule on it.
+     */
+    private function withAction(RecordReaderData $reader, RuleAction $action): RecordReaderData
+    {
+        return $action->addTo($reader, $this->id, $this->number);
     }
 }

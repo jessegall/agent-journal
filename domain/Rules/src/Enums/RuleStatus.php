@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Enums;
 
 use App\Engine\Domains\Concerns\EndsOnce;
+use App\Http\Enums\StateTone;
 
 /**
  * The status of a rule. Refused end it.
@@ -26,6 +27,18 @@ enum RuleStatus: string
             self::Proposed => 'Proposed',
             self::Active => 'Active',
             self::Refused => 'Denied',
+        };
+    }
+
+    /**
+     * The tone a rule's state badge shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Proposed => StateTone::Waiting,
+            self::Active => StateTone::Good,
+            self::Refused => StateTone::Quiet,
         };
     }
 

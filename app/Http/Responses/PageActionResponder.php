@@ -32,4 +32,14 @@ final readonly class PageActionResponder
 
         return $this->redirect->back();
     }
+
+    /**
+     * Goes to another page and shows the notice, for an action that removed the record the page showed.
+     */
+    public function toWithNotice(string $address, string $notice): RedirectResponse
+    {
+        $this->inertia->flash(self::NOTICE, $notice);
+
+        return $this->redirect->to($address);
+    }
 }

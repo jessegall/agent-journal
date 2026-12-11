@@ -33,4 +33,20 @@ final class RuleResource extends Resource
     {
         return "Rule {$this->number} created.";
     }
+
+    /**
+     * The notice that says where the rule now stands.
+     */
+    public function statusNotice(): string
+    {
+        return "Rule {$this->number}: {$this->status->label()}.";
+    }
+
+    /**
+     * The notice that says the rule is gone.
+     */
+    public function removedNotice(): string
+    {
+        return "Rule {$this->number} removed.";
+    }
 }

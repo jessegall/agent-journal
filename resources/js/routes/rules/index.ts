@@ -235,10 +235,160 @@ storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 store.form = storeForm
 
+/**
+* @see \Domain\Rules\Http\Controllers\UpdateRuleStatusController::__invoke
+* @see domain/Rules/src/Http/Controllers/UpdateRuleStatusController.php:27
+* @route '/rules/{rule}/status'
+*/
+export const status = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: status.url(args, options),
+    method: 'post',
+})
+
+status.definition = {
+    methods: ["post"],
+    url: '/rules/{rule}/status',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Rules\Http\Controllers\UpdateRuleStatusController::__invoke
+* @see domain/Rules/src/Http/Controllers/UpdateRuleStatusController.php:27
+* @route '/rules/{rule}/status'
+*/
+status.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { rule: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            rule: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        rule: args.rule,
+    }
+
+    return status.definition.url
+            .replace('{rule}', parsedArgs.rule.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Rules\Http\Controllers\UpdateRuleStatusController::__invoke
+* @see domain/Rules/src/Http/Controllers/UpdateRuleStatusController.php:27
+* @route '/rules/{rule}/status'
+*/
+status.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: status.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Rules\Http\Controllers\UpdateRuleStatusController::__invoke
+* @see domain/Rules/src/Http/Controllers/UpdateRuleStatusController.php:27
+* @route '/rules/{rule}/status'
+*/
+const statusForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: status.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Rules\Http\Controllers\UpdateRuleStatusController::__invoke
+* @see domain/Rules/src/Http/Controllers/UpdateRuleStatusController.php:27
+* @route '/rules/{rule}/status'
+*/
+statusForm.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: status.url(args, options),
+    method: 'post',
+})
+
+status.form = statusForm
+
+/**
+* @see \Domain\Rules\Http\Controllers\DeleteRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/DeleteRuleController.php:27
+* @route '/rules/{rule}/remove'
+*/
+export const remove = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: remove.url(args, options),
+    method: 'post',
+})
+
+remove.definition = {
+    methods: ["post"],
+    url: '/rules/{rule}/remove',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Rules\Http\Controllers\DeleteRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/DeleteRuleController.php:27
+* @route '/rules/{rule}/remove'
+*/
+remove.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { rule: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            rule: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        rule: args.rule,
+    }
+
+    return remove.definition.url
+            .replace('{rule}', parsedArgs.rule.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Rules\Http\Controllers\DeleteRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/DeleteRuleController.php:27
+* @route '/rules/{rule}/remove'
+*/
+remove.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: remove.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Rules\Http\Controllers\DeleteRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/DeleteRuleController.php:27
+* @route '/rules/{rule}/remove'
+*/
+const removeForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: remove.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Rules\Http\Controllers\DeleteRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/DeleteRuleController.php:27
+* @route '/rules/{rule}/remove'
+*/
+removeForm.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: remove.url(args, options),
+    method: 'post',
+})
+
+remove.form = removeForm
+
 const rules = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     store: Object.assign(store, store),
+    status: Object.assign(status, status),
+    remove: Object.assign(remove, remove),
 }
 
 export default rules
