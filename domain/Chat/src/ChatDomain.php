@@ -11,6 +11,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
@@ -18,6 +19,8 @@ use Domain\Chat\Listeners\MarkHookCall;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Inboxes\InboxesDomain;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\ProjectsDomain;
 
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
@@ -31,6 +34,9 @@ final readonly class ChatDomain implements Domain
         return [
             InboxesDomain::class,
             AgentsDomain::class,
+            ActorsDomain::class,
+            ProfilesDomain::class,
+            ProjectsDomain::class,
         ];
     }
 

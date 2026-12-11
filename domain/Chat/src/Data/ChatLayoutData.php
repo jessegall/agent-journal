@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Data\CreationFormData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -38,6 +37,6 @@ final class ChatLayoutData extends Data
         public readonly string $closePanelLabel,
         public readonly string $widthLabel,
         public readonly string $newChatLabel,
-        public readonly CreationFormData $newChatForm,
+        public readonly string $newChatHref,
     ) {}
 }

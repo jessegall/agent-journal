@@ -2,7 +2,6 @@
 import { ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
-import CreationDialog from "@components/dialog/CreationDialog.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Tab from "@components/tabs/Tab.vue";
@@ -22,7 +21,6 @@ const openPanel = defineModel<ChatPanelData | null>("panel", { default: null });
 
 const DEFAULT_SHARE = 0.6;
 const share = ref(DEFAULT_SHARE);
-const isNewChatOpen = ref(false);
 const page = useTemplateRef<HTMLElement>("page");
 
 function togglePanel(panel: ChatPanelData): void {
@@ -101,8 +99,8 @@ function closePanel(): void {
                     <Button
                         variant="bare"
                         class="ml-1 flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
+                        :href="layout.newChatHref"
                         data-new-chat
-                        @click="isNewChatOpen = true"
                     >
                         <Icon name="plus" :size="14" />
                         <span>{{ layout.newChatLabel }}</span>
@@ -131,8 +129,5 @@ function closePanel(): void {
                 </BesidePanel>
             </template>
         </div>
-        <template v-if="isNewChatOpen">
-            <CreationDialog :form="layout.newChatForm" @close="isNewChatOpen = false" />
-        </template>
     </div>
 </template>

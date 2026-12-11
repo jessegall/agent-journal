@@ -6,7 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\InboxesStore;
@@ -24,8 +23,7 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->component('chat/Index')
             ->where('frame.title', 'Chats')
             ->where('results.items.0.key', $chat->id)
-            ->where('frame.actions.primary.dialog', ChatPageLayout::NEW_CHAT_DIALOG)
-            ->where('frame.forms.0.url', route('chats.store')));
+            ->where('frame.actions.primary.href', route('chats.new')));
     }
 
     private function chat(): InboxResource

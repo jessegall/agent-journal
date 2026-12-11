@@ -65,6 +65,8 @@ readonly name: string,
 readonly driver: string,
 readonly model: string,
 readonly accountId?: string,
+readonly effort?: string,
+readonly projectId?: string,
 };
 export type UpdateAgentData = {
 readonly name: string,

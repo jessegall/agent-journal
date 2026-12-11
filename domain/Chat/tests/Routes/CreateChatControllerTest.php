@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsStore;
-use Domain\Agents\AgentsStore;
-use Domain\Agents\Data\CreateAgentData;
+use Domain\Agents\Models\Agent;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Inboxes\InboxesStore;
 
@@ -17,18 +18,22 @@ final class CreateChatControllerTest extends EngineTestCase
 {
     private const string LABEL = 'Fix the login';
 
-    public function test_a_new_chat_holds_the_viewer_and_the_agent_and_opens(): void
-    {
-        $actors = $this->domain(ActorsStore::class);
-        $participant = $actors->findOrFail($actors->create($this->actor())->id);
-        $viewer = $this->actor();
-        $agent = $this->domain(AgentsStore::class)->create($viewer, $participant, new CreateAgentData('Ada'));
+    private const string ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
-        $response = $this->post('/chats', ['label' => self::LABEL, 'agent' => $agent->id]);
+    public function test_a_new_chat_starts_an_agent_on_the_chosen_account_model_and_effort_and_opens(): void
+    {
+        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+        $viewer = $this->actor();
+        $account = new CreateAccountData(self::ACCOUNT, AccountProvider::Codex, 'Work', 'an-api-key');
+        $this->dispatch(new CreateAccountCommand($viewer->getKey(), $account));
+
+        $response = $this->post('/chats', ['label' => self::LABEL, 'account' => self::ACCOUNT, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
         $chat = $this->domain(InboxesStore::class)->listQuery($viewer)->first();
+        $agent = Agent::query()->first();
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
-        $this->assertEqualsCanonicalizing([$viewer->getKey(), $participant->getKey()], $chat->memberActorIds());
+        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
+        $this->assertSame([AccountProvider::Codex->agentDriver(), 'gpt-6-luna', 'high'], [$agent->driver, $agent->model, $agent->effort->get()]);
     }
 }

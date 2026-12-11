@@ -41,6 +41,8 @@ use Spatie\LaravelData\Optional;
  * @property string $driver
  * @property string $model
  * @property Option<string> $account_id
+ * @property Option<string> $effort
+ * @property Option<string> $project_id
  */
 #[Table('agents')]
 final class Agent extends RootModel implements ListedRecord, ReadableRecord
@@ -62,7 +64,11 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     protected function casts(): array
     {
-        return ['account_id' => OptionCast::class];
+        return [
+            'account_id' => OptionCast::class,
+            'effort' => OptionCast::class,
+            'project_id' => OptionCast::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -82,7 +88,9 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $agent->name = $name;
         $agent->driver = $data->driver;
         $agent->model = $data->model;
-        $agent->account_id = self::accountOf($data);
+        $agent->account_id = self::optionOf($data->accountId);
+        $agent->effort = self::optionOf($data->effort);
+        $agent->project_id = self::optionOf($data->projectId);
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -177,17 +185,17 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Internals ]----------
 
     /**
-     * The account the data names; none when it was left out, as for an agent made without one.
+     * A value the data may leave out, as an option.
      *
      * @return Option<string>
      */
-    private static function accountOf(CreateAgentData $data): Option
+    private static function optionOf(string|Optional $value): Option
     {
-        if ($data->accountId instanceof Optional) {
+        if ($value instanceof Optional) {
             return None::create();
         }
 
-        return new Some($data->accountId);
+        return new Some($value);
     }
 
     // ----------[ Scopes ]----------

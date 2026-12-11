@@ -28,14 +28,7 @@ const layout: ChatLayoutData = {
     closePanelLabel: "Close the panel",
     widthLabel: "Width of the chat",
     newChatLabel: "New chat",
-    newChatForm: {
-        dialog: "chats.create",
-        title: "New chat",
-        fields: [],
-        submit: "Start chat",
-        cancel: "Cancel",
-        url: "/chats",
-    },
+    newChatHref: "/chats/new",
 };
 
 describe("ChatPageLayout", () => {

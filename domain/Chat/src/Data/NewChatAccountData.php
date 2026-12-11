@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Data\DriverMarkData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An account a new chat's agent may run on: its name, its provider's mark, and the models and efforts it offers, the
+ * defaults first.
+ */
+#[TypeScript]
+final class NewChatAccountData extends Data
+{
+    /**
+     * @param  list<string>  $models
+     * @param  list<string>  $efforts
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $label,
+        public readonly DriverMarkData $mark,
+        public readonly array $models,
+        public readonly array $efforts,
+    ) {}
+
+    /**
+     * The choice of an account, with its provider's models and efforts.
+     */
+    public static function ofAccount(Account $account): self
+    {
+        $provider = $account->provider;
+
+        return new self($account->id, $account->label, $provider->mark(), $provider->models(), $provider->efforts());
+    }
+}

@@ -25,5 +25,10 @@ final class CreateAgentData extends Data
         #[Max(26)]
         #[Ulid]
         public readonly string|Optional $accountId = new Optional(),
+        #[Max(16)]
+        public readonly string|Optional $effort = new Optional(),
+        #[Max(26)]
+        #[Ulid]
+        public readonly string|Optional $projectId = new Optional(),
     ) {}
 }

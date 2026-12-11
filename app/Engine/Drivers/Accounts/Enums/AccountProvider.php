@@ -41,6 +41,54 @@ enum AccountProvider: string
     }
 
     /**
+     * The driver an agent on the provider runs on.
+     */
+    public function agentDriver(): string
+    {
+        return match ($this) {
+            self::Claude => 'claude.stream-json',
+            self::Codex => 'codex.exec',
+        };
+    }
+
+    /**
+     * The models an agent on the provider may run, the default first.
+     *
+     * @return list<string>
+     */
+    public function models(): array
+    {
+        return match ($this) {
+            self::Claude => [
+                'sonnet',
+                'haiku',
+                'opus',
+                'fable',
+            ],
+            self::Codex => [
+                'gpt-6.2-sol',
+                'gpt-6-luna',
+                'gpt-6.1-terra',
+                'gpt-6.2-astra',
+            ],
+        };
+    }
+
+    /**
+     * How hard an agent on the provider may think, the default first.
+     *
+     * @return list<string>
+     */
+    public function efforts(): array
+    {
+        return [
+            'medium',
+            'low',
+            'high',
+        ];
+    }
+
+    /**
      * The name of the provider's login file in an account's folder.
      */
     public function loginFile(): string

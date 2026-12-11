@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
-use App\Http\Data\CreationOptionData;
 use App\Models\User;
+use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
+use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Models\Agent;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
@@ -22,6 +25,7 @@ use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Dtos\NewChatChoices;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\Data\CreateInboxData;
@@ -29,7 +33,9 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use PhpOption\Option;
+use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Chat domain.
@@ -52,6 +58,7 @@ final readonly class ChatStore
         private CommandBus $commands,
         private InboxesStore $inboxes,
         private AgentsStore $agents,
+        private ActorsStore $actors,
         private DriverRegistry $drivers,
     ) {}
 
@@ -123,30 +130,22 @@ final readonly class ChatStore
     // ----------[ Writes ]----------
 
     /**
-     * Creates a chat between the actor and the agent, and gives back its inbox's id.
+     * Starts a new chat: creates its agent on the chosen account, model, effort and project, and a chat between the
+     * actor and that agent, and gives back the chat's inbox id.
      */
-    public function createChat(Actor $actor, string $label, string $agentId): string
+    public function createChat(Actor $actor, NewChatChoices $data): string
     {
-        $agent = $this->agents->findOrFail($agentId);
+        $account = Account::query()->findOrFail($data->accountId);
+        $participant = $this->newParticipant();
+        $agentData = self::agentDataOf($data, $account);
+        $this->agents->create($actor, $participant, $agentData);
         $members = [
             $actor,
-            $agent->actor(),
+            $participant,
         ];
-        $data = new CreateInboxData($label);
+        $inboxData = new CreateInboxData($data->label);
 
-        return $this->inboxes->create($actor, $data, $members)->id;
-    }
-
-    /**
-     * The agents a new chat may be with, as the options of its form.
-     *
-     * @return list<CreationOptionData>
-     */
-    public function agentOptions(): array
-    {
-        $agents = $this->agents->listQuery()->get();
-
-        return array_values($agents->map(self::agentOption(...))->all());
+        return $this->inboxes->create($actor, $inboxData, $members)->id;
     }
 
     /**
@@ -275,11 +274,33 @@ final readonly class ChatStore
     }
 
     /**
-     * The option of an agent in the new chat form.
+     * A new actor, the participant a new chat's agent is.
      */
-    private static function agentOption(Agent $agent): CreationOptionData
+    private function newParticipant(): Actor
     {
-        return new CreationOptionData($agent->id, $agent->name);
+        $actorId = strtolower((string) Str::ulid());
+        $created = $this->actors->create(new KeyedActor($actorId));
+
+        return $this->actors->findOrFail($created->id);
+    }
+
+    /**
+     * The agent of a new chat: named for the chat, on the account's chat driver, with the chosen model, effort and
+     * project.
+     */
+    private static function agentDataOf(NewChatChoices $data, Account $account): CreateAgentData
+    {
+        $driver = $account->provider->agentDriver();
+        $projectId = $data->projectId->getOrElse(Optional::create());
+
+        return CreateAgentData::from([
+            'name' => $data->label,
+            'driver' => $driver,
+            'model' => $data->model,
+            'accountId' => $account->id,
+            'effort' => $data->effort,
+            'projectId' => $projectId,
+        ]);
     }
 
     /**

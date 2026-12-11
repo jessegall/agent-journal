@@ -28,8 +28,8 @@ const form: CreationFormData = {
     dialog: "tasks.create",
     title: "New task",
     fields: [
-        { name: "title", label: "Title", type: "text", placeholder: "What needs doing", options: [] },
-        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like", options: [] },
+        { name: "title", label: "Title", type: "text", placeholder: "What needs doing" },
+        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like" },
     ],
     submit: "Create task",
     cancel: "Cancel",

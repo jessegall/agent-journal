@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { Icon, DriverMarkData, ListResultsData, ListFrameData, ListFiltersData, CreationOptionData } from '../core';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -36,7 +36,7 @@ readonly panels: ChatPanelData[],
 readonly closePanelLabel: string,
 readonly widthLabel: string,
 readonly newChatLabel: string,
-readonly newChatForm: CreationFormData,
+readonly newChatHref: string,
 };
 export type ChatMarkResource = {
 readonly id: string,
@@ -46,6 +46,10 @@ readonly type: ChatMarkType,
 readonly subject: string,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed';
+export type ChatNewPage = {
+title: string,
+form?: NewChatFormData,
+};
 export type ChatPageLayout = {
 layout?: ChatLayoutData,
 };
@@ -85,4 +89,37 @@ export type CreateChatMarkData = {
 readonly inboxId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
+};
+export type NewChatAccountData = {
+readonly id: string,
+readonly label: string,
+readonly mark: DriverMarkData,
+readonly models: string[],
+readonly efforts: string[],
+};
+export type NewChatFormData = {
+readonly title: string,
+readonly nameLabel: string,
+readonly namePlaceholder: string,
+readonly profileLabel: string,
+readonly noProfileLabel: string,
+readonly profiles: NewChatProfileData[],
+readonly projectLabel: string,
+readonly noProjectLabel: string,
+readonly projects: CreationOptionData[],
+readonly agentLabel: string,
+readonly accounts: NewChatAccountData[],
+readonly modelLabel: string,
+readonly effortLabel: string,
+readonly noAccountText: string,
+readonly addAccountLabel: string,
+readonly addAccountHref: string,
+readonly startLabel: string,
+readonly url: string,
+};
+export type NewChatProfileData = {
+readonly value: string,
+readonly label: string,
+readonly program: string,
+readonly model: string,
 };

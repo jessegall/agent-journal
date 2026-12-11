@@ -58,8 +58,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.0.key', $second->id)
             ->where('layout.tabs.1.label', 'First')
             ->has('layout.panels', 2)
-            ->where('layout.newChatForm.url', route('chats.store'))
-            ->where('layout.newChatForm.fields.1.type', 'choice'));
+            ->where('layout.newChatHref', route('chats.new')));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void

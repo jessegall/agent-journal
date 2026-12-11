@@ -11,7 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Creates a chat between the viewer and an agent and opens it.
+ * Starts a new chat with a new agent on the viewer's choices, and opens it.
  */
 final readonly class CreateChatController
 {
@@ -26,8 +26,8 @@ final readonly class CreateChatController
      */
     public function __invoke(CreateChatRequest $request): RedirectResponse
     {
-        $label = $request->label();
-        $chatId = $this->chats->createChat($this->current->actor(), $label, $request->agentId());
+        $chat = $request->chat();
+        $chatId = $this->chats->createChat($this->current->actor(), $chat);
 
         return $this->redirect->route('chats.show', $chatId);
     }

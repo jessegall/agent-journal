@@ -111,9 +111,8 @@ readonly name: string,
 readonly label: string,
 readonly type: CreationFieldType,
 readonly placeholder: string,
-readonly options: CreationOptionData[],
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice';
+export type CreationFieldType = 'text' | 'multiline';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,

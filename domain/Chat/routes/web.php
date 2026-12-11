@@ -5,11 +5,13 @@ declare(strict_types=1);
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\ReadChatController;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
+use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Illuminate\Support\Facades\Route;
 
 Route::page('/chats', ChatsIndexPage::class)->name('chats.index');
+Route::page('/chats/new', ChatNewPage::class)->name('chats.new');
 Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::page('/chats/{inbox}', ChatShowPage::class)->name('chats.show');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
