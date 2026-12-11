@@ -12,6 +12,14 @@ use App\Engine\Records\Attributes\DecodesAnyJson;
 final readonly class JsonLine
 {
     /**
+     * The options that write JSON indented, with its slashes and characters as they are.
+     */
+    private const int READABLE_JSON = JSON_PRETTY_PRINT
+        | JSON_UNESCAPED_SLASHES
+        | JSON_UNESCAPED_UNICODE
+        | JSON_THROW_ON_ERROR;
+
+    /**
      * @param  array<array-key, mixed>  $value
      */
     private function __construct(private array $value) {}
@@ -49,6 +57,16 @@ final readonly class JsonLine
         }
 
         return '';
+    }
+
+    /**
+     * The value at this path as indented JSON text; null as JSON when there is none.
+     */
+    public function json(string ...$path): string
+    {
+        $value = $this->at($path);
+
+        return json_encode($value, self::READABLE_JSON);
     }
 
     /**

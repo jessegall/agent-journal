@@ -80,6 +80,23 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.1.count', 2));
     }
 
+    public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => 'a.txt']);
+        $this->useTool($runId, 'Read', ToolType::Read, 'a.txt');
+        $input = json_encode(['command' => 'ls'], JSON_PRETTY_PRINT);
+        $output = json_encode(['stdout' => 'a.txt'], JSON_PRETTY_PRINT);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('activity', fn (AssertableInertia $reload) => $reload
+                ->where('activity.0.output', null)
+                ->where('activity.1.input', $input)
+                ->where('activity.1.output', $output)));
+    }
+
     public function test_the_panels_list_the_tools_and_subagents_only_when_asked_for(): void
     {
         $actor = $this->actor();
@@ -108,5 +125,22 @@ final class ChatShowPageTest extends EngineTestCase
         $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
 
         $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $call));
+    }
+
+    /**
+     * Records a tool request and the call made as it finished, both under the tool call's id.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array<string, mixed>  $response
+     */
+    private function finishTool(string $runId, string $toolCallId, array $input, array $response): void
+    {
+        $requestPayload = ['tool_use_id' => $toolCallId, 'tool_input' => $input];
+        $finishPayload = ['tool_use_id' => $toolCallId, 'tool_response' => $response];
+        $request = new HookCall('PreToolUse', 'Bash', None::create(), $requestPayload, ToolType::Shell, None::create());
+        $finish = new HookCall('PostToolUse', 'Bash', None::create(), $finishPayload, ToolType::Shell, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $request));
+        $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $finish));
     }
 }

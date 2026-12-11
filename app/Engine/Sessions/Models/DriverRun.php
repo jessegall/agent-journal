@@ -124,6 +124,20 @@ final class DriverRun extends RootModel
         return array_values($resources->all());
     }
 
+    /**
+     * The calls made as the run's tools finished, the newest first, at most the given number.
+     *
+     * @return list<DriverRunHookCallResource>
+     */
+    public function toolFinishes(int $limit): array
+    {
+        $calls = $this->hookCalls()->toolFinishesNewestFirst()->limit($limit)->get();
+
+        $resources = $calls->map->asResource();
+
+        return array_values($resources->all());
+    }
+
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);

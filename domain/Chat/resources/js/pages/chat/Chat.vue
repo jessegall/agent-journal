@@ -128,7 +128,13 @@ watch(() => props.entries, markRead, { immediate: true });
             </div>
         </div>
         <template #panel="{ panel }">
-            <ChatActivityList :lines="linesOf(panel)" :empty-text="panel.emptyText" />
+            <ChatActivityList
+                :lines="linesOf(panel)"
+                :empty-text="panel.emptyText"
+                :input-label="layout.inputLabel"
+                :output-label="layout.outputLabel"
+                :no-output-text="layout.noOutputText"
+            />
         </template>
     </ChatPageLayout>
 </template>

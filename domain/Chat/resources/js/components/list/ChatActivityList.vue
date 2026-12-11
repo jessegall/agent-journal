@@ -1,14 +1,22 @@
 <script setup lang="ts">
+import JsonTree from "@components/display/JsonTree.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import Icon from "@components/icon/Icon.vue";
-import ListItem from "@components/list/ListItem.vue";
 import Spinner from "@components/feedback/Spinner.vue";
+import Icon from "@components/icon/Icon.vue";
+import DisclosureItem from "@components/list/DisclosureItem.vue";
 import type { ChatActivityData } from "@generated/types/chat";
 
 /**
- * The tools or subagents a chat's agent used, the newest first: each with its icon, its tool and what it was given.
+ * The tools or subagents a chat's agent used, the newest first: each with its icon, its tool and what it was given,
+ * opening to its whole input and output as JSON that folds open and shut.
  */
-defineProps<{ lines: ChatActivityData[] | undefined; emptyText: string }>();
+defineProps<{
+    lines: ChatActivityData[] | undefined;
+    emptyText: string;
+    inputLabel: string;
+    outputLabel: string;
+    noOutputText: string;
+}>();
 </script>
 
 <template>
@@ -19,17 +27,24 @@ defineProps<{ lines: ChatActivityData[] | undefined; emptyText: string }>();
         <EmptyState density="panel" :title="emptyText" />
     </template>
     <template v-else>
-        <ol class="py-1" data-chat-activity>
+        <ol data-chat-activity>
             <template v-for="line in lines" :key="line.key">
-                <li>
-                    <ListItem variant="two" static>
-                        <template #lead><Icon :name="line.icon" :size="14" /></template>
-                        <template #title>{{ line.label }}</template>
-                        <template v-if="line.line !== null" #subline>
-                            <span class="font-mono">{{ line.line }}</span>
+                <DisclosureItem>
+                    <template #lead><Icon :name="line.icon" :size="14" /></template>
+                    <template #title>{{ line.label }}</template>
+                    <template v-if="line.line !== null" #subline>
+                        <span class="font-mono">{{ line.line }}</span>
+                    </template>
+                    <template #detail>
+                        <JsonTree :heading="inputLabel" :text="line.input" />
+                        <template v-if="line.output !== null">
+                            <JsonTree :heading="outputLabel" :text="line.output" />
                         </template>
-                    </ListItem>
-                </li>
+                        <template v-else>
+                            <p class="text-small text-text-3" data-chat-activity-no-output>{{ noOutputText }}</p>
+                        </template>
+                    </template>
+                </DisclosureItem>
             </template>
         </ol>
     </template>

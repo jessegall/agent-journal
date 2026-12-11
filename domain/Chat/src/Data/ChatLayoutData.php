@@ -35,6 +35,10 @@ final class ChatLayoutData extends Data
         #[DataCollectionOf(ChatPanelData::class)]
         public readonly array $panels,
         public readonly string $closePanelLabel,
+        public readonly string $inspectorLabel,
+        public readonly string $inputLabel,
+        public readonly string $outputLabel,
+        public readonly string $noOutputText,
         public readonly string $widthLabel,
         public readonly string $newChatLabel,
         public readonly string $newChatHref,

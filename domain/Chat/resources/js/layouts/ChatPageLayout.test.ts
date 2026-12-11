@@ -24,15 +24,22 @@ const layout: ChatLayoutData = {
     emptyText: "No messages yet",
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
-    panels: [{ prop: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet" }],
+    panels: [
+        { prop: "activity", label: "Activity", icon: "activity", emptyText: "No tools used yet" },
+        { prop: "subagents", label: "Subagents", icon: "agents", emptyText: "No subagents started yet" },
+    ],
     closePanelLabel: "Close the panel",
     widthLabel: "Width of the chat",
+    inspectorLabel: "Inspector",
+    inputLabel: "Input",
+    outputLabel: "Output",
+    noOutputText: "No output yet.",
     newChatLabel: "New chat",
     newChatHref: "/chats/new",
 };
 
 describe("ChatPageLayout", () => {
-    it("draws the chat's tabs and opens a panel beside the conversation from its button", async () => {
+    it("draws the chat's tabs and opens the inspector beside the conversation, its tabs switching the panel", async () => {
         const page = mount(ChatPageLayout, {
             props: { layout, "onUpdate:panel": (panel) => page.setProps({ panel }) },
             slots: { default: () => h("p", "Conversation"), panel: ({ panel }) => h("p", `Lines of ${panel.prop}`) },
@@ -41,8 +48,15 @@ describe("ChatPageLayout", () => {
         expect(page.text()).toContain("Talk");
         expect(page.find("[data-chat-split]").exists()).toBe(false);
 
-        await page.get("[data-chat-panel-button='activity']").trigger("click");
+        await page.get("[data-chat-inspector-button]").trigger("click");
 
         expect(page.get("[data-chat-split]").text()).toContain("Lines of activity");
+
+        const subagentsTab = page
+            .findAll("[data-chat-inspector-tabs] [role=tab]")
+            .find((tab) => tab.text() === "Subagents");
+        await subagentsTab?.trigger("click");
+
+        expect(page.get("[data-chat-split]").text()).toContain("Lines of subagents");
     });
 });

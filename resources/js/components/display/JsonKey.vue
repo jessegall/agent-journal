@@ -1,0 +1,12 @@
+<script setup lang="ts">
+/**
+ * The key a JSON value stands under, quoted and followed by its colon; nothing for a value of a list.
+ */
+defineProps<{ name?: string }>();
+</script>
+
+<template>
+    <template v-if="name !== undefined">
+        <span class="text-sx-key">"{{ name }}"</span><span class="text-sx-punct">: </span>
+    </template>
+</template>

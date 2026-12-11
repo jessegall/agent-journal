@@ -80,6 +80,22 @@ final readonly class HookPayload
     }
 
     /**
+     * Everything the tool was given, as JSON text.
+     */
+    public function toolInputJson(): string
+    {
+        return $this->line->json(self::TOOL_INPUT);
+    }
+
+    /**
+     * Everything the tool answered, as JSON text.
+     */
+    public function responseJson(): string
+    {
+        return $this->line->json(self::TOOL_RESPONSE);
+    }
+
+    /**
      * The id of the tool call.
      */
     public function toolCallId(): string

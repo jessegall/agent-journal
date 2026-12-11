@@ -101,4 +101,15 @@ final class DriverRunHookCall extends ChildModel
     {
         $query->where('event', HookMoment::ToolRequested->value)->orderByDesc('number');
     }
+
+    /**
+     * Limits the query to the calls made as a tool finished, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function toolFinishesNewestFirst(Builder $query): void
+    {
+        $query->where('event', HookMoment::ToolFinished->value)->orderByDesc('number');
+    }
 }

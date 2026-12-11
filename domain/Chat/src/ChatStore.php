@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use App\Drivers\HookPayload;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -130,9 +131,11 @@ final readonly class ChatStore
      */
     public function activityOf(string $inboxId): array
     {
-        $calls = $this->toolRequestsOf($inboxId);
+        $runs = $this->runsOf($inboxId);
+        $linesOfRuns = $runs->map(self::activityOfRun(...))->all();
+        $lines = array_merge(...$linesOfRuns);
 
-        return array_map(ChatActivityData::ofToolRequest(...), $calls);
+        return array_slice($lines, 0, self::ACTIVITY_LIMIT);
     }
 
     /**
@@ -142,11 +145,11 @@ final readonly class ChatStore
      */
     public function subagentsOf(string $inboxId): array
     {
-        $calls = $this->toolRequestsOf($inboxId);
-        $keptCalls = array_filter($calls, self::isSubagentCall(...));
-        $subagentCalls = array_values($keptCalls);
+        $runs = $this->runsOf($inboxId);
+        $linesOfRuns = $runs->map(self::subagentsOfRun(...))->all();
+        $lines = array_merge(...$linesOfRuns);
 
-        return array_map(ChatActivityData::ofToolRequest(...), $subagentCalls);
+        return array_slice($lines, 0, self::ACTIVITY_LIMIT);
     }
 
     /**
@@ -378,12 +381,99 @@ final readonly class ChatStore
      */
     private function toolRequestsOf(string $inboxId): array
     {
-        $subject = self::INBOX_SUBJECT_PREFIX.$inboxId;
-        $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::ACTIVITY_LIMIT)->get();
+        $runs = $this->runsOf($inboxId);
         $callsOfRuns = $runs->map(self::toolRequestsOfRun(...))->all();
         $calls = array_merge(...$callsOfRuns);
 
         return array_slice($calls, 0, self::ACTIVITY_LIMIT);
+    }
+
+    /**
+     * The driver runs of the agents answering the inbox, the newest first.
+     *
+     * @return Collection<int, DriverRun>
+     */
+    private function runsOf(string $inboxId): Collection
+    {
+        $subject = self::INBOX_SUBJECT_PREFIX.$inboxId;
+
+        return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::ACTIVITY_LIMIT)->get();
+    }
+
+    /**
+     * The tools the run used, the newest first, each with its input and output.
+     *
+     * @return list<ChatActivityData>
+     */
+    private static function activityOfRun(DriverRun $run): array
+    {
+        $requests = $run->toolRequests(self::ACTIVITY_LIMIT);
+
+        return self::linesOfRequests($run, $requests);
+    }
+
+    /**
+     * The subagents the run started, the newest first, each with its input and output.
+     *
+     * @return list<ChatActivityData>
+     */
+    private static function subagentsOfRun(DriverRun $run): array
+    {
+        $requests = $run->toolRequests(self::ACTIVITY_LIMIT);
+        $subagentRequests = array_filter($requests, self::isSubagentCall(...));
+
+        return self::linesOfRequests($run, array_values($subagentRequests));
+    }
+
+    /**
+     * The activity lines of the run's tool requests, each paired with the call made when its tool finished.
+     *
+     * @param  list<DriverRunHookCallResource>  $requests
+     * @return list<ChatActivityData>
+     */
+    private static function linesOfRequests(DriverRun $run, array $requests): array
+    {
+        $finishes = $run->toolFinishes(self::ACTIVITY_LIMIT);
+        $identifiedFinishes = array_filter($finishes, self::hasToolCallId(...));
+        $finishesById = array_column(array_map(self::byToolCallId(...), $identifiedFinishes), 1, 0);
+        $lines = [];
+
+        foreach ($requests as $request) {
+            $callId = self::toolCallIdOf($request);
+            $finish = Option::fromArraysValue($finishesById, $callId);
+            $lines[] = ChatActivityData::ofToolCall($request, $finish);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The id of the tool call a hook call is about; empty when the program sent none.
+     */
+    private static function toolCallIdOf(DriverRunHookCallResource $call): string
+    {
+        return HookPayload::fromArray($call->payload)->toolCallId();
+    }
+
+    /**
+     * Whether the program sent the id of the tool call the hook call is about.
+     */
+    private static function hasToolCallId(DriverRunHookCallResource $call): bool
+    {
+        return self::toolCallIdOf($call) !== '';
+    }
+
+    /**
+     * The hook call beside the id of its tool call.
+     *
+     * @return array{0: string, 1: DriverRunHookCallResource}
+     */
+    private static function byToolCallId(DriverRunHookCallResource $call): array
+    {
+        return [
+            self::toolCallIdOf($call),
+            $call,
+        ];
     }
 
     /**
@@ -423,7 +513,7 @@ final readonly class ChatStore
      */
     private function doingOf(string $inboxId, bool $isWorking): string
     {
-        $newest = Option::fromArraysValue($this->activityOf($inboxId), 0);
+        $newest = Option::fromArraysValue($this->toolRequestsOf($inboxId), 0);
         $command = $newest->filter(static fn (): bool => $isWorking)->map(self::commandOf(...));
 
         return $command->getOrElse(self::IDLE);
@@ -432,9 +522,9 @@ final readonly class ChatStore
     /**
      * The words of a tool request: its detail, such as the command it runs, or the tool's name.
      */
-    private static function commandOf(ChatActivityData $request): string
+    private static function commandOf(DriverRunHookCallResource $request): string
     {
-        return $request->line->getOrElse($request->label);
+        return $request->detail->getOrElse($request->toolName->get());
     }
 
     /**

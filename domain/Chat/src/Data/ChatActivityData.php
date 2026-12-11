@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Drivers\HookPayload;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Enums\Icon;
@@ -15,13 +16,15 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One tool the chat's agent asked to use, as the chat's side panel lists it: the tool, what it was given and its icon.
+ * One tool the chat's agent asked to use, as the chat's inspector lists it: the tool, what it was given in short, its
+ * icon, and its whole input and output as JSON text, the output none while the tool has not finished.
  */
 #[TypeScript]
 final class ChatActivityData extends Data
 {
     /**
      * @param  Option<string>  $line
+     * @param  Option<string>  $output
      */
     public function __construct(
         #[Ulid]
@@ -30,17 +33,32 @@ final class ChatActivityData extends Data
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $line,
         public readonly Icon $icon,
+        public readonly string $input,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $output,
     ) {}
 
     /**
-     * The activity line of a tool request.
+     * The activity line of a tool request, with the call made when the tool finished, if it has.
+     *
+     * @param  Option<DriverRunHookCallResource>  $finish
      */
-    public static function ofToolRequest(DriverRunHookCallResource $call): self
+    public static function ofToolCall(DriverRunHookCallResource $request, Option $finish): self
     {
-        $icon = self::iconOf($call->toolType);
-        $label = $call->toolName->get();
+        $icon = self::iconOf($request->toolType);
+        $label = $request->toolName->get();
+        $input = HookPayload::fromArray($request->payload)->toolInputJson();
+        $output = $finish->map(self::outputOf(...));
 
-        return new self($call->id, $label, $call->detail, $icon);
+        return new self($request->id, $label, $request->detail, $icon, $input, $output);
+    }
+
+    /**
+     * What the tool answered, as JSON text.
+     */
+    private static function outputOf(DriverRunHookCallResource $finish): string
+    {
+        return HookPayload::fromArray($finish->payload)->responseJson();
     }
 
     /**

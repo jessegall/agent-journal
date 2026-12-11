@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -23,8 +23,17 @@ const DEFAULT_SHARE = 0.6;
 const share = ref(DEFAULT_SHARE);
 const page = useTemplateRef<HTMLElement>("page");
 
-function togglePanel(panel: ChatPanelData): void {
-    openPanel.value = openPanel.value?.prop === panel.prop ? null : panel;
+const panelTabs = computed(() =>
+    props.layout.panels.map((panel) => ({ key: panel.prop, label: panel.label, icon: panel.icon })),
+);
+const openTab = computed({
+    get: () => openPanel.value?.prop ?? "",
+    set: (prop: string) => (openPanel.value = props.layout.panels.find((panel) => panel.prop === prop) ?? null),
+});
+
+// The inspector opens on its first tab and shuts again from the same button.
+function toggleInspector(): void {
+    openPanel.value = openPanel.value === null ? (props.layout.panels[0] ?? null) : null;
 }
 
 function closePanel(): void {
@@ -86,16 +95,14 @@ function closePanel(): void {
                 </Button>
                 <span class="flex-1"></span>
                 <span class="flex flex-none items-center gap-0.5">
-                    <template v-for="panel in layout.panels" :key="panel.prop">
-                        <IconButton
-                            :icon="panel.icon"
-                            :label="panel.label"
-                            size="sm"
-                            :pressed="openPanel?.prop === panel.prop"
-                            :data-chat-panel-button="panel.prop"
-                            @click="togglePanel(panel)"
-                        />
-                    </template>
+                    <IconButton
+                        icon="activity"
+                        :label="layout.inspectorLabel"
+                        size="sm"
+                        :pressed="openPanel !== null"
+                        data-chat-inspector-button
+                        @click="toggleInspector"
+                    />
                     <Button
                         variant="bare"
                         class="ml-1 flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
@@ -118,10 +125,24 @@ function closePanel(): void {
             </div>
             <template v-if="openPanel">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" :aria-label="layout.widthLabel" />
-                <BesidePanel :label="openPanel.label" data-chat-split @close="closePanel">
-                    <div class="flex h-[38px] flex-none items-center gap-2 border-b border-border px-3">
-                        <span class="flex-1 text-small font-medium text-text">{{ openPanel.label }}</span>
-                        <IconButton icon="close" size="xs" :label="layout.closePanelLabel" @click="closePanel" />
+                <BesidePanel :label="layout.inspectorLabel" data-chat-split @close="closePanel">
+                    <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border pr-3 pl-1">
+                        <Tabs
+                            v-model="openTab"
+                            class="min-w-0 flex-1"
+                            :tabs="panelTabs"
+                            :label="layout.inspectorLabel"
+                            variant="toolbar"
+                            :has-panels="false"
+                            data-chat-inspector-tabs
+                        />
+                        <IconButton
+                            icon="close"
+                            size="xs"
+                            class="self-center"
+                            :label="layout.closePanelLabel"
+                            @click="closePanel"
+                        />
                     </div>
                     <div class="min-h-0 flex-1 overflow-y-auto">
                         <slot name="panel" :panel="openPanel" />
