@@ -24,7 +24,7 @@ final readonly class MarkAskedQuestion
     {
         $askerId = $this->questions->findOrFail($created->questionId)->actor_id;
 
-        foreach ($this->chats->chatOfActorRun($askerId) as $inboxId) {
+        foreach ($this->chats->lastChatOf($askerId) as $inboxId) {
             $mark = new CreateChatMarkData($inboxId, ChatMarkType::Question, $created->questionId);
             $this->chats->createMark($askerId, $mark);
         }

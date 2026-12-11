@@ -206,11 +206,11 @@ final readonly class ChatStore
     }
 
     /**
-     * The chat the actor's newest run in a chat works for; none for an actor that has never worked in one.
+     * The chat the actor last worked in; none for an actor that never worked in one.
      *
      * @return Option<string>
      */
-    public function chatOfActorRun(string $actorId): Option
+    public function lastChatOf(string $actorId): Option
     {
         $run = DriverRun::query()
             ->ofActorWithSubjectPrefix($actorId, self::INBOX_SUBJECT_PREFIX)

@@ -50,8 +50,8 @@ abstract class MessageReactionTool extends CommandTool
      */
     protected static function reactionOf(Request $request): MessageReactionData
     {
-        $reaction = Reaction::from($request->string('reaction')->toString());
+        $emoji = $request->string('reaction')->toString();
 
-        return new MessageReactionData($reaction);
+        return MessageReactionData::ofEmoji($emoji);
     }
 }

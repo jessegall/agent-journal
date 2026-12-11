@@ -11,7 +11,7 @@ use App\Engine\Bus\Contracts\CommandBus as CommandBusContract;
 use App\Engine\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
-use App\Engine\Bus\Middleware\CommandMiddleware;
+use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Queue\RecordWorkerHeartbeat;
@@ -41,7 +41,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
      * @var list<class-string<CommandMiddlewareContract>>
      */
     private const array MIDDLEWARE = [
-        CommandMiddleware::class,
+        ResolveBindingsMiddleware::class,
     ];
 
     /**
@@ -148,7 +148,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     private function registerBus(): void
     {
         $this->app->singleton(HandlerRegistry::class);
-        $this->app->singleton(CommandMiddleware::class);
+        $this->app->singleton(ResolveBindingsMiddleware::class);
         $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);

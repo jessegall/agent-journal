@@ -23,7 +23,7 @@ final readonly class MarkActorActivity
     {
         $actorId = $activity->actorId();
 
-        foreach ($this->chats->chatOfActorRun($actorId) as $inboxId) {
+        foreach ($this->chats->lastChatOf($actorId) as $inboxId) {
             $line = $activity->activityLine();
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();

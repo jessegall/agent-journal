@@ -29,7 +29,7 @@ use Closure;
  * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
  * them, the Data and the command to the parameters of handle().
  */
-final readonly class CommandMiddleware implements CommandMiddlewareContract
+final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContract
 {
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.
