@@ -78,7 +78,7 @@ function closePanel(): void {
                                 </template>
                                 <span class="min-w-0 truncate">{{ tab.label }}</span>
                                 <template v-if="tab.count !== null">
-                                    <TabCount :count="tab.count" :aria-label="`${tab.count}`" />
+                                    <TabCount :count="tab.count" alert :aria-label="`${tab.count}`" />
                                 </template>
                             </Tab>
                         </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
@@ -126,6 +126,26 @@ function markRead(): void {
     router.visit(readChat(props.layout.currentKey), { preserveScroll: true, preserveState: true, only: ["layout"] });
 }
 
+const conversation = useTemplateRef<HTMLElement>("conversation");
+
+// Opening a chat lands at once on the first message not read yet, or at the end when every message is read.
+async function openAtFirstUnread(): Promise<void> {
+    await nextTick();
+    const firstUnreadKey = props.layout.firstUnreadKey;
+    const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
+
+    if (firstUnread !== null) {
+        firstUnread.scrollIntoView({ block: "start", behavior: "instant" });
+
+        return;
+    }
+
+    conversation.value?.scrollTo({ top: conversation.value.scrollHeight, behavior: "instant" });
+}
+
+onMounted(openAtFirstUnread);
+watch(() => props.layout.currentKey, openAtFirstUnread);
+
 // The panel shows what the agent did, so it reads again each time the conversation changes while it is open.
 watch(openPanel, readPanel);
 watch(() => props.entries, readPanel);
@@ -136,6 +156,7 @@ watch(() => props.entries, markRead, { immediate: true });
     <ChatPageLayout v-model:panel="openPanel" :layout="layout">
         <div class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]">
             <div
+                ref="conversation"
                 class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
                 role="log"
                 aria-live="off"

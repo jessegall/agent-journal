@@ -13,4 +13,11 @@ describe("TabCount", () => {
         await view.setProps({ count: 4 });
         expect(view.text()).toBe("4");
     });
+
+    it("draws an unread count as a red alert badge", () => {
+        const view = mount(TabCount, { props: { count: 3, alert: true } });
+
+        expect(view.get("span").attributes("data-tab-count")).toBe("alert");
+        expect(view.get("span").classes()).toContain("bg-danger");
+    });
 });

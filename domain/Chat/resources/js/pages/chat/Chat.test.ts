@@ -18,6 +18,7 @@ const layout = {
     title: "Talk",
     tabs: [],
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
+    firstUnreadKey: null,
     tabsLabel: "Open chats",
     listLabel: "All chats",
     listHref: "/chats",

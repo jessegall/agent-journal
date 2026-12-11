@@ -70,6 +70,7 @@ abstract class ChatPageLayout extends PageObject
         $inbox = $this->chatRequest->record();
         $tabs = $this->chats->tabsOf($this->current->actor());
         $listHref = route('chats.index');
+        $firstUnreadKey = $this->chats->firstUnreadOf($inbox->id, $this->current->actor());
 
         return ChatLayoutData::from([
             'title' => $inbox->label,
@@ -78,6 +79,7 @@ abstract class ChatPageLayout extends PageObject
             'tabsLabel' => 'Open chats',
             'listLabel' => 'All chats',
             'listHref' => $listHref,
+            'firstUnreadKey' => $firstUnreadKey,
             'emptyText' => 'No messages yet. Write the first one below.',
             'composerPlaceholder' => 'Write a message',
             'sendLabel' => 'Send',

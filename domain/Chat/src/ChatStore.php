@@ -166,6 +166,18 @@ final readonly class ChatStore
     }
 
     /**
+     * The first message of the chat the viewer has not read; none when the viewer has read them all.
+     *
+     * @return Option<string>
+     */
+    public function firstUnreadOf(string $inboxId, Actor $viewer): Option
+    {
+        $unreadIds = $this->inboxes->unreadMessageIdsOf($inboxId, $viewer);
+
+        return Option::fromArraysValue($unreadIds, 0);
+    }
+
+    /**
      * Whether the chat's agent is at work, by the chat's newest mark.
      */
     public function isAgentWorkingIn(string $inboxId): bool

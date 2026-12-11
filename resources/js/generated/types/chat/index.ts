@@ -65,6 +65,7 @@ export type ChatLayoutData = {
 readonly title: string,
 readonly tabs: ChatTabData[],
 readonly currentKey: string,
+readonly firstUnreadKey: string | null,
 readonly tabsLabel: string,
 readonly listLabel: string,
 readonly listHref: string,
