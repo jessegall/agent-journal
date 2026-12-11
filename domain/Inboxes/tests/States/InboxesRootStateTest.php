@@ -78,7 +78,7 @@ final class InboxesRootStateTest extends EngineTestCase
      */
     private function tool(Actor $agent, ToolType $type): HookDecision
     {
-        $call = new HookCall('PreToolUse', 'Tool', None::create(), [], $type);
+        $call = new HookCall('PreToolUse', 'Tool', None::create(), [], $type, None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
     }

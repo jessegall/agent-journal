@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What the chat page shows around the conversation: its tabs, the way to every chat, the composer's texts and the panels.
+ */
+#[TypeScript]
+final class ChatLayoutData extends Data
+{
+    /**
+     * @param  list<ChatTabData>  $tabs
+     * @param  list<ChatPanelData>  $panels
+     */
+    public function __construct(
+        public readonly string $title,
+        #[DataCollectionOf(ChatTabData::class)]
+        public readonly array $tabs,
+        #[Ulid]
+        public readonly string $currentKey,
+        public readonly string $tabsLabel,
+        public readonly string $listLabel,
+        public readonly string $listHref,
+        public readonly string $emptyText,
+        public readonly string $composerPlaceholder,
+        public readonly string $sendLabel,
+        #[DataCollectionOf(ChatPanelData::class)]
+        public readonly array $panels,
+        public readonly string $closePanelLabel,
+        public readonly string $widthLabel,
+    ) {}
+}

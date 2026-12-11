@@ -6,6 +6,7 @@ namespace EngineTests;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -89,7 +90,7 @@ final class StackWalkTest extends TestDomainTestCase
 
     private function listen(string $event, string $toolName = ''): HookAnswer
     {
-        $call = new HookCall($event, $toolName, None::create(), []);
+        $call = new HookCall($event, $toolName, None::create(), [], ToolType::Other, None::create());
 
         return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
     }

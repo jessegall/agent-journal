@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Enums\Icon;
 use Domain\Chat\ChatStore;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -14,6 +20,8 @@ use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
+use PhpOption\Option;
 
 #[Tests(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
@@ -29,10 +37,53 @@ final class ChatShowPageTest extends EngineTestCase
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Done'));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('chat/Index')
-            ->where('selectedKey', $chat->id)
+            ->component('chat/Chat')
+            ->where('layout.currentKey', $chat->id)
             ->where('entries.0.text', 'Fix it')
             ->where('entries.1.type', 'mark')
             ->where('entries.2.text', 'Done'));
+    }
+
+    public function test_the_tabs_show_every_chat_of_the_viewer_the_newest_first(): void
+    {
+        $actor = $this->actor();
+        $first = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('First'), [$actor]);
+        $this->travel(1)->seconds();
+        $second = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Second'), [$actor]);
+
+        $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.key', $second->id)
+            ->where('layout.tabs.1.label', 'First')
+            ->has('layout.panels', 2));
+    }
+
+    public function test_the_panels_list_the_tools_and_subagents_only_when_asked_for(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
+        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('activity')
+            ->missing('subagents')
+            ->reloadOnly('activity', fn (AssertableInertia $reload) => $reload
+                ->where('activity.0.label', 'Task')
+                ->where('activity.1.line', 'ls')
+                ->where('activity.1.icon', Icon::Terminal->value))
+            ->reloadOnly('subagents', fn (AssertableInertia $reload) => $reload
+                ->has('subagents', 1)
+                ->where('subagents.0.line', 'Read the tests')));
+    }
+
+    /**
+     * Records that the run's program asked to use a tool.
+     */
+    private function useTool(string $runId, string $toolName, ToolType $type, string $detail): void
+    {
+        $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
+
+        $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $call));
     }
 }

@@ -17,8 +17,6 @@ use PhpOption\Option;
  */
 final readonly class MarkHookCall
 {
-    private const string INBOX_PREFIX = 'inbox:';
-
     public function __construct(private ChatStore $chats) {}
 
     /**
@@ -26,7 +24,7 @@ final readonly class MarkHookCall
      */
     public function handle(HookCalled $call): void
     {
-        if (! str_starts_with($call->subject, self::INBOX_PREFIX)) {
+        if (! str_starts_with($call->subject, ChatStore::INBOX_SUBJECT_PREFIX)) {
             return;
         }
 
@@ -58,7 +56,7 @@ final readonly class MarkHookCall
      */
     private static function inboxIdOf(string $subject): string
     {
-        $prefixLength = strlen(self::INBOX_PREFIX);
+        $prefixLength = strlen(ChatStore::INBOX_SUBJECT_PREFIX);
 
         return substr($subject, $prefixLength);
     }

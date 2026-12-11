@@ -6,6 +6,7 @@ namespace Domain\Memory\Tests\States;
 
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -168,7 +169,7 @@ final class MemoryRootStateTest extends EngineTestCase
      */
     private function hook(KeyedActor $agent, string $event, array $payload = []): HookAnswer
     {
-        $call = new HookCall($event, 'Bash', None::create(), $payload);
+        $call = new HookCall($event, 'Bash', None::create(), $payload, ToolType::Shell, None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

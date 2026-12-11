@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
@@ -63,6 +64,6 @@ final class TasksRootStateTest extends EngineTestCase
      */
     private function stopCall(bool $isAfterRefusal): HookCall
     {
-        return new HookCall('Stop', '', None::create(), ['stop_hook_active' => $isAfterRefusal]);
+        return new HookCall('Stop', '', None::create(), ['stop_hook_active' => $isAfterRefusal], ToolType::Other, None::create());
     }
 }

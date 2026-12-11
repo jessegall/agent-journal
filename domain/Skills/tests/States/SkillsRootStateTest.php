@@ -67,7 +67,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $skill = $skills->create($user, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages', true));
         $skills->create($user, new CreateSkillData('Tasks', 'Read before declaring a task.', '# Tasks'));
         $skills->read($agent, $skill->id);
-        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup']);
+        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
 
         $answer = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
@@ -92,7 +92,7 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function tool(Actor $agent, ToolType $type): HookDecision
     {
-        $call = new HookCall('PreToolUse', 'Tool', None::create(), [], $type);
+        $call = new HookCall('PreToolUse', 'Tool', None::create(), [], $type, None::create());
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
     }

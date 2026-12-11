@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Engine\States\Enums\HookMoment;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use PhpOption\Option;
 
 /**
  * One hook call a run's program made, numbered in the order the run received them.
@@ -19,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $driver_run_id
  * @property int $number
  * @property string $event
+ * @property Option<string> $tool_name
+ * @property ToolType $tool_type
+ * @property Option<string> $detail
  * @property array<string, mixed> $payload
  */
 #[Table('driver_run_hook_calls')]
@@ -28,6 +35,9 @@ final class DriverRunHookCall extends ChildModel
     {
         return [
             'payload' => 'array',
+            'tool_name' => OptionCast::class,
+            'tool_type' => ToolType::class,
+            'detail' => OptionCast::class,
         ];
     }
 
@@ -43,6 +53,9 @@ final class DriverRunHookCall extends ChildModel
         $hookCall->number = $number;
         $hookCall->event = $call->event;
         $hookCall->payload = $call->payload;
+        $hookCall->tool_name = Option::fromValue($call->toolName, '');
+        $hookCall->tool_type = $call->toolType;
+        $hookCall->detail = $call->detail;
         $hookCall->save();
 
         return $hookCall;
@@ -76,5 +89,16 @@ final class DriverRunHookCall extends ChildModel
     protected function after(Builder $query, int $number): void
     {
         $query->where('number', '>', $number)->orderBy('number');
+    }
+
+    /**
+     * Limits the query to the calls made as the program asked to use a tool, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function toolRequestsNewestFirst(Builder $query): void
+    {
+        $query->where('event', HookMoment::ToolRequested->value)->orderByDesc('number');
     }
 }

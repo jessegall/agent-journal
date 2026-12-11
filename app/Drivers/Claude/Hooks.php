@@ -28,6 +28,26 @@ final readonly class Hooks extends JsonHooks
         'MultiEdit' => ToolType::Write,
         'NotebookEdit' => ToolType::Write,
         'Bash' => ToolType::Shell,
+        'Task' => ToolType::Subagent,
+        'Agent' => ToolType::Subagent,
+    ];
+
+    /**
+     * The key of each tool's input that says in a few words what the call does.
+     */
+    protected const array TOOL_DETAILS = [
+        'Bash' => 'command',
+        'Read' => 'file_path',
+        'Write' => 'file_path',
+        'Edit' => 'file_path',
+        'MultiEdit' => 'file_path',
+        'NotebookEdit' => 'notebook_path',
+        'Glob' => 'pattern',
+        'Grep' => 'pattern',
+        'WebFetch' => 'url',
+        'WebSearch' => 'query',
+        'Task' => 'description',
+        'Agent' => 'description',
     ];
 
     public const string PROVIDER = 'claude';

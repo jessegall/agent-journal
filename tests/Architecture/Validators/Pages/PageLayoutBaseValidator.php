@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Layouts\ListPageLayout;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
@@ -33,6 +34,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
      */
     private const array BASE_OF_LAYOUT = [
         'ListPageLayout' => ListPageLayout::class,
+        'ChatPageLayout' => ChatPageLayout::class,
     ];
 
     // ----------[ Rule ]----------

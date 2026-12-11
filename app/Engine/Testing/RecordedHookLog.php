@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use PhpOption\None;
 
 /**
  * The hook calls of a recorded run: each is shown once the recorded terminal has painted the screen it followed, as
@@ -29,7 +31,8 @@ final class RecordedHookLog implements HookLog
     {
         foreach ($lines as $line) {
             $call = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
-            $this->released[] = new DriverRunHookCallResource("fake-{$call['number']}", $call['number'], $call['event'], $call['payload']);
+            $id = "fake-{$call['number']}";
+            $this->released[] = new DriverRunHookCallResource($id, $call['number'], $call['event'], $call['payload'], None::create(), ToolType::Other, None::create());
         }
     }
 

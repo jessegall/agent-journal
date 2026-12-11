@@ -5,39 +5,26 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Layouts\Concerns\SelectsRecord;
+use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Events\ChatEvent;
-use Domain\Chat\Http\Layouts\ChatsPageLayout;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
+use Domain\Chat\Http\Resolvers\ChatActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Inboxes\Events\InboxEvent;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat beside the list: its messages and marks in the order they happened. Opening it changes nothing.
+ * One chat: its messages and marks in the order they happened, with the tools and subagents its agent used beside it.
+ * Opening it changes nothing.
  */
 #[TypeScript]
-final class ChatShowPage extends ChatsPageLayout
+final class ChatShowPage extends ChatPageLayout
 {
-    use SelectsRecord;
-
-    /**
-     * The texts of the box a message is written in.
-     */
-    private const array COMPOSER = [
-        'placeholder' => 'Write a message',
-        'send' => 'Send',
-    ];
-
-    #[Hidden, FromContainer(ChatRequest::class)]
-    public ChatRequest $request;
-
     /**
      * @var list<ChatEntryData>
      */
@@ -46,7 +33,16 @@ final class ChatShowPage extends ChatsPageLayout
     public LiveProp|array $entries;
 
     /**
-     * @var array{placeholder: string, send: string}
+     * @var list<ChatActivityData>
      */
-    public ClosureLazy|array $composer = self::COMPOSER;
+    #[DataResolver(ChatActivityDataResolver::class)]
+    #[DataCollectionOf(ChatActivityData::class)]
+    public OptionalProp|array $activity;
+
+    /**
+     * @var list<ChatActivityData>
+     */
+    #[DataResolver(ChatSubagentsDataResolver::class)]
+    #[DataCollectionOf(ChatActivityData::class)]
+    public OptionalProp|array $subagents;
 }

@@ -72,6 +72,14 @@ final readonly class HookPayload
     }
 
     /**
+     * The text the tool was given under the key; empty when the input holds no text there.
+     */
+    public function toolInputText(string $key): string
+    {
+        return $this->line->text(self::TOOL_INPUT, $key);
+    }
+
+    /**
      * The id of the tool call.
      */
     public function toolCallId(): string

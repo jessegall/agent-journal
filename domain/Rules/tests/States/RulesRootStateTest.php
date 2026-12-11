@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\States;
 
 use App\Engine\Actors\KeyedActor;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
@@ -30,7 +31,7 @@ final class RulesRootStateTest extends EngineTestCase
         $rules->update($user, $first->id, new UpdateRuleData(status: RuleStatus::Active));
         $rules->update($user, $second->id, new UpdateRuleData(status: RuleStatus::Active));
         $agent = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
-        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'compact']);
+        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'compact'], ToolType::Other, None::create());
 
         $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));
 

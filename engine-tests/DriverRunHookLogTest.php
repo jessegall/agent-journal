@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EngineTests;
 
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -75,7 +76,7 @@ final class DriverRunHookLogTest extends EngineTestCase
      */
     private function record(string $runId, string $event, array $payload): void
     {
-        $call = new HookCall($event, '', None::create(), $payload);
+        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
 
         $this->dispatch(new RecordHookCallCommand($this->actor()->getKey(), $runId, $call));
     }

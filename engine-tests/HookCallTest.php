@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -48,6 +49,6 @@ final class HookCallTest extends EngineTestCase
      */
     private function callWith(array $payload): HookCall
     {
-        return new HookCall('SessionStart', '', None::create(), $payload);
+        return new HookCall('SessionStart', '', None::create(), $payload, ToolType::Other, None::create());
     }
 }

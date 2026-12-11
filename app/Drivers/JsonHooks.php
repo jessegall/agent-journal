@@ -28,6 +28,11 @@ abstract readonly class JsonHooks implements ProviderHooks
     protected const array TOOL_TYPES = [];
 
     /**
+     * The key of each of this program's tools' input that says in a few words what the call does.
+     */
+    protected const array TOOL_DETAILS = [];
+
+    /**
      * How every program names a tool of the journal's own MCP server.
      */
     private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
@@ -41,8 +46,29 @@ abstract readonly class JsonHooks implements ProviderHooks
 
         $toolName = $hook->toolName();
         $toolType = $this->toolTypeOf($toolName);
+        $detail = $this->detailOf($hook);
 
-        return new HookCall($hook->eventName(), $toolName, $this->shellCallOf($hook), $payload, $toolType);
+        return new HookCall($hook->eventName(), $toolName, $this->shellCallOf($hook), $payload, $toolType, $detail);
+    }
+
+    /**
+     * The few words of the tool's input that say what the call does; none for a tool this program names no key for.
+     *
+     * @return Option<string>
+     */
+    private function detailOf(HookPayload $hook): Option
+    {
+        $key = Option::fromArraysValue(static::TOOL_DETAILS, $hook->toolName());
+
+        return $key->map($hook->toolInputText(...))->filterNot($this->isBlank(...));
+    }
+
+    /**
+     * Whether the text holds nothing.
+     */
+    private function isBlank(string $text): bool
+    {
+        return trim($text) === '';
     }
 
     /**

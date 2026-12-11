@@ -21,6 +21,13 @@ final readonly class Hooks extends JsonHooks
         'Bash' => ToolType::Shell,
     ];
 
+    /**
+     * The key of each tool's input that says in a few words what the call does.
+     */
+    protected const array TOOL_DETAILS = [
+        'Bash' => 'command',
+    ];
+
     public const string PROVIDER = 'codex';
 
     protected function outputOf(HookPayload $hook): string

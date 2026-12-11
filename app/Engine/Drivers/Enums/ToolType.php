@@ -14,5 +14,6 @@ enum ToolType: string
     case Write = 'write';
     case Shell = 'shell';
     case Journal = 'journal';
+    case Subagent = 'subagent';
     case Other = 'other';
 }

@@ -19,6 +19,7 @@ import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all
 const page = usePage<{
     viewer: ViewerData;
     frame?: ListFrameData;
+    layout?: { title?: string };
     shell?: ShellData;
     title?: string;
 }>();
@@ -26,8 +27,8 @@ const { isProblemsOpen, canOpenProblems } = useShellOverlays();
 
 useRecoveryGate();
 useShellShortcuts();
-// The page's own title, such as Documents; a page that names none shows its component.
-const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? null);
+// The page's own title, such as Documents, from its list frame or its layout; a page that names none shows its component.
+const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? null);
 const title = computed(() => tabTitle.value ?? page.component);
 const documentTitle = useDocumentTitle(() => tabTitle.value);
 </script>

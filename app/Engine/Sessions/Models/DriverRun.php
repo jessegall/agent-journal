@@ -89,6 +89,20 @@ final class DriverRun extends RootModel
         return array_values($resources->all());
     }
 
+    /**
+     * The tools the run's program asked to use, the newest first, at most the given number.
+     *
+     * @return list<DriverRunHookCallResource>
+     */
+    public function toolRequests(int $limit): array
+    {
+        $calls = $this->hookCalls()->toolRequestsNewestFirst()->limit($limit)->get();
+
+        $resources = $calls->map->asResource();
+
+        return array_values($resources->all());
+    }
+
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);
@@ -127,6 +141,28 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the runs to those working for the subject.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withSubject(Builder $query, string $subject): void
+    {
+        $query->where('subject', $subject);
+    }
+
+    /**
+     * Orders the runs the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
+    }
 
     /**
      * Limits the runs to the one that holds the token.

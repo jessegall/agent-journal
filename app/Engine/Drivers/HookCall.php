@@ -34,13 +34,15 @@ final readonly class HookCall
     /**
      * @param  Option<ShellCall>  $shell
      * @param  array<string, mixed>  $payload
+     * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      */
     public function __construct(
         public string $event,
         public string $toolName,
         public Option $shell,
         public array $payload,
-        public ToolType $toolType = ToolType::Other,
+        public ToolType $toolType,
+        public Option $detail,
     ) {}
 
     /**

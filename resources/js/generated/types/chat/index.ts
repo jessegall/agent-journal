@@ -1,4 +1,10 @@
-import { ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { Icon, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+export type ChatActivityData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+};
 export type ChatEntryData = {
 readonly id: string,
 readonly type: ChatEntryType,
@@ -7,6 +13,20 @@ readonly text: string,
 readonly at: string,
 };
 export type ChatEntryType = 'message' | 'mark';
+export type ChatLayoutData = {
+readonly title: string,
+readonly tabs: ChatTabData[],
+readonly currentKey: string,
+readonly tabsLabel: string,
+readonly listLabel: string,
+readonly listHref: string,
+readonly emptyText: string,
+readonly composerPlaceholder: string,
+readonly sendLabel: string,
+readonly panels: ChatPanelData[],
+readonly closePanelLabel: string,
+readonly widthLabel: string,
+};
 export type ChatMarkResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -15,16 +35,25 @@ readonly type: ChatMarkType,
 readonly subject: string,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed';
+export type ChatPageLayout = {
+layout?: ChatLayoutData,
+};
+export type ChatPanelData = {
+readonly prop: string,
+readonly label: string,
+readonly icon: Icon,
+readonly emptyText: string,
+};
 export type ChatShowPage = {
 entries: ChatEntryData[],
-composer: {
-placeholder: string,
-send: string,
-},
-results?: ListResultsData,
-frame?: ListFrameData,
-filters?: ListFiltersData,
-selectedKey: string | null,
+activity: ChatActivityData[],
+subagents: ChatActivityData[],
+layout?: ChatLayoutData,
+};
+export type ChatTabData = {
+readonly key: string,
+readonly label: string,
+readonly href: string,
 };
 export type ChatsIndexPage = {
 results?: ListResultsData,
