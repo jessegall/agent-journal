@@ -101,4 +101,19 @@ final class PropsReader
     {
         return [];
     }
+
+    public function fill(object $record): object
+    {
+        $record->first = 1;
+        $record->second = 2;
+        $record->third = 3;
+        $record->fourth = 4;
+        $record->fifth = 5;
+        $record->sixth = 6;
+        $record->seventh = 7;
+        $record->eighth = 8;
+        $record->ninth = 9;
+
+        return $record;
+    }
 }

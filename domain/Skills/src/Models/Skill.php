@@ -190,8 +190,6 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Relations ]----------
-
     /**
      * The actors who read the skill.
      *

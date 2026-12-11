@@ -18,7 +18,6 @@ use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
-use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
 use Tools\Refactoring\PHP\Tools\ModelAttributeDefaults;
 use Tools\Refactoring\PHP\Tools\MoveClasses;
 use Tools\Refactoring\PHP\Tools\MoveFrontend;
@@ -99,7 +98,6 @@ final class RefactorTools
         'merge-commands' => MergeCommands::class,
         'data-bases' => DataBases::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
-        'model-answers-to-accessors' => ModelAnswersToAccessors::class,
         'variadic-ids' => VariadicIds::class,
     ];
 

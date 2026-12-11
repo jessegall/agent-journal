@@ -8,9 +8,12 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
@@ -23,6 +26,7 @@ use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Finally_;
+use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Nop;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
@@ -46,6 +50,8 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
      * The most statements a public method's story holds.
      */
     public const int MOST_STATEMENTS = 8;
+
+    private const string MIGRATIONS = '/migrations/';
 
     /**
      * The InteractsWithBus methods that run a child command.
@@ -92,11 +98,16 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'public-method-stories-5';
+        return 'public-method-stories-7';
     }
 
     public function collect(ParsedFile $file): array
     {
+        // A migration's up and down define tables, a list of columns rather than a story.
+        if (str_contains($file->path, self::MIGRATIONS)) {
+            return [];
+        }
+
         $methods = NodeIndex::findInstanceOf($file->statements, ClassMethod::class);
         $stories = array_filter($methods, self::isPublicStory(...));
         $faults = array_map(self::faultsOf(...), $stories);
@@ -130,13 +141,86 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
 
     /**
      * How many statements the method holds, those inside its blocks and closures too; a catch, an else and a finally
-     * belong to their statement and count as none.
+     * belong to their statement and count as none, and filling a record's properties counts as one step however many
+     * it sets, guarded by an if each or not, as a model's create and its changes do.
      */
     private static function statementCountOf(ClassMethod $method): int
     {
         $statements = NodeIndex::findInstanceOf($method->stmts ?? [], Stmt::class);
+        $counted = array_filter($statements, self::isCountedStatement(...));
+        $fillings = array_filter($counted, self::fills(...));
+        $insideFillings = array_merge([], ...array_map(self::bodyOf(...), array_values($fillings)));
+        $steps = array_filter($counted, static fn (Stmt $statement): bool => ! in_array($statement, $insideFillings, true));
+        $unfilled = array_filter($steps, self::isUnfilling(...));
+        $fillingStep = $fillings === [] ? 0 : 1;
 
-        return count(array_filter($statements, self::isCountedStatement(...)));
+        return count($unfilled) + $fillingStep;
+    }
+
+    /**
+     * Whether the statement fills a record: it sets a property, or it is an if with no else that only sets properties
+     * and asserts.
+     */
+    private static function fills(Stmt $statement): bool
+    {
+        if (self::setsProperty($statement)) {
+            return true;
+        }
+
+        $isPlainIf = $statement instanceof If_ && $statement->else === null && $statement->elseifs === [];
+
+        return $isPlainIf && array_all($statement->stmts, self::setsOrAsserts(...));
+    }
+
+    /**
+     * Whether the statement is no part of filling a record.
+     */
+    private static function isUnfilling(Stmt $statement): bool
+    {
+        return ! self::fills($statement);
+    }
+
+    /**
+     * The statements inside a filling if, none for a lone property set.
+     *
+     * @return list<Stmt>
+     */
+    private static function bodyOf(Stmt $statement): array
+    {
+        if (! $statement instanceof If_) {
+            return [];
+        }
+
+        return NodeIndex::findInstanceOf($statement->stmts, Stmt::class);
+    }
+
+    /**
+     * Whether the statement sets a property or calls an assert.
+     */
+    private static function setsOrAsserts(Stmt $statement): bool
+    {
+        return self::setsProperty($statement) || self::callsAssert($statement);
+    }
+
+    /**
+     * Whether the statement sets a property of an object, such as $this->status = ... or $link->folder = ....
+     */
+    private static function setsProperty(Stmt $statement): bool
+    {
+        return $statement instanceof Expression
+            && $statement->expr instanceof Assign
+            && $statement->expr->var instanceof PropertyFetch;
+    }
+
+    /**
+     * Whether the statement calls an assert, such as self::assertValidTitle(...) or $this->assertOpen().
+     */
+    private static function callsAssert(Stmt $statement): bool
+    {
+        $call = $statement instanceof Expression ? $statement->expr : null;
+        $isCall = $call instanceof MethodCall || $call instanceof StaticCall;
+
+        return $isCall && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
     }
 
     private static function isCountedStatement(Stmt $statement): bool

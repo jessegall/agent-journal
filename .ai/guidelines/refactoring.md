@@ -55,7 +55,7 @@ and nothing else.
 - **Inline arguments, ternaries, if conditions, nested closures** named as locals or private methods:
   `hoist-arguments`, `name-ternaries`, `name-if-conditions`, `name-closures`, `inline-if-conditions`.
 - **Long lines**: `break-long-calls`, `break-long-conditions`, `split-long-strings`.
-- **Models and values**: `constructors-always-make`, `model-answers-to-accessors`, `data-bases`, `trailing-nulls`.
+- **Models and values**: `constructors-always-make`, `data-bases`, `trailing-nulls`.
 - **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `name-words` (prints the words in use).
 - **Dead code**: `remove-dead-classes`. **Frontend files moved**: `move-frontend`.
 - **Guideline code blocks**: `guideline-code`, which `composer lint` runs. **Screen texts**: `accept-screen-texts`.

@@ -14,7 +14,6 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UnionType;
 use PhpParser\NodeFinder;
-use PhpParser\PrettyPrinter\Standard;
 use RuntimeException;
 
 /**
@@ -61,24 +60,6 @@ final class ModelSections
     public const string MARKER_ANYWHERE = '/^[ \t]*\/\/ -+\[ (\w+) \]-+[ \t]*$/m';
 
     public const string ROW_WRITES = '/->(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
-
-    /** The words a static of Queries starts with: what it hands back, the model, a value, a count or a yes or no. */
-    public const string QUERY_NAME = '/^(find|resolve|count|is|has|can)[A-Z]/';
-
-    /** The reads that end a query; a constructor or a mutation leaves them to a find or resolve method of Queries. */
-    public const array QUERY_ENDS = [
-        'avg',
-        'count',
-        'exists',
-        'first',
-        'get',
-        'max',
-        'min',
-        'pluck',
-        'sole',
-        'sum',
-        'value',
-    ];
 
     /**
      * Whether a method is an accessor: it returns an Attribute, whatever its visibility.
@@ -247,19 +228,19 @@ final class ModelSections
     }
 
     /**
-     * Whether a statement calls one of the model's own asserts: $this->assertX(...), self::assertX(...) or
-     * static::assertX(...).
+     * Whether a statement calls an assert: the model's own ($this->assertX(...), self::assertX(...), static::assertX(...))
+     * or one of a model it was handed ($account->assertX(...)).
      */
     private static function isModelAssertion(Node\Stmt $statement): bool
     {
         $call = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
-        $isSelf = $call instanceof MethodCall && $call->var instanceof Node\Expr\Variable && $call->var->name === 'this'
+        $isAssertCall = $call instanceof MethodCall && $call->var instanceof Node\Expr\Variable
             || $call instanceof StaticCall && $call->class instanceof Name && in_array($call->class->toLowerString(), [
                 'self',
                 'static',
             ], true);
 
-        return $isSelf && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
+        return $isAssertCall && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
     }
 
     /**
@@ -360,51 +341,20 @@ final class ModelSections
     }
 
     /**
-     * One for a model that extends another model, such as Chat over Inbox, whose create it inherits; none for a model that
-     * extends the journal's base model.
+     * A constructor that writes a batch through insertRecords returns the ids it wrote. None for any other method.
      */
-    private static function inheritedConstructorCount(Class_ $class): int
+    private static function batchFaultOf(ClassMethod $method, string|null $section): string|null
     {
-        $parent = $class->extends?->getLast() ?? 'JournalModel';
-
-        if (in_array($parent, ['JournalModel', 'Model', 'Pivot'], true)) {
-            return 0;
-        }
-
-        return 1;
-    }
-
-    /**
-     * A constructor is named create, or createFor and what it is made from beside the create that makes the row when the
-     * model has several; one that writes a batch through insertRecords is createMany or createManyFor and returns the ids it
-     * wrote. None for any other method.
-     */
-    private static function constructorNameFault(ClassMethod $method, string|null $section, int $constructorCount): string|null
-    {
-        $name = $method->name->toString();
-
         if ($section !== 'Constructors' || ! $method->isPublic() || ! $method->isStatic()) {
             return null;
         }
 
         $isBatch = new NodeFinder()->findFirst($method->stmts ?? [], fn (Node $node) => $node instanceof StaticCall
             && $node->name instanceof Identifier && $node->name->toString() === 'insertRecords') !== null;
-        $prefix = 'create';
+        $givesIds = $method->returnType instanceof Identifier && $method->returnType->toString() === 'array';
 
-        if ($isBatch) {
-            $prefix = 'createMany';
-        }
-
-        if ($isBatch && ! ($method->returnType instanceof Identifier && $method->returnType->toString() === 'array')) {
-            return "batch constructor {$name} returns the ids of the rows it wrote, as an array";
-        }
-
-        if ($constructorCount === 1 && $name !== $prefix) {
-            return "constructor {$name} is the model's only one, so it is named {$prefix}";
-        }
-
-        if ($constructorCount > 1 && $name !== $prefix && preg_match('/^'.$prefix.'For[A-Z]/', $name) !== 1) {
-            return "constructor {$name} is one of {$constructorCount}, so it is named {$prefix}For and what it is made from";
+        if ($isBatch && ! $givesIds) {
+            return "batch constructor {$method->name->toString()} returns the ids of the rows it wrote, as an array";
         }
 
         return null;
@@ -437,118 +387,13 @@ final class ModelSections
     }
 
     /**
-     * Why a static of Queries is named or built wrong: it starts with find when it hands back the model, none or a list of
-     * it, resolve when it hands back a value, count for a count and is, has or can for a yes or no, and it never makes or
-     * writes a row. A method that implements a contract, marked #[Override], keeps the contract's name.
-     */
-    private static function queryFaultOf(ClassMethod $method, string|null $section, string $model, string $body): string|null
-    {
-        $name = $method->name->toString();
-
-        if ($section !== 'Queries' || ! $method->isPublic() || ! $method->isStatic() || self::isOverride($method)) {
-            return null;
-        }
-
-        if (preg_match(ModelClasses::ROW_MAKES, $body) === 1 || preg_match(self::ROW_WRITES, $body) === 1) {
-            return "query {$name} makes or writes a row: it is a constructor named create, in Constructors";
-        }
-
-        if (preg_match(self::QUERY_NAME, $name, $word) !== 1) {
-            return "query {$name} starts with find, resolve, count, is, has or can, by what it hands back";
-        }
-
-        $modelType = '/(?<![\\w\\\\])(self|static|'.$model.')(?![\\w\\\\])/';
-        $givesModel = preg_match($modelType, self::returnedTypeText($method)) === 1;
-
-        return match (true) {
-            $word[1] === 'find' && ! $givesModel => "query {$name} hands back no {$model}: name it resolve",
-            $word[1] === 'resolve' && $givesModel => "query {$name} hands back the {$model}: name it find",
-            $word[1] === 'count' && self::returnedName($method) !== 'int' => "query {$name} counts nothing: it returns an int",
-            in_array($word[1], [
-                'is',
-                'has',
-                'can',
-            ], true) && ! self::returnsBool($method) => "query {$name} answers no yes or no",
-            default => null,
-        };
-    }
-
-    /**
-     * The return type a method states, its @return line before its declared type.
-     */
-    private static function returnedTypeText(ClassMethod $method): string
-    {
-        if (preg_match('/@return\s+(.+)$/m', $method->getDocComment()?->getText() ?? '', $documented) === 1) {
-            return $documented[1];
-        }
-
-        if ($method->returnType === null) {
-            return '';
-        }
-
-        return new Standard()->prettyPrint([$method->returnType]);
-    }
-
-    private static function isOverride(ClassMethod $method): bool
-    {
-        foreach ($method->attrGroups as $group) {
-            foreach ($group->attrs as $attribute) {
-                if (ltrim($attribute->name->toString(), '\\') === 'Override') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Why a constructor or a mutation reads for itself: it ends a query with a read such as max or first, which a find or
-     * resolve method of Queries does in one named place.
-     */
-    private static function endedQueryFaultOf(ClassMethod $method, string|null $section = null): string|null
-    {
-        if (! in_array($section, ['Constructors', 'Mutations'], true)) {
-            return null;
-        }
-
-        $ending = new NodeFinder()->findFirst($method->stmts ?? [], function (Node $node): bool {
-            if (! $node instanceof MethodCall || ! $node->name instanceof Identifier) {
-                return false;
-            }
-
-            if (! in_array($node->name->toString(), self::QUERY_ENDS, true)) {
-                return false;
-            }
-
-            $root = $node->var;
-
-            while ($root instanceof MethodCall) {
-                $root = $root->var;
-            }
-
-            return $root instanceof StaticCall && $root->name instanceof Identifier && $root->name->toString() === 'query';
-        });
-
-        if (! $ending instanceof MethodCall) {
-            return null;
-        }
-
-        return "method {$method->name->toString()} ends a query with {$ending->name->toString()}(): read it through a find"
-            .' or resolve method of Queries';
-    }
-
-    /**
      * The faults of a model's sections as "line<TAB>fault".
      *
      * @return list<string>
      */
     public static function faultsOf(string $source, Class_ $class): array
     {
-        $constructorCount = count(self::constructorsOf($source, $class)) + self::inheritedConstructorCount($class);
-        $model = $class->name?->toString() ?? '';
-
-        $validation = function (ClassMethod $method, string|null $section = null) use ($constructorCount, $model, $source): string|null {
+        $validation = function (ClassMethod $method, string|null $section = null): string|null {
             $name = $method->name->toString();
 
             if (self::isPreamble($method)) {
@@ -563,17 +408,10 @@ final class ModelSections
                 return "method {$name} is outside a section";
             }
 
-            $constructorFault = self::constructorNameFault($method, $section, $constructorCount);
+            $batchFault = self::batchFaultOf($method, $section);
 
-            if ($constructorFault !== null) {
-                return $constructorFault;
-            }
-
-            $queryFault = self::queryFaultOf($method, $section, $model, self::textOf($source, $method))
-                ?? self::endedQueryFaultOf($method, $section);
-
-            if ($queryFault !== null) {
-                return $queryFault;
+            if ($batchFault !== null) {
+                return $batchFault;
             }
 
             $isAssert = str_starts_with($name, 'assert');

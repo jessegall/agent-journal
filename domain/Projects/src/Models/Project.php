@@ -153,28 +153,6 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
-     * The line the user runs in a folder to link it, while the project's link waits on its code.
-     *
-     * @return Option<string>
-     */
-    private function linkLine(): Option
-    {
-        $code = $this->linkOf()->flatMap(self::codeOf(...));
-
-        return $code->map(self::lineFor(...));
-    }
-
-    /**
-     * The folder the project is linked to, once it is.
-     *
-     * @return Option<string>
-     */
-    private function linkedFolder(): Option
-    {
-        return $this->linkOf()->flatMap(self::folderOf(...));
-    }
-
-    /**
      * The project's link, when it has one.
      *
      * @return Option<ProjectLink>
@@ -184,34 +162,6 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $link = $this->link()->first();
 
         return Option::fromValue($link);
-    }
-
-    /**
-     * The code a link waits on.
-     *
-     * @return Option<string>
-     */
-    private static function codeOf(ProjectLink $link): Option
-    {
-        return $link->oneTimeCode();
-    }
-
-    /**
-     * The folder a link holds.
-     *
-     * @return Option<string>
-     */
-    private static function folderOf(ProjectLink $link): Option
-    {
-        return $link->folder;
-    }
-
-    /**
-     * The line the user runs in a folder to link it to the project, with the link's code.
-     */
-    private static function lineFor(string $code): string
-    {
-        return 'curl -fsSL "'.route('projects.link-script', $code).'" | sh';
     }
 
     /**
@@ -247,7 +197,55 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
-    // ----------[ Relations ]----------
+    /**
+     * The line the user runs in a folder to link it, while the project's link waits on its code.
+     *
+     * @return Option<string>
+     */
+    private function linkLine(): Option
+    {
+        $code = $this->linkOf()->flatMap(self::codeOf(...));
+
+        return $code->map(self::lineFor(...));
+    }
+
+    /**
+     * The folder the project is linked to, once it is.
+     *
+     * @return Option<string>
+     */
+    private function linkedFolder(): Option
+    {
+        return $this->linkOf()->flatMap(self::folderOf(...));
+    }
+
+    /**
+     * The code a link waits on.
+     *
+     * @return Option<string>
+     */
+    private static function codeOf(ProjectLink $link): Option
+    {
+        return $link->oneTimeCode();
+    }
+
+    /**
+     * The folder a link holds.
+     *
+     * @return Option<string>
+     */
+    private static function folderOf(ProjectLink $link): Option
+    {
+        return $link->folder;
+    }
+
+    /**
+     * The line the user runs in a folder to link it to the project, with the link's code.
+     */
+    private static function lineFor(string $code): string
+    {
+        return 'curl -fsSL "'.route('projects.link-script', $code).'" | sh';
+    }
 
     /**
      * The project's link to a folder on the user's machine, when it has one.
