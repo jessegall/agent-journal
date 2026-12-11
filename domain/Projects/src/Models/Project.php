@@ -145,11 +145,17 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $line = $this->linkLine();
         $linkedFolder = $this->linkedFolder();
 
-        return RecordReaderData::titled("Project {$this->number}")
-            ->withSubtitle($this->name)
+        $reader = RecordReaderData::titled($this->name)
+            ->withMeta("Project {$this->number}")
             ->withField(self::READER_FOLDER, $this->folder)
             ->withFieldWhenSet(self::READER_LINK_LINE, $line)
             ->withFieldWhenSet(self::READER_LINKED_FOLDER, $linkedFolder);
+
+        foreach ($this->linkStatus() as $status) {
+            $reader = $reader->withState($status->label(), $status->tone());
+        }
+
+        return $reader;
     }
 
     /**
@@ -171,8 +177,13 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     {
         $href = route('projects.show', $this->id);
 
-        return ListPageItemData::of($this->id, $this->name, Icon::Project, $href)
-            ->withLine($this->folder);
+        $item = ListPageItemData::of($this->id, $this->name, Icon::Project, $href)->withLine($this->folder);
+
+        foreach ($this->linkStatus() as $status) {
+            $item = $status->markOn($item);
+        }
+
+        return $item;
     }
 
     // ----------[ Asserts ]----------
@@ -207,6 +218,24 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $code = $this->linkOf()->flatMap(self::codeOf(...));
 
         return $code->map(self::lineFor(...));
+    }
+
+    /**
+     * Where the project's link stands; none while the project has no link.
+     *
+     * @return Option<ProjectLinkStatus>
+     */
+    private function linkStatus(): Option
+    {
+        return $this->linkOf()->map(self::statusOf(...));
+    }
+
+    /**
+     * The status of a link.
+     */
+    private static function statusOf(ProjectLink $link): ProjectLinkStatus
+    {
+        return $link->status;
     }
 
     /**
@@ -296,5 +325,16 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Loads what each project's row shows beside its name: where its link stands.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function readyToList(Builder $query): void
+    {
+        $query->with('link');
     }
 }

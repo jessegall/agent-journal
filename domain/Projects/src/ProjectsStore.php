@@ -54,7 +54,7 @@ final readonly class ProjectsStore
      */
     public function listQuery(): Builder
     {
-        return Project::query()->newestNumberFirst();
+        return Project::query()->newestNumberFirst()->readyToList();
     }
 
     /**
