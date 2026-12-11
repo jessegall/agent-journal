@@ -64,7 +64,27 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         $create = PageActionData::dialog('New project', 'projects.create');
 
-        return new PageActionSetData($create, [], [], '');
+        return new PageActionSetData($create, $this->recordActions(), [], '');
+    }
+
+    /**
+     * The actions of the project a page shows beside the list; none on the list alone.
+     *
+     * @return list<PageActionData>
+     */
+    protected function recordActions(): array
+    {
+        return [];
+    }
+
+    /**
+     * The dialogs of the project a page shows beside the list; none on the list alone.
+     *
+     * @return list<CreationFormData>
+     */
+    protected function recordForms(): array
+    {
+        return [];
     }
 
     /**
@@ -79,7 +99,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
 
         $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', route('projects.store'));
 
-        return [$form];
+        return [$form, ...$this->recordForms()];
     }
 
     final protected function listHref(): string

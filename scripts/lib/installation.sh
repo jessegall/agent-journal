@@ -20,6 +20,7 @@ write_environment() {
     set_setting REVERB_APP_SECRET "$(random_hex 16)"
     set_setting LOCAL_SIGN_IN_EMAIL ""
     set_setting LOCAL_SIGN_IN_PASSWORD ""
+    set_setting JOURNAL_PROJECTS_FOLDER "$folder/projects"
     chmod 600 .env
 }
 

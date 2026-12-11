@@ -32,4 +32,12 @@ final class ProjectResource extends Resource
     {
         return "Project {$this->number} created.";
     }
+
+    /**
+     * What the user reads once the project's link line is ready.
+     */
+    public function linkLineNotice(): string
+    {
+        return "Project {$this->number}'s link line is ready: run it in your folder.";
+    }
 }

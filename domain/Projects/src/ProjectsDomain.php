@@ -10,8 +10,10 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Projects\Commands\CreateProject\CreateProjectHandler;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkHandler;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectHandler;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectHandler;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkHandler;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
@@ -35,6 +37,8 @@ final readonly class ProjectsDomain implements Domain
             CreateProjectHandler::class,
             UpdateProjectHandler::class,
             DeleteProjectHandler::class,
+            CreateProjectLinkHandler::class,
+            UpdateProjectLinkHandler::class,
         ];
     }
 
@@ -88,7 +92,11 @@ final readonly class ProjectsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('projects.index', 'Projects', Icon::Project),
+            new NavigationItem(
+                'projects.index',
+                'Projects',
+                Icon::Project,
+            ),
         );
     }
 }

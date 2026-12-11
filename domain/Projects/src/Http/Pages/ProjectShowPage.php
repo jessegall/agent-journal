@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages;
 
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
@@ -21,9 +23,36 @@ final class ProjectShowPage extends ProjectsPageLayout
 {
     use ShowsRecordReader;
 
+    private const string LINK_DIALOG = 'projects.link';
+
+    private const string LINK_LABEL = 'Link a folder';
+
     #[Hidden, FromContainer(ProjectRequest::class)]
     public ProjectRequest $request;
 
     #[RecordReader(ProjectRequest::class)]
     public RecordReaderData $reader;
+
+    /**
+     * Linking a folder of the user's machine to the project.
+     *
+     * @return list<PageActionData>
+     */
+    protected function recordActions(): array
+    {
+        return [PageActionData::dialog(self::LINK_LABEL, self::LINK_DIALOG)];
+    }
+
+    /**
+     * The dialog that makes the project's link line, which the user runs in their folder.
+     *
+     * @return list<CreationFormData>
+     */
+    protected function recordForms(): array
+    {
+        $url = route('projects.link', $this->request->recordId());
+        $form = CreationFormData::of(self::LINK_DIALOG, self::LINK_LABEL, [], 'Make the link line', $url);
+
+        return [$form];
+    }
 }

@@ -16,14 +16,20 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
+use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
+use Domain\Projects\Events\ProjectLinkCreated;
+use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -45,6 +51,10 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     private const int NAME_MAX_LENGTH = 120;
 
     private const string READER_FOLDER = 'Folder';
+
+    private const string READER_LINK_LINE = 'Run in your folder';
+
+    private const string READER_LINKED_FOLDER = 'Linked folder';
 
     // ----------[ Constructors ]----------
 
@@ -87,6 +97,33 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
         $this->raise(new ProjectUpdated($this->id, $this->number));
     }
 
+    /**
+     * Gives the project a link waiting on a new one-time code, or makes the link it has wait on one again.
+     */
+    public function createLink(): void
+    {
+        $link = $this->link()->first();
+
+        if ($link === null) {
+            ProjectLink::create($this);
+        } else {
+            $link->waitOnNewCode();
+        }
+
+        $this->raise(new ProjectLinkCreated($this->id, $this->number));
+    }
+
+    /**
+     * Links the project to the folder its link script reported.
+     */
+    public function updateLink(UpdateProjectLinkData $data): void
+    {
+        $this->assertHasLink();
+        $link = $this->link()->firstOrFail();
+        $link->updateWith($data);
+        $this->raise(new ProjectLinkUpdated($this->id, $this->number));
+    }
+
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -103,13 +140,81 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
-     * The project with its folder.
+     * The project with its folder, and the line that links a folder of the user's machine while its link waits, or the
+     * folder it is linked to.
      */
     public function toRecordReader(): RecordReaderData
     {
+        $line = $this->linkLine();
+        $linkedFolder = $this->linkedFolder();
+
         return RecordReaderData::titled("Project {$this->number}")
             ->withSubtitle($this->name)
-            ->withField(self::READER_FOLDER, $this->folder);
+            ->withField(self::READER_FOLDER, $this->folder)
+            ->withFieldWhenSet(self::READER_LINK_LINE, $line)
+            ->withFieldWhenSet(self::READER_LINKED_FOLDER, $linkedFolder);
+    }
+
+    /**
+     * The line the user runs in a folder to link it, while the project's link waits on its code.
+     *
+     * @return Option<string>
+     */
+    private function linkLine(): Option
+    {
+        $code = $this->linkOf()->flatMap(self::codeOf(...));
+
+        return $code->map(self::lineFor(...));
+    }
+
+    /**
+     * The folder the project is linked to, once it is.
+     *
+     * @return Option<string>
+     */
+    private function linkedFolder(): Option
+    {
+        return $this->linkOf()->flatMap(self::folderOf(...));
+    }
+
+    /**
+     * The project's link, when it has one.
+     *
+     * @return Option<ProjectLink>
+     */
+    private function linkOf(): Option
+    {
+        $link = $this->link()->first();
+
+        return Option::fromValue($link);
+    }
+
+    /**
+     * The code a link waits on.
+     *
+     * @return Option<string>
+     */
+    private static function codeOf(ProjectLink $link): Option
+    {
+        return $link->oneTimeCode();
+    }
+
+    /**
+     * The folder a link holds.
+     *
+     * @return Option<string>
+     */
+    private static function folderOf(ProjectLink $link): Option
+    {
+        return $link->folder;
+    }
+
+    /**
+     * The line the user runs in a folder to link it to the project, with the link's code.
+     */
+    private static function lineFor(string $code): string
+    {
+        return 'curl -fsSL "'.route('projects.link-script', $code).'" | sh';
     }
 
     /**
@@ -126,6 +231,16 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a folder for a project that never made a link line.
+     */
+    private function assertHasLink(): void
+    {
+        if (! $this->link()->exists()) {
+            throw ProjectRefused::linkCodeRefused();
+        }
+    }
+
+    /**
      * Refuses a name that is empty or too long.
      */
     private static function assertValidName(string $value): void
@@ -135,7 +250,34 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
 
     // ----------[ Internals ]----------
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The project's link to a folder on the user's machine, when it has one.
+     *
+     * @return HasOne<ProjectLink, $this>
+     */
+    public function link(): HasOne
+    {
+        return $this->hasOne(ProjectLink::class, 'project_id');
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the project whose link waits on the code of the digest, while that code has not run out.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkWaitingOnDigest(Builder $query, string $digest): void
+    {
+        $query->whereHas('link', static function (Builder $link) use ($digest): void {
+            $link->where('status', ProjectLinkStatus::Waiting)
+                ->where('code_digest', $digest)
+                ->where('code_expires_at', '>', now());
+        });
+    }
 
     /**
      * Orders the projects by number, newest first.

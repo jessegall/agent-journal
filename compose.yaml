@@ -264,6 +264,9 @@ services:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
             - agent-docker-socket:/run/agent-docker
+            # The installation's projects folder, at the same path the user's machine has it, so a run's container
+            # mounts a linked project's copy by the path the link script made it at.
+            - ${JOURNAL_PROJECTS_FOLDER:-./projects}:${JOURNAL_PROJECTS_FOLDER:-/srv/journal/projects}
             # The accounts' folders, at the path the journal names when it mounts an account's login into an agent.
             - accounts-data:/srv/journal/accounts
             # The sessions' skill folders, at the path the journal names when it mounts a session's skills.

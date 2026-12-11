@@ -154,6 +154,22 @@ return [
         'projects_root' => env('INTEGRATIONS_PROJECTS_ROOT', '/srv/journal/projects'),
     ],
 
+    'projects' => [
+
+        /*
+        |--------------------------------------------------------------------------
+        | Projects folder
+        |--------------------------------------------------------------------------
+        |
+        | The installation's projects folder on the user's machine, where the link
+        | script copies a linked project; the agents' Docker mounts it. None when
+        | the installation names no such folder.
+        |
+        */
+
+        'host_folder' => env('JOURNAL_PROJECTS_FOLDER'),
+    ],
+
     'web' => [
 
         /*

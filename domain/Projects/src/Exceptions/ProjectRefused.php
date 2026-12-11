@@ -23,4 +23,12 @@ final class ProjectRefused extends RuntimeException
     {
         return new self('project.invalid_name', "A project's name holds 1 to 120 characters, not \"{$value}\".");
     }
+
+    /**
+     * The refusal of a link code that is not the one a project waits on, or that ran out.
+     */
+    public static function linkCodeRefused(): self
+    {
+        return new self('project.link_code_refused', "That link code is not waiting, or it ran out: make a new link line on the project's page.");
+    }
 }
