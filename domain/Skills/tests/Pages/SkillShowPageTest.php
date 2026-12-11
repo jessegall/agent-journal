@@ -6,6 +6,7 @@ namespace Domain\Skills\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Support\SafeMarkdown;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Resources\SkillResource;
@@ -23,9 +24,12 @@ final class SkillShowPageTest extends EngineTestCase
             ->component('skills/Index')
             ->where('selectedKey', $skill->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Messages')
-            ->where('reader.fields.0.value', 'Read before answering messages.')
-            ->where('reader.body', '# Messages'));
+            ->where('reader.meta', "Skill {$skill->number}")
+            ->where('reader.title', 'Messages')
+            ->where('reader.subtitle', 'Read before answering messages.')
+            ->where('reader.state.label', 'Optional')
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Messages'))
+            ->where('reader.secondaryActions.0.label', 'Make required'));
     }
 
     public function test_an_unknown_skill_is_not_found(): void

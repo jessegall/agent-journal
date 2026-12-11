@@ -21,6 +21,7 @@ use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
+use Domain\Skills\Http\SkillRequiredToggle;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -48,8 +49,6 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
-
-    private const string READER_DESCRIPTION = 'Description';
 
     /**
      * The values a new row starts with.
@@ -161,10 +160,15 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Skill {$this->number}")
-            ->withSubtitle($this->name)
-            ->withField(self::READER_DESCRIPTION, $this->description)
-            ->withBody($this->body);
+        $toggle = SkillRequiredToggle::of($this->is_required);
+        $form = $toggle->formFor($this->asResource());
+
+        return RecordReaderData::titled($this->name)
+            ->withMeta("Skill {$this->number}")
+            ->withSubtitle($this->description)
+            ->withState($toggle->stateLabel(), $toggle->tone())
+            ->withMarkdownBody($this->body)
+            ->withSecondaryForm($toggle->label(), $form);
     }
 
     /**
@@ -173,9 +177,9 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
     public function toListItem(): ListPageItemData
     {
         $href = route('skills.show', $this->id);
-        $label = "#{$this->number} {$this->name}";
 
-        return ListPageItemData::of($this->id, $label, Icon::Skills, $href);
+        return ListPageItemData::of($this->id, $this->name, Icon::Skills, $href)
+            ->withLine($this->description);
     }
 
     // ----------[ Asserts ]----------

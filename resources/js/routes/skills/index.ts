@@ -179,9 +179,84 @@ showForm.head = (args: { skill: string | number } | [skill: string | number ] | 
 
 show.form = showForm
 
+/**
+* @see \Domain\Skills\Http\Controllers\UpdateSkillController::__invoke
+* @see domain/Skills/src/Http/Controllers/UpdateSkillController.php:27
+* @route '/skills/{skill}'
+*/
+export const update = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
+update.definition = {
+    methods: ["post"],
+    url: '/skills/{skill}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Skills\Http\Controllers\UpdateSkillController::__invoke
+* @see domain/Skills/src/Http/Controllers/UpdateSkillController.php:27
+* @route '/skills/{skill}'
+*/
+update.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { skill: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            skill: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        skill: args.skill,
+    }
+
+    return update.definition.url
+            .replace('{skill}', parsedArgs.skill.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Skills\Http\Controllers\UpdateSkillController::__invoke
+* @see domain/Skills/src/Http/Controllers/UpdateSkillController.php:27
+* @route '/skills/{skill}'
+*/
+update.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Skills\Http\Controllers\UpdateSkillController::__invoke
+* @see domain/Skills/src/Http/Controllers/UpdateSkillController.php:27
+* @route '/skills/{skill}'
+*/
+const updateForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: update.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Skills\Http\Controllers\UpdateSkillController::__invoke
+* @see domain/Skills/src/Http/Controllers/UpdateSkillController.php:27
+* @route '/skills/{skill}'
+*/
+updateForm.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: update.url(args, options),
+    method: 'post',
+})
+
+update.form = updateForm
+
 const skills = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    update: Object.assign(update, update),
 }
 
 export default skills

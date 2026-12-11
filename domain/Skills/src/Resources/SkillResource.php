@@ -26,4 +26,14 @@ final class SkillResource extends Resource
         public readonly string $body,
         public readonly bool $isRequired,
     ) {}
+
+    /**
+     * The notice that says whether the skill is now required.
+     */
+    public function requiredNotice(): string
+    {
+        $setting = $this->isRequired ? 'required' : 'optional';
+
+        return "{$this->name} is {$setting}.";
+    }
 }
