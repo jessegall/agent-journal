@@ -4,6 +4,7 @@ readonly name: string,
 readonly program: string,
 readonly model: string,
 readonly brief: string,
+readonly isCoordinator: boolean,
 };
 export type ProfileResource = {
 readonly id: string,

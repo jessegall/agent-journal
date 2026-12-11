@@ -93,7 +93,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
         $events = new RecordedEvents();
-        $start = new DriverStart(None::create(), 'haiku', '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
+        $start = new DriverStart(None::create(), 'haiku', None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($program, $program->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry');
@@ -152,7 +152,7 @@ final class TerminalDriverTest extends EngineTestCase
      */
     private function newStart(): DriverStart
     {
-        return new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        return new DriverStart(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
     }
 
     /**

@@ -88,5 +88,7 @@ readonly effort?: string,
 readonly projectId?: string,
 };
 export type UpdateAgentData = {
-readonly name: string,
+readonly name?: string,
+readonly model?: string,
+readonly effort?: string,
 };

@@ -13,11 +13,13 @@ final readonly class SessionSettings
 {
     /**
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
+     * @param  Option<string>  $effort  how hard the model thinks; none for the program's own
      */
     public function __construct(
         public string $driver,
         public Option $accountId,
         public string $model,
+        public Option $effort,
         public string $workingDirectory,
         public string $subject = '',
     ) {}

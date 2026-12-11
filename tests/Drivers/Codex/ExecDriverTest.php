@@ -12,6 +12,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
+use PhpOption\Some;
 use Tests\Drivers\RecordedEvents;
 
 #[Tests(ExecDriver::class)]
@@ -23,7 +24,7 @@ final class ExecDriverTest extends EngineTestCase
         $events = new RecordedEvents();
         $driver = new ExecDriver($program);
 
-        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', '/work', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), 'unused'), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
@@ -34,5 +35,17 @@ final class ExecDriverTest extends EngineTestCase
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
         $this->assertSame('resume', $program->launches[1]->arguments[1]);
         $this->assertNotSame('', $run->sessionId());
+    }
+
+    public function test_an_effort_is_passed_to_codex_as_its_reasoning_effort(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
+        $driver = new ExecDriver($program);
+
+        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', new Some('high'), '/work', None::create(), 'unused'), new RecordedEvents());
+        $run->send('Reply with exactly the word: apple');
+        $run->stop();
+
+        $this->assertContains('model_reasoning_effort="high"', $program->launches[0]->arguments);
     }
 }

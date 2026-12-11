@@ -15,7 +15,7 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
 </script>
 
 <template>
-    <div class="flex min-w-0 items-center justify-between gap-3 px-1 pb-2" data-chat-agent-bar>
+    <div class="-mt-1 flex min-w-0 items-center justify-between gap-3 px-1 pb-1" data-chat-agent-bar>
         <span class="min-w-0 truncate font-mono" data-running-command>
             <StateBadge :label="bar.doing" :tone="tone" />
         </span>
@@ -25,6 +25,8 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
                 :menu-label="bar.menuLabel"
                 :open-agent-label="bar.openAgentLabel"
                 :activity-label="bar.activityLabel"
+                :model-label="bar.modelLabel"
+                :effort-label="bar.effortLabel"
                 @activity="emit('activity')"
             />
         </template>

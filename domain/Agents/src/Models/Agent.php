@@ -105,14 +105,23 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     public function updateWith(UpdateAgentData $data): void
     {
-        $name = trim($data->name);
-        self::assertValidName($name);
+        if (! $data->name instanceof Optional) {
+            $this->name = trim($data->name);
+            self::assertValidName($this->name);
+        }
 
-        if ($this->isUnchangedName($name)) {
+        if (! $data->model instanceof Optional) {
+            $this->model = $data->model;
+        }
+
+        if (! $data->effort instanceof Optional) {
+            $this->effort = new Some($data->effort);
+        }
+
+        if (! $this->isDirty()) {
             return;
         }
 
-        $this->name = $name;
         $this->save();
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
@@ -240,13 +249,5 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Whether the name is the one the agent has.
-     */
-    private function isUnchangedName(string $name): bool
-    {
-        return $name === $this->name;
     }
 }

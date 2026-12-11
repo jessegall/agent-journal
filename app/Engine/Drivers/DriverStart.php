@@ -18,6 +18,7 @@ final readonly class DriverStart
     public const string TOKEN_VARIABLE = 'JOURNAL_TOKEN';
 
     /**
+     * @param  Option<string>  $effort  how hard the model thinks, such as high; none for the program's own
      * @param  Option<string>  $resumedSessionId
      * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
@@ -25,6 +26,7 @@ final readonly class DriverStart
     public function __construct(
         public Option $accountId,
         public string $model,
+        public Option $effort,
         public string $workingDirectory,
         public Option $resumedSessionId,
         public string $newSessionId,

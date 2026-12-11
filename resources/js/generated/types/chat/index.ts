@@ -12,17 +12,26 @@ readonly agent: ChatAgentData | null,
 readonly menuLabel: string,
 readonly openAgentLabel: string,
 readonly activityLabel: string,
+readonly modelLabel: string,
+readonly effortLabel: string,
 };
 export type ChatAgentData = {
 readonly name: string,
 readonly mark: DriverMarkData,
 readonly line: string,
 readonly href: string,
+readonly models: ChatChoiceData[],
+readonly efforts: ChatChoiceData[],
 };
 export type ChatAuthorData = {
 readonly name: string,
 readonly initials: string,
 readonly mark: DriverMarkData | null,
+};
+export type ChatChoiceData = {
+readonly label: string,
+readonly url: string,
+readonly isCurrent: boolean,
 };
 export type ChatEntryData = {
 readonly id: string,

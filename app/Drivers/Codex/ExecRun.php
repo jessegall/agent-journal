@@ -39,6 +39,7 @@ final class ExecRun extends OneShotRun
             '--json',
             '--model',
             $this->start->model,
+            ...$this->effortOptions(),
             ...self::OPTIONS,
         ];
 
@@ -101,5 +102,25 @@ final class ExecRun extends OneShotRun
     {
         $this->lastText = $event->agentText();
         $this->deliver(DriverOutputType::Text, $this->lastText);
+    }
+
+    /**
+     * The options that set how hard the model reasons; none when the start leaves it to the program.
+     *
+     * @return list<string>
+     */
+    private function effortOptions(): array
+    {
+        return $this->start->effort->map(self::effortConfig(...))->getOrElse([]);
+    }
+
+    /**
+     * The config option that sets the reasoning effort.
+     *
+     * @return list<string>
+     */
+    private static function effortConfig(string $effort): array
+    {
+        return ['--config', "model_reasoning_effort=\"{$effort}\""];
     }
 }

@@ -54,6 +54,7 @@ final readonly class Sessions
         return new DriverStart(
             $settings->accountId,
             $settings->model,
+            $settings->effort,
             $settings->workingDirectory,
             $resumed,
             $newSessionId,

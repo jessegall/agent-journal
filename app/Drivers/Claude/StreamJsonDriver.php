@@ -86,9 +86,20 @@ final readonly class StreamJsonDriver implements Driver
             ...self::ARGUMENTS,
             '--model',
             $start->model,
+            ...self::effortArguments($start),
             ...self::SETTINGS,
             ...$session,
         ];
+    }
+
+    /**
+     * The arguments that set how hard the model thinks; none when the start leaves it to the program.
+     *
+     * @return list<string>
+     */
+    private static function effortArguments(DriverStart $start): array
+    {
+        return $start->effort->map(static fn (string $effort): array => ['--effort', $effort])->getOrElse([]);
     }
 
     public function mark(): DriverMarkData

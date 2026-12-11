@@ -61,6 +61,24 @@ enum AccountProvider: string
     }
 
     /**
+     * The provider whose agents run on the driver; none for a driver no provider's agents use.
+     *
+     * @return Option<self>
+     */
+    public static function ofAgentDriver(string $driver): Option
+    {
+        foreach (self::cases() as $provider) {
+            $isProvidersDriver = $provider->agentDriver() === $driver;
+
+            if ($isProvidersDriver) {
+                return new Some($provider);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
      * The models an agent on the provider may run, the default first.
      *
      * @return list<string>

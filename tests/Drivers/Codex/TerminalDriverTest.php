@@ -93,7 +93,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal-resumed.jsonl'));
         $events = new RecordedEvents();
-        $start = new DriverStart(None::create(), 'gpt-6-luna', '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
+        $start = new DriverStart(None::create(), 'gpt-6-luna', None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($program, $program->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry');
@@ -119,7 +119,7 @@ final class TerminalDriverTest extends EngineTestCase
      */
     private function newStart(): DriverStart
     {
-        return new DriverStart(None::create(), 'gpt-6-luna', '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        return new DriverStart(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
     }
 
     /**

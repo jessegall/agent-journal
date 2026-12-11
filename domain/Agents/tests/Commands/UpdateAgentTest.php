@@ -29,6 +29,17 @@ final class UpdateAgentTest extends EngineTestCase
         $this->assertRaised(AgentUpdated::class);
     }
 
+    public function test_the_model_and_effort_change_for_the_next_run(): void
+    {
+        $agent = $this->agent();
+        $data = new UpdateAgentData(model: 'opus', effort: 'high');
+
+        $this->dispatch(new UpdateAgentCommand($this->actor()->getKey(), $agent->id, $data));
+
+        $stored = $this->domain(AgentsStore::class)->findOrFail($agent->id);
+        $this->assertSame(['opus', 'high'], [$stored->model, $stored->effort->get()]);
+    }
+
     public function test_the_same_name_changes_nothing(): void
     {
         $agent = $this->agent();
