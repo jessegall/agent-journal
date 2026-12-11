@@ -11,6 +11,8 @@ use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
+use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia;
 
 #[Tests(WriteChatMessageController::class)]
 final class WriteChatMessageControllerTest extends EngineTestCase
@@ -23,6 +25,19 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])->assertRedirect("/chats/{$chat->id}");
 
         $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'actor_id' => $actor->getKey(), 'body' => 'Hello']);
+    }
+
+    public function test_a_reply_answers_the_message_it_names(): void
+    {
+        $chat = $this->chat();
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
+        $firstId = (string) DB::table('messages')->where('body', 'First')->value('id');
+
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Second', 'answersMessageId' => $firstId]);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.1.replyTo.id', $firstId)
+            ->where('entries.1.replyTo.text', 'First'));
     }
 
     private function chat(): InboxResource

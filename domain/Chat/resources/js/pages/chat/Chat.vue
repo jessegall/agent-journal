@@ -10,7 +10,7 @@ import ChatMessage from "../../components/list/ChatMessage.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { read as readChat } from "@generated/routes/chats";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
-import type { ChatEntryData, ChatPanelData, ChatShowPage } from "@generated/types/chat";
+import type { ChatEntryData, ChatPanelData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * One chat: the tabs of the viewer's chats, its messages and marks in order with a box to write in it, and the tools or
@@ -21,7 +21,11 @@ const props = defineProps<
         Partial<Pick<ChatShowPage, "activity" | "subagents" | "agentBar">>
 >();
 
-const form = useForm({ body: "" });
+const form = useForm({ body: "", answersMessageId: null as string | null });
+const replyingTo = ref<ChatReplyData | null>(null);
+
+// The start of a message the line above the composer shows.
+const REPLY_TEXT_LENGTH = 140;
 const openPanel = ref<ChatPanelData | null>(null);
 
 // The mark whose dialog is open, if any.
@@ -33,10 +37,27 @@ function openActivity(): void {
 }
 
 function writeMessage(): void {
+    form.answersMessageId = replyingTo.value?.id ?? null;
     form.submit(writeChatMessage(props.layout.currentKey), {
         preserveScroll: true,
-        onSuccess: () => form.reset(),
+        onSuccess: () => {
+            form.reset();
+            replyingTo.value = null;
+        },
     });
+}
+
+function replyTo(entry: ChatEntryData): void {
+    replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
+}
+
+// A quote goes into the composer as Markdown quote lines, after what is written there.
+function quote(entry: ChatEntryData): void {
+    const quoted = entry.text
+        .split("\n")
+        .map((line) => `> ${line}`)
+        .join("\n");
+    form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
 }
 
 // A message that follows another message of the same author drops its head and sits closer, as one run.
@@ -107,11 +128,21 @@ watch(() => props.entries, markRead, { immediate: true });
                             </template>
                             <template v-else-if="turn.entry.isOwn">
                                 <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
-                                    <ChatMessage :message="turn.entry" :continues-run="false" />
+                                    <ChatMessage
+                                        :message="turn.entry"
+                                        :continues-run="false"
+                                        @reply="replyTo(turn.entry)"
+                                        @quote="quote(turn.entry)"
+                                    />
                                 </div>
                             </template>
                             <template v-else>
-                                <ChatMessage :message="turn.entry" :continues-run="turn.continuesRun" />
+                                <ChatMessage
+                                    :message="turn.entry"
+                                    :continues-run="turn.continuesRun"
+                                    @reply="replyTo(turn.entry)"
+                                    @quote="quote(turn.entry)"
+                                />
                             </template>
                         </div>
                     </template>
@@ -124,7 +155,9 @@ watch(() => props.entries, markRead, { immediate: true });
                     :placeholder="layout.composerPlaceholder"
                     :send-label="layout.sendLabel"
                     :is-sending="form.processing"
+                    :reply-to="replyingTo"
                     @send="writeMessage"
+                    @cancel-reply="replyingTo = null"
                 />
                 <template v-if="agentBar">
                     <ChatAgentBar :bar="agentBar" @activity="openActivity" />

@@ -309,8 +309,9 @@ final readonly class ChatStore
         $uniqueActorIds = array_unique($allActorIds);
         $actorIds = array_values($uniqueActorIds);
         $authors = $this->authorsOf($actorIds);
+        $messagesById = $messages->keyBy('id')->all();
 
-        return new ChatAuthors($authors, $viewer->getKey());
+        return new ChatAuthors($authors, $viewer->getKey(), $messagesById);
     }
 
     /**

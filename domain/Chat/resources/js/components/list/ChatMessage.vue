@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import IconButton from "@components/button/IconButton.vue";
 import RichText from "@components/Text/RichText.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import type { ChatEntryData } from "@generated/types/chat";
@@ -10,6 +11,16 @@ import type { ChatEntryData } from "@generated/types/chat";
  * message of the same author.
  */
 const props = defineProps<{ message: ChatEntryData; continuesRun: boolean }>();
+const emit = defineEmits<{ reply: []; quote: [] }>();
+
+// The words of the message's own actions.
+const REPLY_LABEL = "Reply";
+const QUOTE_LABEL = "Quote";
+const COPY_LABEL = "Copy";
+
+function copyText(): void {
+    void navigator.clipboard.writeText(props.message.text);
+}
 
 const time = computed(() => new Date(props.message.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 const OWN_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
@@ -40,6 +51,24 @@ const look = computed(() => {
                 <span class="font-medium text-text-2">{{ message.author.name }}</span>
                 <span>· {{ time }}</span>
             </span>
+        </template>
+        <span
+            class="absolute -top-3 right-2 hidden items-center gap-0.5 rounded-field border border-line bg-bg p-0.5 group-focus-within/message:flex group-hover/message:flex"
+            data-chat-message-actions
+        >
+            <IconButton icon="reply" size="xs" :label="REPLY_LABEL" data-chat-reply @click="emit('reply')" />
+            <IconButton icon="speech" size="xs" :label="QUOTE_LABEL" data-chat-quote @click="emit('quote')" />
+            <IconButton icon="copy" size="xs" :label="COPY_LABEL" data-chat-copy @click="copyText" />
+        </span>
+        <template v-if="message.replyTo !== null">
+            <a
+                :href="`#message-${message.replyTo.id}`"
+                class="mb-1 flex min-w-0 items-center gap-1.5 border-l-2 border-line pl-2 text-small text-text-3 hover:text-text-2"
+                data-chat-reply-to
+            >
+                <span class="font-medium text-text-2">{{ message.replyTo.authorName }}</span>
+                <span class="truncate">{{ message.replyTo.text }}</span>
+            </a>
         </template>
         <template v-if="message.isOwn">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ message.text }}</p>

@@ -27,6 +27,7 @@ final class ChatEntryData extends Data
     /**
      * @param  Option<Icon>  $icon  the icon of a mark; none for a message
      * @param  list<ChatMarkDetailData>  $details
+     * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
      */
     public function __construct(
         #[Ulid]
@@ -43,10 +44,14 @@ final class ChatEntryData extends Data
         public readonly Option $icon,
         #[DataCollectionOf(ChatMarkDetailData::class)]
         public readonly array $details,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $replyTo,
     ) {}
 
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.
+     *
+     * @param  Option<ChatReplyData>  $replyTo
      */
     public static function ofMessage(
         string $id,
@@ -55,11 +60,12 @@ final class ChatEntryData extends Data
         string $actorId,
         string $text,
         string $at,
+        Option $replyTo,
     ): self {
         $html = SafeMarkdown::htmlOf($text);
         $icon = None::create();
 
-        return new self($id, ChatEntryType::Message, $actorId, $author, $isOwn, $text, $html, $at, $icon, []);
+        return new self($id, ChatEntryType::Message, $actorId, $author, $isOwn, $text, $html, $at, $icon, [], $replyTo);
     }
 
     /**
@@ -83,6 +89,10 @@ final class ChatEntryData extends Data
         $html = e($text);
         $shownIcon = new Some($icon);
 
-        return new self($id, ChatEntryType::Mark, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon, $details);
+        $replyTo = None::create();
+
+        $type = ChatEntryType::Mark;
+
+        return new self($id, $type, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon, $details, $replyTo);
     }
 }

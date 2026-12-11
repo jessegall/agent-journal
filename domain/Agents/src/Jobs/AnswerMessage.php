@@ -12,6 +12,7 @@ use Domain\Agents\AgentsStore;
 use Domain\Agents\Models\Agent;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
+use Domain\Inboxes\Models\Message;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -51,8 +52,33 @@ final readonly class AnswerMessage implements ShouldQueue
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $this->readWaitingMessages($inboxes, $agent->actor());
         $settings = $this->settingsFor($agent);
+        $prompt = $this->promptOf($message, $inboxes);
 
-        return $sessions->ask($agent->actor(), $settings, $message->body);
+        return $sessions->ask($agent->actor(), $settings, $prompt);
+    }
+
+    /**
+     * What the agent is asked: the message, after the message it answers as Markdown quote lines when it answers one.
+     */
+    private function promptOf(Message $message, InboxesStore $inboxes): string
+    {
+        $answered = $message->answers_message_id->map(
+            fn (string $answeredId): Message => $inboxes->messageOf($this->inboxId, $answeredId),
+        );
+        $quote = $answered->map(self::quoteOf(...));
+
+        return $quote->map(static fn (string $lines): string => "{$lines}\n\n{$message->body}")->getOrElse($message->body);
+    }
+
+    /**
+     * A message's text as Markdown quote lines.
+     */
+    private static function quoteOf(Message $answered): string
+    {
+        $lines = explode("\n", $answered->body);
+        $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);
+
+        return implode("\n", $quotedLines);
     }
 
     /**

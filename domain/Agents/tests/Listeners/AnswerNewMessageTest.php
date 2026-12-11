@@ -41,4 +41,23 @@ final class AnswerNewMessageTest extends EngineTestCase
         $this->assertDatabaseHas('agent_sessions', ['actor_id' => $agentActor->getKey(), 'driver' => 'claude.stream-json']);
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
+
+    public function test_an_agent_answering_a_reply_gets_the_answered_message_as_a_quote(): void
+    {
+        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-reply.jsonl');
+        $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
+        $user = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $agentActor = $actors->findOrFail($actors->create($user)->id);
+        $this->domain(AgentsStore::class)->create($user, $agentActor, new CreateAgentData('Ada'));
+        $inboxes = $this->domain(InboxesStore::class);
+        $inbox = $inboxes->create($user, new CreateInboxData('Talk'), [$user]);
+        $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));
+        $inboxes->addMember($user, $inbox->id, $agentActor);
+
+        $reply = new CreateMessageData('Reply with exactly the word: apple', $answered->id);
+        $inboxes->createMessage($user, $inbox->id, $reply);
+
+        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'actor_id' => $agentActor->getKey(), 'body' => 'apple']);
+    }
 }

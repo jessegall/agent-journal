@@ -15,6 +15,7 @@ const agentMessage: ChatEntryData = {
     at: "2026-12-11T05:00:00+00:00",
     icon: null,
     details: [],
+    replyTo: null,
 };
 
 describe("ChatMessage", () => {
@@ -34,5 +35,22 @@ describe("ChatMessage", () => {
         const follows = mount(ChatMessage, { props: { message: agentMessage, continuesRun: true } });
 
         expect(follows.text()).not.toContain("Ada");
+    });
+
+    it("shows the message it answers above its text, and asks to reply or quote from its actions", async () => {
+        const reply = {
+            ...agentMessage,
+            replyTo: { id: "01JCCCCCCCCCCCCCCCCCCCCCCC", authorName: "Grace", text: "Run the tests" },
+        };
+        const message = mount(ChatMessage, { props: { message: reply, continuesRun: false } });
+
+        expect(message.get("[data-chat-reply-to]").text()).toContain("Grace");
+        expect(message.get("[data-chat-reply-to]").text()).toContain("Run the tests");
+
+        await message.get("[data-chat-reply]").trigger("click");
+        await message.get("[data-chat-quote]").trigger("click");
+
+        expect(message.emitted("reply")).toHaveLength(1);
+        expect(message.emitted("quote")).toHaveLength(1);
     });
 });

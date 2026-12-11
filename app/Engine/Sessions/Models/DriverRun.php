@@ -97,16 +97,6 @@ final class DriverRun extends RootModel
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
     }
 
-    /**
-     * Refuses a run that has ended.
-     */
-    private function assertOpen(): void
-    {
-        if ($this->is_ended) {
-            throw DriverRunRefused::ended($this->id);
-        }
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -174,6 +164,18 @@ final class DriverRun extends RootModel
     public function hookCalls(): HasMany
     {
         return $this->hasMany(DriverRunHookCall::class, 'driver_run_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a run that has ended.
+     */
+    private function assertOpen(): void
+    {
+        if ($this->is_ended) {
+            throw DriverRunRefused::ended($this->id);
+        }
     }
 
     // ----------[ Internals ]----------

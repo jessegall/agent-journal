@@ -18,6 +18,7 @@ const mark = {
     at: "2026-12-11T15:00:00+00:00",
     icon: "memory" as const,
     details: [{ label: "Memory", value: "Keep the tests fast" }],
+    replyTo: null,
 };
 
 describe("ChatMarkDialog", () => {

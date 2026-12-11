@@ -27,7 +27,8 @@ final readonly class WriteChatMessageController
      */
     public function __invoke(WriteChatMessageRequest $request): RedirectResponse
     {
-        $message = new CreateMessageData($request->body());
+        $answersMessageId = $request->answersMessageId()->getOrElse(null);
+        $message = new CreateMessageData($request->body(), $answersMessageId);
         $this->inboxes->createMessage($this->current->actor(), $request->inboxId(), $message);
 
         return $this->redirect->back();

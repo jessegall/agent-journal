@@ -6,6 +6,7 @@ namespace Domain\Chat;
 
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Inboxes\Models\Message;
 use PhpOption\Option;
@@ -17,8 +18,13 @@ final readonly class ChatAuthors
 {
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
+     * @param  array<string, Message>  $messagesById
      */
-    public function __construct(private array $authorsByActorId, private string $viewerId) {}
+    public function __construct(
+        private array $authorsByActorId,
+        private string $viewerId,
+        private array $messagesById,
+    ) {}
 
     /**
      * Makes the chat entry of a message.
@@ -29,7 +35,11 @@ final readonly class ChatAuthors
         $isOwn = $this->isViewer($message->actor_id);
         $at = $message->created_at->toIso8601String();
 
-        return ChatEntryData::ofMessage($message->id, $author, $isOwn, $message->actor_id, $message->body, $at);
+        $replyTo = $message->answers_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
+
+        $actorId = $message->actor_id;
+
+        return ChatEntryData::ofMessage($message->id, $author, $isOwn, $actorId, $message->body, $at, $replyTo);
     }
 
     /**
@@ -63,5 +73,25 @@ final readonly class ChatAuthors
     private function isViewer(string $actorId): bool
     {
         return $actorId === $this->viewerId;
+    }
+
+    /**
+     * The message of the chat with the id; none for one the chat does not show.
+     *
+     * @return Option<Message>
+     */
+    private function messageOf(string $messageId): Option
+    {
+        return Option::fromArraysValue($this->messagesById, $messageId);
+    }
+
+    /**
+     * The reply line of an answered message.
+     */
+    private function replyOf(Message $answered): ChatReplyData
+    {
+        $authorName = $this->authorOf($answered->actor_id)->name;
+
+        return ChatReplyData::ofMessage($answered->id, $authorName, $answered->body);
     }
 }
