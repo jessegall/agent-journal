@@ -100,6 +100,11 @@ final readonly class AgentsDomain implements Domain
                 'Agents',
                 Icon::Agents,
             ),
+            new NavigationItem(
+                'accounts.index',
+                'Accounts',
+                Icon::Accounts,
+            ),
         );
     }
 }

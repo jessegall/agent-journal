@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEvents;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -92,6 +93,6 @@ final readonly class StreamJsonDriver implements Driver
 
     public function mark(): DriverMarkData
     {
-        return ClaudeMark::data();
+        return AccountProvider::Claude->mark();
     }
 }

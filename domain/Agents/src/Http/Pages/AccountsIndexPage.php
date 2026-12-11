@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http\Pages;
 
-use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Agents\Http\Layouts\AgentsPageLayout;
+use Domain\Agents\Data\AddAccountDialogData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The accounts agents run on, the Accounts view of the agents section, with the actions that add a Claude or a Codex
- * account from a pasted login.
+ * The accounts agents run on, each with its provider, and the Add account action in the header.
  *
  * @extends ListPageLayout<Account>
  */
@@ -30,27 +27,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountsIndexPage extends ListPageLayout
 {
     /**
-     * The name of each provider's add dialog.
+     * The add account dialog the header's Add account action opens.
      */
-    private const array DIALOGS = [
-        'claude' => 'accounts.create.claude',
-        'codex' => 'accounts.create.codex',
-    ];
+    #[Computed]
+    public ClosureLazy|AddAccountDialogData $addAccount {
+        get => Lazy::closure(AddAccountDialogData::ofProviders(...));
+    }
 
     /**
-     * The hint under each provider's secret field.
-     */
-    private const array SECRET_PLACEHOLDERS = [
-        'claude' => 'Paste the token claude setup-token prints',
-        'codex' => 'Paste an OpenAI API key',
-    ];
-
-    /**
-     * The page's Inertia component.
+     * The page's Inertia component, the agents page's, which draws any list page with the Add account action.
      */
     public function component(): string
     {
-        return 'agents/Accounts';
+        return 'agents/Index';
     }
 
     /**
@@ -73,7 +62,7 @@ final class AccountsIndexPage extends ListPageLayout
      */
     protected function itemOf(Model $record): ListPageItemData
     {
-        $href = route('agents.accounts');
+        $href = route('accounts.index');
         $provider = $record->provider->label();
 
         return new ListPageItemData($record->id, $record->label, $provider, $href, Icon::Accounts);
@@ -88,53 +77,15 @@ final class AccountsIndexPage extends ListPageLayout
     }
 
     /**
-     * Adding a Claude account, with adding a Codex account beside it.
+     * Adding an account, in the header's top right.
      */
     protected function actions(): PageActionSetData
     {
-        $claude = PageActionData::dialog('Add Claude account', self::DIALOGS['claude']);
-        $codex = PageActionData::dialog('Add Codex account', self::DIALOGS['codex']);
-
-        return PageActionSetData::withOptions($claude, [$codex]);
-    }
-
-    /**
-     * The dialogs that add an account of each provider from its name and pasted login.
-     *
-     * @return list<CreationFormData>
-     */
-    protected function creationForms(): array
-    {
-        return array_map(self::formOf(...), AccountProvider::cases());
+        return AddAccountDialogData::headerActions();
     }
 
     protected function listHref(): string
     {
-        return route('agents.accounts');
-    }
-
-    /**
-     * The agents section's views, with the accounts chosen.
-     *
-     * @return list<PageLinkData>
-     */
-    protected function views(): array
-    {
-        return AgentsPageLayout::sectionViews($this->layoutRequest);
-    }
-
-    /**
-     * The dialog that adds an account of the provider.
-     */
-    private static function formOf(AccountProvider $provider): CreationFormData
-    {
-        $label = $provider->label();
-        $fields = [
-            CreationFieldData::text('label', 'Name', 'A name such as Work'),
-            CreationFieldData::text('secret', 'Login', self::SECRET_PLACEHOLDERS[$provider->value]),
-        ];
-        $url = route('setup.accounts.store', ['provider' => $provider->value]);
-
-        return CreationFormData::of(self::DIALOGS[$provider->value], "Add {$label} account", $fields, 'Add account', $url);
+        return route('accounts.index');
     }
 }

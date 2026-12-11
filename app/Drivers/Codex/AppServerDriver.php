@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEvents;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -51,6 +52,6 @@ final readonly class AppServerDriver implements Driver
 
     public function mark(): DriverMarkData
     {
-        return CodexMark::data();
+        return AccountProvider::Codex->mark();
     }
 }

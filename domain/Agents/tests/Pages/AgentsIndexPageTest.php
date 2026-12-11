@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Tests\Pages;
 
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Actors\ActorsStore;
@@ -38,5 +39,17 @@ final class AgentsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page->where('results.isBlank', true));
+    }
+
+    public function test_the_header_adds_an_account_of_either_provider(): void
+    {
+        $this->actor();
+
+        $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'accounts.add')
+            ->where('addAccount.dialog', 'accounts.add')
+            ->where('addAccount.providers.0.value', AccountProvider::Claude->value)
+            ->where('addAccount.providers.1.mark.label', AccountProvider::Codex->label())
+            ->where('addAccount.url', route('setup.accounts.store')));
     }
 }

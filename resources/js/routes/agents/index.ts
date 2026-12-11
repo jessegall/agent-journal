@@ -83,87 +83,6 @@ index.form = indexForm
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: accounts.url(options),
-    method: 'get',
-})
-
-accounts.definition = {
-    methods: ["get","head"],
-    url: '/agents/accounts',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-accounts.url = (options?: RouteQueryOptions) => {
-    return accounts.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: accounts.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-const accountsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-accountsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
-* @route '/agents/accounts'
-*/
-accountsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: accounts.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-accounts.form = accountsForm
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
 * @route '/agents/{agent}'
 */
 export const show = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -262,7 +181,6 @@ show.form = showForm
 
 const agents = {
     index: Object.assign(index, index),
-    accounts: Object.assign(accounts, accounts),
     show: Object.assign(show, show),
 }
 

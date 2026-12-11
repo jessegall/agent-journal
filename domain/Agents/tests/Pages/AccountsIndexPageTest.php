@@ -15,29 +15,18 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(AccountsIndexPage::class)]
 final class AccountsIndexPageTest extends EngineTestCase
 {
-    public function test_the_accounts_show_beside_the_agents_with_their_provider(): void
+    public function test_the_accounts_show_with_their_provider_and_the_add_account_action(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $actorId = $this->actor()->getKey();
         $data = new CreateAccountData('01JAAAAAAAAAAAAAAAAAAAAAAA', AccountProvider::Codex, 'Work', 'an-api-key');
         $this->dispatch(new CreateAccountCommand($actorId, $data));
 
-        $this->get('/agents/accounts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('agents/Accounts')
+        $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.title', 'Accounts')
             ->where('results.items.0.label', 'Work')
             ->where('results.items.0.line', AccountProvider::Codex->label())
-            ->where('frame.views.0.isCurrent', false)
-            ->where('frame.views.1.isCurrent', true)
-            ->where('frame.forms.0.url', route('setup.accounts.store', ['provider' => 'claude'])));
-    }
-
-    public function test_the_agents_view_is_chosen_on_the_agents_list(): void
-    {
-        $this->actor();
-
-        $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.views.0.isCurrent', true)
-            ->where('frame.views.1.href', route('agents.accounts')));
+            ->where('frame.actions.primary.dialog', 'accounts.add')
+            ->has('addAccount.providers', 2));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Enums;
 
+use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,6 +24,19 @@ enum AccountProvider: string
         return match ($this) {
             self::Claude => 'Claude',
             self::Codex => 'Codex',
+        };
+    }
+
+    /**
+     * How the provider's programs are shown: its name and its product mark.
+     */
+    public function mark(): DriverMarkData
+    {
+        $label = $this->label();
+
+        return match ($this) {
+            self::Claude => DriverMarkData::inOwnColours($label, '/images/drivers/claude-code.svg'),
+            self::Codex => DriverMarkData::inTextColour($label, '/images/drivers/codex.svg'),
         };
     }
 
