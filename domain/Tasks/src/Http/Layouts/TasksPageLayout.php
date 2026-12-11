@@ -12,9 +12,12 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksStore;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -52,6 +55,11 @@ abstract class TasksPageLayout extends ListPageLayout
     /**
      * The notice shown while there are no tasks.
      */
+    final protected function filterType(): Option
+    {
+        return new Some(TaskListFilter::class);
+    }
+
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Tasks, 'No tasks yet', 'A task is one unit of work, logged as it goes.');

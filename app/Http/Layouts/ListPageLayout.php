@@ -18,9 +18,11 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
+use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -50,6 +52,8 @@ abstract class ListPageLayout extends PageObject
     private const string SEARCH_PARAMETER = 'search';
 
     private const string PAGE_PARAMETER = 'page';
+
+    private const string FILTER_PARAMETER = 'filter';
 
     /**
      * What the start state says after the page's own line.
@@ -141,6 +145,16 @@ abstract class ListPageLayout extends PageObject
         $text = "{$empty->text} ".self::CHOOSE_ONE;
 
         return new Some(new PageNoticeData($empty->icon, $this->title(), $text));
+    }
+
+    /**
+     * The enum of the list's filters; none for a list without filters.
+     *
+     * @return Option<class-string<ListFilter&BackedEnum>>
+     */
+    protected function filterType(): Option
+    {
+        return None::create();
     }
 
     /**
@@ -248,12 +262,17 @@ abstract class ListPageLayout extends PageObject
 
         $this->searchIn($query);
 
+        foreach ($this->chosenFilter() as $filter) {
+            $filter->filter($query);
+        }
+
         $paginator = $query->paginate(self::PAGE_SIZE)->withQueryString();
         $items = array_values(array_map($this->itemOf(...), $paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
-        $isBlank = $total === 0 && $this->searchWords() === '';
+        $isNarrowed = $this->searchWords() !== '' || $this->filterValue() !== '';
+        $isBlank = $total === 0 && ! $isNarrowed;
 
         return new ListResultsData($items, $pager, $total, $isBlank);
     }
@@ -303,9 +322,21 @@ abstract class ListPageLayout extends PageObject
     private function filtersOf(): ListFiltersData
     {
         $listHref = $this->listHref();
+        $choices = $this->filterChoices();
+        $search = $this->listSearch();
 
+        return new ListFiltersData($listHref, $choices, $search);
+    }
+
+    /**
+     * The list's search, when its model finds its rows by words.
+     *
+     * @return Option<ListSearchData>
+     */
+    private function listSearch(): Option
+    {
         if (! $this->isSearchable()) {
-            return ListFiltersData::unfiltered($listHref);
+            return None::create();
         }
 
         $searchHref = $this->layoutRequest->fullUrlWithoutQuery([
@@ -321,7 +352,83 @@ abstract class ListPageLayout extends PageObject
             href: $searchHref,
         );
 
-        return ListFiltersData::searchable($listHref, $search);
+        return new Some($search);
+    }
+
+    /**
+     * One link per filter of the page, the chosen one marked current; none for a page without filters.
+     *
+     * @return list<PageLinkData>
+     */
+    private function filterChoices(): array
+    {
+        $filters = $this->filterType()->map(self::casesOf(...))->getOrElse([]);
+
+        return array_map($this->choiceOf(...), $filters);
+    }
+
+    /**
+     * Every filter of a filter enum.
+     *
+     * @param  class-string<ListFilter&BackedEnum>  $type
+     * @return list<ListFilter&BackedEnum>
+     */
+    private static function casesOf(string $type): array
+    {
+        return $type::cases();
+    }
+
+    /**
+     * The link that shows the list with one filter chosen, from its first page.
+     */
+    private function choiceOf(ListFilter&BackedEnum $filter): PageLinkData
+    {
+        $filterValue = Option::fromValue($filter->value)->filterNot(self::isBlank(...))->getOrElse(null);
+        $href = $this->layoutRequest->fullUrlWithQuery([
+            self::FILTER_PARAMETER => $filterValue,
+            self::PAGE_PARAMETER => null,
+        ]);
+        $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
+
+        return new PageLinkData($filter->label(), $href, $isCurrent);
+    }
+
+    /**
+     * The filter the request chose, or the one shown when none is chosen; none for a page without filters.
+     *
+     * @return Option<ListFilter&BackedEnum>
+     */
+    private function chosenFilter(): Option
+    {
+        return $this->filterType()->map($this->filterIn(...));
+    }
+
+    /**
+     * The filter of the enum the request chose: its case of value '', or else its first case, when none is chosen.
+     *
+     * @param  class-string<ListFilter&BackedEnum>  $type
+     */
+    private function filterIn(string $type): ListFilter&BackedEnum
+    {
+        $value = $this->filterValue();
+
+        return $type::tryFrom($value) ?? $type::tryFrom('') ?? $type::cases()[0];
+    }
+
+    /**
+     * The filter value the request sends; empty while none is chosen.
+     */
+    private function filterValue(): string
+    {
+        return $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
+    }
+
+    /**
+     * Whether a filter value is the empty one, which leaves the list's address.
+     */
+    private static function isBlank(int|string $value): bool
+    {
+        return $value === '';
     }
 
     /**

@@ -17,10 +17,31 @@ enum TaskStatus: string
     case Cancelled = 'cancelled';
 
     /**
+     * The statuses a task ends in.
+     *
+     * @return list<self>
+     */
+    public static function endedCases(): array
+    {
+        $statuses = self::cases();
+        $ended = array_filter($statuses, self::hasEnded(...));
+
+        return array_values($ended);
+    }
+
+    /**
      * Whether the task has ended.
      */
     public function isEnded(): bool
     {
         return $this === self::Completed || $this === self::Cancelled;
+    }
+
+    /**
+     * Whether a status is one a task ends in.
+     */
+    private static function hasEnded(self $status): bool
+    {
+        return $status->isEnded();
     }
 }

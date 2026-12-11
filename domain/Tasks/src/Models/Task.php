@@ -241,6 +241,28 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
+     * Keeps the tasks that have not ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unfinished(Builder $query): void
+    {
+        $query->whereNotIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks that have ended, completed or cancelled.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function finished(Builder $query): void
+    {
+        $query->whereIn('status', TaskStatus::endedCases());
+    }
+
+    /**
      * Keeps the tasks being worked on, lowest number first.
      *
      * @param  Builder<self>  $query

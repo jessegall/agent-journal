@@ -13,6 +13,7 @@ export type CreateTaskLogData = {
 readonly text: string,
 readonly isImportant: boolean,
 };
+export type TaskListFilter = '' | 'open' | 'done';
 export type TaskLogResource = {
 readonly id: string,
 readonly taskId: string,

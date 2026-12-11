@@ -7,6 +7,8 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksStore;
@@ -66,5 +68,20 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $socket->id)
             ->where('filters.search.words', 'socket')
             ->where('results.isBlank', false));
+    }
+
+    public function test_the_done_filter_lists_the_tasks_that_ended(): void
+    {
+        $actor = $this->actor();
+        $tasks = $this->domain(TasksStore::class);
+        $tasks->create($actor, new CreateTaskData('Fix the socket', 'The socket drops.'));
+        $written = $tasks->create($actor, new CreateTaskData('Write the docs', 'Explain the setup.'));
+        $tasks->update($actor, $written->id, new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Written.'));
+
+        $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $written->id)
+            ->has('filters.choices', 3)
+            ->where('filters.choices.2.isCurrent', true));
     }
 }
