@@ -85,7 +85,12 @@ secrets/*
 !/storage/app/
 !/storage/framework/
 !/storage/logs/
-/storage/framework/*.txt
+/storage/framework/*
+!/storage/framework/.gitignore
+!/storage/framework/cache/
+!/storage/framework/sessions/
+!/storage/framework/testing/
+!/storage/framework/views/
 .claude/hooks/phase-end.reason
 
 # The installation's own project exports and the override written from them
