@@ -12,6 +12,8 @@ use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
+use Inertia\ProvidesInertiaProperties;
+use Inertia\RenderContext;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * once per client, and the side navigation of the page.
  */
 #[TypeScript]
-final class AppContextData extends Data
+final class AppContextData extends Data implements ProvidesInertiaProperties
 {
     #[DataResolver(InstallationDataResolver::class)]
     public OnceProp|InstallationData $installation;
@@ -68,22 +70,12 @@ final class AppContextData extends Data
     public string|null $selectedProject = null;
 
     /**
-     * The context as the props every page shares, each a top-level prop of its own.
+     * The context as the props every page shares, each property a top-level prop of its own.
      *
      * @return array<string, mixed>
      */
-    public function props(): array
+    public function toInertiaProperties(RenderContext $context): array
     {
-        return [
-            'installation' => $this->installation,
-            'viewer' => $this->viewer,
-            'shell' => $this->shell,
-            'navigation' => $this->navigation,
-            'searchResults' => $this->searchResults,
-            'drivers' => $this->drivers,
-            'startAccounts' => $this->startAccounts,
-            'projects' => $this->projects,
-            'selectedProject' => $this->selectedProject,
-        ];
+        return $this->toArray();
     }
 }

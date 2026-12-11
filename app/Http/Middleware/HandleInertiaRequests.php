@@ -35,11 +35,13 @@ final class HandleInertiaRequests extends Middleware
         }
 
         $context = AppContextData::from([]);
-
-        $contextProps = $context->props();
         $domainProps = $this->domainProps();
 
-        return [...$shared, ...$contextProps, ...$domainProps];
+        return [
+            ...$shared,
+            $context,
+            ...$domainProps,
+        ];
     }
 
     /**

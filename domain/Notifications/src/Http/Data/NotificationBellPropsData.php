@@ -10,6 +10,8 @@ use Domain\Notifications\Http\Resolvers\NotificationBellDataResolver;
 use Domain\Notifications\Http\Resolvers\UnreadCountResolver;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
+use Inertia\ProvidesInertiaProperties;
+use Inertia\RenderContext;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -18,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * count, read again whenever a notification changes.
  */
 #[TypeScript]
-final class NotificationBellPropsData extends Data
+final class NotificationBellPropsData extends Data implements ProvidesInertiaProperties
 {
     #[DataResolver(NotificationBellDataResolver::class)]
     public OnceProp|NotificationBellData $notificationBell;
@@ -27,15 +29,12 @@ final class NotificationBellPropsData extends Data
     public LiveProp|int $unreadNotifications;
 
     /**
-     * The props as the page shares them, each a top-level prop of its own.
+     * The props as the page shares them, each property a top-level prop of its own.
      *
      * @return array<string, mixed>
      */
-    public function props(): array
+    public function toInertiaProperties(RenderContext $context): array
     {
-        return [
-            'notificationBell' => $this->notificationBell,
-            'unreadNotifications' => $this->unreadNotifications,
-        ];
+        return $this->toArray();
     }
 }

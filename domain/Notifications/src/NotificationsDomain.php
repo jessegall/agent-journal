@@ -103,6 +103,6 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
      */
     public function sharedProps(): array
     {
-        return NotificationBellPropsData::from([])->props();
+        return [NotificationBellPropsData::from([])];
     }
 }
