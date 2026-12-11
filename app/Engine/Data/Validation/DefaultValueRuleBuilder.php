@@ -16,6 +16,9 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
  */
 final class DefaultValueRuleBuilder implements RuleInferrer
 {
+    /**
+     * Makes a field with a default value optional: no longer required, checked only when it is sent.
+     */
     public function handle(DataProperty $property, PropertyRules $rules, ValidationContext $context): PropertyRules
     {
         if ($this->hasDefaultValue($property)) {
@@ -26,6 +29,9 @@ final class DefaultValueRuleBuilder implements RuleInferrer
         return $rules;
     }
 
+    /**
+     * Whether the field declares a default value.
+     */
     private function hasDefaultValue(DataProperty $property): bool
     {
         return (bool) ($property->hasDefaultValue);

@@ -17,7 +17,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * The lines where a page's constructor, a middleware's share method or an Inertia::share call reads at once: a query or

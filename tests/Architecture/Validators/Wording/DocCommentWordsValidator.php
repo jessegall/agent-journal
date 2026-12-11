@@ -9,7 +9,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Doc comments in plain English: a description holds none of the words that make code sound alive, and says what the

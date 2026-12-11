@@ -10,8 +10,8 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The string literals of a file that hold transaction or advisory lock SQL, each with its line and the words it holds.

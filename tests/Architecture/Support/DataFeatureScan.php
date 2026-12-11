@@ -40,9 +40,9 @@ use PhpParser\Node\Stmt\Unset_;
 use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
-use Tests\Deprecated\Support\ScanCache\FileScan;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Code that redoes by hand what a Spatie Data declares, at the node doing the work: (1) adding to an exported array,

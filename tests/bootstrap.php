@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types=1);
-use Tests\Deprecated\Support\Storage\TestStorage;
+use Tests\Support\Storage\TestStorage;
 
 /*
  * The tests run only inside the project's Docker containers, against their Postgres and Redis; on the host they would

@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Writes a blank line above and below each statement that yields; yields that follow each other stand together.

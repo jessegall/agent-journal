@@ -9,7 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Tests\Architecture\Engine\ArchitectureAssertions;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Deprecated\Support\TimeLimits\TestAlarm;
+use Tests\Support\TimeLimits\TestAlarm;
 
 /**
  * The base of an architecture test that checks the whole project: the application as it boots, on the engine and the

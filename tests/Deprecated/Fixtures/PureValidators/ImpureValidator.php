@@ -12,7 +12,7 @@ use PhpParser\NodeTraverser;
 use ReflectionClass;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 use function preg_match as matches;
 

@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A value class is hydrated from its source by Spatie, renamed with #[MapInputName]; a fromX() factory that only

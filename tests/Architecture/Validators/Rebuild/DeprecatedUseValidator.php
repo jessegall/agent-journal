@@ -11,7 +11,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A rebuilt domain uses nothing marked `@deprecated`: no file in its folder names a type in the `App\Deprecated`

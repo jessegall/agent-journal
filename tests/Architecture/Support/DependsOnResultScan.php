@@ -15,8 +15,8 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a command handler marked #[DependsOn] whose handle() returns a value: such a command may be skipped, so no

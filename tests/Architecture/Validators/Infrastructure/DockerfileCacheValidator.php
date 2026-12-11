@@ -8,7 +8,7 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * An image build keeps its slow steps in Docker's cache. Each fault is "line<TAB>kind: fault": "install" for a package

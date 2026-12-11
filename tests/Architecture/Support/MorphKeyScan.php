@@ -16,8 +16,8 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds each morphed Data class whose MORPHED_BY constant names no #[PropertyForMorph] property of the class, so the

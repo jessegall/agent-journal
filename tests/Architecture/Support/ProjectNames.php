@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
-use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
-use Tests\Deprecated\Support\ScanCache\ScanCache;
+use Tests\Support\ScanCache\DeprecatedFile;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The names declared by the project's PHP, frontend and shell files, read through ScanCache, along with its file

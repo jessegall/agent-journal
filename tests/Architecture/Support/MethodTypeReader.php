@@ -20,7 +20,7 @@ use PhpOption\Option;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * The class of what an expression in one method holds, as far as the code and the declared types show: through

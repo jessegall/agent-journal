@@ -8,7 +8,7 @@ use App\Deprecated\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentComman
 use App\Deprecated\Projects\Enums\WorkspaceMode;
 use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
 use App\Deprecated\Sessions\Models\SessionProject;
-use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Support\Seeding\TestJournal;
 
 final class SessionProjectFixture
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Tests\Deprecated\Support\RequirePhaseTest;
+use Tests\Support\RequirePhaseTest;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 

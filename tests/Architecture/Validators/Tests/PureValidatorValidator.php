@@ -19,8 +19,8 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
@@ -50,9 +50,9 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
      */
     private const array FORBIDDEN_STATIC_CLASSES = [
         'App\Engine\Reflection\Reflector',
-        'Tests\Deprecated\Support\ScanCache\DomainFileReader',
-        'Tests\Deprecated\Support\ScanCache\ScanCache',
-        'Tests\Deprecated\Support\ScanCache\ParsedTreeCache',
+        'Tests\Support\ScanCache\DomainFileReader',
+        'Tests\Support\ScanCache\ScanCache',
+        'Tests\Support\ScanCache\ParsedTreeCache',
         'Illuminate\\Support\\Facades\\File',
     ];
 
@@ -229,7 +229,7 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Deprecated/Fixtures/PureValidators'], ['tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Deprecated\Support\ScanCache\ParsedFile::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser']), new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Deprecated/Fixtures/PureValidators'], ['tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Deprecated\Support\ScanCache\ParsedFile::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser'])];
+                return [new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Deprecated/Fixtures/PureValidators'], ['tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser']), new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Deprecated/Fixtures/PureValidators'], ['tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:24 file_put_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureRefactorTool.php:25 new PhpParser\ParserFactory', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:28 preg_match()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:29 file_get_contents()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:30 App\Engine\Reflection\Reflector::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:31 new ReflectionClass', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:32 new Symfony\Component\Process\Process', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:33 Tests\Support\ScanCache\ParsedFile::', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:35 a dynamic function call', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:36 call_user_func()', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeFinder', 'tests/Deprecated/Fixtures/PureValidators/ImpureValidator.php:38 new PhpParser\NodeTraverser'])];
             }
 
             private const string FIXTURES = 'tests/Deprecated/Fixtures/PureValidators';
@@ -247,7 +247,7 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
                     'App\Engine\Reflection\Reflector::',
                     'new ReflectionClass',
                     'new Symfony\\Component\\Process\\Process',
-                    'Tests\Deprecated\Support\ScanCache\ParsedFile::',
+                    'Tests\Support\ScanCache\ParsedFile::',
                     'a dynamic function call',
                     'call_user_func()',
                     'new PhpParser\\NodeFinder',

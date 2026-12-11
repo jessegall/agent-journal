@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Profiles;
 use App\Deprecated\Domains\Domain;
 use Domain\Chat\ChatDomain;
 use Domain\Profiles\ProfilesDomain;
-use Tests\Deprecated\Support\DomainBoot;
+use Tests\Support\DomainBoot;
 
 final readonly class ProfileFixtureBoot
 {

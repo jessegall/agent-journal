@@ -8,8 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines where a file touches the disk directly: a call to a PHP file function, a directory iterator made with new, or

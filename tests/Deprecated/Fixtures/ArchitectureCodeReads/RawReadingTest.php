@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ArchitectureCodeReads;
 
 use PhpParser\ParserFactory;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * An architecture test that parses the project's code itself in every way the scan finds.

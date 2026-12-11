@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Infrastructure;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * No image holds an agent's instructions or skills, and only a driver's own image holds configuration, copied from its

@@ -10,7 +10,7 @@ use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorStepBroke;
 
 /**

@@ -12,7 +12,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;

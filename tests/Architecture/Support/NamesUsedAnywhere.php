@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every name a file refers to in its code, its docblocks and its strings; strings are read against the project's

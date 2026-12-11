@@ -10,8 +10,8 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FormattedDateArgumentScan;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A value class takes a date as a date, and its transformer writes the ISO text; a Data, Dto or Resource built with a

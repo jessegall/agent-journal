@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Infrastructure;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The app and the development container each carry the pinned gateway programs, so the setup check

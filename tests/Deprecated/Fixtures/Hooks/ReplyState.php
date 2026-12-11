@@ -9,7 +9,7 @@ use App\Messages\Models\Message;
 use App\Deprecated\States\ReplyMessageState;
 use App\Deprecated\States\StartPayloads\ReplyMessageStart;
 use App\Deprecated\States\Data\ReplyBudget;
-use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Support\TestActorFactory;
 
 /**
  * Answering states of agent 2 in chat 1 for stack tests: one that holds the agent to answer a message at once, and one

@@ -15,7 +15,7 @@ use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use App\Deprecated\Support\Data\RecordIdentity;
 use App\Agents\Dtos\AgentText;
-use Tests\Deprecated\Support\TestText;
+use Tests\Support\TestText;
 
 /**
  * A pretend task state for hook tests: it works on one task of the in-memory tasks and is finished once that task is

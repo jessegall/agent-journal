@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Deprecated\Support\ScanCache\FileScan;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The words a non-PHP file (a guideline, a script, a Vue or TypeScript file, a manifest) holds that a class, a route

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
-use Tests\Deprecated\Support\HookDatabase;
+use Tests\Support\HookDatabase;
 
 /*
  * Prints the fingerprint of every migration file the application runs, the one a migrated test database is stamped

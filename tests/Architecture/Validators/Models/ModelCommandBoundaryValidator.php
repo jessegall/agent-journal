@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Models;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A model knows nothing of commands: no Models class imports from the bus, its contracts or a Commands namespace. The

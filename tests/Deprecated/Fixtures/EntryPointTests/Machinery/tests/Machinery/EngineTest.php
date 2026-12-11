@@ -6,7 +6,7 @@ namespace Tests\Fixtures\EntryPointTests\Machinery\tests\Machinery;
 
 use App\Deprecated\States\Engine\EngineStackPusher;
 use PHPUnit\Framework\TestCase;
-use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
  * A machinery test naming an engine class: the machinery check passes it.

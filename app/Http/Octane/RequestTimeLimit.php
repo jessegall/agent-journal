@@ -15,27 +15,11 @@ final readonly class RequestTimeLimit
     public function __construct(#[Config('octane.max_execution_time')]
         private int $seconds) {}
 
+    /**
+     * Starts the request's time limit again from now.
+     */
     public function handle(): void
     {
         set_time_limit($this->seconds);
-    }
-
-    /**
-     * Gives a request that is about to wait the wait on top of the whole time limit, from now: a long poll that waits
-     * near the limit would otherwise be stopped while it answers.
-     */
-    public function lendWait(int $seconds): void
-    {
-        // A process with no limit, such as a console command or a test run, keeps none: a wait never sets one on it.
-        if ($this->hasDisabledTimeLimit()) {
-            return;
-        }
-
-        set_time_limit($seconds + $this->seconds);
-    }
-
-    private function hasDisabledTimeLimit(): bool
-    {
-        return (int) ini_get('max_execution_time') === 0;
     }
 }

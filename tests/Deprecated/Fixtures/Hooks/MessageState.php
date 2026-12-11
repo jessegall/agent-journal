@@ -8,7 +8,7 @@ use App\Deprecated\States\AgentState;
 use App\Deprecated\States\Decisions\MessageLine;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\StopRequested;
-use Tests\Deprecated\Support\TestText;
+use Tests\Support\TestText;
 
 /**
  * A test state that sends its agent one message on a stop and on a file edit, and passes every other hook.

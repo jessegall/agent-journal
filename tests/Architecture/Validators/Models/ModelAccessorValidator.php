@@ -9,7 +9,7 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelAccessors;
 use Tests\Architecture\Support\ModelClasses;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A model's accessor, built with Laravel's Attribute, writes, dispatches, runs and reads no rows, and gives a plain

@@ -9,10 +9,10 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The classes a file declares, by full name; what they extend is asked of the running code afterwards, so a parent

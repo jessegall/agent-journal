@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Pages;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A page drawn on the list page layout never supplies its own list or header: the layout draws them. Each fault is the

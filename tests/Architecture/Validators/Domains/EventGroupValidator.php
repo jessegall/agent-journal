@@ -11,7 +11,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;

@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Frontend;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Values the browser code makes up that the server owns. A fact is "line, tab, fault": an empty literal after `??`

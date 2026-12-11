@@ -6,7 +6,7 @@ namespace Tests\Architecture\PhpStan;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
-use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Fixtures\PhpStan\ReflectorWrongAttributeType;
 use Tests\Fixtures\Reflection\Attributes\DerivedMarker;
 use Tests\Fixtures\Reflection\Attributes\Marker;

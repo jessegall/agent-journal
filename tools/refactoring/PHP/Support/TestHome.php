@@ -43,7 +43,7 @@ final readonly class TestHome
             'Tests\\Machinery\\Architecture',
             ['Tests\\Architecture\\TestCase'],
             ['Tests\\Architecture\\Validators', 'Tests\\Architecture\\Support'],
-            ['tests/Architecture/Validators', 'tests/Architecture/Support', 'tests/Architecture/Support/EntryPoints'],
+            ['tests/Architecture/Validators', 'tests/Architecture/Support'],
             'tests/Architecture/Engine/ArchitectureTester.php',
             ['VALIDATORS', 'FACT_SCANS'],
             'Tests\\Architecture\\Engine\\ArchitectureValidatorTestCase',

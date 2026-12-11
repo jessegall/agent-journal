@@ -13,7 +13,7 @@ use App\Agents\SignedCall;
 use App\Deprecated\Sessions\Support\StartProfilePin;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Application;
-use Tests\Deprecated\Support\TestStartAuthority;
+use Tests\Support\TestStartAuthority;
 
 /**
  * An agent's session the test journal opened, acting as the agent with the token its runs sign their calls with.

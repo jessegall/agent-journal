@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Deprecated\Support\ScanCache\FileScan;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Runs the name, docblock and string scans over one file and finds nothing: a file they cannot read stops the run. Its

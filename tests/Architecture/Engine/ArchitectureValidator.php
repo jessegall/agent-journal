@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
-use Tests\Deprecated\Support\ScanCache\CodeDependentScan;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\CodeDependentScan;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FileScan;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**

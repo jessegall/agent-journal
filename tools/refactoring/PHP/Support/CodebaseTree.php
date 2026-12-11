@@ -17,10 +17,10 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
-use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
-use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
+use Tests\Support\ScanCache\DeprecatedFile;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Every PHP file of the codebase as one tree the refactor tools change, step after step. Each file is parsed once,

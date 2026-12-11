@@ -27,8 +27,8 @@ use ReflectionNamedType;
 use ReflectionParameter;
 use ReflectionType;
 use ReflectionUnionType;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Works out each model's generated relation API: the trait files it should have, the model code that uses them, and

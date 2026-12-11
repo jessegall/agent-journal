@@ -16,9 +16,9 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
-use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Queries written outside their model do no more than chain its scopes and read, since every filter or order is a

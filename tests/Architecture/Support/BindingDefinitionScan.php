@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The container bindings a file registers, through an attribute or a provider call.

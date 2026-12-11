@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Validators\Domains\DeadCodeValidator;
-use Tests\Deprecated\Support\ScanCache\DeprecatedFile;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\ScanCache\ScanCache;
+use Tests\Support\ScanCache\DeprecatedFile;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Finds the code nothing reachable uses, following every class each file names from what the framework or the journal

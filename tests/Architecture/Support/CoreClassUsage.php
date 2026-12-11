@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\DomainFileReader;
 
 final readonly class CoreClassUsage
 {

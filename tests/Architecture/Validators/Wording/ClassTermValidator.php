@@ -16,7 +16,7 @@ use Spatie\LaravelData\Resource;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class is named for what it is in plain programming terms: Data (a page object Page or Layout), a model's

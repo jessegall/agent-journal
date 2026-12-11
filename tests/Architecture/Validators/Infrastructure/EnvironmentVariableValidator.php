@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Infrastructure;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The environment variables the setup writes (.env.example) and the ones the journal's config, compose.yaml, the

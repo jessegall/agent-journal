@@ -10,7 +10,7 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DataExitRule;
 use Tests\Architecture\Support\DataExitScan;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
 use Tests\Fixtures\DataExits\Data\OrderRecord;

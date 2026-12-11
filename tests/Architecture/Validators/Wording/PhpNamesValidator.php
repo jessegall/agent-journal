@@ -9,7 +9,7 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\DeclaredNames;
 use Tests\Architecture\Support\ProjectNames;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The names one PHP file declares, with the parents of the classes that use each trait; NamesFollowTheRulesTest and

@@ -12,7 +12,7 @@ use App\Deprecated\States\References\SubjectReference;
 use App\Deprecated\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
-use Tests\Deprecated\Support\TestText;
+use Tests\Support\TestText;
 
 /**
  * A test state that counts the facts of its subject it receives, keeps the agent from stopping until it received as many as

@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every concrete Eloquent model declared in a Models folder: of app and the domains, or under the roots given.

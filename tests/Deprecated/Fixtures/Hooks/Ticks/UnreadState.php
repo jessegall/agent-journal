@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\Ticks;
 
 use App\Deprecated\States\AgentState;
-use Tests\Deprecated\Support\Exceptions\SimulatedFailure;
+use Tests\Support\Exceptions\SimulatedFailure;
 
 /**
  * A state that does not tick and fails when it is built, so a test shows the engine never builds it.

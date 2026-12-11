@@ -149,7 +149,7 @@ final class NameGrammar
         $verbs = [];
 
         foreach ($names as $declared) {
-            $isTest = preg_match('#Test\.php|tests/Deprecated/Support/#', $declared->location) === 1;
+            $isTest = preg_match('#Test\.php|tests/Support/#', $declared->location) === 1;
             $isCommand = $declared->role === 'action' && in_array($declared->declarationType, ['method', 'function'], true)
                 && ! str_contains($declared->location, '.sh');
             $isActionClass = $shouldIncludeActionClasses && $declared->role === 'action' && $declared->declarationType === 'class';

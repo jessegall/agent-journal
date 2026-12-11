@@ -8,7 +8,7 @@ use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A public method of a fluent class that hands back another fluent class switches the chain's

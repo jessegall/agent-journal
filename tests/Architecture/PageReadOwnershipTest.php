@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageReadOwnershipScan;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
-use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A read outside Inertia's visits reaches a declared shared lookup route; what a page owns it selects as its prop.

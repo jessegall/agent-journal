@@ -10,7 +10,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWords;
 use Tests\Architecture\Support\ProjectNames;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;

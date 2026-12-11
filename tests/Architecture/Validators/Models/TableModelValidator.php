@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Deprecated\Support\RefreshHookDatabase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The tables a project's create migrations make and the concrete models of its Models folders, the facts a test sets

@@ -16,7 +16,7 @@ use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskCancelledCommand;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskFinished\RecordTaskFinishedCommand;
-use Tests\Deprecated\Support\TestText;
+use Tests\Support\TestText;
 
 /**
  * A fixture watcher whose context identifies the frame reacting to a Tasks fact.

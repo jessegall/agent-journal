@@ -6,8 +6,8 @@ namespace Tests\Fixtures\ArchitectureCodeReads;
 
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Support\InlineArgumentScan;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
-use Tests\Deprecated\Support\ScanCache\ScanCache;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * An architecture test that reads the code only through ScanCache: it lists files and reads and tokenizes one, and

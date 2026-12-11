@@ -6,7 +6,7 @@ namespace Tests\Fixtures\TestsIntoValidators\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A file that writes a word in capitals followed by an exclamation mark.

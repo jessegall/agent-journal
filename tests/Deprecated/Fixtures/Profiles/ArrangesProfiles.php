@@ -32,7 +32,7 @@ use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
-use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
  * The journal's profiles as a test needs them: the profiles the project configures installed only when the test asks,

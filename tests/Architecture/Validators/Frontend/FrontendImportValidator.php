@@ -10,8 +10,8 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FrontendLayout;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
-use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What the imports of the browser code say about where its files belong. A finding has a kind: "layout" for a file out

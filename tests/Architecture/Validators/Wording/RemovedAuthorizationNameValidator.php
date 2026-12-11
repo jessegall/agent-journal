@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Wording;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Nothing names a removed authorization excerpt: its classes, abilities and attribute. Each fault is

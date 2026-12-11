@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt\Expression;
-use Tests\Deprecated\Support\ScanCache\NodeIndex;
-use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Writes a yielded command that takes more than three arguments with each argument on a line of its own.

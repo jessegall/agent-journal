@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Symfony\Component\Process\Process;
-use Tests\Deprecated\Support\ScanCache\DependentFileScan;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\DependentFileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The GETs a page makes through useHttp outside its visits, each of which must reach a declared shared lookup route.

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Seeding;
 
 use App\Agents\Models\Agent;
-use Tests\Deprecated\Support\Seeding\ScenarioRequirement;
-use Tests\Deprecated\Support\Seeding\StartScenario;
-use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Support\Seeding\ScenarioRequirement;
+use Tests\Support\Seeding\StartScenario;
+use Tests\Support\Seeding\TestJournal;
 
 /**
  * A test scenario: an agent of the given name joins the journal's owner and acts.
