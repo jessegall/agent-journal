@@ -39,7 +39,7 @@ final class MappedCollectionRule
     {
         [$class, $slot] = explode('|', $finding, 3);
 
-        if (! Reflector::extendsType($class, BaseData::class)) {
+        if (! Reflector::isStrictSubtype($class, BaseData::class)) {
             return false;
         }
 

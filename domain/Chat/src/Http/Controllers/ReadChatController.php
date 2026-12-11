@@ -27,7 +27,7 @@ final readonly class ReadChatController
     public function __invoke(ChatRequest $request): RedirectResponse
     {
         $inboxId = $request->recordId();
-        $this->chats->readChat($this->current->actor(), $inboxId);
+        $this->chats->markChatRead($this->current->actor(), $inboxId);
 
         return $this->redirect->back();
     }

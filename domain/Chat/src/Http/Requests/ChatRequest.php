@@ -18,7 +18,7 @@ final class ChatRequest extends RecordRequest
      */
     public function record(): Inbox
     {
-        return $this->store(InboxesStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(InboxesStore::class)->findOrFail($this->recordId());
     }
 
     /**

@@ -42,8 +42,8 @@ enum RuleAction: string
         $form = CreationFormData::of("rules.{$this->value}", $title, [], $this->label(), $this->url($ruleId, $number));
 
         return match ($this) {
-            self::Approve => $reader->withPrimaryForm($this->label(), $form),
-            self::Deny, self::Remove => $reader->withSecondaryForm($this->label(), $form),
+            self::Approve => $reader->withPrimaryFormAction($this->label(), $form),
+            self::Deny, self::Remove => $reader->withSecondaryFormAction($this->label(), $form),
         };
     }
 

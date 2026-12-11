@@ -47,7 +47,7 @@ const tabGap = computed(() => (props.variant === "toolbar" ? "gap-3.5" : "gap-4"
                 inline: 'mt-2.5 mb-1.5 border-b border-line',
                 pagehead: 'h-13 items-center',
                 filters: 'border-b border-line px-3',
-                toolbar: '',
+                toolbar: 'h-full items-stretch',
                 bare: 'min-w-0 items-stretch overflow-x-auto [scrollbar-width:none]',
             }[variant ?? 'inline'],
         ]"

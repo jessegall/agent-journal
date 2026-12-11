@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Enums;
 
-use App\Engine\Domains\Concerns\EndsOnce;
+use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Data\ListPageItemData;
 use App\Http\Enums\StateTone;
 
@@ -13,7 +13,7 @@ use App\Http\Enums\StateTone;
  */
 enum NotificationStatus: string
 {
-    use EndsOnce;
+    use StaysEnded;
 
     case Unread = 'unread';
     case Read = 'read';

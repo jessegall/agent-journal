@@ -376,7 +376,7 @@ final class Reflector implements ReflectorContract
      */
     public function fileName(): Option
     {
-        if ($this->hasReadFileName()) {
+        if ($this->isFileNameLoaded()) {
             return $this->fileName;
         }
 
@@ -481,7 +481,7 @@ final class Reflector implements ReflectorContract
      *
      * @phpstan-assert-if-true class-string<S> $name
      */
-    public static function extendsType(string $name, string $type): bool
+    public static function isStrictSubtype(string $name, string $type): bool
     {
         return is_subclass_of($name, $type);
     }
@@ -516,7 +516,7 @@ final class Reflector implements ReflectorContract
     public function uses(string $trait): bool
     {
         return array_any(
-            $this->lineage(),
+            $this->classAndParents(),
             fn (self $class) => $this->usesTrait($class, $trait),
         );
     }
@@ -753,7 +753,7 @@ final class Reflector implements ReflectorContract
      *
      * @return Option<class-string>
      */
-    public function constantDeclarer(string $name): Option
+    public function declaringClassOfConstant(string $name): Option
     {
         $constant = $this->type->getReflectionConstant($name);
 
@@ -852,11 +852,11 @@ final class Reflector implements ReflectorContract
      *
      * @return list<Reflector<object>>
      */
-    public function lineage(): array
+    public function classAndParents(): array
     {
         return [
             $this,
-            ...$this->parent()->map(fn (self $parent) => $parent->lineage())->getOrElse([]),
+            ...$this->parent()->map(fn (self $parent) => $parent->classAndParents())->getOrElse([]),
         ];
     }
 
@@ -892,7 +892,7 @@ final class Reflector implements ReflectorContract
     {
         $traits = [];
 
-        foreach ($this->lineage() as $type) {
+        foreach ($this->classAndParents() as $type) {
             foreach ($type->traits() as $trait) {
                 $traits[$trait->name()] = $trait;
 
@@ -1110,7 +1110,7 @@ final class Reflector implements ReflectorContract
     private function classAndInterfaceTypes(): array
     {
         return [
-            ...$this->lineage(),
+            ...$this->classAndParents(),
             ...$this->interfaces(),
         ];
     }
@@ -1168,7 +1168,7 @@ final class Reflector implements ReflectorContract
     /**
      * Whether the file name has been read.
      */
-    private function hasReadFileName(): bool
+    private function isFileNameLoaded(): bool
     {
         return isset($this->fileName);
     }

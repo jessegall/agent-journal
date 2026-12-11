@@ -46,12 +46,12 @@ enum IntegrationAccountStatus: string
      */
     public function withActionsOn(RecordReaderData $reader, IntegrationAccountResource $account): RecordReaderData
     {
-        $disconnect = IntegrationForms::disconnect($account);
-        $withDisconnect = $reader->withSecondaryForm(IntegrationForms::DISCONNECT, $disconnect);
+        $disconnect = IntegrationForms::disconnectForm($account);
+        $withDisconnect = $reader->withSecondaryFormAction(IntegrationForms::DISCONNECT, $disconnect);
 
         return match ($this) {
             self::Waiting => $withDisconnect,
-            self::Connected => $withDisconnect->withPrimaryForm(IntegrationForms::CLONE, IntegrationForms::clone($account)),
+            self::Connected => $withDisconnect->withPrimaryFormAction(IntegrationForms::CLONE, IntegrationForms::cloneForm($account)),
         };
     }
 }

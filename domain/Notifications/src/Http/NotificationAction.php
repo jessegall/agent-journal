@@ -38,7 +38,7 @@ enum NotificationAction: string
         $url = ReaderActionAddress::of(UpdateNotificationCommand::class, $notificationId, ['status' => $status]);
         $form = CreationFormData::of("notifications.{$this->value}", $this->label(), [], $this->label(), $url);
 
-        return $reader->withPrimaryForm($this->label(), $form);
+        return $reader->withPrimaryFormAction($this->label(), $form);
     }
 
     /**

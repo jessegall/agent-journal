@@ -17,7 +17,7 @@ final readonly class MemorySearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $memoryRecords = Memory::query()->matching($words)->limit($limit)->get();
+        $memoryRecords = Memory::query()->containingWords($words)->limit($limit)->get();
 
         return array_values($memoryRecords->map(self::hitOf(...))->all());
     }

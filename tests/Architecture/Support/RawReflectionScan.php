@@ -33,7 +33,7 @@ final readonly class RawReflectionScan extends ArchitectureValidator
      */
     public const array WRAPPER_FILES = [
         'app/Engine/Reflection/Enums/AttributeMatch.php',
-        'app/Engine/Reflection/AttributeEntry.php',
+        'app/Engine/Reflection/SelectedAttribute.php',
         'app/Engine/Reflection/Concerns/InspectsDeclaredType.php',
         'app/Engine/Reflection/DeclarationAttributeCollection.php',
         'app/Engine/Reflection/DeclaredType.php',
@@ -42,7 +42,7 @@ final readonly class RawReflectionScan extends ArchitectureValidator
         'app/Engine/Reflection/ReflectedParameter.php',
         'app/Engine/Reflection/ReflectedProperty.php',
         'app/Engine/Reflection/ReflectorCache.php',
-        'app/Engine/Reflection/SourceNodeAttributeValidator.php',
+        'app/Engine/Reflection/SourceNodeAttributeReader.php',
         'app/Engine/Reflection/Reflector.php',
         'tests/Architecture/Engine/OwnTestCase.php',
     ];

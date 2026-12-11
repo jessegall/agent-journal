@@ -14,7 +14,7 @@ use PhpOption\Option;
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.
  */
-final readonly class MarkHookCall
+final readonly class MarkToolUse
 {
     public function __construct(private ChatStore $chats) {}
 
@@ -23,7 +23,7 @@ final readonly class MarkHookCall
      */
     public function handle(HookCalled $call): void
     {
-        $chat = ChatStore::chatOfSubject($call->subject)->filterNot($this->chats->isTurnStoppedIn(...));
+        $chat = ChatStore::chatIdOfSubject($call->subject)->filterNot($this->chats->isTurnStoppedIn(...));
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {

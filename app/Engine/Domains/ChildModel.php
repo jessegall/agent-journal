@@ -22,7 +22,7 @@ abstract class ChildModel extends DomainModel
     /**
      * The child with this id under the root, locked for the running command; refused when the root has none.
      */
-    public static function lockedUnder(DomainModel $root, string $id): static
+    public static function findLockedUnder(DomainModel $root, string $id): static
     {
         $child = new static();
         $foreignKey = $child->root()->getForeignKeyName();

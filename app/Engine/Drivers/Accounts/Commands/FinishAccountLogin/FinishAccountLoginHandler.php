@@ -19,7 +19,7 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
     {
         if ($command->isLoginHeld) {
             Account::createForLogin($login, $command->isLoginHeld);
-            $login->connect();
+            $login->markConnected();
 
             return $login;
         }

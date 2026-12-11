@@ -201,7 +201,7 @@ final class ParsedFile
      */
     public static function extendsType(string $name, string $type): bool
     {
-        return Reflector::extendsType($name, $type);
+        return Reflector::isStrictSubtype($name, $type);
     }
 
     /**

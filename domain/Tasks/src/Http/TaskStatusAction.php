@@ -44,8 +44,8 @@ enum TaskStatusAction: string
         $form = $this->formFor($taskId, $number);
 
         return match ($this) {
-            self::Start, self::Finish => $reader->withPrimaryForm($this->label(), $form),
-            self::Block, self::Cancel => $reader->withSecondaryForm($this->label(), $form),
+            self::Start, self::Finish => $reader->withPrimaryFormAction($this->label(), $form),
+            self::Block, self::Cancel => $reader->withSecondaryFormAction($this->label(), $form),
         };
     }
 

@@ -72,7 +72,7 @@ final class DriverRun extends RootModel
             $this->subject,
             $call->event,
             $call->toolName,
-            $call->shell,
+            $call->shellCall,
         );
 
         $this->raise($called);

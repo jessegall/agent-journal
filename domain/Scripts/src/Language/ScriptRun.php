@@ -28,7 +28,7 @@ final readonly class ScriptRun
      * @param  class-string<Command>  $class
      * @param  array<string, mixed>  $values
      */
-    public function commandOf(string $class, array $values): Command
+    public function buildCommand(string $class, array $values): Command
     {
         $withActor = [
             self::ACTOR_ID => $this->actorId,

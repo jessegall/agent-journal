@@ -89,15 +89,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         self::assertValidName($name);
         self::assertActorFree($actor);
 
-        $agent = new self();
-        $agent->actor_id = $actor->getKey();
-        $agent->number = $number;
-        $agent->name = $name;
-        $agent->driver = $data->driver;
-        $agent->model = $data->model;
-        $agent->account_id = self::optionOf($data->accountId);
-        $agent->effort = self::optionOf($data->effort);
-        $agent->project_id = self::optionOf($data->projectId);
+        $agent = self::unsaved($actor, $number, $name, $data);
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -170,8 +162,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
             ->withField(self::READER_DRIVER, $this->driver)
             ->withField(self::READER_MODEL, $this->model)
             ->withFieldWhenSet(self::READER_EFFORT, $this->effort)
-            ->withPrimaryForm(AgentForms::RENAME, AgentForms::rename($agent))
-            ->withSecondaryForm(AgentForms::DELETE, AgentForms::delete($agent));
+            ->withPrimaryFormAction(AgentForms::RENAME, AgentForms::rename($agent))
+            ->withSecondaryFormAction(AgentForms::DELETE, AgentForms::delete($agent));
     }
 
     /**
@@ -206,6 +198,24 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * A new agent of the actor, filled from the data and not yet saved.
+     */
+    private static function unsaved(Actor $actor, int $number, string $name, CreateAgentData $data): self
+    {
+        $agent = new self();
+        $agent->actor_id = $actor->getKey();
+        $agent->number = $number;
+        $agent->name = $name;
+        $agent->driver = $data->driver;
+        $agent->model = $data->model;
+        $agent->account_id = self::optionOf($data->accountId);
+        $agent->effort = self::optionOf($data->effort);
+        $agent->project_id = self::optionOf($data->projectId);
+
+        return $agent;
+    }
 
     /**
      * The name the data gives a new agent, or Agent and its number when it gives none.

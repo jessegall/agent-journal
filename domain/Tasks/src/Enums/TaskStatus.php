@@ -26,7 +26,7 @@ enum TaskStatus: string
     public static function endedCases(): array
     {
         $statuses = self::cases();
-        $ended = array_filter($statuses, self::hasEnded(...));
+        $ended = array_filter($statuses, self::isEndedStatus(...));
 
         return array_values($ended);
     }
@@ -34,7 +34,7 @@ enum TaskStatus: string
     /**
      * The word a task's row names its status by.
      */
-    public function standingWord(): string
+    public function label(): string
     {
         return match ($this) {
             self::Open => 'Open',
@@ -71,7 +71,7 @@ enum TaskStatus: string
     /**
      * Whether a status is one a task ends in.
      */
-    private static function hasEnded(self $status): bool
+    private static function isEndedStatus(self $status): bool
     {
         return $status->isEnded();
     }

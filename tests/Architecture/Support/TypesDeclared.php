@@ -105,7 +105,7 @@ final readonly class TypesDeclared extends ArchitectureValidator
                 $resources = [];
 
                 foreach ($classes as $class) {
-                    if (! Reflector::extendsType($class, BaseData::class)) {
+                    if (! Reflector::isStrictSubtype($class, BaseData::class)) {
                         continue;
                     }
 

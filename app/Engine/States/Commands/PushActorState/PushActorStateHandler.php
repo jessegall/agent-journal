@@ -7,11 +7,11 @@ namespace App\Engine\States\Commands\PushActorState;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\States\StackHandler;
+use App\Engine\States\StateStackHandler;
 use Generator;
 
 #[Handles(PushActorStateCommand::class)]
-final readonly class PushActorStateHandler extends StackHandler
+final readonly class PushActorStateHandler extends StateStackHandler
 {
     /**
      * Pushes the state of this type with these values onto the actor's stack.

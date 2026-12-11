@@ -18,7 +18,7 @@ final class PlanRequest extends RecordRequest
      */
     public function record(): Plan
     {
-        return $this->store(PlansStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(PlansStore::class)->findOrFail($this->recordId());
     }
 
     /**

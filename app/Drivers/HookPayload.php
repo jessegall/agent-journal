@@ -84,7 +84,7 @@ final readonly class HookPayload
      */
     public function toolInputJson(): string
     {
-        return $this->line->json(self::TOOL_INPUT);
+        return $this->line->jsonText(self::TOOL_INPUT);
     }
 
     /**
@@ -92,7 +92,7 @@ final readonly class HookPayload
      */
     public function responseJson(): string
     {
-        return $this->line->json(self::TOOL_RESPONSE);
+        return $this->line->jsonText(self::TOOL_RESPONSE);
     }
 
     /**

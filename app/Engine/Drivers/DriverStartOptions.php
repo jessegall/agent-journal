@@ -10,7 +10,7 @@ use PhpOption\Option;
  * What a program starts with: the account it runs on, its model, its working directory, and the provider session it
  * resumes or the new session id it opens.
  */
-final readonly class DriverStart
+final readonly class DriverStartOptions
 {
     /**
      * The environment variable that holds the token the program's hooks call with.

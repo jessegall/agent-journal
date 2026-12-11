@@ -7,7 +7,7 @@ namespace Tests\Drivers;
 use App\Drivers\DockerProgramLauncher;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\None;
@@ -22,7 +22,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->app->instance(DockerService::class, $docker);
         config(['journal.accounts.driver_stdio_root' => $root]);
 
-        $start = new ProgramStart('claude', ['--print', '--model', 'haiku'], '/projects/scratch', None::create());
+        $start = new ProgramStartOptions('claude', ['--print', '--model', 'haiku'], '/projects/scratch', None::create());
         $this->app->make(DockerProgramLauncher::class)->launch($start);
 
         $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());
@@ -40,7 +40,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker = new SeenDocker();
         $this->app->instance(DockerService::class, $docker);
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
-        $start = new ProgramStart('claude', ['--model', 'haiku', 'Hello'], '/projects/scratch', None::create());
+        $start = new ProgramStartOptions('claude', ['--model', 'haiku', 'Hello'], '/projects/scratch', None::create());
 
         $this->app->make(DockerProgramLauncher::class)->launchTerminal($start);
 

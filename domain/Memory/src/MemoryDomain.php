@@ -85,9 +85,9 @@ final readonly class MemoryDomain implements Domain
     public function settings(): array
     {
         return [
-            new SettingDeclaration(MemoryRootState::INJECTED_LIMIT, 'Memories shown to an agent at a session start', SettingType::Number, 20),
-            new SettingDeclaration(MemoryRootState::WORK_BEFORE_REQUIRED, 'Tool uses before an agent must make or weigh a memory', SettingType::Number, 10),
-            new SettingDeclaration(MemoryRootState::REVIEW_MARKS, 'Context percents at which an agent weighs its memories', SettingType::Text, '50, 80, 90'),
+            new SettingDeclaration(MemoryRootState::SESSION_START_MEMORY_LIMIT, 'Memories shown to an agent at a session start', SettingType::Number, 20),
+            new SettingDeclaration(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 'Tool uses before an agent must make or weigh a memory', SettingType::Number, 10),
+            new SettingDeclaration(MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS, 'Context percents at which an agent weighs its memories', SettingType::Text, '50, 80, 90'),
         ];
     }
 

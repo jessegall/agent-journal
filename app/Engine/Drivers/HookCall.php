@@ -32,17 +32,17 @@ final readonly class HookCall
     private const string COMPACTION_SOURCE = 'compact';
 
     /**
-     * @param  Option<ShellCall>  $shell
+     * @param  Option<ShellCall>  $shellCall
      * @param  array<string, mixed>  $payload
-     * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
+     * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
      */
     public function __construct(
         public string $event,
         public string $toolName,
-        public Option $shell,
+        public Option $shellCall,
         public array $payload,
         public ToolType $toolType,
-        public Option $detail,
+        public Option $toolSummary,
     ) {}
 
     /**
@@ -50,7 +50,7 @@ final readonly class HookCall
      */
     public function shellCommand(): string|null
     {
-        return $this->shell->map(static fn (ShellCall $shell): string => $shell->command)->getOrElse(null);
+        return $this->shellCall->map(static fn (ShellCall $shell): string => $shell->command)->getOrElse(null);
     }
 
     /**

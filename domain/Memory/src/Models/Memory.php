@@ -111,7 +111,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayMoveTo($data->status);
+            $this->assertMayChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -141,7 +141,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Takes one weight from each active memory of the actor and fades the ones already at weight 0.
      */
-    public static function fadeOf(Actor $actor): void
+    public static function fadeMemoriesOf(Actor $actor): void
     {
         $actorId = $actor->getKey();
         $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get();
@@ -201,9 +201,9 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the memory has ended.
      */
-    private function assertMayMoveTo(MemoryStatus $status): void
+    private function assertMayChangeTo(MemoryStatus $status): void
     {
-        $this->status->assertMayMoveTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
+        $this->status->assertMayChangeTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
     }
 
     /**

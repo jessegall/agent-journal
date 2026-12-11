@@ -32,7 +32,7 @@ final class BuildStep extends Dto
     /**
      * The build step Docker reported on one line of its output.
      */
-    public static function stepOf(string $line): self
+    public static function fromLine(string $line): self
     {
         return self::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
     }

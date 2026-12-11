@@ -20,7 +20,7 @@ enum AccountProvider: string
     /**
      * The file a login's container finds the code the user pastes back in.
      */
-    public const string LOGIN_REPLY_FILE = '/journal-sign-in/code';
+    public const string LOGIN_CODE_FILE = '/journal-sign-in/code';
 
     case Claude = 'claude';
     case Codex = 'codex';
@@ -123,7 +123,7 @@ enum AccountProvider: string
      */
     public function loginCommand(): array
     {
-        $reply = self::LOGIN_REPLY_FILE;
+        $reply = self::LOGIN_CODE_FILE;
         $input = '/tmp/journal-sign-in-input';
         $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; printf '\\r'; sleep 60";
 
@@ -146,7 +146,7 @@ enum AccountProvider: string
      */
     public function loginFolder(): string
     {
-        return dirname($this->loginPlace());
+        return dirname($this->loginFilePathInContainer());
     }
 
     /**
@@ -186,7 +186,7 @@ enum AccountProvider: string
     /**
      * The text of the provider's login file for a pasted secret: a Claude setup token or a Codex API key.
      */
-    public function loginTextOf(string $secret): string
+    public function loginFileContentsFor(string $secret): string
     {
         $login = match ($this) {
             self::Claude => ['claudeAiOauth' => ['accessToken' => $secret, 'refreshToken' => null, 'scopes' => ['user:inference']]],
@@ -199,7 +199,7 @@ enum AccountProvider: string
     /**
      * Where the provider's program keeps its sessions' transcripts, which a later run resumes from.
      */
-    public function sessionsPlace(): string
+    public function sessionsPathInContainer(): string
     {
         return match ($this) {
             self::Claude => '/home/agent/.claude/projects',
@@ -210,7 +210,7 @@ enum AccountProvider: string
     /**
      * Where the program reads its login inside its container.
      */
-    public function loginPlace(): string
+    public function loginFilePathInContainer(): string
     {
         return match ($this) {
             self::Claude => '/home/agent/.claude/.credentials.json',

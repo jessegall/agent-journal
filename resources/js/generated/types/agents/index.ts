@@ -80,7 +80,7 @@ filters?: ListFiltersData,
 selectedKey: string | null,
 };
 export type CreateAgentData = {
-readonly name: string,
+readonly name?: string,
 readonly driver: string,
 readonly model: string,
 readonly accountId?: string,

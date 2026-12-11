@@ -18,7 +18,7 @@ final class SkillRequest extends RecordRequest
      */
     public function record(): Skill
     {
-        return $this->store(SkillsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(SkillsStore::class)->findOrFail($this->recordId());
     }
 
     /**

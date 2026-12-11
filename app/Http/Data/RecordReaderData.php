@@ -75,7 +75,7 @@ final class RecordReaderData extends Data
     /**
      * The reader with one more leading action, opening its form.
      */
-    public function withPrimaryForm(string $label, CreationFormData $form): self
+    public function withPrimaryFormAction(string $label, CreationFormData $form): self
     {
         $action = PageActionData::dialog($label, $form->dialog);
 
@@ -85,7 +85,7 @@ final class RecordReaderData extends Data
     /**
      * The reader with one more plain action, opening its form.
      */
-    public function withSecondaryForm(string $label, CreationFormData $form): self
+    public function withSecondaryFormAction(string $label, CreationFormData $form): self
     {
         $action = PageActionData::dialog($label, $form->dialog);
 

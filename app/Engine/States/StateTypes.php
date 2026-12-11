@@ -81,7 +81,7 @@ final readonly class StateTypes
      * @param  class-string  $event
      * @return list<string>
      */
-    public function listenersOf(string $event): array
+    public function stateNamesListeningTo(string $event): array
     {
         $listeners = [];
 
@@ -165,7 +165,7 @@ final readonly class StateTypes
             return true;
         }
 
-        return Reflector::extendsType($type, Model::class) && $type::query()->find($actor->getKey()) !== null;
+        return Reflector::isStrictSubtype($type, Model::class) && $type::query()->find($actor->getKey()) !== null;
     }
 
     /**

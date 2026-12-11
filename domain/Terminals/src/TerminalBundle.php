@@ -19,7 +19,7 @@ final readonly class TerminalBundle
     /**
      * The drivers' files the launcher uses, by their path in the bundle.
      */
-    private const array DRIVER_FILES = [
+    private const array ADDED_FILES = [
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
         'codex-hooks.json' => 'app/Drivers/Codex/resources/hooks.json',
         'claude-context-usage.jq' => 'app/Drivers/Claude/resources/context-usage.jq',
@@ -46,7 +46,7 @@ final readonly class TerminalBundle
      */
     public function digest(): string
     {
-        $archive = $this->archive();
+        $archive = $this->archivePath();
         $digest = $this->files->hash($archive, 'sha256');
 
         if ($digest === false) {
@@ -59,7 +59,7 @@ final readonly class TerminalBundle
     /**
      * The path of the archive, built when its files changed since it was last built.
      */
-    public function archive(): string
+    public function archivePath(): string
     {
         $contents = $this->contents();
         $path = storage_path('app/terminal-bundles/'.self::fingerprintOf($contents).'.tar');
@@ -86,7 +86,7 @@ final readonly class TerminalBundle
             $contents[$file->getRelativePathname()] = $this->files->get($file->getPathname());
         }
 
-        foreach (self::DRIVER_FILES as $name => $path) {
+        foreach (self::ADDED_FILES as $name => $path) {
             $contents[$name] = $this->files->get(base_path($path));
         }
 

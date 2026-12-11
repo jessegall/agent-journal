@@ -10,7 +10,7 @@ use Throwable;
 /**
  * A status a record cannot leave once it has ended.
  */
-trait EndsOnce
+trait StaysEnded
 {
     /**
      * Whether a record in this status has ended.
@@ -22,7 +22,7 @@ trait EndsOnce
      *
      * @param  Closure(): Throwable  $refusal
      */
-    public function assertMayMoveTo(self $next, Closure $refusal): void
+    public function assertMayChangeTo(self $next, Closure $refusal): void
     {
         if ($this->isMoveAfterEnd($next)) {
             throw $refusal();

@@ -102,7 +102,7 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
             /**
              * @var class-string<ChildModel> $class
              */
-            $values[self::parameterName($name)] = $class::lockedUnder($root, $id);
+            $values[self::parameterName($name)] = $class::findLockedUnder($root, $id);
         }
 
         return $values;
@@ -143,8 +143,8 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
             return new KeyedActor((string) $value);
         }
 
-        if (Reflector::extendsType($class, RootModel::class)) {
-            return $class::lockedFind((string) $value);
+        if (Reflector::isStrictSubtype($class, RootModel::class)) {
+            return $class::findLockedOrFail((string) $value);
         }
 
         throw TargetUnresolved::unknownType($command::class, $property, $class);
@@ -163,7 +163,10 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
             return $values[$name];
         }
 
-        $class = $parameter->type()->filter(self::namesClass(...))->map(self::classOf(...))->getOrElse('');
+        $class = $parameter->type()
+            ->filter(self::namesClass(...))
+            ->map(self::classOf(...))
+            ->getOrElse('');
 
         if ($class === '') {
             throw TargetUnresolved::unboundParameter($handler, $name);

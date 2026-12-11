@@ -18,7 +18,7 @@ use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportHa
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Listeners\CreateClonedProject;
-use Domain\Integrations\Listeners\EraseDeletedSecret;
+use Domain\Integrations\Listeners\EraseDeletedAccountToken;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
@@ -61,7 +61,7 @@ final readonly class IntegrationsDomain implements Domain
     public function listeners(): array
     {
         return [
-            IntegrationAccountDeleted::class => [EraseDeletedSecret::class],
+            IntegrationAccountDeleted::class => [EraseDeletedAccountToken::class],
             RepositoryImportUpdated::class => [CreateClonedProject::class],
         ];
     }

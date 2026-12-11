@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverExit;
@@ -26,7 +26,7 @@ abstract class JsonLinesRun implements RunningDriver
 
     public function __construct(
         private readonly ProgramConnection $connection,
-        protected readonly DriverEvents $events,
+        protected readonly DriverListener $events,
     ) {
         $this->sessionId = None::create();
     }

@@ -150,7 +150,7 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
             ->withField(self::READER_PROGRAM, $this->program)
             ->withField(self::READER_MODEL, $this->model)
             ->withMarkdownBody($this->brief)
-            ->withPrimaryForm(ProfileEditForm::LABEL, $form);
+            ->withPrimaryFormAction(ProfileEditForm::LABEL, $form);
     }
 
     /**

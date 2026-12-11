@@ -40,7 +40,7 @@ final class UpdateScriptRequest extends RecordRequest
      */
     public function record(): Script
     {
-        return $this->store(ScriptsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(ScriptsStore::class)->findOrFail($this->recordId());
     }
 
     /**

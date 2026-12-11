@@ -63,7 +63,7 @@ final class PhaseTask extends ChildModel
      *
      * @return BelongsTo<Task, $this>
      */
-    public function plannedTask(): BelongsTo
+    public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'task_id');
     }
@@ -77,7 +77,7 @@ final class PhaseTask extends ChildModel
      */
     private static function endedTask(Builder $tasks): void
     {
-        $tasks->scopes(['finished']);
+        $tasks->scopes(['ended']);
     }
 
     // ----------[ Scopes ]----------
@@ -88,9 +88,9 @@ final class PhaseTask extends ChildModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function finished(Builder $query): void
+    protected function ended(Builder $query): void
     {
-        $query->whereHas('plannedTask', self::endedTask(...));
+        $query->whereHas('task', self::endedTask(...));
     }
 
     /**
@@ -99,7 +99,7 @@ final class PhaseTask extends ChildModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withTask(Builder $query, string $taskId): void
+    protected function ofTask(Builder $query, string $taskId): void
     {
         $query->where('task_id', $taskId);
     }

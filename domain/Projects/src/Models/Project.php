@@ -98,7 +98,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Gives the project a link waiting on a new one-time code, or makes the link it has wait on one again.
      */
-    public function createLink(): void
+    public function issueLinkCode(): void
     {
         $link = $this->link()->first();
 
@@ -114,7 +114,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Links the project to the folder its link script reported.
      */
-    public function updateLink(UpdateProjectLinkData $data): void
+    public function linkFolder(UpdateProjectLinkData $data): void
     {
         $this->assertHasLink();
         $link = $this->link()->firstOrFail();
@@ -142,7 +142,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $line = $this->linkLine();
+        $line = $this->linkCommand();
         $linkedFolder = $this->linkedFolder();
 
         $reader = RecordReaderData::titled($this->name)
@@ -163,7 +163,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<ProjectLink>
      */
-    public function linkOf(): Option
+    public function currentLink(): Option
     {
         $link = $this->link()->first();
 
@@ -213,11 +213,11 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Option<string>
      */
-    private function linkLine(): Option
+    private function linkCommand(): Option
     {
-        $code = $this->linkOf()->flatMap(self::codeOf(...));
+        $code = $this->currentLink()->flatMap(self::codeOf(...));
 
-        return $code->map(self::lineFor(...));
+        return $code->map(self::linkCommandFor(...));
     }
 
     /**
@@ -227,7 +227,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     private function linkStatus(): Option
     {
-        return $this->linkOf()->map(self::statusOf(...));
+        return $this->currentLink()->map(self::statusOf(...));
     }
 
     /**
@@ -245,7 +245,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     private function linkedFolder(): Option
     {
-        return $this->linkOf()->flatMap(self::folderOf(...));
+        return $this->currentLink()->flatMap(self::folderOf(...));
     }
 
     /**
@@ -271,7 +271,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     /**
      * The line the user runs in a folder to link it to the project, with the link's code.
      */
-    private static function lineFor(string $code): string
+    private static function linkCommandFor(string $code): string
     {
         return 'curl -fsSL "'.route('projects.link-script', $code).'" | sh';
     }

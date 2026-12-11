@@ -302,13 +302,13 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      */
     private function connectLine(): Option
     {
-        return $this->oneTimeCode()->map(self::lineFor(...));
+        return $this->oneTimeCode()->map(self::connectCommandFor(...));
     }
 
     /**
      * The line that fetches and runs the script of the code.
      */
-    private static function lineFor(string $code): string
+    private static function connectCommandFor(string $code): string
     {
         return 'curl -fsSL "'.route('integrations.script', $code).'" | sh';
     }

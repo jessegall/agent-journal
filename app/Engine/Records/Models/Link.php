@@ -100,7 +100,7 @@ final class Link extends RootModel
      */
     private static function assertNotLinked(RecordReference $source, RecordReference $target): void
     {
-        if (self::query()->joining($source, $target)->exists()) {
+        if (self::query()->between($source, $target)->exists()) {
             throw LinkRefused::alreadyLinked($source->toText(), $target->toText());
         }
     }
@@ -113,7 +113,7 @@ final class Link extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function touching(Builder $query, RecordReference $record): void
+    protected function ofRecord(Builder $query, RecordReference $record): void
     {
         $asSource = [
             [
@@ -146,8 +146,8 @@ final class Link extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function joining(Builder $query, RecordReference $one, RecordReference $other): void
+    protected function between(Builder $query, RecordReference $one, RecordReference $other): void
     {
-        $query->touching($one)->touching($other);
+        $query->ofRecord($one)->ofRecord($other);
     }
 }

@@ -10,7 +10,7 @@ use Domain\Integrations\Events\IntegrationAccountDeleted;
 /**
  * Erases the sealed token of a deleted account, after the deletion commits.
  */
-final readonly class EraseDeletedSecret
+final readonly class EraseDeletedAccountToken
 {
     public function __construct(private SecretStore $secrets) {}
 

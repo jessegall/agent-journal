@@ -29,6 +29,6 @@ final readonly class ShowTerminalBundleController
             throw new NotFoundHttpException();
         }
 
-        return new BinaryFileResponse($this->bundle->archive(), 200, ['Content-Type' => 'application/x-tar']);
+        return new BinaryFileResponse($this->bundle->archivePath(), 200, ['Content-Type' => 'application/x-tar']);
     }
 }

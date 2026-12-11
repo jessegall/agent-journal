@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
-use App\Engine\Data\Validation\DefaultValueRuleBuilder;
+use App\Engine\Data\Validation\OptionalWhenDefaultedRuleInferrer;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
@@ -82,7 +82,7 @@ return [
         SometimesRuleInferrer::class,
         NullableRuleInferrer::class,
         RequiredRuleInferrer::class,
-        DefaultValueRuleBuilder::class,
+        OptionalWhenDefaultedRuleInferrer::class,
         BuiltInTypesRuleInferrer::class,
         AttributesRuleInferrer::class,
     ],

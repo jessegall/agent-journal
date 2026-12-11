@@ -43,8 +43,8 @@ enum DocumentAction: string
         $form = $this->formFor($document);
 
         return match ($this) {
-            self::Edit => $reader->withPrimaryForm($this->label(), $form),
-            self::Settle, self::Reopen => $reader->withSecondaryForm($this->label(), $form),
+            self::Edit => $reader->withPrimaryFormAction($this->label(), $form),
+            self::Settle, self::Reopen => $reader->withSecondaryFormAction($this->label(), $form),
         };
     }
 

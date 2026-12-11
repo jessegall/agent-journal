@@ -6,8 +6,8 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
-use Domain\Scripts\Language\Nodes\Handler;
 use Domain\Scripts\Language\Nodes\Operand;
+use Domain\Scripts\Language\Nodes\ScriptHandler;
 
 /**
  * Checks that a parsed script uses only events, commands and objects the journal has.
@@ -35,7 +35,7 @@ final class ScriptChecker
     /**
      * Fails when the handler names an unknown event or object, or a statement cannot run.
      */
-    private static function assertRunnable(Handler $handler): void
+    private static function assertRunnable(ScriptHandler $handler): void
     {
         $isUnknownEvent = $handler->isEvent && ! Reflector::isTypeAssignableTo($handler->trigger, BusMessage::class);
 

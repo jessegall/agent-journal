@@ -13,7 +13,7 @@ use Domain\Scripts\Language\ScriptRun;
  */
 final readonly class RequireStatement implements Statement
 {
-    public function __construct(public Condition $condition, public string $written) {}
+    public function __construct(public Condition $condition, public string $conditionText) {}
 
     /**
      * Denies the hook when the condition does not hold.
@@ -21,7 +21,7 @@ final readonly class RequireStatement implements Statement
     public function run(ScriptRun $run): iterable
     {
         if (! $this->condition->holds($run->objects)) {
-            yield StateAnswer::deny("Required: {$this->written}");
+            yield StateAnswer::deny("Required: {$this->conditionText}");
         }
     }
 

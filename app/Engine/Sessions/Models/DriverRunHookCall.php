@@ -55,7 +55,7 @@ final class DriverRunHookCall extends ChildModel
         $hookCall->payload = $call->payload;
         $hookCall->tool_name = Option::fromValue($call->toolName, '');
         $hookCall->tool_type = $call->toolType;
-        $hookCall->detail = $call->detail;
+        $hookCall->detail = $call->toolSummary;
         $hookCall->save();
 
         return $hookCall;

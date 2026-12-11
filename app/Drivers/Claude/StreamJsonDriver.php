@@ -6,12 +6,12 @@ namespace App\Drivers\Claude;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverStart;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\ProgramStartOptions;
 
 /**
  * Claude in its stream-json mode: one long-running program that takes user messages as JSON lines on its input and
@@ -48,11 +48,11 @@ final readonly class StreamJsonDriver implements Driver
     /**
      * Starts a run of Claude Code that talks over streamed JSON lines.
      */
-    public function start(DriverStart $start, DriverEvents $events): RunningDriver
+    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         $arguments = self::argumentsFor($start);
 
-        $program = new ProgramStart(
+        $program = new ProgramStartOptions(
             self::PROGRAM,
             $arguments,
             $start->workingDirectory,
@@ -73,7 +73,7 @@ final readonly class StreamJsonDriver implements Driver
      *
      * @return list<string>
      */
-    private static function argumentsFor(DriverStart $start): array
+    private static function argumentsFor(DriverStartOptions $start): array
     {
         $session = $start->resumedSessionId
             ->map(static fn (string $id): array => [

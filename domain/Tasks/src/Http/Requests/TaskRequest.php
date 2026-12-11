@@ -18,7 +18,7 @@ final class TaskRequest extends RecordRequest
      */
     public function record(): Task
     {
-        return $this->store(TasksStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(TasksStore::class)->findOrFail($this->recordId());
     }
 
     /**

@@ -25,7 +25,7 @@ use Domain\Skills\SkillsStore;
 #[StateType('skills.root')]
 final class SkillsRootState extends ActorState implements ToolUseCounter
 {
-    public const string TOOL_USES_BEFORE_LOADING = 'skills.tool_uses_before_loading';
+    public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
 
     private const string REFUSAL = 'A skill you must read is waiting: read it with skills_read before you go on.';
 
@@ -50,7 +50,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     public function behaviours(): array
     {
-        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_LOADING);
+        $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_READING);
 
         return [new ToolUseCountdown($this, $limit, self::REFUSAL)];
     }

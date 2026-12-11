@@ -31,7 +31,7 @@ final class RulesRootState extends ActorState
      */
     public function onSessionStarted(HookCall $call): iterable
     {
-        foreach ($this->rules->holdingRules() as $rule) {
+        foreach ($this->rules->activeRules() as $rule) {
             yield $rule->toContextLine();
         }
     }

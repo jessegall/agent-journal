@@ -12,7 +12,7 @@ use App\Engine\Drivers\HookCall;
 /**
  * What receives a running program's output, its hook calls (answered at once) and its end.
  */
-interface DriverEvents
+interface DriverListener
 {
     /**
      * Receives a piece of the program's output.

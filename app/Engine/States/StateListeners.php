@@ -20,7 +20,7 @@ final readonly class StateListeners
     /**
      * Registers the listeners that send events to states and push root states.
      */
-    public function listenOn(Dispatcher $events): void
+    public function registerOn(Dispatcher $events): void
     {
         $events->listen(BusMessage::class, RequestContainerListener::for(NotifyStates::class));
 

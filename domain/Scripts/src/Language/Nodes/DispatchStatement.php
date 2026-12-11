@@ -20,7 +20,7 @@ final readonly class DispatchStatement implements Statement
     /**
      * @param  array<string, Operand>  $arguments
      */
-    public function __construct(public string $command, public array $arguments) {}
+    public function __construct(public string $commandClass, public array $arguments) {}
 
     /**
      * Gives the command as the agent, or a line saying why it could not be built.
@@ -32,21 +32,21 @@ final readonly class DispatchStatement implements Statement
         try {
             $this->assertRunnable();
 
-            yield $run->commandOf($this->command, $values);
+            yield $run->buildCommand($this->commandClass, $values);
         } catch (Throwable $failure) {
-            yield new ContextLine("The script could not dispatch {$this->command}: {$failure->getMessage()}");
+            yield new ContextLine("The script could not dispatch {$this->commandClass}: {$failure->getMessage()}");
         }
     }
 
     /**
      * Refuses a command name that is no command.
      *
-     * @phpstan-assert class-string<Command> $this->command
+     * @phpstan-assert class-string<Command> $this->commandClass
      */
     public function assertRunnable(): void
     {
-        if (! Reflector::extendsType($this->command, Command::class)) {
-            throw ScriptSyntaxError::at(0, "No command {$this->command} exists.");
+        if (! Reflector::isStrictSubtype($this->commandClass, Command::class)) {
+            throw ScriptSyntaxError::at(0, "No command {$this->commandClass} exists.");
         }
     }
 

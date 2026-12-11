@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverExitReason;
@@ -15,7 +15,7 @@ use App\Engine\Drivers\HookCall;
 /**
  * What a test receives from a running program.
  */
-final class RecordedEvents implements DriverEvents
+final class RecordedEvents implements DriverListener
 {
     /**
      * @var list<string>

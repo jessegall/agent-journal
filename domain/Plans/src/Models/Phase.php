@@ -72,7 +72,7 @@ final class Phase extends ChildModel
     public function addTask(Plan $plan, string $taskId): PhaseTask
     {
         $this->assertNotPlanned($plan, $taskId);
-        $position = (int) $this->tasks()->max('position') + 1;
+        $position = (int) $this->phaseTasks()->max('position') + 1;
         $place = PhaseTask::create($this, $taskId, $position);
         $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $taskId));
 
@@ -83,7 +83,7 @@ final class Phase extends ChildModel
 
     public function asResource(): PhaseResource
     {
-        $taskIds = array_values($this->tasks()->inOrder()->pluck('task_id')->all());
+        $taskIds = array_values($this->phaseTasks()->inOrder()->pluck('task_id')->all());
 
         return new PhaseResource($this->id, $this->plan_id, $this->position, $this->title, $this->goal, $taskIds);
     }
@@ -104,7 +104,7 @@ final class Phase extends ChildModel
     public function readerLines(): array
     {
         $goal = new ReaderLineData($this->goal, Optional::create());
-        $places = $this->tasks->sortBy('position')->all();
+        $places = $this->phaseTasks->sortBy('position')->all();
         $tasks = array_map(self::taskLineOf(...), $places);
 
         return [$goal, ...array_values($tasks)];
@@ -125,7 +125,7 @@ final class Phase extends ChildModel
      *
      * @return HasMany<PhaseTask, $this>
      */
-    public function tasks(): HasMany
+    public function phaseTasks(): HasMany
     {
         return $this->hasMany(PhaseTask::class);
     }
@@ -149,8 +149,8 @@ final class Phase extends ChildModel
      */
     private static function taskLineOf(PhaseTask $place): ReaderLineData
     {
-        $task = $place->plannedTask;
-        $standing = $task->status->standingWord();
+        $task = $place->task;
+        $standing = $task->status->label();
 
         return new ReaderLineData("Task {$task->number} · {$task->title}", $standing);
     }

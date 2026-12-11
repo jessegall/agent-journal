@@ -18,7 +18,7 @@ final class DocumentRequest extends RecordRequest
      */
     public function record(): Document
     {
-        return $this->store(DocumentsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(DocumentsStore::class)->findOrFail($this->recordId());
     }
 
     /**

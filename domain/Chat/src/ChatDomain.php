@@ -18,10 +18,10 @@ use Domain\Agents\AgentsDomain;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
 use Domain\Chat\Listeners\MarkActorActivity;
-use Domain\Chat\Listeners\MarkAnsweredTurn;
 use Domain\Chat\Listeners\MarkAskedQuestion;
-use Domain\Chat\Listeners\MarkHookCall;
 use Domain\Chat\Listeners\MarkStoppedRun;
+use Domain\Chat\Listeners\MarkToolUse;
+use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Inboxes\Events\MessageCreated;
@@ -69,10 +69,10 @@ final readonly class ChatDomain implements Domain
     public function listeners(): array
     {
         return [
-            HookCalled::class => [MarkHookCall::class],
+            HookCalled::class => [MarkToolUse::class],
             ActorActivity::class => [MarkActorActivity::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
-            MessageCreated::class => [MarkAnsweredTurn::class],
+            MessageCreated::class => [MarkTurnDone::class],
             QuestionCreated::class => [MarkAskedQuestion::class],
         ];
     }

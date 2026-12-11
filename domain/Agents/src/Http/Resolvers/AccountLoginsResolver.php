@@ -26,7 +26,7 @@ final readonly class AccountLoginsResolver implements PageResolver
     public function resolve(): array
     {
         $viewer = $this->current->actor();
-        $logins = AccountLogin::query()->newestOfActor($viewer)->limit(1)->get();
+        $logins = AccountLogin::query()->ofActorNewestFirst($viewer)->limit(1)->get();
 
         return array_values($logins->map->asResource()->all());
     }

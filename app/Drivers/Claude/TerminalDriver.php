@@ -6,12 +6,12 @@ namespace App\Drivers\Claude;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 
 /**
  * Claude as its own program in a terminal: its hooks report what it does, and its Stop hook ends each turn.
@@ -25,7 +25,7 @@ final readonly class TerminalDriver implements Driver
     /**
      * Starts a run of Claude Code in a terminal.
      */
-    public function start(DriverStart $start, DriverEvents $events): RunningDriver
+    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         return new TerminalRun($this->launcher, $this->hookLog, $start, $events);
     }

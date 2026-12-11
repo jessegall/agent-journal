@@ -37,7 +37,7 @@ provide(tabsKey, {
 </script>
 
 <template>
-    <div :class="[variant === 'bare' ? 'flex' : 'flex flex-col', { 'min-h-0 flex-1': fill }]">
+    <div :class="[variant === 'bare' || variant === 'toolbar' ? 'flex' : 'flex flex-col', { 'min-h-0 flex-1': fill }]">
         <TabList :variant="variant" :label="label">
             <slot name="tabs">
                 <template v-for="tab in tabs" :key="tab.key">

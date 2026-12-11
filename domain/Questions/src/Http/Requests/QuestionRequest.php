@@ -18,7 +18,7 @@ final class QuestionRequest extends RecordRequest
      */
     public function record(): Question
     {
-        return $this->store(QuestionsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(QuestionsStore::class)->findOrFail($this->recordId());
     }
 
     /**

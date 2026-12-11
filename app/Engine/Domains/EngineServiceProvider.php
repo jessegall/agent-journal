@@ -33,7 +33,7 @@ use Illuminate\Support\ServiceProvider;
  * Boots the engine and the domains built on it: the bus and its parts, the reflection cache, and each registered
  * domain's migrations, route files and listeners.
  */
-final class RebuiltDomainServiceProvider extends ServiceProvider
+final class EngineServiceProvider extends ServiceProvider
 {
     /**
      * The middleware every command passes on its way to its handler, in order.
@@ -100,7 +100,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $engineMigrations = array_map(self::engineFolder(...), self::ENGINE_MIGRATIONS);
         $this->loadMigrationsFrom($engineMigrations);
         $this->listenAll($events, self::ENGINE_LISTENERS);
-        $this->app->make(StateListeners::class)->listenOn($events);
+        $this->app->make(StateListeners::class)->registerOn($events);
     }
 
     /**

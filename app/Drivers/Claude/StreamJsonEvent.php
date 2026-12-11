@@ -68,7 +68,7 @@ final readonly class StreamJsonEvent
     {
         $texts = [];
 
-        foreach ($this->line->lines(self::MESSAGE, self::CONTENT) as $block) {
+        foreach ($this->line->entries(self::MESSAGE, self::CONTENT) as $block) {
             if ($block->text(self::TYPE) === self::TEXT_BLOCK) {
                 $texts[] = $block->text(self::TEXT);
             }

@@ -35,7 +35,7 @@ final class AccountSignInData extends Data
     /**
      * A sign-in by a pasted secret.
      */
-    public static function secret(string $title, string $line, string $aside, string $secretLabel): self
+    public static function bySecret(string $title, string $line, string $aside, string $secretLabel): self
     {
         return new self('secret', false, $title, $line, $aside, new Some($secretLabel));
     }
@@ -43,7 +43,7 @@ final class AccountSignInData extends Data
     /**
      * A sign-in by the provider's own login, run for the user.
      */
-    public static function login(string $title, string $line): self
+    public static function byLogin(string $title, string $line): self
     {
         return new self('login', true, $title, $line, 'Subscription', None::create());
     }

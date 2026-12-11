@@ -12,7 +12,7 @@ use Domain\Scripts\Language\ScriptSyntaxError;
  */
 final readonly class RunStatement implements Statement
 {
-    public function __construct(public string $key) {}
+    public function __construct(public string $commandKey) {}
 
     /**
      * Gives nothing, as RUN is not available yet.

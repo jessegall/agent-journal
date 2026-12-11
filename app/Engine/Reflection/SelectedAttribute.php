@@ -13,12 +13,12 @@ use App\Engine\Reflection\Exceptions\AttributeTypeUnexpected;
  *
  * @template A of object
  */
-final class AttributeEntry
+final class SelectedAttribute
 {
     /**
      * @param  class-string<A>  $type
      */
-    public function __construct(private readonly AttributeOccurrence $occurrence, private readonly string $type) {}
+    public function __construct(private readonly DeclaredAttribute $occurrence, private readonly string $type) {}
 
     /**
      * The class name of the attribute.

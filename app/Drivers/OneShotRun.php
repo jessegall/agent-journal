@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\ProgramStartOptions;
 
 /**
  * A run made of one program call per prompt: each call reads the prompt, answers and exits, and the next call
@@ -27,8 +27,8 @@ abstract class OneShotRun implements RunningDriver
 
     public function __construct(
         private readonly ProgramLauncher $launcher,
-        protected readonly DriverStart $start,
-        private readonly DriverEvents $events,
+        protected readonly DriverStartOptions $start,
+        private readonly DriverListener $events,
     ) {
         $this->sessionId = $start->resumedSessionId;
     }
@@ -37,7 +37,7 @@ abstract class OneShotRun implements RunningDriver
     {
         $arguments = $this->argumentsFor();
 
-        $program = new ProgramStart(
+        $program = new ProgramStartOptions(
             $this->program(),
             $arguments,
             $this->start->workingDirectory,

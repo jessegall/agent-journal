@@ -7,7 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\DriverRegistry;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -32,7 +32,7 @@ final readonly class Sessions
      */
     public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionAnswer
     {
-        $start = $this->startOf($agent, $settings);
+        $start = $this->driverStartFor($agent, $settings);
         $collector = new TurnCollector();
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token);
@@ -46,12 +46,12 @@ final readonly class Sessions
     /**
      * How the driver starts the agent's turn: its account, model and folder, resuming its last session on the driver.
      */
-    private function startOf(Actor $agent, SessionSettings $settings): DriverStart
+    private function driverStartFor(Actor $agent, SessionSettings $settings): DriverStartOptions
     {
-        $resumed = $this->providerSessionOf($agent, $settings->driver);
+        $resumed = $this->providerSessionIdOf($agent, $settings->driver);
         $newSessionId = (string) Str::uuid();
 
-        return new DriverStart(
+        return new DriverStartOptions(
             $settings->accountId,
             $settings->model,
             $settings->effort,
@@ -76,13 +76,13 @@ final readonly class Sessions
      * Runs one turn of the prompt on the driver with the run's token, and gives the session the program ran in.
      */
     private function runTurn(
-        DriverStart $start,
+        DriverStartOptions $start,
         SessionSettings $settings,
         string $token,
         string $prompt,
         TurnCollector $collector,
     ): string {
-        $tokenedStart = $start->withEnvironment([DriverStart::TOKEN_VARIABLE => $token]);
+        $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
         $run = $this->drivers->driverFor($settings->driver)->start($tokenedStart, $collector);
         $run->send($prompt);
         $run->stop();
@@ -105,7 +105,7 @@ final readonly class Sessions
      *
      * @return Option<string>
      */
-    private function providerSessionOf(Actor $agent, string $driver): Option
+    private function providerSessionIdOf(Actor $agent, string $driver): Option
     {
         $session = AgentSession::query()->forActor($agent)->onDriver($driver)->first();
 

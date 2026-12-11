@@ -7,11 +7,11 @@ namespace Domain\Scripts\Language;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\States\Enums\HookMoment;
 use Domain\Scripts\Language\Nodes\DispatchStatement;
-use Domain\Scripts\Language\Nodes\Handler;
 use Domain\Scripts\Language\Nodes\IfStatement;
 use Domain\Scripts\Language\Nodes\Operand;
 use Domain\Scripts\Language\Nodes\RequireStatement;
 use Domain\Scripts\Language\Nodes\RunStatement;
+use Domain\Scripts\Language\Nodes\ScriptHandler;
 use Domain\Scripts\Language\Nodes\Statement;
 use Domain\Scripts\Language\Nodes\YieldStatement;
 
@@ -70,11 +70,11 @@ final class ScriptParser
     /**
      * Parses an ON line with its statements and its END.
      */
-    private function handler(): Handler
+    private function handler(): ScriptHandler
     {
         $line = $this->current();
 
-        if ($this->isNotMomentLine($line)) {
+        if ($this->isNotHandlerStart($line)) {
             throw ScriptSyntaxError::at($line->number, 'A handler begins with ON and a trigger.');
         }
 
@@ -83,7 +83,7 @@ final class ScriptParser
         $statements = $this->body(0);
         $this->end($line);
 
-        return new Handler($trigger, $isEvent, $statements);
+        return new ScriptHandler($trigger, $isEvent, $statements);
     }
 
     /**
@@ -325,7 +325,7 @@ final class ScriptParser
     /**
      * Whether the line does not begin a handler with a trigger.
      */
-    private function isNotMomentLine(ScriptLine $line): bool
+    private function isNotHandlerStart(ScriptLine $line): bool
     {
         return $line->keyword !== 'ON' || $line->operand === '';
     }

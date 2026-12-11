@@ -116,7 +116,7 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
 
         return RecordReaderData::titled($this->name)
             ->withMeta(self::READER_META)
-            ->withSecondaryForm(self::RENAME, $rename);
+            ->withSecondaryFormAction(self::RENAME, $rename);
     }
 
     /**

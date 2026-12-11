@@ -52,7 +52,7 @@ final readonly class PageActionResponder
         $isJournalPage = str_starts_with($after, '/') && ! str_starts_with($after, '//');
 
         if ($isJournalPage) {
-            return $this->toWithNotice($after, $notice);
+            return $this->redirectWithNotice($after, $notice);
         }
 
         return $this->backWithNotice($notice);
@@ -61,7 +61,7 @@ final readonly class PageActionResponder
     /**
      * Goes to another page and shows the notice, for an action that removed the record the page showed.
      */
-    public function toWithNotice(string $address, string $notice): RedirectResponse
+    public function redirectWithNotice(string $address, string $notice): RedirectResponse
     {
         $this->inertia->flash(self::NOTICE, $notice);
 

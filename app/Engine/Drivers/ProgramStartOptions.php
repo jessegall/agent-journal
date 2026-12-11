@@ -9,7 +9,7 @@ use PhpOption\Option;
 /**
  * A program to start: its name, its arguments in order, the folder it runs in and the account it runs on.
  */
-final readonly class ProgramStart
+final readonly class ProgramStartOptions
 {
     /**
      * @param  list<string>  $arguments

@@ -16,11 +16,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowProjectLinkScriptController
 {
-    private const string VIEW = 'resources/views/project-link-script.blade.php';
+    private const string SCRIPT_VIEW_PATH = 'resources/views/project-link-script.blade.php';
 
-    private const string PROJECT_COMMAND = 'resources/host-scripts/journal-stub.sh';
+    private const string PROJECT_STUB_PATH = 'resources/host-scripts/journal-stub.sh';
 
-    private const string JOURNAL_COMMAND = 'resources/host-scripts/journal-launcher.sh';
+    private const string LAUNCHER_PATH = 'resources/host-scripts/journal-launcher.sh';
 
     private const string DEFAULT_SERVER_NAME = 'journal';
 
@@ -37,10 +37,10 @@ final readonly class ShowProjectLinkScriptController
             'journalAddress' => url('/'),
             'code' => $code,
             'serverName' => self::serverName(),
-            'projectCommand' => $this->files->get(base_path(self::PROJECT_COMMAND)),
-            'journalCommand' => $this->files->get(base_path(self::JOURNAL_COMMAND)),
+            'projectCommand' => $this->files->get(base_path(self::PROJECT_STUB_PATH)),
+            'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
         ];
-        $script = $this->views->file(dirname(__DIR__, 3).'/'.self::VIEW, $data)->render();
+        $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();
 
         return new Response($script, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
     }

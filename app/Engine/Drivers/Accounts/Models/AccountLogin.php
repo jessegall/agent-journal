@@ -90,7 +90,7 @@ final class AccountLogin extends RootModel
     /**
      * Ends the login with its account connected.
      */
-    public function connect(): void
+    public function markConnected(): void
     {
         $this->assertLive();
         $this->status = AccountLoginStatus::Connected;
@@ -149,7 +149,7 @@ final class AccountLogin extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function newestOfActor(Builder $query, Actor $actor): void
+    protected function ofActorNewestFirst(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey())->orderByDesc('created_at')->orderByDesc('id');
     }

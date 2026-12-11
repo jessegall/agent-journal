@@ -6,7 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHooks;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ToolType;
 
 /**
@@ -41,7 +41,7 @@ final readonly class Hooks extends JsonHooks
      *
      * @return list<string>
      */
-    public static function effortOptions(DriverStart $start): array
+    public static function effortArguments(DriverStartOptions $start): array
     {
         return $start->effort->map(static fn (string $effort): array => ['--config', "model_reasoning_effort=\"{$effort}\""])->getOrElse([]);
     }

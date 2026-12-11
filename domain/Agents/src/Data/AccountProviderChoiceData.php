@@ -33,12 +33,12 @@ final class AccountProviderChoiceData extends Data
     {
         $signIns = match ($provider) {
             AccountProvider::Claude => [
-                AccountSignInData::login('Sign in with Claude', "Sign in on Claude's site, then paste the code it gives you."),
-                AccountSignInData::secret('Setup token', 'Run claude setup-token on a machine where you use Claude and paste the token it prints.', 'Subscription', 'Setup token'),
+                AccountSignInData::byLogin('Sign in with Claude', "Sign in on Claude's site, then paste the code it gives you."),
+                AccountSignInData::bySecret('Setup token', 'Run claude setup-token on a machine where you use Claude and paste the token it prints.', 'Subscription', 'Setup token'),
             ],
             AccountProvider::Codex => [
-                AccountSignInData::login('Sign in with ChatGPT', "Enter a short code on OpenAI's site. The rest happens by itself."),
-                AccountSignInData::secret('API key', 'Paste an OpenAI API key; the agent bills it per token.', 'API', 'API key'),
+                AccountSignInData::byLogin('Sign in with ChatGPT', "Enter a short code on OpenAI's site. The rest happens by itself."),
+                AccountSignInData::bySecret('API key', 'Paste an OpenAI API key; the agent bills it per token.', 'API', 'API key'),
             ],
         };
 

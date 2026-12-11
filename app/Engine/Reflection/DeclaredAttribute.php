@@ -10,7 +10,7 @@ use Closure;
 /**
  * One attribute as written on a declaration, at its own position: its arguments and its instance, each read once.
  */
-final class AttributeOccurrence
+final class DeclaredAttribute
 {
     /**
      * @var array<int|string, mixed>

@@ -17,6 +17,6 @@ final readonly class FadeMemoriesHandler extends CommandHandler
      */
     public function handle(Actor $actor): void
     {
-        Memory::fadeOf($actor);
+        Memory::fadeMemoriesOf($actor);
     }
 }

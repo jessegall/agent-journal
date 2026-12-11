@@ -7,7 +7,7 @@ namespace Domain\Scripts\Language\Nodes;
 /**
  * NOT before a condition.
  */
-final readonly class Not implements Condition
+final readonly class Negation implements Condition
 {
     public function __construct(public Condition $condition) {}
 

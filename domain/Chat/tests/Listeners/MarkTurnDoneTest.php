@@ -12,13 +12,13 @@ use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\ChatStore;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Listeners\MarkAnsweredTurn;
+use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
 
-#[Tests(MarkAnsweredTurn::class)]
-final class MarkAnsweredTurnTest extends EngineTestCase
+#[Tests(MarkTurnDone::class)]
+final class MarkTurnDoneTest extends EngineTestCase
 {
     public function test_an_agents_reply_is_followed_by_the_done_mark_and_yours_is_not(): void
     {

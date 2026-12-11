@@ -151,7 +151,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
         $lines = array_values($this->logs()->inOrder()->get()->map->toReaderLine()->all());
         $reader = RecordReaderData::titled($this->title)
             ->withMeta("Task {$this->number}")
-            ->withState($this->status->standingWord(), $this->status->tone())
+            ->withState($this->status->label(), $this->status->tone())
             ->withFieldWhenSet($this->outcomeLabel(), $this->outcome)
             ->withBody($this->brief)
             ->withSection(self::READER_LOG, $lines);
@@ -167,7 +167,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     {
         $href = route('tasks.show', $this->id);
         $label = "Task {$this->number} · {$this->title}";
-        $standing = $this->status->standingWord();
+        $standing = $this->status->label();
 
         return ListPageItemData::of($this->id, $label, Icon::Tasks, $href)
             ->withLine($standing);
@@ -190,7 +190,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses any move except reopening when the task has ended.
      */
-    private function assertMayMoveTo(TaskStatus $status): void
+    private function assertMayChangeTo(TaskStatus $status): void
     {
         if ($this->isChangedAfterEnd($status)) {
             throw TaskRefused::ended($this->number, $status->value);
@@ -212,7 +212,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     private function moveTo(TaskStatus $status): void
     {
-        $this->assertMayMoveTo($status);
+        $this->assertMayChangeTo($status);
         $this->status = $status;
 
         if (! $status->isEnded()) {
@@ -250,7 +250,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function unfinished(Builder $query): void
+    protected function notEnded(Builder $query): void
     {
         $query->whereNotIn('status', TaskStatus::endedCases());
     }
@@ -261,7 +261,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function finished(Builder $query): void
+    protected function ended(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::endedCases());
     }

@@ -37,7 +37,7 @@ final readonly class UpdateProjectLinkController
             $code = $request->code();
             $project = $this->projects->findWaitingOnLinkCode($code)->getOrThrow(ProjectRefused::linkCodeRefused());
             $data = UpdateProjectLinkData::from(['code' => $code, ...$request->reported()]);
-            $this->projects->updateLink(new KeyedActor($project->actor_id), $project->id, $data);
+            $this->projects->linkFolder(new KeyedActor($project->actor_id), $project->id, $data);
             $link = $this->projects->linkOf($project)->getOrThrow(ProjectRefused::linkCodeRefused());
         } catch (ProjectRefused $refused) {
             return new Response($refused->getMessage(), self::REFUSED, ['Content-Type' => 'text/plain']);

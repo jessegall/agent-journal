@@ -17,7 +17,7 @@ final readonly class NotificationSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $notificationRecords = Notification::query()->matching($words)->limit($limit)->get();
+        $notificationRecords = Notification::query()->containingWords($words)->limit($limit)->get();
 
         return array_values($notificationRecords->map(self::hitOf(...))->all());
     }

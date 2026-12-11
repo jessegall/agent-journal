@@ -49,6 +49,6 @@ final class TaskResource extends Resource implements ActionNotice
      */
     public function actionNotice(): string
     {
-        return "Task {$this->number}: {$this->status->standingWord()}.";
+        return "Task {$this->number}: {$this->status->label()}.";
     }
 }

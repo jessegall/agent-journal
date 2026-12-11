@@ -18,7 +18,7 @@ final class NotificationRequest extends RecordRequest
      */
     public function record(): Notification
     {
-        return $this->store(NotificationsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(NotificationsStore::class)->findOrFail($this->recordId());
     }
 
     /**

@@ -18,13 +18,13 @@ use SensitiveParameter;
  */
 final readonly class RepositoryCloner
 {
-    private const string IMAGE = 'journal-git-clone';
+    private const string CLONE_IMAGE = 'journal-git-clone';
 
     private const string DOCKERFILE = 'domain/Integrations/resources/git-clone/Dockerfile';
 
-    private const string SCRIPT = '/opt/git-clone/clone.sh';
+    private const string CLONE_SCRIPT_PATH = '/opt/git-clone/clone.sh';
 
-    private const string TARGET = '/clone';
+    private const string CONTAINER_CLONE_FOLDER = '/clone';
 
     private const int SECONDS_LIMIT = 900;
 
@@ -35,12 +35,12 @@ final readonly class RepositoryCloner
      */
     public function clone(#[SensitiveParameter] string $token, string $repository, string $folder): bool
     {
-        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
+        $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
 
         $name = 'journal-git-clone-'.Str::lower((string) Str::ulid());
         $environment = ['GITHUB_TOKEN' => $token, 'REPOSITORY' => $repository];
-        $mounts = [new Mount($folder, self::TARGET, false)];
-        $start = new ContainerStart(self::IMAGE, $name, [self::SCRIPT], $environment, mounts: $mounts);
+        $mounts = [new Mount($folder, self::CONTAINER_CLONE_FOLDER, false)];
+        $start = new ContainerStart(self::CLONE_IMAGE, $name, [self::CLONE_SCRIPT_PATH], $environment, mounts: $mounts);
 
         $exitCode = $this->docker->withTemporaryContainer($start, $this->waitForExit(...));
 

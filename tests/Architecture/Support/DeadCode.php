@@ -285,13 +285,13 @@ final class DeadCode
      */
     private static function isRelationOf(string $owner, string $method): bool
     {
-        if (! Reflector::extendsType($owner, Model::class) || ! Reflector::of($owner)->hasMethod($method)) {
+        if (! Reflector::isStrictSubtype($owner, Model::class) || ! Reflector::of($owner)->hasMethod($method)) {
             return false;
         }
 
         $type = Reflector::of($owner)->method($method)->returnType();
 
-        return $type->isDefined() && Reflector::extendsType($type->get()->name(), Relation::class);
+        return $type->isDefined() && Reflector::isStrictSubtype($type->get()->name(), Relation::class);
     }
 
     /**
@@ -361,7 +361,7 @@ final class DeadCode
         $hook = $isModelHook ? Model::class : ShouldBroadcast::class;
 
         foreach ($users as $user) {
-            if ($user !== $trait && Reflector::extendsType($user, $hook) && Reflector::of($user)->uses($trait)) {
+            if ($user !== $trait && Reflector::isStrictSubtype($user, $hook) && Reflector::of($user)->uses($trait)) {
                 return true;
             }
         }

@@ -36,7 +36,7 @@ final readonly class InboxForms
     /**
      * The form that writes a message to every member of the inbox.
      */
-    public static function write(InboxResource $inbox): CreationFormData
+    public static function writeForm(InboxResource $inbox): CreationFormData
     {
         $url = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
         $fields = [new CreationFieldData('body', 'Message', CreationFieldType::Multiline, 'Write to the inbox')];
@@ -47,7 +47,7 @@ final readonly class InboxForms
     /**
      * The form that gives the inbox another label, filled with its label.
      */
-    public static function rename(InboxResource $inbox): CreationFormData
+    public static function renameForm(InboxResource $inbox): CreationFormData
     {
         $url = ReaderActionAddress::of(UpdateInboxCommand::class, $inbox->id);
 
@@ -57,7 +57,7 @@ final readonly class InboxForms
     /**
      * The form that deletes the inbox with its messages.
      */
-    public static function delete(InboxResource $inbox): CreationFormData
+    public static function deleteForm(InboxResource $inbox): CreationFormData
     {
         $url = ReaderActionAddress::of(DeleteInboxCommand::class, $inbox->id, [
             'after' => route('inboxes.index', absolute: false),

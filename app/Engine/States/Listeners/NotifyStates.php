@@ -22,13 +22,13 @@ final readonly class NotifyStates
      */
     public function handle(BusMessage $event): void
     {
-        $listeners = $this->types->listenersOf($event::class);
+        $listeners = $this->types->stateNamesListeningTo($event::class);
 
         if ($listeners === []) {
             return;
         }
 
-        foreach (ActorFrame::actorsHolding($listeners) as $actorId) {
+        foreach (ActorFrame::actorIdsHolding($listeners) as $actorId) {
             $this->commands->dispatch(new ListenEventCommand($actorId, $event));
         }
     }

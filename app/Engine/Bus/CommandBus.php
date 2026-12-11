@@ -62,7 +62,7 @@ final class CommandBus implements CommandBusContract
 
         $result = $this->runInTransaction($command);
 
-        foreach ($this->messages->take() as $message) {
+        foreach ($this->messages->takeAll() as $message) {
             $this->send($message);
         }
 
@@ -102,13 +102,13 @@ final class CommandBus implements CommandBusContract
         return new Pipeline($this->container)
             ->send($envelope)
             ->through($this->middleware)
-            ->then($this->handle(...));
+            ->then($this->callHandler(...));
     }
 
     /**
      * Runs the command's handler with its resolved arguments and sends the messages it yields.
      */
-    private function handle(CommandEnvelope $envelope): mixed
+    private function callHandler(CommandEnvelope $envelope): mixed
     {
         $handler = $this->container->make($envelope->handler);
         $result = $handler->handle(...$envelope->arguments);

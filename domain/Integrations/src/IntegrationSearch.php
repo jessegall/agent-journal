@@ -17,7 +17,7 @@ final readonly class IntegrationSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $accounts = IntegrationAccount::query()->matching($words)->limit($limit)->get();
+        $accounts = IntegrationAccount::query()->containingWords($words)->limit($limit)->get();
 
         return array_values($accounts->map(self::hitOf(...))->all());
     }

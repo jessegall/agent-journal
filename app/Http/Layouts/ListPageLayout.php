@@ -75,7 +75,7 @@ abstract class ListPageLayout extends PageObject
      */
     #[Computed]
     public ClosureLazy|ListResultsData $results {
-        get => Lazy::closure($this->resultsOf(...));
+        get => Lazy::closure($this->readResults(...));
     }
 
     /**
@@ -83,7 +83,7 @@ abstract class ListPageLayout extends PageObject
      */
     #[Computed]
     public ClosureLazy|ListFrameData $frame {
-        get => Lazy::closure($this->frameOf(...));
+        get => Lazy::closure($this->buildFrame(...));
     }
 
     /**
@@ -91,7 +91,7 @@ abstract class ListPageLayout extends PageObject
      */
     #[Computed]
     public ClosureLazy|ListFiltersData $filters {
-        get => Lazy::closure($this->filtersOf(...));
+        get => Lazy::closure($this->buildFilters(...));
     }
 
     /**
@@ -262,7 +262,7 @@ abstract class ListPageLayout extends PageObject
     /**
      * Gives one page of the list's items with its pager.
      */
-    private function resultsOf(): ListResultsData
+    private function readResults(): ListResultsData
     {
         $query = $this->query();
 
@@ -270,7 +270,7 @@ abstract class ListPageLayout extends PageObject
             $scoped->applyTo($query, $this->layoutRequest);
         }
 
-        $this->searchIn($query);
+        $this->applySearch($query);
 
         foreach ($this->chosenFilter() as $filter) {
             $filter->filter($query);
@@ -308,7 +308,7 @@ abstract class ListPageLayout extends PageObject
     /**
      * Gives the frame of the list: its title, notices and slot.
      */
-    private function frameOf(): ListFrameData
+    private function buildFrame(): ListFrameData
     {
         $slot = $this->slotComponent()->getOrCall(Optional::create(...));
         $item = $this->itemComponent()->getOrCall(Optional::create(...));
@@ -330,7 +330,7 @@ abstract class ListPageLayout extends PageObject
     /**
      * Gives the list's filters: none chosen, and its address.
      */
-    private function filtersOf(): ListFiltersData
+    private function buildFilters(): ListFiltersData
     {
         $listHref = $this->listHref();
         $choices = $this->filterChoices();
@@ -394,7 +394,7 @@ abstract class ListPageLayout extends PageObject
      */
     private function choiceOf(ListFilter&BackedEnum $filter): PageLinkData
     {
-        $filterValue = Option::fromValue($filter->value)->filterNot(self::isBlank(...))->getOrElse(null);
+        $filterValue = Option::fromValue($filter->value)->filterNot(self::isNoFilter(...))->getOrElse(null);
         $href = $this->layoutRequest->fullUrlWithQuery([
             self::FILTER_PARAMETER => $filterValue,
             self::PAGE_PARAMETER => null,
@@ -437,7 +437,7 @@ abstract class ListPageLayout extends PageObject
     /**
      * Whether a filter value is the empty one, which leaves the list's address.
      */
-    private static function isBlank(int|string $value): bool
+    private static function isNoFilter(int|string $value): bool
     {
         return $value === '';
     }
@@ -447,13 +447,13 @@ abstract class ListPageLayout extends PageObject
      *
      * @param  Builder<TModel>  $query
      */
-    private function searchIn(Builder $query): void
+    private function applySearch(Builder $query): void
     {
         $words = $this->searchWords();
         $isSearched = $this->isSearchable() && $words !== '';
 
         if ($isSearched) {
-            $query->scopes(['matching' => [$words]]);
+            $query->scopes(['containingWords' => [$words]]);
         }
     }
 

@@ -18,7 +18,7 @@ final class CommentRequest extends RecordRequest
      */
     public function record(): Comment
     {
-        return $this->store(CommentsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(CommentsStore::class)->findOrFail($this->recordId());
     }
 
     /**

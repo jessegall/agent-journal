@@ -11,7 +11,7 @@ use Illuminate\Filesystem\Filesystem;
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
  */
-final readonly class AccountLogins
+final readonly class LoginFiles
 {
     private const string SESSIONS_FOLDER = 'sessions';
 
@@ -28,7 +28,7 @@ final readonly class AccountLogins
     /**
      * Whether the account's folder holds a login of the provider.
      */
-    public function holds(string $accountId, AccountProvider $provider): bool
+    public function hasLogin(string $accountId, AccountProvider $provider): bool
     {
         return $this->files->exists($this->loginPathOf($accountId, $provider));
     }

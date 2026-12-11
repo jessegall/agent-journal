@@ -10,7 +10,7 @@ use Domain\Agents\Models\Agent;
 /**
  * The names of the agents, by the id of the actor each one is.
  */
-final readonly class AgentNames implements ActorNameSource
+final readonly class AgentNameSource implements ActorNameSource
 {
     public function namesOf(array $actorIds): array
     {

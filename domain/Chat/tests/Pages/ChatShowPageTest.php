@@ -112,7 +112,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ChatEvent', $listeners);
     }
 
-    public function test_the_tabs_show_every_chat_of_the_viewer_the_newest_first(): void
+    public function test_the_tabs_show_the_viewers_chats_oldest_first_so_a_new_chat_is_last(): void
     {
         $actor = $this->actor();
         $first = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('First'), [$actor]);
@@ -120,8 +120,8 @@ final class ChatShowPageTest extends EngineTestCase
         $second = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Second'), [$actor]);
 
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.key', $second->id)
-            ->where('layout.tabs.1.label', 'First')
+            ->where('layout.tabs.0.label', 'First')
+            ->where('layout.tabs.1.key', $second->id)
             ->has('layout.panels', 2)
             ->where('layout.newChatHref', route('chats.new')));
     }
@@ -135,12 +135,13 @@ final class ChatShowPageTest extends EngineTestCase
         $inboxes->createMessage($other, $chat->id, new CreateMessageData('One'));
         $inboxes->createMessage($other, $chat->id, new CreateMessageData('Two'));
         $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
+        $this->travel(1)->seconds();
         $quiet = $inboxes->create($viewer, new CreateInboxData('Quiet'), [$viewer]);
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.key', $quiet->id)
-            ->where('layout.tabs.0.count', null)
-            ->where('layout.tabs.1.count', 2));
+        $this->get("/chats/{$quiet->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.key', $chat->id)
+            ->where('layout.tabs.0.count', 2)
+            ->where('layout.tabs.1.count', null));
     }
 
     public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void

@@ -22,7 +22,7 @@ use PhpOption\Some;
 final class AttributeCollection implements Countable, IteratorAggregate
 {
     /**
-     * @param  list<AttributeEntry<A>>  $entries
+     * @param  list<SelectedAttribute<A>>  $entries
      */
     public function __construct(private readonly array $entries) {}
 
@@ -51,7 +51,7 @@ final class AttributeCollection implements Countable, IteratorAggregate
     /**
      * The entries in the order they were declared.
      *
-     * @return list<AttributeEntry<A>>
+     * @return list<SelectedAttribute<A>>
      */
     public function entries(): array
     {

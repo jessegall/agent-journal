@@ -18,7 +18,7 @@ final class ProfileRequest extends RecordRequest
      */
     public function record(): Profile
     {
-        return $this->store(ProfilesStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(ProfilesStore::class)->findOrFail($this->recordId());
     }
 
     /**

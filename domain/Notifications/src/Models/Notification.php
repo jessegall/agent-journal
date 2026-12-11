@@ -107,7 +107,7 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayMoveTo($data->status);
+            $this->assertMayChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -161,9 +161,9 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
     /**
      * Refuses a change of status when the notification has ended.
      */
-    private function assertMayMoveTo(NotificationStatus $status): void
+    private function assertMayChangeTo(NotificationStatus $status): void
     {
-        $this->status->assertMayMoveTo($status, fn () => NotificationRefused::ended($this->number, $status->value));
+        $this->status->assertMayChangeTo($status, fn () => NotificationRefused::ended($this->number, $status->value));
     }
 
     /**

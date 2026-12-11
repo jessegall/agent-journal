@@ -16,7 +16,7 @@ use ReflectionAttribute;
 final class DeclarationAttributeCollection
 {
     /**
-     * @var list<AttributeOccurrence>
+     * @var list<DeclaredAttribute>
      */
     private array $occurrences;
 
@@ -96,10 +96,13 @@ final class DeclarationAttributeCollection
     {
         $matching = array_filter(
             $this->occurrences(),
-            fn (AttributeOccurrence $occurrence) => $match->selects($occurrence->name(), $type),
+            fn (DeclaredAttribute $occurrence) => $match->selects($occurrence->name(), $type),
         );
 
-        $entries = array_map(fn (AttributeOccurrence $occurrence) => new AttributeEntry($occurrence, $type), $matching);
+        $entries = array_map(
+            fn (DeclaredAttribute $occurrence) => new SelectedAttribute($occurrence, $type),
+            $matching,
+        );
 
         return new AttributeCollection(array_values($entries));
     }
@@ -129,7 +132,7 @@ final class DeclarationAttributeCollection
     /**
      * The attributes the declaration carries, read once.
      *
-     * @return list<AttributeOccurrence>
+     * @return list<DeclaredAttribute>
      */
     private function occurrences(): array
     {
@@ -144,9 +147,9 @@ final class DeclarationAttributeCollection
      *
      * @param  ReflectionAttribute<object>  $attribute
      */
-    private function occurrenceOf(ReflectionAttribute $attribute): AttributeOccurrence
+    private function occurrenceOf(ReflectionAttribute $attribute): DeclaredAttribute
     {
-        return new AttributeOccurrence(
+        return new DeclaredAttribute(
             $attribute->getName(),
             fn () => $attribute->getArguments(),
             fn () => $attribute->newInstance(),

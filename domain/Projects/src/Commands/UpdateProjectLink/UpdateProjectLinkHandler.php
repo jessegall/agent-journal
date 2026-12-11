@@ -17,7 +17,7 @@ final readonly class UpdateProjectLinkHandler extends CommandHandler
      */
     public function handle(Project $project, UpdateProjectLinkData $data): Project
     {
-        $project->updateLink($data);
+        $project->linkFolder($data);
 
         return $project;
     }

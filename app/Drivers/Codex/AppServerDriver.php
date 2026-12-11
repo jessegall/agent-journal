@@ -6,12 +6,12 @@ namespace App\Drivers\Codex;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverStart;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\ProgramStartOptions;
 
 /**
  * Codex as its app server: one long-running program spoken to in JSON-RPC over its standard input and output, with a
@@ -33,10 +33,10 @@ final readonly class AppServerDriver implements Driver
     /**
      * Starts a run of the Codex app server.
      */
-    public function start(DriverStart $start, DriverEvents $events): RunningDriver
+    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $arguments = [...self::ARGUMENTS, ...Hooks::effortOptions($start)];
-        $program = new ProgramStart(
+        $arguments = [...self::ARGUMENTS, ...Hooks::effortArguments($start)];
+        $program = new ProgramStartOptions(
             self::PROGRAM,
             $arguments,
             $start->workingDirectory,

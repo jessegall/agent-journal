@@ -85,7 +85,7 @@ final class RepositoryImport extends RootModel
      */
     public function updateWith(UpdateRepositoryImportData $data): void
     {
-        $this->assertMayMoveTo($data);
+        $this->assertMayChangeTo($data);
 
         $this->status = $data->status;
 
@@ -141,7 +141,7 @@ final class RepositoryImport extends RootModel
     /**
      * Refuses a move other than from waiting to cloned or failed, or from cloned without a project to cloned with it.
      */
-    private function assertMayMoveTo(UpdateRepositoryImportData $data): void
+    private function assertMayChangeTo(UpdateRepositoryImportData $data): void
     {
         $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
 

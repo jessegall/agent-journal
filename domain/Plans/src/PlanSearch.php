@@ -17,7 +17,7 @@ final readonly class PlanSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $planRecords = Plan::query()->matching($words)->limit($limit)->get();
+        $planRecords = Plan::query()->containingWords($words)->limit($limit)->get();
 
         return array_values($planRecords->map(self::hitOf(...))->all());
     }

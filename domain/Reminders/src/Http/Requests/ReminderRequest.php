@@ -18,7 +18,7 @@ final class ReminderRequest extends RecordRequest
      */
     public function record(): Reminder
     {
-        return $this->store(RemindersStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(RemindersStore::class)->findOrFail($this->recordId());
     }
 
     /**

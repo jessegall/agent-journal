@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 
 /**
  * The messages the journal writes to the Codex app server.
@@ -56,7 +56,7 @@ final class AppServerRequest
      *
      * @return array<string, mixed>
      */
-    public static function startThread(DriverStart $start): array
+    public static function startThread(DriverStartOptions $start): array
     {
         $params = [
             'model' => $start->model,

@@ -71,7 +71,7 @@ final class Message extends ChildModel
         $message->save();
 
         foreach ($inbox->uploads()->withIds($data->uploadIds)->get() as $upload) {
-            $upload->giveTo($message);
+            $upload->attachTo($message);
         }
 
         $message->raise(new MessageCreated($inbox->id, $message->id, $message->number, $actor->getKey()));
@@ -149,7 +149,7 @@ final class Message extends ChildModel
      */
     public function removeReaction(Actor $actor, Reaction $reaction): void
     {
-        $removed = $this->reactions()->givenBy($actor, $reaction)->delete();
+        $removed = $this->reactions()->ofActorAndReaction($actor, $reaction)->delete();
 
         if ($removed > 0) {
             $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $reaction));
@@ -163,7 +163,7 @@ final class Message extends ChildModel
      */
     public function hasReactionFrom(Actor $actor, Reaction $reaction): bool
     {
-        return $this->reactions()->givenBy($actor, $reaction)->exists();
+        return $this->reactions()->ofActorAndReaction($actor, $reaction)->exists();
     }
 
     /**
@@ -181,7 +181,7 @@ final class Message extends ChildModel
      *
      * @return Collection<int, Upload>
      */
-    public function givenUploads(): Collection
+    public function attachedUploads(): Collection
     {
         return $this->uploads()->get();
     }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Enums;
 
-use App\Engine\Domains\Concerns\EndsOnce;
+use App\Engine\Domains\Concerns\StaysEnded;
 
 /**
  * The status of a reminder. Done and Cancelled end it.
  */
 enum ReminderStatus: string
 {
-    use EndsOnce;
+    use StaysEnded;
 
     case Waiting = 'waiting';
     case Done = 'done';

@@ -30,7 +30,7 @@ final class MessageCollector
      *
      * @return list<BusMessage>
      */
-    public function take(): array
+    public function takeAll(): array
     {
         $messages = $this->messages;
         $this->messages = [];

@@ -91,7 +91,7 @@ final readonly class InboxesStore
      */
     public function messagesOf(Inbox $inbox): Collection
     {
-        return $inbox->newestMessages();
+        return $inbox->messagesNewestFirst();
     }
 
     /**

@@ -19,7 +19,7 @@ final readonly class StackWalk
      *
      * @param  list<ActorState>  $states  the stack, top first
      */
-    public function listen(array $states, string $method, object $input): WalkResult
+    public function askStates(array $states, string $method, object $input): WalkResult
     {
         $result = new WalkResult();
 
@@ -30,10 +30,10 @@ final readonly class StackWalk
             ];
 
             foreach ($receivers as $receiver) {
-                $this->request($result, $receiver, $method, $input);
+                $this->callReceiver($result, $receiver, $method, $input);
             }
 
-            if ($result->endFrame()) {
+            if ($result->finishFrame()) {
                 break;
             }
         }
@@ -47,7 +47,7 @@ final readonly class StackWalk
     public function enter(ActorState $state): WalkResult
     {
         $result = new WalkResult();
-        $this->gather($result, $state, $state->onEnter());
+        $this->addYields($result, $state, $state->onEnter());
 
         return $result;
     }
@@ -58,7 +58,7 @@ final readonly class StackWalk
     public function leave(ActorState $state): WalkResult
     {
         $result = new WalkResult();
-        $this->gather($result, $state, $state->onExit());
+        $this->addYields($result, $state, $state->onExit());
 
         return $result;
     }
@@ -66,12 +66,12 @@ final readonly class StackWalk
     /**
      * The receiver's method for the input; an event a receiver has no method of its own for reaches its onEvent.
      */
-    private function request(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
+    private function callReceiver(WalkResult $result, StateReceiver $receiver, string $method, object $input): void
     {
         $reflector = Reflector::of($receiver);
 
         if ($reflector->hasPublicInstanceMethod($method)) {
-            $this->gather($result, $receiver, $receiver->{$method}($input));
+            $this->addYields($result, $receiver, $receiver->{$method}($input));
 
             return;
         }
@@ -79,7 +79,7 @@ final readonly class StackWalk
         $isEventForAnyReceiver = $input instanceof BusMessage && $receiver instanceof AnyEventReceiver;
 
         if ($isEventForAnyReceiver) {
-            $this->gather($result, $receiver, $receiver->onEvent($input));
+            $this->addYields($result, $receiver, $receiver->onEvent($input));
         }
     }
 
@@ -88,10 +88,10 @@ final readonly class StackWalk
      *
      * @param  iterable<mixed>  $yields
      */
-    private function gather(WalkResult $result, StateReceiver $receiver, iterable $yields): void
+    private function addYields(WalkResult $result, StateReceiver $receiver, iterable $yields): void
     {
         foreach ($yields as $yielded) {
-            $result->take($receiver, $yielded);
+            $result->add($receiver, $yielded);
         }
     }
 }

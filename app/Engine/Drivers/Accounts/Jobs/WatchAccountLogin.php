@@ -20,7 +20,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class WatchAccountLogin implements BusMessage, ShouldQueue
 {
-    private const int LOOK_SECONDS = 2;
+    private const int CHECK_INTERVAL_SECONDS = 2;
 
     private const string TIMED_OUT = 'The sign-in took too long.';
 
@@ -45,7 +45,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $isRunning = $launcher->isRunning($this->containerId);
 
         if ($this->isStillWaiting($isRunning)) {
-            $queue->later(self::LOOK_SECONDS, clone $this);
+            $queue->later(self::CHECK_INTERVAL_SECONDS, clone $this);
 
             return;
         }

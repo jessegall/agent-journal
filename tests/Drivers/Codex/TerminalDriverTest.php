@@ -6,11 +6,11 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\TerminalDriver;
 use App\Drivers\Exceptions\PromptRefused;
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookAnswer;
@@ -54,7 +54,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal.jsonl'));
         $refusals = [];
-        $events = new class($refusals) implements DriverEvents
+        $events = new class($refusals) implements DriverListener
         {
             public RunningDriver|null $run = null;
 
@@ -93,7 +93,7 @@ final class TerminalDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal-resumed.jsonl'));
         $events = new RecordedEvents();
-        $start = new DriverStart(None::create(), 'gpt-6-luna', None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
+        $start = new DriverStartOptions(None::create(), 'gpt-6-luna', None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($program, $program->hookLog)->start($start, $events);
 
         $run->send('Reply with exactly the word: cherry');
@@ -117,9 +117,9 @@ final class TerminalDriverTest extends EngineTestCase
     /**
      * A start for a new conversation whose hook calls arrive under the test token.
      */
-    private function newStart(): DriverStart
+    private function newStart(): DriverStartOptions
     {
-        return new DriverStart(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        return new DriverStartOptions(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
     }
 
     /**
@@ -145,7 +145,7 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_codex_as_its_reasoning_effort(): void
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal-effort.jsonl'));
-        $start = new DriverStart(None::create(), 'gpt-6-luna', new Some('high'), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        $start = new DriverStartOptions(None::create(), 'gpt-6-luna', new Some('high'), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($program, $program->hookLog)->start($start, new RecordedEvents());
 
         $run->send('Reply with exactly the word: apple');

@@ -133,7 +133,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
             ->withMeta("Comment {$this->number}")
             ->withField(self::READER_RECORD, $this->record)
             ->withFieldWhenSet(self::READER_ANSWERS, $answered)
-            ->withPrimaryForm(CommentReplyForm::LABEL, $reply);
+            ->withPrimaryFormAction(CommentReplyForm::LABEL, $reply);
     }
 
     /**

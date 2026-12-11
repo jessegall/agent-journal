@@ -7,7 +7,7 @@ namespace App\Engine\Testing;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use PHPUnit\Framework\Assert;
 
@@ -18,7 +18,7 @@ use PHPUnit\Framework\Assert;
 final class RecordedProgram implements ProgramLauncher
 {
     /**
-     * @var list<ProgramStart>
+     * @var list<ProgramStartOptions>
      */
     public array $launches = [];
 
@@ -68,14 +68,14 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * Starts the next recorded program run, checking the arguments against the recording.
      */
-    public function launch(ProgramStart $start): ProgramConnection
+    public function launch(ProgramStartOptions $start): ProgramConnection
     {
         $entries = $this->nextLaunchOf($start);
 
         return new RecordedConnection($entries);
     }
 
-    public function launchTerminal(ProgramStart $start): TerminalConnection
+    public function launchTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $entries = $this->nextLaunchOf($start);
         $terminal = new RecordedTerminal($entries, $this->hookLog);
@@ -89,7 +89,7 @@ final class RecordedProgram implements ProgramLauncher
      *
      * @return list<array{direction: string, line: string}>
      */
-    private function nextLaunchOf(ProgramStart $start): array
+    private function nextLaunchOf(ProgramStartOptions $start): array
     {
         $this->launches[] = $start;
         $generation = array_shift($this->generations) ?? Assert::fail('The recording holds no more launches.');

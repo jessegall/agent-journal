@@ -6,17 +6,17 @@ namespace App\Drivers;
 
 use App\Drivers\Exceptions\HookTokenMissing;
 use App\Drivers\Exceptions\PromptRefused;
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use PhpOption\None;
 use PhpOption\Option;
@@ -39,7 +39,7 @@ abstract class InteractiveRun implements RunningDriver
      * How long the run waits for the program to paint before it looks at the hook calls again, and how long the
      * program must stay quiet before the run takes it to have taken a typed prompt in.
      */
-    private const float DRAIN_SECONDS = 0.5;
+    private const float QUIET_SECONDS = 0.5;
 
     /**
      * The most reads a run waits for a program to go quiet.
@@ -60,8 +60,8 @@ abstract class InteractiveRun implements RunningDriver
     public function __construct(
         private readonly ProgramLauncher $launcher,
         private readonly HookLog $hookLog,
-        protected readonly DriverStart $start,
-        private readonly DriverEvents $events,
+        protected readonly DriverStartOptions $start,
+        private readonly DriverListener $events,
     ) {
         $this->sessionId = $start->resumedSessionId;
         $this->terminal = None::create();
@@ -75,7 +75,7 @@ abstract class InteractiveRun implements RunningDriver
 
         $token = $this->start->hookToken()->getOrThrow(HookTokenMissing::in(static::class));
         $this->isBusy = true;
-        $terminal = $this->promptInto($prompt);
+        $terminal = $this->sendPrompt($prompt);
         $this->terminal = new Some($terminal);
         $this->readTurn($terminal, $token);
         $this->isBusy = false;
@@ -107,7 +107,7 @@ abstract class InteractiveRun implements RunningDriver
     /**
      * Types the prompt into the open terminal, or starts the program with it when none is open yet.
      */
-    private function promptInto(string $prompt): TerminalConnection
+    private function sendPrompt(string $prompt): TerminalConnection
     {
         if ($this->terminal->isDefined()) {
             return $this->typePrompt($this->terminal->get(), $prompt);
@@ -122,7 +122,7 @@ abstract class InteractiveRun implements RunningDriver
     private function launchWith(string $prompt): TerminalConnection
     {
         $arguments = $this->argumentsFor($prompt);
-        $program = new ProgramStart(
+        $program = new ProgramStartOptions(
             $this->program(),
             $arguments,
             $this->start->workingDirectory,
@@ -151,7 +151,7 @@ abstract class InteractiveRun implements RunningDriver
     private function waitUntilQuiet(TerminalConnection $terminal): void
     {
         for ($read = 0; $read < self::QUIET_READ_LIMIT; $read++) {
-            $screen = $terminal->readScreen(self::DRAIN_SECONDS);
+            $screen = $terminal->readScreen(self::QUIET_SECONDS);
 
             $isQuiet = $screen->isEmpty() || $screen->get() === '';
 
@@ -167,7 +167,7 @@ abstract class InteractiveRun implements RunningDriver
     private function readTurn(TerminalConnection $terminal, string $token): void
     {
         do {
-            $screen = $terminal->readScreen(self::DRAIN_SECONDS);
+            $screen = $terminal->readScreen(self::QUIET_SECONDS);
 
             foreach ($this->hookLog->callsAfter($token, $this->lastCallNumber) as $call) {
                 $this->lastCallNumber = $call->number;
@@ -202,14 +202,14 @@ abstract class InteractiveRun implements RunningDriver
     private function completeTurn(DriverRunHookCallResource $stop): void
     {
         if ($stop->closingWords()->isEmpty()) {
-            $this->deliver(DriverOutputType::TurnFailed, '');
+            $this->emitOutput(DriverOutputType::TurnFailed, '');
 
             return;
         }
 
         $words = $stop->closingWords()->get();
-        $this->deliver(DriverOutputType::Text, $words);
-        $this->deliver(DriverOutputType::TurnCompleted, $words);
+        $this->emitOutput(DriverOutputType::Text, $words);
+        $this->emitOutput(DriverOutputType::TurnCompleted, $words);
     }
 
     /**
@@ -218,7 +218,7 @@ abstract class InteractiveRun implements RunningDriver
     private function failTurn(): void
     {
         $this->closeTerminal();
-        $this->deliver(DriverOutputType::TurnFailed, '');
+        $this->emitOutput(DriverOutputType::TurnFailed, '');
     }
 
     /**
@@ -233,7 +233,7 @@ abstract class InteractiveRun implements RunningDriver
     /**
      * Passes one piece of the program's output on to the run's listener.
      */
-    private function deliver(DriverOutputType $type, string $text): void
+    private function emitOutput(DriverOutputType $type, string $text): void
     {
         $this->events->output(new DriverOutput($type, $text));
     }

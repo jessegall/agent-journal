@@ -18,7 +18,7 @@ final class AgentRequest extends RecordRequest
      */
     public function record(): Agent
     {
-        return $this->store(AgentsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(AgentsStore::class)->findOrFail($this->recordId());
     }
 
     /**

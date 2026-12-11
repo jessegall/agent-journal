@@ -53,7 +53,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $bundle = $this->app->make(TerminalBundle::class);
         $digest = $bundle->digest();
         $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
-        $journal = StandInServer::start($router, ['BUNDLE_FILE' => $bundle->archive(), 'REPORT_FILE' => "{$home}/report.json"]);
+        $journal = StandInServer::start($router, ['BUNDLE_FILE' => $bundle->archivePath(), 'REPORT_FILE' => "{$home}/report.json"]);
         $server = "{$project}/.journal/stand-in";
         File::ensureDirectoryExists($server);
         File::put("{$server}/origin", $journal->address()."\n");

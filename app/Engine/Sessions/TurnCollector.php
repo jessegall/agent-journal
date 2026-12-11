@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -14,7 +14,7 @@ use App\Engine\Drivers\HookCall;
 /**
  * Collects one turn of a program: how it ended and its final text.
  */
-final class TurnCollector implements DriverEvents
+final class TurnCollector implements DriverListener
 {
     public string $finalText = '';
 

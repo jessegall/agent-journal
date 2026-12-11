@@ -22,7 +22,7 @@ final readonly class Settings
     {
         $declaration = $this->declarations->find($key)->getOrThrow(SettingRefused::undeclared($key));
 
-        return $this->resourceOf($declaration)->value;
+        return $this->dataOf($declaration)->value;
     }
 
     /**
@@ -64,7 +64,7 @@ final readonly class Settings
      */
     public function all(): array
     {
-        $settings = array_map($this->resourceOf(...), $this->declarations->all());
+        $settings = array_map($this->dataOf(...), $this->declarations->all());
 
         return array_values($settings);
     }
@@ -72,7 +72,7 @@ final readonly class Settings
     /**
      * The setting with its stored value, or its default when none is stored.
      */
-    private function resourceOf(SettingDeclaration $declaration): SettingData
+    private function dataOf(SettingDeclaration $declaration): SettingData
     {
         $stored = SettingValue::query()->withKey($declaration->key)->first();
         $value = $stored === null ? $declaration->default : $stored->value;

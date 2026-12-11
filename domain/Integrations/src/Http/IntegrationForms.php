@@ -30,7 +30,7 @@ final readonly class IntegrationForms
     /**
      * The form that clones one of the account's repositories into a new project.
      */
-    public static function clone(IntegrationAccountResource $account): CreationFormData
+    public static function cloneForm(IntegrationAccountResource $account): CreationFormData
     {
         $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
         $fields = [new CreationFieldData('repository', 'Repository', CreationFieldType::Text, 'owner/name')];
@@ -41,7 +41,7 @@ final readonly class IntegrationForms
     /**
      * The form that disconnects the account and erases the journal's copy of its token.
      */
-    public static function disconnect(IntegrationAccountResource $account): CreationFormData
+    public static function disconnectForm(IntegrationAccountResource $account): CreationFormData
     {
         $url = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, [
             'after' => route('integrations.index', absolute: false),

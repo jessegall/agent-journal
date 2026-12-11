@@ -19,7 +19,7 @@ trait MatchesWords
      * @param  Builder<static>  $query
      */
     #[Scope]
-    protected function matching(Builder $query, string $words): void
+    protected function containingWords(Builder $query, string $words): void
     {
         $query->whereLike(static::WORDS_COLUMN, '%'.$words.'%');
     }

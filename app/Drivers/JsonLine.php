@@ -62,7 +62,7 @@ final readonly class JsonLine
     /**
      * The value at this path as indented JSON text; null as JSON when there is none.
      */
-    public function json(string ...$path): string
+    public function jsonText(string ...$path): string
     {
         $value = $this->at($path);
 
@@ -82,7 +82,7 @@ final readonly class JsonLine
      *
      * @return list<self>
      */
-    public function lines(string ...$path): array
+    public function entries(string ...$path): array
     {
         $value = $this->at($path);
 

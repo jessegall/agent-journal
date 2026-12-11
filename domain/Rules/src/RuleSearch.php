@@ -17,7 +17,7 @@ final readonly class RuleSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $ruleRecords = Rule::query()->matching($words)->limit($limit)->get();
+        $ruleRecords = Rule::query()->containingWords($words)->limit($limit)->get();
 
         return array_values($ruleRecords->map(self::hitOf(...))->all());
     }

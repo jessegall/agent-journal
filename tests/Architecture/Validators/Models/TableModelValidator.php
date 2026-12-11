@@ -202,7 +202,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
                 $models = [];
 
                 foreach ($this->valuesOf('model') as $class) {
-                    $isModel = Reflector::extendsType($class, Model::class);
+                    $isModel = Reflector::isStrictSubtype($class, Model::class);
                     $this->assertTrue($isModel, "{$class} is no model");
                     $models[new $class()->getTable()] = $class;
                 }

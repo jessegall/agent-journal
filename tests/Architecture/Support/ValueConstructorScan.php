@@ -114,7 +114,7 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
         }
 
         $class = ParsedFile::reflectionOf($className);
-        $parents = array_slice($class->lineage(), 1);
+        $parents = array_slice($class->classAndParents(), 1);
         $declarers = [...$parents, ...$class->interfaces()];
 
         return array_any($declarers, static fn (Reflector $declarer) => $declarer->hasMethod($name));

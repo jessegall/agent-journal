@@ -8,8 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Events\UploadAttached;
 use Domain\Inboxes\Events\UploadCreated;
-use Domain\Inboxes\Events\UploadGiven;
 use Domain\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -98,11 +98,11 @@ final class Upload extends ChildModel
     /**
      * Attaches the upload to the message it was stored for; only Message::create calls it.
      */
-    public function giveTo(Message $message): void
+    public function attachTo(Message $message): void
     {
         $this->message_id = new Some($message->id);
         $this->save();
-        $this->raise(new UploadGiven($this->inbox_id, $this->id, $message->id));
+        $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
     }
 
     // ----------[ Getters ]----------

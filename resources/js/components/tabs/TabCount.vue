@@ -8,8 +8,12 @@ withDefaults(defineProps<{ count: number; hideZero?: boolean; alert?: boolean }>
 <template>
     <template v-if="count > 0 || !hideZero">
         <span
-            class="inline-grid min-h-4 min-w-4 place-items-center rounded-full px-1 text-badge tabular-nums"
-            :class="alert ? 'bg-danger font-semibold text-on-danger' : 'bg-hover'"
+            class="inline-grid place-items-center rounded-full tabular-nums"
+            :class="
+                alert
+                    ? 'min-h-3.5 min-w-3.5 bg-danger px-[3px] text-[10px] leading-none font-semibold text-on-danger'
+                    : 'min-h-4 min-w-4 bg-hover px-1 text-badge'
+            "
             :data-tab-count="alert ? 'alert' : 'quiet'"
             >{{ count }}</span
         >

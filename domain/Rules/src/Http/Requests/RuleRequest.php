@@ -18,7 +18,7 @@ final class RuleRequest extends RecordRequest
      */
     public function record(): Rule
     {
-        return $this->store(RulesStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(RulesStore::class)->findOrFail($this->recordId());
     }
 
     /**

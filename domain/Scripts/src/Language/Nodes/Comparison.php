@@ -9,7 +9,7 @@ namespace Domain\Scripts\Language\Nodes;
  */
 final readonly class Comparison implements Condition
 {
-    public function __construct(public Operand $left, public bool $isEqual, public Operand $right) {}
+    public function __construct(public Operand $left, public bool $expectsEqual, public Operand $right) {}
 
     /**
      * Whether the two operands are equal or unequal, as written.
@@ -18,7 +18,7 @@ final readonly class Comparison implements Condition
     {
         $isSame = $this->left->valueIn($objects) === $this->right->valueIn($objects);
 
-        return $this->isEqual === $isSame;
+        return $this->expectsEqual === $isSame;
     }
 
     public function operands(): array

@@ -57,7 +57,7 @@ final class WalkResult
     /**
      * Takes what one receiver yielded.
      */
-    public function take(StateReceiver $receiver, mixed $yielded): void
+    public function add(StateReceiver $receiver, mixed $yielded): void
     {
         match (true) {
             $yielded instanceof StateAnswer => $this->decideFrame($yielded),
@@ -71,7 +71,7 @@ final class WalkResult
     /**
      * Ends a frame: whether its receivers allowed or refused, which ends the walk.
      */
-    public function endFrame(): bool
+    public function finishFrame(): bool
     {
         $this->reachedFrames++;
         $hasDecided = $this->frameDecision !== HookDecision::Neutral;

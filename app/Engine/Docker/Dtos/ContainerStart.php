@@ -46,7 +46,7 @@ final class ContainerStart extends Dto
      * The same start, its labels carrying the digest of what it asks for, so a later look at the container shows
      * whether it is still that.
      */
-    public function described(): self
+    public function withDigestLabel(): self
     {
         $labels = [
             ...$this->labels,

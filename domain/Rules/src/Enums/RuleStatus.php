@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Enums;
 
-use App\Engine\Domains\Concerns\EndsOnce;
+use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Enums\StateTone;
 
 /**
@@ -12,7 +12,7 @@ use App\Http\Enums\StateTone;
  */
 enum RuleStatus: string
 {
-    use EndsOnce;
+    use StaysEnded;
 
     case Proposed = 'proposed';
     case Active = 'active';

@@ -27,11 +27,11 @@ use Domain\Memory\Models\Memory;
 #[StateType('memory.root')]
 final class MemoryRootState extends ActorState
 {
-    public const string INJECTED_LIMIT = 'memory.injected_limit';
+    public const string SESSION_START_MEMORY_LIMIT = 'memory.injected_limit';
 
-    public const string WORK_BEFORE_REQUIRED = 'memory.work_before_required';
+    public const string TOOL_USES_BEFORE_MEMORY_REQUIRED = 'memory.work_before_required';
 
-    public const string REVIEW_MARKS = 'memory.review_marks';
+    public const string WEIGH_AT_CONTEXT_PERCENTS = 'memory.review_marks';
 
     private const string HOLD_UNTIL_KEPT = 'Make a memory of what you must still know, or weigh the ones you have, before you stop.';
 
@@ -45,17 +45,17 @@ final class MemoryRootState extends ActorState
     /**
      * Whether the agent was held at a stop since it last made or weighed a memory.
      */
-    public bool $wasHeld = false;
+    public bool $wasStopRefused = false;
 
     /**
      * The highest context mark the agent passed since its context was last compacted.
      */
-    public int $markPassed = 0;
+    public int $highestPercentPassed = 0;
 
     /**
      * Whether the agent must weigh every memory it holds, since it passed a context mark.
      */
-    public bool $isReviewDue = false;
+    public bool $isWeighingDue = false;
 
     public function __construct(private readonly MemoryStore $memories, private readonly Settings $settings) {}
 
@@ -71,15 +71,15 @@ final class MemoryRootState extends ActorState
         $isAfterCompaction = $call->isAfterCompaction();
 
         if ($isAfterCompaction) {
-            $this->markPassed = 0;
-            $this->isReviewDue = false;
+            $this->highestPercentPassed = 0;
+            $this->isWeighingDue = false;
 
             yield new FadeMemoriesCommand($this->actorId);
         }
 
-        $limit = $this->settings->numberOf(self::INJECTED_LIMIT);
+        $limit = $this->settings->numberOf(self::SESSION_START_MEMORY_LIMIT);
 
-        foreach ($this->memories->heaviestOf(new KeyedActor($this->actorId), $limit) as $memory) {
+        foreach ($this->memories->heaviestMemoriesOf(new KeyedActor($this->actorId), $limit) as $memory) {
             if ($this->isShown($isAfterCompaction, $memory)) {
                 yield new ContextLine($this->lineOf($memory));
             }
@@ -115,14 +115,14 @@ final class MemoryRootState extends ActorState
      */
     public function onStopRequested(HookCall $call): iterable
     {
-        if ($this->isReviewToAsk($call)) {
+        if ($this->mustDemandWeighing($call)) {
             yield StateAnswer::deny(self::HOLD_UNTIL_WEIGHED);
 
             return;
         }
 
-        if ($this->mustBeHeld()) {
-            $this->wasHeld = true;
+        if ($this->mustRefuseStop()) {
+            $this->wasStopRefused = true;
 
             yield StateAnswer::deny(self::HOLD_UNTIL_KEPT);
         }
@@ -150,7 +150,7 @@ final class MemoryRootState extends ActorState
         $isEveryMemory = count($event->memoryIds) >= $this->memories->activeCountOf($event->actorId);
 
         if ($this->isFullWeighing($event, $isEveryMemory)) {
-            $this->isReviewDue = false;
+            $this->isWeighingDue = false;
         }
 
         return $this->startCountAgainFor($event->actorId);
@@ -161,11 +161,11 @@ final class MemoryRootState extends ActorState
     /**
      * Whether the stop is the first one after enough work with no memory made or weighed.
      */
-    private function mustBeHeld(): bool
+    private function mustRefuseStop(): bool
     {
-        $required = $this->settings->numberOf(self::WORK_BEFORE_REQUIRED);
+        $required = $this->settings->numberOf(self::TOOL_USES_BEFORE_MEMORY_REQUIRED);
 
-        return ! $this->wasHeld && $this->toolUses >= $required;
+        return ! $this->wasStopRefused && $this->toolUses >= $required;
     }
 
     /**
@@ -177,7 +177,7 @@ final class MemoryRootState extends ActorState
     {
         if ($this->isOwnActor($actorId)) {
             $this->toolUses = 0;
-            $this->wasHeld = false;
+            $this->wasStopRefused = false;
         }
 
         return [];
@@ -194,8 +194,8 @@ final class MemoryRootState extends ActorState
             $mark = $this->markReachedAt($percent);
 
             if ($this->isNewMark($mark)) {
-                $this->markPassed = $mark;
-                $this->isReviewDue = true;
+                $this->highestPercentPassed = $mark;
+                $this->isWeighingDue = true;
 
                 yield new ContextLine("Your context is {$percent}% full. Weigh every memory you hold now with "
                     .'memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.');
@@ -208,7 +208,7 @@ final class MemoryRootState extends ActorState
      */
     private function markReachedAt(int $percent): int
     {
-        $setting = $this->settings->textOf(self::REVIEW_MARKS);
+        $setting = $this->settings->textOf(self::WEIGH_AT_CONTEXT_PERCENTS);
         $reached = 0;
 
         foreach (explode(',', $setting) as $mark) {
@@ -241,9 +241,9 @@ final class MemoryRootState extends ActorState
     /**
      * Whether a review is due and the stop was not refused already.
      */
-    private function isReviewToAsk(HookCall $call): bool
+    private function mustDemandWeighing(HookCall $call): bool
     {
-        return $this->isReviewDue && ! $call->isAfterRefusedStop();
+        return $this->isWeighingDue && ! $call->isAfterRefusedStop();
     }
 
     /**
@@ -267,7 +267,7 @@ final class MemoryRootState extends ActorState
      */
     private function isNewMark(int $mark): bool
     {
-        return $mark > $this->markPassed && $this->memories->activeCountOf($this->actorId) > 0;
+        return $mark > $this->highestPercentPassed && $this->memories->activeCountOf($this->actorId) > 0;
     }
 
     /**

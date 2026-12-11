@@ -155,7 +155,7 @@ final class ChatMark extends RootModel
      * @param  list<string>  $inboxIds
      */
     #[Scope]
-    protected function newestOfInboxes(Builder $query, array $inboxIds): void
+    protected function newestPerInbox(Builder $query, array $inboxIds): void
     {
         $query->whereIn('inbox_id', $inboxIds)->whereNotExists(
             static fn (QueryBuilder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'),
@@ -168,7 +168,7 @@ final class ChatMark extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function inInbox(Builder $query, string $inboxId): void
+    protected function inInboxOldestFirst(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId)->orderBy('created_at')->orderBy('id');
     }

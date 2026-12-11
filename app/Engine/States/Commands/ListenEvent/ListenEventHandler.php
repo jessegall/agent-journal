@@ -8,11 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
-use App\Engine\States\StackHandler;
+use App\Engine\States\StateStackHandler;
 use Generator;
 
 #[Handles(ListenEventCommand::class)]
-final readonly class ListenEventHandler extends StackHandler
+final readonly class ListenEventHandler extends StateStackHandler
 {
     /**
      * Sends the event to the actor's states.

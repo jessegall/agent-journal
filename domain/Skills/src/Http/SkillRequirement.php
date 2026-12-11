@@ -13,7 +13,7 @@ use Domain\Skills\Resources\SkillResource;
 /**
  * Whether a skill is required of every agent, as its reader shows it, and the action that turns it the other way.
  */
-enum SkillRequiredToggle
+enum SkillRequirement
 {
     case Required;
     case Optional;

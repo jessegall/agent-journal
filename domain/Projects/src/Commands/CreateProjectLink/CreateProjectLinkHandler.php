@@ -16,7 +16,7 @@ final readonly class CreateProjectLinkHandler extends CommandHandler
      */
     public function handle(Project $project): Project
     {
-        $project->createLink();
+        $project->issueLinkCode();
 
         return $project;
     }

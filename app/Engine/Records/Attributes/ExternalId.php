@@ -17,7 +17,7 @@ final class ExternalId extends CustomValidationAttribute
 {
     private const int LENGTH_LIMIT = 255;
 
-    public function __construct(public readonly string $source) {}
+    public function __construct(public readonly string $madeBy) {}
 
     /**
      * The rules that check the id is text of the allowed length.

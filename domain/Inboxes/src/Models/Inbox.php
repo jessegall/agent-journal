@@ -145,9 +145,9 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 
         return RecordReaderData::titled($this->label)
             ->withMeta(self::READER_META)
-            ->withPrimaryForm(InboxForms::WRITE, InboxForms::write($inbox))
-            ->withSecondaryForm(InboxForms::RENAME, InboxForms::rename($inbox))
-            ->withSecondaryForm(InboxForms::DELETE, InboxForms::delete($inbox));
+            ->withPrimaryFormAction(InboxForms::WRITE, InboxForms::writeForm($inbox))
+            ->withSecondaryFormAction(InboxForms::RENAME, InboxForms::renameForm($inbox))
+            ->withSecondaryFormAction(InboxForms::DELETE, InboxForms::deleteForm($inbox));
     }
 
     /**
@@ -178,7 +178,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return Collection<int, Message>
      */
-    public function newestMessages(): Collection
+    public function messagesNewestFirst(): Collection
     {
         return $this->messages()->newestFirst()->get();
     }

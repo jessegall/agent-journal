@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use Domain\Scripts\Language\Nodes\Handler;
+use Domain\Scripts\Language\Nodes\ScriptHandler;
 
 /**
  * A script read into its handlers.
@@ -12,14 +12,14 @@ use Domain\Scripts\Language\Nodes\Handler;
 final readonly class ParsedScript
 {
     /**
-     * @param  list<Handler>  $handlers
+     * @param  list<ScriptHandler>  $handlers
      */
     public function __construct(public array $handlers) {}
 
     /**
      * The handlers of one trigger, in the order they were written.
      *
-     * @return list<Handler>
+     * @return list<ScriptHandler>
      */
     public function handlersOf(string $trigger): array
     {
@@ -37,7 +37,7 @@ final readonly class ParsedScript
     /**
      * Whether the handler answers the trigger.
      */
-    private function isForTrigger(Handler $handler, string $trigger): bool
+    private function isForTrigger(ScriptHandler $handler, string $trigger): bool
     {
         return $handler->trigger === $trigger;
     }

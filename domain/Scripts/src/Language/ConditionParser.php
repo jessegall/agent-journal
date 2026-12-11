@@ -9,13 +9,13 @@ use Domain\Scripts\Language\Nodes\AllOf;
 use Domain\Scripts\Language\Nodes\AnyOf;
 use Domain\Scripts\Language\Nodes\Comparison;
 use Domain\Scripts\Language\Nodes\Condition;
-use Domain\Scripts\Language\Nodes\Not;
+use Domain\Scripts\Language\Nodes\Negation;
 use Domain\Scripts\Language\Nodes\Operand;
-use Domain\Scripts\Language\Nodes\Truthy;
+use Domain\Scripts\Language\Nodes\TruthyCheck;
 
 /**
- * Parses a condition: comparisons with == and !=, an operand alone, joined with AND and OR, negated with NOT and
- * grouped with parentheses. AND binds before OR, and NOT before both.
+ * Parses a condition: comparisons with == and !=, an operand alone, joined with AND and OR, negated with Negation and
+ * grouped with parentheses. AND binds before OR, and Negation before both.
  */
 final class ConditionParser
 {
@@ -80,11 +80,11 @@ final class ConditionParser
      */
     private function allOf(): Condition
     {
-        $conditions = [$this->unary()];
+        $conditions = [$this->term()];
 
         while ($this->current() === 'AND') {
             $this->position++;
-            $conditions[] = $this->unary();
+            $conditions[] = $this->term();
         }
 
         if ($this->isSingle($conditions)) {
@@ -97,12 +97,12 @@ final class ConditionParser
     /**
      * Parses a negation, a condition in parentheses or a comparison.
      */
-    private function unary(): Condition
+    private function term(): Condition
     {
         if ($this->current() === 'NOT') {
             $this->position++;
 
-            return new Not($this->unary());
+            return new Negation($this->term());
         }
 
         if ($this->current() === '(') {
@@ -125,7 +125,7 @@ final class ConditionParser
         $operator = $this->current();
 
         if ($this->isNotComparison($operator)) {
-            return new Truthy($left);
+            return new TruthyCheck($left);
         }
 
         $this->position++;

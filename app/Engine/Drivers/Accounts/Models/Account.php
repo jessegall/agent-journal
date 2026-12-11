@@ -76,7 +76,7 @@ final class Account extends RootModel
     /**
      * Refused when the account's login is not of the program's provider.
      */
-    public function assertFor(AccountProvider $provider): void
+    public function assertProvider(AccountProvider $provider): void
     {
         if ($this->isOtherProvider($provider)) {
             throw AccountRefused::providerMismatch($this->id, $provider->value);

@@ -7,7 +7,7 @@ namespace Domain\Inboxes\Events;
 /**
  * An upload was attached to the message it was stored for.
  */
-final readonly class UploadGiven implements MessageEvent
+final readonly class UploadAttached implements MessageEvent
 {
     public function __construct(
         public string $inboxId,

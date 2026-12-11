@@ -29,7 +29,7 @@ final class TerminalRun extends InteractiveRun
         $options = [
             '--model',
             $this->start->model,
-            ...Hooks::effortOptions($this->start),
+            ...Hooks::effortArguments($this->start),
             ...self::OPTIONS,
         ];
 

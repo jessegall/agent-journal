@@ -84,7 +84,7 @@ final readonly class SkillsDomain implements Domain
     {
         return [
             new SettingDeclaration(
-                SkillsRootState::TOOL_USES_BEFORE_LOADING,
+                SkillsRootState::TOOL_USES_BEFORE_READING,
                 'Tool uses an agent may make before it reads a skill it must read',
                 SettingType::Number,
                 3,

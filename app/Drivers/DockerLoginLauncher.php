@@ -7,9 +7,9 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Drivers\Accounts\AccountLogins;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\LoginFiles;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
@@ -39,7 +39,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         private DockerService $docker,
         private AgentImages $images,
         private Filesystem $files,
-        private AccountLogins $logins,
+        private LoginFiles $logins,
         #[Config('journal.accounts.root')]
         private string $root,
     ) {}
@@ -65,7 +65,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function answer(string $loginId, #[\SensitiveParameter] string $code): void
     {
-        $folder = $this->ownFolder($this->replyFolderOf($loginId));
+        $folder = $this->makeSharedFolder($this->replyFolderOf($loginId));
         $path = $folder.'/'.self::REPLY_NAME;
 
         $this->files->put($path, trim($code));
@@ -92,9 +92,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      */
     private function containerStartOf(string $loginId, AccountProvider $provider, string $image): ContainerStart
     {
-        $configFolder = $this->ownFolder($this->configFolderOf($loginId));
-        $replyFolder = $this->ownFolder($this->replyFolderOf($loginId));
-        $replyTarget = dirname(AccountProvider::LOGIN_REPLY_FILE);
+        $configFolder = $this->makeSharedFolder($this->configFolderOf($loginId));
+        $replyFolder = $this->makeSharedFolder($this->replyFolderOf($loginId));
+        $replyTarget = dirname(AccountProvider::LOGIN_CODE_FILE);
         $name = self::CONTAINER_PREFIX.strtolower($loginId);
         $command = $provider->loginCommand();
         $configMount = new Mount($configFolder, $provider->loginFolder(), false);
@@ -114,7 +114,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     /**
      * Makes the folder, open to the image's own user, and gives its path.
      */
-    private function ownFolder(string $folder): string
+    private function makeSharedFolder(string $folder): string
     {
         $this->files->ensureDirectoryExists($folder);
         $this->files->chmod($folder, self::SHARED_FOLDER_MODE);

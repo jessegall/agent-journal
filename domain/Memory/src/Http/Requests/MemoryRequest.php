@@ -18,7 +18,7 @@ final class MemoryRequest extends RecordRequest
      */
     public function record(): Memory
     {
-        return $this->store(MemoryStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(MemoryStore::class)->findOrFail($this->recordId());
     }
 
     /**

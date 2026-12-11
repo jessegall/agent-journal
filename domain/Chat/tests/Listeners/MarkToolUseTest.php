@@ -7,12 +7,12 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Listeners\MarkHookCall;
+use Domain\Chat\Listeners\MarkToolUse;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\None;
 
-#[Tests(MarkHookCall::class)]
-final class MarkHookCallTest extends EngineTestCase
+#[Tests(MarkToolUse::class)]
+final class MarkToolUseTest extends EngineTestCase
 {
     public function test_a_tool_call_of_an_inbox_run_draws_a_using_mark(): void
     {

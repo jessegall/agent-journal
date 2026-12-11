@@ -39,7 +39,7 @@ final class ExecRun extends OneShotRun
             '--json',
             '--model',
             $this->start->model,
-            ...Hooks::effortOptions($this->start),
+            ...Hooks::effortArguments($this->start),
             ...self::OPTIONS,
         ];
 

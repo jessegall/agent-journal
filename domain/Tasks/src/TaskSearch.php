@@ -17,7 +17,7 @@ final readonly class TaskSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $taskRecords = Task::query()->matching($words)->limit($limit)->get();
+        $taskRecords = Task::query()->containingWords($words)->limit($limit)->get();
 
         return array_values($taskRecords->map(self::hitOf(...))->all());
     }

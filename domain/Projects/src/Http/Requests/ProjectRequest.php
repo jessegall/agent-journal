@@ -18,7 +18,7 @@ final class ProjectRequest extends RecordRequest
      */
     public function record(): Project
     {
-        return $this->store(ProjectsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(ProjectsStore::class)->findOrFail($this->recordId());
     }
 
     /**

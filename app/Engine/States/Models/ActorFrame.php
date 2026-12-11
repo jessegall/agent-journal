@@ -38,7 +38,7 @@ final class ActorFrame extends RootModel
      *
      * @param  array<string, mixed>  $data
      */
-    public function store(array $data): void
+    public function saveData(array $data): void
     {
         $this->data = $data;
         $this->save();
@@ -89,7 +89,7 @@ final class ActorFrame extends RootModel
      *
      * @param  array<string, mixed>  $data
      */
-    public static function putUnder(Actor $actor, string $type, array $data): self
+    public static function pushUnder(Actor $actor, string $type, array $data): self
     {
         $bottom = self::query()->ofActor($actor->getKey())->min('depth');
 
@@ -112,7 +112,7 @@ final class ActorFrame extends RootModel
      * @param  list<string>  $types
      * @return list<string>
      */
-    public static function actorsHolding(array $types): array
+    public static function actorIdsHolding(array $types): array
     {
         return array_values(self::query()->ofTypes($types)->distinct()->pluck('actor_id')->all());
     }

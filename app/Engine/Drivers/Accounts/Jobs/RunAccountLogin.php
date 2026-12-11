@@ -18,7 +18,7 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     /**
      * How long the login may wait for the user.
      */
-    private const int MOST_SECONDS = 900;
+    private const int LOGIN_TIME_LIMIT_SECONDS = 900;
 
     /**
      * A login starts once: a second try would start a second program.
@@ -34,7 +34,7 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     {
         $login = AccountLogin::query()->findOrFail($this->loginId);
         $containerId = $launcher->start($login->id, $login->provider);
-        $deadline = now()->addSeconds(self::MOST_SECONDS)->getTimestamp();
+        $deadline = now()->addSeconds(self::LOGIN_TIME_LIMIT_SECONDS)->getTimestamp();
 
         $queue->push(new WatchAccountLogin($login->id, $containerId, $deadline));
     }

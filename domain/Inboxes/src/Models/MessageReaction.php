@@ -74,7 +74,7 @@ final class MessageReaction extends ChildModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function givenBy(Builder $query, Actor $actor, Reaction $reaction): void
+    protected function ofActorAndReaction(Builder $query, Actor $actor, Reaction $reaction): void
     {
         $query->where('actor_id', $actor->getKey())->where('reaction', $reaction->value);
     }

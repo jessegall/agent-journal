@@ -117,7 +117,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayMoveTo($data->status);
+            $this->assertMayChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -156,8 +156,8 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
             ->withSubtitle($this->abstract)
             ->withState($this->status->label(), $this->status->tone())
             ->withMarkdownBody($this->body)
-            ->withField(self::READER_REVISION, $this->revisionNumber())
-            ->withSection(self::READER_HISTORY, $this->historyLines());
+            ->withField(self::READER_REVISION, $this->latestRevisionNumber())
+            ->withSection(self::READER_HISTORY, $this->revisionLines());
         $actions = DocumentAction::offeredFor($this->status);
 
         return array_reduce($actions, $this->withAction(...), $reader);
@@ -180,9 +180,9 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Refuses a change of status when the document has ended.
      */
-    private function assertMayMoveTo(DocumentStatus $status): void
+    private function assertMayChangeTo(DocumentStatus $status): void
     {
-        $this->status->assertMayMoveTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
+        $this->status->assertMayChangeTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -221,7 +221,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     /**
      * The number of the document's newest revision, as the reader shows it.
      */
-    private function revisionNumber(): string
+    private function latestRevisionNumber(): string
     {
         $newest = (int) $this->revisions()->max('number');
 
@@ -233,7 +233,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      *
      * @return list<ReaderLineData>
      */
-    private function historyLines(): array
+    private function revisionLines(): array
     {
         $revisions = $this->revisions()->newestNumberFirst()->get();
 

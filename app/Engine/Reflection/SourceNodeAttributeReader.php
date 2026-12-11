@@ -13,7 +13,7 @@ use WeakMap;
  * it) carries an attribute, asked through the node's own API once per node and attribute. The answers are stored by
  * node and never join the class-name catalogue.
  */
-final class SourceNodeAttributeValidator
+final class SourceNodeAttributeReader
 {
     /**
      * Each node's answers by the attribute class asked for.
@@ -32,7 +32,7 @@ final class SourceNodeAttributeValidator
      *
      * @param  class-string  $attribute
      */
-    public function carries(PhpClassNode|PhpPropertyNode $node, string $attribute): bool
+    public function hasAttribute(PhpClassNode|PhpPropertyNode $node, string $attribute): bool
     {
         $replies = isset($this->replies[$node]) ? $this->replies[$node] : [];
 

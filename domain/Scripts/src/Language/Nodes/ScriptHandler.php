@@ -7,7 +7,7 @@ namespace Domain\Scripts\Language\Nodes;
 /**
  * ON a trigger, and the statements it runs: the trigger is a hook moment's name or an event's class.
  */
-final readonly class Handler
+final readonly class ScriptHandler
 {
     /**
      * @param  list<Statement>  $statements

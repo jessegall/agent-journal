@@ -25,7 +25,7 @@ trait LinksFolders
         $projects->createLink($actor, $created->id);
         $project = Project::query()->findOrFail($created->id);
         $code = $projects->linkOf($project)->get()->oneTimeCode()->get();
-        $projects->updateLink($actor, $project->id, new UpdateProjectLinkData($code, '/Users/someone/journal'));
+        $projects->linkFolder($actor, $project->id, new UpdateProjectLinkData($code, '/Users/someone/journal'));
 
         return $projects->linkOf($project)->get()->key()->get();
     }

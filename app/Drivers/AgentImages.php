@@ -14,7 +14,7 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class AgentImages
 {
-    private const string DRIVER_MARKER = '# driver';
+    private const string PROVIDER_STEPS_MARKER = '# driver';
 
     private const string IMAGE_PREFIX = 'journal-agent-';
 
@@ -47,7 +47,7 @@ final readonly class AgentImages
             ...$baseFiles,
             ...$ownFiles,
         ];
-        $contents['Dockerfile'] = $this->recipeOf($base, $own);
+        $contents['Dockerfile'] = $this->dockerfileFor($base, $own);
 
         return $contents;
     }
@@ -85,11 +85,11 @@ final readonly class AgentImages
     /**
      * Gives the shared Dockerfile with the provider's own steps put in.
      */
-    private function recipeOf(string $base, string $own): string
+    private function dockerfileFor(string $base, string $own): string
     {
         $steps = trim($this->files->get("{$own}/Dockerfile"));
 
-        return str_replace(self::DRIVER_MARKER, $steps, $this->files->get("{$base}/Dockerfile"));
+        return str_replace(self::PROVIDER_STEPS_MARKER, $steps, $this->files->get("{$base}/Dockerfile"));
     }
 
     /**

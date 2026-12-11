@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLinesRun;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use PhpOption\Some;
 
@@ -18,7 +18,7 @@ final class AppServerRun extends JsonLinesRun
     /**
      * Introduces the journal, then opens a new thread or resumes the start's one.
      */
-    public function initialize(DriverStart $start): void
+    public function initialize(DriverStartOptions $start): void
     {
         $this->writeJson(AppServerRequest::initialize());
         $this->answerTo(AppServerRequest::INITIALIZE_ID);
@@ -40,7 +40,7 @@ final class AppServerRun extends JsonLinesRun
      *
      * @return array<string, mixed>
      */
-    private function threadRequestOf(DriverStart $start): array
+    private function threadRequestOf(DriverStartOptions $start): array
     {
         $resumed = $start->resumedSessionId->map(AppServerRequest::resumeThread(...));
 

@@ -50,9 +50,9 @@ final class ModelFieldRule
             return false;
         }
 
-        $isValue = $rawJson || Reflector::extendsType($value, BaseData::class);
+        $isValue = $rawJson || Reflector::isStrictSubtype($value, BaseData::class);
 
-        if (! $isValue || ! Reflector::extendsType($model, DomainModel::class)) {
+        if (! $isValue || ! Reflector::isStrictSubtype($model, DomainModel::class)) {
             return false;
         }
 

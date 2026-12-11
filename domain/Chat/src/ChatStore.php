@@ -107,8 +107,8 @@ final readonly class ChatStore
     {
         $inbox = $this->inboxes->findOrFail($inboxId);
         $messageModels = $this->inboxes->messagesOf($inbox);
-        $markModels = ChatMark::query()->inInbox($inboxId)->get();
-        $authors = $this->authorsSeenBy($viewer, $inbox, $messageModels, $markModels);
+        $markModels = ChatMark::query()->inInboxOldestFirst($inboxId)->get();
+        $authors = $this->entryFactoryFor($viewer, $inbox, $messageModels, $markModels);
 
         return self::entriesInOrder($authors, $messageModels, $markModels);
     }
@@ -123,8 +123,8 @@ final readonly class ChatStore
         $agents = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
         $agent = self::agentOf($inbox, $agents)->map($this->chatAgentOf(...));
         $isWorking = $this->isAgentWorkingIn($inboxId);
-        $doing = $this->doingOf($inboxId, $isWorking);
-        $stop = $this->stopOf($inboxId, $isWorking);
+        $doing = $this->currentActivityOf($inboxId, $isWorking);
+        $stop = $this->stopButtonOf($inboxId, $isWorking);
 
         return new ChatAgentBarData(
             $doing,
@@ -145,7 +145,7 @@ final readonly class ChatStore
     public function activityOf(string $inboxId): array
     {
         $runs = $this->runsOf($inboxId);
-        $linesOfRuns = $runs->map(self::activityOfRun(...))->all();
+        $linesOfRuns = $runs->map(self::activitiesOfRun(...))->all();
         $lines = array_merge(...$linesOfRuns);
 
         return array_slice($lines, 0, self::ACTIVITY_LIMIT);
@@ -206,7 +206,7 @@ final readonly class ChatStore
      *
      * @return Option<string>
      */
-    public static function chatOfSubject(string $subject): Option
+    public static function chatIdOfSubject(string $subject): Option
     {
         if (! str_starts_with($subject, self::INBOX_SUBJECT_PREFIX)) {
             return None::create();
@@ -231,11 +231,11 @@ final readonly class ChatStore
 
         $subject = Option::fromValue($run)->map(self::subjectOfRun(...));
 
-        return $subject->flatMap(self::chatOfSubject(...));
+        return $subject->flatMap(self::chatIdOfSubject(...));
     }
 
     /**
-     * The chats the actor is in, the newest first, as the chat page's tabs.
+     * The chats the actor is in, as the chat page's tabs: the newest few, oldest first, so a new chat is the last tab.
      *
      * @return list<ChatTabData>
      */
@@ -246,14 +246,16 @@ final readonly class ChatStore
          * @var list<string> $inboxIds
          */
         $inboxIds = $inboxes->modelKeys();
-        $newestMarks = ChatMark::query()->newestOfInboxes($inboxIds)->get()->keyBy('inbox_id')->all();
+        $newestMarks = ChatMark::query()->newestPerInbox($inboxIds)->get()->keyBy('inbox_id')->all();
         /**
          * @var list<string> $memberIds
          */
         $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
         $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
 
-        return $this->tabsOfInboxes($inboxes->all(), $newestMarks, $agentsByActorId);
+        $oldestFirst = array_reverse($inboxes->all());
+
+        return $this->tabsOfInboxes($oldestFirst, $newestMarks, $agentsByActorId);
     }
 
     // ----------[ Writes ]----------
@@ -345,7 +347,7 @@ final readonly class ChatStore
     /**
      * Records the actor as a reader of every message of the chat it has not read.
      */
-    public function readChat(Actor $actor, string $inboxId): void
+    public function markChatRead(Actor $actor, string $inboxId): void
     {
         foreach ($this->inboxes->unreadMessageIdsOf($inboxId, $actor) as $messageId) {
             $this->inboxes->readMessage($actor, $inboxId, $messageId);
@@ -378,7 +380,7 @@ final readonly class ChatStore
      * @return list<ChatEntryData>
      */
     private static function entriesInOrder(
-        ChatAuthors $authors,
+        ChatEntryFactory $authors,
         Collection $messageModels,
         Collection $markModels,
     ): array {
@@ -399,7 +401,7 @@ final readonly class ChatStore
      *
      * @return list<string>
      */
-    private function unreadByAnyOtherOf(string $inboxId, Actor $viewer): array
+    private function messageIdsUnreadByOthers(string $inboxId, Actor $viewer): array
     {
         $memberIds = $this->inboxes->memberIdsOf($inboxId);
         $otherIds = array_diff($memberIds, [$viewer->getKey()]);
@@ -419,12 +421,12 @@ final readonly class ChatStore
      * @param  Collection<int, Message>  $messages
      * @param  Collection<int, ChatMark>  $marks
      */
-    private function authorsSeenBy(
+    private function entryFactoryFor(
         Actor $viewer,
         Inbox $inbox,
         Collection $messages,
         Collection $marks,
-    ): ChatAuthors {
+    ): ChatEntryFactory {
         $messageActorIds = $messages->pluck('actor_id')->all();
         $markActorIds = $marks->pluck('actor_id')->all();
         $allActorIds = [
@@ -435,14 +437,14 @@ final readonly class ChatStore
         $actorIds = array_values($uniqueActorIds);
         $authors = $this->authorsOf($actorIds);
         $messagesById = $messages->keyBy('id')->all();
-        $unreadIds = $this->unreadByAnyOtherOf($inbox->id, $viewer);
+        $unreadIds = $this->messageIdsUnreadByOthers($inbox->id, $viewer);
         $uploadsByMessage = $this->inboxes->uploadsByMessageOf($inbox);
         $questionsById = $this->questionsOfMarks($marks);
         $reactionsByMessage = $this->inboxes->reactionsByMessageOf($inbox);
 
         $viewerId = $viewer->getKey();
 
-        return new ChatAuthors(
+        return new ChatEntryFactory(
             $authors,
             $viewerId,
             $messagesById,
@@ -467,7 +469,7 @@ final readonly class ChatStore
 
         foreach ($inboxes as $inbox) {
             $agent = self::agentOf($inbox, $agentsByActorId);
-            $mark = $agent->map($this->markOfAgent(...));
+            $mark = $agent->map($this->driverMarkOf(...));
             $newestMark = Option::fromArraysValue($newestMarks, $inbox->id);
             $isWorking = $newestMark->map(self::isWorkingMark(...))->getOrElse(false);
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
@@ -491,7 +493,7 @@ final readonly class ChatStore
         }
 
         foreach ($this->agents->forActorIds($actorIds) as $agent) {
-            $authors[$agent->actor_id] = ChatAuthorData::ofAgent($agent->name, $this->markOfAgent($agent));
+            $authors[$agent->actor_id] = ChatAuthorData::ofAgent($agent->name, $this->driverMarkOf($agent));
         }
 
         return $authors;
@@ -500,7 +502,7 @@ final readonly class ChatStore
     /**
      * How the agent's driver is shown.
      */
-    private function markOfAgent(Agent $agent): DriverMarkData
+    private function driverMarkOf(Agent $agent): DriverMarkData
     {
         return $this->drivers->markOf($agent->driver);
     }
@@ -589,11 +591,11 @@ final readonly class ChatStore
      *
      * @return list<ChatActivityData>
      */
-    private static function activityOfRun(DriverRun $run): array
+    private static function activitiesOfRun(DriverRun $run): array
     {
         $requests = $run->toolRequests(self::ACTIVITY_LIMIT);
 
-        return self::linesOfRequests($run, $requests);
+        return self::activitiesOfRequests($run, $requests);
     }
 
     /**
@@ -606,7 +608,7 @@ final readonly class ChatStore
         $requests = $run->toolRequests(self::ACTIVITY_LIMIT);
         $subagentRequests = array_filter($requests, self::isSubagentCall(...));
 
-        return self::linesOfRequests($run, array_values($subagentRequests));
+        return self::activitiesOfRequests($run, array_values($subagentRequests));
     }
 
     /**
@@ -615,11 +617,11 @@ final readonly class ChatStore
      * @param  list<DriverRunHookCallResource>  $requests
      * @return list<ChatActivityData>
      */
-    private static function linesOfRequests(DriverRun $run, array $requests): array
+    private static function activitiesOfRequests(DriverRun $run, array $requests): array
     {
         $finishes = $run->toolFinishes(self::ACTIVITY_LIMIT);
         $identifiedFinishes = array_filter($finishes, self::hasToolCallId(...));
-        $finishesById = array_column(array_map(self::byToolCallId(...), $identifiedFinishes), 1, 0);
+        $finishesById = array_column(array_map(self::pairWithToolCallId(...), $identifiedFinishes), 1, 0);
         $lines = [];
 
         foreach ($requests as $request) {
@@ -652,7 +654,7 @@ final readonly class ChatStore
      *
      * @return array{0: string, 1: DriverRunHookCallResource}
      */
-    private static function byToolCallId(DriverRunHookCallResource $call): array
+    private static function pairWithToolCallId(DriverRunHookCallResource $call): array
     {
         return [
             self::toolCallIdOf($call),
@@ -695,10 +697,10 @@ final readonly class ChatStore
     /**
      * What the chat's agent is doing: the newest tool it asked for while it works, or that it is idle.
      */
-    private function doingOf(string $inboxId, bool $isWorking): string
+    private function currentActivityOf(string $inboxId, bool $isWorking): string
     {
         $newest = Option::fromArraysValue($this->toolRequestsOf($inboxId), 0);
-        $command = $newest->filter(static fn (): bool => $isWorking)->map(self::commandOf(...));
+        $command = $newest->filter(static fn (): bool => $isWorking)->map(self::toolLabelOf(...));
 
         return $command->getOrElse(self::IDLE);
     }
@@ -706,7 +708,7 @@ final readonly class ChatStore
     /**
      * The words of a tool request: its detail, such as the command it runs, or the tool's name.
      */
-    private static function commandOf(DriverRunHookCallResource $request): string
+    private static function toolLabelOf(DriverRunHookCallResource $request): string
     {
         return $request->detail->getOrElse($request->toolName->get());
     }
@@ -716,7 +718,7 @@ final readonly class ChatStore
      */
     private function chatAgentOf(Agent $agent): ChatAgentData
     {
-        $mark = $this->markOfAgent($agent);
+        $mark = $this->driverMarkOf($agent);
         $href = route('agents.show', $agent->id);
 
         $provider = AccountProvider::ofAgentDriver($agent->driver);
@@ -757,19 +759,19 @@ final readonly class ChatStore
      *
      * @return Option<ChatStopData>
      */
-    private function stopOf(string $inboxId, bool $isWorking): Option
+    private function stopButtonOf(string $inboxId, bool $isWorking): Option
     {
         $subject = self::INBOX_SUBJECT_PREFIX.$inboxId;
         $run = DriverRun::query()->withSubject($subject)->open()->newestFirst()->first();
         $workingRun = Option::fromValue($run)->filter(static fn (): bool => $isWorking);
 
-        return $workingRun->map(self::stopOfRun(...));
+        return $workingRun->map(self::stopButtonOfRun(...));
     }
 
     /**
      * The way to stop the run.
      */
-    private static function stopOfRun(DriverRun $run): ChatStopData
+    private static function stopButtonOfRun(DriverRun $run): ChatStopData
     {
         return ChatStopData::ofRun($run->id);
     }
@@ -811,7 +813,7 @@ final readonly class ChatStore
      */
     private function newestMarkOf(string $inboxId): Option
     {
-        $newestMarks = ChatMark::query()->newestOfInboxes([$inboxId])->get()->all();
+        $newestMarks = ChatMark::query()->newestPerInbox([$inboxId])->get()->all();
 
         return Option::fromArraysValue($newestMarks, 0);
     }

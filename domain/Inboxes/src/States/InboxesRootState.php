@@ -35,7 +35,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      *
      * @var array<string, string>
      */
-    public array $unreadInboxIds = [];
+    public array $inboxIdsByUnreadMessage = [];
 
     /**
      * The tools the agent used since a message began waiting.
@@ -63,7 +63,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      */
     public function isCounting(): bool
     {
-        return $this->unreadInboxIds !== [];
+        return $this->inboxIdsByUnreadMessage !== [];
     }
 
     /**
@@ -95,7 +95,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
             && in_array($this->actorId, $this->inboxes->memberIdsOf($event->inboxId), true);
 
         if ($isForAgent) {
-            $this->unreadInboxIds[$event->messageId] = $event->inboxId;
+            $this->inboxIdsByUnreadMessage[$event->messageId] = $event->inboxId;
         }
 
         return [];
@@ -109,10 +109,10 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     public function onMessageRead(MessageRead $event): iterable
     {
         if ($this->isOwnRead($event)) {
-            unset($this->unreadInboxIds[$event->messageId]);
+            unset($this->inboxIdsByUnreadMessage[$event->messageId]);
         }
 
-        if ($this->unreadInboxIds === []) {
+        if ($this->inboxIdsByUnreadMessage === []) {
             $this->toolUses = 0;
         }
 
@@ -124,7 +124,8 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      */
     private function refusal(): string
     {
-        $waiting = array_map(self::waitingLine(...), array_keys($this->unreadInboxIds), $this->unreadInboxIds);
+        $unreadMessageIds = array_keys($this->inboxIdsByUnreadMessage);
+        $waiting = array_map(self::waitingLine(...), $unreadMessageIds, $this->inboxIdsByUnreadMessage);
 
         return implode(' ', [self::REFUSAL, ...$waiting]);
     }

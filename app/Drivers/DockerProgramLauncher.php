@@ -7,14 +7,14 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Drivers\Accounts\AccountLogins;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\LoginFiles;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
-use App\Engine\Drivers\ProgramStart;
+use App\Engine\Drivers\ProgramStartOptions;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -61,7 +61,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private DockerService $docker,
         private AgentImages $images,
         private Filesystem $files,
-        private AccountLogins $logins,
+        private LoginFiles $logins,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -71,7 +71,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Starts the program in a Docker container and gives the line connection to it.
      */
-    public function launch(ProgramStart $start): ProgramConnection
+    public function launch(ProgramStartOptions $start): ProgramConnection
     {
         $socket = $this->startContainer($start, self::COMMAND);
 
@@ -81,7 +81,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Starts the program in a terminal in a Docker container and gives the terminal connection to it.
      */
-    public function launchTerminal(ProgramStart $start): TerminalConnection
+    public function launchTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $socket = $this->startContainer($start, self::TERMINAL_COMMAND);
 
@@ -93,7 +93,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      *
      * @param  list<string>  $command
      */
-    private function startContainer(ProgramStart $start, array $command): ContainerSocket
+    private function startContainer(ProgramStartOptions $start, array $command): ContainerSocket
     {
         $image = $this->images->imageFor($start->program);
         $this->docker->buildImage($image);
@@ -129,7 +129,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      *
      * @return list<Mount>
      */
-    private function loginMountsOf(ProgramStart $start): array
+    private function loginMountsOf(ProgramStartOptions $start): array
     {
         if ($start->accountId->isEmpty()) {
             return [];
@@ -139,13 +139,13 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $provider = AccountProvider::from($start->program);
         $missing = AccountRefused::loginMissing($accountId, $start->program);
         $account = Account::findById($accountId)->getOrThrow($missing);
-        $account->assertFor($provider);
+        $account->assertProvider($provider);
         $loginPath = $this->logins->loginPathOf($account->id, $provider);
         $sessionsPath = $this->logins->sessionsPathOf($account->id);
 
         return [
-            new Mount($loginPath, $provider->loginPlace(), true),
-            new Mount($sessionsPath, $provider->sessionsPlace(), false),
+            new Mount($loginPath, $provider->loginFilePathInContainer(), true),
+            new Mount($sessionsPath, $provider->sessionsPathInContainer(), false),
         ];
     }
 }

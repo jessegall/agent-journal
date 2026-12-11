@@ -34,7 +34,7 @@ final class CopyingFactoryRule
     {
         $class = explode('|', $finding, 2)[0];
 
-        return Reflector::isExistingClass($class) && Reflector::extendsType($class, BaseData::class);
+        return Reflector::isExistingClass($class) && Reflector::isStrictSubtype($class, BaseData::class);
     }
 
     private static function locationOf(string $finding): string

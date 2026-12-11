@@ -19,6 +19,6 @@ final readonly class Links
      */
     public function of(RecordReference $record): Collection
     {
-        return Link::query()->touching($record)->get();
+        return Link::query()->ofRecord($record)->get();
     }
 }

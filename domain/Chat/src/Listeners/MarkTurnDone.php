@@ -12,7 +12,7 @@ use Domain\Inboxes\Events\MessageCreated;
 /**
  * Marks an agent's turn done once it writes its reply in a chat, so the mark follows the reply.
  */
-final readonly class MarkAnsweredTurn
+final readonly class MarkTurnDone
 {
     public function __construct(private ChatStore $chats) {}
 

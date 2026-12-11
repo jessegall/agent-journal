@@ -99,7 +99,7 @@ final readonly class DockerClient
     {
         $lines = explode("\n", trim($response->body()));
 
-        return array_map(BuildStep::stepOf(...), $lines);
+        return array_map(BuildStep::fromLine(...), $lines);
     }
 
     /**

@@ -56,7 +56,7 @@ function closePanel(): void {
                     :model-value="layout.currentKey"
                     :has-panels="false"
                     keeps-page-state
-                    class="min-w-0 overflow-x-auto [scrollbar-width:none]"
+                    class="min-w-0 shrink overflow-x-auto [scrollbar-width:none]"
                 >
                     <template #tabs>
                         <template v-for="tab in layout.tabs" :key="tab.key">
@@ -87,14 +87,15 @@ function closePanel(): void {
                 <Button
                     variant="bare"
                     class="flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
-                    :href="layout.listHref"
-                    data-all-chats
+                    :href="layout.newChatHref"
+                    data-new-chat
                 >
-                    <Icon name="list" :size="14" />
-                    <span>{{ layout.listLabel }}</span>
+                    <Icon name="plus" :size="14" />
+                    <span>{{ layout.newChatLabel }}</span>
                 </Button>
                 <span class="flex-1"></span>
                 <span class="flex flex-none items-center gap-0.5">
+                    <span aria-hidden="true" class="mr-1 h-5 w-px bg-border"></span>
                     <IconButton
                         icon="activity"
                         :label="layout.inspectorLabel"
@@ -103,15 +104,13 @@ function closePanel(): void {
                         data-chat-inspector-button
                         @click="toggleInspector"
                     />
-                    <Button
-                        variant="bare"
-                        class="ml-1 flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
-                        :href="layout.newChatHref"
-                        data-new-chat
-                    >
-                        <Icon name="plus" :size="14" />
-                        <span>{{ layout.newChatLabel }}</span>
-                    </Button>
+                    <IconButton
+                        icon="list"
+                        :label="layout.listLabel"
+                        size="sm"
+                        :href="layout.listHref"
+                        data-all-chats
+                    />
                 </span>
             </div>
         </div>
@@ -129,7 +128,7 @@ function closePanel(): void {
                     <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border pr-3 pl-1">
                         <Tabs
                             v-model="openTab"
-                            class="min-w-0 flex-1"
+                            class="h-full min-w-0 flex-1"
                             :tabs="panelTabs"
                             :label="layout.inspectorLabel"
                             variant="toolbar"

@@ -105,7 +105,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
         }
 
         if (! $data->status instanceof Optional) {
-            $this->assertMayMoveTo($data->status);
+            $this->assertMayChangeTo($data->status);
             $this->status = $data->status;
         }
 
@@ -130,7 +130,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     public function removeTask(string $taskId): void
     {
         $this->assertHolds($taskId);
-        $this->phaseTasks()->withTask($taskId)->delete();
+        $this->phaseTasks()->ofTask($taskId)->delete();
         $this->raise(new PlanTaskRemoved($this->id, $taskId));
     }
 
@@ -141,7 +141,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      */
     public function holds(string $taskId): bool
     {
-        return $this->phaseTasks()->withTask($taskId)->exists();
+        return $this->phaseTasks()->ofTask($taskId)->exists();
     }
 
     // ----------[ Getters ]----------
@@ -157,7 +157,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     public function toRecordReader(): RecordReaderData
     {
         $this->loadCount($this->taskProgressCounts());
-        $phases = $this->phases()->inOrder()->with('tasks.plannedTask')->get()->all();
+        $phases = $this->phases()->inOrder()->with('phaseTasks.task')->get()->all();
         $reader = RecordReaderData::titled($this->title)
             ->withMeta("Plan {$this->number}")
             ->withState($this->status->label(), $this->status->tone())
@@ -217,9 +217,9 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Fails when the plan has ended and the status differs.
      */
-    private function assertMayMoveTo(PlanStatus $status): void
+    private function assertMayChangeTo(PlanStatus $status): void
     {
-        $this->status->assertMayMoveTo($status, fn () => PlanRefused::ended($this->number, $status->value));
+        $this->status->assertMayChangeTo($status, fn () => PlanRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -290,7 +290,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
      */
     private static function finishedOnly(Builder $phaseTasks): void
     {
-        $phaseTasks->scopes(['finished']);
+        $phaseTasks->scopes(['ended']);
     }
 
     // ----------[ Scopes ]----------

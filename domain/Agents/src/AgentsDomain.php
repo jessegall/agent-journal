@@ -112,6 +112,6 @@ final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 
     public function actorNameSources(): array
     {
-        return [AgentNames::class];
+        return [AgentNameSource::class];
     }
 }

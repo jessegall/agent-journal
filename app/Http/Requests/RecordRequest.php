@@ -49,7 +49,7 @@ abstract class RecordRequest extends FormRequest
      * @param  class-string<TStore>  $class
      * @return TStore
      */
-    final protected function store(string $class): object
+    final protected function makeStore(string $class): object
     {
         return $this->container->make($class);
     }

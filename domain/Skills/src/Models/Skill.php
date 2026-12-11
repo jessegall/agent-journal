@@ -21,7 +21,7 @@ use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
-use Domain\Skills\Http\SkillRequiredToggle;
+use Domain\Skills\Http\SkillRequirement;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -160,7 +160,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $toggle = SkillRequiredToggle::of($this->is_required);
+        $toggle = SkillRequirement::of($this->is_required);
         $form = $toggle->formFor($this->asResource());
 
         return RecordReaderData::titled($this->name)
@@ -168,7 +168,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
             ->withSubtitle($this->description)
             ->withState($toggle->stateLabel(), $toggle->tone())
             ->withMarkdownBody($this->body)
-            ->withSecondaryForm($toggle->label(), $form);
+            ->withSecondaryFormAction($toggle->label(), $form);
     }
 
     /**

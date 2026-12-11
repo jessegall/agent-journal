@@ -58,9 +58,9 @@ final readonly class RulesStore
      *
      * @return list<Rule>
      */
-    public function holdingRules(): array
+    public function activeRules(): array
     {
-        $rules = Rule::query()->holdingOldestFirst()->get();
+        $rules = Rule::query()->activeOldestFirst()->get();
 
         return array_values($rules->all());
     }

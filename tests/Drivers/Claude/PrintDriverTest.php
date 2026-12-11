@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
-use App\Drivers\Claude\HooksDriver;
-use App\Engine\Drivers\DriverStart;
+use App\Drivers\Claude\PrintDriver;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Testing\Attributes\Tests;
@@ -15,8 +15,8 @@ use PhpOption\None;
 use PhpOption\Some;
 use Tests\Drivers\RecordedEvents;
 
-#[Tests(HooksDriver::class)]
-final class HooksDriverTest extends EngineTestCase
+#[Tests(PrintDriver::class)]
+final class PrintDriverTest extends EngineTestCase
 {
     private const string SESSION = '00000000-0000-4000-8000-000000000001';
 
@@ -24,9 +24,9 @@ final class HooksDriverTest extends EngineTestCase
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
         $events = new RecordedEvents();
-        $driver = new HooksDriver($program);
+        $driver = new PrintDriver($program);
 
-        $run = $driver->start(new DriverStart(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStartOptions(None::create(), 'haiku', None::create(), '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
@@ -41,7 +41,7 @@ final class HooksDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_claude(): void
     {
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
-        $run = new HooksDriver($program)->start(new DriverStart(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION), new RecordedEvents());
+        $run = new PrintDriver($program)->start(new DriverStartOptions(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION), new RecordedEvents());
 
         $run->send('Reply with exactly the word: apple');
 

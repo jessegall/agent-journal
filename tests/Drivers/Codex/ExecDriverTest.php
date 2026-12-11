@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\ExecDriver;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Testing\Attributes\Tests;
@@ -24,7 +24,7 @@ final class ExecDriverTest extends EngineTestCase
         $events = new RecordedEvents();
         $driver = new ExecDriver($program);
 
-        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStartOptions(None::create(), 'gpt-6-luna', None::create(), '/work', None::create(), 'unused'), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();
@@ -42,7 +42,7 @@ final class ExecDriverTest extends EngineTestCase
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
         $driver = new ExecDriver($program);
 
-        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', new Some('high'), '/work', None::create(), 'unused'), new RecordedEvents());
+        $run = $driver->start(new DriverStartOptions(None::create(), 'gpt-6-luna', new Some('high'), '/work', None::create(), 'unused'), new RecordedEvents());
         $run->send('Reply with exactly the word: apple');
         $run->stop();
 

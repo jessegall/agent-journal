@@ -22,7 +22,7 @@ use PhpOption\Option;
 /**
  * The authors of a chat's entries by their actor's id, and the viewer, so each entry is made with its author.
  */
-final readonly class ChatAuthors
+final readonly class ChatEntryFactory
 {
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId

@@ -37,7 +37,7 @@ final class ModelCallList
 
         $class = self::classOf($call, $call->class);
 
-        return $class !== null && Reflector::extendsType($class, Model::class) ? $class : null;
+        return $class !== null && Reflector::isStrictSubtype($class, Model::class) ? $class : null;
     }
 
     public static function classOf(Node $node, Name $name): string|null

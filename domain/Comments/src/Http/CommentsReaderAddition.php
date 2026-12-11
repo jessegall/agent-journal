@@ -23,7 +23,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     /**
      * The word on the reader's Comment button.
      */
-    public const string COMMENT = 'Comment';
+    public const string COMMENT_LABEL = 'Comment';
 
     private const string SECTION = 'Comments';
 
@@ -49,7 +49,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     {
         $lines = $this->comments->linesOn($record);
         $form = self::formFor($record);
-        $withAction = $reader->withSecondaryForm(self::COMMENT, $form);
+        $withAction = $reader->withSecondaryFormAction(self::COMMENT_LABEL, $form);
 
         if ($lines === []) {
             return $withAction;
@@ -64,8 +64,8 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     private static function formFor(string $record): CreationFormData
     {
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
-        $fields = [new CreationFieldData('text', self::COMMENT, CreationFieldType::Multiline, 'What you want to say')];
+        $fields = [new CreationFieldData('text', self::COMMENT_LABEL, CreationFieldType::Multiline, 'What you want to say')];
 
-        return CreationFormData::of('comments.create', self::COMMENT, $fields, self::COMMENT, $url);
+        return CreationFormData::of('comments.create', self::COMMENT_LABEL, $fields, self::COMMENT_LABEL, $url);
     }
 }

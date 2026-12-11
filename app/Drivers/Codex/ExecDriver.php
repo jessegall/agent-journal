@@ -6,11 +6,11 @@ namespace App\Drivers\Codex;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Contracts\DriverEvents;
+use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\DriverStartOptions;
 
 /**
  * Codex as `codex exec`: one program call for each prompt, the first opening a thread and each later one resuming it.
@@ -24,7 +24,7 @@ final readonly class ExecDriver implements Driver
     /**
      * Starts a run of Codex that executes one call.
      */
-    public function start(DriverStart $start, DriverEvents $events): RunningDriver
+    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         return new ExecRun($this->launcher, $start, $events);
     }

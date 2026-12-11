@@ -33,8 +33,8 @@ enum TaskListFilter: string implements ListFilter
     {
         match ($this) {
             self::All => null,
-            self::Open => $query->scopes(['unfinished']),
-            self::Done => $query->scopes(['finished']),
+            self::Open => $query->scopes(['notEnded']),
+            self::Done => $query->scopes(['ended']),
         };
     }
 }

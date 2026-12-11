@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Claude\Hooks as ClaudeHooks;
-use App\Drivers\Claude\HooksDriver;
+use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver as ClaudeTerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
@@ -30,7 +30,7 @@ final class DriverServiceProvider extends ServiceProvider
         StreamJsonDriver::KEY => StreamJsonDriver::class,
         AppServerDriver::KEY => AppServerDriver::class,
         ExecDriver::KEY => ExecDriver::class,
-        HooksDriver::KEY => HooksDriver::class,
+        PrintDriver::KEY => PrintDriver::class,
         ClaudeTerminalDriver::KEY => ClaudeTerminalDriver::class,
         CodexTerminalDriver::KEY => CodexTerminalDriver::class,
     ];

@@ -43,8 +43,8 @@ enum PlanStatusAction: string
         $form = CreationFormData::of("plans.{$this->value}", $title, [], $this->submitLabel(), $url);
 
         return match ($this) {
-            self::Start, self::Finish => $reader->withPrimaryForm($this->label(), $form),
-            self::Cancel => $reader->withSecondaryForm($this->label(), $form),
+            self::Start, self::Finish => $reader->withPrimaryFormAction($this->label(), $form),
+            self::Cancel => $reader->withSecondaryFormAction($this->label(), $form),
         };
     }
 

@@ -51,7 +51,7 @@ final readonly class AnswerMessage implements ShouldQueue
     private function answerOf(Agent $agent, InboxesStore $inboxes, Sessions $sessions): SessionAnswer
     {
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $this->readWaitingMessages($inboxes, $agent->actor());
+        $this->markWaitingMessagesRead($inboxes, $agent->actor());
         $settings = $this->settingsFor($agent);
         $prompt = $this->promptOf($message, $inboxes);
 
@@ -69,7 +69,7 @@ final readonly class AnswerMessage implements ShouldQueue
         $quote = $answered->map(self::quoteOf(...));
         $body = $message->body;
         $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);
-        $attachments = array_map(self::attachmentOf(...), $message->givenUploads()->all());
+        $attachments = array_map(self::attachmentOf(...), $message->attachedUploads()->all());
 
         return implode("\n\n", [$text, ...$attachments]);
     }
@@ -102,7 +102,7 @@ final readonly class AnswerMessage implements ShouldQueue
      * Records the agent as a reader of every message waiting for it in the inbox: the prompt and any before it, which
      * its turn answers, so nothing holds its tools for them.
      */
-    private function readWaitingMessages(InboxesStore $inboxes, Actor $agent): void
+    private function markWaitingMessagesRead(InboxesStore $inboxes, Actor $agent): void
     {
         foreach ($inboxes->unreadMessageIdsOf($this->inboxId, $agent) as $messageId) {
             $inboxes->readMessage($agent, $this->inboxId, $messageId);

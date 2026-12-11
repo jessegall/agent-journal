@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
-use App\Engine\Domains\RebuiltDomainServiceProvider;
+use App\Engine\Domains\EngineServiceProvider;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Schema;
 
-#[EngineTest(RebuiltDomainServiceProvider::class)]
-final class RebuiltDomainServiceProviderTest extends EngineTestCase
+#[EngineTest(EngineServiceProvider::class)]
+final class EngineServiceProviderTest extends EngineTestCase
 {
     public function test_the_listed_domains_bring_their_tables(): void
     {

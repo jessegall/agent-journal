@@ -90,7 +90,7 @@ final readonly class ProjectsStore
      */
     public function linkOf(Project $project): Option
     {
-        return $project->linkOf();
+        return $project->currentLink();
     }
 
     // ----------[ Writes ]----------
@@ -126,7 +126,7 @@ final readonly class ProjectsStore
     /**
      * Links the project to the folder its link script reported.
      */
-    public function updateLink(Actor $actor, string $projectId, UpdateProjectLinkData $data): ProjectResource
+    public function linkFolder(Actor $actor, string $projectId, UpdateProjectLinkData $data): ProjectResource
     {
         $command = new UpdateProjectLinkCommand($actor->getKey(), $projectId, $data);
 

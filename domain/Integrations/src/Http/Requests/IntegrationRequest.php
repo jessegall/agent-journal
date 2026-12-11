@@ -18,7 +18,7 @@ final class IntegrationRequest extends RecordRequest
      */
     public function record(): IntegrationAccount
     {
-        return $this->store(IntegrationsStore::class)->findOrFail($this->recordId());
+        return $this->makeStore(IntegrationsStore::class)->findOrFail($this->recordId());
     }
 
     /**

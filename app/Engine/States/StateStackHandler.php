@@ -14,7 +14,7 @@ use Generator;
  * What every command on an actor's stack shares: walking the stack and saving what the walk changed, pushing the child
  * states it yielded, removing finished states from the top, and yielding the commands the states yielded.
  */
-abstract readonly class StackHandler extends CommandHandler
+abstract readonly class StateStackHandler extends CommandHandler
 {
     public function __construct(
         protected StateTypes $types,
@@ -31,11 +31,11 @@ abstract readonly class StackHandler extends CommandHandler
     {
         $frames = ActorFrame::stackOf($actor);
         $states = array_map($this->stateOf(...), $frames);
-        $result = $this->walk->listen($states, $method, $input);
+        $result = $this->walk->askStates($states, $method, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
 
         foreach ($reached as $index => $frame) {
-            $frame->store($this->builder->valuesOf($states[$index]));
+            $frame->saveData($this->builder->valuesOf($states[$index]));
         }
 
         yield from $result->messages;
@@ -44,7 +44,7 @@ abstract readonly class StackHandler extends CommandHandler
             yield from $this->push($actor, $child);
         }
 
-        yield from $this->releaseFinished($actor);
+        yield from $this->removeFinishedStates($actor);
 
         return $result;
     }
@@ -73,7 +73,7 @@ abstract readonly class StackHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage>
      */
-    protected function ensureRoots(Actor $actor): Generator
+    protected function pushMissingRootStates(Actor $actor): Generator
     {
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::stackOf($actor));
 
@@ -86,7 +86,7 @@ abstract readonly class StackHandler extends CommandHandler
             }
 
             $entered = $this->walk->enter($root);
-            ActorFrame::putUnder($actor, $name, $this->builder->valuesOf($root));
+            ActorFrame::pushUnder($actor, $name, $this->builder->valuesOf($root));
 
             yield from $entered->messages;
         }
@@ -107,7 +107,7 @@ abstract readonly class StackHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage>
      */
-    private function releaseFinished(Actor $actor): Generator
+    private function removeFinishedStates(Actor $actor): Generator
     {
         foreach (ActorFrame::stackOf($actor) as $frame) {
             $state = $this->stateOf($frame);
