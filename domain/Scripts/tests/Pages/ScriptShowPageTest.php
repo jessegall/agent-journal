@@ -22,10 +22,12 @@ final class ScriptShowPageTest extends EngineTestCase
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('scripts/Index')
             ->where('selectedKey', $script->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('frame.slotComponent.path', 'components/reader/ScriptReader')
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
-            ->where('reader.forms.0.fields.1.value', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
+            ->where('script.source', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n")
+            ->where('vocabulary.keywords.0', 'ON')
+            ->where('vocabulary.hooks.1', 'PromptSubmitted'));
     }
 
     public function test_an_unknown_script_is_not_found(): void

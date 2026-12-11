@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages;
 
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\ShowsRecordReader;
+use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Http\Layouts\ScriptsPageLayout;
 use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
+use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
+use Domain\Scripts\Resources\ScriptResource;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One script beside the list. Opening it changes nothing.
+ * One script beside the list, with the editor of its source. Opening it changes nothing.
  */
 #[TypeScript]
 final class ScriptShowPage extends ScriptsPageLayout
@@ -27,4 +34,20 @@ final class ScriptShowPage extends ScriptsPageLayout
 
     #[RecordReader(ScriptRequest::class)]
     public ClosureLazy|RecordReaderData $reader;
+
+    #[DataResolver(ScriptVocabularyDataResolver::class)]
+    public ClosureLazy|ScriptVocabularyData $vocabulary;
+
+    #[DataResolver(ScriptResourceResolver::class)]
+    public ClosureLazy|ScriptResource $script;
+
+    /**
+     * The script's own reader, which edits its source.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function slotComponent(): Option
+    {
+        return self::relativeComponent('components/reader/ScriptReader');
+    }
 }

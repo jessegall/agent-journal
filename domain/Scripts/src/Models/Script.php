@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
@@ -19,7 +20,6 @@ use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
-use Domain\Scripts\Http\ScriptEditForm;
 use Domain\Scripts\Language\ScriptChecker;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
@@ -47,6 +47,8 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
     private const int NAME_MAX_LENGTH = 120;
 
     private const string READER_META = 'Script';
+
+    private const string RENAME = 'Rename';
 
     // ----------[ Constructors ]----------
 
@@ -110,13 +112,11 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $code = "~~~~\n{$this->source}\n~~~~";
-        $form = ScriptEditForm::of($this->asResource());
+        $rename = CreationFormData::rename('scripts.rename', $this->name, 'name', route('scripts.update', $this->id));
 
         return RecordReaderData::titled($this->name)
             ->withMeta(self::READER_META)
-            ->withMarkdownBody($code)
-            ->withPrimaryForm(ScriptEditForm::LABEL, $form);
+            ->withSecondaryForm(self::RENAME, $rename);
     }
 
     /**

@@ -10,7 +10,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\ScriptsStore;
 
 /**
- * The request that changes a script: its name and source.
+ * The request that changes a script: its name, its source, or both.
  */
 final class UpdateScriptRequest extends RecordRequest
 {
@@ -22,8 +22,8 @@ final class UpdateScriptRequest extends RecordRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
-            'source' => ['required', 'string', 'max:20000'],
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'source' => ['sometimes', 'required', 'string', 'max:20000'],
         ];
     }
 
