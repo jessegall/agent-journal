@@ -98,7 +98,7 @@ function closePanel(): void {
                 </Tabs>
                 <Button
                     variant="bare"
-                    class="relative -ml-px flex flex-none items-center gap-1.5 border-x border-line px-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-left-4 before:w-4 before:backdrop-blur-[3px] before:[mask-image:linear-gradient(to_left,black,transparent)] before:content-[''] text-small whitespace-nowrap text-text-2 hover:bg-hover"
+                    class="relative -ml-px flex flex-none items-center gap-1.5 border-x border-line px-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1.5 before:w-1.5 before:backdrop-blur-[1.5px] before:[mask-image:linear-gradient(to_left,black,transparent)] before:content-[''] text-small whitespace-nowrap text-text-2 hover:bg-hover"
                     :href="layout.newChatHref"
                     data-new-chat
                 >
