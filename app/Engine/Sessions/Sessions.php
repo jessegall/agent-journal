@@ -12,6 +12,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\DeleteDriverRun\DeleteDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Models\AgentSession;
+use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 
@@ -44,7 +45,8 @@ final readonly class Sessions
         $collector = new TurnCollector();
         $token = Str::random(self::TOKEN_LENGTH);
         $agentId = $agent->getKey();
-        $driverRun = $this->commands->dispatch(new CreateDriverRunCommand($agentId, $settings->subject, $token));
+        $tokenHash = DriverRun::hashOf($token);
+        $driverRun = $this->commands->dispatch(new CreateDriverRunCommand($agentId, $settings->subject, $tokenHash));
 
         $tokenedStart = $start->withEnvironment([DriverStart::TOKEN_VARIABLE => $token]);
         $run = $this->drivers->driverFor($settings->driver)->start($tokenedStart, $collector);

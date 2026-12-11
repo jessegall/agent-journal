@@ -1,11 +1,12 @@
 #!/bin/sh
 # Links the folder it runs in to a journal project: reports the folder, keeps the journal's key, copies the project
-# where the journal's agents work, and adds the journal command.
+# where the journal's agents work, and adds the journal command that starts a chat here.
 set -eu
 
 LINK_ADDRESS='{{ $linkAddress }}'
 JOURNAL_ADDRESS='{{ $journalAddress }}'
 CODE='{{ $code }}'
+SERVER='{{ $serverName }}'
 
 main() {
     local folder remote answer key copy
@@ -18,6 +19,7 @@ main() {
     keep_journal_files "$key"
     exclude_journal_files
     copy_project "$folder" "$copy"
+    install_project_command
     install_journal_command
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
 }
@@ -48,13 +50,13 @@ value_of() {
     printf '%s\n' "$2" | sed -n "s/^$1=//p" | head -n 1
 }
 
-# The journal's address and the key stay in the folder, readable by the user alone.
+# The journal's address and the key stay in the folder, under the journal's name, readable by the user alone.
 keep_journal_files() {
-    mkdir -p .journal
     umask 077
-    printf '%s\n' "$JOURNAL_ADDRESS" > .journal/origin
-    printf '%s\n' "$1" > .journal/key
-    chmod 600 .journal/origin .journal/key
+    mkdir -p ".journal/$SERVER"
+    printf '%s\n' "$JOURNAL_ADDRESS" > ".journal/$SERVER/origin"
+    printf '%s\n' "$1" > ".journal/$SERVER/key"
+    chmod 600 ".journal/$SERVER/origin" ".journal/$SERVER/key"
 }
 
 # Git leaves the journal's files out of the project without a change to its ignore file.
@@ -71,20 +73,20 @@ copy_project() {
     git remote get-url journal > /dev/null 2>&1 || git remote add journal "$2"
 }
 
-# The journal command names the journal the nearest linked folder belongs to.
+# The folder's own journal command downloads the journal's launcher and starts a chat in this folder.
+install_project_command() {
+    cat > .journal/journal <<'JOURNAL_PROJECT_COMMAND'
+{!! $projectCommand !!}JOURNAL_PROJECT_COMMAND
+    chmod 700 .journal/journal
+}
+
+# The journal command on the path runs the project command of the nearest linked folder.
 install_journal_command() {
     local bin
     bin=${JOURNAL_BIN_FOLDER:-$HOME/.local/bin}
     mkdir -p "$bin"
-    cat > "$bin/journal" <<'COMMAND'
-#!/bin/sh
-# Names the journal the nearest linked folder belongs to.
-set -eu
-folder=$(pwd -P)
-while [ "$folder" != "/" ] && [ ! -f "$folder/.journal/origin" ]; do folder=$(dirname "$folder"); done
-[ -f "$folder/.journal/origin" ] || { echo "No folder here is linked to a journal." >&2; exit 1; }
-printf 'Linked to %s, from %s\n' "$(cat "$folder/.journal/origin")" "$folder"
-COMMAND
+    cat > "$bin/journal" <<'JOURNAL_COMMAND'
+{!! $journalCommand !!}JOURNAL_COMMAND
     chmod 755 "$bin/journal"
 }
 

@@ -1,0 +1,8 @@
+{
+    "command": "claude",
+    "label": "Claude",
+    "models": ["haiku", "sonnet", "opus", "fable"],
+    "efforts": ["low", "medium", "high"],
+    "defaultModel": "sonnet",
+    "defaultEffort": "medium"
+}

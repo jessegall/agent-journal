@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\DriverRunHookLog;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\None;
@@ -64,7 +65,7 @@ final class DriverRunHookLogTest extends EngineTestCase
      */
     private function startRun(string $token): string
     {
-        return $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', $token))->id;
+        return $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token)))->id;
     }
 
     /**

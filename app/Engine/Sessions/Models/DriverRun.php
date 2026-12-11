@@ -32,12 +32,12 @@ final class DriverRun extends RootModel
     /**
      * Creates the driver run with the hash of its token.
      */
-    public static function create(Actor $actor, string $subject, string $token): self
+    public static function create(Actor $actor, string $subject, string $tokenHash): self
     {
         $run = new self();
         $run->actor_id = $actor->getKey();
         $run->subject = $subject;
-        $run->token_hash = self::hashOf($token);
+        $run->token_hash = $tokenHash;
         $run->save();
 
         return $run;

@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
@@ -19,7 +20,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_recorded_tool_call_is_handled_and_answered_neutrally(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', self::TOKEN));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN)));
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))
@@ -33,7 +34,7 @@ final class HookControllerTest extends EngineTestCase
     {
         foreach (['claude', 'codex'] as $provider) {
             $token = self::TOKEN.$provider;
-            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', $token));
+            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token)));
 
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))->assertOk();

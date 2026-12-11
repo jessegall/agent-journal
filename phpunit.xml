@@ -32,6 +32,7 @@
             <directory>domain/Integrations/tests</directory>
             <directory>domain/Notifications/tests</directory>
             <directory>domain/Chat/tests</directory>
+            <directory>domain/Terminals/tests</directory>
             <directory>domain/Tasks/tests</directory>
             <directory>domain/Scripts/tests</directory>
         </testsuite>
@@ -62,6 +63,7 @@
             <exclude>domain/Projects/tests</exclude>
             <exclude>domain/Notifications/tests</exclude>
             <exclude>domain/Chat/tests</exclude>
+            <exclude>domain/Terminals/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
@@ -93,6 +95,7 @@
             <exclude>domain/Projects/tests</exclude>
             <exclude>domain/Notifications/tests</exclude>
             <exclude>domain/Chat/tests</exclude>
+            <exclude>domain/Terminals/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">

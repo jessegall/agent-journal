@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 const ShowProjectLinkScriptController = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowProjectLinkScriptController.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 ShowProjectLinkScriptController.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ShowProjectLinkScriptController.url = (args: { code: string | number } | [code: 
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 ShowProjectLinkScriptController.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ShowProjectLinkScriptController.get = (args: { code: string | number } | [code: 
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 ShowProjectLinkScriptController.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ShowProjectLinkScriptController.head = (args: { code: string | number } | [code:
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 const ShowProjectLinkScriptControllerForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ShowProjectLinkScriptControllerForm = (args: { code: string | number } | [
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 ShowProjectLinkScriptControllerForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ShowProjectLinkScriptControllerForm.get = (args: { code: string | number } | [co
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:25
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 ShowProjectLinkScriptControllerForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

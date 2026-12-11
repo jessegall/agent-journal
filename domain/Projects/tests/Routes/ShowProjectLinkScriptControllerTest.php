@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\StandInServer;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
@@ -14,7 +15,6 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Symfony\Component\Process\Process as RunningProcess;
 
 #[Tests(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
@@ -34,7 +34,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->get('/projects/link/'.str_repeat('0', 64).'.sh')->assertNotFound();
     }
 
-    public function test_the_script_links_a_git_folder_copies_it_and_adds_the_journal_command(): void
+    public function test_the_script_links_a_git_folder_copies_it_and_installs_the_journal_commands(): void
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $folder = "{$home}/project";
@@ -47,9 +47,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         Process::path($folder)
             ->run(['git', '-c', 'user.name=Tester', '-c', 'user.email=tester@example.com', 'commit', '--quiet', '-m', 'First'])
             ->throw();
-        $port = $this->freePort();
-        $journal = $this->startJournal($port, "{$home}/report.json", $copy);
-        File::put("{$home}/link.sh", $this->scriptFor("http://127.0.0.1:{$port}/link", 'http://journal.test'));
+        $router = base_path('tests/Fixtures/Projects/link-journal.php');
+        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'COPY_FOLDER' => $copy]);
+        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin"])
@@ -61,13 +61,14 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame('Bearer '.str_repeat('a', 64), $report['authorization']);
         $this->assertSame(realpath($folder), $report['fields']['folder']);
         $this->assertSame('git@example.com:someone/project.git', $report['fields']['remote']);
-        $this->assertSame("a-key-for-the-test\n", File::get("{$folder}/.journal/key"));
+        $this->assertSame("a-key-for-the-test\n", File::get("{$folder}/.journal/journal.test/key"));
+        $this->assertSame('0600', substr(sprintf('%o', fileperms("{$folder}/.journal/journal.test/key")), -4));
         $this->assertStringContainsString('.journal/', File::get("{$folder}/.git/info/exclude"));
         $this->assertFileExists("{$copy}/README.md");
         $remote = Process::path($folder)->run(['git', 'remote', 'get-url', 'journal'])->throw()->output();
         $this->assertSame($copy, trim($remote));
-        $named = Process::path($folder)->run(["{$home}/bin/journal"])->throw()->output();
-        $this->assertStringContainsString('http://journal.test', $named);
+        $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
+        $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
     }
 
     /**
@@ -90,37 +91,15 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     private function scriptFor(string $linkAddress, string $journalAddress): string
     {
         $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
-        $data = ['linkAddress' => $linkAddress, 'journalAddress' => $journalAddress, 'code' => str_repeat('a', 64)];
+        $data = [
+            'linkAddress' => $linkAddress,
+            'journalAddress' => $journalAddress,
+            'code' => str_repeat('a', 64),
+            'serverName' => 'journal.test',
+            'projectCommand' => File::get(base_path('resources/host-scripts/journal-stub.sh')),
+            'journalCommand' => File::get(base_path('resources/host-scripts/journal-launcher.sh')),
+        ];
 
         return $this->app->make(Factory::class)->file($view, $data)->render();
-    }
-
-    /**
-     * A port nothing listens on yet.
-     */
-    private function freePort(): int
-    {
-        $socket = stream_socket_server('tcp://127.0.0.1:0');
-        $name = (string) stream_socket_get_name($socket, false);
-        fclose($socket);
-
-        return (int) substr($name, strrpos($name, ':') + 1);
-    }
-
-    /**
-     * The stand-in journal, answering on the port until stopped.
-     */
-    private function startJournal(int $port, string $reportFile, string $copyFolder): RunningProcess
-    {
-        $router = base_path('tests/Fixtures/Projects/link-journal.php');
-        $environment = ['REPORT_FILE' => $reportFile, 'COPY_FOLDER' => $copyFolder];
-        $journal = new RunningProcess(['php', '-S', "127.0.0.1:{$port}", $router], null, $environment);
-        $journal->start();
-
-        for ($wait = 0; $wait < 50 && @fsockopen('127.0.0.1', $port) === false; $wait++) {
-            usleep(100_000);
-        }
-
-        return $journal;
     }
 }

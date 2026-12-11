@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Routes;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\StandInServer;
+use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
+use Domain\Terminals\TerminalBundle;
+use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use PharData;
+
+#[Tests(ShowTerminalBundleController::class)]
+final class ShowTerminalBundleControllerTest extends EngineTestCase
+{
+    use LinksFolders;
+
+    public function test_the_archive_under_its_digest_holds_the_launcher_and_the_hook_relay(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $digest = $this->app->make(TerminalBundle::class)->digest();
+
+        $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
+
+        $archive = $response->baseResponse->getFile()->getPathname();
+        $this->assertSame($digest, hash_file('sha256', $archive));
+        $files = new PharData($archive);
+        $this->assertTrue(isset($files['launcher.sh'], $files['journal-hook.sh'], $files['lib/menu.sh']));
+        $this->assertTrue(isset($files['codex-hooks.json'], $files['claude-context-usage.jq']));
+        $programs = json_decode($files['drivers.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(['claude', 'codex'], array_column($programs, 'command'));
+    }
+
+    public function test_an_old_digest_is_not_found(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $this->withExceptionHandling();
+
+        $this->withToken($key)->get('/terminal/bundle/'.str_repeat('0', 64))->assertNotFound();
+    }
+
+    public function test_the_journal_command_downloads_the_bundle_registers_the_chat_and_starts_the_program(): void
+    {
+        $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
+        $project = "{$home}/project";
+        $bundle = $this->app->make(TerminalBundle::class);
+        $digest = $bundle->digest();
+        $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
+        $journal = StandInServer::start($router, ['BUNDLE_FILE' => $bundle->archive(), 'REPORT_FILE' => "{$home}/report.json"]);
+        $server = "{$project}/.journal/stand-in";
+        File::ensureDirectoryExists($server);
+        File::put("{$server}/origin", $journal->address()."\n");
+        File::put("{$server}/key", str_repeat('b', 64)."\n");
+        File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::ensureDirectoryExists("{$home}/bin");
+        File::put("{$home}/bin/claude", "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/claude-ran\"\n");
+        chmod("{$home}/bin/claude", 0755);
+
+        $path = "{$home}/bin:".getenv('PATH');
+        $result = Process::path($project)->env(['HOME' => $home, 'PATH' => $path])->run(['sh', '.journal/journal']);
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileExists("{$server}/bundles/{$digest}/launcher.sh");
+        $report = File::json("{$home}/report.json");
+        $this->assertSame('Bearer '.str_repeat('b', 64), $report['authorization']);
+        $this->assertSame(['claude', 'sonnet', 'medium'], [$report['fields']['command'], $report['fields']['model'], $report['fields']['effort']]);
+        $ran = explode("\n", trim(File::get("{$home}/claude-ran")));
+        $this->assertContains('sonnet', $ran);
+        $this->assertContains("config={$server}/01kterminalchat", $ran);
+        $token = Str::of(implode("\n", $ran))->match('/^token=(.+)$/m')->toString();
+        $this->assertSame($report['fields']['token_digest'], hash('sha256', $token));
+    }
+}

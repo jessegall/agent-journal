@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Command;
 
 /**
- * Opens a run of an actor's program, named by the token its hooks call with.
+ * Opens a run of an actor's program, named by the hash of the token its hooks call with.
  */
 final readonly class CreateDriverRunCommand extends Command
 {
@@ -16,6 +16,6 @@ final readonly class CreateDriverRunCommand extends Command
         #[AuthenticatedActor]
         public string $actorId,
         public string $subject,
-        public string $token,
+        public string $tokenHash,
     ) {}
 }

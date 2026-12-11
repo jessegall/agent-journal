@@ -27,8 +27,5 @@ launch_program() {
     # The bundle supplies the hooks and the chat directory is the project root for config discovery.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$config" \
         --add-dir "$JOURNAL_PROJECT_ROOT" --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
-    if [ -t 0 ] && [ -t 1 ] && command -v python3 >/dev/null 2>&1; then
-        exec env CODEX_HOME="$config" python3 "$JOURNAL_BUNDLE/lib/programs/codex-pty.py" "$JOURNAL_BUNDLE/wait-for-work.sh" "$@"
-    fi
     exec env CODEX_HOME="$config" "$@"
 }
