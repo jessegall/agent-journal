@@ -55,4 +55,14 @@ final class AppServerDriverTest extends EngineTestCase
     {
         return RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
     }
+
+    public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
+        $start = new DriverStart(None::create(), 'gpt-6-luna', new Some('high'), 'fake-cwd', None::create(), 'unused');
+
+        new AppServerDriver($program)->start($start, new RecordedEvents());
+
+        $this->assertContains('model_reasoning_effort="high"', $program->launches[0]->arguments);
+    }
 }

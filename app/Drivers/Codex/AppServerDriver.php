@@ -35,9 +35,10 @@ final readonly class AppServerDriver implements Driver
      */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
+        $arguments = [...self::ARGUMENTS, ...Hooks::effortOptions($start)];
         $program = new ProgramStart(
             self::PROGRAM,
-            self::ARGUMENTS,
+            $arguments,
             $start->workingDirectory,
             $start->accountId,
             $start->environment,

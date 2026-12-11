@@ -26,6 +26,7 @@ final class HooksRun extends OneShotRun
             '--print',
             '--model',
             $this->start->model,
+            ...Hooks::effortArguments($this->start),
             ...Hooks::SETTINGS,
         ];
 

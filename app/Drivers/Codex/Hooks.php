@@ -6,6 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHooks;
+use App\Engine\Drivers\DriverStart;
 use App\Engine\Drivers\Enums\ToolType;
 
 /**
@@ -33,5 +34,15 @@ final readonly class Hooks extends JsonHooks
     protected function outputOf(HookPayload $hook): string
     {
         return $hook->responseText();
+    }
+
+    /**
+     * The options that set how hard Codex reasons; none when the start leaves it to the program.
+     *
+     * @return list<string>
+     */
+    public static function effortOptions(DriverStart $start): array
+    {
+        return $start->effort->map(static fn (string $effort): array => ['--config', "model_reasoning_effort=\"{$effort}\""])->getOrElse([]);
     }
 }

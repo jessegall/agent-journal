@@ -174,4 +174,15 @@ final class TerminalDriverTest extends EngineTestCase
         $script = base_path('app/Drivers/Claude/resources/trust-folder.sh');
         Process::env(['HOME' => $home])->run(['bash', $script, $folder])->throw();
     }
+
+    public function test_an_effort_is_passed_to_claude(): void
+    {
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
+        $start = new DriverStart(None::create(), 'haiku', new Some('high'), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
+        $run = new TerminalDriver($program, $program->hookLog)->start($start, new RecordedEvents());
+
+        $run->send('Reply with exactly the word: apple');
+
+        $this->assertContains('--effort', $program->launches[0]->arguments);
+    }
 }
