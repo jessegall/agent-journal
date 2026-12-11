@@ -27,8 +27,8 @@ final readonly class CreateChatController
     public function __invoke(CreateChatRequest $request): RedirectResponse
     {
         $actor = $this->current->actor();
-        $chatId = $this->chats->createChat($actor, $request->accountId(), $request->chat(), $request->projectId());
+        $chat = $this->chats->createChat($actor, $request->accountId(), $request->chat(), $request->projectId());
 
-        return $this->redirect->route('chats.show', $chatId);
+        return $this->redirect->route('chats.show', $chat->id);
     }
 }

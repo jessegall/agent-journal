@@ -27,9 +27,9 @@ final class CreateChatTest extends EngineTestCase
         $this->account();
         $data = new CreateChatData('Fix the login', 'gpt-6-luna', 'high');
 
-        $inboxId = $this->dispatch(new CreateChatCommand($viewer->getKey(), self::ACCOUNT, $data, None::create()));
+        $created = $this->dispatch(new CreateChatCommand($viewer->getKey(), self::ACCOUNT, $data, None::create()));
 
-        $chat = $this->domain(InboxesStore::class)->findOrFail($inboxId);
+        $chat = $this->domain(InboxesStore::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
         $this->assertSame('Fix the login', $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());

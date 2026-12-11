@@ -125,6 +125,7 @@ use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
+use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\WritesOutsideHandlersValidator;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
@@ -354,6 +355,7 @@ final class ArchitectureTester
         StoreQueryValidator::class,
         WritesOutsideHandlersValidator::class,
         HandlerCommandFirstValidator::class,
+        HandlerReturnsRecordValidator::class,
         ReturnTagValidator::class,
         CollectionValuesValidator::class,
         RedundantScopeValidator::class,

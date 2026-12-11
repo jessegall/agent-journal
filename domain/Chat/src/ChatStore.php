@@ -44,6 +44,7 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
 use Domain\Inboxes\Models\Upload;
+use Domain\Inboxes\Resources\InboxResource;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Models\Question;
@@ -283,11 +284,11 @@ final readonly class ChatStore
 
     /**
      * Creates a chat: its agent on the account, with the chosen model and effort, working in the project, and a chat
-     * between the actor and that agent; gives back the chat's inbox id.
+     * between the actor and that agent; gives back the chat's inbox.
      *
      * @param  Option<string>  $projectId
      */
-    public function createChat(Actor $actor, string $accountId, CreateChatData $data, Option $projectId): string
+    public function createChat(Actor $actor, string $accountId, CreateChatData $data, Option $projectId): InboxResource
     {
         return $this->commands->dispatch(new CreateChatCommand($actor->getKey(), $accountId, $data, $projectId));
     }

@@ -25,16 +25,15 @@ use Spatie\LaravelData\Optional;
 final readonly class CreateChatHandler extends CommandHandler
 {
     /**
-     * Creates the chat's agent and its inbox in one transaction, and gives back the inbox's id.
+     * Creates the chat's agent and its inbox in one transaction, and gives back the inbox.
      *
-     * @return Generator<int, AtomicCommandBatch, InboxResource, string>
+     * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
      */
     public function handle(CreateChatCommand $command, Actor $actor, Account $account, CreateChatData $data): Generator
     {
         $agentData = self::agentDataOf($data, $account, $command->projectId);
-        $inbox = yield $this->atomic(self::stepsOf($actor->getKey(), $data->label, $agentData));
 
-        return $inbox->id;
+        return yield $this->atomic(self::stepsOf($actor, $data->label, $agentData));
     }
 
     /**
@@ -42,8 +41,9 @@ final readonly class CreateChatHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(string $actorId, string $label, CreateAgentData $agentData): Generator
+    private static function stepsOf(Actor $actor, string $label, CreateAgentData $agentData): Generator
     {
+        $actorId = $actor->getKey();
         $participant = yield new CreateActorCommand($actorId);
         yield new CreateAgentCommand($actorId, $participant->id, $agentData);
         $members = [
