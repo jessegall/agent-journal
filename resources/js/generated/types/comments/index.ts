@@ -28,6 +28,7 @@ selectedKey: string | null,
 export type CreateCommentData = {
 readonly text: string,
 readonly record: string,
+readonly answersCommentId: string | null,
 };
 export type UpdateCommentData = {
 readonly text?: string,
