@@ -6,6 +6,7 @@ namespace Domain\Comments;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\ReaderLineData;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -14,7 +15,6 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -47,11 +47,11 @@ final readonly class CommentsStore
     /**
      * Every comment, newest number first, for a list page to page.
      *
-     * @return Builder<Comment>
+     * @return ListQuery<Comment>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Comment::query()->newestNumberFirst();
+        return new ListQuery(Comment::query()->newestNumberFirst());
     }
 
     /**

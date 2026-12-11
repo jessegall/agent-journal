@@ -6,6 +6,7 @@ namespace Domain\Skills;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -14,7 +15,6 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -48,11 +48,11 @@ final readonly class SkillsStore
     /**
      * Every skill, newest number first, for a list page to page.
      *
-     * @return Builder<Skill>
+     * @return ListQuery<Skill>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Skill::query()->newestNumberFirst();
+        return new ListQuery(Skill::query()->newestNumberFirst());
     }
 
     /**

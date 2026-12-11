@@ -6,6 +6,7 @@ namespace Domain\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -33,7 +34,6 @@ use Domain\Inboxes\Models\Upload;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
 use Domain\Inboxes\Resources\UploadResource;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -71,17 +71,17 @@ final readonly class InboxesStore
      */
     public function forActor(Actor $actor): Collection
     {
-        return $this->listQuery($actor)->get();
+        return Inbox::query()->withMember($actor)->newestFirst()->get();
     }
 
     /**
      * The inboxes the actor is in, newest first, for a list page to search and page.
      *
-     * @return Builder<Inbox>
+     * @return ListQuery<Inbox>
      */
-    public function listQuery(Actor $actor): Builder
+    public function listQuery(Actor $actor): ListQuery
     {
-        return Inbox::query()->withMember($actor)->newestFirst();
+        return new ListQuery(Inbox::query()->withMember($actor)->newestFirst());
     }
 
     /**
@@ -95,14 +95,20 @@ final readonly class InboxesStore
     }
 
     /**
-     * The inboxes the actor is a member of, newest first, each with its members and how many of its messages the actor
-     * has not read.
+     * The actor's newest inboxes, at most the limit, each with its members and how many of its messages the actor has
+     * not read.
      *
-     * @return Builder<Inbox>
+     * @return Collection<int, Inbox>
      */
-    public function listQueryWithUnreadCounts(Actor $actor): Builder
+    public function newestWithUnreadCounts(Actor $actor, int $limit): Collection
     {
-        return $this->listQuery($actor)->withUnreadCount($actor)->with('members');
+        return Inbox::query()
+            ->withMember($actor)
+            ->newestFirst()
+            ->withUnreadCount($actor)
+            ->withMembers()
+            ->limit($limit)
+            ->get();
     }
 
     /**

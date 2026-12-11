@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts;
 
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\ListQuery;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
@@ -110,9 +111,9 @@ abstract class ListPageLayout extends PageObject
     /**
      * Every record the page lists, in its order.
      *
-     * @return Builder<TModel>
+     * @return ListQuery<TModel>
      */
-    abstract protected function query(): Builder;
+    abstract protected function query(): ListQuery;
 
     /**
      * How one record shows as an item of the list: as the record shows itself, unless the page lists it its own way.
@@ -264,8 +265,24 @@ abstract class ListPageLayout extends PageObject
      */
     private function readResults(): ListResultsData
     {
-        $query = $this->query();
+        $paginator = $this->query()->paginate(self::PAGE_SIZE, $this->narrow(...))->withQueryString();
+        $items = array_values(array_map($this->itemOf(...), $paginator->items()));
+        $pager = ListPagePagerData::fromPaginator($paginator);
+        $total = $paginator->total();
 
+        $isNarrowed = $this->searchWords() !== '' || $this->filterValue() !== '';
+        $isBlank = $total === 0 && ! $isNarrowed;
+
+        return new ListResultsData($items, $pager, $total, $isBlank);
+    }
+
+    /**
+     * Narrows the listed records to the page's scopes, the searched words and the chosen filter.
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private function narrow(Builder $query): void
+    {
         foreach ($this->scopes() as $scoped) {
             $scoped->applyTo($query, $this->layoutRequest);
         }
@@ -275,16 +292,6 @@ abstract class ListPageLayout extends PageObject
         foreach ($this->chosenFilter() as $filter) {
             $filter->filter($query);
         }
-
-        $paginator = $query->paginate(self::PAGE_SIZE)->withQueryString();
-        $items = array_values(array_map($this->itemOf(...), $paginator->items()));
-        $pager = ListPagePagerData::fromPaginator($paginator);
-        $total = $paginator->total();
-
-        $isNarrowed = $this->searchWords() !== '' || $this->filterValue() !== '';
-        $isBlank = $total === 0 && ! $isNarrowed;
-
-        return new ListResultsData($items, $pager, $total, $isBlank);
     }
 
     /**
@@ -462,9 +469,9 @@ abstract class ListPageLayout extends PageObject
      */
     private function isSearchable(): bool
     {
-        $model = $this->query()->getModel();
+        $modelClass = $this->query()->modelClass();
 
-        return Reflector::of($model::class)->uses(MatchesWords::class);
+        return Reflector::of($modelClass)->uses(MatchesWords::class);
     }
 
     /**

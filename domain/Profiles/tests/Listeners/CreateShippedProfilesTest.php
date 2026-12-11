@@ -18,7 +18,7 @@ final class CreateShippedProfilesTest extends EngineTestCase
         User::createFirst('Ada', 'ada@example.com', 'secret-words');
         User::createFirst('Grace', 'grace@example.com', 'secret-words');
 
-        $names = $this->domain(ProfilesStore::class)->listQuery()->get()->pluck('name')->all();
+        $names = $this->domain(ProfilesStore::class)->all()->pluck('name')->all();
 
         $this->assertSame([ProfilesStore::DEFAULT_PROFILE, 'Researcher', 'Reviewer'], $names);
     }

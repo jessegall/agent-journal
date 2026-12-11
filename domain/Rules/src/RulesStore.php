@@ -6,6 +6,7 @@ namespace Domain\Rules;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -13,7 +14,6 @@ use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resources\RuleResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -46,11 +46,11 @@ final readonly class RulesStore
     /**
      * Every rule, newest number first, for a list page to page.
      *
-     * @return Builder<Rule>
+     * @return ListQuery<Rule>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Rule::query()->newestNumberFirst();
+        return new ListQuery(Rule::query()->newestNumberFirst());
     }
 
     /**

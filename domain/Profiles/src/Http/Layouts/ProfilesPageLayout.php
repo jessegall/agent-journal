@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesStore;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -39,7 +39,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
         return 'Profiles';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->profiles->listQuery();
     }

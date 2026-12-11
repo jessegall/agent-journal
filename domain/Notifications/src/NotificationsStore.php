@@ -6,6 +6,7 @@ namespace Domain\Notifications;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\ListPageItemData;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
@@ -15,7 +16,6 @@ use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\Resources\NotificationResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -48,11 +48,11 @@ final readonly class NotificationsStore
     /**
      * Every notification, newest number first, for a list page to page.
      *
-     * @return Builder<Notification>
+     * @return ListQuery<Notification>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Notification::query()->newestNumberFirst();
+        return new ListQuery(Notification::query()->newestNumberFirst());
     }
 
     /**

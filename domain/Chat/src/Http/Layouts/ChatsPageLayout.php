@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -14,7 +15,6 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\ChatStore;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -51,7 +51,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         return 'Chats';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->inboxes->listQuery($this->current->actor());
     }

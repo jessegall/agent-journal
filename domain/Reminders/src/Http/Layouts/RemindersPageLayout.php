@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\RemindersStore;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -40,7 +40,7 @@ abstract class RemindersPageLayout extends ListPageLayout
         return 'Reminders';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->reminders->listQuery();
     }

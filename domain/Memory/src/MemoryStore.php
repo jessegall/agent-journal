@@ -6,6 +6,7 @@ namespace Domain\Memory;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -13,7 +14,6 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -46,11 +46,11 @@ final readonly class MemoryStore
     /**
      * Every memory, newest number first, for a list page to page.
      *
-     * @return Builder<Memory>
+     * @return ListQuery<Memory>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Memory::query()->newestNumberFirst();
+        return new ListQuery(Memory::query()->newestNumberFirst());
     }
 
     /**

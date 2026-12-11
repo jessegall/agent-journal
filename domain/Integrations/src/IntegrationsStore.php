@@ -6,6 +6,7 @@ namespace Domain\Integrations;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -19,7 +20,6 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -64,11 +64,11 @@ final readonly class IntegrationsStore
     /**
      * Every account, newest number first, for a list page to page.
      *
-     * @return Builder<IntegrationAccount>
+     * @return ListQuery<IntegrationAccount>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return IntegrationAccount::query()->newestNumberFirst();
+        return new ListQuery(IntegrationAccount::query()->newestNumberFirst());
     }
 
     /**

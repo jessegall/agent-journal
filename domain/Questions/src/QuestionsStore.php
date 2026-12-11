@@ -6,6 +6,7 @@ namespace Domain\Questions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
@@ -13,7 +14,6 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resources\QuestionResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -59,11 +59,11 @@ final readonly class QuestionsStore
     /**
      * Every question, newest number first, for a list page to page.
      *
-     * @return Builder<Question>
+     * @return ListQuery<Question>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Question::query()->newestNumberFirst();
+        return new ListQuery(Question::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

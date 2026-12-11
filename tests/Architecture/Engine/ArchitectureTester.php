@@ -122,6 +122,7 @@ use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
+use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
@@ -344,6 +345,7 @@ final class ArchitectureTester
         ColumnJsonValidator::class,
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
+        StoreQueryValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,

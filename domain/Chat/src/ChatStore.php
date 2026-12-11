@@ -241,7 +241,7 @@ final readonly class ChatStore
      */
     public function tabsOf(Actor $actor): array
     {
-        $inboxes = $this->inboxes->listQueryWithUnreadCounts($actor)->limit(self::TAB_LIMIT)->get();
+        $inboxes = $this->inboxes->newestWithUnreadCounts($actor, self::TAB_LIMIT);
         /**
          * @var list<string> $inboxIds
          */

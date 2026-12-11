@@ -6,6 +6,7 @@ namespace Domain\Scripts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -13,7 +14,6 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -56,11 +56,11 @@ final readonly class ScriptsStore
     /**
      * Every script, newest first, for a list page to page.
      *
-     * @return Builder<Script>
+     * @return ListQuery<Script>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Script::query()->newestFirst();
+        return new ListQuery(Script::query()->newestFirst());
     }
 
     // ----------[ Writes ]----------

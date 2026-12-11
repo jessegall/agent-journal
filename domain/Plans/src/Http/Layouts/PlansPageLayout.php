@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansStore;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -39,7 +39,7 @@ abstract class PlansPageLayout extends ListPageLayout
         return 'Plans';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->plans->listQuery();
     }

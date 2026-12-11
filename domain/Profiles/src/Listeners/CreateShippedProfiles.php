@@ -32,7 +32,7 @@ final readonly class CreateShippedProfiles
      */
     public function handle(UserCreated $event): void
     {
-        if ($this->profiles->listQuery()->exists()) {
+        if ($this->profiles->hasAny()) {
             return;
         }
 

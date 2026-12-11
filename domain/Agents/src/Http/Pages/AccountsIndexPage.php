@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http\Pages;
 
+use App\Engine\Domains\ListQuery;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
@@ -15,7 +16,6 @@ use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Agents\Data\AddAccountDialogData;
 use Domain\Agents\Http\Resolvers\AccountLoginsResolver;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use PhpOption\None;
@@ -67,9 +67,9 @@ final class AccountsIndexPage extends ListPageLayout
         return 'Accounts';
     }
 
-    protected function query(): Builder
+    protected function query(): ListQuery
     {
-        return Account::query()->newestFirst();
+        return new ListQuery(Account::query()->newestFirst());
     }
 
     /**

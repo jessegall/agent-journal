@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Models\IntegrationAccount;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -39,7 +39,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         return 'Integrations';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->integrations->listQuery();
     }

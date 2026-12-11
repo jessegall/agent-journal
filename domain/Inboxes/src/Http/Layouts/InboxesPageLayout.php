@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -43,7 +43,7 @@ abstract class InboxesPageLayout extends ListPageLayout
         return 'Inboxes';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->inboxes->listQuery($this->current->actor());
     }

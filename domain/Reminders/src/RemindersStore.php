@@ -6,6 +6,7 @@ namespace Domain\Reminders;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -13,7 +14,6 @@ use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Resources\ReminderResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -46,11 +46,11 @@ final readonly class RemindersStore
     /**
      * Every reminder, newest number first, for a list page to page.
      *
-     * @return Builder<Reminder>
+     * @return ListQuery<Reminder>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Reminder::query()->newestNumberFirst();
+        return new ListQuery(Reminder::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

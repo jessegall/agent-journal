@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsStore;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -39,7 +39,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
         return 'Questions';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->questions->listQuery();
     }

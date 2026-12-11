@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -14,7 +15,6 @@ use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\RulesStore;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,7 +44,7 @@ abstract class RulesPageLayout extends ListPageLayout
         return 'Rules';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->rules->listQuery();
     }

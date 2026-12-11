@@ -6,6 +6,7 @@ namespace Domain\Profiles;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -13,7 +14,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -51,11 +52,29 @@ final readonly class ProfilesStore
     /**
      * Every profile, newest number first, for a list page to page.
      *
-     * @return Builder<Profile>
+     * @return ListQuery<Profile>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Profile::query()->coordinatorFirst()->newestNumberFirst();
+        return new ListQuery(Profile::query()->coordinatorFirst()->newestNumberFirst());
+    }
+
+    /**
+     * Every profile, in the list's order.
+     *
+     * @return Collection<int, Profile>
+     */
+    public function all(): Collection
+    {
+        return Profile::query()->coordinatorFirst()->newestNumberFirst()->get();
+    }
+
+    /**
+     * Whether any profile exists.
+     */
+    public function hasAny(): bool
+    {
+        return Profile::query()->exists();
     }
 
     // ----------[ Writes ]----------

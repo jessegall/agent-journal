@@ -6,6 +6,7 @@ namespace Domain\Projects;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -17,7 +18,7 @@ use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Resources\ProjectResource;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -50,11 +51,21 @@ final readonly class ProjectsStore
     /**
      * Every project, newest number first, for a list page to page.
      *
-     * @return Builder<Project>
+     * @return ListQuery<Project>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Project::query()->newestNumberFirst()->readyToList();
+        return new ListQuery(Project::query()->newestNumberFirst()->readyToList());
+    }
+
+    /**
+     * Every project, in the list's order.
+     *
+     * @return Collection<int, Project>
+     */
+    public function all(): Collection
+    {
+        return Project::query()->newestNumberFirst()->readyToList()->get();
     }
 
     /**

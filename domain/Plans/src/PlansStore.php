@@ -6,6 +6,7 @@ namespace Domain\Plans;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -21,7 +22,6 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PhaseTaskResource;
 use Domain\Plans\Resources\PlanResource;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -55,11 +55,11 @@ final readonly class PlansStore
     /**
      * Every plan, newest number first, for a list page to page.
      *
-     * @return Builder<Plan>
+     * @return ListQuery<Plan>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Plan::query()->newestNumberFirst()->withTaskProgress();
+        return new ListQuery(Plan::query()->newestNumberFirst()->withTaskProgress());
     }
 
     /**

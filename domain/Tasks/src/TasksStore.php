@@ -6,6 +6,7 @@ namespace Domain\Tasks;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -17,7 +18,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Domain\Tasks\Resources\TaskLogResource;
 use Domain\Tasks\Resources\TaskResource;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -51,11 +51,11 @@ final readonly class TasksStore
     /**
      * Every task, newest number first, for a list page to page.
      *
-     * @return Builder<Task>
+     * @return ListQuery<Task>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Task::query()->newestNumberFirst();
+        return new ListQuery(Task::query()->newestNumberFirst());
     }
 
     /**

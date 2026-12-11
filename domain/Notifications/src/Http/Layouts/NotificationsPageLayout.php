@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -13,7 +14,6 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Notifications\Http\Filters\NotificationListFilter;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsStore;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -50,7 +50,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
         return 'Notifications';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->notifications->listQuery();
     }

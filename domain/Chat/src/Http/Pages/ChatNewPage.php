@@ -59,11 +59,11 @@ final class ChatNewPage extends PageObject
      */
     private function formOf(): NewChatFormData
     {
-        $profileModels = $this->profiles->listQuery()->get();
+        $profileModels = $this->profiles->all();
         $profiles = $profileModels->all();
         $shippedDefault = Option::fromValue($profileModels->firstWhere('name', ProfilesStore::DEFAULT_PROFILE));
         $defaultProfile = $shippedDefault->map(static fn (Profile $profile): string => $profile->id);
-        $projects = $this->projects->listQuery()->get()->map(self::projectOption(...))->all();
+        $projects = $this->projects->all()->map(self::projectOption(...))->all();
         $accounts = Account::query()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');

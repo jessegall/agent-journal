@@ -29,7 +29,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $response = $this->post('/chats', ['label' => self::LABEL, 'account' => self::ACCOUNT, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $chat = $this->domain(InboxesStore::class)->listQuery($viewer)->first();
+        $chat = $this->domain(InboxesStore::class)->forActor($viewer)->first();
         $agent = Agent::query()->first();
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -39,7 +39,7 @@ abstract class MemoryPageLayout extends ListPageLayout
         return 'Memories';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->memories->listQuery();
     }

@@ -6,6 +6,7 @@ namespace Domain\Documents;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
@@ -13,7 +14,6 @@ use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -46,11 +46,11 @@ final readonly class DocumentsStore
     /**
      * Every document, newest number first, for a list page to page.
      *
-     * @return Builder<Document>
+     * @return ListQuery<Document>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Document::query()->newestNumberFirst();
+        return new ListQuery(Document::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -15,7 +16,6 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksStore;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -47,7 +47,7 @@ abstract class TasksPageLayout extends ListPageLayout
         return 'Tasks';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->tasks->listQuery();
     }

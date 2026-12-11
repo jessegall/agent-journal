@@ -6,6 +6,7 @@ namespace Domain\Agents;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ListQuery;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -13,7 +14,6 @@ use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
 use Domain\Agents\Models\Agent;
 use Domain\Agents\Resources\AgentResource;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -68,11 +68,11 @@ final readonly class AgentsStore
     /**
      * Every agent, newest number first, for a list page to page.
      *
-     * @return Builder<Agent>
+     * @return ListQuery<Agent>
      */
-    public function listQuery(): Builder
+    public function listQuery(): ListQuery
     {
-        return Agent::query()->newestNumberFirst();
+        return new ListQuery(Agent::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

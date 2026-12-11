@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http\Layouts;
 
+use App\Engine\Domains\ListQuery;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Http\Attributes\DataResolver;
@@ -15,7 +16,6 @@ use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\AddAccountDialogData;
 use Domain\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Agents\Models\Agent;
-use Illuminate\Database\Eloquent\Builder;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -67,7 +67,7 @@ abstract class AgentsPageLayout extends ListPageLayout
         return 'Agents';
     }
 
-    final protected function query(): Builder
+    final protected function query(): ListQuery
     {
         return $this->agents->listQuery();
     }
