@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerSteps;
 
-use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Engine\Bus\CommandHandler;
 use Generator;
 
-final class UnformattedHandler implements CommandHandler
+final readonly class UnformattedHandler extends CommandHandler
 {
     public function handle(object $input): Generator
     {

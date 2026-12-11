@@ -10,7 +10,6 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DataExitRule;
 use Tests\Architecture\Support\DataExitScan;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
 use Tests\Fixtures\DataExits\Data\OrderRecord;
@@ -22,6 +21,7 @@ use Tests\Fixtures\DataExits\Data\RefundRecord;
 use Tests\Fixtures\DataExits\Data\ReturnNote;
 use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
+use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\DataBases;
 

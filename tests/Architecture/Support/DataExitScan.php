@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Http\Controllers\JournalController;
-use App\Engine\Reflection\DeclaredType;
-use App\Engine\Reflection\ReflectedMethod;
 use Inertia\Response;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
@@ -36,6 +33,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DataExitScan extends ArchitectureValidator
 {
+    /**
+     * The controller method that renders a page object as the answer.
+     */
+    private const string RENDER_METHOD = 'renderPage';
+
     /**
      * The Spatie base classes a value class extends, by full name.
      */
@@ -480,32 +482,9 @@ final readonly class DataExitScan extends ArchitectureValidator
 
     private static function isPageRender(MethodCall $call): bool
     {
-        $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::renderMethodName();
+        $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::RENDER_METHOD;
 
         return $isNamed && self::isRootedAtThis($call->var) && ! $call->isFirstClassCallable();
-    }
-
-    /**
-     * The name of the method JournalController renders a page object with, read from the class itself: its one
-     * protected method that returns an Inertia Response.
-     */
-    private static function renderMethodName(): string
-    {
-        $methods = ParsedFile::reflectionOf(JournalController::class)->methods();
-        $renders = array_filter($methods, self::returnsInertiaResponse(...));
-
-        return array_values($renders)[0]->name();
-    }
-
-    private static function returnsInertiaResponse(ReflectedMethod $method): bool
-    {
-        if (! $method->isProtected()) {
-            return false;
-        }
-
-        return $method->returnType()->map(
-            fn (DeclaredType $type) => $type->isNamedAs(Response::class),
-        )->getOrElse(false);
     }
 
     /**

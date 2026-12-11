@@ -25,6 +25,7 @@ final readonly class UpdateIntegrationAccountHandler extends CommandHandler
 
         $identity = $this->github->identityOf($data->token);
         $reference = $this->secrets->seal($data->token, $account->secretOwner());
+
         $account->updateWith($data, $identity, $reference);
 
         return $account;

@@ -10,10 +10,10 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Fixtures\PageLayoutNames\DemoBasePage;
 use Tests\Fixtures\PageLayoutNames\MisplacedPageLayout;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder; only the root

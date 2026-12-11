@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Deprecated\States\Contracts\Events\Event;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
@@ -20,6 +20,7 @@ use Tests\Fixtures\EventGroups\Membership\Events\MembershipEvent;
 use Tests\Fixtures\EventGroups\Membership\Events\RecordAddedWithoutBase;
 use Tests\Fixtures\EventGroups\Membership\Events\WrongBaseAttached;
 use Tests\Fixtures\EventGroups\Membership\Listeners\RecordEvent;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Judges how events form groups: each implements the one base event of its domain, or of its subject in Core; every
@@ -56,7 +57,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
         foreach ($classes as $class) {
             $type = ParsedFile::reflectionOf($class);
 
-            if (! $type->isSubclassOf(Event::class)) {
+            if (! self::isEvent($class)) {
                 continue;
             }
 
@@ -367,7 +368,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * Whether the event implements the group.
      *
-     * @param  class-string<Event>  $event
+     * @param  class-string<BusMessage>  $event
      */
     private static function joins(string $event, string $group): bool
     {
@@ -407,7 +408,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * The base event the event implements, when it implements one.
      *
-     * @param  class-string<Event>  $event
+     * @param  class-string<BusMessage>  $event
      * @return class-string|null
      */
     private static function baseOf(string $event): string|null
@@ -419,16 +420,16 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * The base events the event implements: the event interfaces declared in an Events folder, a domain's own or a
      * subject's of Core.
      *
-     * @param  class-string<Event>  $event
+     * @param  class-string<BusMessage>  $event
      * @return list<class-string>
      */
     private static function basesOf(string $event): array
     {
         $typeNames = array_filter(
             ParsedFile::reflectionOf($event)->typeNames(),
-            fn (string $type) => $type !== Event::class
+            fn (string $type) => $type !== BusMessage::class
                 && ParsedFile::reflectionOf($type)->isInterface()
-                && ParsedFile::reflectionOf($type)->isSubclassOf(Event::class)
+                && self::isEvent($type)
                 && self::isEventsNamespace(ParsedFile::reflectionOf($type)->namespaceName()),
         );
 
@@ -464,6 +465,18 @@ final readonly class EventGroupValidator extends ArchitectureValidator
         $segments = explode('\\', $namespace);
 
         return in_array('Events', $segments, true) && ! in_array('Contracts', $segments, true);
+    }
+
+    /**
+     * Whether the type is an event or a group of events: a bus message that is no command.
+     *
+     * @param  class-string  $type
+     */
+    private static function isEvent(string $type): bool
+    {
+        $reflection = ParsedFile::reflectionOf($type);
+
+        return $reflection->isSubclassOf(BusMessage::class) && ! $reflection->isSubclassOf(Command::class);
     }
 
     private static function isContract(string $path): bool

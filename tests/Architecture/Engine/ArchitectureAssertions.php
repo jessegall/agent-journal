@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
-use App\Deprecated\Models\Support\JournalModel;
-use App\Engine\Reflection\Reflector;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -158,12 +156,10 @@ trait ArchitectureAssertions
      */
     protected static function modelPaths(): array
     {
-        $folders = [
-            ...DomainFileReader::foldersMatching(base_path('app/*/Models')),
+        $paths = [
+            base_path('app/Models'),
             ...DomainFileReader::domainFolders('src/Models'),
         ];
-        $base = Reflector::of(JournalModel::class)->fileName()->get();
-        $paths = [...$folders, $base];
 
         return array_map(self::relativePath(...), $paths);
     }

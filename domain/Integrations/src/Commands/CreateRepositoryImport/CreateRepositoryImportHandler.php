@@ -28,6 +28,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     public function handle(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): Generator
     {
         $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+
         $this->github->assertReadable($token, $data->repository);
 
         $import = RepositoryImport::create($account, $actor, $data);

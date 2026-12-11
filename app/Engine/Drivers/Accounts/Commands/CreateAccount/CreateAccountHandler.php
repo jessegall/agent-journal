@@ -21,7 +21,9 @@ final readonly class CreateAccountHandler extends CommandHandler
     public function handle(CreateAccountData $data): Account
     {
         $login = $data->provider->loginTextOf($data->secret);
+
         $this->logins->write($data->folderId, $data->provider, $login);
+
         $isLoginHeld = $this->logins->holds($data->folderId, $data->provider);
 
         return Account::create($data, $isLoginHeld);

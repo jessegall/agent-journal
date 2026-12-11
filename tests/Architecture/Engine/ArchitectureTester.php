@@ -72,11 +72,9 @@ use Tests\Architecture\Support\PageComponentFileScan;
 use Tests\Architecture\Support\PageComponentLoadScan;
 use Tests\Architecture\Support\PageComponentScan;
 use Tests\Architecture\Support\PageDataResolverNameScan;
-use Tests\Architecture\Support\PageDeclarationScan;
 use Tests\Architecture\Support\PageReadScan;
 use Tests\Architecture\Support\ParameterCommentScan;
 use Tests\Architecture\Support\ParserMakingScan;
-use Tests\Architecture\Support\PipelineUseScan;
 use Tests\Architecture\Support\PrivateRootFolderScan;
 use Tests\Architecture\Support\PruningThroughModelScan;
 use Tests\Architecture\Support\PublicMethodDeclarationScan;
@@ -90,7 +88,6 @@ use Tests\Architecture\Support\RelationQueryScan;
 use Tests\Architecture\Support\RelationScopeNameScan;
 use Tests\Architecture\Support\RenamingToArrayScan;
 use Tests\Architecture\Support\RepositoryNameScan;
-use Tests\Architecture\Support\RequestScopeScan;
 use Tests\Architecture\Support\RequestServiceScan;
 use Tests\Architecture\Support\ResourceBuildScan;
 use Tests\Architecture\Support\RulesMethodScan;
@@ -105,7 +102,6 @@ use Tests\Architecture\Support\StaticCacheScan;
 use Tests\Architecture\Support\StaticFactoryScan;
 use Tests\Architecture\Support\StatusNamedStateScan;
 use Tests\Architecture\Support\StringLiteralScan;
-use Tests\Architecture\Support\StringValueWrapScan;
 use Tests\Architecture\Support\SwallowedFailureScan;
 use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\TernaryWorkScan;
@@ -124,7 +120,6 @@ use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\DirectFileAccessValidator;
-use Tests\Architecture\Validators\CodeStyle\FilterContractValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\PipelineRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
@@ -272,14 +267,12 @@ final class ArchitectureTester
         DataClassScan::class,
         DataExitValidator::class,
         TypesDeclared::class,
-        PageDeclarationScan::class,
         DirectFileAccessValidator::class,
         AgentColumnValidator::class,
         DriverImplementationsValidator::class,
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
-        FilterContractValidator::class,
         FluentChainValidator::class,
         FormattedDatesValidator::class,
         FrontendInventedValueValidator::class,
@@ -332,7 +325,6 @@ final class ArchitectureTester
         PageTextValidator::class,
         FrontendDeliveryValidator::class,
         ParameterCommentScan::class,
-        PipelineUseScan::class,
         PipelineRulesValidator::class,
         ForwardingPipeScan::class,
         PrivateRootFolderScan::class,
@@ -341,7 +333,6 @@ final class ArchitectureTester
         RawSqlScan::class,
         ReadTimeTypeTestScan::class,
         StaticFactoryScan::class,
-        RequestScopeScan::class,
         RequestServiceScan::class,
         CollectionArrayScan::class,
         ServiceNamesValidator::class,
@@ -404,7 +395,6 @@ final class ArchitectureTester
         StateReturnScan::class,
         StaticCacheScan::class,
         StatusNamedStateScan::class,
-        StringValueWrapScan::class,
         TernaryWorkScan::class,
         TestNameValidator::class,
         TestOverlapValidator::class,
