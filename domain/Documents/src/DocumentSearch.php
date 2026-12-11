@@ -17,9 +17,7 @@ final readonly class DocumentSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $documentRecords = Document::query()->containingWords($words)->limit($limit)->get();
-
-        return $documentRecords->map(self::hitOf(...))->values()->all();
+        return Document::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
     }
 
     /**

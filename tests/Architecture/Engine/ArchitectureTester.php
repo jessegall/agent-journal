@@ -113,6 +113,7 @@ use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
+use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
@@ -364,6 +365,7 @@ final class ArchitectureTester
         ReturnTagValidator::class,
         CollectionValuesValidator::class,
         FindAttributeValidator::class,
+        InlineLocalValidator::class,
         RedundantScopeValidator::class,
         ChildCreationValidator::class,
         ConstructorShapeScan::class,

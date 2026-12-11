@@ -87,9 +87,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      */
     public function onEvent(BusMessage $event): iterable
     {
-        $objects = ['event' => EventObject::of($event)];
-
-        return $this->runScripts($event::class, $objects);
+        return $this->runScripts($event::class, ['event' => EventObject::of($event)]);
     }
 
     // ----------[ Internals ]----------

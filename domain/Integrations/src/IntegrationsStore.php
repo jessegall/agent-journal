@@ -140,7 +140,11 @@ final readonly class IntegrationsStore
         string $importId,
         CreateProjectData $data,
     ): RepositoryImportResource {
-        return $this->commands->dispatch(new CreateClonedProjectCommand($actor->getKey(), $importId, $data));
+        return $this->commands->dispatch(new CreateClonedProjectCommand(
+            $actor->getKey(),
+            $importId,
+            $data,
+        ));
     }
 
     /**

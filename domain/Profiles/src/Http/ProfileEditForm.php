@@ -28,13 +28,12 @@ final readonly class ProfileEditForm
     {
         $title = "Edit profile {$profile->number}";
         $url = ReaderActionAddress::of(UpdateProfileCommand::class, $profile->id);
-        $fields = [
+
+        return CreationFormData::of('profiles.edit', $title, [
             new CreationFieldData('name', 'Name', CreationFieldType::Text, 'Reviewer', $profile->name),
             new CreationFieldData('program', 'Program', CreationFieldType::Text, 'claude', $profile->program),
             new CreationFieldData('model', 'Model', CreationFieldType::Text, 'sonnet', $profile->model),
             new CreationFieldData('brief', 'Brief', CreationFieldType::Multiline, 'How an agent of this profile works', $profile->brief),
-        ];
-
-        return CreationFormData::of('profiles.edit', $title, $fields, 'Save', $url);
+        ], 'Save', $url);
     }
 }

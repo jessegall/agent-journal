@@ -97,6 +97,7 @@ final readonly class WritesOutsideHandlersValidator extends ArchitectureValidato
      * How many write calls the method holds.
      *
      * @param  list<string>  $stores
+     * @return int
      */
     private static function writeCountOf(ClassMethod $method, array $stores): int
     {
@@ -109,6 +110,7 @@ final readonly class WritesOutsideHandlersValidator extends ArchitectureValidato
      * Whether the node dispatches a new command, or calls a write of one of the class's stores.
      *
      * @param  list<string>  $stores
+     * @return bool
      */
     private static function isWrite(Node $node, array $stores): bool
     {

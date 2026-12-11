@@ -154,9 +154,8 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
             ->withState($this->status->label(), $this->status->tone())
             ->withField(self::READER_RECIPIENT, $this->recipient)
             ->withMarkdownBody($this->text);
-        $action = NotificationAction::offeredFor($this->status);
 
-        return $action->addTo($reader, $this->id);
+        return NotificationAction::offeredFor($this->status)->addTo($reader, $this->id);
     }
 
     /**

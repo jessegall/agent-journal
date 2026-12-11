@@ -85,14 +85,13 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
         $owners = $this->ownersOf(array_keys($imports));
         $importers = self::importersOf($imports, $owners);
         $roots = array_values($owners);
-        $findings = [
+
+        return [
             ...self::layoutFindings(array_keys($imports), $importers, $roots),
             ...self::boundaryFindings($imports, $owners),
             ...self::coreFindings($importers),
             ...self::unimportedPageFindings(array_keys($imports), $importers, $roots),
         ];
-
-        return $findings;
     }
 
     public function message(): string

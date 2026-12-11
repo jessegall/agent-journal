@@ -437,7 +437,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      *
      * @return array<string, mixed>
      */
-    private function projectAction(CodebaseTree $tree, StaticCall $call, Expr $expected, Node|null $message): array
+    private function projectAction(CodebaseTree $tree, StaticCall $call, Expr $expected, Node|null $message = null): array
     {
         if (! $expected instanceof Array_ || $expected->items !== []) {
             throw new UnexpectedValueException('it expects findings in the project');
@@ -1156,7 +1156,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     /**
      * The list a method returns when its last statement returns a list written out.
      */
-    private static function returnedList(ClassMethod|null $method): Array_|null
+    private static function returnedList(ClassMethod|null $method = null): Array_|null
     {
         $statements = $method?->stmts ?? [];
         $last = end($statements);
@@ -1245,7 +1245,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         if ($scans !== null) {
             $scans->items = array_values(array_filter(
                 $scans->items,
-                fn (ArrayItem|null $item) => ! self::namesClass($item, $validator),
+                fn (ArrayItem|null $item = null) => ! self::namesClass($item, $validator),
             ));
         }
 
@@ -1271,7 +1271,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
     private static function isListed(Array_|null $list, string $class): bool
     {
-        return array_any($list->items ?? [], static fn (ArrayItem|null $item) => self::namesClass($item, $class));
+        return array_any($list->items ?? [], static fn (ArrayItem|null $item = null) => self::namesClass($item, $class));
     }
 
     private static function namesClass(ArrayItem|null $item, string $class): bool

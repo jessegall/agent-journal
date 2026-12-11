@@ -449,6 +449,7 @@ final class RelationApiWriter
      * The parameter as the generated signature writes it, noting the classes its type names.
      *
      * @param  list<string>  $imports
+     * @return string
      */
     private function parameterCode(Param $parameter, string $child, array &$imports): string
     {
@@ -463,6 +464,7 @@ final class RelationApiWriter
      * The type as code, each class named by its short name and noted for import.
      *
      * @param  list<string>  $imports
+     * @return string
      */
     private function typeCode(Node $type, array &$imports): string
     {
@@ -603,6 +605,7 @@ final class RelationApiWriter
      * One generated method's code; a signature over several lines opens its body on its last line.
      *
      * @param  list<string>  $tags
+     * @return string
      */
     private function method(string $line, array $tags, string $signature, string $body): string
     {
@@ -622,6 +625,7 @@ final class RelationApiWriter
      * A method's signature on one line, or with one parameter to a line when one line runs past the widest line.
      *
      * @param  list<string>  $parameters
+     * @return string
      */
     private static function signatureOf(string $name, array $parameters, string $returnType): string
     {
@@ -641,6 +645,7 @@ final class RelationApiWriter
      * The code of one relation's trait.
      *
      * @param  array{imports: list<string>, methods: list<string>}  $trait
+     * @return string
      */
     private function traitCode(string $namespace, string $name, string $source, array $trait): string
     {
@@ -661,6 +666,7 @@ final class RelationApiWriter
      * The code of the model's RelationApi trait, which uses every relation trait of the model.
      *
      * @param  list<string>  $traits
+     * @return string
      */
     private function apiCode(string $namespace, string $name, string $model, array $traits): string
     {

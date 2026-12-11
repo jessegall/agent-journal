@@ -64,9 +64,8 @@ final readonly class CommentsStore
     {
         $comments = Comment::query()->onRecord($record)->oldestNumberFirst()->get();
         $numbers = $comments->pluck('number', 'id')->all();
-        $lines = $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers));
 
-        return $lines->values()->all();
+        return $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers))->values()->all();
     }
 
     // ----------[ Writes ]----------
@@ -76,7 +75,11 @@ final readonly class CommentsStore
      */
     public function create(Actor $actor, CreateCommentData $data): CommentResource
     {
-        return $this->commands->dispatch(new CreateCommentCommand($actor->getKey(), $data, None::create()));
+        return $this->commands->dispatch(new CreateCommentCommand(
+            $actor->getKey(),
+            $data,
+            None::create(),
+        ));
     }
 
     /**

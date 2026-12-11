@@ -31,9 +31,7 @@ final class LinkFolderRequest extends FormRequest
      */
     public function code(): string
     {
-        $code = Option::fromValue($this->bearerToken());
-
-        return $code->getOrThrow(ProjectRefused::linkCodeRefused());
+        return Option::fromValue($this->bearerToken())->getOrThrow(ProjectRefused::linkCodeRefused());
     }
 
     /**

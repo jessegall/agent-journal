@@ -250,9 +250,7 @@ final readonly class ChatStore
             ->newestFirst()
             ->option();
 
-        $subject = $run->map(self::subjectOfRun(...));
-
-        return $subject->flatMap(self::chatIdOfSubject(...));
+        return $run->map(self::subjectOfRun(...))->flatMap(self::chatIdOfSubject(...));
     }
 
     /**
@@ -281,16 +279,21 @@ final readonly class ChatStore
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates a chat: its agent on the account, with the chosen model and effort, working in the project, and a chat
      * between the actor and that agent; gives back the chat's inbox.
      *
      * @param  Option<string>  $projectId
+     * @return InboxResource
      */
     public function createChat(Actor $actor, string $accountId, CreateChatData $data, Option $projectId): InboxResource
     {
-        return $this->commands->dispatch(new CreateChatCommand($actor->getKey(), $accountId, $data, $projectId));
+        return $this->commands->dispatch(new CreateChatCommand(
+            $actor->getKey(),
+            $accountId,
+            $data,
+            $projectId,
+        ));
     }
 
     /**
@@ -373,7 +376,11 @@ final readonly class ChatStore
      */
     public function createMark(string $actorId, string $inboxId, CreateChatMarkData $data): ChatMarkResource
     {
-        return $this->commands->dispatch(new CreateChatMarkCommand($actorId, $inboxId, $data));
+        return $this->commands->dispatch(new CreateChatMarkCommand(
+            $actorId,
+            $inboxId,
+            $data,
+        ));
     }
 
     /**
@@ -697,10 +704,7 @@ final readonly class ChatStore
      */
     private function currentActivityOf(string $inboxId, bool $isWorking): string
     {
-        $newest = Option::fromArraysValue($this->toolRequestsOf($inboxId), 0);
-        $command = $newest->filter(static fn (): bool => $isWorking)->map(self::toolLabelOf(...));
-
-        return $command->getOrElse(self::IDLE);
+        return Option::fromArraysValue($this->toolRequestsOf($inboxId), 0)->filter(static fn (): bool => $isWorking)->map(self::toolLabelOf(...))->getOrElse(self::IDLE);
     }
 
     /**
@@ -760,9 +764,8 @@ final readonly class ChatStore
     private function stopButtonOf(string $inboxId, bool $isWorking): Option
     {
         $run = DriverRun::query()->withSubject(self::INBOX_SUBJECT_PREFIX, $inboxId)->open()->newestFirst()->option();
-        $workingRun = $run->filter(static fn (): bool => $isWorking);
 
-        return $workingRun->map(self::stopButtonOfRun(...));
+        return $run->filter(static fn (): bool => $isWorking)->map(self::stopButtonOfRun(...));
     }
 
     /**

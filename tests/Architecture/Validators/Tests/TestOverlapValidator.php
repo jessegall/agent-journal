@@ -365,14 +365,12 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
              */
             private static function machineryAndUnitFolders(): array
             {
-                $folders = [
+                return array_map(static fn (string $folder) => substr($folder, strlen(base_path()) + 1), [
                     ...DomainFileReader::foldersMatching(base_path('tests/Machinery')),
                     ...DomainFileReader::foldersMatching(base_path('tests/Unit')),
                     ...DomainFileReader::foldersMatching(base_path('domain/*/tests/Machinery')),
                     ...DomainFileReader::foldersMatching(base_path('domain/*/tests/Unit')),
-                ];
-
-                return array_map(static fn (string $folder) => substr($folder, strlen(base_path()) + 1), $folders);
+                ]);
             }
 
             /**

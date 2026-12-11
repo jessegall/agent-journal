@@ -8,8 +8,8 @@ use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedProperty;
 
 /**
- * A command attribute that knows the property it is written on: it reads that property's value from a command and
- * names the handle() parameter the value fills.
+ * A command attribute handed the property it is written on: it reads that property's value from a command and names
+ * the handle() parameter the value fills.
  */
 trait ReadsCommandProperty
 {

@@ -65,9 +65,7 @@ final readonly class TasksStore
      */
     public function startedTasksOf(string $actorId): array
     {
-        $tasks = Task::query()->ownedBy($actorId)->startedLowestNumberFirst()->get();
-
-        return $tasks->values()->all();
+        return Task::query()->ownedBy($actorId)->startedLowestNumberFirst()->get()->values()->all();
     }
 
     /**

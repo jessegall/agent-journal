@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
@@ -53,7 +54,8 @@ final readonly class FindAttributeValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether the node is first() with no arguments, called on attributes() with one argument.
+     * Whether the node is first() with no arguments, called on another object's attributes() with one argument; the class
+     * that defines findAttribute() reads its own attributes that way.
      *
      * @return bool
      */
@@ -65,10 +67,13 @@ final readonly class FindAttributeValidator extends ArchitectureValidator
             && $node->getRawArgs() === [];
         $inner = $isFirst ? $node->var : null;
 
+        $isOwnRead = $inner instanceof MethodCall && $inner->var instanceof Variable && $inner->var->name === 'this';
+
         return $inner instanceof MethodCall
             && $inner->name instanceof Identifier
             && $inner->name->name === 'attributes'
-            && count($inner->getRawArgs()) === 1;
+            && count($inner->getRawArgs()) === 1
+            && ! $isOwnRead;
     }
 
     // ----------[ Tests ]----------

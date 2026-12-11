@@ -75,12 +75,12 @@ final class Message extends ChildModel
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new message by a member of the inbox, given the uploads the Data names.
      *
      * @param  Option<string>  $answersMessageId
      * @param  list<string>  $uploadIds
+     * @return self
      */
     public static function create(
         Inbox $inbox,

@@ -52,7 +52,8 @@ example. Read both whole before writing or changing a domain. These are its rule
 
 ## Commands and handlers
 
-- A command holds `#[AuthenticatedActor] public string $actorId` (always explicit), its root targets
+- A command holds `#[AuthenticatedActor] public string $actorId` when its handler uses the actor, always as that
+  explicit property (owner 72162, 72165); a command whose handler does not use it carries none. Its root targets
   `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
   `public string $<role>Id`, and at most one Data of plain values checked by attributes.
 - Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values

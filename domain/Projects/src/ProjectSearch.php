@@ -17,9 +17,7 @@ final readonly class ProjectSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $projectRecords = Project::query()->containingWords($words)->limit($limit)->get();
-
-        return $projectRecords->map(self::hitOf(...))->values()->all();
+        return Project::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
     }
 
     /**

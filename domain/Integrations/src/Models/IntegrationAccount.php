@@ -338,9 +338,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      */
     private function importLines(): array
     {
-        $imports = $this->imports()->newestNumberFirst()->get();
-
-        return $imports->map(self::lineOf(...))->values()->all();
+        return $this->imports()->newestNumberFirst()->get()->map(self::lineOf(...))->values()->all();
     }
 
     /**

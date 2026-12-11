@@ -78,11 +78,11 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new comment with the next comment number.
      *
      * @param  Option<string>  $answersCommentId
+     * @return self
      */
     public static function create(Actor $actor, CreateCommentData $data, Option $answersCommentId): self
     {

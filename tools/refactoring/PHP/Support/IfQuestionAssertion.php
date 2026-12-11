@@ -74,7 +74,7 @@ final class IfQuestionAssertion
         return $type;
     }
 
-    private static function negates(string $type, string|null $other): bool
+    private static function negates(string $type, string|null $other = null): bool
     {
         return $type === '!'.$other || $other === '!'.$type;
     }

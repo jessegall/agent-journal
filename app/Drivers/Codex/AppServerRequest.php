@@ -33,12 +33,10 @@ final class AppServerRequest
      */
     public static function initialize(): array
     {
-        $client = ['clientInfo' => [
+        return self::request(self::INITIALIZE_ID, 'initialize', ['clientInfo' => [
             'name' => self::CLIENT_NAME,
             'version' => self::CLIENT_VERSION,
-        ]];
-
-        return self::request(self::INITIALIZE_ID, 'initialize', $client);
+        ]]);
     }
 
     /**
@@ -58,13 +56,11 @@ final class AppServerRequest
      */
     public static function startThread(DriverStartOptions $start): array
     {
-        $params = [
+        return self::request(self::THREAD_ID, 'thread/start', [
             'model' => $start->model,
             'cwd' => $start->workingDirectory,
             ...self::POLICY,
-        ];
-
-        return self::request(self::THREAD_ID, 'thread/start', $params);
+        ]);
     }
 
     /**
@@ -74,12 +70,10 @@ final class AppServerRequest
      */
     public static function resumeThread(string $threadId): array
     {
-        $params = [
+        return self::request(self::THREAD_ID, 'thread/resume', [
             'threadId' => $threadId,
             ...self::POLICY,
-        ];
-
-        return self::request(self::THREAD_ID, 'thread/resume', $params);
+        ]);
     }
 
     /**

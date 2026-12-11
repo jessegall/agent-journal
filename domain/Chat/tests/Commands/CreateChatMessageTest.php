@@ -17,17 +17,19 @@ use PhpOption\None;
 #[Tests(CreateChatMessageCommand::class)]
 final class CreateChatMessageTest extends EngineTestCase
 {
+    private const string BODY = 'Read this';
+
     public function test_a_message_is_written_with_the_files_sent_with_it(): void
     {
         Storage::fake('local');
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
-        $data = new CreateChatMessageData('Read this', [$file]);
+        $data = new CreateChatMessageData(self::BODY, [$file]);
 
         $message = $this->dispatch(new CreateChatMessageCommand($actor->getKey(), $chat->id, $data, None::create()));
 
-        $this->assertSame('Read this', $message->body);
+        $this->assertSame(self::BODY, $message->body);
         $this->assertDatabaseCount('uploads', 1);
         $this->assertDatabaseHas('uploads', ['inbox_id' => $chat->id, 'message_id' => $message->id]);
     }

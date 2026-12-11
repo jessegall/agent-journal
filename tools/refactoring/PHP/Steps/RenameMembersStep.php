@@ -824,7 +824,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * The class a type declaration names, with self and static read as the class it is written in; null for a built-in,
      * a union or no type.
      */
-    private static function typeName(Node|null $type, string|null $self): string|null
+    private static function typeName(Node|null $type = null, string|null $self = null): string|null
     {
         return match (true) {
             $type instanceof Node\NullableType => self::typeName($type->type, $self),
@@ -914,7 +914,7 @@ final readonly class RenameMembersStep implements RefactorStep
     ): array {
         $sites = [];
         // self, static and parent name the class the code stands in, so they belong to the family only inside one of it
-        $inFamily = static fn (Node|null $class): bool => $class instanceof Node\Name && (isset($family[self::fullName($class)]) || (in_array(
+        $inFamily = static fn (Node|null $class = null): bool => $class instanceof Node\Name && (isset($family[self::fullName($class)]) || (in_array(
             $class->toLowerString(),
             ['self', 'static', 'parent'],
             true,

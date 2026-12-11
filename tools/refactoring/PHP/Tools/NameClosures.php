@@ -419,7 +419,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
      * @param  string|null  $builderDocumentation  the query builder type the enclosing method documents
      * @return list<string>
      */
-    private static function parameterDocsOf(array $parameters, string|null $builderDocumentation): array
+    private static function parameterDocsOf(array $parameters, string|null $builderDocumentation = null): array
     {
         $documentation = [];
 

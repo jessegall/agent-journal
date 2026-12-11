@@ -17,9 +17,7 @@ final readonly class CommentSearch implements SearchProvider
 {
     public function search(string $words, int $limit): array
     {
-        $commentRecords = Comment::query()->containingWords($words)->limit($limit)->get();
-
-        return $commentRecords->map(self::hitOf(...))->values()->all();
+        return Comment::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
     }
 
     /**

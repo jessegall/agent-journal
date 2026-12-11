@@ -68,7 +68,7 @@ final readonly class MethodSpanReader
             }
         }
 
-        return array_values(array_filter($bodies, fn (int|null $body) => $body !== null));
+        return array_values(array_filter($bodies, fn (int|null $body = null) => $body !== null));
     }
 
     /**

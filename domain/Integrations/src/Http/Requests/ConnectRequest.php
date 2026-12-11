@@ -28,9 +28,7 @@ final class ConnectRequest extends FormRequest
      */
     public function code(): string
     {
-        $code = Option::fromValue($this->bearerToken());
-
-        return $code->getOrThrow(IntegrationAccountRefused::codeRefused());
+        return Option::fromValue($this->bearerToken())->getOrThrow(IntegrationAccountRefused::codeRefused());
     }
 
     /**

@@ -73,9 +73,7 @@ final readonly class ChatEntryFactory
      */
     private function authorOf(string $actorId): ChatAuthorData
     {
-        $author = Option::fromArraysValue($this->authorsByActorId, $actorId);
-
-        return $author->getOrCall(ChatAuthorData::journal(...));
+        return Option::fromArraysValue($this->authorsByActorId, $actorId)->getOrCall(ChatAuthorData::journal(...));
     }
 
     /**
@@ -139,9 +137,8 @@ final readonly class ChatEntryFactory
     private function questionOfMark(ChatMark $mark): Option
     {
         $isQuestion = $mark->type === ChatMarkType::Question;
-        $namedQuestion = Option::fromArraysValue($this->questionsById, $mark->subject);
 
-        return $namedQuestion->filter(static fn (): bool => $isQuestion);
+        return Option::fromArraysValue($this->questionsById, $mark->subject)->filter(static fn (): bool => $isQuestion);
     }
 
     /**

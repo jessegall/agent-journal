@@ -368,7 +368,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     /**
      * @return list<string>
      */
-    private static function typeNamesOf(Node|null $type): array
+    private static function typeNamesOf(Node|null $type = null): array
     {
         return match (true) {
             $type instanceof NullableType => [

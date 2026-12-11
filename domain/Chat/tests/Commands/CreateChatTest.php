@@ -21,24 +21,26 @@ final class CreateChatTest extends EngineTestCase
 {
     private const string ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
+    private const string LABEL = 'Fix the login';
+
     public function test_a_chat_is_an_agent_on_the_chosen_account_and_an_inbox_between_the_actor_and_it(): void
     {
         $viewer = $this->actor();
         $this->account();
-        $data = new CreateChatData('Fix the login', 'gpt-6-luna', 'high');
+        $data = new CreateChatData(self::LABEL, 'gpt-6-luna', 'high');
 
         $created = $this->dispatch(new CreateChatCommand($viewer->getKey(), self::ACCOUNT, $data, None::create()));
 
         $chat = $this->domain(InboxesStore::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
-        $this->assertSame('Fix the login', $chat->label);
+        $this->assertSame(self::LABEL, $chat->label);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
         $this->assertSame([AccountProvider::Codex->agentDriver(), 'gpt-6-luna', 'high'], [$agent->driver, $agent->model, $agent->effort->get()]);
     }
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void
     {
-        $data = new CreateChatData('Fix the login', 'gpt-6-luna', 'high');
+        $data = new CreateChatData(self::LABEL, 'gpt-6-luna', 'high');
 
         $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand($this->actor()->getKey(), self::ACCOUNT, $data, None::create())), ModelNotFoundException::class);
 

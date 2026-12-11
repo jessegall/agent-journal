@@ -64,6 +64,7 @@ final readonly class CommandDataIdsValidator extends ArchitectureValidator
      * Each id property of a Data class that a command takes.
      *
      * @param  array<string, list<string>>  $facts
+     * @return list<string>
      */
     public function validate(array $facts): array
     {

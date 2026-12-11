@@ -277,7 +277,12 @@ final readonly class InboxesStore
      */
     public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data, None::create()));
+        return $this->commands->dispatch(new CreateMessageCommand(
+            $actor->getKey(),
+            $inboxId,
+            $data,
+            None::create(),
+        ));
     }
 
     /**
@@ -291,7 +296,12 @@ final readonly class InboxesStore
     ): MessageResource {
         $answered = new Some($answeredMessageId);
 
-        return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data, $answered));
+        return $this->commands->dispatch(new CreateMessageCommand(
+            $actor->getKey(),
+            $inboxId,
+            $data,
+            $answered,
+        ));
     }
 
     /**

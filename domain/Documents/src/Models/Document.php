@@ -251,9 +251,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      */
     private function revisionLines(): array
     {
-        $revisions = $this->revisions()->newestNumberFirst()->get();
-
-        return $revisions->map->toReaderLine()->values()->all();
+        return $this->revisions()->newestNumberFirst()->get()->map->toReaderLine()->values()->all();
     }
 
     /**

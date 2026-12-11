@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\InlineLocals;
+
+use Generator;
+
+final class Shelf
+{
+    public function labels(string $first, string $second): array
+    {
+        $labels = [
+            $first,
+            $second,
+        ];
+
+        return $labels;
+    }
+
+    public function steps(string $first, string $second): Generator
+    {
+        $titles = [
+            $first,
+            $second,
+        ];
+        yield new StockShelf('Fiction', $titles);
+    }
+
+    public function firstLabel(array $labels): mixed
+    {
+        $found = $this->labelsOf($labels);
+
+        return $found->first();
+    }
+
+    public function counted(string $first): int
+    {
+        $count = $this->countOf($first);
+
+        return $this->doubled($count);
+    }
+
+    public function twice(string $first): array
+    {
+        $labels = [
+            $first,
+        ];
+        $this->keep($labels);
+
+        return $labels;
+    }
+
+    public function apart(string $first): array
+    {
+        $labels = [
+            $first,
+        ];
+        $count = 1;
+
+        return $labels;
+    }
+
+    private function keep(array $labels): void {}
+}

@@ -664,7 +664,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
     /**
      * The method's whole lines, or nothing for no method.
      */
-    private static function textOf(string $code, ClassMethod|null $method): string
+    private static function textOf(string $code, ClassMethod|null $method = null): string
     {
         if ($method === null) {
             return '';

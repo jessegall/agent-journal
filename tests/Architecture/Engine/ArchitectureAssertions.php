@@ -160,12 +160,10 @@ trait ArchitectureAssertions
      */
     protected static function modelPaths(): array
     {
-        $paths = [
+        return array_map(self::relativePath(...), [
             base_path('app/Models'),
             ...DomainFileReader::domainFolders('src/Models'),
-        ];
-
-        return array_map(self::relativePath(...), $paths);
+        ]);
     }
 
     private static function isPhp(string $path): bool

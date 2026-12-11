@@ -127,9 +127,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     private function unreadSkills(): array
     {
-        $required = $this->skills->requiredSkills();
-
-        return $required->reject($this->isRead(...))->values()->all();
+        return $this->skills->requiredSkills()->reject($this->isRead(...))->values()->all();
     }
 
     /**

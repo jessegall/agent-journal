@@ -76,9 +76,7 @@ final class DeclarationAttributeCollection
      */
     public function findAttribute(string $type): Option
     {
-        $found = $this->attributes($type);
-
-        return $found->first();
+        return $this->attributes($type)->first();
     }
 
     /**

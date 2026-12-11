@@ -18,6 +18,7 @@ use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
+use Tools\Refactoring\PHP\Tools\InlineLocals;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAttributeDefaults;
@@ -72,6 +73,7 @@ final class RefactorTools
         'reorder-call-arguments' => ReorderCallArguments::class,
         'collection-values' => CollectionValues::class,
         'find-attribute' => FindAttribute::class,
+        'inline-locals' => InlineLocals::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

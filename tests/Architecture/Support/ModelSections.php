@@ -356,7 +356,7 @@ final class ModelSections
     /**
      * A constructor that writes a batch through insertRecords returns the ids it wrote. None for any other method.
      */
-    private static function batchFaultOf(ClassMethod $method, string|null $section): string|null
+    private static function batchFaultOf(ClassMethod $method, string|null $section = null): string|null
     {
         if ($section !== 'Constructors' || ! $method->isPublic() || ! $method->isStatic()) {
             return null;

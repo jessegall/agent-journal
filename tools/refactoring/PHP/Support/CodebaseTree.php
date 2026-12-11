@@ -391,7 +391,7 @@ final class CodebaseTree
      * @param  string|list<string>|null  $words
      * @return bool
      */
-    private static function mentions(string $code, string|array|null $words): bool
+    private static function mentions(string $code, string|array|null $words = null): bool
     {
         if ($words === null) {
             return true;

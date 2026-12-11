@@ -92,7 +92,7 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
     /**
      * The root target a child is found under; refused when the command targets none.
      */
-    private static function rootFor(Command $command, Child $child, RootModel|null $root): RootModel
+    private static function rootFor(Command $command, Child $child, RootModel|null $root = null): RootModel
     {
         if ($root === null) {
             throw TargetUnresolved::childWithoutRoot($command::class, $child->property->name());

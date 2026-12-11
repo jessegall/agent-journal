@@ -146,6 +146,7 @@ final class CommandBus implements CommandBusContract
      * other message is sent after the commit. Gives back the last command's answer.
      *
      * @param  Generator<int, BusMessage, mixed, mixed>  $steps
+     * @return mixed
      */
     private function runAtomic(Generator $steps): mixed
     {

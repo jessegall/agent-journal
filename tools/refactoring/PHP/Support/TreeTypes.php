@@ -83,7 +83,7 @@ final class TreeTypes
             default => [],
         };
 
-        return array_any($targets, static fn (Node|null $target): bool => $target !== null
+        return array_any($targets, static fn (Node|null $target = null): bool => $target !== null
             && new NodeFinder()->findFirst([$target], static fn (Node $node): bool => self::isVariableNamed($node, $name)) !== null);
     }
 

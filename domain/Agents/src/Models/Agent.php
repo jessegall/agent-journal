@@ -91,23 +91,20 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new agent for an actor that has none yet, with the next agent number.
      *
      * @param  Option<string>  $accountId
      * @param  Option<string>  $projectId
+     * @return self
      */
     public static function create(Actor $actor, CreateAgentData $data, Option $accountId, Option $projectId): self
     {
-        $number = NumberAllocator::of(self::class)->next();
-        $name = self::nameOf($data, $number);
         self::assertActorFree($actor);
 
         $agent = new self();
-        $agent->takeCreateData($actor, $number, $name, $data);
-        $agent->account_id = $accountId;
-        $agent->project_id = $projectId;
+        $agent->takeCreateData($actor, $data);
+        $agent->takeCreateIds($accountId, $projectId);
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -218,16 +215,29 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Internals ]----------
 
     /**
-     * Fills the new agent of the actor with its number, its name and what the data says it runs on.
+     * Fills the new agent of the actor with the next number, its name and what the data says it runs on.
      */
-    private function takeCreateData(Actor $actor, int $number, string $name, CreateAgentData $data): void
+    private function takeCreateData(Actor $actor, CreateAgentData $data): void
     {
         $this->actor_id = $actor->getKey();
-        $this->number = $number;
-        $this->name = $name;
+        $this->number = NumberAllocator::of(self::class)->next();
+        $this->name = self::nameOf($data, $this->number);
         $this->driver = $data->driver;
         $this->model = $data->model;
         $this->effort = self::optionOf($data->effort);
+    }
+
+    /**
+     * Fills the new agent with the account it runs on and the project it works in.
+     *
+     * @param  Option<string>  $accountId
+     * @param  Option<string>  $projectId
+     * @return void
+     */
+    private function takeCreateIds(Option $accountId, Option $projectId): void
+    {
+        $this->account_id = $accountId;
+        $this->project_id = $projectId;
     }
 
     /**

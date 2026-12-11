@@ -128,9 +128,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function read(): mixed
     {
-        $resolver = Container::getInstance()->make($this->resolver);
-
-        return $resolver->resolve();
+        return Container::getInstance()->make($this->resolver)->resolve();
     }
 
     /**

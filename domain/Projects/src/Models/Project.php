@@ -230,9 +230,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     private function linkCommand(): Option
     {
-        $code = $this->currentLink()->flatMap(self::codeOf(...));
-
-        return $code->map(self::linkCommandFor(...));
+        return $this->currentLink()->flatMap(self::codeOf(...))->map(self::linkCommandFor(...));
     }
 
     /**

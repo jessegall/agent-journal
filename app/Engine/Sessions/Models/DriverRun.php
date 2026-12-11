@@ -159,11 +159,7 @@ final class DriverRun extends RootModel
      */
     public function fileChangesNewestFirst(int $limit): array
     {
-        $changes = $this->fileChanges()->newestFirst()->limit($limit)->get();
-
-        $resources = $changes->map->asResource();
-
-        return $resources->values()->all();
+        return $this->fileChanges()->newestFirst()->limit($limit)->get()->map->asResource()->values()->all();
     }
 
     /**
@@ -173,11 +169,7 @@ final class DriverRun extends RootModel
      */
     public function hookCallsAfter(int $number): array
     {
-        $calls = $this->hookCalls()->after($number)->get();
-
-        $resources = $calls->map->asResource();
-
-        return $resources->values()->all();
+        return $this->hookCalls()->after($number)->get()->map->asResource()->values()->all();
     }
 
     /**
@@ -187,11 +179,7 @@ final class DriverRun extends RootModel
      */
     public function toolRequests(int $limit): array
     {
-        $calls = $this->hookCalls()->toolRequestsNewestFirst()->limit($limit)->get();
-
-        $resources = $calls->map->asResource();
-
-        return $resources->values()->all();
+        return $this->hookCalls()->toolRequestsNewestFirst()->limit($limit)->get()->map->asResource()->values()->all();
     }
 
     /**
@@ -201,11 +189,7 @@ final class DriverRun extends RootModel
      */
     public function toolFinishes(int $limit): array
     {
-        $calls = $this->hookCalls()->toolFinishesNewestFirst()->limit($limit)->get();
-
-        $resources = $calls->map->asResource();
-
-        return $resources->values()->all();
+        return $this->hookCalls()->toolFinishesNewestFirst()->limit($limit)->get()->map->asResource()->values()->all();
     }
 
     public function asResource(): DriverRunResource

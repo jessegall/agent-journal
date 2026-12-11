@@ -246,7 +246,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
      *
      * @param  array{argument: Arg, call: CallLike, fault: string}  $each
      */
-    private function say(TreeFile $file, array $each, string|null $reason): void
+    private function say(TreeFile $file, array $each, string|null $reason = null): void
     {
         $argument = $each['argument'];
         $call = $argument->getAttribute('parent');

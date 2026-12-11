@@ -232,9 +232,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function unreadMessageIds(Actor $actor): array
     {
-        $ids = $this->messages()->unreadBy($actor)->oldestFirst()->pluck('id');
-
-        return $ids->values()->all();
+        return $this->messages()->unreadBy($actor)->oldestFirst()->pluck('id')->values()->all();
     }
 
     /**
@@ -244,9 +242,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function memberActorIds(): array
     {
-        $actorIds = $this->members->pluck('actor_id');
-
-        return $actorIds->values()->all();
+        return $this->members->pluck('actor_id')->values()->all();
     }
 
     /**

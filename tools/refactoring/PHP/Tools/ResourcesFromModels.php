@@ -110,7 +110,7 @@ final class ResourcesFromModels extends RefactorTool
         return "{$namespace->toString()}\\{$shortName}";
     }
 
-    private function returnedNew(Class_ $class, ClassMethod|null $method): Return_|null
+    private function returnedNew(Class_ $class, ClassMethod|null $method = null): Return_|null
     {
         $isModel = $class->extends !== null && in_array($class->extends->getLast(), self::MODEL_BASES, true);
         $statements = $method?->stmts ?? [];
