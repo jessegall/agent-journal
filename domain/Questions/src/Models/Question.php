@@ -183,6 +183,18 @@ final class Question extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the query to the questions with the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function withIds(Builder $query, array $ids): void
+    {
+        $query->whereKey($ids);
+    }
+
+    /**
      * Orders the questions by number, newest first.
      *
      * @param  Builder<self>  $query

@@ -31,6 +31,7 @@ final class ChatEntryData extends Data
      * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
      * @param  bool  $isRead  whether every other member of the chat has read the message; true for a mark
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
+     * @param  Option<ChatQuestionData>  $question  the question a question entry shows; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -52,6 +53,8 @@ final class ChatEntryData extends Data
         public readonly bool $isRead,
         #[DataCollectionOf(ChatAttachmentData::class)]
         public readonly array $attachments,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $question,
     ) {}
 
     /**
@@ -91,6 +94,7 @@ final class ChatEntryData extends Data
             $replyTo,
             $isRead,
             $attachments,
+            None::create(),
         );
     }
 
@@ -133,6 +137,43 @@ final class ChatEntryData extends Data
             $replyTo,
             true,
             [],
+            None::create(),
+        );
+    }
+
+    /**
+     * The chat entry of a question an agent asked, drawn as its card.
+     */
+    public static function ofQuestion(
+        string $id,
+        ChatAuthorData $author,
+        string $actorId,
+        string $at,
+        ChatQuestionData $question,
+    ): self {
+        $type = ChatEntryType::Question;
+        $text = $question->title;
+        $html = e($text);
+        $icon = new Some(Icon::Question);
+        $shownQuestion = new Some($question);
+
+        $replyTo = None::create();
+
+        return new self(
+            $id,
+            $type,
+            $actorId,
+            $author,
+            false,
+            $text,
+            $html,
+            $at,
+            $icon,
+            [],
+            $replyTo,
+            true,
+            [],
+            $shownQuestion,
         );
     }
 }

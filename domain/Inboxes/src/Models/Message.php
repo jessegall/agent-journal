@@ -131,16 +131,6 @@ final class Message extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
-     * The files given with the message.
-     *
-     * @return Collection<int, Upload>
-     */
-    public function givenUploads(): Collection
-    {
-        return $this->uploads()->get();
-    }
-
-    /**
      * Whether the actor has read the message.
      */
     public function isReadBy(Actor $actor): bool
@@ -149,6 +139,16 @@ final class Message extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The files given with the message.
+     *
+     * @return Collection<int, Upload>
+     */
+    public function givenUploads(): Collection
+    {
+        return $this->uploads()->get();
+    }
 
     public function asResource(): MessageResource
     {

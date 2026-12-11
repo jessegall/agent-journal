@@ -7,10 +7,13 @@ namespace Domain\Chat;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatQuestionData;
 use Domain\Chat\Data\ChatReplyData;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Inboxes\Models\Message;
 use Domain\Inboxes\Models\Upload;
+use Domain\Questions\Models\Question;
 use PhpOption\Option;
 
 /**
@@ -23,6 +26,7 @@ final readonly class ChatAuthors
      * @param  array<string, Message>  $messagesById
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
      * @param  array<string, list<Upload>>  $uploadsByMessage
+     * @param  array<string, Question>  $questionsById  the questions the chat's question marks name
      */
     public function __construct(
         private array $authorsByActorId,
@@ -30,6 +34,7 @@ final readonly class ChatAuthors
         private array $messagesById,
         private array $unreadIds,
         private array $uploadsByMessage,
+        private array $questionsById,
     ) {}
 
     /**
@@ -51,14 +56,10 @@ final readonly class ChatAuthors
      */
     public function entryOfMark(ChatMark $mark): ChatEntryData
     {
-        $author = $this->authorOf($mark->actor_id);
-        $isOwn = $this->isViewer($mark->actor_id);
-        $at = $mark->created_at->toIso8601String();
-        $text = $mark->text();
-        $icon = $mark->shownIcon();
-        $details = $mark->shownDetails();
+        $question = $this->questionOfMark($mark);
 
-        return ChatEntryData::ofMark($mark->id, $author, $isOwn, $mark->actor_id, $text, $at, $icon, $details);
+        return $question->map(fn (Question $asked): ChatEntryData => $this->entryOfQuestion($mark, $asked))
+            ->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark));
     }
 
     /**
@@ -110,5 +111,45 @@ final readonly class ChatAuthors
         $attachments = ChatAttachmentData::collect($uploads);
 
         return array_values($attachments);
+    }
+
+    /**
+     * The chat entry of a question an agent asked, drawn as its card.
+     */
+    private function entryOfQuestion(ChatMark $mark, Question $question): ChatEntryData
+    {
+        $author = $this->authorOf($mark->actor_id);
+        $at = $mark->created_at->toIso8601String();
+        $card = ChatQuestionData::ofQuestion($question, $mark->inbox_id);
+
+        return ChatEntryData::ofQuestion($mark->id, $author, $mark->actor_id, $at, $card);
+    }
+
+    /**
+     * The question a question mark stands for; none for any other mark.
+     *
+     * @return Option<Question>
+     */
+    private function questionOfMark(ChatMark $mark): Option
+    {
+        $isQuestion = $mark->type === ChatMarkType::Question;
+        $namedQuestion = Option::fromArraysValue($this->questionsById, $mark->subject);
+
+        return $namedQuestion->filter(static fn (): bool => $isQuestion);
+    }
+
+    /**
+     * The chat entry of a mark drawn as one quiet line.
+     */
+    private function entryOfPlainMark(ChatMark $mark): ChatEntryData
+    {
+        $author = $this->authorOf($mark->actor_id);
+        $isOwn = $this->isViewer($mark->actor_id);
+        $at = $mark->created_at->toIso8601String();
+        $text = $mark->text();
+        $icon = $mark->shownIcon();
+        $details = $mark->shownDetails();
+
+        return ChatEntryData::ofMark($mark->id, $author, $isOwn, $mark->actor_id, $text, $at, $icon, $details);
     }
 }

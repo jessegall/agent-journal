@@ -18,6 +18,7 @@ use Domain\Agents\AgentsDomain;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
 use Domain\Chat\Listeners\MarkActorActivity;
+use Domain\Chat\Listeners\MarkAskedQuestion;
 use Domain\Chat\Listeners\MarkHookCall;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -25,6 +26,8 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Questions\Events\QuestionCreated;
+use Domain\Questions\QuestionsDomain;
 
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
@@ -41,6 +44,7 @@ final readonly class ChatDomain implements Domain
             ActorsDomain::class,
             ProfilesDomain::class,
             ProjectsDomain::class,
+            QuestionsDomain::class,
         ];
     }
 
@@ -66,6 +70,7 @@ final readonly class ChatDomain implements Domain
             HookCalled::class => [MarkHookCall::class],
             ActorActivity::class => [MarkActorActivity::class],
             DriverRunEnded::class => [MarkStoppedRun::class],
+            QuestionCreated::class => [MarkAskedQuestion::class],
         ];
     }
 

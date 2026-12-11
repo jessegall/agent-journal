@@ -11,4 +11,5 @@ enum ChatEntryType: string
 {
     case Message = 'message';
     case Mark = 'mark';
+    case Question = 'question';
 }

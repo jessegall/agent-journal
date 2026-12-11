@@ -18,6 +18,7 @@ const agentMessage: ChatEntryData = {
     replyTo: null,
     isRead: false,
     attachments: [],
+    question: null,
 };
 
 describe("ChatMessage", () => {

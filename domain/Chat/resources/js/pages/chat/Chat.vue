@@ -8,6 +8,7 @@ import ChatMarkDialog from "../../components/dialog/ChatMarkDialog.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
 import ChatMessage from "../../components/list/ChatMessage.vue";
 import ChatPendingMessage from "../../components/list/ChatPendingMessage.vue";
+import ChatQuestionCard from "../../components/list/ChatQuestionCard.vue";
 import FieldError from "@components/form/FieldError.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { read as readChat } from "@generated/routes/chats";
@@ -140,7 +141,10 @@ watch(() => props.entries, markRead, { immediate: true });
                     </template>
                     <template v-for="(turn, index) in turns" :key="turn.entry.id">
                         <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
-                            <template v-if="turn.entry.type === 'mark'">
+                            <template v-if="turn.entry.type === 'question' && turn.entry.question !== null">
+                                <ChatQuestionCard :question="turn.entry.question" />
+                            </template>
+                            <template v-else-if="turn.entry.type === 'mark'">
                                 <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry" />
                             </template>
                             <template v-else-if="turn.entry.isOwn">

@@ -32,6 +32,7 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dtos\NewChatChoices;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\Data\CreateInboxData;
@@ -41,6 +42,10 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
 use Domain\Inboxes\Models\Upload;
+use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Models\Question;
+use Domain\Questions\QuestionsStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -87,6 +92,7 @@ final readonly class ChatStore
         private AgentsStore $agents,
         private ActorsStore $actors,
         private DriverRegistry $drivers,
+        private QuestionsStore $questions,
     ) {}
 
     // ----------[ Reads ]----------
@@ -103,7 +109,15 @@ final readonly class ChatStore
         $markModels = ChatMark::query()->inInbox($inboxId)->get();
         $unreadIds = $this->unreadByAnyOtherOf($inboxId, $viewer);
         $uploadsByMessage = $this->inboxes->uploadsByMessageOf($inbox);
-        $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels, $unreadIds, $uploadsByMessage);
+        $questionsById = $this->questionsOfMarks($markModels);
+        $authors = $this->authorsSeenBy(
+            $viewer,
+            $messageModels,
+            $markModels,
+            $unreadIds,
+            $uploadsByMessage,
+            $questionsById,
+        );
 
         return self::entriesInOrder($authors, $messageModels, $markModels);
     }
@@ -279,6 +293,25 @@ final readonly class ChatStore
     }
 
     /**
+     * The message that carries an answer to a question back into the chat.
+     */
+    public static function answerTextOf(int $questionNumber, string $answer): string
+    {
+        return "Answer to question {$questionNumber}: {$answer}";
+    }
+
+    /**
+     * Answers a question an agent asked in the chat, and writes the answer in the chat so the agent goes on with it.
+     */
+    public function answerQuestion(Actor $actor, string $inboxId, string $questionId, string $answer): void
+    {
+        $answered = new UpdateQuestionData(answer: $answer, status: QuestionStatus::Answered);
+        $question = $this->questions->update($actor, $questionId, $answered);
+        $body = self::answerTextOf($question->number, $answer);
+        $this->writeMessage($actor, $inboxId, $body, None::create(), []);
+    }
+
+    /**
      * Records the actor as a reader of every message of the chat it has not read.
      */
     public function readChat(Actor $actor, string $inboxId): void
@@ -356,6 +389,7 @@ final readonly class ChatStore
      * @param  Collection<int, ChatMark>  $marks
      * @param  list<string>  $unreadIds
      * @param  array<string, list<Upload>>  $uploadsByMessage
+     * @param  array<string, Question>  $questionsById
      */
     private function authorsSeenBy(
         Actor $viewer,
@@ -363,6 +397,7 @@ final readonly class ChatStore
         Collection $marks,
         array $unreadIds,
         array $uploadsByMessage,
+        array $questionsById,
     ): ChatAuthors {
         $messageActorIds = $messages->pluck('actor_id')->all();
         $markActorIds = $marks->pluck('actor_id')->all();
@@ -375,7 +410,9 @@ final readonly class ChatStore
         $authors = $this->authorsOf($actorIds);
         $messagesById = $messages->keyBy('id')->all();
 
-        return new ChatAuthors($authors, $viewer->getKey(), $messagesById, $unreadIds, $uploadsByMessage);
+        $viewerId = $viewer->getKey();
+
+        return new ChatAuthors($authors, $viewerId, $messagesById, $unreadIds, $uploadsByMessage, $questionsById);
     }
 
     /**
@@ -698,5 +735,35 @@ final readonly class ChatStore
     private static function stopOfRun(DriverRun $run): ChatStopData
     {
         return ChatStopData::ofRun($run->id);
+    }
+
+    /**
+     * Whether the mark stands for a question an agent asked.
+     */
+    private static function isQuestionMark(ChatMark $mark): bool
+    {
+        return $mark->type === ChatMarkType::Question;
+    }
+
+    /**
+     * What a mark is about, such as the question it stands for.
+     */
+    private static function subjectOfMark(ChatMark $mark): string
+    {
+        return $mark->subject;
+    }
+
+    /**
+     * The questions the chat's question marks stand for, by their id.
+     *
+     * @param  Collection<int, ChatMark>  $marks
+     * @return array<string, Question>
+     */
+    private function questionsOfMarks(Collection $marks): array
+    {
+        $questionMarks = $marks->filter(self::isQuestionMark(...))->all();
+        $questionIds = array_map(self::subjectOfMark(...), $questionMarks);
+
+        return $this->questions->byIds(array_values($questionIds));
     }
 }

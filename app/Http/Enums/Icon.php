@@ -24,6 +24,7 @@ enum Icon: string
     case Keyboard = 'keyboard';
     case Activity = 'activity';
     case Stop = 'stop';
+    case Question = 'question';
     case Accounts = 'accounts';
     case Connections = 'connections';
     case Sequence = 'sequence';

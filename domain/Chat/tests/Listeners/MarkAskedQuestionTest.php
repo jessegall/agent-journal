@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Listeners;
+
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Listeners\MarkAskedQuestion;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\InboxesStore;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\QuestionsStore;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(MarkAskedQuestion::class)]
+final class MarkAskedQuestionTest extends EngineTestCase
+{
+    public function test_a_question_asked_from_a_chat_shows_there_as_its_card(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')));
+
+        $question = $this->domain(QuestionsStore::class)->create($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.0.type', 'question')
+            ->where('entries.0.question.number', $question->number)
+            ->where('entries.0.question.title', 'Which database?')
+            ->where('entries.0.question.isOpen', true));
+    }
+
+    public function test_a_question_asked_from_no_chat_shows_nowhere(): void
+    {
+        $this->domain(QuestionsStore::class)->create($this->actor(), new CreateQuestionData('Which database?', 'Postgres or SQLite.'));
+
+        $this->assertDatabaseCount('chat_marks', 0);
+    }
+}

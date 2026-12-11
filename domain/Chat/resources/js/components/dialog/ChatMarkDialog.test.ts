@@ -21,6 +21,7 @@ const mark = {
     replyTo: null,
     isRead: false,
     attachments: [],
+    question: null,
 };
 
 describe("ChatMarkDialog", () => {

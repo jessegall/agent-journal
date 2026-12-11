@@ -57,8 +57,9 @@ readonly details: ChatMarkDetailData[],
 readonly replyTo: ChatReplyData | null,
 readonly isRead: boolean,
 readonly attachments: ChatAttachmentData[],
+readonly question: ChatQuestionData | null,
 };
-export type ChatEntryType = 'message' | 'mark';
+export type ChatEntryType = 'message' | 'mark' | 'question';
 export type ChatLayoutData = {
 readonly title: string,
 readonly tabs: ChatTabData[],
@@ -91,7 +92,7 @@ readonly actorId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped';
+export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'question';
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
@@ -104,6 +105,14 @@ readonly prop: string,
 readonly label: string,
 readonly icon: Icon,
 readonly emptyText: string,
+};
+export type ChatQuestionData = {
+readonly number: number,
+readonly title: string,
+readonly context: string,
+readonly answer: string | null,
+readonly isOpen: boolean,
+readonly answerUrl: string,
 };
 export type ChatReplyData = {
 readonly id: string,

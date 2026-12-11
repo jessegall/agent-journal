@@ -36,6 +36,17 @@ final readonly class QuestionsStore
     }
 
     /**
+     * The questions with the ids, by their id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, Question>
+     */
+    public function byIds(array $ids): array
+    {
+        return Question::query()->withIds($ids)->get()->keyBy('id')->all();
+    }
+
+    /**
      * Returns the question with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Question

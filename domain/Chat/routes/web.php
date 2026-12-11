@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\ReadChatController;
@@ -18,3 +19,5 @@ Route::page('/chats/{inbox}', ChatShowPage::class)->name('chats.show');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
 Route::post('/chats/{inbox}/read', ReadChatController::class)->name('chats.read');
 Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
+Route::post('/chats/{inbox}/questions/{question}/answer', AnswerChatQuestionController::class)
+    ->name('chats.questions.answer');
