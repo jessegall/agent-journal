@@ -37,6 +37,7 @@ filters?: ListFiltersData,
 selectedKey: string | null,
 };
 export type PlanStatus = 'draft' | 'started' | 'completed' | 'cancelled';
+export type PlanStatusAction = 'start' | 'finish' | 'cancel';
 export type PlansIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

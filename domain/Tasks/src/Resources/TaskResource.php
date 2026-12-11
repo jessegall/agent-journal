@@ -42,4 +42,12 @@ final class TaskResource extends Resource
     {
         return "Task {$this->number} created.";
     }
+
+    /**
+     * The notice that says where the task now stands.
+     */
+    public function statusNotice(): string
+    {
+        return "Task {$this->number}: {$this->status->standingWord()}.";
+    }
 }

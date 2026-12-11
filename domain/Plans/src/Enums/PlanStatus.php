@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Enums;
 
 use App\Engine\Domains\Concerns\EndsOnce;
+use App\Http\Enums\StateTone;
 
 /**
  * The status of a plan. Completed and Cancelled end it.
@@ -17,6 +18,32 @@ enum PlanStatus: string
     case Started = 'started';
     case Completed = 'completed';
     case Cancelled = 'cancelled';
+
+    /**
+     * The word a plan's reader names its status by.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Draft => 'Draft',
+            self::Started => 'Started',
+            self::Completed => 'Completed',
+            self::Cancelled => 'Cancelled',
+        };
+    }
+
+    /**
+     * The tone a plan's state badge shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Draft => StateTone::Waiting,
+            self::Started => StateTone::Busy,
+            self::Completed => StateTone::Good,
+            self::Cancelled => StateTone::Quiet,
+        };
+    }
 
     /**
      * Whether the status is one a plan ends in.

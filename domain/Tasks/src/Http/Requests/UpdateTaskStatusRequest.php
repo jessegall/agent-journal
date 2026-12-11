@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksStore;
@@ -30,6 +31,14 @@ final class UpdateTaskStatusRequest extends RecordRequest
             'status' => ['required', $status],
             'outcome' => ['required_if:status,completed,cancelled', 'string'],
         ];
+    }
+
+    /**
+     * The update the request asks for: the new status, with what came of the task when it ends.
+     */
+    public function update(): UpdateTaskData
+    {
+        return UpdateTaskData::from($this->validated());
     }
 
     /**

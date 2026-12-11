@@ -31,10 +31,15 @@ final class PlanShowPageTest extends EngineTestCase
             ->component('plans/Index')
             ->where('selectedKey', $plan->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Ship it')
+            ->where('reader.meta', "Plan {$plan->number}")
+            ->where('reader.title', 'Ship it')
+            ->where('reader.state.label', 'Draft')
+            ->where('reader.fields.0.value', '0 of 1 tasks done')
             ->where('reader.body', 'Release 6.')
-            ->has('reader.sections.0.lines', 1)
-            ->where('reader.sections.0.lines.0.text', 'Build'));
+            ->where('reader.sections.0.title', 'Phase 1 · Build')
+            ->where('reader.sections.0.lines.0.text', 'It runs.')
+            ->where('reader.sections.0.lines.1.text', "Task {$task->number} · Fix the socket")
+            ->where('reader.primaryActions.0.label', 'Start'));
     }
 
     private function plan(): PlanResource

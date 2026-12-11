@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\LaravelData\Optional;
 
 /**
  * A step of a plan, holding tasks in order.
@@ -88,13 +89,25 @@ final class Phase extends ChildModel
     }
 
     /**
-     * The phase as a line of its plan's reader: its title, noted with its goal and the ids of its tasks.
+     * The phase's heading in its plan's reader, such as Phase 1 · Build.
      */
-    public function toReaderLine(): ReaderLineData
+    public function heading(): string
     {
-        $taskIds = implode(', ', $this->asResource()->taskIds);
+        return "Phase {$this->position} · {$this->title}";
+    }
 
-        return new ReaderLineData($this->title, "{$this->goal} Tasks: {$taskIds}");
+    /**
+     * The phase's goal, then each of its tasks in order with its standing.
+     *
+     * @return list<ReaderLineData>
+     */
+    public function readerLines(): array
+    {
+        $goal = new ReaderLineData($this->goal, Optional::create());
+        $places = $this->tasks->sortBy('position')->all();
+        $tasks = array_map(self::taskLineOf(...), $places);
+
+        return [$goal, ...array_values($tasks)];
     }
 
     // ----------[ Relations ]----------
@@ -127,6 +140,19 @@ final class Phase extends ChildModel
         if ($plan->holds($taskId)) {
             throw PlanRefused::taskAlreadyPlanned($plan->number(), $taskId);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * One task of the phase as a line: its number and title, with its standing.
+     */
+    private static function taskLineOf(PhaseTask $place): ReaderLineData
+    {
+        $task = $place->plannedTask;
+        $standing = $task->status->standingWord();
+
+        return new ReaderLineData("Task {$task->number} · {$task->title}", $standing);
     }
 
     // ----------[ Scopes ]----------

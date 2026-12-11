@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Controllers\UpdateTaskStatusController;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksStore;
 
@@ -20,7 +21,8 @@ final class UpdateTaskStatusControllerTest extends EngineTestCase
 
         $response = $this->from("/tasks/{$task->id}")->post("/tasks/{$task->id}/status", ['status' => 'started']);
 
-        $response->assertRedirect("/tasks/{$task->id}");
+        $started = Task::query()->findOrFail($task->id)->asResource();
+        $response->assertRedirect("/tasks/{$task->id}")->assertInertiaFlash('notice', $started->statusNotice());
         $this->assertDatabaseHas('tasks', ['id' => $task->id, 'status' => 'started']);
     }
 

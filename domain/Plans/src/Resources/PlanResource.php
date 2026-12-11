@@ -26,4 +26,12 @@ final class PlanResource extends Resource
         public readonly string $brief,
         public readonly PlanStatus $status,
     ) {}
+
+    /**
+     * The notice that says where the plan now stands.
+     */
+    public function statusNotice(): string
+    {
+        return "Plan {$this->number}: {$this->status->label()}.";
+    }
 }

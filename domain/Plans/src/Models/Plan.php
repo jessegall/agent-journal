@@ -22,6 +22,7 @@ use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
+use Domain\Plans\Http\PlanStatusAction;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -50,9 +51,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
 
     private const int TITLE_MAX_LENGTH = 200;
 
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_PHASES = 'Phases';
+    private const string READER_PROGRESS = 'Progress';
 
     /**
      * The values a new row starts with.
@@ -153,17 +152,21 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
-     * The plan with its status, its brief and its phases in order.
+     * The plan with its number, state, progress, brief, each phase with its tasks, and the actions its status offers.
      */
     public function toRecordReader(): RecordReaderData
     {
-        $phases = array_values($this->phases()->inOrder()->get()->map->toReaderLine()->all());
+        $this->loadCount($this->taskProgressCounts());
+        $phases = $this->phases()->inOrder()->with('tasks.plannedTask')->get()->all();
+        $reader = RecordReaderData::titled($this->title)
+            ->withMeta("Plan {$this->number}")
+            ->withState($this->status->label(), $this->status->tone())
+            ->withField(self::READER_PROGRESS, $this->progressLine())
+            ->withBody($this->brief);
+        $reader = array_reduce($phases, self::withPhase(...), $reader);
+        $actions = PlanStatusAction::offeredFor($this->status);
 
-        return RecordReaderData::titled("Plan {$this->number}")
-            ->withSubtitle($this->title)
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withBody($this->brief)
-            ->withSection(self::READER_PHASES, $phases);
+        return array_reduce($actions, $this->withAction(...), $reader);
     }
 
     /**
@@ -252,6 +255,35 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
+     * The counts of the plan's tasks and of those that have ended, as the query loads them.
+     *
+     * @return array<int|string, string|callable>
+     */
+    private function taskProgressCounts(): array
+    {
+        return [
+            'phaseTasks as task_count',
+            'phaseTasks as finished_task_count' => self::finishedOnly(...),
+        ];
+    }
+
+    /**
+     * The reader with one phase on it: its goal and its tasks.
+     */
+    private static function withPhase(RecordReaderData $reader, Phase $phase): RecordReaderData
+    {
+        return $reader->withSection($phase->heading(), $phase->readerLines());
+    }
+
+    /**
+     * The reader with one action of the plan on it.
+     */
+    private function withAction(RecordReaderData $reader, PlanStatusAction $action): RecordReaderData
+    {
+        return $action->addTo($reader, $this->id, $this->number);
+    }
+
+    /**
      * Keeps the plan's places whose task has ended.
      *
      * @param  Builder<PhaseTask>  $phaseTasks
@@ -293,9 +325,6 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
     #[Scope]
     protected function withTaskProgress(Builder $query): void
     {
-        $query->withCount([
-            'phaseTasks as task_count',
-            'phaseTasks as finished_task_count' => self::finishedOnly(...),
-        ]);
+        $query->withCount($this->taskProgressCounts());
     }
 }

@@ -179,9 +179,84 @@ showForm.head = (args: { plan: string | number } | [plan: string | number ] | st
 
 show.form = showForm
 
+/**
+* @see \Domain\Plans\Http\Controllers\UpdatePlanStatusController::__invoke
+* @see domain/Plans/src/Http/Controllers/UpdatePlanStatusController.php:28
+* @route '/plans/{plan}/status'
+*/
+export const status = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: status.url(args, options),
+    method: 'post',
+})
+
+status.definition = {
+    methods: ["post"],
+    url: '/plans/{plan}/status',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Plans\Http\Controllers\UpdatePlanStatusController::__invoke
+* @see domain/Plans/src/Http/Controllers/UpdatePlanStatusController.php:28
+* @route '/plans/{plan}/status'
+*/
+status.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { plan: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            plan: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plan: args.plan,
+    }
+
+    return status.definition.url
+            .replace('{plan}', parsedArgs.plan.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Plans\Http\Controllers\UpdatePlanStatusController::__invoke
+* @see domain/Plans/src/Http/Controllers/UpdatePlanStatusController.php:28
+* @route '/plans/{plan}/status'
+*/
+status.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: status.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\UpdatePlanStatusController::__invoke
+* @see domain/Plans/src/Http/Controllers/UpdatePlanStatusController.php:28
+* @route '/plans/{plan}/status'
+*/
+const statusForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: status.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\UpdatePlanStatusController::__invoke
+* @see domain/Plans/src/Http/Controllers/UpdatePlanStatusController.php:28
+* @route '/plans/{plan}/status'
+*/
+statusForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: status.url(args, options),
+    method: 'post',
+})
+
+status.form = statusForm
+
 const plans = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    status: Object.assign(status, status),
 }
 
 export default plans
