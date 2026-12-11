@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -89,7 +90,7 @@ final class RepositoryImport extends RootModel
         $this->status = $data->status;
 
         if (! $data->projectId instanceof Optional) {
-            $this->project_id = $data->projectId;
+            $this->project_id = new Some($data->projectId);
         }
 
         $this->save();

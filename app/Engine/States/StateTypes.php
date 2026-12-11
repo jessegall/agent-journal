@@ -97,8 +97,10 @@ final readonly class StateTypes
     /**
      * What each state names, gathered once each.
      *
-     * @param  callable(class-string<ActorState>): list<string>  $namesOf
-     * @return list<string>
+     * @template TName of string
+     *
+     * @param  callable(class-string<ActorState>): list<TName>  $namesOf
+     * @return list<TName>
      */
     private function gatheredFrom(callable $namesOf): array
     {
@@ -128,6 +130,8 @@ final readonly class StateTypes
 
     /**
      * The name a state class is stored under.
+     *
+     * @param  class-string<ActorState>  $class
      */
     private static function nameOfClass(string $class): string
     {
@@ -142,6 +146,8 @@ final readonly class StateTypes
 
     /**
      * Whether the state class is a root of the actor's type.
+     *
+     * @param  class-string<ActorState>  $class
      */
     private static function isRootOf(string $class, Actor $actor): bool
     {
@@ -150,6 +156,8 @@ final readonly class StateTypes
 
     /**
      * Whether the actor is of the type: an instance of it, or, for an actor known only by its id, a record of it.
+     *
+     * @param  class-string<Actor>  $type
      */
     private static function isOfType(Actor $actor, string $type): bool
     {
@@ -162,6 +170,9 @@ final readonly class StateTypes
 
     /**
      * Whether the state handles the event, by a method taking it or taking one of its parents.
+     *
+     * @param  class-string<ActorState>  $class
+     * @param  class-string  $event
      */
     private static function handles(string $class, string $event): bool
     {
@@ -177,6 +188,7 @@ final readonly class StateTypes
     /**
      * The actor types the state class is a root of.
      *
+     * @param  class-string<ActorState>  $class
      * @return list<class-string<Actor>>
      */
     private static function actorTypeOf(string $class): array
@@ -193,6 +205,7 @@ final readonly class StateTypes
     /**
      * The events a state's on<Event> methods take.
      *
+     * @param  class-string<ActorState>  $class
      * @return list<class-string>
      */
     private static function eventsOf(string $class): array
@@ -238,6 +251,8 @@ final readonly class StateTypes
 
     /**
      * Whether the state class has the name.
+     *
+     * @param  class-string<ActorState>  $class
      */
     private function hasName(string $class, string $name): bool
     {

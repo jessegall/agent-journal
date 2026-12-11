@@ -13,13 +13,19 @@ use Domain\Integrations\Models\IntegrationAccount;
  */
 final class IntegrationRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'integration';
-
     /**
      * The account the address names; not found when it does not exist.
      */
     public function record(): IntegrationAccount
     {
         return $this->store(IntegrationsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the integration's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'integration';
     }
 }

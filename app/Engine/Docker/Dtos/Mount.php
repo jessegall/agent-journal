@@ -15,11 +15,6 @@ use Spatie\LaravelData\Dto;
 final class Mount extends Dto
 {
     /**
-     * The home folder of the agent's user in every agent image.
-     */
-    private const string HOME = '/home/agent';
-
-    /**
      * The temporary folder of every agent image.
      */
     private const string TEMPORARY = '/tmp';

@@ -33,8 +33,10 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
     {
         $facts = [];
 
-        if (self::regexMatchAll(self::STATIC_CALL, $file->code, $calls, PREG_SET_ORDER) > 0) {
-            $facts[] = ['calls', $this->countsOf($calls)];
+        $counts = $this->callCounts($file->code);
+
+        if ($counts !== []) {
+            $facts[] = ['calls', $counts];
         }
 
         foreach (ModelClasses::in($file) as $model) {
@@ -117,11 +119,11 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
     /**
      * How often each Class::method( is written, by "Class::method".
      *
-     * @param  list<list<string>>  $calls
      * @return array<string, int>
      */
-    private function countsOf(array $calls): array
+    private function callCounts(string $code): array
     {
+        self::regexMatchAll(self::STATIC_CALL, $code, $calls, PREG_SET_ORDER);
         $counts = [];
 
         foreach ($calls as [, $class, $method]) {
@@ -148,47 +150,16 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('an accessor outside accessors and a plain method inside it are flagged', ['tests/Deprecated/Fixtures/ModelSections/AccessorOutsideAccessorSection.php'], [['calls', ['Attribute::get' => 1]], ['fault', 20, 'accessor progress sits in Getters, not in Accessors'], ['fault', 27, 'method isDone is no accessor, so it does not belong in Accessors']]), new FixtureCase('misplaced predicates transformers and calculations are flagged', ['tests/Deprecated/Fixtures/ModelSections/RepliesInTheWrongSection.php'], [['fault', 17, 'method label answers no yes or no, so it does not belong in Predicates'], ['fault', 24, 'method isOpen gives no value, so it does not belong in Getters']]), new FixtureCase('an assert outside asserts and a plain method inside it are flagged', ['tests/Deprecated/Fixtures/ModelSections/AssertOutsideAssertSection.php'], [['fault', 17, 'method isOpen is no assert method, so it does not belong in Asserts'], ['fault', 24, 'assert method assertOpen sits in Internals, not in Asserts']]), new FixtureCase('a builder one constructor uses is flagged', ['tests/Deprecated/Fixtures/ModelSections/ConstructorsNamedOtherwise.php'], [['builder', 32, 'ConstructorsNamedOtherwise', 'draft', 'open']]), new FixtureCase('a batch constructor that gives no ids is flagged', ['tests/Deprecated/Fixtures/ModelSections/BatchNamedCreate.php'], [['fault', 22, 'batch constructor create returns the ids of the rows it wrote, as an array']]), new FixtureCase('an assert judging a read and an assert after the work are flagged', ['tests/Deprecated/Fixtures/ModelSections/AssertThatJudgesRead.php'], [['fault', 34, 'method reopen calls an assert after its work: call each assert first'], ['fault', 53, 'assert assertFound takes the nullable $record: an assert guards a precondition, so read the row with firstOr or findOr instead'], ['fault', 64, 'method ofId reads $record and then judges it for absence: read it with firstOr or findOr and the exception\'s throwing()']]), new FixtureCase('an accessor in accessors is clean', ['tests/Deprecated/Fixtures/ModelSections/AccessorInAccessorSection.php'], [['calls', ['Attribute::get' => 1]]])];
+                return [new FixtureCase('an accessor outside accessors and a plain method inside it are flagged', ['tests/Deprecated/Fixtures/ModelSections/AccessorOutsideAccessorSection.php'], [['calls', ['Attribute::get' => 1]], ['fault', 20, 'accessor progress sits in Getters, not in Accessors'], ['fault', 27, 'method isDone is no accessor, so it does not belong in Accessors']]), new FixtureCase('misplaced predicates transformers and calculations are flagged', ['tests/Deprecated/Fixtures/ModelSections/RepliesInTheWrongSection.php'], [['fault', 17, 'method label answers no yes or no, so it does not belong in Predicates'], ['fault', 24, 'method isOpen gives no value, so it does not belong in Getters']]), new FixtureCase('an assert outside asserts and a plain method inside it are flagged', ['tests/Deprecated/Fixtures/ModelSections/AssertOutsideAssertSection.php'], [['fault', 17, 'method isOpen is no assert method, so it does not belong in Asserts'], ['fault', 24, 'assert method assertOpen sits in Internals, not in Asserts']]), new FixtureCase('a builder one constructor uses is flagged', ['tests/Deprecated/Fixtures/ModelSections/ConstructorsNamedOtherwise.php'], [['builder', 32, 'ConstructorsNamedOtherwise', 'draft', 'open']]), new FixtureCase('a batch constructor that gives no ids is flagged', ['tests/Deprecated/Fixtures/ModelSections/BatchNamedCreate.php'], [['fault', 19, 'batch constructor create returns the ids of the rows it wrote, as an array']]), new FixtureCase('an assert judging a read and an assert after the work are flagged', ['tests/Deprecated/Fixtures/ModelSections/AssertThatJudgesRead.php'], [['fault', 34, 'method reopen calls an assert after its work: call each assert first'], ['fault', 53, 'assert assertFound takes the nullable $record: an assert guards a precondition, so read the row with firstOr or findOr instead'], ['fault', 64, 'method ofId reads $record and then judges it for absence: read it with firstOr or findOr and the exception\'s throwing()']]), new FixtureCase('an accessor in accessors is clean', ['tests/Deprecated/Fixtures/ModelSections/AccessorInAccessorSection.php'], [['calls', ['Attribute::get' => 1]]])];
             }
 
-            private const string CLOSE_CALLS_ASSERT = 'method close calls an assert';
-
             private const string HOW_TO_FIX = 'Sort them with composer lint: ';
-
-            private const string MISPLACED_ACCESSOR = 'accessor progress sits in Getters, not in Accessors';
-
-            private const string VALUE_IN_PREDICATES = 'method label answers no yes or no, so it does not belong in Predicates';
-
-            private const string QUESTION_IN_GETTERS = 'method isOpen gives no value, so it does not belong in Getters';
-
-            private const string PLAIN_METHOD_IN_ACCESSORS = 'method isDone is no accessor, so it does not belong in Accessors';
-
-            private const string MISPLACED_ASSERT = 'assert method assertOpen sits in Internals, not in Asserts';
-
-            private const string PLAIN_METHOD_IN_ASSERTS = 'method isOpen is no assert method, so it does not belong in Asserts';
-
-            private const string BATCH_WITHOUT_IDS = 'batch constructor create returns the ids of the rows it wrote, as an array';
-
-            private const string BUILDER_OF_ONE_CONSTRUCTOR = 'builder draft serves only the constructor open: inline it';
-
-            private const string NULLABLE_ASSERT = 'assert assertFound takes the nullable $record: an assert guards a precondition';
-
-            private const string JUDGED_READ = 'method ofId reads $record and then judges it for absence';
-
-            private const string LATE_ASSERT = 'method reopen calls an assert after its work: call each assert first';
 
             public function test_every_model_method_sits_in_a_known_section_in_order(): void
             {
                 $faults = $this->projectFaults();
 
                 $this->assertNoResults($faults, self::HOW_TO_FIX.$faults);
-            }
-
-            private function validateOutput(string $path): string
-            {
-                $facts = self::validatorFindings(ModelSectionValidator::class, [$path]);
-
-                return implode("\n", ModelSectionValidator::faultsOf($facts));
             }
 
             /**

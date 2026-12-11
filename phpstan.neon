@@ -21,7 +21,6 @@ parameters:
         - config/
         - database/
         - routes/
-        - bootstrap/domains.php
         - tests/Architecture/
 
     # A domain's tests, like the tests in tests/Unit and the entry folders, are not analysed; nor are TestJournal's own

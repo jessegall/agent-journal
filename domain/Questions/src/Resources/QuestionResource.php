@@ -19,6 +19,9 @@ use Spatie\LaravelData\Resource;
 #[MapInputName(SnakeCaseMapper::class)]
 final class QuestionResource extends Resource
 {
+    /**
+     * @param  Option<string>  $answer
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,

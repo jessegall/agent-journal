@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Wording;
 
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\ArchitectureValidator;
@@ -36,8 +37,8 @@ final readonly class SingleImplementationValidator extends ArchitectureValidator
     {
         $declarations = [];
 
-        foreach (NodeIndex::find($file->statements, self::isDeclaration(...)) as $node) {
-            if ($node->namespacedName === null) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $node) {
+            if (! self::isDeclaration($node) || $node->namespacedName === null) {
                 continue;
             }
 
@@ -122,7 +123,12 @@ final readonly class SingleImplementationValidator extends ArchitectureValidator
         return $faults;
     }
 
-    private static function isDeclaration(Node $node): bool
+    /**
+     * Whether the type is one that implements or extends: a class, an enum or an interface.
+     *
+     * @phpstan-assert-if-true Class_|Enum_|Interface_ $node
+     */
+    private static function isDeclaration(ClassLike $node): bool
     {
         return $node instanceof Class_ || $node instanceof Enum_ || $node instanceof Interface_;
     }
@@ -137,7 +143,7 @@ final readonly class SingleImplementationValidator extends ArchitectureValidator
     {
         $named = $node instanceof Interface_ ? $node->extends : $node->implements;
 
-        return array_map(static fn (Node\Name $name) => $name->toString(), $named);
+        return array_values(array_map(static fn (Node\Name $name) => $name->toString(), $named));
     }
 
     /**

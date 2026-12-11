@@ -110,6 +110,8 @@ final readonly class CommandMiddleware implements CommandMiddlewareContract
 
     /**
      * The actor with the id, refused when it is not of the type.
+     *
+     * @param  class-string<Actor>  $type
      */
     private function actorOf(Command $command, string $id, string $type): Actor
     {

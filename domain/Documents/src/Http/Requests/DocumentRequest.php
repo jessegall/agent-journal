@@ -13,13 +13,19 @@ use Domain\Documents\Models\Document;
  */
 final class DocumentRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'document';
-
     /**
      * The document the address names; not found when it does not exist.
      */
     public function record(): Document
     {
         return $this->store(DocumentsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the document's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'document';
     }
 }

@@ -13,13 +13,19 @@ use Domain\Inboxes\Models\Inbox;
  */
 final class ChatRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'inbox';
-
     /**
      * The inbox the chat is; not found when it does not exist.
      */
     public function record(): Inbox
     {
         return $this->store(InboxesStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the inbox's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'inbox';
     }
 }

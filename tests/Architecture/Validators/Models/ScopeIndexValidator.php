@@ -458,7 +458,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
      * The columns the builder calls of the nodes use, as written, and the names of the other calls, which may be
      * scopes.
      *
-     * @param  list<Node>  $nodes
+     * @param  array<array-key, Node>  $nodes
      * @return Use
      */
     private static function useOfNodes(array $nodes): array
@@ -648,7 +648,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
             $root = $root->var;
         }
 
-        if (! $root instanceof StaticCall || ! $root->class instanceof Node\Name) {
+        if (! $root instanceof StaticCall || ! $root->class instanceof Node\Name || ! $root->name instanceof Node\Identifier) {
             return null;
         }
 
@@ -709,7 +709,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
         $items = [];
 
         foreach ($array->items as $item) {
-            if ($item?->value instanceof Node\Scalar\String_) {
+            if ($item->value instanceof Node\Scalar\String_) {
                 $items[] = $item->value->value;
             }
         }

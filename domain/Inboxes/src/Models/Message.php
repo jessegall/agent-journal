@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use PhpOption\Option;
 
 /**
@@ -33,6 +34,7 @@ use PhpOption\Option;
  * @property int $number
  * @property string $body
  * @property Option<string> $answers_message_id
+ * @property Carbon $created_at
  */
 #[Table('messages')]
 final class Message extends ChildModel
@@ -61,7 +63,7 @@ final class Message extends ChildModel
         $message->actor_id = $actor->getKey();
         $message->number = $inbox->nextMessageNumber();
         $message->body = $data->body;
-        $message->answers_message_id = $data->answersMessageId;
+        $message->answers_message_id = Option::fromValue($data->answersMessageId);
         $message->save();
 
         foreach ($inbox->uploads()->withIds($data->uploadIds)->get() as $upload) {

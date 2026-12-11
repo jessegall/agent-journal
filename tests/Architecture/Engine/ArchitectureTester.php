@@ -542,7 +542,7 @@ final class ArchitectureTester
     public static function findingsByFile(string|FileScan $validator, array $paths): array
     {
         $memoKey = self::memoKeyOf($validator);
-        $files = self::withoutDeprecated(self::filesAt($paths, self::fileNamesOf($validator)), self::scanOf($validator));
+        $files = self::withoutDeprecated(self::filesAt($paths, self::fileNamesOf($validator)));
         sort($files);
         $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
@@ -600,8 +600,6 @@ final class ArchitectureTester
 
     /**
      * Walks every file once for every registered rule, each file handed to the rules whose paths hold it.
-     *
-     * @return array<string, array<string, list<mixed>>>
      */
     private static function warmAll(): void
     {
@@ -791,7 +789,7 @@ final class ArchitectureTester
      */
     private static function filesOf(ArchitectureValidator $validator): array
     {
-        $files = self::withoutDeprecated(self::filesAt($validator->paths(), $validator->fileNames()), $validator);
+        $files = self::withoutDeprecated(self::filesAt($validator->paths(), $validator->fileNames()));
 
         return array_values(array_filter($files, static fn (string $file) => ! self::isFixture($file)));
     }
@@ -805,13 +803,12 @@ final class ArchitectureTester
     }
 
     /**
-     * The files a rule judges: every file but those marked `@deprecated`, which no rule judges, unless the
-     * rule reads them on purpose, as the rule that finds uses of them does.
+     * The files a rule judges: every file but those marked `@deprecated`, which no rule judges.
      *
      * @param  list<string>  $files
      * @return list<string>
      */
-    private static function withoutDeprecated(array $files, FileScan $scan): array
+    private static function withoutDeprecated(array $files): array
     {
         return array_values(array_filter($files, static fn (string $file) => ! DeprecatedFile::is($file)));
     }

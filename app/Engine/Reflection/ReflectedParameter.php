@@ -138,9 +138,13 @@ final class ReflectedParameter
      */
     public function typeAssignableTo(string $class): Option
     {
-        $name = $this->type()->map(static fn (DeclaredType $declared): string => $declared->name());
+        $name = $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->getOrElse('');
 
-        return $name->filter(static fn (string $type): bool => Reflector::isTypeAssignableTo($type, $class));
+        if (! is_a($name, $class, true)) {
+            return None::create();
+        }
+
+        return new Some($name);
     }
 
     /**

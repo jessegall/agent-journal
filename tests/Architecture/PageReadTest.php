@@ -44,7 +44,7 @@ final class PageReadTest extends TestCase
             [
                 "{$folder}/NativeRefusal.php" => [],
                 "{$folder}/PanelLoader.php" => [13],
-                "{$folder}/RefusalShare.php" => [17, 22, 28, 35],
+                "{$folder}/RefusalShare.php" => [16, 21, 27, 34],
             ],
             ArchitectureTester::findingsInFolders(PageReadScan::class, [$folder]),
         );

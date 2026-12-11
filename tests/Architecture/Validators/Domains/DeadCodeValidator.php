@@ -29,10 +29,12 @@ use Tests\Support\ScanCache\ParsedFile;
  * public methods and functions it declares, its artisan signature, the event each listener listens to, its route names,
  * config keys, settings and component paths. DeadCode judges them across files and reads the non-PHP files beside them.
  *
- * @extends ArchitectureValidator<array{types: list<string>, names: list<string>, members: list<string>,
+ * @phpstan-type DeadCodeFacts array{types: list<string>, names: list<string>, members: list<string>,
  *     declarations: list<array{int, string, string}>, isTypeScript: bool, artisan: array<string, string>,
  *     listeners: array<string, string>, routes: list<string>, config: list<string>, components: list<string>,
- *     settings: array<string, string>}>
+ *     settings: array<string, string>}
+ *
+ * @extends ArchitectureValidator<DeadCodeFacts>
  */
 final readonly class DeadCodeValidator extends ArchitectureValidator
 {

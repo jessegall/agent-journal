@@ -45,6 +45,6 @@ final class RecordedHookLog implements HookLog
             }
         }
 
-        return array_values($after);
+        return $after;
     }
 }

@@ -107,7 +107,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
     private function faultsOfMethod(ClassLike $class, ClassMethod $method): array
     {
         $names = $this->variableNamesIn($method);
-        $parameters = array_map($this->parameterName(...), $method->getParams());
+        $parameters = array_values(array_map($this->parameterName(...), $method->getParams()));
         $className = $class->name?->toString() ?? '';
         $methodName = $method->name->toString();
         $shortenings = array_count_values(array_filter(array_map($this->shortened(...), $names)));
@@ -132,7 +132,9 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
 
     private function parameterName(Node\Param $parameter): string
     {
-        return (string) $parameter->var->name;
+        $variable = $parameter->var;
+
+        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : '';
     }
 
     /**
@@ -244,7 +246,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
     /**
      * The tool that fixes what the rule finds.
      */
-    public function fixingTool(): RefactorTool|null
+    public function fixingTool(): RefactorTool
     {
         return new SharedPrefixNames();
     }

@@ -118,7 +118,7 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
         $digests = [];
         $hashedNames = [];
 
-        foreach (NodeIndex::find([$method], self::isHashCall(...)) as $hash) {
+        foreach (array_filter(NodeIndex::findInstanceOf([$method], FuncCall::class), self::isHashCall(...)) as $hash) {
             foreach ($hash->getArgs() as $argument) {
                 if (self::isJsonCall($argument->value)) {
                     $digests[] = $argument->value;
@@ -141,6 +141,9 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
         return $digests;
     }
 
+    /**
+     * Whether the node calls hash().
+     */
     private static function isHashCall(Node $node): bool
     {
         return $node instanceof FuncCall && $node->name instanceof Node\Name && $node->name->getLast() === 'hash';

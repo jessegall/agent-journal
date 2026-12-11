@@ -70,7 +70,7 @@ final readonly class ChatStore
      */
     private static function entryOfMessage(Message $message): ChatEntryData
     {
-        $at = (string) $message->created_at?->toIso8601String();
+        $at = $message->created_at->toIso8601String();
 
         return ChatEntryData::ofMessage($message->id, $message->actor_id, $message->body, $at);
     }

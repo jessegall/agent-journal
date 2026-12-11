@@ -13,13 +13,19 @@ use Domain\Scripts\ScriptsStore;
  */
 final class ScriptRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'script';
-
     /**
      * The script the address names; not found when it does not exist.
      */
     public function record(): Script
     {
         return $this->store(ScriptsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the script's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'script';
     }
 }

@@ -188,7 +188,7 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      * The text split on the pattern, as preg_split does; with PREG_SPLIT_OFFSET_CAPTURE each piece comes with its
      * offset.
      *
-     * @return list<string|array{string, int}>
+     * @return ($flags is 4|5|6|7 ? list<array{string, int}> : list<string>)
      */
     protected static function regexSplit(string $pattern, string $text, int $limit = -1, int $flags = 0): array
     {

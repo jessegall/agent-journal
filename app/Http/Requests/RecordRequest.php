@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The request of a page about one record: it names the route value that holds the record's id once, in its PARAMETER
- * constant, and its subclass gives the record itself through the domain's store.
+ * The request of a page about one record: its subclass names the route value that holds the record's id and gives the
+ * record itself through the domain's store.
  */
 abstract class RecordRequest extends FormRequest
 {
@@ -23,8 +23,13 @@ abstract class RecordRequest extends FormRequest
      */
     final public function recordId(): string
     {
-        return (string) $this->route(static::PARAMETER);
+        return (string) $this->route($this->routeParameter());
     }
+
+    /**
+     * The name of the route value that holds the record's id.
+     */
+    abstract protected function routeParameter(): string;
 
     /**
      * A page request has no input of its own to check.

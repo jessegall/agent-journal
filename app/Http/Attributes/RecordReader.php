@@ -25,6 +25,9 @@ final readonly class RecordReader implements InjectsPropertyValue
 
     /**
      * The reader of the record the page's request names.
+     *
+     * @param  array<string, mixed>  $properties
+     * @param  CreationContext<*>  $creationContext
      */
     public function resolve(
         DataProperty $dataProperty,

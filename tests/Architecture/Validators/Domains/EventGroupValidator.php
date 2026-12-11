@@ -8,7 +8,6 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
-use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
@@ -27,7 +26,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * group interface has events and declares what they all carry; events whose names share a stem share a group; a
  * listener receives only what its type names.
  *
- * @extends ArchitectureValidator<array{type: string, class: string, folder: string}>
+ * @extends ArchitectureValidator<array{type: string, class: class-string, folder: string}>
  */
 final readonly class EventGroupValidator extends ArchitectureValidator
 {
@@ -74,7 +73,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  array<string, list<array{type: string, class: string, folder: string}>>  $facts
+     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
      * @return list<string>
      */
     public function validate(array $facts): array
@@ -99,8 +98,8 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * Every concrete event class the facts hold.
      *
-     * @param  array<string, list<array{type: string, class: string, folder: string}>>  $facts
-     * @return list<class-string<Event>>
+     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
+     * @return list<class-string>
      */
     public function eventsIn(array $facts): array
     {
@@ -110,7 +109,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * Every interface of a Contracts folder that extends Event.
      *
-     * @param  array<string, list<array{type: string, class: string, folder: string}>>  $facts
+     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
      * @return list<class-string>
      */
     public function groupsIn(array $facts): array
@@ -119,7 +118,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $events
      * @return list<string>
      */
     public function baseFaults(array $events): array
@@ -148,7 +147,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  array<string, list<array{type: string, class: string, folder: string}>>  $facts
+     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
      * @return list<string>
      */
     public function domainBaseFaults(array $facts): array
@@ -167,7 +166,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $events
      * @param  list<class-string>  $groups
      * @return list<string>
      */
@@ -182,7 +181,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * Events of one base whose names begin with the same two words: a group nobody wrote down, unless they share
      * an interface of their own.
      *
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $events
      * @param  list<class-string>  $groups
      * @return list<string>
      */
@@ -214,7 +213,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * A property every event of a group declares with the same type that the group's interface leaves out, so a
      * listener typed on the group cannot read what all its events carry.
      *
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $events
      * @param  list<class-string>  $groups
      * @return list<string>
      */
@@ -316,7 +315,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  array<string, list<array{type: string, class: string, folder: string}>>  $facts
+     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
      * @return list<class-string>
      */
     private function classesOf(array $facts, string $type): array
@@ -339,7 +338,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * The distinct base events of the events that lie directly in the folder.
      *
-     * @param  array<string, list<array{type: string, class: string, folder: string}>>  $facts
+     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
      * @return list<class-string>
      */
     private static function baseNamesIn(array $facts, string $folder): array
@@ -358,7 +357,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $events
      */
     private static function isJoinedBy(string $group, array $events): bool
     {
@@ -368,7 +367,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * Whether the event implements the group.
      *
-     * @param  class-string<BusMessage>  $event
+     * @param  class-string  $event
      */
     private static function joins(string $event, string $group): bool
     {
@@ -378,8 +377,8 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * The groups all of the stem's events join, among groups whose events share one base.
      *
-     * @param  list<class-string<Event>>  $stemEvents
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $stemEvents
+     * @param  list<class-string>  $events
      * @param  list<class-string>  $groups
      * @return list<class-string>
      */
@@ -396,7 +395,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * How many distinct bases the events of the group have.
      *
-     * @param  list<class-string<Event>>  $events
+     * @param  list<class-string>  $events
      */
     private static function baseCountOf(string $group, array $events): int
     {
@@ -408,7 +407,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     /**
      * The base event the event implements, when it implements one.
      *
-     * @param  class-string<BusMessage>  $event
+     * @param  class-string  $event
      * @return class-string|null
      */
     private static function baseOf(string $event): string|null
@@ -420,7 +419,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * The base events the event implements: the event interfaces declared in an Events folder, a domain's own or a
      * subject's of Core.
      *
-     * @param  class-string<BusMessage>  $event
+     * @param  class-string  $event
      * @return list<class-string>
      */
     private static function basesOf(string $event): array
@@ -540,23 +539,6 @@ final readonly class EventGroupValidator extends ArchitectureValidator
             private static function wholeName(string $class): string
             {
                 return '/'.preg_quote($class, '/').'(?![\\w\\\\])/';
-            }
-
-            /**
-             * Each event with the listeners the app wires to it, written as Class@method, of the listener classes only.
-             *
-             * @return array<string, list<string>>
-             */
-            private static function wiring(): array
-            {
-                $wiring = [];
-
-                foreach (app(Dispatcher::class)->getRawListeners() as $event => $listeners) {
-                    preg_match_all('/([A-Za-z\\\\]+\\\\Listeners\\\\\w+)@(\w+)/', stripslashes((string) json_encode($listeners)), $found);
-                    $wiring[$event] = array_values(array_unique($found[0]));
-                }
-
-                return array_filter($wiring);
             }
         };
     }

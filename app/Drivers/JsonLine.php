@@ -81,7 +81,7 @@ final readonly class JsonLine
     /**
      * Gives the value at the path, or null when the path does not lead anywhere.
      *
-     * @param  list<string>  $path
+     * @param  array<array-key, string>  $path
      */
     private function at(array $path): mixed
     {

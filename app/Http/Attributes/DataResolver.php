@@ -59,6 +59,9 @@ final readonly class DataResolver implements InjectsPropertyValue
 
     /**
      * The property's value, or the prop that reads it when Inertia asks.
+     *
+     * @param  array<string, mixed>  $properties
+     * @param  CreationContext<*>  $creationContext
      */
     public function resolve(
         DataProperty $dataProperty,

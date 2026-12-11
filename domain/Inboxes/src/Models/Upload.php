@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A file stored in an inbox, given to a message when the message is written.
@@ -78,7 +79,7 @@ final class Upload extends ChildModel
      */
     public function giveTo(Message $message): void
     {
-        $this->message_id = $message->id;
+        $this->message_id = new Some($message->id);
         $this->save();
         $this->raise(new UploadGiven($this->inbox_id, $this->id, $message->id));
     }

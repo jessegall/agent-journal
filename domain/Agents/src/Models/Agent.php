@@ -26,7 +26,9 @@ use Domain\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -80,7 +82,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $agent->name = $name;
         $agent->driver = $data->driver;
         $agent->model = $data->model;
-        $agent->account_id = Option::fromValue($data->accountId)->filterNot(self::isLeftOut(...));
+        $agent->account_id = self::accountOf($data);
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -175,11 +177,17 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Internals ]----------
 
     /**
-     * Whether a value of the data was left out, as an agent made without an account leaves its account.
+     * The account the data names; none when it was left out, as for an agent made without one.
+     *
+     * @return Option<string>
      */
-    private static function isLeftOut(mixed $value): bool
+    private static function accountOf(CreateAgentData $data): Option
     {
-        return $value instanceof Optional;
+        if ($data->accountId instanceof Optional) {
+            return None::create();
+        }
+
+        return new Some($data->accountId);
     }
 
     // ----------[ Scopes ]----------
@@ -199,6 +207,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      * Limits the query to the agents of the actors.
      *
      * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
      */
     #[Scope]
     protected function ofActorIds(Builder $query, array $actorIds): void

@@ -76,14 +76,13 @@ final class RecordedTerminal implements TerminalConnection
      * @param  list<array{direction: string, line: string}>  $entries
      * @return list<string>
      */
-    #[DecodesAnyJson]
     private static function bytesOf(array $entries, string $direction): array
     {
         $bytes = [];
 
         foreach ($entries as $entry) {
             if (self::isInDirection($entry, $direction)) {
-                $bytes[] = json_decode($entry['line'], flags: JSON_THROW_ON_ERROR);
+                $bytes[] = self::decodedBytesOf($entry['line']);
             }
         }
 
@@ -96,22 +95,32 @@ final class RecordedTerminal implements TerminalConnection
      * @param  list<array{direction: string, line: string}>  $entries
      * @return list<array{bytes: string, hooks: list<string>}>
      */
-    #[DecodesAnyJson]
     private static function screensOf(array $entries): array
     {
         $screens = [];
 
         foreach ($entries as $entry) {
             if ($entry['direction'] === 'screen') {
-                $screens[] = ['bytes' => json_decode($entry['line'], flags: JSON_THROW_ON_ERROR), 'hooks' => []];
+                $screens[] = ['bytes' => self::decodedBytesOf($entry['line']), 'hooks' => []];
             }
 
             if (self::isHookAfterScreens($entry, $screens)) {
-                $screens[array_key_last($screens)]['hooks'][] = $entry['line'];
+                $screen = array_pop($screens);
+                $screen['hooks'][] = $entry['line'];
+                $screens[] = $screen;
             }
         }
 
         return $screens;
+    }
+
+    /**
+     * The bytes a recorded line holds as a JSON string.
+     */
+    #[DecodesAnyJson]
+    private static function decodedBytesOf(string $line): string
+    {
+        return json_decode($line, flags: JSON_THROW_ON_ERROR);
     }
 
     /**

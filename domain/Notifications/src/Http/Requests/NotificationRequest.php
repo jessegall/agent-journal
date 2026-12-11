@@ -13,13 +13,19 @@ use Domain\Notifications\NotificationsStore;
  */
 final class NotificationRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'notification';
-
     /**
      * The notification the address names; not found when it does not exist.
      */
     public function record(): Notification
     {
         return $this->store(NotificationsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the notification's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'notification';
     }
 }

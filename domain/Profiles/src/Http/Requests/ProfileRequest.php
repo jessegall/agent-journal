@@ -13,13 +13,19 @@ use Domain\Profiles\ProfilesStore;
  */
 final class ProfileRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'profile';
-
     /**
      * The profile the address names; not found when it does not exist.
      */
     public function record(): Profile
     {
         return $this->store(ProfilesStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the profile's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'profile';
     }
 }

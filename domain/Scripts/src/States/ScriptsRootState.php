@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookMoment;
 use Domain\Actors\Models\Actor;
 use Domain\Scripts\Language\EventObject;
@@ -23,7 +24,7 @@ use Domain\Scripts\ScriptsStore;
  */
 #[RootState(Actor::class)]
 #[StateType('scripts.root')]
-final class ScriptsRootState extends ActorState
+final class ScriptsRootState extends ActorState implements AnyEventReceiver
 {
     public function __construct(private readonly ScriptsStore $scripts, private readonly ScriptRunner $runner) {}
 

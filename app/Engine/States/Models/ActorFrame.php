@@ -58,7 +58,7 @@ final class ActorFrame extends RootModel
      *
      * @param  array<string, mixed>  $data
      */
-    private static function make(Actor $actor, int $depth, string $type, array $data): self
+    private static function createAt(Actor $actor, int $depth, string $type, array $data): self
     {
         $frame = new self();
         $frame->actor_id = $actor->getKey();
@@ -81,7 +81,7 @@ final class ActorFrame extends RootModel
     {
         $top = self::query()->ofActor($actor->getKey())->max('depth');
 
-        return self::make($actor, is_int($top) ? $top + 1 : 0, $type, $data);
+        return self::createAt($actor, is_int($top) ? $top + 1 : 0, $type, $data);
     }
 
     /**
@@ -93,7 +93,7 @@ final class ActorFrame extends RootModel
     {
         $bottom = self::query()->ofActor($actor->getKey())->min('depth');
 
-        return self::make($actor, is_int($bottom) ? $bottom - 1 : 0, $type, $data);
+        return self::createAt($actor, is_int($bottom) ? $bottom - 1 : 0, $type, $data);
     }
 
     /**
@@ -103,7 +103,7 @@ final class ActorFrame extends RootModel
      */
     public static function stackOf(Actor $actor): array
     {
-        return self::query()->ofActor($actor->getKey())->topFirst()->get()->all();
+        return array_values(self::query()->ofActor($actor->getKey())->topFirst()->get()->all());
     }
 
     /**
@@ -114,7 +114,7 @@ final class ActorFrame extends RootModel
      */
     public static function actorsHolding(array $types): array
     {
-        return self::query()->ofTypes($types)->distinct()->pluck('actor_id')->all();
+        return array_values(self::query()->ofTypes($types)->distinct()->pluck('actor_id')->all());
     }
 
     // ----------[ Scopes ]----------

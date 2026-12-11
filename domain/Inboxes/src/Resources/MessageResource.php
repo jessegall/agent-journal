@@ -18,6 +18,9 @@ use Spatie\LaravelData\Resource;
 #[MapInputName(SnakeCaseMapper::class)]
 final class MessageResource extends Resource
 {
+    /**
+     * @param  Option<string>  $answersMessageId
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,

@@ -13,13 +13,19 @@ use Domain\Agents\Models\Agent;
  */
 final class AgentRequest extends RecordRequest
 {
-    protected const string PARAMETER = 'agent';
-
     /**
      * The agent the address names; not found when it does not exist.
      */
     public function record(): Agent
     {
         return $this->store(AgentsStore::class)->findOrFail($this->recordId());
+    }
+
+    /**
+     * The route value that holds the agent's id.
+     */
+    protected function routeParameter(): string
+    {
+        return 'agent';
     }
 }

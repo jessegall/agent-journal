@@ -197,7 +197,7 @@ abstract class ListPageLayout extends PageObject
         }
 
         $paginator = $query->paginate(self::PAGE_SIZE)->withQueryString();
-        $items = array_map($this->itemOf(...), $paginator->items());
+        $items = array_values(array_map($this->itemOf(...), $paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 

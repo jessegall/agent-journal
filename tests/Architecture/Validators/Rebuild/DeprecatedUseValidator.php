@@ -68,7 +68,7 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
     /**
      * Each use of a type marked `@deprecated` inside a rebuilt domain's folder, once per line and type.
      *
-     * @param  array<string, list<Deprecated|RebuiltDomain|NameUse>>  $facts
+     * @param  array<string, list<RebuiltDomain|NameUse>>  $facts
      * @return list<string>
      */
     public function validate(array $facts): array

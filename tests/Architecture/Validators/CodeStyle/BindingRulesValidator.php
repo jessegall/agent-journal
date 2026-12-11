@@ -285,6 +285,11 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
         return array_find($owners, fn (PublicOwner $owner) => $owner->ownsName($name))->name ?? self::NO_OWNER;
     }
 
+    /**
+     * Whether the name is a class or an interface that can be loaded.
+     *
+     * @phpstan-assert-if-true class-string $name
+     */
     private static function exists(string $name): bool
     {
         return ParsedFile::isLoadable($name) && ! ParsedFile::reflectionOf($name)->isTrait();
@@ -301,41 +306,6 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
         return new class($this) extends ArchitectureValidatorTestCase
         {
             use RefreshHookDatabase;
-
-            /**
-             * The files that may name the actor store or set the actor: the store and its contracts, the middleware that
-             * authenticate a request, the engine pass, the actor provider, the share bridge, and the consoles and
-             * listeners that act as the owner or the system.
-             */
-            private const array ACTOR_SITES = [
-                'app/Deprecated/Actors/ActorStore.php',
-                'app/Deprecated/Providers/ActorsServiceProvider.php',
-                'app/Deprecated/Actors/Contracts/CurrentActor.php',
-                'app/Deprecated/Actors/Contracts/CurrentActorSetter.php',
-                'app/Deprecated/Http/Middleware/Agents/AuthenticateAgent.php',
-                'app/Deprecated/Http/Agents/AgentActorScope.php',
-                'app/Deprecated/Bus/ConsoleOwner.php',
-                'app/Deprecated/Bus/JournalCommandDispatcher.php',
-                'app/Deprecated/Http/Middleware/Support/AuthenticateUser.php',
-                'app/Deprecated/States/Engine/Engine/EnginePass.php',
-                'app/Deprecated/Skills/Listeners/RefreshOnSkillsChanged.php',
-                'app/Profiles/BuiltInStartProfiles.php',
-            ];
-
-            /**
-             * The files that compose the application and may register assignable record types and actor types: the contract,
-             * the registry, Core's composition root, its area providers, and the domain foundation.
-             */
-            private const array ASSIGNMENT_REGISTRATION_SITES = [
-                'app/Deprecated/Assignments/Contracts/AssignmentRegistration.php',
-                'app/Deprecated/Assignments/AssignmentRegistry.php',
-                'app/Deprecated/Providers/AssignmentsServiceProvider.php',
-                'app/Deprecated/Providers/AgentsServiceProvider.php',
-                'app/Deprecated/Providers/AccessServiceProvider.php',
-                'app/Deprecated/Providers/CommunicationServiceProvider.php',
-                'app/Deprecated/Providers/CoreServiceProvider.php',
-                'app/Deprecated/Domains/Bootstrappers/AssignableRecordsBootstrapper.php',
-            ];
 
             public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void
             {

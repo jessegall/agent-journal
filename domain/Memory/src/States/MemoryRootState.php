@@ -97,9 +97,9 @@ final class MemoryRootState extends ActorState
     }
 
     /**
-     * Counts the tool use.
+     * Counts the tool use and asks the agent to weigh its memories when its context passed a mark.
      *
-     * @return iterable<never>
+     * @return iterable<ContextLine>
      */
     public function onToolFinished(HookCall $call): iterable
     {

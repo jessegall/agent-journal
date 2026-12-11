@@ -6,6 +6,7 @@ namespace App\Engine\Records\Attributes;
 
 use App\Engine\Records\Rules\WholeNumbersBetween;
 use Attribute;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;
 

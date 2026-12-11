@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Seeder;
@@ -15,7 +14,6 @@ use Illuminate\Support\ServiceProvider;
  */
 enum CompositionSite: string
 {
-    case Domains = 'bootstrap/domains.php';
     case Providers = 'bootstrap/providers.php';
     case Application = 'bootstrap/app.php';
     case Authentication = 'config/auth.php';
@@ -32,7 +30,6 @@ enum CompositionSite: string
     public function canName(string $className): bool
     {
         return match ($this) {
-            self::Domains => Reflector::factory()->isSubclassOf($className, Domain::class),
             self::Providers => Reflector::factory()->isSubclassOf($className, ServiceProvider::class),
             self::Application => str_contains($className, '\\Http\\Middleware\\')
                 && Reflector::exists($className)

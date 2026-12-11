@@ -80,6 +80,7 @@ final readonly class ScriptRun
     /**
      * The constructor parameters of the command class.
      *
+     * @param  class-string<Command>  $class
      * @return list<ReflectedParameter>
      */
     private static function parametersOf(string $class): array
