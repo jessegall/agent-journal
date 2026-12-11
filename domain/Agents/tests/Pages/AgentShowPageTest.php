@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
+use Domain\Agents\Http\AgentForms;
 use Domain\Agents\Http\Pages\AgentShowPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -26,8 +27,10 @@ final class AgentShowPageTest extends EngineTestCase
             ->component('agents/Index')
             ->where('selectedKey', $agent->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.title', "Agent {$agent->number}")
-            ->where('reader.subtitle', 'Ada'));
+            ->where('reader.meta', "Agent {$agent->number}")
+            ->where('reader.title', 'Ada')
+            ->where('reader.primaryActions.0.label', AgentForms::RENAME)
+            ->where('reader.secondaryActions.0.label', AgentForms::DELETE));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

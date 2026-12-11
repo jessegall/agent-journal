@@ -25,4 +25,20 @@ final class AgentResource extends Resource
         public readonly string $driver,
         public readonly string $model,
     ) {}
+
+    /**
+     * The notice that says the agent is saved.
+     */
+    public function savedNotice(): string
+    {
+        return "{$this->name} saved.";
+    }
+
+    /**
+     * The notice that says the agent is gone.
+     */
+    public function deletedNotice(): string
+    {
+        return "{$this->name} deleted.";
+    }
 }

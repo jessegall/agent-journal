@@ -22,6 +22,7 @@ use Domain\Agents\Events\AgentCreated;
 use Domain\Agents\Events\AgentDeleted;
 use Domain\Agents\Events\AgentUpdated;
 use Domain\Agents\Exceptions\AgentRefused;
+use Domain\Agents\Http\AgentForms;
 use Domain\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -57,7 +58,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
     private const string READER_MODEL = 'Model';
 
-    private const string READER_ACTOR = 'Actor';
+    private const string READER_EFFORT = 'Effort';
 
     /**
      * @return array<string, string>
@@ -147,11 +148,15 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Agent {$this->number}")
-            ->withSubtitle($this->name)
+        $agent = $this->asResource();
+
+        return RecordReaderData::titled($this->name)
+            ->withMeta("Agent {$this->number}")
             ->withField(self::READER_DRIVER, $this->driver)
             ->withField(self::READER_MODEL, $this->model)
-            ->withField(self::READER_ACTOR, $this->actor_id);
+            ->withFieldWhenSet(self::READER_EFFORT, $this->effort)
+            ->withPrimaryForm(AgentForms::RENAME, AgentForms::rename($agent))
+            ->withSecondaryForm(AgentForms::DELETE, AgentForms::delete($agent));
     }
 
     /**
@@ -159,7 +164,10 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, "#{$this->number} {$this->name}", Icon::Agents, route('agents.show', $this->id));
+        $href = route('agents.show', $this->id);
+
+        return ListPageItemData::of($this->id, $this->name, Icon::Agents, $href)
+            ->withLine("{$this->driver} · {$this->model}");
     }
 
     // ----------[ Asserts ]----------
