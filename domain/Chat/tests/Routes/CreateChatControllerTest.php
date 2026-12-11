@@ -9,9 +9,9 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Agents\Models\Agent;
 use Domain\Chat\Http\Controllers\CreateChatController;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\InboxesStore;
 
 #[Tests(CreateChatController::class)]
 final class CreateChatControllerTest extends EngineTestCase

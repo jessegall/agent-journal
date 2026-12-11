@@ -41,7 +41,7 @@ final readonly class CoreClassUsage
         foreach (NamesUsedAnywhere::usesIn($domainFiles, $this->namespaces) as $use) {
             if (isset($byClass[$use->name])) {
                 $relative = substr($use->file, strlen($this->root) + 1);
-                $owners[$use->name][explode('/', $relative)[1]] = true;
+                $owners[$use->name][DomainFileReader::domainFolderOf($relative)] = true;
             }
         }
 

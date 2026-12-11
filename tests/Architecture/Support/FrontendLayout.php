@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Where each Vue file of a script root (the shell's resources/js or an owner's script folder) sits and who imports it:
@@ -56,11 +57,11 @@ final readonly class FrontendLayout
     public static function ownersOf(string $project): array
     {
         $owners = [];
-        $folders = glob($project.'/domain/*/'.self::SHELL, GLOB_ONLYDIR) ?: [];
+        $folders = DomainFileReader::foldersMatching($project.'/domain/*/'.self::SHELL);
 
         foreach ($folders as $folder) {
             $name = basename(dirname($folder, 2));
-            $owners[Str::kebab($name)] = "domain/{$name}/".self::SHELL;
+            $owners[Str::kebab($name)] = substr($folder, strlen($project) + 1);
         }
 
         return $owners;

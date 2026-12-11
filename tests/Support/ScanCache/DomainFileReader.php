@@ -15,6 +15,21 @@ use SplFileInfo;
 final class DomainFileReader
 {
     /**
+     * The part of a path that reads every domain folder.
+     */
+    private const string DOMAINS = '/domain/*';
+
+    /**
+     * The same part reading the core domains instead.
+     */
+    private const string CORE_DOMAINS = '/domain/core/*';
+
+    /**
+     * The folder of the core domains, which is no domain itself.
+     */
+    private const string CORE_FOLDER = '/domain/core';
+
+    /**
      * The project's folders no walk enters: other checkouts, git's own, the libraries and the private storage.
      */
     private const array CLOSED_FOLDERS = [
@@ -52,7 +67,7 @@ final class DomainFileReader
      */
     public static function pathsMatching(string $pattern): array
     {
-        return glob($pattern) ?: [];
+        return self::globbed($pattern, 0);
     }
 
     /**
@@ -62,7 +77,38 @@ final class DomainFileReader
      */
     public static function foldersMatching(string $pattern): array
     {
-        return glob($pattern, GLOB_ONLYDIR) ?: [];
+        return self::globbed($pattern, GLOB_ONLYDIR);
+    }
+
+    /**
+     * The folder under domain/ a project-relative path lies in: <Name>, or core/<Name> for a core domain; empty for a
+     * path outside the domains.
+     */
+    public static function domainFolderOf(string $relative): string
+    {
+        $pieces = explode('/', $relative);
+
+        if ($pieces[0] !== 'domain') {
+            return '';
+        }
+
+        return ($pieces[1] ?? '') === 'core' ? 'core/'.($pieces[2] ?? '') : ($pieces[1] ?? '');
+    }
+
+    /**
+     * What the pattern matches, with the core domains under domain/core read wherever the pattern reads the domains
+     * under domain/*, and the core folder itself never taken for a domain.
+     *
+     * @return list<string>
+     */
+    private static function globbed(string $pattern, int $flags): array
+    {
+        $patterns = str_contains($pattern, self::DOMAINS) ? [$pattern, str_replace(self::DOMAINS, self::CORE_DOMAINS, $pattern)] : [$pattern];
+        $paths = array_merge(...array_map(static fn (string $each): array => glob($each, $flags) ?: [], $patterns));
+        $kept = array_values(array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)));
+        sort($kept);
+
+        return $kept;
     }
 
     /**

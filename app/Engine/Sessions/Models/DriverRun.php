@@ -215,10 +215,8 @@ final class DriverRun extends RootModel
      */
     public function toolCallsOfType(ToolType $type, int $limit): array
     {
-        $requests = array_filter(
-            $this->toolRequests($limit),
-            static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type,
-        );
+        $allRequests = $this->toolRequests($limit);
+        $requests = array_filter($allRequests, static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type);
 
         return $this->toolCallsOfRequests(array_values($requests), $limit);
     }
@@ -226,34 +224,6 @@ final class DriverRun extends RootModel
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);
-    }
-
-    /**
-     * Each tool request with the hook call made when its tool finished, matched by the tool call's id.
-     *
-     * @param  list<DriverRunHookCallResource>  $requests
-     * @return list<DriverRunToolCall>
-     */
-    private function toolCallsOfRequests(array $requests, int $limit): array
-    {
-        $finishesById = [];
-
-        foreach ($this->toolFinishes($limit) as $finish) {
-            $finishId = HookPayload::fromArray($finish->payload)->toolCallId();
-
-            if ($finishId !== '') {
-                $finishesById[$finishId] = $finish;
-            }
-        }
-
-        $calls = [];
-
-        foreach ($requests as $request) {
-            $callId = HookPayload::fromArray($request->payload)->toolCallId();
-            $calls[] = new DriverRunToolCall($request, Option::fromArraysValue($finishesById, $callId));
-        }
-
-        return $calls;
     }
 
     // ----------[ Relations ]----------
@@ -291,6 +261,34 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Each tool request with the hook call made when its tool finished, matched by the tool call's id.
+     *
+     * @param  list<DriverRunHookCallResource>  $requests
+     * @return list<DriverRunToolCall>
+     */
+    private function toolCallsOfRequests(array $requests, int $limit): array
+    {
+        $finishesById = [];
+
+        foreach ($this->toolFinishes($limit) as $finish) {
+            $finishId = HookPayload::fromArray($finish->payload)->toolCallId();
+
+            if ($finishId !== '') {
+                $finishesById[$finishId] = $finish;
+            }
+        }
+
+        $calls = [];
+
+        foreach ($requests as $request) {
+            $callId = HookPayload::fromArray($request->payload)->toolCallId();
+            $calls[] = new DriverRunToolCall($request, Option::fromArraysValue($finishesById, $callId));
+        }
+
+        return $calls;
+    }
 
     /**
      * The number the run's next hook call takes.

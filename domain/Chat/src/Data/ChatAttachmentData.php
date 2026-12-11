@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use Domain\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

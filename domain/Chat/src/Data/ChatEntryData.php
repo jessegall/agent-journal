@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Http\Enums\Icon;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
-use Domain\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Models\Message;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

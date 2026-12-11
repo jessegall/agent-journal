@@ -32,9 +32,9 @@ final class ScriptParserTest extends EngineTestCase
     {
         $source = <<<'SCRIPT'
             # A comment.
-            ON EVENT Domain.Inboxes.Events.MessageCreated
+            ON EVENT Domain.Core.Inboxes.Events.MessageCreated
               IF event.inboxId == "handover" AND NOT (event.number == 1 OR event.number == 2)
-                DISPATCH Domain.Inboxes.Commands.CreateMessage.CreateMessageCommand(inboxId: event.inboxId, body: "Seen, thanks.")
+                DISPATCH Domain.Core.Inboxes.Commands.CreateMessage.CreateMessageCommand(inboxId: event.inboxId, body: "Seen, thanks.")
               ELSE
                 YIELD "Nothing to do."
               END
@@ -45,7 +45,7 @@ final class ScriptParserTest extends EngineTestCase
         $branch = $handler->statements[0];
 
         $this->assertTrue($handler->isEvent);
-        $this->assertSame('Domain\Inboxes\Events\MessageCreated', $handler->trigger);
+        $this->assertSame('Domain\Core\Inboxes\Events\MessageCreated', $handler->trigger);
         $this->assertInstanceOf(IfStatement::class, $branch);
         $this->assertInstanceOf(DispatchStatement::class, $branch->then[0]);
         $this->assertSame(['inboxId', 'body'], array_keys($branch->then[0]->arguments));

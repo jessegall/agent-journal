@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\CurrentActor;
 use Domain\Chat\Http\Requests\ChatUploadRequest;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\InboxesStore;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final readonly class DownloadChatUploadController

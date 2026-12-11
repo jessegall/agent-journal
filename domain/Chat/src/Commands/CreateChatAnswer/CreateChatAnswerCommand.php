@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatAnswerData;
-use Domain\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Answers a question an agent asked in a chat, and writes the answer in the chat so the agent goes on with it.

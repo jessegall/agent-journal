@@ -2,12 +2,9 @@
 
 declare(strict_types=1);
 
-use Domain\Actors\ActorsDomain;
-use Domain\Agents\AgentsDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\DocumentsDomain;
-use Domain\Inboxes\InboxesDomain;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -36,9 +33,6 @@ return [
     */
 
     'domains' => [
-        ActorsDomain::class,
-        AgentsDomain::class,
-        InboxesDomain::class,
         ChatDomain::class,
         TasksDomain::class,
         PlansDomain::class,

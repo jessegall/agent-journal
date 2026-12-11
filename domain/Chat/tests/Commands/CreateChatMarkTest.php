@@ -10,9 +10,9 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesStore;
-use Domain\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Tests(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase

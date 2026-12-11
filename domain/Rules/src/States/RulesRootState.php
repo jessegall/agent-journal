@@ -9,7 +9,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
-use Domain\Actors\Models\Actor;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Rules\Models\Rule;
 
 /**

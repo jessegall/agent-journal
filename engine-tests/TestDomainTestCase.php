@@ -9,6 +9,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Testing\EngineTestCase;
 use EngineTests\Fixtures\TestDomain;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -17,11 +18,16 @@ use Illuminate\Support\Facades\Schema;
  */
 abstract class TestDomainTestCase extends EngineTestCase
 {
+    /**
+     * A folder with no core domain in it, so a test runs only the domains it names.
+     */
+    private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $registry = new DomainRegistry([TestDomain::class]);
+        $registry = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS);
         $this->app->instance(DomainRegistry::class, $registry);
         $this->app->instance(HandlerRegistry::class, new HandlerRegistry($registry));
         $this->app->forgetScopedInstances();

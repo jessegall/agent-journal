@@ -12,7 +12,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsStore;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsStore;
 use Domain\Skills\States\SkillsRootState;

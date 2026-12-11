@@ -8,6 +8,8 @@ const coreComponents = import.meta.glob<ComponentModule>(["../pages/**/*.vue", "
 const domainComponents = import.meta.glob<ComponentModule>([
     "../../../domain/*/resources/js/pages/**/*.vue",
     "../../../domain/*/resources/js/components/**/*.vue",
+    "../../../domain/core/*/resources/js/pages/**/*.vue",
+    "../../../domain/core/*/resources/js/components/**/*.vue",
 ]);
 
 // Each named component is made once, so a page that names the same one again after a reload keeps it mounted.

@@ -6,7 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Drivers\Data\DriverMarkData;
-use Domain\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;

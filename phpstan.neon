@@ -27,6 +27,7 @@ parameters:
     # tests, which sit in tests/Architecture/Seeding beside the architecture tests.
     excludePaths:
         - domain/*/tests/*
+        - domain/core/*/tests/*
         - tests/Architecture/Seeding/*
 
     level: 7

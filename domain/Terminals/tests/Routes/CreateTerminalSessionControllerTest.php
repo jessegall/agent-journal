@@ -8,7 +8,7 @@ use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Agents\AgentsStore;
+use Domain\Core\Agents\AgentsStore;
 use Domain\Terminals\Http\Controllers\CreateTerminalSessionController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 

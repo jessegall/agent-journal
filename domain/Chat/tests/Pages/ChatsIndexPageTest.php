@@ -7,10 +7,10 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesStore;
-use Domain\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ChatsIndexPage::class)]

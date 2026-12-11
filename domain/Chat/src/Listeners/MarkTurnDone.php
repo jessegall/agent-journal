@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Agents\AgentsStore;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
-use Domain\Inboxes\Events\MessageCreated;
+use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Inboxes\Events\MessageCreated;
 
 /**
  * Marks an agent's turn done once it writes its reply in a chat, so the mark follows the reply.

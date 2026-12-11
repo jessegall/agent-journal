@@ -104,7 +104,8 @@ final readonly class PageComponentScan extends ArchitectureValidator
              */
             private function missingUnder(string $root): array
             {
-                $domains = array_map(basename(...), DomainFileReader::foldersMatching("{$root}/domain/*"));
+                $domainFolders = DomainFileReader::foldersMatching("{$root}/domain/*");
+                $domains = array_map(static fn (string $folder): string => DomainFileReader::domainFolderOf(substr($folder, strlen($root) + 1)), $domainFolders);
                 $candidates = [$root.'/app', ...DomainFileReader::foldersMatching("{$root}/domain/*/src")];
                 $folders = array_values(array_filter($candidates, is_dir(...)));
                 $missing = [];
@@ -142,13 +143,7 @@ final readonly class PageComponentScan extends ArchitectureValidator
 
             private function domainOf(string $namingFile): string
             {
-                $pieces = explode('/', $namingFile);
-
-                if ($pieces[0] !== 'domain') {
-                    return '';
-                }
-
-                return $pieces[1];
+                return DomainFileReader::domainFolderOf($namingFile);
             }
         };
     }

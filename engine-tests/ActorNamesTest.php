@@ -8,9 +8,9 @@ use App\Engine\Actors\ActorNames;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
-use Domain\Actors\ActorsStore;
-use Domain\Agents\AgentsStore;
-use Domain\Agents\Data\CreateAgentData;
+use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorNames::class)]
 final class ActorNamesTest extends EngineTestCase

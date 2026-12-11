@@ -11,7 +11,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
-use Domain\Actors\ActorsDomain;
+use Domain\Core\Actors\ActorsDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryHandler;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryHandler;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesHandler;

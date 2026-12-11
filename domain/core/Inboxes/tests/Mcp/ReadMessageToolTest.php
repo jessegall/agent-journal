@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Tests\Mcp;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
+
+#[Tests(ReadMessageTool::class)]
+final class ReadMessageToolTest extends EngineTestCase
+{
+    public function test_opening_records_the_reader(): void
+    {
+        $actor = $this->actor();
+        [$inbox, $message] = $this->messageBy($actor);
+
+        JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => $message->id])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('message_readers', ['message_id' => $message->id, 'actor_id' => $actor->getKey()]);
+    }
+
+    private function inboxWith(Actor $creator, Actor ...$others): InboxResource
+    {
+        return $this->domain(InboxesStore::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+    }
+
+    /**
+     * @return array{InboxResource, MessageResource}
+     */
+    private function messageBy(Actor $writer): array
+    {
+        $inbox = $this->inboxWith($writer);
+        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('Hello'));
+
+        return [$inbox, $message];
+    }
+}

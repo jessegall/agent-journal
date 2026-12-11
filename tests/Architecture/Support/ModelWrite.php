@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /**
  * One write of a model method outside its own row: where it is, what it does and the call that does it.
  */
@@ -31,9 +33,9 @@ final readonly class ModelWrite
      */
     public function area(): string
     {
-        $pieces = explode('/', $this->path);
+        $domainFolder = DomainFileReader::domainFolderOf($this->path);
 
-        return $pieces[0] === 'app' ? 'Core' : ($pieces[1] ?? $this->path);
+        return str_starts_with($this->path, 'app/') ? 'Core' : ($domainFolder === '' ? $this->path : $domainFolder);
     }
 
     /**

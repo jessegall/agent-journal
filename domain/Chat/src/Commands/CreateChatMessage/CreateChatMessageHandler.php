@@ -8,11 +8,11 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\Data\CreateUploadData;
-use Domain\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Generator;
 
 #[Handles(CreateChatMessageCommand::class)]

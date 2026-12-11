@@ -52,6 +52,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumbers(list<int> $numbers)
  *
  * @mixin \Eloquent
  */

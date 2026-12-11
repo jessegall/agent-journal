@@ -9,10 +9,10 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Agents\Models\Agent;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\InboxesStore;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PhpOption\None;
 

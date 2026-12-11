@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Domains;
+
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The domain list of config/journal.php names every domain outside core, so none ships switched off, and no core
+ * domain, as core domains always run. Each fault is "Domain<TAB>why".
+ *
+ * @phpstan-type Fact array{0: 'listed'|'domain', 1: string}
+ *
+ * @extends ArchitectureValidator<Fact>
+ */
+final readonly class DomainListValidator extends ArchitectureValidator
+{
+    /**
+     * The namespace part that makes a domain a core domain.
+     */
+    private const string CORE_NAMESPACE = '\\Core\\';
+
+    // ----------[ Rule ]----------
+
+    public function key(): string
+    {
+        return 'domain-list:1';
+    }
+
+    public function paths(): array
+    {
+        return [
+            ...self::domainCode(),
+            base_path('config/journal.php'),
+        ];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        if (str_ends_with($file->path, '/journal.php')) {
+            return array_map(static fn (string $class): array => ['listed', $class], self::classesNamedIn($file));
+        }
+
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            $name = $class->namespacedName?->toString() ?? '';
+
+            if (str_ends_with($name, 'Domain') && $class->getMethod('requires') !== null) {
+                $facts[] = ['domain', $name];
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @param  array<string, list<Fact>>  $facts
+     * @return list<string>
+     */
+    public function validate(array $facts): array
+    {
+        $listed = [];
+        $domains = [];
+
+        foreach (array_merge([], ...array_values($facts)) as [$kind, $class]) {
+            if ($kind === 'listed') {
+                $listed[$class] = true;
+            } else {
+                $domains[] = $class;
+            }
+        }
+
+        $faults = [];
+
+        foreach ($domains as $domain) {
+            $isListed = isset($listed[$domain]);
+            $isCore = self::isCore($domain);
+
+            if (! $isCore && ! $isListed) {
+                $faults[] = self::shortNameOf($domain)."\tis not listed in config/journal.php";
+            }
+        }
+
+        foreach (array_keys($listed) as $class) {
+            if (self::isCore($class)) {
+                $faults[] = self::shortNameOf($class)."\tis a core domain, which always runs, and is listed in config/journal.php";
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'List every domain outside domain/core in config/journal.php, and no core domain.';
+    }
+
+    /**
+     * The full name of each class the file names with ::class.
+     *
+     * @return list<string>
+     */
+    private static function classesNamedIn(ParsedFile $file): array
+    {
+        $classes = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassConstFetch::class) as $named) {
+            if ($named->class instanceof Name) {
+                $resolved = $named->class->getAttribute('resolvedName', $named->class);
+                $classes[] = $resolved instanceof Name ? $resolved->toString() : $named->class->toString();
+            }
+        }
+
+        return $classes;
+    }
+
+    /**
+     * Whether the class belongs to a core domain.
+     */
+    private static function isCore(string $class): bool
+    {
+        return str_contains('\\'.$class, self::CORE_NAMESPACE);
+    }
+
+    /**
+     * The class's name without its namespace.
+     */
+    private static function shortNameOf(string $class): string
+    {
+        return basename(str_replace('\\', '/', $class));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A domain left out of the list is found, and so is a core domain in it.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a domain left out of the list and a core domain in it are found',
+                        ['tests/Fixtures/DomainList'],
+                        [
+                            "GiraffesDomain\tis not listed in config/journal.php",
+                            "StablesDomain\tis a core domain, which always runs, and is listed in config/journal.php",
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

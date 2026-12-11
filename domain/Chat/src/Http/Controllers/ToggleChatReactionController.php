@@ -8,7 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Http\Requests\ToggleChatReactionRequest;
-use Domain\Inboxes\Data\MessageReactionData;
+use Domain\Core\Inboxes\Data\MessageReactionData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 

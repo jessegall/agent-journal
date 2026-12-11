@@ -12,7 +12,7 @@ use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
-use Domain\Actors\Models\Actor;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
 

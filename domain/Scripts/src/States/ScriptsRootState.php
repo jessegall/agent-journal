@@ -11,7 +11,7 @@ use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookMoment;
-use Domain\Actors\Models\Actor;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Language\EventObject;
 use Domain\Scripts\Language\HookObject;
 use Domain\Scripts\Language\ScriptParser;

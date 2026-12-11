@@ -81,22 +81,6 @@ final class ChatMark extends RootModel
 
     // ----------[ Predicates ]----------
 
-    /**
-     * Whether the chat's agent is at work, by the chat's newest mark.
-     */
-    public static function isAgentWorkingIn(string $inboxId): bool
-    {
-        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type->isWorking())->getOrElse(false);
-    }
-
-    /**
-     * Whether the chat's newest mark says its agent's turn was stopped.
-     */
-    public static function isTurnStoppedIn(string $inboxId): bool
-    {
-        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type === ChatMarkType::Stopped)->getOrElse(false);
-    }
-
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -184,6 +168,24 @@ final class ChatMark extends RootModel
         }
 
         return ChatMarkDetailData::listOf($data->details);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * Whether the chat's agent is at work, by the chat's newest mark.
+     */
+    public static function isAgentWorkingIn(string $inboxId): bool
+    {
+        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type->isWorking())->getOrElse(false);
+    }
+
+    /**
+     * Whether the chat's newest mark says its agent's turn was stopped.
+     */
+    public static function isTurnStoppedIn(string $inboxId): bool
+    {
+        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type === ChatMarkType::Stopped)->getOrElse(false);
     }
 
     // ----------[ Scopes ]----------

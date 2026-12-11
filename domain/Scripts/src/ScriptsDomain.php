@@ -9,7 +9,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Actors\ActorsDomain;
+use Domain\Core\Actors\ActorsDomain;
 use Domain\Scripts\Commands\CreateScript\CreateScriptHandler;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptHandler;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptHandler;

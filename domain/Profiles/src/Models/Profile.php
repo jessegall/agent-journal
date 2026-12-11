@@ -44,6 +44,7 @@ use Spatie\LaravelData\Optional;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> coordinatorFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()

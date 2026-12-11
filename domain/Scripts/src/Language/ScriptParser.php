@@ -60,7 +60,7 @@ final class ScriptParser
     }
 
     /**
-     * The event's or command's class a dotted path names, such as Domain.Inboxes.Events.MessageCreated.
+     * The event's or command's class a dotted path names, such as Domain.Core.Inboxes.Events.MessageCreated.
      */
     public static function classOf(string $path): string
     {

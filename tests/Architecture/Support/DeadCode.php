@@ -667,10 +667,8 @@ final class DeadCode
 
         foreach ($scanned as $path => $scans) {
             $relative = substr($path, strlen($root) + 1);
-            $owner = explode('/', $relative);
-            $scripts = $owner[0] === 'domain'
-                ? "domain/{$owner[1]}/resources/js"
-                : 'resources/js';
+            $domainFolder = DomainFileReader::domainFolderOf($relative);
+            $scripts = $domainFolder === '' ? 'resources/js' : "domain/{$domainFolder}/resources/js";
 
             foreach ($scans as $facts) {
                 foreach ($facts['components'] as $component) {

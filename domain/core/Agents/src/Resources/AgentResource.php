@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Resources;
+
+use App\Http\Pages\Contracts\ActionNotice;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
+
+/**
+ * An agent as it is sent out.
+ */
+#[MapInputName(SnakeCaseMapper::class)]
+final class AgentResource extends Resource implements ActionNotice
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        #[Ulid]
+        public readonly string $actorId,
+        public readonly int $number,
+        public readonly string $name,
+        public readonly string $driver,
+        public readonly string $model,
+    ) {}
+
+    /**
+     * The notice that says the agent is saved.
+     */
+    public function actionNotice(): string
+    {
+        return "{$this->name} saved.";
+    }
+
+    /**
+     * The notice that says the agent is gone.
+     */
+    public function deletedNotice(): string
+    {
+        return "{$this->name} deleted.";
+    }
+}

@@ -10,16 +10,16 @@ use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\DriverRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Models\User;
-use Domain\Agents\AgentsStore;
 use Domain\Chat\ChatEntryFactory;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
-use Domain\Inboxes\InboxesStore;
-use Domain\Inboxes\Models\Inbox;
-use Domain\Inboxes\Models\Message;
+use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsStore;
 use Illuminate\Support\Collection;
@@ -51,6 +51,19 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $messageModels = $inbox->messagesNewestFirst();
         $markModels = ChatMark::query()->inInboxOldestFirst($inbox->id)->get();
         $authors = $this->entryFactoryFor($this->current->actor(), $inbox, $messageModels, $markModels);
+
+        return self::entriesInOrder($authors, $messageModels, $markModels);
+    }
+
+    /**
+     * The entries of the chat's messages and marks, made with their authors, the earlier first.
+     *
+     * @param  Collection<int, Message>  $messageModels
+     * @param  Collection<int, ChatMark>  $markModels
+     * @return list<ChatEntryData>
+     */
+    private static function entriesInOrder(ChatEntryFactory $authors, Collection $messageModels, Collection $markModels): array
+    {
         $messages = $messageModels->map($authors->entryOfMessage(...))->all();
         $marks = $markModels->map($authors->entryOfMark(...))->all();
 
@@ -69,6 +82,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      *
      * @param  Collection<int, Message>  $messages
      * @param  Collection<int, ChatMark>  $marks
+     * @return ChatEntryFactory
      */
     private function entryFactoryFor(
         Actor $viewer,

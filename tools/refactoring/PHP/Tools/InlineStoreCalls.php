@@ -37,11 +37,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Fixes a domain class that uses its own domain's store, which is for access from outside the domain only: each call
- * of a store method whose body is one statement is replaced by that statement's expression, with the arguments in
- * place of the parameters and the caller's command bus in place of the store's. A store property left unused goes, or
- * becomes the command bus the inlined writes need. A call it cannot inline, or a write through a store a method is
- * given, is left for a person. Takes no arguments.
+ * Replaces a domain class's call of its own domain's store with the store method's one statement, the arguments in
+ * place of its parameters and the caller's command bus in place of the store's; a store left unused goes or becomes
+ * that bus. A call it cannot inline is left for a user. Takes no arguments.
  */
 final class InlineStoreCalls extends RefactorTool
 {
@@ -50,12 +48,12 @@ final class InlineStoreCalls extends RefactorTool
     /**
      * A store: a class named <Something>Store right under its domain's namespace, the domain as its first group.
      */
-    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\([A-Z][A-Za-z]*)\\\\[A-Z][A-Za-z]*Store$/';
+    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)\\\\[A-Z][A-Za-z]*Store$/';
 
     /**
      * The domain of a namespace, as its first group.
      */
-    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\([A-Z][A-Za-z]*)(?:\\\\|$)/';
+    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
 
     /**
      * The name the caller's command bus takes when the tool adds it.
@@ -184,6 +182,7 @@ final class InlineStoreCalls extends RefactorTool
      * name written as the caller's file writes it.
      *
      * @param  array<string, Expr>  $arguments
+     * @return Expr
      */
     private static function rewritten(TreeFile $file, Node $body, array $arguments, string|null $storeBus, string $busProperty): Expr
     {
@@ -275,6 +274,7 @@ final class InlineStoreCalls extends RefactorTool
      * constant or a plain value.
      *
      * @param  array<string, Expr>  $arguments
+     * @return bool
      */
     private static function isSafeToRepeat(Expr $body, array $arguments): bool
     {
@@ -548,6 +548,7 @@ final class InlineStoreCalls extends RefactorTool
      * The full name of the domain's store, none when the domain has none.
      *
      * @param  array<string, Class_>  $stores
+     * @return string|null
      */
     private static function domainStoreOf(string $domain, array $stores): string|null
     {

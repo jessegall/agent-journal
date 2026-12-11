@@ -15,7 +15,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A domain store's public method that gives back a query builder, a list query or a relation, which would let its
- * callers add conditions of their own (owner 72334). Each fault is "line<TAB>Store::method".
+ * callers add conditions of their own. Each fault is "line<TAB>Store::method".
  *
  * @extends ArchitectureValidator<string>
  */

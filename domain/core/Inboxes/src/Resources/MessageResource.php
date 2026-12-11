@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Resources;
+
+use App\Casts\OptionCast;
+use App\Http\Pages\Contracts\ActionNotice;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
+
+/**
+ * A message as it is sent out.
+ */
+#[MapInputName(SnakeCaseMapper::class)]
+final class MessageResource extends Resource implements ActionNotice
+{
+    /**
+     * @param  Option<string>  $answersMessageId
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        #[Ulid]
+        public readonly string $inboxId,
+        #[Ulid]
+        public readonly string $actorId,
+        public readonly int $number,
+        public readonly string $body,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $answersMessageId,
+    ) {}
+
+    /**
+     * The notice that says the message is sent.
+     */
+    public function actionNotice(): string
+    {
+        return "Message {$this->number} sent.";
+    }
+}

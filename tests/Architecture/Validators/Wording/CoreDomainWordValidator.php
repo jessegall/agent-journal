@@ -10,8 +10,8 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Core never names a domain built on other domains (owner 72377): no name of a domain whose class requires another,
- * singular or plural, in a core file's name, code, comment or string. Words core uses for its own concepts are left
+ * Core never names a domain built on other domains: no name of a domain outside domain/core whose class
+ * requires another, singular or plural, in a core file's name, code, comment or string. Words core uses for its own concepts are left
  * out. Each fault is "path:line<TAB>word<TAB>the line".
  *
  * @extends ArchitectureValidator<string>
@@ -19,8 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class CoreDomainWordValidator extends ArchitectureValidator
 {
     /**
-     * Words of a domain that are also core's own concepts (owner, question 167): memory as a machine's memory and rule
-     * as a validation rule are programming terms.
+     * Words of a domain that are also core's own concepts: memory as a machine's memory and rule as a validation rule
+     * are programming terms.
      */
     private const array CORE_WORDS = [
         'actor',
@@ -64,7 +64,7 @@ final readonly class CoreDomainWordValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'core-domain-word:2:'.sha1(implode(',', $this->words()));
+        return 'core-domain-word:3:'.sha1(implode(',', $this->words()));
     }
 
     public function fileNames(): array
@@ -139,7 +139,7 @@ final readonly class CoreDomainWordValidator extends ArchitectureValidator
         ];
         $words = [];
 
-        foreach ($classes as $class) {
+        foreach (array_filter($classes, self::isOutsideCore(...)) as $class) {
             $requiresOthers = self::regexMatch(self::REQUIRES_A_DOMAIN, ParsedFile::textOf($class)) === 1;
 
             if ($requiresOthers) {
@@ -154,6 +154,14 @@ final readonly class CoreDomainWordValidator extends ArchitectureValidator
         ];
 
         return array_values(array_unique(array_diff($words, $coreWords)));
+    }
+
+    /**
+     * Whether the domain class lies outside domain/core, whose domains core may name.
+     */
+    private static function isOutsideCore(string $class): bool
+    {
+        return ! str_contains($class, '/domain/core/');
     }
 
     /**

@@ -6,16 +6,16 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsStore;
-use Domain\Agents\AgentsStore;
-use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkTurnDone;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesStore;
 
 #[Tests(MarkTurnDone::class)]
 final class MarkTurnDoneTest extends EngineTestCase

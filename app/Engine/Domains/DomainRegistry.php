@@ -7,17 +7,19 @@ namespace App\Engine\Domains;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use Illuminate\Container\Container;
+use Illuminate\Filesystem\Filesystem;
 use PhpOption\Option;
 
 /**
- * The domains the journal runs, as config/journal.php lists them by their class.
+ * The domains the journal runs: every core domain under domain/core, always, then the domains config/journal.php
+ * enables by their class.
  */
 final readonly class DomainRegistry
 {
     /**
-     * @param  list<class-string<Domain>>  $classes
+     * @param  list<class-string<Domain>>  $classes  the enabled domains outside core
      */
-    public function __construct(private array $classes) {}
+    public function __construct(private array $classes, private Filesystem $files, private string $coreFolder) {}
 
     /**
      * Each enabled domain whose required domains are enabled too, made by the container. A domain that requires a
@@ -29,7 +31,11 @@ final readonly class DomainRegistry
     public function domains(): array
     {
         $container = Container::getInstance();
-        $domains = array_map(static fn (string $class) => $container->make($class), $this->classes);
+        $classes = [
+            ...$this->coreClasses(),
+            ...$this->classes,
+        ];
+        $domains = array_map(static fn (string $class) => $container->make($class), $classes);
         self::assertNoCircularRequirement($domains);
 
         do {
@@ -38,6 +44,18 @@ final readonly class DomainRegistry
         } while (count($domains) < $before);
 
         return $domains;
+    }
+
+    /**
+     * The class of every core domain: Domain\Core\<Name>\<Name>Domain for each folder under domain/core.
+     *
+     * @return list<class-string<Domain>>
+     */
+    private function coreClasses(): array
+    {
+        $names = array_map(basename(...), $this->files->directories($this->coreFolder));
+
+        return array_values(array_map(static fn (string $name): string => "Domain\\Core\\{$name}\\{$name}Domain", $names));
     }
 
     /**

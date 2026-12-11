@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
-use Domain\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

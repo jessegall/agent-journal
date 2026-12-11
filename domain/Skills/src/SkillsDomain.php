@@ -11,7 +11,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Enums\Icon;
-use Domain\Actors\ActorsDomain;
+use Domain\Core\Actors\ActorsDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillHandler;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillHandler;
 use Domain\Skills\Commands\ReadSkill\ReadSkillHandler;

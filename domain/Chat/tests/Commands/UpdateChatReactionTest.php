@@ -7,11 +7,11 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\Data\MessageReactionData;
-use Domain\Inboxes\Enums\Reaction;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\MessageReactionData;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\InboxesStore;
 
 #[Tests(UpdateChatReactionCommand::class)]
 final class UpdateChatReactionTest extends EngineTestCase

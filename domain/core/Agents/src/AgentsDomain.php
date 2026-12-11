@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents;
+
+use App\Engine\Actors\Contracts\ActorNameSourceProvider;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\Enums\Icon;
+use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentHandler;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentHandler;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentHandler;
+use Domain\Core\Agents\Listeners\AnswerNewMessage;
+use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
+use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
+use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\States\AgentsRootState;
+use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxesDomain;
+
+/**
+ * The Agents domain: the named, numbered profiles of actors.
+ */
+final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
+{
+    // ----------[ Registration ]----------
+
+    public function requires(): array
+    {
+        return [
+            ActorsDomain::class,
+            InboxesDomain::class,
+        ];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            CreateAgentHandler::class,
+            UpdateAgentHandler::class,
+            DeleteAgentHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [
+            CreateAgentTool::class,
+            UpdateAgentTool::class,
+            DeleteAgentTool::class,
+        ];
+    }
+
+    public function listeners(): array
+    {
+        return [MessageCreated::class => [AnswerNewMessage::class]];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [dirname(__DIR__).'/routes/web.php'];
+    }
+
+    public function recordTypes(): array
+    {
+        return ['agent' => Agent::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new AgentSearch();
+    }
+
+    public function settings(): array
+    {
+        return [];
+    }
+
+    public function states(): array
+    {
+        return [AgentsRootState::class];
+    }
+
+    /**
+     * The domain's pages in the side navigation.
+     */
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem(
+                'agents.index',
+                'Agents',
+                Icon::Agents,
+            ),
+            new NavigationItem(
+                'accounts.index',
+                'Accounts',
+                Icon::Accounts,
+            ),
+        );
+    }
+
+    public function actorNameSources(): array
+    {
+        return [AgentNameSource::class];
+    }
+}

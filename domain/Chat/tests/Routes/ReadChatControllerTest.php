@@ -7,10 +7,10 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\ReadChatController;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\InboxesStore;
 
 #[Tests(ReadChatController::class)]
 final class ReadChatControllerTest extends EngineTestCase

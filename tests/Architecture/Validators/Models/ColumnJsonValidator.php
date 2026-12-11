@@ -40,7 +40,7 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        if (self::regexMatch('#(^|/)domain/[^/]+/tests/#', $file->path) === 1) {
+        if (self::regexMatch('#(^|/)domain/(?:core/)?[^/]+/tests/#', $file->path) === 1) {
             return [];
         }
 

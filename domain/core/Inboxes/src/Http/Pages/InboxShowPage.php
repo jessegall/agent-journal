@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Http\Pages;
+
+use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\ReaderSectionData;
+use App\Http\Data\RecordReaderData;
+use App\Http\Data\ScrolledLinesData;
+use App\Http\Layouts\Concerns\ShowsRecordReader;
+use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
+use Domain\Core\Inboxes\Http\Requests\InboxRequest;
+use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
+use Domain\Core\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
+use Inertia\ScrollProp;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One inbox beside the list: the inbox and its messages, newest first. Opening it changes nothing.
+ */
+#[TypeScript]
+final class InboxShowPage extends InboxesPageLayout
+{
+    use ShowsRecordReader;
+
+    #[Hidden, FromContainer(InboxRequest::class)]
+    public InboxRequest $request;
+
+    #[RecordReader(InboxRequest::class)]
+    public ClosureLazy|RecordReaderData $reader;
+
+    #[DataResolver(InboxMembersDataResolver::class)]
+    public ClosureLazy|ReaderSectionData $members;
+
+    /**
+     * @phpstan-var ScrollProp<ScrolledLinesData>|ScrolledLinesData
+     */
+    #[DataResolver(InboxMessagesDataResolver::class)]
+    public ScrollProp|ScrolledLinesData $messages;
+
+    /**
+     * The inbox's own reader, which scrolls through its messages.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function slotComponent(): Option
+    {
+        return self::relativeComponent('components/reader/InboxReader');
+    }
+}

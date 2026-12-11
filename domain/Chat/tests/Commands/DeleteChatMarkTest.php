@@ -11,9 +11,9 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkDeleted;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesStore;
-use Domain\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[Tests(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase

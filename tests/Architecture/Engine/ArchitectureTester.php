@@ -126,8 +126,10 @@ use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
+use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
+use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
@@ -362,6 +364,8 @@ final class ArchitectureTester
         FirstWrappedInOptionValidator::class,
         StoreQueryValidator::class,
         DomainBoundaryValidator::class,
+        CoreDomainRequirementValidator::class,
+        DomainListValidator::class,
         StoreContractValidator::class,
         WritesOutsideHandlersValidator::class,
         HandlerCommandFirstValidator::class,

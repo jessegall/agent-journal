@@ -6,8 +6,8 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\InboxesStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 

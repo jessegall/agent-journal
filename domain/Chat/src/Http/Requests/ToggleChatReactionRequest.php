@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use Domain\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

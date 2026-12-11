@@ -45,7 +45,7 @@ final readonly class AgentTextToolNameValidator extends ArchitectureValidator
     public function collect(ParsedFile $file): array
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
-        $isCode = self::regexMatch('#^(?:app|lang)/|^domain/[^/]+/src/#', $relative) === 1;
+        $isCode = self::regexMatch('#^(?:app|lang)/|^domain/(?:core/)?[^/]+/src/#', $relative) === 1;
 
         if (! $isCode || in_array($relative, self::FOR_THE_USER, true)) {
             return [];

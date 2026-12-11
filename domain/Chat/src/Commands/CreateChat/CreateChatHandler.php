@@ -9,13 +9,13 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Actors\Commands\CreateActor\CreateActorCommand;
-use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Resources\InboxResource;
+use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]

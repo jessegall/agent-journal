@@ -7,10 +7,10 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\ToggleChatReactionController;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\Enums\Reaction;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ToggleChatReactionController::class)]

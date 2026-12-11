@@ -15,6 +15,8 @@
         "resources/js/**/*.tsx",
         "resources/js/**/*.vue",
         "domain/*/resources/js/**/*.ts",
-        "domain/*/resources/js/**/*.vue"
+        "domain/*/resources/js/**/*.vue",
+        "domain/core/*/resources/js/**/*.ts",
+        "domain/core/*/resources/js/**/*.vue"
     ]
 }

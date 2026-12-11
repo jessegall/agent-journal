@@ -10,8 +10,6 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Agents\AgentsStore;
-use Domain\Agents\Models\Agent;
 use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
@@ -19,6 +17,8 @@ use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\Models\Agent;
 use PhpOption\Option;
 
 /**

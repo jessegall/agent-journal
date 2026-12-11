@@ -8,10 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
-use Domain\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
-use Domain\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
-use Domain\Inboxes\Data\MessageReactionData;
-use Domain\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
+use Domain\Core\Inboxes\Data\MessageReactionData;
+use Domain\Core\Inboxes\Models\Message;
 use Generator;
 
 #[Handles(UpdateChatReactionCommand::class)]

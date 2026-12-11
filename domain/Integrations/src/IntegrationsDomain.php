@@ -9,7 +9,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
-use Domain\Actors\ActorsDomain;
+use Domain\Core\Actors\ActorsDomain;
 use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectHandler;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountHandler;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportHandler;

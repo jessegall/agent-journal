@@ -8,8 +8,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use Domain\Actors\ActorsDomain;
-use Domain\Agents\AgentsDomain;
+use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\CreateTerminalSession\CreateTerminalSessionHandler;
 

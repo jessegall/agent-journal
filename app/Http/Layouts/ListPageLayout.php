@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\Scoped;
@@ -253,11 +254,21 @@ abstract class ListPageLayout extends PageObject
      */
     final protected static function relativeComponent(string $path): Option
     {
-        $namespace = explode('\\', static::class);
-        $owner = $namespace[0] === self::DOMAIN_NAMESPACE ? $namespace[1] : null;
-        $component = new PageComponentData($owner, $path);
+        $component = new PageComponentData(self::ownerFolder(), $path);
 
         return Some::create($component);
+    }
+
+    /**
+     * The folder under domain/ of the domain the page belongs to; none for a core page.
+     */
+    private static function ownerFolder(): string|null
+    {
+        if (! str_starts_with(static::class, self::DOMAIN_NAMESPACE.'\\')) {
+            return null;
+        }
+
+        return DomainFolder::of(static::class);
     }
 
     /**

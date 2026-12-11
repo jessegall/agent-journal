@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesStore;
 
 #[Tests(CloseChatTabController::class)]
 final class CloseChatTabControllerTest extends EngineTestCase

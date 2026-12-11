@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Engine\Domains\DomainFolder;
 use App\Http\Types\HiddenAwareDataTransformer;
 use App\Http\Types\OwnerModuleWriter;
 use PhpOption\Option;
@@ -89,13 +90,13 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * The source folder of a domain class: domain/<Name>/src for the domain class in the <Name> namespace.
+     * The source folder of a domain class: domain/<folder>/src for the folder its namespace names.
      */
     private static function sourceOf(string $domain): string
     {
-        $name = explode('\\', $domain)[1];
+        $folder = DomainFolder::of($domain);
 
-        return base_path("domain/{$name}/src");
+        return base_path("domain/{$folder}/src");
     }
 
     /**

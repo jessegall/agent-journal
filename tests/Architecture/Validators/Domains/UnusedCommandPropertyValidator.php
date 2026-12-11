@@ -147,6 +147,7 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
      *
      * @param  array<string, true>  $used
      * @param  list<string>  $row
+     * @return bool
      */
     private static function isUsed(array $used, array $row): bool
     {
@@ -319,6 +320,8 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
      * Whether the node reads a property of the variable.
      *
      * @phpstan-assert-if-true PropertyFetch $node
+     *
+     * @return bool
      */
     private static function isReadOf(Node $node, string $variable): bool
     {

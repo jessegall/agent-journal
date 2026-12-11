@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatMessageData;
-use Domain\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
 /**

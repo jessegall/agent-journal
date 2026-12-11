@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use App\Engine\Domains\DomainFolder;
 use Illuminate\Support\Str;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -149,7 +150,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     private static function domainOf(string $class): string
     {
         if (str_starts_with($class, 'Domain\\')) {
-            return explode('\\', $class)[1];
+            return DomainFolder::nameOf($class);
         }
 
         return '';

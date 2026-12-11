@@ -11,7 +11,7 @@ use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateAnswer;
-use Domain\Actors\Models\Actor;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;

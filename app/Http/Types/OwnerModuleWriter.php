@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Types;
 
+use App\Engine\Domains\DomainFolder;
 use Illuminate\Support\Str;
 use Spatie\TypeScriptTransformer\Collections\TransformedCollection;
 use Spatie\TypeScriptTransformer\Data\WriteableFile;
@@ -91,7 +92,7 @@ final class OwnerModuleWriter extends ModuleWriter
             return self::CORE;
         }
 
-        $domain = Str::of($class)->after(self::DOMAIN_PREFIX)->before('\\')->toString();
+        $domain = DomainFolder::nameOf($class);
 
         return Str::lower($domain);
     }

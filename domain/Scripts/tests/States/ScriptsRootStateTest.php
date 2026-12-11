@@ -10,7 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Actors\ActorsStore;
+use Domain\Core\Actors\ActorsStore;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsStore;
 use Domain\Scripts\States\ScriptsRootState;

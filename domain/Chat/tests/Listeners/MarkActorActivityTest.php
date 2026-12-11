@@ -11,8 +11,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\Icon;
 use Domain\Chat\Listeners\MarkActorActivity;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesStore;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 

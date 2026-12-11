@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsStore;
+use Domain\Core\Agents\AgentsStore;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Http\AgentForms;
+use Domain\Core\Agents\Http\Pages\AgentShowPage;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(AgentShowPage::class)]
+final class AgentShowPageTest extends EngineTestCase
+{
+    public function test_the_agent_shows_beside_the_list(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $participant = $actors->findOrFail($actors->create($actor)->id);
+        $agent = $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Ada'));
+
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('agents/Index')
+            ->where('selectedKey', $agent->id)
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.meta', "Agent {$agent->number}")
+            ->where('reader.title', 'Ada')
+            ->where('reader.primaryActions.0.label', AgentForms::RENAME)
+            ->where('reader.secondaryActions.0.label', AgentForms::DELETE));
+    }
+
+    public function test_an_unknown_agent_is_not_found(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/agents/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+}

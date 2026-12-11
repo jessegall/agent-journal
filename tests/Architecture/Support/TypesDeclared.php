@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
@@ -150,8 +151,8 @@ final readonly class TypesDeclared extends ArchitectureValidator
              */
             private static function areInSeparateDomains(string $first, string $second): bool
             {
-                $firstDomain = explode('\\', $first)[1] ?? '';
-                $secondDomain = explode('\\', $second)[1] ?? '';
+                $firstDomain = DomainFolder::nameOf($first);
+                $secondDomain = DomainFolder::nameOf($second);
                 $isDomain = str_starts_with($first, 'Domain\\') && str_starts_with($second, 'Domain\\');
 
                 return $isDomain && $firstDomain !== $secondDomain;

@@ -8,9 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
+use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
-use JsonException;
 use Laravel\Mcp\Server\Tool;
 
 /**
@@ -21,6 +21,8 @@ abstract class CommandTool extends Tool
 {
     /**
      * Runs the tool's command as the current actor and answers with what it gave back, as JSON.
+     *
+     * @return Response
      *
      * @throws JsonException when what the command gave back cannot be written as JSON
      */

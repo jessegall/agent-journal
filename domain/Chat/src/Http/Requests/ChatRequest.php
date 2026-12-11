@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Inboxes\InboxesStore;
-use Domain\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\InboxesStore;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * The request of a page about one chat, the chat of the inbox the address names.

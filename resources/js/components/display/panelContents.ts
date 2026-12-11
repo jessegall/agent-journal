@@ -8,6 +8,7 @@ import type { Component } from "vue";
 const CONTENT = {
     ...import.meta.glob<{ default: Component }>("../../*/panels/*.vue"),
     ...import.meta.glob<{ default: Component }>("../../../../domain/*/resources/js/panels/*.vue"),
+    ...import.meta.glob<{ default: Component }>("../../../../domain/core/*/resources/js/panels/*.vue"),
 };
 
 /**

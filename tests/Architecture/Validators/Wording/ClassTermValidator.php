@@ -19,10 +19,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every class is named for what it is in plain programming terms: Data (a page object Page or Layout), a model's
- * Resource, a command or an interface commands implement Command, a handler Handler; a Dto never Data, a model or a
- * value never a Service, and no class hides its kind behind List, Map or Catalogue. Each finding is
- * "path<TAB>class<TAB>why".
+ * Every class is named for what it is: Data (a page object Page or Layout), a model's Resource, a command or an
+ * interface commands implement Command, a handler Handler; never a Service for a model or value, never List, Map or
+ * Catalogue. Each finding is "path<TAB>class<TAB>why".
  *
  * @phpstan-type Declared array{fact: 'class', path: string, class: string, kinds: list<string>}
  *

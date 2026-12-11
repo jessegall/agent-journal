@@ -139,8 +139,8 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
         $owners = [];
 
         foreach ($files as $file) {
-            if (preg_match('#^domain/([^/]+)/resources/js/#', $file, $match) === 1) {
-                $owners[Str::kebab($match[1])] = "domain/{$match[1]}/resources/js";
+            if (preg_match('#^(domain/(?:core/)?([^/]+))/resources/js/#', $file, $match) === 1) {
+                $owners[Str::kebab($match[2])] = "{$match[1]}/resources/js";
             }
         }
 

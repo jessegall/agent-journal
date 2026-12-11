@@ -12,10 +12,10 @@ use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
-use Domain\Inboxes\Enums\Reaction;
-use Domain\Inboxes\Models\Message;
-use Domain\Inboxes\Models\MessageReaction;
-use Domain\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Models\MessageReaction;
+use Domain\Core\Inboxes\Models\Upload;
 use Domain\Questions\Models\Question;
 use PhpOption\Option;
 

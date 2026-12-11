@@ -28,17 +28,17 @@ final readonly class DomainBoundaryValidator extends ArchitectureValidator
     /**
      * The domain a namespace belongs to, as its first group: Domain\<Name>\..., also inside a fixture's namespace.
      */
-    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\([A-Z][A-Za-z]*)(?:\\\\|$)/';
+    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
 
     /**
      * A store: a class named <Something>Store right under its domain's namespace.
      */
-    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\[A-Z][A-Za-z]*\\\\[A-Z][A-Za-z]*Store$/';
+    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\[A-Z][A-Za-z]*Store$/';
 
     /**
      * A model: a class in a domain's Models namespace.
      */
-    private const string MODEL_NAME = '/(?:^|\\\\)Domain\\\\[A-Z][A-Za-z]*\\\\Models\\\\/';
+    private const string MODEL_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\Models\\\\/';
 
     // ----------[ Rule ]----------
 
