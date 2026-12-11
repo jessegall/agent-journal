@@ -11,7 +11,16 @@ import Spinner from "@components/feedback/Spinner.vue";
  */
 const props = withDefaults(
     defineProps<{
-        variant?: "ghost" | "bordered" | "primary" | "quiet-to-primary" | "danger" | "danger-solid" | "icon" | "word" | "bare";
+        variant?:
+            | "ghost"
+            | "bordered"
+            | "primary"
+            | "quiet-to-primary"
+            | "danger"
+            | "danger-solid"
+            | "icon"
+            | "word"
+            | "bare";
         size?: "sm" | "md" | "small" | "normal" | "large";
         type?: "button" | "submit";
         href?: string | UrlMethodPair;
@@ -73,12 +82,25 @@ const height = computed(() =>
 );
 
 const isInactive = computed(() => props.disabled || props.pending);
+
+// A route object or an address of this journal is a page of the app, visited by Inertia; another site's address
+// opens in a new tab.
+const isOtherSite = computed(
+    () => typeof props.href === "string" && !(props.href.startsWith("/") && !props.href.startsWith("//")),
+);
+const tag = computed(() => {
+    if (props.href === undefined) return "button";
+
+    return isOtherSite.value ? "a" : Link;
+});
 </script>
 
 <template>
     <component
-        :is="href ? Link : 'button'"
+        :is="tag"
         :href="href"
+        :target="isOtherSite ? '_blank' : undefined"
+        :rel="isOtherSite ? 'noopener noreferrer' : undefined"
         :type="href ? undefined : type"
         :disabled="href ? undefined : isInactive"
         :aria-busy="pending || undefined"

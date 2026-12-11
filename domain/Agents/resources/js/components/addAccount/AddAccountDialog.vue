@@ -195,9 +195,13 @@ const isConnected = computed(() => login.value?.status === "connected");
                             <template v-else>
                                 <div class="flex flex-1 flex-col gap-3" data-account-login>
                                     <template v-if="login.challengeUrl !== null">
-                                        <a :href="login.challengeUrl" target="_blank" rel="noopener" class="self-start">
-                                            <Button variant="bordered">{{ dialog.openLinkLabel }}</Button>
-                                        </a>
+                                        <Button
+                                            variant="bordered"
+                                            :href="login.challengeUrl"
+                                            class="self-start"
+                                            data-open-sign-in
+                                            >{{ dialog.openLinkLabel }}</Button
+                                        >
                                     </template>
                                     <template v-if="login.challengeCode !== null">
                                         <p class="text-field text-text-2">{{ dialog.deviceCodeText }}</p>
