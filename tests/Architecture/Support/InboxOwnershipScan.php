@@ -68,7 +68,7 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
 
             public function test_inboxes_do_not_name_an_owner_or_an_actors_default(): void
             {
-                $folders = [base_path('domain/core/Inboxes/src/Models'), base_path('domain/core/Inboxes/src/Commands')];
+                $folders = [base_path('domain/Core/Inboxes/src/Models'), base_path('domain/Core/Inboxes/src/Commands')];
                 $found = [];
 
                 foreach (ArchitectureTester::findingsInFolders(InboxOwnershipScan::class, $folders) as $path => $lines) {

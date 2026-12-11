@@ -103,7 +103,7 @@ final readonly class DomainListValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return 'List every domain outside domain/core in config/journal.php, and no core domain.';
+        return 'List every domain outside domain/Core in config/journal.php, and no core domain.';
     }
 
     /**

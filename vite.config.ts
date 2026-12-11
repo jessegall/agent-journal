@@ -138,7 +138,7 @@ export default defineConfig({
         include: [
             'resources/js/**/*.test.ts',
             'domain/*/resources/js/**/*.test.ts',
-            'domain/core/*/resources/js/**/*.test.ts',
+            'domain/Core/*/resources/js/**/*.test.ts',
             'tools/refactoring/**/*.test.ts',
         ],
     },

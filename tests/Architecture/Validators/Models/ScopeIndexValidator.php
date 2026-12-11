@@ -96,7 +96,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
             return $this->migrationFacts($file);
         }
 
-        $isDomainTest = self::regexMatch('#(^|/)domain/(?:core/)?[^/]+/tests/#', $file->path) === 1;
+        $isDomainTest = self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file->path) === 1;
         $isQueryCode = str_contains($file->code, '::query()') || str_contains($file->code, '#[Scope]');
 
         if ($isDomainTest || ! $isQueryCode) {

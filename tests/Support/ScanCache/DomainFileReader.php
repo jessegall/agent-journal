@@ -22,12 +22,12 @@ final class DomainFileReader
     /**
      * The same part reading the core domains instead.
      */
-    private const string CORE_DOMAINS = '/domain/core/*';
+    private const string CORE_DOMAINS = '/domain/Core/*';
 
     /**
      * The folder of the core domains, which is no domain itself.
      */
-    private const string CORE_FOLDER = '/domain/core';
+    private const string CORE_FOLDER = '/domain/Core';
 
     /**
      * The project's folders no walk enters: other checkouts, git's own, the libraries and the private storage.
@@ -81,7 +81,7 @@ final class DomainFileReader
     }
 
     /**
-     * The folder under domain/ a project-relative path lies in: <Name>, or core/<Name> for a core domain; empty for a
+     * The folder under domain/ a project-relative path lies in: <Name>, or Core/<Name> for a core domain; empty for a
      * path outside the domains.
      */
     public static function domainFolderOf(string $relative): string
@@ -92,11 +92,11 @@ final class DomainFileReader
             return '';
         }
 
-        return ($pieces[1] ?? '') === 'core' ? 'core/'.($pieces[2] ?? '') : ($pieces[1] ?? '');
+        return ($pieces[1] ?? '') === 'Core' ? 'Core/'.($pieces[2] ?? '') : ($pieces[1] ?? '');
     }
 
     /**
-     * What the pattern matches, with the core domains under domain/core read wherever the pattern reads the domains
+     * What the pattern matches, with the core domains under domain/Core read wherever the pattern reads the domains
      * under domain/*, and the core folder itself never taken for a domain.
      *
      * @return list<string>

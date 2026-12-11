@@ -147,7 +147,7 @@ return [
     'model_locations' => [
         'app',
         'domain/*/src',
-        'domain/core/*/src',
+        'domain/Core/*/src',
     ],
 
     /*

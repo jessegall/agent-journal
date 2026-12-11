@@ -5,7 +5,7 @@ type ComponentModule = { default: Component };
 // The section a domain adds to the top bar's actions: its layouts/ShellSection.vue, found as pages are, so the shell names no domain.
 const sections = {
     ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellSection.vue", { eager: true }),
-    ...import.meta.glob<ComponentModule>("../../../domain/core/*/resources/js/layouts/ShellSection.vue", { eager: true }),
+    ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellSection.vue", { eager: true }),
 };
 
 /**

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 /**
- * The folder under domain/ that holds a domain's class: <Name> for Domain\<Name>\..., core/<Name> for a core domain's
+ * The folder under domain/ that holds a domain's class: <Name> for Domain\<Name>\..., Core/<Name> for a core domain's
  * Domain\Core\<Name>\....
  */
 final class DomainFolder
 {
     /**
-     * The namespace segment that puts a domain under domain/core.
+     * The namespace segment that puts a domain under domain/Core.
      */
     private const string CORE = 'Core';
 
@@ -23,7 +23,7 @@ final class DomainFolder
         $segments = explode('\\', $class);
         $isCore = $segments[1] === self::CORE;
 
-        return $isCore ? 'core/'.$segments[2] : $segments[1];
+        return $isCore ? 'Core/'.$segments[2] : $segments[1];
     }
 
     /**

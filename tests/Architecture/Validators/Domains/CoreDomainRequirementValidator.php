@@ -14,7 +14,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A core domain, under domain/core, requires only other core domains. Each fault is "line<TAB>Domain requires
+ * A core domain, under domain/Core, requires only other core domains. Each fault is "line<TAB>Domain requires
  * Required".
  *
  * @extends ArchitectureValidator<string>
@@ -59,7 +59,7 @@ final readonly class CoreDomainRequirementValidator extends ArchitectureValidato
 
     public function message(): string
     {
-        return 'A core domain requires only core domains: move the required domain under domain/core, or take the '
+        return 'A core domain requires only core domains: move the required domain under domain/Core, or take the '
             .'requiring domain out of it.';
     }
 

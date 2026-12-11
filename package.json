@@ -12,8 +12,8 @@
         "types:check": "npm run types:generate && vue-tsc --noEmit",
         "types:generate": "php artisan wayfinder:generate --with-form && php -d memory_limit=512M artisan typescript:transform",
         "build:sharing": "vp build --config vite.sharing.config.ts",
-        "format": "prettier --write \"resources/js/**/*.{ts,vue}\" \"domain/*/resources/js/**/*.{ts,vue}\" \"domain/core/*/resources/js/**/*.{ts,vue}\" \"**/*.{yml,yaml}\"",
-        "lint": "prettier --check \"resources/js/**/*.{ts,vue}\" \"domain/*/resources/js/**/*.{ts,vue}\" \"domain/core/*/resources/js/**/*.{ts,vue}\" \"**/*.{yml,yaml}\""
+        "format": "prettier --write \"resources/js/**/*.{ts,vue}\" \"domain/*/resources/js/**/*.{ts,vue}\" \"domain/Core/*/resources/js/**/*.{ts,vue}\" \"**/*.{yml,yaml}\"",
+        "lint": "prettier --check \"resources/js/**/*.{ts,vue}\" \"domain/*/resources/js/**/*.{ts,vue}\" \"domain/Core/*/resources/js/**/*.{ts,vue}\" \"**/*.{yml,yaml}\""
     },
     "dependencies": {
         "@codemirror/autocomplete": "^6.20.4",

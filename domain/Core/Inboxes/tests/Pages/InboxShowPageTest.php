@@ -27,7 +27,7 @@ final class InboxShowPageTest extends EngineTestCase
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')
             ->where('selectedKey', $inbox->id)
-            ->where('frame.slotComponent.owner', 'core/Inboxes')
+            ->where('frame.slotComponent.owner', 'Core/Inboxes')
             ->where('frame.slotComponent.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
             ->where('reader.primaryActions.0.label', InboxForms::WRITE)

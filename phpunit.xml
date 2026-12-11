@@ -16,9 +16,9 @@
         </testsuite>
         <!-- The domains rebuilt on the engine: their commands, pages and MCP tools. -->
         <testsuite name="Domains">
-            <directory>domain/core/Actors/tests</directory>
-            <directory>domain/core/Agents/tests</directory>
-            <directory>domain/core/Inboxes/tests</directory>
+            <directory>domain/Core/Actors/tests</directory>
+            <directory>domain/Core/Agents/tests</directory>
+            <directory>domain/Core/Inboxes/tests</directory>
             <directory>domain/Plans/tests</directory>
             <directory>domain/Rules/tests</directory>
             <directory>domain/Memory/tests</directory>

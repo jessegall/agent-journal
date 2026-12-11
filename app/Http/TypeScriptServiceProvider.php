@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\DomainRegistry;
 use App\Http\Types\HiddenAwareDataTransformer;
 use App\Http\Types\OwnerModuleWriter;
 use PhpOption\Option;
@@ -75,16 +76,13 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * The source folder of every domain config/journal.php enables, read from its class's namespace.
+     * The source folder of every domain the journal runs, read from its class's namespace.
      *
      * @return list<string>
      */
     private function domainSources(): array
     {
-        /**
-         * @var list<class-string> $domains
-         */
-        $domains = $this->app->make('config')->get('journal.domains', []);
+        $domains = $this->app->make(DomainRegistry::class)->classes();
 
         return array_map(self::sourceOf(...), $domains);
     }

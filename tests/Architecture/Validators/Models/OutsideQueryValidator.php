@@ -368,7 +368,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
      */
     private static function isDomainTest(string $file): bool
     {
-        return self::regexMatch('#(^|/)domain/(?:core/)?[^/]+/tests/#', $file) === 1;
+        return self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file) === 1;
     }
 
     /**

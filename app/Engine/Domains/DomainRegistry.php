@@ -11,7 +11,7 @@ use Illuminate\Filesystem\Filesystem;
 use PhpOption\Option;
 
 /**
- * The domains the journal runs: every core domain under domain/core, always, then the domains config/journal.php
+ * The domains the journal runs: every core domain under domain/Core, always, then the domains config/journal.php
  * enables by their class.
  */
 final readonly class DomainRegistry
@@ -31,11 +31,7 @@ final readonly class DomainRegistry
     public function domains(): array
     {
         $container = Container::getInstance();
-        $classes = [
-            ...$this->coreClasses(),
-            ...$this->classes,
-        ];
-        $domains = array_map(static fn (string $class) => $container->make($class), $classes);
+        $domains = array_map(static fn (string $class) => $container->make($class), $this->classes());
         self::assertNoCircularRequirement($domains);
 
         do {
@@ -47,9 +43,22 @@ final readonly class DomainRegistry
     }
 
     /**
-     * The class of every core domain: Domain\Core\<Name>\<Name>Domain for each folder under domain/core.
+     * The class of every domain the journal runs: the core domains, then the enabled ones.
      *
-     * @return list<class-string<Domain>>
+     * @return list<string>
+     */
+    public function classes(): array
+    {
+        return [
+            ...$this->coreClasses(),
+            ...$this->classes,
+        ];
+    }
+
+    /**
+     * The class of every core domain: Domain\Core\<Name>\<Name>Domain for each folder under domain/Core.
+     *
+     * @return list<string>
      */
     private function coreClasses(): array
     {

@@ -57,7 +57,7 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
-        if (self::regexMatch('#(^|/)domain/(?:core/)?[^/]+/tests/#', $file->path) === 1) {
+        if (self::regexMatch('#(^|/)domain/(?:Core/)?[^/]+/tests/#', $file->path) === 1) {
             return [];
         }
 

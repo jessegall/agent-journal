@@ -10,7 +10,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Core never names a domain built on other domains: no name of a domain outside domain/core whose class
+ * Core never names a domain built on other domains: no name of a domain outside domain/Core whose class
  * requires another, singular or plural, in a core file's name, code, comment or string. Words core uses for its own concepts are left
  * out. Each fault is "path:line<TAB>word<TAB>the line".
  *
@@ -157,11 +157,11 @@ final readonly class CoreDomainWordValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether the domain class lies outside domain/core, whose domains core may name.
+     * Whether the domain class lies outside domain/Core, whose domains core may name.
      */
     private static function isOutsideCore(string $class): bool
     {
-        return ! str_contains($class, '/domain/core/');
+        return ! str_contains($class, '/domain/Core/');
     }
 
     /**

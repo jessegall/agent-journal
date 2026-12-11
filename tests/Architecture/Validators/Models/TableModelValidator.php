@@ -45,7 +45,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
         }
 
         $isModelFile = self::regexMatch('#/Models/#', $file->path) === 1;
-        $isDomainOutsideCode = self::regexMatch('#/domain/(?:core/[^/]+|(?!core/)[^/]+)/(?!src/)#', $file->path) === 1;
+        $isDomainOutsideCode = self::regexMatch('#/domain/(?:Core/[^/]+|(?!Core/)[^/]+)/(?!src/)#', $file->path) === 1;
         $names = $file->classNames();
 
         if (! $isModelFile || $isDomainOutsideCode || $names === [] || ! ParsedFile::isExistingClass($names[0])) {

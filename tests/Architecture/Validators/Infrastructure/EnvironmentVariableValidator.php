@@ -25,7 +25,7 @@ final readonly class EnvironmentVariableValidator extends ArchitectureValidator
         ['#^\.env\.example$#', '/^([A-Z][A-Z0-9_]*)=/m', 'written'],
         ['#^(?:vendor/laravel/framework/)?config/[^/]+\.php$#', "/env\\('([A-Z0-9_]+)'/", 'read'],
         ['#^compose\.yaml$#', '/\$\{([A-Z][A-Z0-9_]*)/', 'read'],
-        ['#^(?:resources/js/|domain/(?:core/)?[^/]+/resources/js/).*\.ts$#', '/(VITE_[A-Z0-9_]+)/', 'read'],
+        ['#^(?:resources/js/|domain/(?:Core/)?[^/]+/resources/js/).*\.ts$#', '/(VITE_[A-Z0-9_]+)/', 'read'],
         ['#^(?:scripts|\.docker)/.*\.sh$#', '/\$\{?([A-Z][A-Z0-9_]*)/', 'read'],
         ['#^(?:scripts|\.docker)/.*\.sh$#', '/read_setting ([A-Z][A-Z0-9_]*)/', 'read'],
         ['#^\.docker/.*Dockerfile$#', '/^ARG ([A-Z][A-Z0-9_]*)/m', 'read'],

@@ -131,7 +131,7 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $this->app->singleton(DomainRegistry::class);
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
-        $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/core'));
+        $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
         $this->app->bind(HookLog::class, DriverRunHookLog::class);
     }
 

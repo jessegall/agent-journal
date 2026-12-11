@@ -16,7 +16,7 @@ const pages = Object.fromEntries(
         ...import.meta.glob<{ default: DefineComponent }>("./pages/**/*.vue"),
         ...import.meta.glob<{ default: DefineComponent }>("./*/pages/**/*.vue"),
         ...import.meta.glob<{ default: DefineComponent }>("../../domain/*/resources/js/pages/**/*.vue"),
-        ...import.meta.glob<{ default: DefineComponent }>("../../domain/core/*/resources/js/pages/**/*.vue"),
+        ...import.meta.glob<{ default: DefineComponent }>("../../domain/Core/*/resources/js/pages/**/*.vue"),
     }).map(([file, load]) => [file.replace(/^.*?\/pages\//, "").replace(/\.vue$/, ""), load]),
 );
 

@@ -21,7 +21,7 @@ final readonly class ModelCommandBoundaryValidator extends ArchitectureValidator
 
     private const string COMMAND_RECORDS = '/app/Shell/Models/';
 
-    private const string MODEL_FILE = '~^(?:app/[^/]+|domain/(?:core/)?[^/]+/src)/Models/~';
+    private const string MODEL_FILE = '~^(?:app/[^/]+|domain/(?:Core/)?[^/]+/src)/Models/~';
 
     // ----------[ Rule ]----------
 

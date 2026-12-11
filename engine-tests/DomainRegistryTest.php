@@ -71,7 +71,7 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_every_core_domain_runs_without_being_listed(): void
     {
-        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/core'));
+        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/Core'));
 
         $classes = array_map(get_class(...), $registry->domains());
 
