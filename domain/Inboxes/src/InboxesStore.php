@@ -89,13 +89,14 @@ final readonly class InboxesStore
     }
 
     /**
-     * The inboxes the actor is a member of, newest first, each with how many of its messages the actor has not read.
+     * The inboxes the actor is a member of, newest first, each with its members and how many of its messages the actor
+     * has not read.
      *
      * @return Builder<Inbox>
      */
     public function listQueryWithUnreadCounts(Actor $actor): Builder
     {
-        return $this->listQuery($actor)->withUnreadCount($actor);
+        return $this->listQuery($actor)->withUnreadCount($actor)->with('members');
     }
 
     /**

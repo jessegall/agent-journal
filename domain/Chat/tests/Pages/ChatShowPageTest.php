@@ -40,7 +40,10 @@ final class ChatShowPageTest extends EngineTestCase
             ->component('chat/Chat')
             ->where('layout.currentKey', $chat->id)
             ->where('entries.0.text', 'Fix it')
+            ->where('entries.0.isOwn', true)
+            ->where('entries.0.author.name', 'Tester')
             ->where('entries.1.type', 'mark')
+            ->where('entries.1.icon', ChatMarkType::Working->icon()->value)
             ->where('entries.2.text', 'Done'));
     }
 

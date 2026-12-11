@@ -6,9 +6,7 @@ namespace Domain\Chat\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
-use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
@@ -16,6 +14,7 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 
 /**
@@ -72,17 +71,26 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The mark as an entry of its chat.
+     * The line the mark shows: what the agent is doing and on what.
      */
-    public function asEntry(): ChatEntryData
+    public function text(): string
     {
-        $text = trim("{$this->type->value} {$this->subject}");
-        $at = $this->created_at->toIso8601String();
-
-        return new ChatEntryData($this->id, ChatEntryType::Mark, $this->actor_id, $text, $at);
+        return trim("{$this->type->value} {$this->subject}");
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the newest mark of each of the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function newestOfInboxes(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds)->whereNotExists(static fn (QueryBuilder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'));
+    }
 
     /**
      * Limits the query to the marks of the inbox, earliest first.

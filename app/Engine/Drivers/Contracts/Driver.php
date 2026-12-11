@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStart;
 
 /**
@@ -15,4 +16,9 @@ interface Driver
      * Starts the driver's program and reports its output, hook calls and end to the events.
      */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver;
+
+    /**
+     * How the driver's program is shown: its name and its product mark.
+     */
+    public function mark(): DriverMarkData;
 }

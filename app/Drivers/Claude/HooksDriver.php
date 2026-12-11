@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEvents;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStart;
 
 /**
@@ -26,5 +27,10 @@ final readonly class HooksDriver implements Driver
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         return new HooksRun($this->launcher, $start, $events);
+    }
+
+    public function mark(): DriverMarkData
+    {
+        return ClaudeMark::data();
     }
 }

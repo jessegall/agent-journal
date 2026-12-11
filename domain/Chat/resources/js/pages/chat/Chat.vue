@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
-import Button from "@components/button/Button.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
-import Textarea from "@components/form/Textarea.vue";
+import { computed, ref, watch } from "vue";
+import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
+import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
+import ChatMessage from "../../components/list/ChatMessage.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { read as readChat } from "@generated/routes/chats";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
-import type { ChatPanelData, ChatShowPage } from "@generated/types/chat";
+import type { ChatEntryData, ChatPanelData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * One chat: the tabs of the viewer's chats, its messages and marks in order with a box to write in it, and the tools or
@@ -18,9 +18,6 @@ const props = defineProps<
     Required<Pick<ChatShowPage, "layout" | "entries">> & Partial<Pick<ChatShowPage, "activity" | "subagents">>
 >();
 
-const MARK_LOOK = "text-badge italic text-text-3";
-const MESSAGE_LOOK = "whitespace-pre-wrap rounded-md bg-raised px-3 py-2 text-body text-text";
-
 const form = useForm({ body: "" });
 const openPanel = ref<ChatPanelData | null>(null);
 
@@ -29,6 +26,27 @@ function writeMessage(): void {
         preserveScroll: true,
         onSuccess: () => form.reset(),
     });
+}
+
+// A message that follows another message of the same author drops its head and sits closer, as one run.
+const turns = computed(() =>
+    props.entries.map((entry, index) => ({
+        entry,
+        continuesRun: isSameAuthorMessage(props.entries[index - 1], entry),
+    })),
+);
+
+function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+    return (
+        previous !== undefined &&
+        previous.type === "message" &&
+        entry.type === "message" &&
+        previous.actorId === entry.actorId
+    );
+}
+
+function isContinuedAt(index: number): boolean {
+    return turns.value[index + 1]?.continuesRun === true;
 }
 
 function readPanel(): void {
@@ -54,31 +72,48 @@ watch(() => props.entries, markRead, { immediate: true });
 
 <template>
     <ChatPageLayout v-model:panel="openPanel" :layout="layout">
-        <template v-if="entries.length > 0">
-            <ol class="flex-1 space-y-2 overflow-y-auto p-4" data-chat-entries>
-                <template v-for="entry in entries" :key="entry.id">
-                    <li :class="entry.type === 'mark' ? MARK_LOOK : MESSAGE_LOOK">{{ entry.text }}</li>
-                </template>
-            </ol>
-        </template>
-        <template v-else>
-            <div class="flex-1">
-                <EmptyState density="spacious" :title="layout.emptyText" />
+        <div class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]">
+            <div
+                class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
+                role="log"
+                aria-live="off"
+                :aria-label="layout.title"
+            >
+                <div
+                    class="flex flex-col pt-[22px] pb-[18px]"
+                    :class="{ 'min-h-full': entries.length === 0 }"
+                    data-chat-entries
+                >
+                    <template v-if="entries.length === 0">
+                        <div class="m-auto flex flex-col items-center gap-1 text-center">
+                            <p class="text-empty text-text-2">{{ layout.emptyText }}</p>
+                        </div>
+                    </template>
+                    <template v-for="(turn, index) in turns" :key="turn.entry.id">
+                        <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
+                            <template v-if="turn.entry.type === 'mark'">
+                                <ChatMarkLine :mark="turn.entry" />
+                            </template>
+                            <template v-else-if="turn.entry.isOwn">
+                                <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
+                                    <ChatMessage :message="turn.entry" :continues-run="false" />
+                                </div>
+                            </template>
+                            <template v-else>
+                                <ChatMessage :message="turn.entry" :continues-run="turn.continuesRun" />
+                            </template>
+                        </div>
+                    </template>
+                </div>
             </div>
-        </template>
-        <form class="flex items-end gap-2 border-t border-border p-3" @submit.prevent="writeMessage">
-            <Textarea
+            <ChatComposer
                 v-model="form.body"
-                name="body"
-                :rows="2"
-                bare
-                size="body"
-                class="flex-1"
                 :placeholder="layout.composerPlaceholder"
-                @keydown.enter.exact.prevent="writeMessage"
+                :send-label="layout.sendLabel"
+                :is-sending="form.processing"
+                @send="writeMessage"
             />
-            <Button type="submit" variant="primary" :pending="form.processing">{{ layout.sendLabel }}</Button>
-        </form>
+        </div>
         <template #panel="{ panel }">
             <ChatActivityList :lines="linesOf(panel)" :empty-text="panel.emptyText" />
         </template>

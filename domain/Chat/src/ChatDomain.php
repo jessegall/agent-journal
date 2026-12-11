@@ -11,6 +11,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Http\Enums\Icon;
+use Domain\Agents\AgentsDomain;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
 use Domain\Chat\Listeners\MarkHookCall;
@@ -27,7 +28,10 @@ final readonly class ChatDomain implements Domain
 
     public function requires(): array
     {
-        return [InboxesDomain::class];
+        return [
+            InboxesDomain::class,
+            AgentsDomain::class,
+        ];
     }
 
     public function handlers(): array

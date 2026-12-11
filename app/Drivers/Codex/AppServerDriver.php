@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEvents;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStart;
 use App\Engine\Drivers\ProgramStart;
 
@@ -46,5 +47,10 @@ final readonly class AppServerDriver implements Driver
         $run->initialize($start);
 
         return $run;
+    }
+
+    public function mark(): DriverMarkData
+    {
+        return CodexMark::data();
     }
 }

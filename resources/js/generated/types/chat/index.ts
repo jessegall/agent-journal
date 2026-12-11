@@ -1,16 +1,25 @@
-import { Icon, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { Icon, DriverMarkData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
 };
+export type ChatAuthorData = {
+readonly name: string,
+readonly initials: string,
+readonly mark: DriverMarkData | null,
+};
 export type ChatEntryData = {
 readonly id: string,
 readonly type: ChatEntryType,
 readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly isOwn: boolean,
 readonly text: string,
+readonly html: string,
 readonly at: string,
+readonly icon: Icon | null,
 };
 export type ChatEntryType = 'message' | 'mark';
 export type ChatLayoutData = {
@@ -55,6 +64,8 @@ readonly key: string,
 readonly label: string,
 readonly href: string,
 readonly count: number | null,
+readonly mark: DriverMarkData | null,
+readonly isWorking: boolean,
 };
 export type ChatsIndexPage = {
 results?: ListResultsData,

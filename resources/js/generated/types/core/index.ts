@@ -141,6 +141,11 @@ prev_page_url: string | null,
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type DockerImage = object;
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
+export type DriverMarkData = {
+readonly label: string,
+readonly markUrl: string,
+readonly hasOwnColours: boolean,
+};
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
 export type DriverRunHookCallResource = {
 readonly id: string,

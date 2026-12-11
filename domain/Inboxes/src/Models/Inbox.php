@@ -194,7 +194,9 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function memberActorIds(): array
     {
-        return array_values($this->members()->pluck('actor_id')->all());
+        $actorIds = $this->members->pluck('actor_id');
+
+        return array_values($actorIds->all());
     }
 
     /**

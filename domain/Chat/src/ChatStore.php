@@ -6,19 +6,28 @@ namespace Domain\Chat;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Models\User;
+use Domain\Agents\AgentsStore;
+use Domain\Agents\Models\Agent;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\InboxesStore;
+use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The reads and writes of the Chat domain.
@@ -37,29 +46,28 @@ final readonly class ChatStore
 
     private const int TAB_LIMIT = 12;
 
-    public function __construct(private CommandBus $commands, private InboxesStore $inboxes) {}
+    public function __construct(
+        private CommandBus $commands,
+        private InboxesStore $inboxes,
+        private AgentsStore $agents,
+        private DriverRegistry $drivers,
+    ) {}
 
     // ----------[ Reads ]----------
 
     /**
-     * The chat of an inbox: its messages and marks in the order they happened, oldest first.
+     * The chat of an inbox as the viewer sees it: its messages and marks in the order they happened, oldest first.
      *
      * @return list<ChatEntryData>
      */
-    public function entriesOf(string $inboxId): array
+    public function entriesOf(string $inboxId, Actor $viewer): array
     {
         $inbox = $this->inboxes->findOrFail($inboxId);
-        $messages = $this->inboxes->messagesOf($inbox)->map(self::entryOfMessage(...))->all();
-        $marks = ChatMark::query()->inInbox($inboxId)->get()->map(self::entryOfMark(...))->all();
+        $messageModels = $this->inboxes->messagesOf($inbox);
+        $markModels = ChatMark::query()->inInbox($inboxId)->get();
+        $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels);
 
-        $entries = [
-            ...$messages,
-            ...$marks,
-        ];
-
-        usort($entries, self::earlierFirst(...));
-
-        return $entries;
+        return self::entriesInOrder($authors, $messageModels, $markModels);
     }
 
     /**
@@ -96,10 +104,18 @@ final readonly class ChatStore
     public function tabsOf(Actor $actor): array
     {
         $inboxes = $this->inboxes->listQueryWithUnreadCounts($actor)->limit(self::TAB_LIMIT)->get();
+        /**
+         * @var list<string> $inboxIds
+         */
+        $inboxIds = $inboxes->modelKeys();
+        $newestMarks = ChatMark::query()->newestOfInboxes($inboxIds)->get()->keyBy('inbox_id')->all();
+        /**
+         * @var list<string> $memberIds
+         */
+        $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
+        $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
 
-        $tabs = $inboxes->map(ChatTabData::ofInbox(...));
-
-        return array_values($tabs->all());
+        return $this->tabsOfInboxes($inboxes->all(), $newestMarks, $agentsByActorId);
     }
 
     // ----------[ Writes ]----------
@@ -133,21 +149,124 @@ final readonly class ChatStore
     // ----------[ Internals ]----------
 
     /**
-     * Makes a chat entry of a message.
+     * The entries of a chat's messages and marks, made with their authors, the earlier first.
+     *
+     * @param  Collection<int, Message>  $messageModels
+     * @param  Collection<int, ChatMark>  $markModels
+     * @return list<ChatEntryData>
      */
-    private static function entryOfMessage(Message $message): ChatEntryData
-    {
-        $at = $message->created_at->toIso8601String();
+    private static function entriesInOrder(
+        ChatAuthors $authors,
+        Collection $messageModels,
+        Collection $markModels,
+    ): array {
+        $messages = $messageModels->map($authors->entryOfMessage(...))->all();
+        $marks = $markModels->map($authors->entryOfMark(...))->all();
+        $entries = [
+            ...$messages,
+            ...$marks,
+        ];
 
-        return ChatEntryData::ofMessage($message->id, $message->actor_id, $message->body, $at);
+        usort($entries, self::earlierFirst(...));
+
+        return $entries;
     }
 
     /**
-     * Makes a chat entry of a mark.
+     * The authors of a chat's messages and marks, as the viewer sees them.
+     *
+     * @param  Collection<int, Message>  $messages
+     * @param  Collection<int, ChatMark>  $marks
      */
-    private static function entryOfMark(ChatMark $mark): ChatEntryData
+    private function authorsSeenBy(Actor $viewer, Collection $messages, Collection $marks): ChatAuthors
     {
-        return $mark->asEntry();
+        $messageActorIds = $messages->pluck('actor_id')->all();
+        $markActorIds = $marks->pluck('actor_id')->all();
+        $allActorIds = [
+            ...$messageActorIds,
+            ...$markActorIds,
+        ];
+        $uniqueActorIds = array_unique($allActorIds);
+        $actorIds = array_values($uniqueActorIds);
+        $authors = $this->authorsOf($actorIds);
+
+        return new ChatAuthors($authors, $viewer->getKey());
+    }
+
+    /**
+     * The tabs of the inboxes, each with its agent's mark and whether its newest mark says that agent works.
+     *
+     * @param  array<int, Inbox>  $inboxes
+     * @param  array<string, ChatMark>  $newestMarks
+     * @param  array<string, Agent>  $agentsByActorId
+     * @return list<ChatTabData>
+     */
+    private function tabsOfInboxes(array $inboxes, array $newestMarks, array $agentsByActorId): array
+    {
+        $tabs = [];
+
+        foreach ($inboxes as $inbox) {
+            $agent = self::agentOf($inbox, $agentsByActorId);
+            $mark = $agent->map($this->markOfAgent(...));
+            $newestMark = Option::fromArraysValue($newestMarks, $inbox->id);
+            $isWorking = $newestMark->map(self::isWorkingMark(...))->getOrElse(false);
+            $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
+        }
+
+        return $tabs;
+    }
+
+    /**
+     * The author each actor shows as: an agent by its name and driver's mark, a user by their name.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, ChatAuthorData>
+     */
+    private function authorsOf(array $actorIds): array
+    {
+        $authors = [];
+
+        foreach (User::query()->findMany($actorIds) as $user) {
+            $authors[$user->getKey()] = ChatAuthorData::ofUser($user->name);
+        }
+
+        foreach ($this->agents->forActorIds($actorIds) as $agent) {
+            $authors[$agent->actor_id] = ChatAuthorData::ofAgent($agent->name, $this->markOfAgent($agent));
+        }
+
+        return $authors;
+    }
+
+    /**
+     * How the agent's driver is shown.
+     */
+    private function markOfAgent(Agent $agent): DriverMarkData
+    {
+        return $this->drivers->markOf($agent->driver);
+    }
+
+    /**
+     * The first agent among the inbox's members; none for an inbox without one.
+     *
+     * @param  array<string, Agent>  $agentsByActorId
+     * @return Option<Agent>
+     */
+    private static function agentOf(Inbox $inbox, array $agentsByActorId): Option
+    {
+        $memberIds = array_flip($inbox->memberActorIds());
+        $memberAgents = array_intersect_key($agentsByActorId, $memberIds);
+
+        $agents = array_values($memberAgents);
+
+        return Option::fromArraysValue($agents, 0);
+    }
+
+    /**
+     * Whether the mark says its agent is at work.
+     */
+    private static function isWorkingMark(ChatMark $mark): bool
+    {
+        return $mark->type->isWorking();
     }
 
     /**

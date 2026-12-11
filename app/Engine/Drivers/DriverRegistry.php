@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Contracts\Container\Container;
 
@@ -26,5 +27,13 @@ final readonly class DriverRegistry
         $class = $this->drivers[$key] ?? throw DriverUnknown::for($key);
 
         return $this->container->make($class);
+    }
+
+    /**
+     * How the driver listed under the key is shown.
+     */
+    public function markOf(string $key): DriverMarkData
+    {
+        return $this->driverFor($key)->mark();
     }
 }
