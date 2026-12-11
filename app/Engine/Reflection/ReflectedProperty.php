@@ -33,7 +33,11 @@ final class ReflectedProperty
     public function __construct(private readonly ReflectionProperty $property, private readonly Closure $reflectorOf)
     {
         $label = "property {$property->getDeclaringClass()->getName()}::\${$property->getName()}";
-        $this->declaredAttributes = new DeclarationAttributeCollection(fn () => $property->getAttributes(), $label);
+        $this->declaredAttributes = new DeclarationAttributeCollection(
+            fn () => $property->getAttributes(),
+            $label,
+            new Some($this),
+        );
     }
 
     /**

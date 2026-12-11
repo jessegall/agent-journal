@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Reflection;
 
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
+use PhpOption\None;
 use ReflectionEnumUnitCase;
 use UnitEnum;
 
@@ -20,7 +21,11 @@ final class ReflectedEnumCase
     public function __construct(private readonly ReflectionEnumUnitCase $case)
     {
         $label = "enum case {$case->getDeclaringClass()->getName()}::{$case->getName()}";
-        $this->declaredAttributes = new DeclarationAttributeCollection(fn () => $case->getAttributes(), $label);
+        $this->declaredAttributes = new DeclarationAttributeCollection(
+            fn () => $case->getAttributes(),
+            $label,
+            None::create(),
+        );
     }
 
     /**

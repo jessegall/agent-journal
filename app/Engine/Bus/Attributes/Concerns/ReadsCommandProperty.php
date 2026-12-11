@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Bus\Attributes\Concerns;
+
+use App\Engine\Bus\Command;
+use App\Engine\Reflection\ReflectedProperty;
+
+/**
+ * A command attribute that knows the property it is written on: it reads that property's value from a command and
+ * names the handle() parameter the value fills.
+ */
+trait ReadsCommandProperty
+{
+    /**
+     * The property the attribute is written on, set when the reflector builds it.
+     */
+    public ReflectedProperty $property;
+
+    /**
+     * The attribute, knowing the property it is written on.
+     *
+     * @return static
+     */
+    public function onProperty(ReflectedProperty $property): static
+    {
+        return clone ($this, ['property' => $property]);
+    }
+
+    /**
+     * The handle() parameter the property fills: its name without the Id or Ids it ends in (inboxId fills $inbox,
+     * memberIds fills $members).
+     */
+    public function parameterName(): string
+    {
+        $name = (string) preg_replace('/Ids$/', 's', $this->property->name());
+
+        return (string) preg_replace('/Id$/', '', $name);
+    }
+
+    /**
+     * The value the property holds in the command.
+     */
+    private function valueIn(Command $command): mixed
+    {
+        return $this->property->readFrom($command);
+    }
+}

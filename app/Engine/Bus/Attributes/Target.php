@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Attributes;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\KeyedActor;
+use App\Engine\Bus\Attributes\Concerns\ReadsCommandProperty;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Exceptions\TargetUnresolved;
+use App\Engine\Domains\RootModel;
+use App\Engine\Reflection\Contracts\PropertyAttribute;
+use App\Engine\Reflection\Reflector;
 use Attribute;
 
 /**
@@ -11,10 +19,42 @@ use Attribute;
  * list of either. The handle() parameter named for the property without its Id ending receives it.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
-final readonly class Target
+final class Target implements PropertyAttribute
 {
+    use ReadsCommandProperty;
+
     /**
      * @param  class-string  $class  the root model's class, or the engine's Actor contract
      */
-    public function __construct(public string $class) {}
+    public function __construct(public readonly string $class) {}
+
+    /**
+     * The root or actor the property's id stands for in the command, or a list of them for a list of ids.
+     */
+    public function targetIn(Command $command): mixed
+    {
+        $value = $this->valueIn($command);
+
+        if (is_array($value)) {
+            return array_map(fn (mixed $id): object => $this->targetOf($command, $id), $value);
+        }
+
+        return $this->targetOf($command, $value);
+    }
+
+    /**
+     * The root, loaded and locked, or the actor the id stands for.
+     */
+    private function targetOf(Command $command, mixed $id): object
+    {
+        if (Reflector::matchesType($this->class, Actor::class)) {
+            return new KeyedActor((string) $id);
+        }
+
+        if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
+            return $this->class::findLockedOrFail((string) $id);
+        }
+
+        throw TargetUnresolved::unknownType($command::class, $this->property->name(), $this->class);
+    }
 }

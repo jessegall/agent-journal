@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Middleware;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
@@ -13,10 +12,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandEnvelope;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
-use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
-use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;
@@ -73,82 +69,36 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
         $root = null;
 
         foreach (self::publicPropertiesOf($command) as $property) {
-            $value = $property->readFrom($command);
-            $name = $property->name();
-
             foreach ($property->attributes(AuthenticatedActor::class)->first() as $authenticated) {
-                $values['actor'] = $this->actorOf($command, $value, $authenticated->type);
+                $values['actor'] = $authenticated->actorIn($command);
             }
 
             foreach ($property->attributes(Target::class)->first() as $target) {
-                $resolved = $this->targetOf($command, $name, $target->class, $value);
-                $values[self::parameterName($name)] = $resolved;
+                $resolved = $target->targetIn($command);
+                $values[$target->parameterName()] = $resolved;
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
 
-            foreach ($property->attributes(Child::class)->first() as $child) {
-                $children[$name] = [
-                    $child->class,
-                    $value,
-                ];
-            }
+            array_push($children, ...$property->attributes(Child::class)->first());
         }
 
-        foreach ($children as $name => [$class, $id]) {
-            if (! $root instanceof DomainModel) {
-                throw TargetUnresolved::childWithoutRoot($command::class, $name);
-            }
-
-            /**
-             * @var class-string<ChildModel> $class
-             */
-            $values[self::parameterName($name)] = $class::findLockedUnder($root, $id);
+        foreach ($children as $child) {
+            $values[$child->parameterName()] = $child->childIn($command, self::rootFor($command, $child, $root));
         }
 
         return $values;
     }
 
     /**
-     * The actor with the id, refused when it is not of the type.
-     *
-     * @param  class-string<Actor>  $type
-     * @return Actor
+     * The root target a child is found under; refused when the command targets none.
      */
-    private function actorOf(Command $command, string $id, string $type): Actor
+    private static function rootFor(Command $command, Child $child, RootModel|null $root): RootModel
     {
-        $actor = new KeyedActor($id);
-
-        if (! Reflector::of($type)->isInstance($actor)) {
-            throw ActorRefused::notOfType($command::class, $type);
+        if ($root === null) {
+            throw TargetUnresolved::childWithoutRoot($command::class, $child->property->name());
         }
 
-        return $actor;
-    }
-
-    /**
-     * The model or actor a target property's value stands for, or a list of them.
-     */
-    private function targetOf(Command $command, string $property, string $class, mixed $value): mixed
-    {
-        if (is_array($value)) {
-            $targets = [];
-
-            foreach ($value as $each) {
-                $targets[] = $this->targetOf($command, $property, $class, $each);
-            }
-
-            return $targets;
-        }
-
-        if (Reflector::matchesType($class, Actor::class)) {
-            return new KeyedActor((string) $value);
-        }
-
-        if (Reflector::isStrictSubtype($class, RootModel::class)) {
-            return $class::findLockedOrFail((string) $value);
-        }
-
-        throw TargetUnresolved::unknownType($command::class, $property, $class);
+        return $root;
     }
 
     /**
@@ -221,16 +171,5 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
     private static function classOf(DeclaredType $type): string
     {
         return $type->className();
-    }
-
-    /**
-     * The handle() parameter a target property fills: its name without the Id or Ids it ends in
-     * (inboxId fills $inbox, memberIds fills $members).
-     */
-    private static function parameterName(string $property): string
-    {
-        $name = (string) preg_replace('/Ids$/', 's', $property);
-
-        return (string) preg_replace('/Id$/', '', $name);
     }
 }

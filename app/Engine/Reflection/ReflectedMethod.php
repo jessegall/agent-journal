@@ -259,6 +259,7 @@ final class ReflectedMethod
         return $this->declaredAttributes ??= new DeclarationAttributeCollection(
             static fn () => $method->getAttributes(),
             $this->label,
+            None::create(),
         );
     }
 

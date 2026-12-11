@@ -29,7 +29,11 @@ final class ReflectedParameter
     public function __construct(private readonly ReflectionParameter $parameter, string $method)
     {
         $label = "parameter \${$parameter->getName()} of {$method}";
-        $this->declaredAttributes = new DeclarationAttributeCollection(fn () => $parameter->getAttributes(), $label);
+        $this->declaredAttributes = new DeclarationAttributeCollection(
+            fn () => $parameter->getAttributes(),
+            $label,
+            None::create(),
+        );
     }
 
     /**

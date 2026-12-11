@@ -172,6 +172,7 @@ use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
 use Tests\Architecture\Validators\Rebuild\MethodDescriptionValidator;
+use Tests\Architecture\Validators\Rebuild\PropertyAttributeValidator;
 use Tests\Architecture\Validators\Rebuild\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\ArchitectureTestValidator;
 use Tests\Architecture\Validators\Tests\PureValidatorValidator;
@@ -356,6 +357,7 @@ final class ArchitectureTester
         WritesOutsideHandlersValidator::class,
         HandlerCommandFirstValidator::class,
         HandlerReturnsRecordValidator::class,
+        PropertyAttributeValidator::class,
         ReturnTagValidator::class,
         CollectionValuesValidator::class,
         RedundantScopeValidator::class,

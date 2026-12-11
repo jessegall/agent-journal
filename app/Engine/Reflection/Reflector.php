@@ -98,6 +98,7 @@ final class Reflector implements ReflectorContract
         $this->declaredAttributes = new DeclarationAttributeCollection(
             fn () => $this->type->getAttributes(),
             "class {$this->type->getName()}",
+            None::create(),
         );
     }
 

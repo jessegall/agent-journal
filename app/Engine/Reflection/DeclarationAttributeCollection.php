@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
+use App\Engine\Reflection\Contracts\PropertyAttribute;
 use App\Engine\Reflection\Enums\AttributeMatch;
 use App\Engine\Reflection\Exceptions\AttributeMissing;
 use Closure;
+use PhpOption\Option;
 use ReflectionAttribute;
 
 /**
@@ -30,8 +32,13 @@ final class DeclarationAttributeCollection
     /**
      * @param  Closure(): list<ReflectionAttribute<object>>  $readAttributes  reads the declaration's attributes from PHP
      * @param  string  $label  what the declaration is in a sentence, such as class App\Thing
+     * @param  Option<ReflectedProperty>  $property  the property the attributes are written on; none for another declaration
      */
-    public function __construct(private readonly Closure $readAttributes, private readonly string $label) {}
+    public function __construct(
+        private readonly Closure $readAttributes,
+        private readonly string $label,
+        private readonly Option $property,
+    ) {}
 
     /**
      * The attributes of exactly this class.
@@ -154,8 +161,24 @@ final class DeclarationAttributeCollection
         return new DeclaredAttribute(
             $attribute->getName(),
             fn () => $attribute->getArguments(),
-            fn () => $attribute->newInstance(),
+            fn () => $this->boundToProperty($attribute->newInstance()),
             $this->label,
         );
+    }
+
+    /**
+     * The attribute, handed the property it is written on when it asks for it.
+     */
+    private function boundToProperty(object $attribute): object
+    {
+        if (! $attribute instanceof PropertyAttribute) {
+            return $attribute;
+        }
+
+        foreach ($this->property as $property) {
+            return $attribute->onProperty($property);
+        }
+
+        return $attribute;
     }
 }

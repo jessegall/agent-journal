@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Attributes;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\KeyedActor;
+use App\Engine\Bus\Attributes\Concerns\ReadsCommandProperty;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Exceptions\ActorRefused;
+use App\Engine\Reflection\Contracts\PropertyAttribute;
+use App\Engine\Reflection\Reflector;
 use Attribute;
 
 /**
@@ -13,10 +19,26 @@ use Attribute;
  * the one given.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
-final readonly class AuthenticatedActor
+final class AuthenticatedActor implements PropertyAttribute
 {
+    use ReadsCommandProperty;
+
     /**
      * @param  class-string<Actor>  $type  the type of actor the command takes
      */
-    public function __construct(public string $type = Actor::class) {}
+    public function __construct(public readonly string $type = Actor::class) {}
+
+    /**
+     * The actor the property's id stands for, refused when it is not of the type.
+     */
+    public function actorIn(Command $command): Actor
+    {
+        $actor = new KeyedActor((string) $this->valueIn($command));
+
+        if (! Reflector::of($this->type)->isInstance($actor)) {
+            throw ActorRefused::notOfType($command::class, $this->type);
+        }
+
+        return $actor;
+    }
 }
