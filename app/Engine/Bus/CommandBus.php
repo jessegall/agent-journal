@@ -66,6 +66,14 @@ final class CommandBus implements CommandBusContract
             $this->send($message);
         }
 
+        return self::answerOf($result);
+    }
+
+    /**
+     * What a command gives back for its handler's result: a model as its resource, anything else as it is.
+     */
+    private static function answerOf(mixed $result): mixed
+    {
         if ($result instanceof DomainModel) {
             return $result->asResource();
         }
@@ -117,11 +125,57 @@ final class CommandBus implements CommandBusContract
             return $result;
         }
 
-        foreach ($result as $yielded) {
+        while ($result->valid()) {
+            $yielded = $result->current();
+
+            if ($yielded instanceof AtomicCommandBatch) {
+                $result->send($this->runAtomic($yielded->steps));
+
+                continue;
+            }
+
             $this->messages->collect($yielded);
+            $result->next();
         }
 
         return $result->getReturn();
+    }
+
+    /**
+     * Runs each command the steps yield now, in the running transaction, and sends its answer back to the steps; any
+     * other message is sent after the commit. Gives back the last command's answer.
+     *
+     * @param  Generator<int, BusMessage, mixed, mixed>  $steps
+     */
+    private function runAtomic(Generator $steps): mixed
+    {
+        $answer = null;
+
+        while ($steps->valid()) {
+            $yielded = $steps->current();
+
+            if ($yielded instanceof Command) {
+                $answer = $this->runNow($yielded);
+                $steps->send($answer);
+
+                continue;
+            }
+
+            $this->messages->collect($yielded);
+            $steps->next();
+        }
+
+        return $answer;
+    }
+
+    /**
+     * Runs a command of atomic steps through the middleware to its handler, in the running transaction.
+     */
+    private function runNow(Command $command): mixed
+    {
+        $result = $this->sendThroughMiddleware($command);
+
+        return self::answerOf($result);
     }
 
     /**

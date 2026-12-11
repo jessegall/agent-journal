@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -14,6 +15,8 @@ use PhpOption\Option;
  */
 final class WriteChatMessageRequest extends FormRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The rules the message's body follows.
      *
@@ -57,9 +60,7 @@ final class WriteChatMessageRequest extends FormRequest
      */
     public function answersMessageId(): Option
     {
-        $messageId = $this->string('answersMessageId')->toString();
-
-        return Option::fromValue($messageId, '');
+        return $this->optionalString('answersMessageId');
     }
 
     /**

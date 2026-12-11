@@ -5,13 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Contracts\FileWatcher;
-use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
-use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Illuminate\Http\JsonResponse;
@@ -29,7 +25,6 @@ final readonly class HookController
 
     public function __construct(
         private ProviderHooksRegistry $providers,
-        private DriverRegistry $drivers,
         private CommandBus $commands,
     ) {}
 
@@ -61,18 +56,10 @@ final readonly class HookController
     }
 
     /**
-     * Records the hook call under its run, with the files it reports changed, as the run's driver's watcher reads them.
+     * Records the hook call under its run.
      */
     private function record(DriverRun $run, HookCall $call): void
     {
         $this->commands->dispatch(new RecordHookCallCommand($run->actor_id, $run->id, $call));
-
-        $watcher = $this->drivers->fileWatcherFor($run->driver);
-        $changes = $watcher->map(static fn (FileWatcher $found): array => $found->changesOf($call))->getOrElse([]);
-
-        if ($changes !== []) {
-            $data = RecordFileChangesData::from(['changes' => $changes]);
-            $this->commands->dispatch(new RecordFileChangesCommand($run->actor_id, $run->id, $data));
-        }
     }
 }

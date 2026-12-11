@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
+use Domain\Chat\Data\CreateChatMessageData;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\InboxesStore;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use PhpOption\None;
+
+#[Tests(CreateChatMessageCommand::class)]
+final class CreateChatMessageTest extends EngineTestCase
+{
+    public function test_a_message_is_written_with_the_files_sent_with_it(): void
+    {
+        Storage::fake('local');
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
+        $data = new CreateChatMessageData('Read this', [$file]);
+
+        $message = $this->dispatch(new CreateChatMessageCommand($actor->getKey(), $chat->id, $data, None::create()));
+
+        $this->assertSame('Read this', $message->body);
+        $this->assertDatabaseCount('uploads', 1);
+        $this->assertDatabaseHas('uploads', ['inbox_id' => $chat->id, 'message_id' => $message->id]);
+    }
+}

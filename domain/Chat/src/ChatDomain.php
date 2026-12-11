@@ -15,8 +15,11 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Http\Enums\Icon;
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
+use Domain\Chat\Commands\CreateChat\CreateChatHandler;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
+use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionHandler;
 use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkAskedQuestion;
 use Domain\Chat\Listeners\MarkStoppedRun;
@@ -53,6 +56,9 @@ final readonly class ChatDomain implements Domain
     public function handlers(): array
     {
         return [
+            CreateChatHandler::class,
+            CreateChatMessageHandler::class,
+            UpdateChatReactionHandler::class,
             CreateChatMarkHandler::class,
             DeleteChatMarkHandler::class,
         ];

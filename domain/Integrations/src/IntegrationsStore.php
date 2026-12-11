@@ -7,6 +7,7 @@ namespace Domain\Integrations;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ListQuery;
+use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -20,6 +21,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Projects\Data\CreateProjectData;
 use PhpOption\Option;
 
 /**
@@ -127,6 +129,17 @@ final readonly class IntegrationsStore
             $accountId,
             $data,
         ));
+    }
+
+    /**
+     * Creates the project of a cloned repository import and records it on the import.
+     */
+    public function createClonedProject(
+        Actor $actor,
+        string $importId,
+        CreateProjectData $data,
+    ): RepositoryImportResource {
+        return $this->commands->dispatch(new CreateClonedProjectCommand($actor->getKey(), $importId, $data));
     }
 
     /**

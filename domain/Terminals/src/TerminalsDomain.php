@@ -11,6 +11,7 @@ use App\Engine\Search\NothingToSearch;
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Terminals\Commands\CreateTerminalSession\CreateTerminalSessionHandler;
 
 /**
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
@@ -31,7 +32,9 @@ final readonly class TerminalsDomain implements Domain
 
     public function handlers(): array
     {
-        return [];
+        return [
+            CreateTerminalSessionHandler::class,
+        ];
     }
 
     public function mcpTools(): array

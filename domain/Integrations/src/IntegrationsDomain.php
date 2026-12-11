@@ -10,6 +10,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
 use Domain\Actors\ActorsDomain;
+use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectHandler;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountHandler;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportHandler;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountHandler;
@@ -46,6 +47,7 @@ final readonly class IntegrationsDomain implements Domain
             DeleteIntegrationAccountHandler::class,
             CreateRepositoryImportHandler::class,
             UpdateRepositoryImportHandler::class,
+            CreateClonedProjectHandler::class,
         ];
     }
 

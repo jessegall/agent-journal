@@ -55,11 +55,19 @@ example. Read both whole before writing or changing a domain. These are its rule
 - A command holds `#[AuthenticatedActor] public string $actorId` (always explicit), its root targets
   `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
   `public string $<role>Id`, and at most one Data of plain values checked by attributes.
+- Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values
+  (owner 72033, task 5537).
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. A handler only calls models, checks nothing itself, and uses only idempotent classes.
-- A command never runs another as a step. A handler may yield commands, events or jobs: they are sent after the
-  commit, never awaited. Each command is one transaction. Follow-up work in another domain is a listener that
-  dispatches that domain's own command.
+- A command never dispatches another. A handler may yield commands, events or jobs: they are sent after the commit,
+  never awaited. Each command is one transaction. Follow-up work in another domain is a listener that dispatches that
+  domain's own command.
+- Work that needs several commands at once, such as creating a chat (an actor, an agent, an inbox), is one command
+  whose handler yields an atomic batch: `$inbox = yield $this->atomic(self::stepsOf(...));`. The steps are a
+  private generator method that yields the commands; each runs at once in the same transaction and its answer is sent
+  back to the steps, and the handler gets the last command's answer (owner 71999, 72008, 72021).
+- Two writes (a dispatched command or a store's write) are never called from one method outside a command handler:
+  a store, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
 - No permissions: every signed-in actor may run every command.
 
 ## The domain class and the store

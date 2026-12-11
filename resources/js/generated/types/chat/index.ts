@@ -181,12 +181,21 @@ frame?: ListFrameData,
 filters?: ListFiltersData,
 selectedKey: string | null,
 };
+export type CreateChatData = {
+readonly label: string,
+readonly model: string,
+readonly effort: string,
+};
 export type CreateChatMarkData = {
 readonly inboxId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,
 readonly details?: Record<string, string>,
+};
+export type CreateChatMessageData = {
+readonly body: string,
+readonly files: undefined[],
 };
 export type NewChatAccountData = {
 readonly id: string,

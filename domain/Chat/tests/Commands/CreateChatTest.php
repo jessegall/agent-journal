@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Agents\Models\Agent;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Data\CreateChatData;
+use Domain\Inboxes\InboxesStore;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use PhpOption\None;
+
+#[Tests(CreateChatCommand::class)]
+final class CreateChatTest extends EngineTestCase
+{
+    private const string ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
+    public function test_a_chat_is_an_agent_on_the_chosen_account_and_an_inbox_between_the_actor_and_it(): void
+    {
+        $viewer = $this->actor();
+        $this->account();
+        $data = new CreateChatData('Fix the login', 'gpt-6-luna', 'high');
+
+        $inboxId = $this->dispatch(new CreateChatCommand($viewer->getKey(), self::ACCOUNT, $data, None::create()));
+
+        $chat = $this->domain(InboxesStore::class)->findOrFail($inboxId);
+        $agent = Agent::query()->firstOrFail();
+        $this->assertSame('Fix the login', $chat->label);
+        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
+        $this->assertSame([AccountProvider::Codex->agentDriver(), 'gpt-6-luna', 'high'], [$agent->driver, $agent->model, $agent->effort->get()]);
+    }
+
+    public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void
+    {
+        $data = new CreateChatData('Fix the login', 'gpt-6-luna', 'high');
+
+        $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand($this->actor()->getKey(), self::ACCOUNT, $data, None::create())), ModelNotFoundException::class);
+
+        $this->assertDatabaseCount('agents', 0);
+        $this->assertDatabaseCount('inboxes', 0);
+    }
+
+    private function account(): void
+    {
+        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+        $account = new CreateAccountData(self::ACCOUNT, AccountProvider::Codex, 'Work', 'an-api-key');
+        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), $account));
+    }
+}

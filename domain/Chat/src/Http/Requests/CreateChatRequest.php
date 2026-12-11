@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use Domain\Chat\Dtos\NewChatChoices;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Domain\Chat\Data\CreateChatData;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\Option;
 
@@ -13,6 +14,8 @@ use PhpOption\Option;
  */
 final class CreateChatRequest extends FormRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The rules the new chat's choices follow.
      *
@@ -48,19 +51,32 @@ final class CreateChatRequest extends FormRequest
     }
 
     /**
-     * The new chat's choices.
+     * The new chat's name, and the model and effort its agent runs on.
      */
-    public function chat(): NewChatChoices
+    public function chat(): CreateChatData
     {
-        $projectText = $this->string('project')->toString();
-        $project = Option::fromValue($projectText, '');
+        return CreateChatData::from([
+            'label' => $this->string('label')->toString(),
+            'model' => $this->string('model')->toString(),
+            'effort' => $this->string('effort')->toString(),
+        ]);
+    }
 
-        return new NewChatChoices(
-            $this->string('label')->toString(),
-            $this->string('account')->toString(),
-            $this->string('model')->toString(),
-            $this->string('effort')->toString(),
-            $project,
-        );
+    /**
+     * The account the new chat's agent runs on.
+     */
+    public function accountId(): string
+    {
+        return $this->string('account')->toString();
+    }
+
+    /**
+     * The project the new chat's agent works in; none for a chat without one.
+     *
+     * @return Option<string>
+     */
+    public function projectId(): Option
+    {
+        return $this->optionalString('project');
     }
 }

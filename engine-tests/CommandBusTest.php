@@ -12,6 +12,8 @@ use EngineTests\Fixtures\NestCommand;
 use EngineTests\Fixtures\ShelfResource;
 use EngineTests\Fixtures\ShelfStocked;
 use EngineTests\Fixtures\StockShelfCommand;
+use EngineTests\Fixtures\StockShelvesTogetherCommand;
+use EngineTests\Fixtures\StockThenFailTogetherCommand;
 use EngineTests\Fixtures\StockTwoShelvesCommand;
 use RuntimeException;
 
@@ -52,5 +54,23 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertThrows(fn () => $this->dispatch(new NestCommand($this->actor()->getKey())), NestedCommandRefused::class);
 
         $this->assertDatabaseCount('engine_shelves', 0);
+    }
+
+    public function test_atomic_steps_run_their_commands_at_once_and_get_each_answer_back(): void
+    {
+        $second = $this->dispatch(new StockShelvesTogetherCommand($this->actor()->getKey()));
+
+        $this->assertSame('After First', $second->label);
+        $this->assertDatabaseCount('engine_shelves', 2);
+    }
+
+    public function test_a_failing_atomic_step_rolls_back_every_step_before_it(): void
+    {
+        $this->recordEvents();
+
+        $this->assertThrows(fn () => $this->dispatch(new StockThenFailTogetherCommand($this->actor()->getKey())), RuntimeException::class);
+
+        $this->assertDatabaseCount('engine_shelves', 0);
+        $this->assertNotRaised(ShelfStocked::class);
     }
 }

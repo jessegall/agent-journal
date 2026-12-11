@@ -30,6 +30,8 @@ final readonly class TestDomain implements Domain
             NameReadersHandler::class,
             FailAfterStockingHandler::class,
             StockTwoShelvesHandler::class,
+            StockShelvesTogetherHandler::class,
+            StockThenFailTogetherHandler::class,
             NestHandler::class,
             ShelfKeeperOnlyHandler::class,
         ];

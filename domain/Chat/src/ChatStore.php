@@ -9,19 +9,19 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Models\User;
-use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
-use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Models\Agent;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
@@ -31,14 +31,13 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Dtos\NewChatChoices;
+use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
-use Domain\Inboxes\Data\CreateInboxData;
-use Domain\Inboxes\Data\CreateMessageData;
-use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Data\MessageReactionData;
 use Domain\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\InboxesStore;
@@ -51,11 +50,9 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * The reads and writes of the Chat domain.
@@ -95,7 +92,6 @@ final readonly class ChatStore
         private CommandBus $commands,
         private InboxesStore $inboxes,
         private AgentsStore $agents,
-        private ActorsStore $actors,
         private DriverRegistry $drivers,
         private QuestionsStore $questions,
     ) {}
@@ -286,26 +282,18 @@ final readonly class ChatStore
     // ----------[ Writes ]----------
 
     /**
-     * Starts a new chat: creates its agent on the chosen account, model, effort and project, and a chat between the
-     * actor and that agent, and gives back the chat's inbox id.
+     * Creates a chat: its agent on the account, with the chosen model and effort, working in the project, and a chat
+     * between the actor and that agent; gives back the chat's inbox id.
+     *
+     * @param  Option<string>  $projectId
      */
-    public function createChat(Actor $actor, NewChatChoices $data): string
+    public function createChat(Actor $actor, string $accountId, CreateChatData $data, Option $projectId): string
     {
-        $account = Account::query()->findOrFail($data->accountId);
-        $participant = $this->newParticipant();
-        $agentData = self::agentDataOf($data, $account);
-        $this->agents->create($actor, $participant, $agentData);
-        $members = [
-            $actor,
-            $participant,
-        ];
-        $inboxData = new CreateInboxData($data->label);
-
-        return $this->inboxes->create($actor, $inboxData, $members)->id;
+        return $this->commands->dispatch(new CreateChatCommand($actor->getKey(), $accountId, $data, $projectId));
     }
 
     /**
-     * Writes the actor's message in the chat with the files given with it, answering a message when it names one.
+     * Writes a message in the chat, with its files stored first.
      *
      * @param  Option<string>  $answersMessageId
      * @param  list<UploadedFile>  $files
@@ -317,15 +305,8 @@ final readonly class ChatStore
         Option $answersMessageId,
         array $files,
     ): void {
-        $uploadIds = [];
-
-        foreach ($files as $file) {
-            $upload = $this->inboxes->createUpload($actor, $inboxId, new CreateUploadData($file));
-            $uploadIds[] = $upload->id;
-        }
-
-        $message = new CreateMessageData($body, $answersMessageId->getOrElse(null), $uploadIds);
-        $this->inboxes->createMessage($actor, $inboxId, $message);
+        $data = new CreateChatMessageData($body, $files);
+        $this->commands->dispatch(new CreateChatMessageCommand($actor->getKey(), $inboxId, $data, $answersMessageId));
     }
 
     /**
@@ -356,17 +337,12 @@ final readonly class ChatStore
     }
 
     /**
-     * Gives a message of the chat the actor's reaction, or takes it back when the actor already gave it.
+     * Adds the actor's reaction to the message, or removes it when the actor already gave it.
      */
     public function toggleReaction(Actor $actor, string $inboxId, string $messageId, Reaction $reaction): void
     {
-        if ($this->inboxes->hasReaction($actor, $inboxId, $messageId, $reaction)) {
-            $this->inboxes->removeReaction($actor, $inboxId, $messageId, $reaction);
-
-            return;
-        }
-
-        $this->inboxes->addReaction($actor, $inboxId, $messageId, $reaction);
+        $data = new MessageReactionData($reaction);
+        $this->commands->dispatch(new UpdateChatReactionCommand($actor->getKey(), $inboxId, $messageId, $data));
     }
 
     /**
@@ -543,35 +519,6 @@ final readonly class ChatStore
     private function driverMarkOf(Agent $agent): DriverMarkData
     {
         return $this->drivers->markOf($agent->driver);
-    }
-
-    /**
-     * A new actor, the participant a new chat's agent is.
-     */
-    private function newParticipant(): Actor
-    {
-        $actorId = strtolower((string) Str::ulid());
-        $created = $this->actors->create(new KeyedActor($actorId));
-
-        return $this->actors->findOrFail($created->id);
-    }
-
-    /**
-     * The agent of a new chat: named for the chat, on the account's chat driver, with the chosen model, effort and
-     * project.
-     */
-    private static function agentDataOf(NewChatChoices $data, Account $account): CreateAgentData
-    {
-        $driver = $account->provider->agentDriver();
-        $projectId = $data->projectId->getOrElse(Optional::create());
-
-        return CreateAgentData::from([
-            'driver' => $driver,
-            'model' => $data->model,
-            'accountId' => $account->id,
-            'effort' => $data->effort,
-            'projectId' => $projectId,
-        ]);
     }
 
     /**

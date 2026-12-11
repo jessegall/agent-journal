@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Actors\ActorsStore;
-use Domain\Agents\AgentsStore;
+use Domain\Terminals\Commands\CreateTerminalSession\CreateTerminalSessionCommand;
 use Domain\Terminals\Http\Requests\CreateTerminalSessionRequest;
 use Illuminate\Http\JsonResponse;
 
@@ -18,8 +16,6 @@ use Illuminate\Http\JsonResponse;
 final readonly class CreateTerminalSessionController
 {
     public function __construct(
-        private ActorsStore $actors,
-        private AgentsStore $agents,
         private CommandBus $commands,
     ) {}
 
@@ -28,12 +24,9 @@ final readonly class CreateTerminalSessionController
      */
     public function __invoke(CreateTerminalSessionRequest $request): JsonResponse
     {
-        $owner = $request->owner();
-        $subject = 'project:'.$request->project()->id;
-        $participant = $this->actors->findOrFail($this->actors->create($owner)->id);
-        $agent = $request->agent();
-        $this->agents->create($owner, $participant, $agent);
-        $command = new CreateDriverRunCommand($participant->getKey(), $subject, $request->tokenHash(), $agent->driver);
+        $ownerId = $request->owner()->getKey();
+        $projectId = $request->project()->id;
+        $command = new CreateTerminalSessionCommand($ownerId, $projectId, $request->agent(), $request->tokenHash());
 
         /**
          * @var DriverRunResource $run

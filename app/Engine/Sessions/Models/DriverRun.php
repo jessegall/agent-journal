@@ -92,6 +92,10 @@ final class DriverRun extends RootModel
      */
     public function recordFileChanges(array $changes): void
     {
+        if ($changes === []) {
+            return;
+        }
+
         foreach ($changes as $change) {
             $this->createFileChange($change);
         }
