@@ -38,6 +38,16 @@ abstract readonly class JsonHooks implements ProviderHooks
     private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
 
     /**
+     * The inputs of a journal tool that say what it is about, the first one given wins: a task's title, a memory's text.
+     */
+    private const array JOURNAL_DETAIL_KEYS = [
+        'title',
+        'text',
+        'name',
+        'body',
+    ];
+
+    /**
      * Makes the hook call out of a hook payload.
      */
     public function callOf(array $payload): HookCall
@@ -58,9 +68,34 @@ abstract readonly class JsonHooks implements ProviderHooks
      */
     private function detailOf(HookPayload $hook): Option
     {
-        $key = Option::fromArraysValue(static::TOOL_DETAILS, $hook->toolName());
+        foreach ($this->detailKeysOf($hook->toolName()) as $key) {
+            $detail = Option::fromValue($hook->toolInputText($key))->filterNot($this->isBlank(...));
 
-        return $key->map($hook->toolInputText(...))->filterNot($this->isBlank(...));
+            if ($detail->isDefined()) {
+                return $detail;
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The inputs of the tool that may say what a call does, in the order they are tried; none for a tool this program
+     * names no key for.
+     *
+     * @return list<string>
+     */
+    private function detailKeysOf(string $toolName): array
+    {
+        if (str_starts_with($toolName, self::JOURNAL_TOOL_PREFIX)) {
+            return self::JOURNAL_DETAIL_KEYS;
+        }
+
+        if (array_key_exists($toolName, static::TOOL_DETAILS)) {
+            return [static::TOOL_DETAILS[$toolName]];
+        }
+
+        return [];
     }
 
     /**

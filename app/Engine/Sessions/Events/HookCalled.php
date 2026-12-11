@@ -15,6 +15,7 @@ final readonly class HookCalled implements DriverRunEvent
 {
     /**
      * @param  Option<ShellCall>  $shell
+     * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      */
     public function __construct(
         public string $runId,
@@ -23,5 +24,6 @@ final readonly class HookCalled implements DriverRunEvent
         public string $event,
         public string $toolName,
         public Option $shell,
+        public Option $detail,
     ) {}
 }

@@ -12,6 +12,7 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Processes;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Contracts\Events\Dispatcher;
+use PhpOption\None;
 use PhpOption\Some;
 
 #[EngineTest(Processes::class)]
@@ -44,7 +45,7 @@ final class ProcessesTest extends TestDomainTestCase
 
     private function listen(string $event, ShellCall $call): void
     {
-        $hookCalled = new HookCalled(self::RUN_ID, $this->actor()->getKey(), 'shelf:x', $event, 'Bash', new Some($call));
+        $hookCalled = new HookCalled(self::RUN_ID, $this->actor()->getKey(), 'shelf:x', $event, 'Bash', new Some($call), None::create());
 
         $this->app->make(Dispatcher::class)->dispatch($hookCalled);
     }

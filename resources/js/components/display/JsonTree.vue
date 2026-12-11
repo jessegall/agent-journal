@@ -23,7 +23,7 @@ const parsed = computed((): ParsedText => {
     <section>
         <h3 class="mb-1 text-badge font-medium text-text-3">{{ heading }}</h3>
         <div
-            class="max-h-[320px] overflow-auto rounded-field border border-line bg-code-bg py-2 pr-2.5 pl-6 font-mono text-badge leading-[1.55] text-text"
+            class="max-h-[320px] overflow-auto rounded-field border border-line bg-bg py-2 pr-2.5 pl-6 font-mono text-badge leading-[1.55] text-text"
             :data-json-tree="heading.toLowerCase()"
         >
             <template v-if="parsed.isJson">

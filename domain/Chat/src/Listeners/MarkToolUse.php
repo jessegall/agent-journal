@@ -16,6 +16,8 @@ use PhpOption\Option;
  */
 final readonly class MarkToolUse
 {
+    private const string DETAIL_LABEL = 'About';
+
     public function __construct(private ChatStore $chats) {}
 
     /**
@@ -27,7 +29,7 @@ final readonly class MarkToolUse
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
-                $mark = new CreateChatMarkData($inboxId, $type, $call->toolName);
+                $mark = new CreateChatMarkData($inboxId, $type, $call->toolName, details: self::detailsOf($call));
                 $this->chats->createMark($call->actorId, $mark);
             }
         }
@@ -46,5 +48,19 @@ final readonly class MarkToolUse
         };
 
         return Option::fromValue($type);
+    }
+
+    /**
+     * The mark's details: the few words of the tool's input that say what the call does; none when it says nothing.
+     *
+     * @return array<string, string>
+     */
+    private static function detailsOf(HookCalled $call): array
+    {
+        if ($call->detail->isEmpty()) {
+            return [];
+        }
+
+        return [self::DETAIL_LABEL => $call->detail->get()];
     }
 }

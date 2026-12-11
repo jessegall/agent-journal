@@ -22,5 +22,12 @@ const emit = defineEmits<{ open: [] }>();
             <Icon :name="mark.icon" :size="14" class="shrink-0" />
         </template>
         <span class="min-w-0">{{ mark.text }}</span>
+        <template v-if="mark.details.length > 0">
+            <span
+                class="max-w-72 min-w-0 self-center truncate text-[10px] leading-none text-text-4 opacity-80"
+                data-chat-mark-detail
+                >{{ mark.details[0].value }}</span
+            >
+        </template>
     </Button>
 </template>
