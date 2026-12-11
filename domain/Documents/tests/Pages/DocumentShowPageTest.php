@@ -30,7 +30,10 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.state.label', 'Open')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Domain blueprint'))
             ->where('reader.primaryActions.0.label', 'Edit')
-            ->where('reader.forms.0.fields.2.value', '# Domain blueprint'));
+            ->where('reader.forms.0.fields.2.value', '# Domain blueprint')
+            ->where('reader.fields.0.value', '1')
+            ->where('reader.sections.0.title', 'History')
+            ->where('reader.sections.0.lines.0.text', 'Revision 1'));
     }
 
     public function test_an_unknown_document_is_not_found(): void

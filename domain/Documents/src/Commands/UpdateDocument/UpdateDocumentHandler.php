@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\UpdateDocument;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Documents\Data\UpdateDocumentData;
@@ -15,9 +16,9 @@ final readonly class UpdateDocumentHandler extends CommandHandler
     /**
      * Updates the document with the given changes.
      */
-    public function handle(Document $document, UpdateDocumentData $data): Document
+    public function handle(Document $document, Actor $actor, UpdateDocumentData $data): Document
     {
-        $document->updateWith($data);
+        $document->updateWith($actor, $data);
 
         return $document;
     }

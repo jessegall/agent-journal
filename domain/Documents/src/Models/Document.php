@@ -10,6 +10,7 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -26,6 +27,7 @@ use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -45,6 +47,15 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
+
+    /**
+     * The columns that hold a document's text; a save that changes one makes a revision.
+     */
+    private const array TEXT_COLUMNS = ['title', 'abstract', 'body'];
+
+    private const string READER_REVISION = 'Revision';
+
+    private const string READER_HISTORY = 'History';
 
     private const int TITLE_MAX_LENGTH = 200;
 
@@ -79,6 +90,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         $document->abstract = $data->abstract;
         $document->body = $data->body;
         $document->save();
+        DocumentRevision::create($document, $actor);
         $document->raise(new DocumentCreated($document->id, $document->number));
 
         return $document;
@@ -89,7 +101,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Changes the document by the given values and raises its update event.
      */
-    public function updateWith(UpdateDocumentData $data): void
+    public function updateWith(Actor $actor, UpdateDocumentData $data): void
     {
         if (! $data->title instanceof Optional) {
             $this->title = trim($data->title);
@@ -109,7 +121,13 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
             $this->status = $data->status;
         }
 
+        $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
         $this->save();
+
+        if ($isTextChanged) {
+            DocumentRevision::create($this, $actor);
+        }
+
         $this->raise(new DocumentUpdated($this->id, $this->number));
     }
 
@@ -137,7 +155,9 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
             ->withMeta("Doc {$this->number}")
             ->withSubtitle($this->abstract)
             ->withState($this->status->label(), $this->status->tone())
-            ->withMarkdownBody($this->body);
+            ->withMarkdownBody($this->body)
+            ->withField(self::READER_REVISION, $this->revisionNumber())
+            ->withSection(self::READER_HISTORY, $this->historyLines());
         $actions = DocumentAction::offeredFor($this->status);
 
         return array_reduce($actions, $this->withAction(...), $reader);
@@ -196,5 +216,37 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
         $resource = $this->asResource();
 
         return $action->addTo($reader, $resource);
+    }
+
+    /**
+     * The number of the document's newest revision, as the reader shows it.
+     */
+    private function revisionNumber(): string
+    {
+        $newest = (int) $this->revisions()->max('number');
+
+        return (string) $newest;
+    }
+
+    /**
+     * The document's revisions as lines, newest first.
+     *
+     * @return list<ReaderLineData>
+     */
+    private function historyLines(): array
+    {
+        $revisions = $this->revisions()->newestNumberFirst()->get();
+
+        return array_values($revisions->map->toReaderLine()->all());
+    }
+
+    /**
+     * The document's saved texts.
+     *
+     * @return HasMany<DocumentRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(DocumentRevision::class);
     }
 }

@@ -10,6 +10,7 @@ use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsStore;
+use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -27,6 +28,20 @@ final class UpdateDocumentTest extends EngineTestCase
 
         $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body);
         $this->assertRaised(DocumentUpdated::class);
+    }
+
+    public function test_a_text_change_keeps_a_revision_and_a_status_change_does_not(): void
+    {
+        $document = $this->document();
+        $actorId = $this->actor()->getKey();
+        $revised = new UpdateDocumentData(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED);
+        $settled = new UpdateDocumentData(status: DocumentStatus::Settled);
+
+        $this->dispatch(new UpdateDocumentCommand($actorId, $document->id, $revised));
+        $this->dispatch(new UpdateDocumentCommand($actorId, $document->id, $settled));
+
+        $this->assertDatabaseCount('document_revisions', 2);
+        $this->assertDatabaseHas('document_revisions', ['document_id' => $document->id, 'number' => 2, 'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
     }
 
     private function document(): DocumentResource
