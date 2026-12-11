@@ -71,6 +71,19 @@ final readonly class ProjectsStore
     }
 
     /**
+     * The project a linked folder's key belongs to.
+     *
+     * @return Option<Project>
+     */
+    public function findByLinkKey(string $key): Option
+    {
+        $digest = ProjectLink::digestOf($key);
+        $project = Project::query()->linkedByKeyDigest($digest)->first();
+
+        return Option::fromValue($project);
+    }
+
+    /**
      * The project's link to a folder, when it has one.
      *
      * @return Option<ProjectLink>

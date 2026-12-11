@@ -29,6 +29,7 @@ use Spatie\LaravelData\Optional;
  * @property Carbon $code_expires_at
  * @property Option<string> $folder
  * @property Option<string> $remote
+ * @property Option<string> $key_digest
  */
 #[Table('project_links')]
 final class ProjectLink extends ChildModel
@@ -51,6 +52,7 @@ final class ProjectLink extends ChildModel
             'code_expires_at' => 'datetime',
             'folder' => OptionCast::class,
             'remote' => OptionCast::class,
+            'key_digest' => OptionCast::class,
         ];
     }
 
@@ -68,6 +70,7 @@ final class ProjectLink extends ChildModel
         $link->code_digest = None::create();
         $link->folder = None::create();
         $link->remote = None::create();
+        $link->key_digest = None::create();
         $link->save();
         $link->waitOnNewCode();
 
@@ -84,6 +87,7 @@ final class ProjectLink extends ChildModel
         $this->status = ProjectLinkStatus::Waiting;
         $this->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $this->code_digest = Some::create(self::digestOf($this->codeValue()));
+        $this->key_digest = None::create();
         $this->save();
     }
 
@@ -99,6 +103,7 @@ final class ProjectLink extends ChildModel
         $this->folder = Some::create($data->folder);
         $this->remote = $remote;
         $this->code_digest = None::create();
+        $this->key_digest = $this->key()->map(self::digestOf(...));
         $this->save();
     }
 

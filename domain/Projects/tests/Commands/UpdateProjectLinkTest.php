@@ -33,6 +33,8 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->assertSame('git@example.com:someone/journal.git', $link->remote->get());
         $this->assertTrue($link->key()->isDefined());
         $this->assertTrue($link->oneTimeCode()->isEmpty());
+        $found = $this->domain(ProjectsStore::class)->findByLinkKey($link->key()->get());
+        $this->assertSame($project->id, $found->get()->id);
         $this->assertRaised(ProjectLinkUpdated::class);
     }
 

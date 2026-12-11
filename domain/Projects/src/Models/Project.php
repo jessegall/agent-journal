@@ -265,6 +265,19 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the project whose linked folder holds the key of the digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkedByKeyDigest(Builder $query, string $digest): void
+    {
+        $query->whereHas('link', static function (Builder $link) use ($digest): void {
+            $link->where('status', ProjectLinkStatus::Linked)->where('key_digest', $digest);
+        });
+    }
+
+    /**
      * Keeps the project whose link waits on the code of the digest, while that code has not run out.
      *
      * @param  Builder<self>  $query
