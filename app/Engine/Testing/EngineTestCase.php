@@ -9,6 +9,9 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBus as EngineCommandBus;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
@@ -49,6 +52,17 @@ abstract class EngineTestCase extends TestCase
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    /**
+     * The id of a new local account of a new actor, for an agent a test makes.
+     */
+    protected function accountId(): string
+    {
+        $data = new CreateLocalAccountData(AccountProvider::Claude);
+        $command = new CreateLocalAccountCommand($this->actor()->getKey(), (string) Str::ulid(), $data);
+
+        return $this->dispatch($command)->id;
     }
 
     /**

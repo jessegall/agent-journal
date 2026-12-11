@@ -79,6 +79,12 @@ example. Read both whole before writing or changing a domain. These are its rule
   a store, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
 - No permissions: every signed-in actor may run every command.
 
+## Agents and accounts
+
+- Every agent is created on an account: `CreateAgent` takes the account as a required, loaded target. An agent from a
+  terminal on a user's machine runs on that user's local account for its program, an account that holds no login,
+  made the first time it is needed.
+
 ## The domain class and the store
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the

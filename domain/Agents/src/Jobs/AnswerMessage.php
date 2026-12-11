@@ -15,6 +15,7 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Message;
 use Domain\Inboxes\Models\Upload;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use PhpOption\Some;
 
 /**
  * Sends a message to the agent's program and writes its answer to the inbox as the agent. A turn that does not
@@ -118,7 +119,7 @@ final readonly class AnswerMessage implements ShouldQueue
 
         return new SessionSettings(
             $agent->driver,
-            $agent->account_id,
+            new Some($agent->account_id),
             $agent->model,
             $agent->effort,
             self::WORKING_FOLDER,

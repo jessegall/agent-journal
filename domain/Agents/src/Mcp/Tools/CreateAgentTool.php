@@ -27,6 +27,7 @@ final class CreateAgentTool extends CommandTool
         return [
             'actor' => $schema->string()->description('The id of the actor that becomes the agent.')->required(),
             'name' => $schema->string()->description('The agent\'s name.')->required(),
+            'account' => $schema->string()->description('The id of the account the agent runs on.')->required(),
         ];
     }
 
@@ -39,6 +40,8 @@ final class CreateAgentTool extends CommandTool
 
         $participantId = $request->string('actor')->toString();
 
-        return new CreateAgentCommand($actor->getKey(), $participantId, $data, None::create(), None::create());
+        $accountId = $request->string('account')->toString();
+
+        return new CreateAgentCommand($actor->getKey(), $participantId, $accountId, $data, None::create());
     }
 }

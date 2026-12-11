@@ -81,13 +81,13 @@ final readonly class AgentsStore
     /**
      * Creates the agent for an actor.
      */
-    public function create(Actor $actor, Actor $participant, CreateAgentData $data): AgentResource
+    public function create(Actor $actor, Actor $participant, string $accountId, CreateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new CreateAgentCommand(
             $actor->getKey(),
             $participant->getKey(),
+            $accountId,
             $data,
-            None::create(),
             None::create(),
         ));
     }

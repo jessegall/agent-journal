@@ -26,7 +26,7 @@ final class AnswerNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agentActor, new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($user, $agentActor, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agentActor]);
 
@@ -49,7 +49,7 @@ final class AnswerNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agentActor, new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($user, $agentActor, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create($user, new CreateInboxData('Talk'), [$user]);
         $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));

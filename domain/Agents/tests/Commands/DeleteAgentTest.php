@@ -20,7 +20,7 @@ final class DeleteAgentTest extends EngineTestCase
     {
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create($this->actor())->id);
-        $agent = $this->domain(AgentsStore::class)->create($this->actor(), $participant, new CreateAgentData('Ada'));
+        $agent = $this->domain(AgentsStore::class)->create($this->actor(), $participant, $this->accountId(), new CreateAgentData('Ada'));
         $this->recordEvents();
 
         $this->dispatch(new DeleteAgentCommand($this->actor()->getKey(), $agent->id));

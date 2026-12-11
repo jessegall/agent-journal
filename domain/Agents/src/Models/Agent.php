@@ -42,7 +42,7 @@ use Spatie\LaravelData\Optional;
  * @property string $name
  * @property string $driver
  * @property string $model
- * @property Option<string> $account_id
+ * @property string $account_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $effort
@@ -84,7 +84,6 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     protected function casts(): array
     {
         return [
-            'account_id' => OptionCast::class,
             'effort' => OptionCast::class,
             'project_id' => OptionCast::class,
         ];
@@ -94,11 +93,10 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     /**
      * A new agent for an actor that has none yet, with the next agent number.
      *
-     * @param  Option<string>  $accountId
      * @param  Option<string>  $projectId
      * @return self
      */
-    public static function create(Actor $actor, CreateAgentData $data, Option $accountId, Option $projectId): self
+    public static function create(Actor $actor, string $accountId, CreateAgentData $data, Option $projectId): self
     {
         self::assertActorFree($actor);
 
@@ -230,11 +228,10 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Fills the new agent with the account it runs on and the project it works in.
      *
-     * @param  Option<string>  $accountId
      * @param  Option<string>  $projectId
      * @return void
      */
-    private function takeCreateIds(Option $accountId, Option $projectId): void
+    private function takeCreateIds(string $accountId, Option $projectId): void
     {
         $this->account_id = $accountId;
         $this->project_id = $projectId;

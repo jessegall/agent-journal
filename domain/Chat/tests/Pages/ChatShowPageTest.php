@@ -94,7 +94,7 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create($actor)->id);
-        $this->domain(AgentsStore::class)->create($actor, $participant, new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Ada'));
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor, $participant]);
         $modelCount = count(AccountProvider::Claude->models());
 

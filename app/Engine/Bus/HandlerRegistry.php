@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountHandler;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountHandler;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountHandler;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginHandler;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeHandler;
@@ -49,6 +50,7 @@ final class HandlerRegistry
         DeleteLinkHandler::class,
         RecordAgentSessionHandler::class,
         CreateAccountHandler::class,
+        CreateLocalAccountHandler::class,
         DeleteAccountHandler::class,
         StartAccountLoginHandler::class,
         ShowAccountLoginChallengeHandler::class,

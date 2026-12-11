@@ -26,7 +26,14 @@ final readonly class CreateTerminalSessionController
     {
         $ownerId = $request->owner()->getKey();
         $projectId = $request->project()->id;
-        $command = new CreateTerminalSessionCommand($ownerId, $projectId, $request->agent(), $request->tokenHash());
+        $command = new CreateTerminalSessionCommand(
+            $ownerId,
+            $projectId,
+            $request->agent(),
+            $request->tokenHash(),
+            $request->provider(),
+            $request->newLocalAccountId(),
+        );
 
         /**
          * @var DriverRunResource $run

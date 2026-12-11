@@ -115,6 +115,9 @@ readonly provider: AccountProvider,
 readonly label: string,
 readonly secret: string,
 };
+export type CreateLocalAccountData = {
+readonly provider: AccountProvider,
+};
 export type CreationFieldData = {
 readonly name: string,
 readonly label: string,

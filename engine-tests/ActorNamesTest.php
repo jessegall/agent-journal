@@ -21,7 +21,7 @@ final class ActorNamesTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create($actor)->id);
-        $this->domain(AgentsStore::class)->create($actor, $participant, new CreateAgentData('Grace'));
+        $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Grace'));
 
         $names = $this->app->make(ActorNames::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
 

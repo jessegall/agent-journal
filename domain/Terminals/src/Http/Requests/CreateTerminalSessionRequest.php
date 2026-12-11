@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use Domain\Agents\Data\CreateAgentData;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A new chat started in a linked folder: the program, the chat's name, its model and the hash of the token its hooks
@@ -28,7 +31,23 @@ final class CreateTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The agent the chat runs as, on the program's terminal driver.
+     * The program the terminal runs, whose local account the agent runs on.
+     */
+    public function provider(): AccountProvider
+    {
+        return $this->enum('command', AccountProvider::class) ?? throw new NotFoundHttpException();
+    }
+
+    /**
+     * A new id for the user's local account, used only when they have none yet.
+     */
+    public function newLocalAccountId(): string
+    {
+        return (string) Str::ulid();
+    }
+
+    /**
+     * The new agent's name, driver and model.
      */
     public function agent(): CreateAgentData
     {

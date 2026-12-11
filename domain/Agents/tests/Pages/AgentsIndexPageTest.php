@@ -23,8 +23,8 @@ final class AgentsIndexPageTest extends EngineTestCase
         $agents = $this->domain(AgentsStore::class);
         $first = $actors->findOrFail($actors->create($actor)->id);
         $second = $actors->findOrFail($actors->create($actor)->id);
-        $agents->create($actor, $first, new CreateAgentData('Ada'));
-        $newest = $agents->create($actor, $second, new CreateAgentData('Grace'));
+        $agents->create($actor, $first, $this->accountId(), new CreateAgentData('Ada'));
+        $newest = $agents->create($actor, $second, $this->accountId(), new CreateAgentData('Grace'));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('agents/Index')

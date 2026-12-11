@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Models;
 
+use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A provider login the journal holds, named by the folder it lies in: the engine's own root.
@@ -22,7 +26,9 @@ use Illuminate\Support\Carbon;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $actor_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Enums\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -33,9 +39,14 @@ use Illuminate\Support\Carbon;
 #[Table('accounts')]
 final class Account extends RootModel
 {
+    private const string LOCAL_LABEL_PREFIX = 'Local ';
+
     protected function casts(): array
     {
-        return ['provider' => AccountProvider::class];
+        return [
+            'provider' => AccountProvider::class,
+            'actor_id' => OptionCast::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -51,6 +62,21 @@ final class Account extends RootModel
         $account->id = $id;
         $account->provider = $data->provider;
         $account->label = $data->label;
+        $account->save();
+
+        return $account;
+    }
+
+    /**
+     * The actor's local account for the program: the login on their own machine, which the journal does not hold.
+     */
+    public static function createLocal(string $id, Actor $actor, AccountProvider $provider): self
+    {
+        $account = new self();
+        $account->id = $id;
+        $account->provider = $provider;
+        $account->actor_id = new Some($actor->getKey());
+        $account->label = self::LOCAL_LABEL_PREFIX.$provider->label();
         $account->save();
 
         return $account;
@@ -114,6 +140,17 @@ final class Account extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the accounts to the actor's local account for the program.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function localOf(Builder $query, string $actorId, AccountProvider $provider): void
+    {
+        $query->where('actor_id', $actorId)->where('provider', $provider->value);
+    }
 
     /**
      * Orders the accounts newest first.

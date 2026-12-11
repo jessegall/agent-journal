@@ -25,7 +25,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agent, new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($user, $agent, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user]);
 
@@ -42,7 +42,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agent, new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($user, $agent, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agent]);
         $this->domain(ChatStore::class)->createMark($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped));

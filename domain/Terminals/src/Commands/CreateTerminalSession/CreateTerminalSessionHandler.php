@@ -8,12 +8,16 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Generator;
 use PhpOption\None;
+use PhpOption\Option;
 
 #[Handles(CreateTerminalSessionCommand::class)]
 final readonly class CreateTerminalSessionHandler extends CommandHandler
@@ -27,21 +31,38 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
      */
     public function handle(CreateTerminalSessionCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command));
+        $local = Account::query()->localOf($command->actorId, $command->provider)->option();
+
+        return yield $this->atomic(self::stepsOf($command, $local));
     }
 
     /**
-     * Creates the agent's actor, the agent, and the driver run of that actor working in the project.
+     * Creates the user's local account when they have none, the agent's actor, the agent on that account, and the
+     * driver run of that actor working in the project.
      *
+     * @param  Option<Account>  $local
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateTerminalSessionCommand $command): Generator
+    private static function stepsOf(CreateTerminalSessionCommand $command, Option $local): Generator
     {
+        if ($local->isEmpty()) {
+            $data = new CreateLocalAccountData($command->provider);
+            yield new CreateLocalAccountCommand($command->actorId, $command->localAccountId, $data);
+        }
+
+        $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $participant = yield new CreateActorCommand($command->actorId);
-        $none = None::create();
-        yield new CreateAgentCommand($command->actorId, $participant->id, $command->data, $none, $none);
+        yield new CreateAgentCommand($command->actorId, $participant->id, $accountId, $command->data, None::create());
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
 
         yield new CreateDriverRunCommand($participant->id, $subject, $command->tokenHash, $command->data->driver);
+    }
+
+    /**
+     * The account's id.
+     */
+    private static function idOf(Account $account): string
+    {
+        return $account->id;
     }
 }

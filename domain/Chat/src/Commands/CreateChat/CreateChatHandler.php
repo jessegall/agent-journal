@@ -17,7 +17,6 @@ use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Resources\InboxResource;
 use Generator;
-use PhpOption\Some;
 
 #[Handles(CreateChatCommand::class)]
 final readonly class CreateChatHandler extends CommandHandler
@@ -42,8 +41,7 @@ final readonly class CreateChatHandler extends CommandHandler
         $actorId = $command->actorId;
         $participant = yield new CreateActorCommand($actorId);
         $agentData = self::agentDataOf($command->data, $account);
-        $accountId = new Some($command->accountId);
-        yield new CreateAgentCommand($actorId, $participant->id, $agentData, $accountId, $command->projectId);
+        yield new CreateAgentCommand($actorId, $participant->id, $command->accountId, $agentData, $command->projectId);
         yield new CreateInboxCommand($actorId, new CreateInboxData($command->data->label), [
             $actorId,
             $participant->id,
