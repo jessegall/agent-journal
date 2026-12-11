@@ -52,7 +52,6 @@ final readonly class CreateShippedProfiles
     {
         return [
             new CreateProfileData(ProfilesStore::DEFAULT_PROFILE, 'claude', 'opus', self::COORDINATOR_BRIEF, isCoordinator: true),
-            new CreateProfileData('Default', 'claude', 'sonnet', 'Do the work you are asked to do, with every tool of the journal.'),
             new CreateProfileData('Reviewer', 'claude', 'opus', 'Review the change you are given and report what is wrong, with the file and the line.'),
             new CreateProfileData('Researcher', 'claude', 'sonnet', 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.'),
         ];

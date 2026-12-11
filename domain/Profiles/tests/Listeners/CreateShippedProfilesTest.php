@@ -20,6 +20,6 @@ final class CreateShippedProfilesTest extends EngineTestCase
 
         $names = $this->domain(ProfilesStore::class)->listQuery()->get()->pluck('name')->all();
 
-        $this->assertSame([ProfilesStore::DEFAULT_PROFILE, 'Researcher', 'Reviewer', 'Default'], $names);
+        $this->assertSame([ProfilesStore::DEFAULT_PROFILE, 'Researcher', 'Reviewer'], $names);
     }
 }
