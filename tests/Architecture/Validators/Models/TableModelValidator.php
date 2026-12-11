@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use App\Engine\Domains\ChildModel;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
@@ -102,7 +103,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
 
             private const string MODEL_ADVICE = 'Give each of these tables an Eloquent model.';
 
-            private const string PIVOT_ADVICE = 'Make the model of each of these pivot tables extend Pivot or MorphPivot.';
+            private const string PIVOT_ADVICE = 'Make the model of each of these pivot tables extend Pivot, MorphPivot or ChildModel.';
 
             /**
              * Columns every table may carry besides the references that make it a pivot.
@@ -121,7 +122,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
                 $notPivots = [];
 
                 foreach ($this->modelOfTable() as $table => $model) {
-                    if ($this->isPivotTable($table) && ! Reflector::of($model)->isSubclassOf(Pivot::class)) {
+                    if ($this->isPivotTable($table) && ! $this->isPivotModel($model)) {
                         $notPivots[] = "{$table} ({$model})";
                     }
                 }
@@ -130,6 +131,18 @@ final readonly class TableModelValidator extends ArchitectureValidator
                     $notPivots,
                     self::PIVOT_ADVICE,
                 );
+            }
+
+            /**
+             * Whether the model stands for a joining row: a Pivot, or a domain's child, which joins its root to an actor.
+             *
+             * @param  class-string<Model>  $model
+             */
+            private function isPivotModel(string $model): bool
+            {
+                $reflector = Reflector::of($model);
+
+                return $reflector->isSubclassOf(Pivot::class) || $reflector->isSubclassOf(ChildModel::class);
             }
 
             /**

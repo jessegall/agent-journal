@@ -94,7 +94,11 @@ final readonly class MemoryStore
      */
     public function update(Actor $actor, string $memoryId, UpdateMemoryData $data): MemoryResource
     {
-        return $this->commands->dispatch(new UpdateMemoryCommand($actor->getKey(), $memoryId, $data));
+        return $this->commands->dispatch(new UpdateMemoryCommand(
+            $actor->getKey(),
+            $memoryId,
+            $data,
+        ));
     }
 
     /**

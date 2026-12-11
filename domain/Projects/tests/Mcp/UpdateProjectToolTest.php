@@ -15,13 +15,15 @@ use Domain\Projects\Resources\ProjectResource;
 #[Tests(UpdateProjectTool::class)]
 final class UpdateProjectToolTest extends EngineTestCase
 {
+    private const string SAMPLE_AGENT_JOURNAL_6 = 'Agent journal 6';
+
     public function test_the_project_changes(): void
     {
         $project = $this->project();
 
-        JournalServer::tool(UpdateProjectTool::class, ['project' => $project->id, 'name' => 'Agent journal 6'])->assertHasNoErrors();
+        JournalServer::tool(UpdateProjectTool::class, ['project' => $project->id, 'name' => self::SAMPLE_AGENT_JOURNAL_6])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('projects', ['id' => $project->id, 'name' => 'Agent journal 6']);
+        $this->assertDatabaseHas('projects', ['id' => $project->id, 'name' => self::SAMPLE_AGENT_JOURNAL_6]);
     }
 
     private function project(): ProjectResource

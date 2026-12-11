@@ -116,7 +116,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
             $this->moveTo($data->status);
         }
 
-        if (! $data->outcome instanceof Optional && $this->status->isEnded()) {
+        if ($this->isOutcomeGivenAfterEnd($data)) {
             $this->outcome = new Some($data->outcome);
         }
 
@@ -188,7 +188,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     private function assertMayMoveTo(TaskStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== TaskStatus::Open) {
+        if ($this->isChangedAfterEnd($status)) {
             throw TaskRefused::ended($this->number, $status->value);
         }
     }
@@ -249,5 +249,21 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     protected function startedLowestNumberFirst(Builder $query): void
     {
         $query->where('status', TaskStatus::Started)->orderBy('number');
+    }
+
+    /**
+     * Whether an outcome is given for a task that has ended.
+     */
+    private function isOutcomeGivenAfterEnd(UpdateTaskData $data): bool
+    {
+        return ! $data->outcome instanceof Optional && $this->status->isEnded();
+    }
+
+    /**
+     * Whether the task has ended and moves to another status than open.
+     */
+    private function isChangedAfterEnd(TaskStatus $status): bool
+    {
+        return $this->status->isEnded() && $status !== TaskStatus::Open;
     }
 }

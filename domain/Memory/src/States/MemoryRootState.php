@@ -80,7 +80,7 @@ final class MemoryRootState extends ActorState
         $limit = $this->settings->numberOf(self::INJECTED_LIMIT);
 
         foreach ($this->memories->heaviestOf(new KeyedActor($this->actorId), $limit) as $memory) {
-            if (! $isAfterCompaction || $memory->weight > 0) {
+            if ($this->isShown($isAfterCompaction, $memory)) {
                 yield new ContextLine($this->lineOf($memory));
             }
         }
@@ -115,7 +115,7 @@ final class MemoryRootState extends ActorState
      */
     public function onStopRequested(HookCall $call): iterable
     {
-        if ($this->isReviewDue && ! $call->isAfterRefusedStop()) {
+        if ($this->isReviewToAsk($call)) {
             yield StateAnswer::deny(self::HOLD_UNTIL_WEIGHED);
 
             return;
@@ -149,7 +149,7 @@ final class MemoryRootState extends ActorState
     {
         $isEveryMemory = count($event->memoryIds) >= $this->memories->activeCountOf($event->actorId);
 
-        if ($event->actorId === $this->actorId && $isEveryMemory) {
+        if ($this->isFullWeighing($event, $isEveryMemory)) {
             $this->isReviewDue = false;
         }
 
@@ -175,7 +175,7 @@ final class MemoryRootState extends ActorState
      */
     private function startCountAgainFor(string $actorId): iterable
     {
-        if ($actorId === $this->actorId) {
+        if ($this->isOwnActor($actorId)) {
             $this->toolUses = 0;
             $this->wasHeld = false;
         }
@@ -193,7 +193,7 @@ final class MemoryRootState extends ActorState
         foreach ($call->contextPercent() as $percent) {
             $mark = $this->markReachedAt($percent);
 
-            if ($mark > $this->markPassed && $this->memories->activeCountOf($this->actorId) > 0) {
+            if ($this->isNewMark($mark)) {
                 $this->markPassed = $mark;
                 $this->isReviewDue = true;
 
@@ -214,7 +214,7 @@ final class MemoryRootState extends ActorState
         foreach (explode(',', $setting) as $mark) {
             $value = (int) trim($mark);
 
-            if ($value > 0 && $value <= $percent) {
+            if ($this->isReachedMark($value, $percent)) {
                 $reached = max($reached, $value);
             }
         }
@@ -228,5 +228,53 @@ final class MemoryRootState extends ActorState
     private function lineOf(Memory $memory): string
     {
         return "Memory {$memory->number} (weight {$memory->weight}): {$memory->text}";
+    }
+
+    /**
+     * Whether the memory is read after a compaction or has a weight above zero.
+     */
+    private function isShown(bool $isAfterCompaction, Memory $memory): bool
+    {
+        return ! $isAfterCompaction || $memory->weight > 0;
+    }
+
+    /**
+     * Whether a review is due and the stop was not refused already.
+     */
+    private function isReviewToAsk(HookCall $call): bool
+    {
+        return $this->isReviewDue && ! $call->isAfterRefusedStop();
+    }
+
+    /**
+     * Whether the event is the actor's and covers every memory.
+     */
+    private function isFullWeighing(MemoriesWeighed $event, bool $isEveryMemory): bool
+    {
+        return $event->actorId === $this->actorId && $isEveryMemory;
+    }
+
+    /**
+     * Whether the actor is the one of this state.
+     */
+    private function isOwnActor(string $actorId): bool
+    {
+        return $actorId === $this->actorId;
+    }
+
+    /**
+     * Whether the mark is past the one passed and the actor has active memories.
+     */
+    private function isNewMark(int $mark): bool
+    {
+        return $mark > $this->markPassed && $this->memories->activeCountOf($this->actorId) > 0;
+    }
+
+    /**
+     * Whether the value is above zero and not above the percent.
+     */
+    private function isReachedMark(int $value, int $percent): bool
+    {
+        return $value > 0 && $value <= $percent;
     }
 }

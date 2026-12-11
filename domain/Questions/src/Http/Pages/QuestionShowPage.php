@@ -11,6 +11,7 @@ use Domain\Questions\Http\Layouts\QuestionsPageLayout;
 use Domain\Questions\Http\Requests\QuestionRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class QuestionShowPage extends QuestionsPageLayout
     public QuestionRequest $request;
 
     #[RecordReader(QuestionRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

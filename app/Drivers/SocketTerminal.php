@@ -38,13 +38,17 @@ final readonly class SocketTerminal implements TerminalConnection
         $whole = (int) $seconds;
         $part = (int) (($seconds - $whole) * self::MICROSECONDS);
 
-        if (stream_select($read, $write, $except, $whole, $part) === 0) {
+        $ready = stream_select($read, $write, $except, $whole, $part);
+
+        if ($ready === 0) {
             return new Some('');
         }
 
         $bytes = fread($stream, self::CHUNK_BYTES);
 
-        if ($bytes === false || ($bytes === '' && feof($stream))) {
+        $isClosed = $bytes === false || ($bytes === '' && feof($stream));
+
+        if ($isClosed) {
             return None::create();
         }
 

@@ -12,12 +12,14 @@ use Domain\Projects\Mcp\Tools\CreateProjectTool;
 #[Tests(CreateProjectTool::class)]
 final class CreateProjectToolTest extends EngineTestCase
 {
+    private const string SAMPLE_AGENT_JOURNAL = 'Agent journal';
+
     public function test_a_project_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreateProjectTool::class, ['name' => 'Agent journal', 'folder' => '/Users/someone/projects/agent-journal'])->assertHasNoErrors();
+        JournalServer::tool(CreateProjectTool::class, ['name' => self::SAMPLE_AGENT_JOURNAL, 'folder' => '/Users/someone/projects/agent-journal'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('projects', ['name' => 'Agent journal']);
+        $this->assertDatabaseHas('projects', ['name' => self::SAMPLE_AGENT_JOURNAL]);
     }
 }

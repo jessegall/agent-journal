@@ -24,7 +24,7 @@ readonly weight: number,
 readonly status: MemoryStatus,
 };
 export type MemoryShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

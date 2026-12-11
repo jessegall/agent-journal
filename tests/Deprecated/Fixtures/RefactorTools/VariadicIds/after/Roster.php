@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\VariadicIds;
 
+use App\Deprecated\Support\IdList;
 final class Roster
 {
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function remove(array $ids): int
+    public function remove(array|string ...$ids): int
     {
-        return count($ids);
+        $flatIds = IdList::flatten($ids);
+        return count($flatIds);
     }
 
     public function rename(string $name): string

@@ -13,6 +13,7 @@ use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,7 +32,7 @@ final class ProjectShowPage extends ProjectsPageLayout
     public ProjectRequest $request;
 
     #[RecordReader(ProjectRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 
     /**
      * Linking a folder of the user's machine to the project.

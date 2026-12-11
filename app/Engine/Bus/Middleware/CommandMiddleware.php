@@ -12,7 +12,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandEnvelope;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\CommandMiddleware;
+use App\Engine\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\ChildModel;
@@ -29,7 +29,7 @@ use Closure;
  * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
  * them, the Data and the command to the parameters of handle().
  */
-final readonly class TargetResolverMiddleware implements CommandMiddleware
+final readonly class CommandMiddleware implements CommandMiddlewareContract
 {
     /**
      * Resolves the command's targets and passes them to the handler as its arguments.

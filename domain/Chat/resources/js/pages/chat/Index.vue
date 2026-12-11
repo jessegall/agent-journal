@@ -41,7 +41,7 @@ function writeMessage(): void {
                         name="body"
                         :rows="2"
                         bare
-                        text="body"
+                        size="body"
                         class="flex-1"
                         :placeholder="composer.placeholder"
                         @keydown.enter.exact.prevent="writeMessage"

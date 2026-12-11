@@ -12,12 +12,14 @@ use Domain\Plans\Mcp\Tools\CreatePlanTool;
 #[Tests(CreatePlanTool::class)]
 final class CreatePlanToolTest extends EngineTestCase
 {
+    private const string SAMPLE_SHIP_IT = 'Ship it';
+
     public function test_a_plan_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreatePlanTool::class, ['title' => 'Ship it', 'brief' => 'Release 6.'])->assertHasNoErrors();
+        JournalServer::tool(CreatePlanTool::class, ['title' => self::SAMPLE_SHIP_IT, 'brief' => 'Release 6.'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plans', ['title' => 'Ship it', 'status' => 'draft']);
+        $this->assertDatabaseHas('plans', ['title' => self::SAMPLE_SHIP_IT, 'status' => 'draft']);
     }
 }

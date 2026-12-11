@@ -1,9 +1,9 @@
 import Controllers from './Controllers'
-import Pages from './Pages'
+import Responses from './Responses'
 
 const Http = {
     Controllers: Object.assign(Controllers, Controllers),
-    Pages: Object.assign(Pages, Pages),
+    Responses: Object.assign(Responses, Responses),
 }
 
 export default Http

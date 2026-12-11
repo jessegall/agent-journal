@@ -15,6 +15,8 @@ use Domain\Tasks\Exceptions\TaskRefused;
 #[Tests(CreateTaskCommand::class)]
 final class CreateTaskTest extends EngineTestCase
 {
+    private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
+
     public function test_a_task_opens_with_the_next_number(): void
     {
         $this->recordEvents();
@@ -23,7 +25,7 @@ final class CreateTaskTest extends EngineTestCase
         $first = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData(' Fix the socket ', 'It drops.')));
         $second = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData('Write the docs', '')));
 
-        $this->assertSame(['Fix the socket', TaskStatus::Open], [$first->title, $first->status]);
+        $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Open], [$first->title, $first->status]);
         $this->assertTrue($first->outcome->isEmpty());
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(TaskCreated::class, fn (TaskCreated $event) => $event->number === $second->number);

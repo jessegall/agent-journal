@@ -37,7 +37,8 @@ final readonly class ScriptRun
 
         $parameters = self::parametersOf($class);
         $named = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
-        $rest = array_diff_key($withActor, array_flip($named));
+        $namedKeys = array_flip($named);
+        $rest = array_diff_key($withActor, $namedKeys);
         $arguments = [];
 
         foreach ($parameters as $parameter) {

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Drivers\Contracts\AgentDriver;
-use App\Deprecated\Drivers\Contracts\DriverAdapter;
-use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
-use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -27,7 +23,6 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\NodeIndex;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
@@ -123,11 +118,8 @@ final readonly class ComparedValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no code validations which driver it runs on', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Deprecated\Drivers\Claude\ClaudeDriver']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Deprecated\Drivers\Claude\ClaudeDriver']])];
+                return [new FixtureCase('no code validations which driver it runs on', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']])];
             }
-
-            // Making the registered drivers and their adapters reads the settings they start from.
-            use RefreshHookDatabase;
 
             private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is:\n";
 
@@ -173,7 +165,7 @@ final readonly class ComparedValueScan extends ArchitectureValidator
             }
 
             /**
-             * Every registered driver's key, label and hook protocol, and the folder of each driver's and adapter's namespace.
+             * Every driver's key and every provider's word, and the folder of each driver's namespace.
              *
              * @return array{list<string>, array<string, string>}
              */
@@ -181,27 +173,39 @@ final readonly class ComparedValueScan extends ArchitectureValidator
             {
                 $names = [];
                 $namespaces = [];
-                $classes = [];
 
-                foreach ([...config('journal.drivers'), ...config('journal.terminal_drivers')] as $driverClass) {
-                    $driver = $this->app->make($driverClass);
-                    $this->assertInstanceOf(AgentDriver::class, $driver);
-                    $names = [...$names, $driver->key()->key, $driver->label()];
-                    $classes[] = $driver::class;
-                }
+                foreach (['Claude', 'Codex'] as $program) {
+                    $folder = base_path("app/Drivers/{$program}");
+                    $namespaces["App\\Drivers\\{$program}"] = $folder;
 
-                foreach ($this->app->make(DriverAdapterRegistryContract::class)->all() as $adapter) {
-                    $this->assertInstanceOf(DriverAdapter::class, $adapter);
-                    $names = [...$names, $adapter::hookProtocol(), $adapter->capabilities()->driver];
-                    $classes[] = $adapter::class;
-                }
-
-                foreach ($classes as $class) {
-                    $reflection = Reflector::of($class);
-                    $namespaces[$reflection->namespaceName()] = dirname($reflection->fileName()->get());
+                    foreach (ParsedFile::filesMatching("{$folder}/*.php") as $file) {
+                        $names = [...$names, ...$this->identitiesOf($file)];
+                    }
                 }
 
                 return [array_values(array_unique($names)), $namespaces];
+            }
+
+            /**
+             * The KEY and PROVIDER words a driver's class declares.
+             *
+             * @return list<string>
+             */
+            private function identitiesOf(string $file): array
+            {
+                $words = [];
+
+                foreach (ParsedFile::fromPath($file)->classNames() as $class) {
+                    foreach (['KEY', 'PROVIDER'] as $constant) {
+                        $name = "{$class}::{$constant}";
+
+                        if (defined($name)) {
+                            $words[] = (string) constant($name);
+                        }
+                    }
+                }
+
+                return $words;
             }
         };
     }

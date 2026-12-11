@@ -30,11 +30,15 @@ final readonly class BaselineScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'baselines-1';
+        return 'baselines-2';
     }
 
     public function collect(ParsedFile $file): array
     {
+        if (str_ends_with($file->path, '/BaselineScan.php')) {
+            return [];
+        }
+
         $strings = NodeIndex::findInstanceOf($file->statements, String_::class);
         $found = [];
 

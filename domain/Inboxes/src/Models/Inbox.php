@@ -26,6 +26,7 @@ use Domain\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -161,6 +162,42 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     public function toListItem(): ListPageItemData
     {
         return ListPageItemData::of($this->id, $this->label, Icon::Speech, route('inboxes.show', $this->id));
+    }
+
+    /**
+     * The inbox's messages, newest first.
+     *
+     * @return Collection<int, Message>
+     */
+    public function newestMessages(): Collection
+    {
+        return $this->messages()->newestFirst()->get();
+    }
+
+    /**
+     * The ids of the actors in the inbox.
+     *
+     * @return list<string>
+     */
+    public function memberActorIds(): array
+    {
+        return array_values($this->members()->pluck('actor_id')->all());
+    }
+
+    /**
+     * The inbox's message with the id; fails when it has none.
+     */
+    public function messageOrFail(string $messageId): Message
+    {
+        return $this->messages()->whereKey($messageId)->firstOrFail();
+    }
+
+    /**
+     * The number the inbox's next message takes.
+     */
+    public function nextMessageNumber(): int
+    {
+        return (int) $this->messages()->max('number') + 1;
     }
 
     // ----------[ Relations ]----------

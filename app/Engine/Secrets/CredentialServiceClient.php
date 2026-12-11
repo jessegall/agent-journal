@@ -77,7 +77,7 @@ final readonly class CredentialServiceClient implements SecretStore
 
         $isRefusal = $response->header(self::REFUSAL_HEADER) !== '';
 
-        if (! $response->successful() && ! $isRefusal) {
+        if ($this->isUnexpectedFailure($response, $isRefusal)) {
             throw SecretServiceUnreachable::during($operation);
         }
 
@@ -93,5 +93,13 @@ final readonly class CredentialServiceClient implements SecretStore
             ->acceptJson()
             ->timeout(self::SECONDS_LIMIT)
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
+    }
+
+    /**
+     * Whether the answer failed and was no refusal of the service.
+     */
+    private function isUnexpectedFailure(Response $response, bool $isRefusal): bool
+    {
+        return ! $response->successful() && ! $isRefusal;
     }
 }

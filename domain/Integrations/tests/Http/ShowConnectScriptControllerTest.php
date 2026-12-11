@@ -19,10 +19,12 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
         $account = $this->waitingAccount($this->actor());
         $code = $this->codeOf($account->id);
 
+        $authorization = 'Authorization: Bearer '.$code;
+
         $this->get(route('integrations.script', $code))
             ->assertOk()
             ->assertSee(route('integrations.connect'), false)
-            ->assertSee("Authorization: Bearer {$code}", false);
+            ->assertSee($authorization, false);
     }
 
     public function test_any_other_code_is_not_found(): void

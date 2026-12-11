@@ -88,7 +88,11 @@ final readonly class CommentsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('comments.index', 'Comments', Icon::Records),
+            new NavigationItem(
+                'comments.index',
+                'Comments',
+                Icon::Records,
+            ),
         );
     }
 }

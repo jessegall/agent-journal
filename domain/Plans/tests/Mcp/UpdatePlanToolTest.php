@@ -20,18 +20,20 @@ use Domain\Tasks\TasksStore;
 #[Tests(UpdatePlanTool::class)]
 final class UpdatePlanToolTest extends EngineTestCase
 {
+    private const string SAMPLE_SHIP_IT = 'Ship it';
+
     public function test_the_status_changes(): void
     {
         $plan = $this->plan();
 
         JournalServer::tool(UpdatePlanTool::class, ['plan' => $plan->id, 'status' => 'started'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plans', ['id' => $plan->id, 'status' => 'started', 'title' => 'Ship it']);
+        $this->assertDatabaseHas('plans', ['id' => $plan->id, 'status' => 'started', 'title' => self::SAMPLE_SHIP_IT]);
     }
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData(self::SAMPLE_SHIP_IT, 'Release 6.'));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource

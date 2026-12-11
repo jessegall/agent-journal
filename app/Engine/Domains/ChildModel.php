@@ -6,6 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Exceptions\ChildModelReadRefused;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
 
 /**
  * A model that only exists under its root. It is reached through its root's relations and never read on its own: every
@@ -37,36 +38,43 @@ abstract class ChildModel extends DomainModel
 
     // ----------[ Queries ]----------
 
+    #[Override]
     public static function query()
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    #[Override]
     public static function all($columns = ['*'])
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    #[Override]
     public static function with($relations)
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    #[Override]
     public static function on($connection = null)
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    #[Override]
     public static function onWriteConnection()
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    #[Override]
     public static function destroy($ids)
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    #[Override]
     public static function __callStatic($method, $parameters)
     {
         throw ChildModelReadRefused::for(static::class);

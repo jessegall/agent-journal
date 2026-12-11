@@ -101,7 +101,11 @@ final readonly class IntegrationsStore
         string $accountId,
         UpdateIntegrationAccountData $data,
     ): IntegrationAccountResource {
-        return $this->commands->dispatch(new UpdateIntegrationAccountCommand($actor->getKey(), $accountId, $data));
+        return $this->commands->dispatch(new UpdateIntegrationAccountCommand(
+            $actor->getKey(),
+            $accountId,
+            $data,
+        ));
     }
 
     /**
@@ -120,7 +124,11 @@ final readonly class IntegrationsStore
         string $accountId,
         CreateRepositoryImportData $data,
     ): RepositoryImportResource {
-        return $this->commands->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $accountId, $data));
+        return $this->commands->dispatch(new CreateRepositoryImportCommand(
+            $actor->getKey(),
+            $accountId,
+            $data,
+        ));
     }
 
     /**
@@ -131,6 +139,10 @@ final readonly class IntegrationsStore
         string $importId,
         UpdateRepositoryImportData $data,
     ): RepositoryImportResource {
-        return $this->commands->dispatch(new UpdateRepositoryImportCommand($actor->getKey(), $importId, $data));
+        return $this->commands->dispatch(new UpdateRepositoryImportCommand(
+            $actor->getKey(),
+            $importId,
+            $data,
+        ));
     }
 }

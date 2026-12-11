@@ -113,10 +113,20 @@ final readonly class SealedFileStore implements SecretStore
     {
         $bytes = base64_decode((string) $this->key, true);
 
-        if ($bytes === false || strlen($bytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) {
+        if ($this->isWrongKeyLength($bytes)) {
             throw SecretKeyMissing::forSetting('journal.secrets.key');
         }
 
         return $bytes;
+    }
+
+    /**
+     * Whether the decoded key is missing or has the wrong number of bytes.
+     *
+     * @phpstan-assert-if-false !=false $bytes
+     */
+    private function isWrongKeyLength(string|false $bytes): bool
+    {
+        return $bytes === false || strlen($bytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES;
     }
 }

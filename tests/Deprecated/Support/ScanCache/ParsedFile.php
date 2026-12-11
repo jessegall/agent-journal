@@ -12,8 +12,6 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Support\DocblockScan;
 use Tests\Architecture\Support\NameUse;
 use Tests\Deprecated\Support\ScanCache\Exceptions\ParseFailed;
-use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
-use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * One PHP file's code and its tree, with every name resolved and every node linked to its parent, as ParsedTreeCache made
@@ -88,6 +86,18 @@ final class ParsedFile
     public static function fromCode(string $path, string $code): self
     {
         return new self($path, $code);
+    }
+
+    /**
+     * Code a test made from a file, such as what a tool changed it into, judged under the file's own path: its tree is
+     * parsed on its own and kept nowhere.
+     */
+    public static function fromChangedCode(string $path, string $code): self
+    {
+        $file = new self($path, $code);
+        $file->tree = ParsedTreeCache::scratch($path, $code);
+
+        return $file;
     }
 
     /**

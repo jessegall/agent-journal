@@ -32,10 +32,20 @@ final readonly class RecordTypes
     {
         $class = Relation::getMorphedModel($type);
 
-        if ($class === null || ! Reflector::matchesType($class, RootModel::class)) {
+        if ($this->isNotRootModel($class)) {
             throw RecordTypeUnknown::for($type);
         }
 
         return $class;
+    }
+
+    /**
+     * Whether the class is missing or is no root model.
+     *
+     * @phpstan-assert-if-false !=null $class
+     */
+    private function isNotRootModel(string|null $class = null): bool
+    {
+        return $class === null || ! Reflector::matchesType($class, RootModel::class);
     }
 }

@@ -13,7 +13,7 @@ readonly answer: string | null,
 readonly status: QuestionStatus,
 };
 export type QuestionShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

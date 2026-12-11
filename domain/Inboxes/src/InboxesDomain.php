@@ -129,7 +129,11 @@ final readonly class InboxesDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('inboxes.index', 'Inboxes', Icon::Speech),
+            new NavigationItem(
+                'inboxes.index',
+                'Inboxes',
+                Icon::Speech,
+            ),
         );
     }
 }

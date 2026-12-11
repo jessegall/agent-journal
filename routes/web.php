@@ -11,9 +11,9 @@ use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Middleware\SendToSetupWithoutUser;
 use App\Http\Pages\Login\LoginPage;
-use App\Http\Pages\NotFoundPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Setups\AccountsSetupPage;
+use App\Http\Responses\NotFoundResponder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -27,4 +27,4 @@ Route::page('/setup/accounts', AccountsSetupPage::class)->middleware('auth')->na
 Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth')->name('setup.accounts.store');
 Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
-Route::fallback(NotFoundPage::class)->middleware('auth');
+Route::fallback(NotFoundResponder::class)->middleware('auth');

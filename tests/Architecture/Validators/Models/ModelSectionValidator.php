@@ -208,16 +208,14 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
             }
 
             /**
-             * The faults of the models of app and the domains, read with every call of app, the domains and the tests, which
+             * The faults of the models of app and the domains, read with every call of app, the domains and the tests that are no fixtures, which
              * separate a builder only its model calls from one used outside.
              */
             private function projectFaults(): string
             {
-                $facts = self::validatorFindings(ModelSectionValidator::class, ['app', 'domain', 'tests']);
-                $faults = ModelSectionValidator::faultsOf($facts);
-                $kept = array_filter($faults, fn (string $fault) => ! str_starts_with($fault, 'tests/Deprecated/Fixtures/'));
+                $facts = self::validatorFindings(ModelSectionValidator::class, ['app', 'domain', 'tests/Architecture', 'tests/Drivers', 'tests/Http', 'tests/Install', 'tests/Mcp']);
 
-                return implode("\n", $kept);
+                return implode("\n", ModelSectionValidator::faultsOf($facts));
             }
         };
     }

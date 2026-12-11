@@ -18,6 +18,8 @@ use Domain\Tasks\TasksStore;
 #[Tests(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
 {
+    private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
+
     public function test_the_parts_given_change_and_the_rest_stays(): void
     {
         $task = $this->task();
@@ -25,7 +27,7 @@ final class UpdateTaskTest extends EngineTestCase
 
         $updated = $this->dispatch(new UpdateTaskCommand($this->actor()->getKey(), $task->id, new UpdateTaskData(status: TaskStatus::Started)));
 
-        $this->assertSame(['Fix the socket', TaskStatus::Started], [$updated->title, $updated->status]);
+        $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status === 'started');
     }
 
@@ -48,6 +50,6 @@ final class UpdateTaskTest extends EngineTestCase
 
     private function task(): TaskResource
     {
-        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
+        return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData(self::SAMPLE_FIX_THE_SOCKET, 'It drops.'));
     }
 }

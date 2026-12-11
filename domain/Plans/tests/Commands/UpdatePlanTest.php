@@ -23,6 +23,8 @@ use Domain\Tasks\TasksStore;
 #[Tests(UpdatePlanCommand::class)]
 final class UpdatePlanTest extends EngineTestCase
 {
+    private const string SAMPLE_SHIP_IT = 'Ship it';
+
     public function test_an_ended_plan_stays_ended(): void
     {
         $plan = $this->plan();
@@ -32,14 +34,14 @@ final class UpdatePlanTest extends EngineTestCase
         $done = $this->dispatch(new UpdatePlanCommand($actor, $plan->id, new UpdatePlanData(status: PlanStatus::Completed)));
         $restart = new UpdatePlanCommand($actor, $plan->id, new UpdatePlanData(status: PlanStatus::Started));
 
-        $this->assertSame(['Ship it', PlanStatus::Completed], [$done->title, $done->status]);
+        $this->assertSame([self::SAMPLE_SHIP_IT, PlanStatus::Completed], [$done->title, $done->status]);
         $this->assertRaised(PlanUpdated::class);
         $this->assertThrows(fn () => $this->dispatch($restart), PlanRefused::class);
     }
 
     private function plan(): PlanResource
     {
-        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData('Ship it', 'Release 6.'));
+        return $this->domain(PlansStore::class)->create($this->actor(), new CreatePlanData(self::SAMPLE_SHIP_IT, 'Release 6.'));
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource

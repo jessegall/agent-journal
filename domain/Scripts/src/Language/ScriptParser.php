@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\States\Enums\HookMoment;
 use Domain\Scripts\Language\Nodes\DispatchStatement;
 use Domain\Scripts\Language\Nodes\Handler;
@@ -73,7 +74,7 @@ final class ScriptParser
     {
         $line = $this->current();
 
-        if ($line->keyword !== 'ON' || $line->operand === '') {
+        if ($this->isNotMomentLine($line)) {
             throw ScriptSyntaxError::at($line->number, 'A handler begins with ON and a trigger.');
         }
 
@@ -116,7 +117,7 @@ final class ScriptParser
         }
 
         foreach (HookMoment::cases() as $moment) {
-            if ($moment->name === $line->operand) {
+            if ($this->isMomentOf($moment, $line)) {
                 return [
                     $moment->name,
                     false,
@@ -174,7 +175,7 @@ final class ScriptParser
         $then = $this->body($depth);
         $otherwise = [];
 
-        if (! $this->isAtEnd() && $this->current()->keyword === 'ELSE') {
+        if ($this->isAtElse()) {
             $this->position++;
             $otherwise = $this->body($depth);
         }
@@ -187,6 +188,7 @@ final class ScriptParser
     /**
      * The quoted text of a YIELD line.
      */
+    #[DecodesAnyJson]
     private function textOf(ScriptLine $line): string
     {
         $isText = str_starts_with($line->operand, '"') && json_validate($line->operand);
@@ -197,7 +199,7 @@ final class ScriptParser
 
         $text = (string) json_decode($line->operand);
 
-        if (mb_strlen($text) > self::TEXT_LIMIT) {
+        if ($this->isTooLong($text)) {
             throw ScriptSyntaxError::at($line->number, 'A text holds 4096 characters at most.');
         }
 
@@ -209,7 +211,9 @@ final class ScriptParser
      */
     private function dispatchOf(ScriptLine $line): DispatchStatement
     {
-        if (preg_match(self::DISPATCH_FORM, $line->operand, $match) !== 1) {
+        $matched = preg_match(self::DISPATCH_FORM, $line->operand, $match);
+
+        if ($matched !== 1) {
             throw ScriptSyntaxError::at($line->number, 'DISPATCH takes a command and its values in parentheses.');
         }
 
@@ -230,7 +234,9 @@ final class ScriptParser
      */
     private function namedValueOf(string $argument, ScriptLine $line): array
     {
-        if (preg_match('~^\s*([A-Za-z_]\w*)\s*:\s*(.+?)\s*$~sD', $argument, $match) !== 1) {
+        $matched = preg_match('~^\s*([A-Za-z_]\w*)\s*:\s*(.+?)\s*$~sD', $argument, $match);
+
+        if ($matched !== 1) {
             throw ScriptSyntaxError::at($line->number, 'A value is written as name: value.');
         }
 
@@ -245,7 +251,7 @@ final class ScriptParser
      */
     private function keyOf(ScriptLine $line): string
     {
-        if (preg_match('~^[\w.:-]+$~D', $line->operand) !== 1) {
+        if ($this->isNotAKey($line)) {
             throw ScriptSyntaxError::at($line->number, 'RUN takes the key of a command.');
         }
 
@@ -257,7 +263,7 @@ final class ScriptParser
      */
     private function end(ScriptLine $opening): void
     {
-        if ($this->isAtEnd() || $this->current()->keyword !== 'END' || $this->current()->operand !== '') {
+        if ($this->isMissingEnd()) {
             throw ScriptSyntaxError::at($opening->number, "{$opening->keyword} has no END.");
         }
 
@@ -287,7 +293,7 @@ final class ScriptParser
      */
     private static function argumentsOf(string $text): array
     {
-        if (trim($text) === '') {
+        if (self::isBlank($text)) {
             return [];
         }
 
@@ -308,11 +314,77 @@ final class ScriptParser
         foreach (preg_split('/\R/', $source) ?: [] as $index => $text) {
             $trimmed = trim($text);
 
-            if ($trimmed !== '' && ! str_starts_with($trimmed, '#')) {
+            if (self::isContent($trimmed)) {
                 $lines[] = ScriptLine::of($index + 1, $trimmed);
             }
         }
 
         return $lines;
+    }
+
+    /**
+     * Whether the line does not begin a handler with a trigger.
+     */
+    private function isNotMomentLine(ScriptLine $line): bool
+    {
+        return $line->keyword !== 'ON' || $line->operand === '';
+    }
+
+    /**
+     * Whether the moment is the one the line names.
+     */
+    private function isMomentOf(HookMoment $moment, ScriptLine $line): bool
+    {
+        return $moment->name === $line->operand;
+    }
+
+    /**
+     * Whether the next line is an ELSE.
+     */
+    private function isAtElse(): bool
+    {
+        return ! $this->isAtEnd() && $this->current()->keyword === 'ELSE';
+    }
+
+    /**
+     * Whether the text is longer than a script text may be.
+     */
+    private function isTooLong(string $text): bool
+    {
+        return mb_strlen($text) > self::TEXT_LIMIT;
+    }
+
+    /**
+     * Whether the operand is not a command key.
+     */
+    private function isNotAKey(ScriptLine $line): bool
+    {
+        return preg_match('~^[\w.:-]+$~D', $line->operand) !== 1;
+    }
+
+    /**
+     * Whether the lines end or the next line is no plain END.
+     */
+    private function isMissingEnd(): bool
+    {
+        return $this->isAtEnd() || $this->current()->keyword !== 'END' || $this->current()->operand !== '';
+    }
+
+    /**
+     * Whether the text is empty once trimmed.
+     */
+    private static function isBlank(string $text): bool
+    {
+        return trim($text) === '';
+    }
+
+    /**
+     * Whether the line holds something besides a comment.
+     *
+     * @phpstan-assert-if-true !='' $trimmed
+     */
+    private static function isContent(string $trimmed): bool
+    {
+        return $trimmed !== '' && ! str_starts_with($trimmed, '#');
     }
 }

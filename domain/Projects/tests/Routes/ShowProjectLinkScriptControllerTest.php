@@ -19,6 +19,8 @@ use Illuminate\Support\Str;
 #[Tests(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 {
+    private const string SAMPLE_BEARER = 'Bearer ';
+
     public function test_a_waiting_code_gets_its_link_script(): void
     {
         $code = $this->waitingCode();
@@ -58,7 +60,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $report = File::json("{$home}/report.json");
-        $this->assertSame('Bearer '.str_repeat('a', 64), $report['authorization']);
+        $this->assertSame(self::SAMPLE_BEARER.str_repeat('a', 64), $report['authorization']);
         $this->assertSame(realpath($folder), $report['fields']['folder']);
         $this->assertSame('git@example.com:someone/project.git', $report['fields']['remote']);
         $this->assertSame("a-key-for-the-test\n", File::get("{$folder}/.journal/journal.test/key"));

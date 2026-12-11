@@ -38,7 +38,8 @@ final readonly class MarkHookCall
             return;
         }
 
-        $inboxId = substr($call->subject, strlen(self::INBOX_PREFIX));
+        $prefixLength = strlen(self::INBOX_PREFIX);
+        $inboxId = substr($call->subject, $prefixLength);
         $mark = new CreateChatMarkData($inboxId, $type, $call->toolName);
         $this->chats->createMark(new KeyedActor($call->actorId), $mark);
     }

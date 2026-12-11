@@ -12,12 +12,14 @@ use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 #[Tests(CreateTaskTool::class)]
 final class CreateTaskToolTest extends EngineTestCase
 {
+    private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
+
     public function test_a_task_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreateTaskTool::class, ['title' => 'Fix the socket', 'brief' => 'It drops.'])->assertHasNoErrors();
+        JournalServer::tool(CreateTaskTool::class, ['title' => self::SAMPLE_FIX_THE_SOCKET, 'brief' => 'It drops.'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('tasks', ['title' => 'Fix the socket', 'status' => 'open']);
+        $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_FIX_THE_SOCKET, 'status' => 'open']);
     }
 }

@@ -68,7 +68,11 @@ final readonly class CommentsStore
      */
     public function update(Actor $actor, string $commentId, UpdateCommentData $data): CommentResource
     {
-        return $this->commands->dispatch(new UpdateCommentCommand($actor->getKey(), $commentId, $data));
+        return $this->commands->dispatch(new UpdateCommentCommand(
+            $actor->getKey(),
+            $commentId,
+            $data,
+        ));
     }
 
     /**

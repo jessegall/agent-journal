@@ -8,6 +8,7 @@ use App\Engine\Settings\Data\SettingData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,7 +23,7 @@ final class SettingsPage extends PageObject
      * @var list<SettingData>
      */
     #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingData::class)]
-    public array $settings;
+    public ClosureLazy|array $settings;
 
     /**
      * The settings page under the app's pages.

@@ -23,7 +23,7 @@ final readonly class RecordReference
     {
         $parts = explode(self::SEPARATOR, $text, 2);
 
-        if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+        if (self::isNotTwoParts($parts)) {
             throw RecordReferenceMalformed::for($text);
         }
 
@@ -52,5 +52,15 @@ final readonly class RecordReference
     public function is(self $other): bool
     {
         return $this->type === $other->type && $this->id === $other->id;
+    }
+
+    /**
+     * Whether the text did not split into a type and an id.
+     *
+     * @param  array<array-key, mixed>  $parts
+     */
+    private static function isNotTwoParts(array $parts): bool
+    {
+        return count($parts) !== 2 || $parts[0] === '' || $parts[1] === '';
     }
 }

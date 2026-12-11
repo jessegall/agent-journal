@@ -88,7 +88,11 @@ final readonly class QuestionsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('questions.index', 'Questions', Icon::Records),
+            new NavigationItem(
+                'questions.index',
+                'Questions',
+                Icon::Records,
+            ),
         );
     }
 }

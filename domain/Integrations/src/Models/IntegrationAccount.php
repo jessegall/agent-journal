@@ -197,6 +197,30 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
         return $item->withLine($this->login->getOrElse('Waiting for its token'));
     }
 
+    // ----------[ Accessors ]----------
+
+    /**
+     * The curl line that runs the connect script of the account's code.
+     *
+     * @return Attribute<Option<string>, never>
+     */
+    protected function connectCommand(): Attribute
+    {
+        return Attribute::get($this->connectLine(...));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The repository imports made with this account.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function imports(): HasMany
+    {
+        return $this->hasMany(RepositoryImport::class, 'account_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -204,7 +228,7 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
      */
     public function assertAcceptsCode(string $code): void
     {
-        if (! $this->isWaitingOnCode() || ! $this->hasDigestOf($code)) {
+        if ($this->isNotAcceptingCode($code)) {
             throw IntegrationAccountRefused::codeRefused();
         }
     }
@@ -227,18 +251,6 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
         if (self::query()->ofActor($actor->getKey())->ofProvider($provider)->exists()) {
             throw IntegrationAccountRefused::alreadyExists($provider->label());
         }
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * The repository imports made with this account.
-     *
-     * @return HasMany<RepositoryImport, $this>
-     */
-    public function imports(): HasMany
-    {
-        return $this->hasMany(RepositoryImport::class, 'account_id');
     }
 
     // ----------[ Internals ]----------
@@ -280,16 +292,6 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
         }
 
         return false;
-    }
-
-    /**
-     * The curl line that runs the connect script of the account's code.
-     *
-     * @return Attribute<Option<string>, never>
-     */
-    protected function connectCommand(): Attribute
-    {
-        return Attribute::get($this->connectLine(...));
     }
 
     /**
@@ -376,5 +378,13 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
         $query->where('status', IntegrationAccountStatus::Waiting->value)
             ->where('code_digest', $digest)
             ->where('code_expires_at', '>', now());
+    }
+
+    /**
+     * Whether the account waits on no code or the code does not match.
+     */
+    private function isNotAcceptingCode(string $code): bool
+    {
+        return ! $this->isWaitingOnCode() || ! $this->hasDigestOf($code);
     }
 }

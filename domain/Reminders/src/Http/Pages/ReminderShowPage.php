@@ -11,6 +11,7 @@ use Domain\Reminders\Http\Layouts\RemindersPageLayout;
 use Domain\Reminders\Http\Requests\ReminderRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class ReminderShowPage extends RemindersPageLayout
     public ReminderRequest $request;
 
     #[RecordReader(ReminderRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

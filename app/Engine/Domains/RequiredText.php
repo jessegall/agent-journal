@@ -19,8 +19,18 @@ final readonly class RequiredText
      */
     public static function assertFits(string $text, int $maxLength, Closure $refusal): void
     {
-        if ($text === '' || mb_strlen($text) > $maxLength) {
+        if (self::isEmptyOrTooLong($text, $maxLength)) {
             throw $refusal($text);
         }
+    }
+
+    /**
+     * Whether the text is empty or longer than the most it may hold.
+     *
+     * @phpstan-assert-if-false !='' $text
+     */
+    private static function isEmptyOrTooLong(string $text, int $maxLength): bool
+    {
+        return $text === '' || mb_strlen($text) > $maxLength;
     }
 }

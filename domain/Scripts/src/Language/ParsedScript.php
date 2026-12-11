@@ -26,11 +26,19 @@ final readonly class ParsedScript
         $handlers = [];
 
         foreach ($this->handlers as $handler) {
-            if ($handler->trigger === $trigger) {
+            if ($this->isForTrigger($handler, $trigger)) {
                 $handlers[] = $handler;
             }
         }
 
         return $handlers;
+    }
+
+    /**
+     * Whether the handler answers the trigger.
+     */
+    private function isForTrigger(Handler $handler, string $trigger): bool
+    {
+        return $handler->trigger === $trigger;
     }
 }

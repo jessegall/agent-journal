@@ -16,14 +16,16 @@ use Domain\Comments\Resources\CommentResource;
 #[Tests(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase
 {
+    private const string SAMPLE_THIS_NEEDS_TWO = 'This needs two tests.';
+
     public function test_the_parts_given_change(): void
     {
         $comment = $this->comment();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateCommentCommand($this->actor()->getKey(), $comment->id, new UpdateCommentData(text: 'This needs two tests.')));
+        $updated = $this->dispatch(new UpdateCommentCommand($this->actor()->getKey(), $comment->id, new UpdateCommentData(text: self::SAMPLE_THIS_NEEDS_TWO)));
 
-        $this->assertSame('This needs two tests.', $updated->text);
+        $this->assertSame(self::SAMPLE_THIS_NEEDS_TWO, $updated->text);
         $this->assertRaised(CommentUpdated::class);
     }
 

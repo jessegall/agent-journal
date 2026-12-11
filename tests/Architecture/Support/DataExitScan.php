@@ -68,13 +68,13 @@ final readonly class DataExitScan extends ArchitectureValidator
      */
     private const array OUTPUT_CALLS = ['succeeded', 'json', 'structured', 'response'];
 
-    private const string CARRIER_FOLDER = '#/(Events|Jobs)/|/States/.*State\.php$#';
+    private const string CARRIER_FOLDER = '#/(Events|Jobs|Commands)/|/States/.*State\.php$#';
 
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'data-exits-30';
+        return 'data-exits-31';
     }
 
     public function collect(ParsedFile $file): array

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dtos;
 
 use App\Engine\Docker\Concerns\NamesItsDockerfile;
-use App\Engine\Docker\Contracts\DockerImage;
+use App\Engine\Docker\Contracts\DockerImage as DockerImageContract;
 use Spatie\LaravelData\Dto;
 
 /**
  * An image built from a Dockerfile on disk, whose folder is the build's context.
  */
-final class DockerfileImage extends Dto implements DockerImage
+final class DockerImage extends Dto implements DockerImageContract
 {
     use NamesItsDockerfile;
 

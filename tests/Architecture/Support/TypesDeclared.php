@@ -127,6 +127,10 @@ final readonly class TypesDeclared extends ArchitectureValidator
 
                 foreach ($types as $index => $first) {
                     foreach (array_slice($types, $index + 1) as $second) {
+                        if (self::areInSeparateDomains($first, $second)) {
+                            continue;
+                        }
+
                         $overlap = count(array_intersect_assoc($fields[$first], $fields[$second]));
 
                         if ($overlap >= self::SHARED_FIELD_MINIMUM
@@ -138,6 +142,19 @@ final readonly class TypesDeclared extends ArchitectureValidator
                 }
 
                 return $findings;
+            }
+
+            /**
+             * Whether the classes belong to two domains: a domain stands alone, so no class of one may hold what
+             * another domain also declares.
+             */
+            private static function areInSeparateDomains(string $first, string $second): bool
+            {
+                $firstDomain = explode('\\', $first)[1] ?? '';
+                $secondDomain = explode('\\', $second)[1] ?? '';
+                $isDomain = str_starts_with($first, 'Domain\\') && str_starts_with($second, 'Domain\\');
+
+                return $isDomain && $firstDomain !== $secondDomain;
             }
 
             /** @param Reflector<object> $type

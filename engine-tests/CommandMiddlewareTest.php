@@ -6,7 +6,7 @@ namespace EngineTests;
 
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Exceptions\ActorRefused;
-use App\Engine\Bus\Middleware\TargetResolverMiddleware;
+use App\Engine\Bus\Middleware\CommandMiddleware;
 use App\Engine\Testing\Attributes\EngineTest;
 use EngineTests\Fixtures\FindBookCommand;
 use EngineTests\Fixtures\NameReadersCommand;
@@ -15,8 +15,8 @@ use EngineTests\Fixtures\ShelveBookCommand;
 use EngineTests\Fixtures\StockShelfCommand;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-#[EngineTest(TargetResolverMiddleware::class)]
-final class TargetResolverMiddlewareTest extends TestDomainTestCase
+#[EngineTest(CommandMiddleware::class)]
+final class CommandMiddlewareTest extends TestDomainTestCase
 {
     public function test_a_root_target_is_loaded_and_a_child_found_through_it(): void
     {

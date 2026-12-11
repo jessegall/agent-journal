@@ -16,6 +16,8 @@ use Illuminate\Routing\Router;
 #[Tests(HookController::class)]
 final class HookControllerTest extends EngineTestCase
 {
+    private const string SAMPLE_ECHO_HELLO = 'echo hello';
+
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
     public function test_a_recorded_tool_call_is_handled_and_answered_neutrally(): void
@@ -41,8 +43,8 @@ final class HookControllerTest extends EngineTestCase
         }
 
         $this->assertDatabaseCount('processes', 2);
-        $this->assertDatabaseHas('processes', ['command' => 'echo hello', 'output' => 'hello', 'state' => 'finished']);
-        $this->assertDatabaseHas('processes', ['command' => 'echo hello', 'output' => 'hello
+        $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello', 'state' => 'finished']);
+        $this->assertDatabaseHas('processes', ['command' => self::SAMPLE_ECHO_HELLO, 'output' => 'hello
 ', 'state' => 'finished']);
     }
 

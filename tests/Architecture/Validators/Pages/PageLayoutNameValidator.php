@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
-use App\Deprecated\Http\Pages\PageObject;
+use App\Http\Pages\PageObject;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
@@ -27,7 +27,7 @@ final readonly class PageLayoutNameValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'page-layout-names:1';
+        return 'page-layout-names:2';
     }
 
     public function collect(ParsedFile $file): array

@@ -14,15 +14,17 @@ use Domain\Questions\Exceptions\QuestionRefused;
 #[Tests(CreateQuestionCommand::class)]
 final class CreateQuestionTest extends EngineTestCase
 {
+    private const string SAMPLE_WHICH_DATABASE = 'Which database?';
+
     public function test_a_question_gets_the_next_number(): void
     {
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateQuestionCommand($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.')));
-        $second = $this->dispatch(new CreateQuestionCommand($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.')));
+        $first = $this->dispatch(new CreateQuestionCommand($actor, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
+        $second = $this->dispatch(new CreateQuestionCommand($actor, new CreateQuestionData(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')));
 
-        $this->assertSame('Which database?', $first->title);
+        $this->assertSame(self::SAMPLE_WHICH_DATABASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(QuestionCreated::class, fn (QuestionCreated $event) => $event->number === $second->number);
     }

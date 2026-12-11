@@ -90,7 +90,11 @@ final readonly class RulesDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('rules.index', 'Rules', Icon::Rules),
+            new NavigationItem(
+                'rules.index',
+                'Rules',
+                Icon::Rules,
+            ),
         );
     }
 }

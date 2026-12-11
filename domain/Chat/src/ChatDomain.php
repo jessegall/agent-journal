@@ -87,7 +87,11 @@ final readonly class ChatDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('chats.index', 'Chats', Icon::Speech),
+            new NavigationItem(
+                'chats.index',
+                'Chats',
+                Icon::Speech,
+            ),
         );
     }
 }

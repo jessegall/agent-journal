@@ -24,4 +24,12 @@ final class ChatEntryData extends Data
         public readonly string $text,
         public readonly string $at,
     ) {}
+
+    /**
+     * The entry of a message.
+     */
+    public static function ofMessage(string $id, string $actorId, string $text, string $at): self
+    {
+        return new self($id, ChatEntryType::Message, $actorId, $text, $at);
+    }
 }

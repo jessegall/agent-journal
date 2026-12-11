@@ -33,16 +33,32 @@ final class ToolUseCountdown extends Behaviour
      */
     public function onToolRequested(HookCall $call): iterable
     {
-        if (! $this->owner->isCounting() || in_array($call->toolType, self::ALWAYS_ALLOWED, true)) {
+        if ($this->isAllowedWithoutCounting($call)) {
             return;
         }
 
-        if ($this->owner->countedToolUses() < $this->limit) {
+        if ($this->hasToolUsesLeft()) {
             $this->owner->countToolUse();
 
             return;
         }
 
         yield StateAnswer::deny($this->reason);
+    }
+
+    /**
+     * Whether the tool call may pass without being counted.
+     */
+    private function isAllowedWithoutCounting(HookCall $call): bool
+    {
+        return ! $this->owner->isCounting() || in_array($call->toolType, self::ALWAYS_ALLOWED, true);
+    }
+
+    /**
+     * Whether fewer tool uses were counted than the limit allows.
+     */
+    private function hasToolUsesLeft(): bool
+    {
+        return $this->owner->countedToolUses() < $this->limit;
     }
 }

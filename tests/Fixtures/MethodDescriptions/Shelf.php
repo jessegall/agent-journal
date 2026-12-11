@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\MethodDescriptions;
 
+use JsonSerializable;
+
 /**
  * A shelf whose methods are described, or not.
  */
-final class Shelf
+final class Shelf implements JsonSerializable
 {
     /**
      * @param  list<string>  $books
@@ -39,4 +41,9 @@ final class Shelf
     }
 
     public function test_a_shelf_has_books(): void {}
+
+    public function jsonSerialize(): array
+    {
+        return $this->books;
+    }
 }

@@ -85,7 +85,7 @@ final readonly class InboxesStore
      */
     public function messagesOf(Inbox $inbox): Collection
     {
-        return $inbox->messages()->newestFirst()->get();
+        return $inbox->newestMessages();
     }
 
     /**
@@ -97,7 +97,7 @@ final readonly class InboxesStore
     {
         $inbox = $this->findOrFail($inboxId);
 
-        return array_values($inbox->members()->pluck('actor_id')->all());
+        return $inbox->memberActorIds();
     }
 
     /**
@@ -107,7 +107,7 @@ final readonly class InboxesStore
     {
         $inbox = $this->findOrFail($inboxId);
 
-        return $inbox->messages()->whereKey($messageId)->firstOrFail();
+        return $inbox->messageOrFail($messageId);
     }
 
     // ----------[ Writes ]----------
@@ -121,7 +121,11 @@ final readonly class InboxesStore
     {
         $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
-        return $this->commands->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberIds));
+        return $this->commands->dispatch(new CreateInboxCommand(
+            $actor->getKey(),
+            $data,
+            $memberIds,
+        ));
     }
 
     /**
@@ -129,7 +133,11 @@ final readonly class InboxesStore
      */
     public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource
     {
-        return $this->commands->dispatch(new UpdateInboxCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new UpdateInboxCommand(
+            $actor->getKey(),
+            $inboxId,
+            $data,
+        ));
     }
 
     /**
@@ -145,7 +153,11 @@ final readonly class InboxesStore
      */
     public function addMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
-        return $this->commands->dispatch(new AddInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
+        return $this->commands->dispatch(new AddInboxMemberCommand(
+            $actor->getKey(),
+            $inboxId,
+            $member->getKey(),
+        ));
     }
 
     /**
@@ -153,7 +165,11 @@ final readonly class InboxesStore
      */
     public function removeMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
-        return $this->commands->dispatch(new RemoveInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
+        return $this->commands->dispatch(new RemoveInboxMemberCommand(
+            $actor->getKey(),
+            $inboxId,
+            $member->getKey(),
+        ));
     }
 
     /**
@@ -161,7 +177,11 @@ final readonly class InboxesStore
      */
     public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new CreateMessageCommand(
+            $actor->getKey(),
+            $inboxId,
+            $data,
+        ));
     }
 
     /**
@@ -169,7 +189,11 @@ final readonly class InboxesStore
      */
     public function readMessage(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
-        return $this->commands->dispatch(new ReadMessageCommand($actor->getKey(), $inboxId, $messageId));
+        return $this->commands->dispatch(new ReadMessageCommand(
+            $actor->getKey(),
+            $inboxId,
+            $messageId,
+        ));
     }
 
     /**
@@ -199,7 +223,11 @@ final readonly class InboxesStore
      */
     public function removeMessageReader(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
-        return $this->commands->dispatch(new RemoveMessageReaderCommand($actor->getKey(), $inboxId, $messageId));
+        return $this->commands->dispatch(new RemoveMessageReaderCommand(
+            $actor->getKey(),
+            $inboxId,
+            $messageId,
+        ));
     }
 
     /**
@@ -207,6 +235,10 @@ final readonly class InboxesStore
      */
     public function createUpload(Actor $actor, string $inboxId, CreateUploadData $data): UploadResource
     {
-        return $this->commands->dispatch(new CreateUploadCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new CreateUploadCommand(
+            $actor->getKey(),
+            $inboxId,
+            $data,
+        ));
     }
 }

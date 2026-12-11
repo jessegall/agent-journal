@@ -15,13 +15,15 @@ use Domain\Rules\RulesStore;
 #[Tests(UpdateRuleTool::class)]
 final class UpdateRuleToolTest extends EngineTestCase
 {
+    private const string SAMPLE_WRITE_SHORT_SENTENCES = 'Write short sentences.';
+
     public function test_the_rule_changes(): void
     {
         $rule = $this->rule();
 
-        JournalServer::tool(UpdateRuleTool::class, ['rule' => $rule->id, 'text' => 'Write short sentences.'])->assertHasNoErrors();
+        JournalServer::tool(UpdateRuleTool::class, ['rule' => $rule->id, 'text' => self::SAMPLE_WRITE_SHORT_SENTENCES])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('rules', ['id' => $rule->id, 'text' => 'Write short sentences.']);
+        $this->assertDatabaseHas('rules', ['id' => $rule->id, 'text' => self::SAMPLE_WRITE_SHORT_SENTENCES]);
     }
 
     private function rule(): RuleResource

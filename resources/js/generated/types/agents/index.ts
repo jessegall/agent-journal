@@ -8,7 +8,7 @@ readonly driver: string,
 readonly model: string,
 };
 export type AgentShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

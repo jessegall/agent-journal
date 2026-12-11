@@ -127,7 +127,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'outside-queries:1';
+        return 'outside-queries:2';
     }
 
     public function collect(ParsedFile $file): array
@@ -160,6 +160,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
 
             $model = $class->namespacedName->toString();
             $facts[] = ['modelTraits', $model, self::traitsOf($class)];
+            $facts[] = ['parent', $model, $class->extends?->toString() ?? ''];
 
             foreach ($class->getMethods() as $method) {
                 if (self::isScopeMethod($method)) {
@@ -229,6 +230,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
         $modelTraits = [];
         $relations = [];
         $traitTraits = [];
+        $parents = [];
 
         foreach ($factsByFile as $facts) {
             foreach ($facts as $fact) {
@@ -236,6 +238,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
                     'traitTraits' => $traitTraits[$fact[1]] = $fact[2],
                     'traitScope' => $traitScopes[$fact[1]][] = $fact[2],
                     'modelTraits' => $modelTraits[$fact[1]] = $fact[2],
+                    'parent' => $parents[$fact[1]] = $fact[2],
                     'scope' => $scopes[$fact[1]][] = $fact[2],
                     'relation' => $relations[$fact[1]] = true,
                     default => null,
@@ -252,7 +255,29 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
             }
         }
 
+        foreach (array_keys($modelTraits) as $model) {
+            $scopes[$model] = [...$scopes[$model], ...self::inheritedScopes($model, $parents, $scopes)];
+        }
+
         return [$scopes, $relations, $modelTraits];
+    }
+
+    /**
+     * The scopes the model's parents declare, up the chain of the models the facts hold.
+     *
+     * @param  array<string, string>  $parents
+     * @param  array<string, list<string>>  $scopes
+     * @return list<string>
+     */
+    private static function inheritedScopes(string $model, array $parents, array $scopes): array
+    {
+        $inherited = [];
+
+        for ($parent = $parents[$model] ?? ''; $parent !== '' && isset($scopes[$parent]); $parent = $parents[$parent] ?? '') {
+            array_push($inherited, ...$scopes[$parent]);
+        }
+
+        return $inherited;
     }
 
     /**
@@ -458,7 +483,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no query filters or orders outside its model', ['tests/Deprecated/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Deprecated/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];
+                return [new FixtureCase('no query filters or orders outside its model', ['tests/Deprecated/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['parent', 'Tests\Fixtures\OutsideQueries\Note', 'Illuminate\Database\Eloquent\Model'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Deprecated/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['parent', 'Tests\Fixtures\OutsideQueries\Note', 'Illuminate\Database\Eloquent\Model'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];
             }
 
             private const string HOW_TO_FIX = 'Filter and order each through a scope of its model: ';

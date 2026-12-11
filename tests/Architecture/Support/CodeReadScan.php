@@ -69,7 +69,7 @@ final readonly class CodeReadScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'code-reads-7';
+        return 'code-reads-8';
     }
 
     public function collect(ParsedFile $file): array

@@ -64,7 +64,9 @@ final readonly class Settings
      */
     public function all(): array
     {
-        return array_values(array_map($this->resourceOf(...), $this->declarations->all()));
+        $settings = array_map($this->resourceOf(...), $this->declarations->all());
+
+        return array_values($settings);
     }
 
     /**
@@ -75,13 +77,6 @@ final readonly class Settings
         $stored = SettingValue::query()->withKey($declaration->key)->first();
         $value = $stored === null ? $declaration->default : $stored->value;
 
-        return new SettingData(
-            $declaration->key,
-            $declaration->label,
-            $declaration->type,
-            $value,
-            $declaration->default,
-            $stored !== null,
-        );
+        return SettingData::ofDeclaration($declaration, $value, $stored !== null);
     }
 }

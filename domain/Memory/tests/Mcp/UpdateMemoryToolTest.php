@@ -15,13 +15,15 @@ use Domain\Memory\Resources\MemoryResource;
 #[Tests(UpdateMemoryTool::class)]
 final class UpdateMemoryToolTest extends EngineTestCase
 {
+    private const string SAMPLE_RUN_ONLY_THE = 'Run only the tests of the domain.';
+
     public function test_the_memory_changes(): void
     {
         $memory = $this->memory();
 
-        JournalServer::tool(UpdateMemoryTool::class, ['memory' => $memory->id, 'text' => 'Run only the tests of the domain.'])->assertHasNoErrors();
+        JournalServer::tool(UpdateMemoryTool::class, ['memory' => $memory->id, 'text' => self::SAMPLE_RUN_ONLY_THE])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['id' => $memory->id, 'text' => 'Run only the tests of the domain.']);
+        $this->assertDatabaseHas('memories', ['id' => $memory->id, 'text' => self::SAMPLE_RUN_ONLY_THE]);
     }
 
     private function memory(): MemoryResource

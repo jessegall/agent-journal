@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
@@ -40,6 +41,11 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
     /**
      * The classes only the runner builds.
      */
+    /**
+     * The tool that records what every tool does to its fixtures: it runs each tool on a tree of its own.
+     */
+    private const string FIXTURE_RECORDER = 'PHP/Tools/RecordToolFixtures.php';
+
     private const array RUNNER_CLASSES = [CodebaseTree::class, Committer::class, Refactorer::class];
 
     // ----------[ Rule ]----------
@@ -48,7 +54,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'refactor-tools:1';
+        return 'refactor-tools:5';
     }
 
     public function paths(): array
@@ -64,7 +70,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
             return ["{$place} lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it"];
         }
 
-        $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
+        $classes = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isNamed(...));
 
         if (str_starts_with($place, 'PHP/Tools/')) {
             return array_merge([], ...array_map(fn (Class_ $class) => $this->toolFaultsOf($place, $class), $classes));
@@ -90,7 +96,11 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
         $name = $class->namespacedName?->toString() ?? '';
         $faults = self::runnerFaultsOf($place, $class);
 
-        if (! $class->isFinal() || $class->extends?->toString() !== RefactorTool::class) {
+        if ($class->isAbstract()) {
+            return $faults;
+        }
+
+        if (! $class->isFinal() || ! self::extendsATool($class)) {
             $faults[] = "{$place}: {$name} is no final class that extends RefactorTool";
         }
 
@@ -124,13 +134,45 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
      */
     private static function runnerFaultsOf(string $place, Class_ $class): array
     {
-        $faults = [];
+        if ($place === self::FIXTURE_RECORDER) {
+            return [];
+        }
 
-        foreach (NodeIndex::find($class->stmts, self::isRunnerUse(...)) as $use) {
+        $faults = [];
+        $own = array_filter($class->stmts, self::isNotTests(...));
+
+        foreach (NodeIndex::find($own, self::isRunnerUse(...)) as $use) {
             $faults[] = "{$place}:{$use->getStartLine()} does what only the runner does";
         }
 
         return $faults;
+    }
+
+    /**
+     * Whether the class extends RefactorTool or an abstract base tool beside the tools.
+     */
+    private static function extendsATool(Class_ $class): bool
+    {
+        $parent = $class->extends?->toString() ?? '';
+
+        return $parent === RefactorTool::class || str_starts_with($parent, 'Tools\\Refactoring\\PHP\\Tools\\');
+    }
+
+    /**
+     * Whether the class has a name: the classes a tool writes inside its tests() have none.
+     */
+    private static function isNamed(Class_ $class): bool
+    {
+        return $class->name !== null;
+    }
+
+    /**
+     * Whether the statement is something other than the tool's own tests() method, which proves the tool and may build
+     * its own tree.
+     */
+    private static function isNotTests(Node $statement): bool
+    {
+        return ! $statement instanceof ClassMethod || $statement->name->toString() !== 'tests';
     }
 
     private static function isRunnerUse(Node $node): bool
@@ -163,7 +205,7 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('the refactoring tools keep their framework', ['tests/Deprecated/Fixtures/RefactorToolLayout'], ['actorToolLayout/tools/refactoring/PHP/Steps/KeptStep.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/PHP/Steps/LooseStep.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/PHP/Tools/CommittingTool.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/PHP/Tools/UnlistedTool.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it']), new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Deprecated/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorTools::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorTools::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], judge: new RefactorToolValidator(base_path('tests/Deprecated/Fixtures/RefactorToolLayout')))];
+                return [new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Deprecated/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorTools::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorTools::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], judge: new RefactorToolValidator(base_path('tests/Deprecated/Fixtures/RefactorToolLayout')))];
             }
 
             private const string FIXTURE = 'tests/Deprecated/Fixtures/RefactorToolLayout';

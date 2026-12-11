@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use Domain\Scripts\Language\Nodes\AllOf;
 use Domain\Scripts\Language\Nodes\AnyOf;
 use Domain\Scripts\Language\Nodes\Comparison;
@@ -67,7 +68,7 @@ final class ConditionParser
             $conditions[] = $this->allOf();
         }
 
-        if (count($conditions) === 1) {
+        if ($this->isSingle($conditions)) {
             return $conditions[0];
         }
 
@@ -86,7 +87,7 @@ final class ConditionParser
             $conditions[] = $this->unary();
         }
 
-        if (count($conditions) === 1) {
+        if ($this->isSingle($conditions)) {
             return $conditions[0];
         }
 
@@ -123,7 +124,7 @@ final class ConditionParser
         $left = $this->nextOperand();
         $operator = $this->current();
 
-        if ($operator !== '==' && $operator !== '!=') {
+        if ($this->isNotComparison($operator)) {
             return new Truthy($left);
         }
 
@@ -139,7 +140,7 @@ final class ConditionParser
     {
         $token = $this->current();
 
-        if ($token === '' || in_array($token, ['(', ')', '==', '!=', 'AND', 'OR', 'NOT'], true)) {
+        if ($this->isEndOfOperand($token)) {
             throw ScriptSyntaxError::at($this->line, 'Expected a value or a field.');
         }
 
@@ -151,13 +152,10 @@ final class ConditionParser
     /**
      * The operand a token writes: a field path or a literal.
      */
+    #[DecodesAnyJson]
     private function operandOf(string $token): Operand
     {
-        if (preg_match('~^[A-Za-z_]\w*(\.\w+)*$~D', $token) === 1 && ! in_array($token, [
-            'true',
-            'false',
-            'null',
-        ], true)) {
+        if ($this->isFieldPath($token)) {
             return Operand::field(explode('.', $token));
         }
 
@@ -173,7 +171,7 @@ final class ConditionParser
      */
     private function expect(string $token): void
     {
-        if ($this->current() !== $token) {
+        if ($this->isNotCurrent($token)) {
             throw ScriptSyntaxError::at($this->line, "Expected {$token}.");
         }
 
@@ -200,7 +198,9 @@ final class ConditionParser
         $length = strlen($text);
 
         while ($offset < $length && trim(substr($text, $offset)) !== '') {
-            if (preg_match(self::TOKENS, $text, $match, 0, $offset) !== 1) {
+            $matched = preg_match(self::TOKENS, $text, $match, 0, $offset);
+
+            if ($matched !== 1) {
                 throw ScriptSyntaxError::at($this->line, 'The condition cannot be read.');
             }
 
@@ -208,10 +208,70 @@ final class ConditionParser
             $offset += strlen($match[0]);
         }
 
-        if ($tokens === [] || count($tokens) > self::TOKEN_LIMIT) {
+        if ($this->isEmptyOrOverLimit($tokens)) {
             throw ScriptSyntaxError::at($this->line, 'A condition holds one to 200 parts.');
         }
 
         return [...$tokens, ''];
+    }
+
+    /**
+     * Whether the list holds exactly one condition.
+     *
+     * @param  array<array-key, mixed>  $conditions
+     */
+    private function isSingle(array $conditions): bool
+    {
+        return count($conditions) === 1;
+    }
+
+    /**
+     * Whether the operator is neither equal nor different.
+     */
+    private function isNotComparison(string $operator): bool
+    {
+        return $operator !== '==' && $operator !== '!=';
+    }
+
+    /**
+     * Whether the token is empty or an operator or a bracket.
+     *
+     * @phpstan-assert-if-false !='' $token
+     */
+    private function isEndOfOperand(string $token): bool
+    {
+        return $token === '' || in_array($token, ['(', ')', '==', '!=', 'AND', 'OR', 'NOT'], true);
+    }
+
+    /**
+     * Whether the token is a dotted field path and no keyword.
+     */
+    private function isFieldPath(string $token): bool
+    {
+        return preg_match('~^[A-Za-z_]\w*(\.\w+)*$~D', $token) === 1 && ! in_array($token, [
+            'true',
+            'false',
+            'null',
+        ], true);
+    }
+
+    /**
+     * Whether the current token is not the expected one.
+     */
+    private function isNotCurrent(string $token): bool
+    {
+        return $this->current() !== $token;
+    }
+
+    /**
+     * Whether the tokens are none or more than the limit.
+     *
+     * @param  array<array-key, mixed>  $tokens
+     *
+     * @phpstan-assert-if-false !=array{} $tokens
+     */
+    private function isEmptyOrOverLimit(array $tokens): bool
+    {
+        return $tokens === [] || count($tokens) > self::TOKEN_LIMIT;
     }
 }

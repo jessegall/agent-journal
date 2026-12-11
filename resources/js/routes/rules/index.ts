@@ -181,7 +181,7 @@ show.form = showForm
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ store.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Http\Responses;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The page shown for an address the journal has no page for, or for a record that does not exist, with a way home.
  */
-final readonly class NotFoundPage
+final readonly class NotFoundResponder
 {
     private const string COMPONENT = 'errors/NotFound';
 

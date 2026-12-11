@@ -18,6 +18,8 @@ use PharData;
 #[Tests(ShowTerminalBundleController::class)]
 final class ShowTerminalBundleControllerTest extends EngineTestCase
 {
+    private const string SAMPLE_BEARER = 'Bearer ';
+
     use LinksFolders;
 
     public function test_the_archive_under_its_digest_holds_the_launcher_and_the_hook_relay(): void
@@ -68,7 +70,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertFileExists("{$server}/bundles/{$digest}/launcher.sh");
         $report = File::json("{$home}/report.json");
-        $this->assertSame('Bearer '.str_repeat('b', 64), $report['authorization']);
+        $this->assertSame(self::SAMPLE_BEARER.str_repeat('b', 64), $report['authorization']);
         $this->assertSame(['claude', 'sonnet', 'medium'], [$report['fields']['command'], $report['fields']['model'], $report['fields']['effort']]);
         $ran = explode("\n", trim(File::get("{$home}/claude-ran")));
         $this->assertContains('sonnet', $ran);

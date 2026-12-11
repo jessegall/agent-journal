@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DriverChecks;
 
-use App\Deprecated\Drivers\Claude\ClaudeDriver;
-use App\Deprecated\Drivers\Contracts\AgentDriver;
+use App\Drivers\Claude\Hooks as ClaudeHooks;
+use App\Engine\Drivers\Contracts\ProviderHooks;
 
 /**
- * Code that asks which driver it runs on, by its label, its key and its class, beside code that only matches two
+ * Code that asks which driver it runs on, by its key, its provider word and its class, beside code that only matches two
  * records of the same driver, which is allowed.
  */
 final class Greeting
 {
-    public function forLabel(string $label): string
+    public function forDriverKey(string $key): string
     {
-        return $label === 'Claude Code' ? 'hello' : 'hi';
+        return $key === 'claude.stream-json' ? 'hello' : 'hi';
     }
 
     public function forKey(string $key): string
@@ -26,13 +26,13 @@ final class Greeting
         };
     }
 
-    public function forDriver(AgentDriver $driver): string
+    public function forDriver(ProviderHooks $hooks): string
     {
-        return $driver instanceof ClaudeDriver ? 'hello' : 'hi';
+        return $hooks instanceof ClaudeHooks ? 'hello' : 'hi';
     }
 
-    public function isSameDriver(AgentDriver $driver, string $accountDriver): bool
+    public function isSameDriver(string $accountDriver, string $otherDriver): bool
     {
-        return $accountDriver === $driver->key()->key;
+        return $accountDriver === $otherDriver;
     }
 }

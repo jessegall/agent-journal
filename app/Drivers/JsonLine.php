@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Records\Attributes\DecodesAnyJson;
+
 /**
  * One JSON line a program wrote, read by the path to a value inside it.
  */
@@ -17,6 +19,7 @@ final readonly class JsonLine
     /**
      * Makes a line from JSON text.
      */
+    #[DecodesAnyJson]
     public static function fromText(string $text): self
     {
         $value = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
@@ -69,7 +72,8 @@ final readonly class JsonLine
             return [];
         }
 
-        $entries = array_values(array_filter($value, is_array(...)));
+        $arrays = array_filter($value, is_array(...));
+        $entries = array_values($arrays);
 
         return array_map(static fn (array $entry): self => new self($entry), $entries);
     }
@@ -84,7 +88,9 @@ final readonly class JsonLine
         $value = $this->value;
 
         foreach ($path as $key) {
-            if (! is_array($value) || ! array_key_exists($key, $value)) {
+            $isMissing = ! is_array($value) || ! array_key_exists($key, $value);
+
+            if ($isMissing) {
                 return null;
             }
 

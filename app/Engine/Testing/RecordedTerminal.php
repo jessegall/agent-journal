@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -75,12 +76,13 @@ final class RecordedTerminal implements TerminalConnection
      * @param  list<array{direction: string, line: string}>  $entries
      * @return list<string>
      */
+    #[DecodesAnyJson]
     private static function bytesOf(array $entries, string $direction): array
     {
         $bytes = [];
 
         foreach ($entries as $entry) {
-            if ($entry['direction'] === $direction) {
+            if (self::isInDirection($entry, $direction)) {
                 $bytes[] = json_decode($entry['line'], flags: JSON_THROW_ON_ERROR);
             }
         }
@@ -94,6 +96,7 @@ final class RecordedTerminal implements TerminalConnection
      * @param  list<array{direction: string, line: string}>  $entries
      * @return list<array{bytes: string, hooks: list<string>}>
      */
+    #[DecodesAnyJson]
     private static function screensOf(array $entries): array
     {
         $screens = [];
@@ -103,11 +106,34 @@ final class RecordedTerminal implements TerminalConnection
                 $screens[] = ['bytes' => json_decode($entry['line'], flags: JSON_THROW_ON_ERROR), 'hooks' => []];
             }
 
-            if ($entry['direction'] === 'hook' && $screens !== []) {
+            if (self::isHookAfterScreens($entry, $screens)) {
                 $screens[array_key_last($screens)]['hooks'][] = $entry['line'];
             }
         }
 
         return $screens;
+    }
+
+    /**
+     * Whether the entry went in the direction.
+     *
+     * @param  array<array-key, mixed>  $entry
+     */
+    private static function isInDirection(array $entry, string $direction): bool
+    {
+        return $entry['direction'] === $direction;
+    }
+
+    /**
+     * Whether the entry is a hook that follows at least one screen.
+     *
+     * @param  array<array-key, mixed>  $entry
+     * @param  array<array-key, mixed>  $screens
+     *
+     * @phpstan-assert-if-true !=array{} $screens
+     */
+    private static function isHookAfterScreens(array $entry, array $screens): bool
+    {
+        return $entry['direction'] === 'hook' && $screens !== [];
     }
 }

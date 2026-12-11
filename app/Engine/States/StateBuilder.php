@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
-use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -15,7 +15,7 @@ final readonly class StateBuilder
 {
     private const string ACTOR_ID = 'actorId';
 
-    public function __construct(private Container $container) {}
+    public function __construct(private Container $container, private ReflectorFactory $reflectors) {}
 
     /**
      * Builds the state of this class from its saved values.
@@ -45,8 +45,10 @@ final readonly class StateBuilder
     {
         $values = [];
 
-        foreach (Reflector::of($state)->properties() as $property) {
-            if ($property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID) {
+        foreach ($this->reflectors->make($state)->properties() as $property) {
+            $isValue = $property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID;
+
+            if ($isValue) {
                 $values[$property->name()] = $property->readFrom($state);
             }
         }

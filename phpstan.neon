@@ -90,7 +90,7 @@ parameters:
         - tests/Fixtures/ThinControllers/*
         - tests/Fixtures/RegisteredTypesChecked/*
         # The model Resource fixture holds a model without asResource() on purpose; ModelResourcesTest reads its syntax.
-        - tests/Fixtures/ModelResources/Models/Bulb.php
+        - tests/Fixtures/ModelResources/Models/Bulb.php (?)
         - tests/Fixtures/DataExits/*
         - tests/Fixtures/DeadCode/*
         - tests/Fixtures/CoreCodeOfOneDomain/*

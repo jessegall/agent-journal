@@ -7,7 +7,7 @@ readonly text: string,
 readonly record: string,
 };
 export type CommentShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

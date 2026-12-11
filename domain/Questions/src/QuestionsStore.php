@@ -68,7 +68,11 @@ final readonly class QuestionsStore
      */
     public function update(Actor $actor, string $questionId, UpdateQuestionData $data): QuestionResource
     {
-        return $this->commands->dispatch(new UpdateQuestionCommand($actor->getKey(), $questionId, $data));
+        return $this->commands->dispatch(new UpdateQuestionCommand(
+            $actor->getKey(),
+            $questionId,
+            $data,
+        ));
     }
 
     /**

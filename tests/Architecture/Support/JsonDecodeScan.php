@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Shell\Attributes\DecodesAnyJson;
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -29,7 +29,7 @@ final readonly class JsonDecodeScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'json-decodes-3';
+        return 'json-decodes-4';
     }
 
     public function collect(ParsedFile $file): array
@@ -127,15 +127,17 @@ final readonly class JsonDecodeScan extends ArchitectureValidator
              * the page wrote it, a route's JSON answer kept in the request log, or a script's literal of any JSON type.
              */
             private const array ANY_JSON_METHODS = [
-                'App\Deprecated\Accounts\AccountLoginService::secretsIn',
-                'App\Deprecated\Settings\Storage\EncodedValue::jsonSerialize',
-                'App\Deprecated\Records\Support\Casts\SettingsDocumentCast::get',
-                'App\Deprecated\Processes\DeclarativeReader::lineOf',
-                'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
-                'Domain\\Profiles\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
-                'App\Deprecated\Skills\ConditionTree::fromJson',
-                'App\Deprecated\Http\Requests\Log\Dtos\RecordedRequest::responseBodyOf',
-                'Domain\\Scripts\\Support\\ConditionParser::literal',
+                'App\\Drivers\\JsonLine::fromText',
+                'App\\Engine\\Testing\\RecordedConnection::write',
+                'App\\Engine\\Testing\\RecordedConnection::assertMatchesRecording',
+                'App\\Engine\\Testing\\RecordedDocker::fromFiles',
+                'App\\Engine\\Testing\\RecordedHookLog::release',
+                'App\\Engine\\Testing\\RecordedProgram::fromFile',
+                'App\\Engine\\Testing\\RecordedTerminal::bytesOf',
+                'App\\Engine\\Testing\\RecordedTerminal::screensOf',
+                'Domain\\Scripts\\Language\\ConditionParser::operandOf',
+                'Domain\\Scripts\\Language\\EventObject::of',
+                'Domain\\Scripts\\Language\\ScriptParser::textOf',
             ];
 
             public function test_every_decoded_json_goes_straight_into_a_data_class(): void

@@ -15,13 +15,15 @@ use Domain\Comments\Resources\CommentResource;
 #[Tests(UpdateCommentTool::class)]
 final class UpdateCommentToolTest extends EngineTestCase
 {
+    private const string SAMPLE_THIS_NEEDS_TWO = 'This needs two tests.';
+
     public function test_the_comment_changes(): void
     {
         $comment = $this->comment();
 
-        JournalServer::tool(UpdateCommentTool::class, ['comment' => $comment->id, 'text' => 'This needs two tests.'])->assertHasNoErrors();
+        JournalServer::tool(UpdateCommentTool::class, ['comment' => $comment->id, 'text' => self::SAMPLE_THIS_NEEDS_TWO])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => 'This needs two tests.']);
+        $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => self::SAMPLE_THIS_NEEDS_TWO]);
     }
 
     private function comment(): CommentResource

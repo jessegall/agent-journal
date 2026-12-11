@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Http\Pages\PageObject;
-use App\Deprecated\Support\Resolver\Contracts\Resolver;
+use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\PageObject;
 use PhpParser\Node\Stmt\Class_;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Resource;
@@ -25,13 +25,13 @@ use Throwable;
 final readonly class PageClassRoleScan extends ArchitectureValidator
 {
     /** @var list<class-string> */
-    private const array PAGE_CLASSES = [PageObject::class, Resolver::class, Data::class, Resource::class, Throwable::class];
+    private const array PAGE_CLASSES = [PageObject::class, PageResolver::class, Data::class, Resource::class, Throwable::class];
 
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'page-class-role';
+        return 'page-class-role-3';
     }
 
     public function collect(ParsedFile $file): array

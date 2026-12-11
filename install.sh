@@ -89,7 +89,7 @@ can_show_menu() {
 
 # The menu draws on the terminal, through the library the branch shares with the local terminal.
 show_install_menu() {
-    local release=$1
+    local release=$1 JOURNAL_BUNDLE
     JOURNAL_BUNDLE=$release/resources/terminal
     export JOURNAL_BUNDLE
     mkdir -p "$JOURNAL_BUNDLE/menus"

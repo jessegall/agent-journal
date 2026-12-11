@@ -90,7 +90,11 @@ final readonly class ScriptsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('scripts.index', 'Scripts', Icon::Command),
+            new NavigationItem(
+                'scripts.index',
+                'Scripts',
+                Icon::Command,
+            ),
         );
     }
 }

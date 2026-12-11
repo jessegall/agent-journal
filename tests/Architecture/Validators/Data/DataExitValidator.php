@@ -38,7 +38,7 @@ final readonly class DataExitValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'data-exits:1';
+        return 'data-exits:2';
     }
 
     public function collect(ParsedFile $file): array

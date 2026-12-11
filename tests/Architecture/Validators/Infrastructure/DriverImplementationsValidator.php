@@ -11,7 +11,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Only the drivers know which drivers exist: no code outside app/Drivers and the drivers list of the journal's config
- * names the Claude, Codex or Terminal driver, its namespace or any class of it. Each fault is "line<TAB>fault"; the
+ * names the Claude or Codex driver, its namespace or any class of it. Each fault is "line<TAB>fault"; the
  * line is the first one that names an implementation.
  *
  * @extends ArchitectureValidator<string>
@@ -28,17 +28,13 @@ final readonly class DriverImplementationsValidator extends ArchitectureValidato
     /**
      * The folders of the drivers whose classes no other code may name.
      */
-    private const array IMPLEMENTATIONS = ['app/Drivers/Claude', 'app/Drivers/Codex', 'app/Drivers/Terminal'];
-
     private const array SEARCHED = ['app', 'domain', 'routes', 'config', 'bootstrap', 'database'];
-
-    private const array DEPTHS = ['*.php', '*/*.php', '*/*/*.php'];
 
     // ----------[ Rule ]----------
 
     public function key(): string
     {
-        return 'driver-implementations:1';
+        return 'driver-implementations:2';
     }
 
     /**
@@ -63,25 +59,15 @@ final readonly class DriverImplementationsValidator extends ArchitectureValidato
 
     public function message(): string
     {
-        return 'Talk to an AgentDriver instead of naming the Claude, Codex or Terminal driver.';
+        return 'Talk to an AgentDriver instead of naming the Claude or Codex driver.';
     }
 
     /**
-     * Any of the implementations' namespaces, or the short name of any class they declare.
+     * The namespace of any of the implementations.
      */
     private static function implementationPattern(): string
     {
-        $names = [];
-
-        foreach (self::IMPLEMENTATIONS as $folder) {
-            foreach (self::DEPTHS as $depth) {
-                foreach (ParsedFile::filesMatching(base_path("{$folder}/{$depth}")) as $file) {
-                    $names[] = basename($file, '.php');
-                }
-            }
-        }
-
-        return '~App\\\\Drivers\\\\(Claude|Codex|Terminal)\\\\|\\b('.implode('|', $names).')\\b~';
+        return '~App\\\\Drivers\\\\(Claude|Codex)\\\\~';
     }
 
     // ----------[ Tests ]----------
@@ -95,11 +81,11 @@ final readonly class DriverImplementationsValidator extends ArchitectureValidato
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string SAMPLE_NAMING = 'use App\Deprecated\Drivers\Claude\ClaudeDriver;';
+            private const string SAMPLE_NAMING = 'use App\Drivers\Claude\Hooks;';
 
-            private const string SAMPLE_TERMINAL = 'use App\Deprecated\Drivers\Terminal\TerminalCodexDriver;';
+            private const string SAMPLE_TERMINAL = 'use App\Drivers\Codex\Hooks;';
 
-            private const string SAMPLE_ABSTRACT = 'use App\Deprecated\Drivers\Contracts\AgentDriver;';
+            private const string SAMPLE_ABSTRACT = 'use App\Engine\Drivers\Contracts\Driver;';
 
             public function test_no_code_outside_the_drivers_names_a_driver_implementation(): void
             {

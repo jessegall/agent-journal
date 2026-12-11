@@ -58,7 +58,7 @@ final class Account extends RootModel
      */
     public function assertFor(AccountProvider $provider): void
     {
-        if ($this->provider !== $provider) {
+        if ($this->isOtherProvider($provider)) {
             throw AccountRefused::providerMismatch($this->id, $provider->value);
         }
     }
@@ -71,5 +71,15 @@ final class Account extends RootModel
         if (! $isLoginHeld) {
             throw AccountRefused::loginMissing($data->folderId, $data->provider->value);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether the account belongs to another provider.
+     */
+    private function isOtherProvider(AccountProvider $provider): bool
+    {
+        return $this->provider !== $provider;
     }
 }

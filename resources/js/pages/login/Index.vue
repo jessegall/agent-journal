@@ -14,7 +14,7 @@ import type { LoginPage } from "@generated/types/core";
  * it. A sign-in that did not match keeps the email, empties the password and puts the cursor in it; too many tries keep
  * Sign in off; a setup opened once an account exists says so above the fields.
  */
-const props = defineProps<LoginPage>();
+const props = defineProps<Required<LoginPage>>();
 
 const NOTE_FLASH_KEY = "signInNote";
 const TRIES_FIELD = "tries";

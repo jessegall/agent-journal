@@ -106,11 +106,20 @@ trait ArchitectureAssertions
         $findings = [];
 
         foreach ($files as $path) {
-            $code = $tree->codeOf($path);
-            $findings[$path] = $rule->collect(ParsedFile::fromCode($path, $code));
+            $findings[$path] = $rule->collect(self::fileAfterTool($path, $tree->codeOf($path)));
         }
 
         return $rule->validate($findings);
+    }
+
+    /**
+     * The file as the tool left it: the file itself when the tool changed nothing in it, else its changed code.
+     */
+    private static function fileAfterTool(string $path, string $code): ParsedFile
+    {
+        $file = ParsedFile::fromPath($path);
+
+        return $code === $file->code ? $file : ParsedFile::fromChangedCode($path, $code);
     }
 
     /**

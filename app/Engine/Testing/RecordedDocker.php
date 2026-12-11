@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
@@ -56,6 +57,7 @@ final class RecordedDocker
      *
      * @param  list<string>  $paths
      */
+    #[DecodesAnyJson]
     public static function fromFiles(array $paths): self
     {
         $docker = new self(self::makeHome());

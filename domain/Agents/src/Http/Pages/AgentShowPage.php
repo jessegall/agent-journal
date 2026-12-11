@@ -11,6 +11,7 @@ use Domain\Agents\Http\Layouts\AgentsPageLayout;
 use Domain\Agents\Http\Requests\AgentRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class AgentShowPage extends AgentsPageLayout
     public AgentRequest $request;
 
     #[RecordReader(AgentRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 const CreateRuleController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateRuleController.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 CreateRuleController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateRuleController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 CreateRuleController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateRuleController.post = (options?: RouteQueryOptions): RouteDefinition<'post
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 const CreateRuleControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateRuleControllerForm = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:28
+* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:35
 * @route '/rules'
 */
 CreateRuleControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

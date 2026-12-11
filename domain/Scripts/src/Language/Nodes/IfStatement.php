@@ -44,9 +44,12 @@ final readonly class IfStatement implements Statement
     {
         $inside = array_map(static fn (Statement $statement): array => $statement->operands(), $this->statements());
 
+        $insideOperands = array_merge(...$inside);
+        $conditionOperands = $this->condition->operands();
+
         return [
-            ...$this->condition->operands(),
-            ...array_merge(...$inside),
+            ...$conditionOperands,
+            ...$insideOperands,
         ];
     }
 

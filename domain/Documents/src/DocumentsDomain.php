@@ -88,7 +88,11 @@ final readonly class DocumentsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('documents.index', 'Documents', Icon::Documents),
+            new NavigationItem(
+                'documents.index',
+                'Documents',
+                Icon::Documents,
+            ),
         );
     }
 }

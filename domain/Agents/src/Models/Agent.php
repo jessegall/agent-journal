@@ -97,7 +97,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $name = trim($data->name);
         self::assertValidName($name);
 
-        if ($name === $this->name) {
+        if ($this->isUnchangedName($name)) {
             return;
         }
 
@@ -215,5 +215,13 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Whether the name is the one the agent has.
+     */
+    private function isUnchangedName(string $name): bool
+    {
+        return $name === $this->name;
     }
 }

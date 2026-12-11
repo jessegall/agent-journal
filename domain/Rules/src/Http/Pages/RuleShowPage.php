@@ -11,6 +11,7 @@ use Domain\Rules\Http\Layouts\RulesPageLayout;
 use Domain\Rules\Http\Requests\RuleRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class RuleShowPage extends RulesPageLayout
     public RuleRequest $request;
 
     #[RecordReader(RuleRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

@@ -95,7 +95,11 @@ final readonly class AgentsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('agents.index', 'Agents', Icon::Agents),
+            new NavigationItem(
+                'agents.index',
+                'Agents',
+                Icon::Agents,
+            ),
         );
     }
 }

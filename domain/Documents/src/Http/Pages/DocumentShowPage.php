@@ -11,6 +11,7 @@ use Domain\Documents\Http\Layouts\DocumentsPageLayout;
 use Domain\Documents\Http\Requests\DocumentRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class DocumentShowPage extends DocumentsPageLayout
     public DocumentRequest $request;
 
     #[RecordReader(DocumentRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

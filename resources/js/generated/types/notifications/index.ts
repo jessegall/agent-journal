@@ -23,7 +23,7 @@ readonly recipient: string,
 readonly status: NotificationStatus,
 };
 export type NotificationShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

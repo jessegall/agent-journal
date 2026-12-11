@@ -31,7 +31,7 @@ final readonly class StateTypes
     public function classOf(string $name): string
     {
         foreach ($this->all() as $class) {
-            if (self::nameOfClass($class) === $name) {
+            if ($this->hasName($class, $name)) {
                 return $class;
             }
         }
@@ -234,5 +234,13 @@ final readonly class StateTypes
     private static function namesEvent(DeclaredType $type): bool
     {
         return $type->namesClass() && Reflector::isTypeAssignableTo($type->className(), BusMessage::class);
+    }
+
+    /**
+     * Whether the state class has the name.
+     */
+    private function hasName(string $class, string $name): bool
+    {
+        return self::nameOfClass($class) === $name;
     }
 }

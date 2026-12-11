@@ -95,7 +95,11 @@ final readonly class TasksStore
      */
     public function update(Actor $actor, string $taskId, UpdateTaskData $data): TaskResource
     {
-        return $this->commands->dispatch(new UpdateTaskCommand($actor->getKey(), $taskId, $data));
+        return $this->commands->dispatch(new UpdateTaskCommand(
+            $actor->getKey(),
+            $taskId,
+            $data,
+        ));
     }
 
     /**
@@ -111,6 +115,10 @@ final readonly class TasksStore
      */
     public function createLog(Actor $actor, string $taskId, CreateTaskLogData $data): TaskLogResource
     {
-        return $this->commands->dispatch(new CreateTaskLogCommand($actor->getKey(), $taskId, $data));
+        return $this->commands->dispatch(new CreateTaskLogCommand(
+            $actor->getKey(),
+            $taskId,
+            $data,
+        ));
     }
 }

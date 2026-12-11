@@ -28,7 +28,9 @@ final readonly class ActAsDriverRun
         $token = (string) $request->bearerToken();
         $run = DriverRun::query()->withToken($token)->first();
 
-        if ($token === '' || $run === null) {
+        $isUnknown = $token === '' || $run === null;
+
+        if ($isUnknown) {
             return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 

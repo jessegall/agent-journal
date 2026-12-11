@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Docker\Contracts\DockerImage;
-use App\Engine\Docker\Dtos\DockerfileImage;
+use App\Engine\Docker\Contracts\DockerImage as DockerImageContract;
+use App\Engine\Docker\Dtos\DockerImage;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -23,14 +23,16 @@ final readonly class AgentImages
     /**
      * Gives the Docker image for a provider's agent program, built from the shared and the provider's own files.
      */
-    public function imageFor(string $provider): DockerImage
+    public function imageFor(string $provider): DockerImageContract
     {
         $base = __DIR__.'/resources';
         $own = __DIR__.'/'.ucfirst($provider).'/resources';
 
+        $baseFiles = $this->filesIn($base);
+        $ownFiles = $this->filesIn($own);
         $contents = [
-            ...$this->filesIn($base),
-            ...$this->filesIn($own),
+            ...$baseFiles,
+            ...$ownFiles,
         ];
 
         $contents['Dockerfile'] = $this->recipeOf($base, $own);
@@ -42,7 +44,7 @@ final readonly class AgentImages
             $this->files->put("{$folder}/{$name}", $text);
         }
 
-        return new DockerfileImage(self::IMAGE_PREFIX.$provider, "{$folder}/Dockerfile");
+        return new DockerImage(self::IMAGE_PREFIX.$provider, "{$folder}/Dockerfile");
     }
 
     /**

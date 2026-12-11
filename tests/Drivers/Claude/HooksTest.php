@@ -15,14 +15,18 @@ use PhpOption\Some;
 #[Tests(Hooks::class)]
 final class HooksTest extends EngineTestCase
 {
+    private const string SAMPLE_NO_SHELL_HERE = 'No shell here';
+
+    private const string SAMPLE_READ_THE_NOTE = 'Read the note';
+
     public function test_a_denied_tool_ends_with_two_and_its_reason(): void
     {
         $hooks = new Hooks();
         $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
 
-        $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Deny, Some::create('No shell here')));
+        $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
-        $this->assertSame(['stdout' => '', 'stderr' => 'No shell here', 'exitCode' => 2], $reply);
+        $this->assertSame(['stdout' => '', 'stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
     }
 
     public function test_context_lines_go_to_standard_output(): void
@@ -30,9 +34,9 @@ final class HooksTest extends EngineTestCase
         $hooks = new Hooks();
         $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit']);
 
-        $reply = $hooks->replyOf($call, HookAnswer::neutral('Read the note'));
+        $reply = $hooks->replyOf($call, HookAnswer::neutral(self::SAMPLE_READ_THE_NOTE));
 
-        $this->assertSame(['stdout' => 'Read the note', 'stderr' => '', 'exitCode' => 0], $reply);
+        $this->assertSame(['stdout' => self::SAMPLE_READ_THE_NOTE, 'stderr' => '', 'exitCode' => 0], $reply);
     }
 
     public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void

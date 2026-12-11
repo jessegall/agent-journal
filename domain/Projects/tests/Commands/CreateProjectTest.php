@@ -14,15 +14,17 @@ use Domain\Projects\Exceptions\ProjectRefused;
 #[Tests(CreateProjectCommand::class)]
 final class CreateProjectTest extends EngineTestCase
 {
+    private const string SAMPLE_AGENT_JOURNAL = 'Agent journal';
+
     public function test_a_project_gets_the_next_number(): void
     {
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal')));
-        $second = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal')));
+        $first = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
+        $second = $this->dispatch(new CreateProjectCommand($actor, new CreateProjectData(self::SAMPLE_AGENT_JOURNAL, '/Users/someone/projects/agent-journal')));
 
-        $this->assertSame('Agent journal', $first->name);
+        $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $first->name);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(ProjectCreated::class, fn (ProjectCreated $event) => $event->number === $second->number);
     }

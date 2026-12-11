@@ -14,15 +14,17 @@ use Domain\Notifications\Exceptions\NotificationRefused;
 #[Tests(CreateNotificationCommand::class)]
 final class CreateNotificationTest extends EngineTestCase
 {
+    private const string SAMPLE_TASK_12_IS = 'Task 12 is done';
+
     public function test_a_notification_gets_the_next_number(): void
     {
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
-        $second = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData('Task 12 is done', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $first = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $second = $this->dispatch(new CreateNotificationCommand($actor, new CreateNotificationData(self::SAMPLE_TASK_12_IS, 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA')));
 
-        $this->assertSame('Task 12 is done', $first->title);
+        $this->assertSame(self::SAMPLE_TASK_12_IS, $first->title);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(NotificationCreated::class, fn (NotificationCreated $event) => $event->number === $second->number);
     }

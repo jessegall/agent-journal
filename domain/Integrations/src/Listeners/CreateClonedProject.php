@@ -25,7 +25,7 @@ final readonly class CreateClonedProject
      */
     public function handle(RepositoryImportUpdated $event): void
     {
-        if ($event->status !== RepositoryImportStatus::Cloned || $event->projectId->isDefined()) {
+        if ($this->hasNoProjectToCreate($event)) {
             return;
         }
 
@@ -35,5 +35,13 @@ final readonly class CreateClonedProject
         $changes = new UpdateRepositoryImportData(RepositoryImportStatus::Cloned, $project->id);
 
         $this->integrations->updateImport($actor, $event->importId, $changes);
+    }
+
+    /**
+     * Whether the import is not cloned or already has its project.
+     */
+    private function hasNoProjectToCreate(RepositoryImportUpdated $event): bool
+    {
+        return $event->status !== RepositoryImportStatus::Cloned || $event->projectId->isDefined();
     }
 }

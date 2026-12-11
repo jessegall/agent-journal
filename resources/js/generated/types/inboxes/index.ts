@@ -20,7 +20,7 @@ readonly id: string,
 readonly label: string,
 };
 export type InboxShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 messages?: ScrolledLinesData,
 results?: ListResultsData,
 frame?: ListFrameData,

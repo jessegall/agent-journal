@@ -169,7 +169,7 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
             private const array ALLOWED = [
                 'app/Http/Controllers/RenderPageController.php render',
                 'app/Http/Controllers/Setup/SetupPageController.php render',
-                'app/Http/Pages/NotFoundPage.php render',
+                'app/Http/Responses/NotFoundResponder.php render',
             ];
 
             public function test_a_render_is_caught(): void

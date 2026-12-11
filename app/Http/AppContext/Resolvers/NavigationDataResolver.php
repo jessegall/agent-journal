@@ -85,7 +85,7 @@ final readonly class NavigationDataResolver implements PageResolver
         $items = [];
 
         foreach ($pages as $page) {
-            if (! $page instanceof NavigationItem || ! $this->router->has($page->routeName)) {
+            if ($this->isUnroutedPage($page)) {
                 continue;
             }
 
@@ -121,11 +121,33 @@ final readonly class NavigationDataResolver implements PageResolver
         foreach ($items as $item) {
             $childKeys = $this->currentKeysOf($item->children, $request);
 
-            if ($childKeys !== [] || $request->routeIs($item->key)) {
+            if ($this->isCurrent($childKeys, $request, $item)) {
                 $keys = [...$keys, $item->key, ...$childKeys];
             }
         }
 
         return $keys;
+    }
+
+    /**
+     * Whether the page is no navigation item or has no route.
+     *
+     * @phpstan-assert-if-false =NavigationItem $page
+     */
+    private function isUnroutedPage(mixed $page): bool
+    {
+        return ! $page instanceof NavigationItem || ! $this->router->has($page->routeName);
+    }
+
+    /**
+     * Whether the item or one of its children is the current page.
+     *
+     * @param  array<array-key, mixed>  $childKeys
+     *
+     * @phpstan-assert-if-false =array{} $childKeys
+     */
+    private function isCurrent(array $childKeys, Request $request, NavigationItemData $item): bool
+    {
+        return $childKeys !== [] || $request->routeIs($item->key);
     }
 }

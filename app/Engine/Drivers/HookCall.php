@@ -85,14 +85,14 @@ final readonly class HookCall
     {
         $reported = $this->payload[self::CONTEXT_PERCENT] ?? null;
 
-        if (is_int($reported) || is_float($reported)) {
+        if ($this->isNumber($reported)) {
             return Some::create((int) $reported);
         }
 
         $tokens = $this->payload[self::CONTEXT_TOKENS] ?? null;
         $window = $this->payload[self::CONTEXT_WINDOW] ?? null;
 
-        if (! is_int($tokens) || ! is_int($window) || $window <= 0) {
+        if ($this->isUnusableSize($tokens, $window)) {
             return None::create();
         }
 
@@ -107,5 +107,26 @@ final readonly class HookCall
     public function isAfterCompaction(): bool
     {
         return ($this->payload[self::SESSION_SOURCE] ?? null) === self::COMPACTION_SOURCE;
+    }
+
+    /**
+     * Whether the reported value is a whole or a decimal number.
+     *
+     * @phpstan-assert-if-false !=int $reported
+     */
+    private function isNumber(mixed $reported): bool
+    {
+        return is_int($reported) || is_float($reported);
+    }
+
+    /**
+     * Whether the token count or the window is no whole number, or the window is not above zero.
+     *
+     * @phpstan-assert-if-false =int $tokens
+     * @phpstan-assert-if-false =int $window
+     */
+    private function isUnusableSize(mixed $tokens, mixed $window): bool
+    {
+        return ! is_int($tokens) || ! is_int($window) || $window <= 0;
     }
 }

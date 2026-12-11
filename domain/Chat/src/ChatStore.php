@@ -10,7 +10,6 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\InboxesStore;
@@ -73,7 +72,7 @@ final readonly class ChatStore
     {
         $at = (string) $message->created_at?->toIso8601String();
 
-        return new ChatEntryData($message->id, ChatEntryType::Message, $message->actor_id, $message->body, $at);
+        return ChatEntryData::ofMessage($message->id, $message->actor_id, $message->body, $at);
     }
 
     /**

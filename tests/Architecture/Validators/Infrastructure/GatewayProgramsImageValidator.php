@@ -10,7 +10,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * The app, the development container and the share service each carry the pinned gateway programs, so the setup check
+ * The app and the development container each carry the pinned gateway programs, so the setup check
  * and the login of a gateway run wherever the journal runs; each program is copied from its own stage, ahead of the
  * code, so a code change leaves that layer cached. Each fault says which target lacks which program.
  *
@@ -18,7 +18,7 @@ use Tests\Deprecated\Support\ScanCache\ParsedFile;
  */
 final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
 {
-    private const array TARGETS = ['app', 'development', 'share'];
+    private const array TARGETS = ['app', 'development'];
 
     private const array PROGRAMS = ['/opt/sharing/bin/tunler', '/opt/sharing/bin/ngrok'];
 
@@ -30,7 +30,7 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'gateway-programs-image:1';
+        return 'gateway-programs-image:2';
     }
 
     /**
@@ -144,7 +144,7 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('programs copied into the share service alone or after the code are caught', ['tests/Deprecated/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing', 'share: /opt/sharing/bin/tunler is copied after the code'])];
+                return [new FixtureCase('programs copied after the code or missing are caught', ['tests/Deprecated/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing'])];
             }
         };
     }

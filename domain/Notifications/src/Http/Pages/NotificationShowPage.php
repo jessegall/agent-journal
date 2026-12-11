@@ -11,6 +11,7 @@ use Domain\Notifications\Http\Layouts\NotificationsPageLayout;
 use Domain\Notifications\Http\Requests\NotificationRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class NotificationShowPage extends NotificationsPageLayout
     public NotificationRequest $request;
 
     #[RecordReader(NotificationRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

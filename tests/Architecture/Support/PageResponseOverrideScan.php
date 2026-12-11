@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Deprecated\Http\Pages\PageObject;
+use App\Http\Pages\PageObject;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Deprecated\Support\ScanCache\FileScan;
@@ -21,7 +21,7 @@ final readonly class PageResponseOverrideScan implements FileScan
 {
     public function key(): string
     {
-        return 'page-response-override-1';
+        return 'page-response-override-2';
     }
 
     public function collect(ParsedFile $file): array

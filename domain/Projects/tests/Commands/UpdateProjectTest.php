@@ -16,14 +16,16 @@ use Domain\Projects\Resources\ProjectResource;
 #[Tests(UpdateProjectCommand::class)]
 final class UpdateProjectTest extends EngineTestCase
 {
+    private const string SAMPLE_AGENT_JOURNAL_6 = 'Agent journal 6';
+
     public function test_the_parts_given_change(): void
     {
         $project = $this->project();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateProjectCommand($this->actor()->getKey(), $project->id, new UpdateProjectData(name: 'Agent journal 6')));
+        $updated = $this->dispatch(new UpdateProjectCommand($this->actor()->getKey(), $project->id, new UpdateProjectData(name: self::SAMPLE_AGENT_JOURNAL_6)));
 
-        $this->assertSame('Agent journal 6', $updated->name);
+        $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
         $this->assertRaised(ProjectUpdated::class);
     }
 

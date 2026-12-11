@@ -88,7 +88,11 @@ final readonly class RemindersDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('reminders.index', 'Reminders', Icon::Reminder),
+            new NavigationItem(
+                'reminders.index',
+                'Reminders',
+                Icon::Reminder,
+            ),
         );
     }
 }

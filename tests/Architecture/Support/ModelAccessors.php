@@ -431,13 +431,23 @@ final class ModelAccessors
      */
     public static function rewritten(string $path, string $code, array $kept): string
     {
-        $count = count(ModelClasses::in(ParsedFile::fromCode($path, $code)));
+        $count = count(self::modelsIn($path, $code));
 
         for ($number = 0; $number < $count; $number++) {
-            $model = ModelClasses::in(ParsedFile::fromCode($path, $code))[$number];
+            $model = self::modelsIn($path, $code)[$number];
             $code = self::withAccessors($code, self::classNameOf($model), $model, $kept);
         }
 
         return $code;
+    }
+
+    /**
+     * The model classes the code declares, as the file at the path would hold them.
+     *
+     * @return list<Class_>
+     */
+    private static function modelsIn(string $path, string $code): array
+    {
+        return ModelClasses::in(ParsedFile::fromCode($path, $code));
     }
 }

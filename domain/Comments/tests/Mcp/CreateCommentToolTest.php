@@ -12,12 +12,14 @@ use Domain\Comments\Mcp\Tools\CreateCommentTool;
 #[Tests(CreateCommentTool::class)]
 final class CreateCommentToolTest extends EngineTestCase
 {
+    private const string SAMPLE_THIS_NEEDS_A = 'This needs a test.';
+
     public function test_a_comment_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreateCommentTool::class, ['text' => 'This needs a test.', 'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'])->assertHasNoErrors();
+        JournalServer::tool(CreateCommentTool::class, ['text' => self::SAMPLE_THIS_NEEDS_A, 'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('comments', ['text' => 'This needs a test.']);
+        $this->assertDatabaseHas('comments', ['text' => self::SAMPLE_THIS_NEEDS_A]);
     }
 }

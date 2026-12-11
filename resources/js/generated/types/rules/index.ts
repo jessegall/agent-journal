@@ -10,7 +10,7 @@ readonly text: string,
 readonly status: RuleStatus,
 };
 export type RuleShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Events\UploadCreated;
+use Domain\Inboxes\Events\UploadGiven;
 use Domain\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -79,6 +80,7 @@ final class Upload extends ChildModel
     {
         $this->message_id = $message->id;
         $this->save();
+        $this->raise(new UploadGiven($this->inbox_id, $this->id, $message->id));
     }
 
     // ----------[ Getters ]----------

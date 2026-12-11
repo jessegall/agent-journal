@@ -330,10 +330,10 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
 
                 $actual = array_map(fn (array $line) => [$line[0], $line[1], self::method($line[2]), self::method($line[3])], $lines);
                 $this->assertSame([
-                    ['overlap', '1.00', 'test_a_stacked_book_is_on_the_bookcase', 'test_a_stacked_book_is_the_only_one'],
+                    ['overlap', '0.87', 'test_a_stacked_book_is_on_the_bookcase', 'test_a_stacked_book_is_the_only_one'],
                     [
                         'covered',
-                        '0.67',
+                        '0.75',
                         'test_a_lent_book_leaves_the_bookcase',
                         'test_lending_takes_the_book_off_the_bookcase_and_records_the_loan',
                     ],

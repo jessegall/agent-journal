@@ -76,7 +76,11 @@ final readonly class NotificationsStore
      */
     public function update(Actor $actor, string $notificationId, UpdateNotificationData $data): NotificationResource
     {
-        return $this->commands->dispatch(new UpdateNotificationCommand($actor->getKey(), $notificationId, $data));
+        return $this->commands->dispatch(new UpdateNotificationCommand(
+            $actor->getKey(),
+            $notificationId,
+            $data,
+        ));
     }
 
     /**

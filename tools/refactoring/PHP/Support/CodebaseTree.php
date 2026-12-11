@@ -157,6 +157,7 @@ final class CodebaseTree
             }
 
             $file = $known ?? self::fromOriginal($path, $code, $original);
+            $file->whenTouched(fn () => $this->keepWhenTouched($file));
 
             // A step that stops early still keeps the file it changed last.
             try {

@@ -139,7 +139,7 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
-export type DockerfileImage = object;
+export type DockerImage = object;
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
 export type DriverRunHookCallResource = {
@@ -268,9 +268,9 @@ readonly password: string,
 readonly shouldRemember: boolean,
 };
 export type LoginPage = {
-form: LoginFormData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
+form?: LoginFormData,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
 emailLabel: string,
 passwordLabel: string,
 rememberLabel: string,

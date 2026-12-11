@@ -17,15 +17,17 @@ use Domain\Scripts\ScriptsStore;
 #[Tests(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
+    private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
+
     public function test_the_parts_given_change(): void
     {
         $script = $this->script();
         $this->recordEvents();
-        $data = new UpdateScriptData(name: 'Careful review');
+        $data = new UpdateScriptData(name: self::SAMPLE_CAREFUL_REVIEW);
 
         $updated = $this->dispatch(new UpdateScriptCommand($this->actor()->getKey(), $script->id, $data));
 
-        $this->assertSame('Careful review', $updated->name);
+        $this->assertSame(self::SAMPLE_CAREFUL_REVIEW, $updated->name);
         $this->assertSame($script->source, $updated->source);
         $this->assertRaised(ScriptUpdated::class);
     }

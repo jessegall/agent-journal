@@ -44,6 +44,7 @@ serve_up_page() {
 
 # What a stopped or broken journal does: no longer answer on its port.
 stop_up_page() {
+    local pid
     [ -f "$1/servers.pid" ] || return 0
     while read -r pid; do
         kill "$pid" 2>/dev/null || true

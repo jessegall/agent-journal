@@ -23,6 +23,11 @@ abstract readonly class JsonHooks implements ProviderHooks
     private const int DENIED_EXIT_CODE = 2;
 
     /**
+     * What each of this program's own tools does, by the name the program gives it; any other tool is another kind.
+     */
+    protected const array TOOL_TYPES = [];
+
+    /**
      * How every program names a tool of the journal's own MCP server.
      */
     private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
@@ -49,7 +54,7 @@ abstract readonly class JsonHooks implements ProviderHooks
             return ToolType::Journal;
         }
 
-        return $this->typeOf($toolName);
+        return static::TOOL_TYPES[$toolName] ?? ToolType::Other;
     }
 
     /**
@@ -71,11 +76,6 @@ abstract readonly class JsonHooks implements ProviderHooks
             'exitCode' => 0,
         ];
     }
-
-    /**
-     * What one of this program's own tools does, by the name the program gives it.
-     */
-    abstract protected function typeOf(string $toolName): ToolType;
 
     /**
      * What the shell tool printed, as this provider reports its tool response.

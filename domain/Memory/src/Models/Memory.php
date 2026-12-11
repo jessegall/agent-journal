@@ -169,7 +169,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
             $memory->save();
         }
 
-        new self()->raise(new MemoriesFaded($actorId, $memoryIds, $fadedIds));
+        self::announceFaded($actorId, $memoryIds, $fadedIds);
     }
 
     public function delete(): bool
@@ -222,7 +222,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     private static function assertValidWeight(int $weight): void
     {
-        if ($weight < self::WEIGHT_LOWEST || $weight > self::WEIGHT_HIGHEST) {
+        if (self::isOutOfRange($weight)) {
             throw MemoryRefused::invalidWeight($weight);
         }
     }
@@ -232,7 +232,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
      */
     private function assertOwnedBy(Actor $actor): void
     {
-        if ($this->actor_id !== $actor->getKey()) {
+        if ($this->isOtherActor($actor)) {
             throw MemoryRefused::notOwned($this->number);
         }
     }
@@ -246,6 +246,17 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Raises that the actor's memories lost a weight and some faded.
+     *
+     * @param  list<string>  $memoryIds
+     * @param  list<string>  $fadedIds
+     */
+    private static function announceFaded(string $actorId, array $memoryIds, array $fadedIds): void
+    {
+        new self()->raise(new MemoriesFaded($actorId, $memoryIds, $fadedIds));
+    }
 
     // ----------[ Scopes ]----------
 
@@ -302,5 +313,21 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     protected function withNumber(Builder $query, int $number): void
     {
         $query->where('number', $number);
+    }
+
+    /**
+     * Whether the weight lies outside the allowed range.
+     */
+    private static function isOutOfRange(int $weight): bool
+    {
+        return $weight < self::WEIGHT_LOWEST || $weight > self::WEIGHT_HIGHEST;
+    }
+
+    /**
+     * Whether the actor is not the one who wrote it.
+     */
+    private function isOtherActor(Actor $actor): bool
+    {
+        return $this->actor_id !== $actor->getKey();
     }
 }

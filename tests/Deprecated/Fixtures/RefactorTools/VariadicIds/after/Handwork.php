@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\VariadicIds;
 
+use App\Deprecated\Support\IdList;
 final class Handwork
 {
-    public function optional(?array $ids): int
+    public function optional(array|string ...$ids): int
     {
-        return count($ids ?? []);
+        $flatIds = IdList::flatten($ids);
+        return count($flatIds ?? []);
     }
 
     public function withDefault(array $ids = []): int

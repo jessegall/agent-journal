@@ -30,7 +30,7 @@ readonly brief: string,
 readonly status: PlanStatus,
 };
 export type PlanShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

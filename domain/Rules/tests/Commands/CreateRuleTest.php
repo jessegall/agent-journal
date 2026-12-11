@@ -14,15 +14,17 @@ use Domain\Rules\Exceptions\RuleRefused;
 #[Tests(CreateRuleCommand::class)]
 final class CreateRuleTest extends EngineTestCase
 {
+    private const string SAMPLE_WRITE_PLAIN_ENGLISH = 'Write plain English.';
+
     public function test_a_rule_gets_the_next_number(): void
     {
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateRuleCommand($actor, new CreateRuleData('Write plain English.')));
-        $second = $this->dispatch(new CreateRuleCommand($actor, new CreateRuleData('Write plain English.')));
+        $first = $this->dispatch(new CreateRuleCommand($actor, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
+        $second = $this->dispatch(new CreateRuleCommand($actor, new CreateRuleData(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
 
-        $this->assertSame('Write plain English.', $first->text);
+        $this->assertSame(self::SAMPLE_WRITE_PLAIN_ENGLISH, $first->text);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(RuleCreated::class, fn (RuleCreated $event) => $event->number === $second->number);
     }

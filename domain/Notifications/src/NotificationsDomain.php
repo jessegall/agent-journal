@@ -90,7 +90,11 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('notifications.index', 'Notifications', Icon::Records),
+            new NavigationItem(
+                'notifications.index',
+                'Notifications',
+                Icon::Records,
+            ),
         );
     }
 

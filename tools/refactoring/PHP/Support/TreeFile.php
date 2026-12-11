@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use Closure;
 use PhpParser\Lexer\Emulative;
 use PhpParser\Node;
 use PhpParser\Node\Name;
@@ -38,6 +39,8 @@ final class TreeFile
     private bool $isTextRewritten = false;
 
     private bool $isDeleted = false;
+
+    private Closure|null $onTouched = null;
 
     /**
      * @param  list<Stmt>  $original  the statements as parsed, empty for a file a step added
@@ -191,6 +194,7 @@ final class TreeFile
     {
         $this->isDeleted = true;
         $this->isChanged = false;
+        $this->announceTouched();
     }
 
     public function isDeleted(): bool
@@ -211,6 +215,7 @@ final class TreeFile
         $this->committedCode = $code;
         $this->isTextRewritten = true;
         $this->isChanged = true;
+        $this->announceTouched();
     }
 
     /**
@@ -223,6 +228,20 @@ final class TreeFile
         }
 
         $this->isChanged = true;
+        $this->announceTouched();
+    }
+
+    /**
+     * Asks the tree to keep this file, which a step may change after the walk that handed it out has ended.
+     */
+    public function whenTouched(Closure $keep): void
+    {
+        $this->onTouched = $keep;
+    }
+
+    private function announceTouched(): void
+    {
+        $this->onTouched?->__invoke();
     }
 
     /**

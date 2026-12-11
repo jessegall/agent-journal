@@ -8,6 +8,7 @@ use App\Deprecated\Bus\OutsideCommandAllowance;
 use App\Deprecated\Domains\Contracts\DomainAvailability;
 use App\Deprecated\Domains\DomainRegistry;
 use Illuminate\Database\Seeder;
+use PhpOption\Option;
 
 abstract class OutsideCommandsSeeder extends Seeder
 {
@@ -34,8 +35,16 @@ abstract class OutsideCommandsSeeder extends Seeder
     {
         $domain = $this->domains->ownerOfClass($seeder);
 
-        if ($domain->isDefined() && $this->availability->isEnabled($domain->get()->name)) {
+        if ($this->isAvailableDomain($domain)) {
             $this->call($seeder);
         }
+    }
+
+    /**
+     * Whether the seeder belongs to a domain that is switched on.
+     */
+    private function isAvailableDomain(Option $domain): bool
+    {
+        return $domain->isDefined() && $this->availability->isEnabled($domain->get()->name);
     }
 }

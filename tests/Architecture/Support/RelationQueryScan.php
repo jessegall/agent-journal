@@ -115,7 +115,7 @@ final readonly class RelationQueryScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no class queries a relation outside its model', ['tests/Deprecated/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Deprecated/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Deprecated/Fixtures/RelationQueries'], ['query:lines', 'relation:lines'])];
+                return [new FixtureCase('no class queries a relation outside its model', ['tests/Deprecated/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Deprecated/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Deprecated/Fixtures/RelationQueries'], ['relation:lines', 'query:lines'])];
             }
 
             private const string FIXTURES = 'tests/Deprecated/Fixtures/RelationQueries';

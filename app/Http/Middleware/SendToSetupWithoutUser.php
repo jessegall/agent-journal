@@ -28,10 +28,18 @@ final readonly class SendToSetupWithoutUser
     {
         $isSetup = $request->is(self::SETUP_PATH);
 
-        if ($isSetup || User::query()->exists()) {
+        if ($this->isSetupOrHasUser($isSetup)) {
             return $next($request);
         }
 
         return $this->redirect->to('/'.self::SETUP_PATH);
+    }
+
+    /**
+     * Whether the request is for the setup or a user exists.
+     */
+    private function isSetupOrHasUser(bool $isSetup): bool
+    {
+        return $isSetup || User::query()->exists();
     }
 }

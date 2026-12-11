@@ -12,7 +12,7 @@ readonly dueAt: string,
 readonly status: ReminderStatus,
 };
 export type ReminderShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

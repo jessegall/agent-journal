@@ -34,7 +34,8 @@ final readonly class SettingDeclarations
      */
     public function all(): array
     {
-        $declarations = array_merge([], ...array_map(self::settingsOf(...), $this->domains->domains()));
+        $perDomain = array_map(self::settingsOf(...), $this->domains->domains());
+        $declarations = array_merge([], ...$perDomain);
         $keys = array_map(static fn (SettingDeclaration $declaration): string => $declaration->key, $declarations);
 
         return array_combine($keys, $declarations);

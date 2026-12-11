@@ -2,7 +2,7 @@
 # Shared by the project's shell scripts: telling whether the files an image is built from changed.
 #   . scripts/lib/fingerprint.sh
 
-# Prints a fingerprint of a build context folder: its path and the checksum of every file, but the files the
+# Prints a fingerprint of a build context folder: its path and the digest of every file, but the files the
 # ignore file and the extra names leave out. A folder that is not there has the fingerprint "missing".
 # fingerprint_context <folder> <ignore file> <name>...
 fingerprint_context() {

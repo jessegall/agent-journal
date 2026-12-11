@@ -96,12 +96,7 @@ final class RepositoryImport extends RootModel
         $this->raise($this->updatedEvent());
     }
 
-    // ----------[ Getters ]----------
-
-    public function asResource(): RepositoryImportResource
-    {
-        return RepositoryImportResource::from($this);
-    }
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the import still waits to be cloned.
@@ -111,32 +106,11 @@ final class RepositoryImport extends RootModel
         return $this->status === RepositoryImportStatus::Waiting;
     }
 
-    // ----------[ Asserts ]----------
+    // ----------[ Getters ]----------
 
-    /**
-     * Refuses a repository that is not written owner/name.
-     */
-    private static function assertValidRepository(string $repository): void
+    public function asResource(): RepositoryImportResource
     {
-        if (preg_match(self::REPOSITORY_PATTERN, $repository) !== 1) {
-            throw RepositoryImportRefused::invalidRepository($repository);
-        }
-    }
-
-    /**
-     * Refuses a move other than from waiting to cloned or failed, or from cloned without a project to cloned with it.
-     */
-    private function assertMayMoveTo(UpdateRepositoryImportData $data): void
-    {
-        $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
-        $isGivenProject = $this->status === RepositoryImportStatus::Cloned
-            && $data->status === RepositoryImportStatus::Cloned
-            && $this->project_id->isEmpty()
-            && ! $data->projectId instanceof Optional;
-
-        if (! $isFromWaiting && ! $isGivenProject) {
-            throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);
-        }
+        return RepositoryImportResource::from($this);
     }
 
     // ----------[ Relations ]----------
@@ -149,6 +123,35 @@ final class RepositoryImport extends RootModel
     public function account(): BelongsTo
     {
         return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a repository that is not written owner/name.
+     */
+    private static function assertValidRepository(string $repository): void
+    {
+        if (self::isNotARepository($repository)) {
+            throw RepositoryImportRefused::invalidRepository($repository);
+        }
+    }
+
+    /**
+     * Refuses a move other than from waiting to cloned or failed, or from cloned without a project to cloned with it.
+     */
+    private function assertMayMoveTo(UpdateRepositoryImportData $data): void
+    {
+        $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
+
+        $isGivenProject = $this->status === RepositoryImportStatus::Cloned
+            && $data->status === RepositoryImportStatus::Cloned
+            && $this->project_id->isEmpty()
+            && ! $data->projectId instanceof Optional;
+
+        if ($this->isMoveNotAllowed($isFromWaiting, $isGivenProject)) {
+            throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);
+        }
     }
 
     // ----------[ Internals ]----------
@@ -190,5 +193,21 @@ final class RepositoryImport extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Whether the text is no repository address.
+     */
+    private static function isNotARepository(string $repository): bool
+    {
+        return preg_match(self::REPOSITORY_PATTERN, $repository) !== 1;
+    }
+
+    /**
+     * Whether the import moves neither from waiting nor to a given project.
+     */
+    private function isMoveNotAllowed(bool $isFromWaiting, bool $isGivenProject): bool
+    {
+        return ! $isFromWaiting && ! $isGivenProject;
     }
 }

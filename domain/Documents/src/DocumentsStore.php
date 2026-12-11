@@ -68,7 +68,11 @@ final readonly class DocumentsStore
      */
     public function update(Actor $actor, string $documentId, UpdateDocumentData $data): DocumentResource
     {
-        return $this->commands->dispatch(new UpdateDocumentCommand($actor->getKey(), $documentId, $data));
+        return $this->commands->dispatch(new UpdateDocumentCommand(
+            $actor->getKey(),
+            $documentId,
+            $data,
+        ));
     }
 
     /**

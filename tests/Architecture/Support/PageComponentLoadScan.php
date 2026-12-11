@@ -70,7 +70,7 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
      */
     public static function componentFileOf(string $pagePath, string $componentPath): string
     {
-        $ownerFolder = self::regexMatch('#^(.*/(?:domain|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1
+        $ownerFolder = self::regexMatch('#^(.*/(?:domain|tests/Deprecated/Fixtures|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1
             ? $match[1].'/resources/js'
             : base_path('resources/js');
 

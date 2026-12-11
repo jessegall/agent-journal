@@ -36,7 +36,7 @@ final readonly class Search
                 ...self::hitsOf($domain, $trimmed, $limit - count($hits)),
             ];
 
-            if (count($hits) >= $limit) {
+            if ($this->hasEnoughHits($hits, $limit)) {
                 break;
             }
         }
@@ -52,5 +52,15 @@ final readonly class Search
     private static function hitsOf(Domain $domain, string $words, int $limit): array
     {
         return $domain->searchProvider()->search($words, $limit);
+    }
+
+    /**
+     * Whether the hits reach the most the search gives back.
+     *
+     * @param  array<array-key, mixed>  $hits
+     */
+    private function hasEnoughHits(array $hits, int $limit): bool
+    {
+        return count($hits) >= $limit;
     }
 }

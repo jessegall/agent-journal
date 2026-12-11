@@ -18,6 +18,8 @@ use PhpOption\None;
 #[Tests(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
 {
+    private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
+
     public function test_a_saved_script_answers_an_agent_s_hook(): void
     {
         $user = $this->actor();
@@ -28,6 +30,6 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));
 
-        $this->assertSame('Read the diff.', $answer->context);
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $answer->context);
     }
 }

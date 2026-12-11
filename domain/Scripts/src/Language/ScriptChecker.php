@@ -57,8 +57,16 @@ final class ScriptChecker
      */
     private static function assertKnownObject(Operand $operand): void
     {
-        if ($operand->isField() && ! in_array($operand->path[0], self::OBJECTS, true)) {
+        if (self::isUnknownObject($operand)) {
             throw ScriptSyntaxError::at(0, "A script reads no {$operand->path[0]}.");
         }
+    }
+
+    /**
+     * Whether the operand names an object the script does not know.
+     */
+    private static function isUnknownObject(Operand $operand): bool
+    {
+        return $operand->isField() && ! in_array($operand->path[0], self::OBJECTS, true);
     }
 }

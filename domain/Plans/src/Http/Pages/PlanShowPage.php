@@ -11,6 +11,7 @@ use Domain\Plans\Http\Layouts\PlansPageLayout;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class PlanShowPage extends PlansPageLayout
     public PlanRequest $request;
 
     #[RecordReader(PlanRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

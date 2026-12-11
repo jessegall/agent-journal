@@ -35,7 +35,7 @@ final readonly class PagePollValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'page-polls:1';
+        return 'page-polls:2';
     }
 
     public function fileNames(): array
@@ -118,6 +118,10 @@ final readonly class PagePollValidator extends ArchitectureValidator
         $offsets = [...array_column($polls[0], 1), ...self::listenerOffsets($code, $script)];
 
         foreach ($timers[0] as $index => [$timer, $offset]) {
+            if (self::isDebounce($code, $timers[1][$index][0], $offset)) {
+                continue;
+            }
+
             $callback = self::argument(substr($code, $offset + strlen($timer)));
 
             $repeats = $timers[1][$index][0] === 'setInterval'
@@ -130,6 +134,19 @@ final readonly class PagePollValidator extends ArchitectureValidator
         }
 
         return $offsets;
+    }
+
+    /**
+     * Whether the timer is a debounce: a setTimeout kept in a variable that clearTimeout drops, so a new keystroke
+     * replaces the read waiting instead of repeating it.
+     */
+    private static function isDebounce(string $code, string $timer, int $offset): bool
+    {
+        if ($timer !== 'setTimeout' || self::regexMatch('/([\w$.]+)\s*=\s*$/', substr($code, 0, $offset), $kept) !== 1) {
+            return false;
+        }
+
+        return str_contains($code, 'clearTimeout('.$kept[1].')');
     }
 
     /**

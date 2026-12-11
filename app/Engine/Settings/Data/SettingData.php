@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Settings\Data;
 
 use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,4 +23,19 @@ final class SettingData extends Data
         public readonly string|int|bool $default,
         public readonly bool $isChanged,
     ) {}
+
+    /**
+     * The declared setting with the value it holds now.
+     */
+    public static function ofDeclaration(SettingDeclaration $declaration, string|int|bool $value, bool $isChanged): self
+    {
+        return new self(
+            $declaration->key,
+            $declaration->label,
+            $declaration->type,
+            $value,
+            $declaration->default,
+            $isChanged,
+        );
+    }
 }

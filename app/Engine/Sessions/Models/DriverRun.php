@@ -52,6 +52,7 @@ final class DriverRun extends RootModel
     {
         $this->touch();
         DriverRunHookCall::create($this, $this->nextHookCallNumber(), $call);
+
         $called = new HookCalled(
             $this->id,
             $this->actor_id,
@@ -60,6 +61,7 @@ final class DriverRun extends RootModel
             $call->toolName,
             $call->shell,
         );
+
         $this->raise($called);
     }
 
@@ -104,6 +106,16 @@ final class DriverRun extends RootModel
         return $this->hasMany(DriverRunHookCall::class, 'driver_run_id');
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * The number the run's next hook call takes.
+     */
+    private function nextHookCallNumber(): int
+    {
+        return (int) $this->hookCalls()->max('number') + 1;
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -125,15 +137,5 @@ final class DriverRun extends RootModel
     protected function withToken(Builder $query, string $token): void
     {
         $query->where('token_hash', self::hashOf($token));
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The number the run's next hook call takes.
-     */
-    private function nextHookCallNumber(): int
-    {
-        return (int) $this->hookCalls()->max('number') + 1;
     }
 }

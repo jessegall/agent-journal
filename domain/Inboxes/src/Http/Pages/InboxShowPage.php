@@ -17,6 +17,7 @@ use Inertia\ScrollProp;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,7 +32,7 @@ final class InboxShowPage extends InboxesPageLayout
     public InboxRequest $request;
 
     #[RecordReader(InboxRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 
     #[DataResolver(InboxMessagesDataResolver::class)]
     public ScrollProp|ScrolledLinesData $messages;

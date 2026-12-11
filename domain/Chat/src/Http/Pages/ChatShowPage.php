@@ -16,6 +16,7 @@ use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -47,5 +48,5 @@ final class ChatShowPage extends ChatsPageLayout
     /**
      * @var array{placeholder: string, send: string}
      */
-    public array $composer = self::COMPOSER;
+    public ClosureLazy|array $composer = self::COMPOSER;
 }

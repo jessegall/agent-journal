@@ -24,8 +24,16 @@ trait EndsOnce
      */
     public function assertMayMoveTo(self $next, Closure $refusal): void
     {
-        if ($this->isEnded() && $next !== $this) {
+        if ($this->isMoveAfterEnd($next)) {
             throw $refusal();
         }
+    }
+
+    /**
+     * Whether the record has ended and the move is to a different state.
+     */
+    private function isMoveAfterEnd(self $next): bool
+    {
+        return $this->isEnded() && $next !== $this;
     }
 }

@@ -179,17 +179,18 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
     private static function unnamedConditions(CodebaseTree $tree, string|array $mentioning): array
     {
         $found = [];
-        $isUnnamed = static fn (Stmt\If_|Stmt\ElseIf_ $statement): bool => ! NamedIfScan::isNamedQuestion($statement->cond);
 
-        foreach ([
-            Stmt\If_::class,
-            Stmt\ElseIf_::class,
-        ] as $class) {
-            foreach ($tree->nodesOf($class, $mentioning, $isUnnamed) as [$file, $statement]) {
-                $found[] = [
-                    $file,
-                    $statement->cond,
-                ];
+        foreach ($tree->files($mentioning) as $file) {
+            foreach ([
+                ...$file->nodesOf(Stmt\If_::class),
+                ...$file->nodesOf(Stmt\ElseIf_::class),
+            ] as $statement) {
+                if (! NamedIfScan::isNamedQuestion($statement->cond)) {
+                    $found[] = [
+                        $file,
+                        $statement->cond,
+                    ];
+                }
             }
         }
 

@@ -19,7 +19,7 @@ readonly name: string,
 readonly folder: string,
 };
 export type ProjectShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Deprecated\Http\Attributes\DataResolver;
 use App\Deprecated\Http\DelayedResolver;
 use App\Deprecated\Http\Pages\PageDataResolver;
-use App\Deprecated\Http\Pages\PageObject;
+use App\Http\Pages\PageObject;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
@@ -47,7 +47,7 @@ final readonly class LiveValueScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'live-values-7';
+        return 'live-values-8';
     }
 
     public function collect(ParsedFile $file): array

@@ -22,7 +22,7 @@ readonly connectCommand: string | null,
 export type IntegrationAccountStatus = 'waiting' | 'connected';
 export type IntegrationProvider = 'github';
 export type IntegrationShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

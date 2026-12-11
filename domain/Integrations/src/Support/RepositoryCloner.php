@@ -7,7 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerfileImage;
+use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
 use Illuminate\Support\Str;
 use SensitiveParameter;
@@ -35,7 +35,7 @@ final readonly class RepositoryCloner
      */
     public function clone(#[SensitiveParameter] string $token, string $repository, string $folder): bool
     {
-        $this->docker->buildImage(new DockerfileImage(self::IMAGE, base_path(self::DOCKERFILE)));
+        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
         $name = 'journal-git-clone-'.Str::lower((string) Str::ulid());
         $environment = ['GITHUB_TOKEN' => $token, 'REPOSITORY' => $repository];

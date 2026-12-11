@@ -18,14 +18,16 @@ use Domain\Rules\RulesStore;
 #[Tests(UpdateRuleCommand::class)]
 final class UpdateRuleTest extends EngineTestCase
 {
+    private const string SAMPLE_WRITE_SHORT_SENTENCES = 'Write short sentences.';
+
     public function test_the_parts_given_change(): void
     {
         $rule = $this->rule();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateRuleCommand($this->actor()->getKey(), $rule->id, new UpdateRuleData(text: 'Write short sentences.')));
+        $updated = $this->dispatch(new UpdateRuleCommand($this->actor()->getKey(), $rule->id, new UpdateRuleData(text: self::SAMPLE_WRITE_SHORT_SENTENCES)));
 
-        $this->assertSame('Write short sentences.', $updated->text);
+        $this->assertSame(self::SAMPLE_WRITE_SHORT_SENTENCES, $updated->text);
         $this->assertRaised(RuleUpdated::class);
     }
 

@@ -15,13 +15,15 @@ use Domain\Notifications\Resources\NotificationResource;
 #[Tests(UpdateNotificationTool::class)]
 final class UpdateNotificationToolTest extends EngineTestCase
 {
+    private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';
+
     public function test_the_notification_changes(): void
     {
         $notification = $this->notification();
 
-        JournalServer::tool(UpdateNotificationTool::class, ['notification' => $notification->id, 'title' => 'Task 12 is done and merged'])->assertHasNoErrors();
+        JournalServer::tool(UpdateNotificationTool::class, ['notification' => $notification->id, 'title' => self::SAMPLE_TASK_12_IS])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('notifications', ['id' => $notification->id, 'title' => 'Task 12 is done and merged']);
+        $this->assertDatabaseHas('notifications', ['id' => $notification->id, 'title' => self::SAMPLE_TASK_12_IS]);
     }
 
     private function notification(): NotificationResource

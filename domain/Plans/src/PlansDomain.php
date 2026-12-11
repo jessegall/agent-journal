@@ -107,7 +107,11 @@ final readonly class PlansDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('plans.index', 'Plans', Icon::Plan),
+            new NavigationItem(
+                'plans.index',
+                'Plans',
+                Icon::Plan,
+            ),
         );
     }
 }

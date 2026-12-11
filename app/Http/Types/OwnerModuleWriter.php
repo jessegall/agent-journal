@@ -45,8 +45,10 @@ final class OwnerModuleWriter extends ModuleWriter
         }
 
         ksort($owners);
-        $exports = array_map(self::exportLineOf(...), array_values($owners));
-        $allText = implode("\n", $exports)."\n";
+        $ownerList = array_values($owners);
+        $exports = array_map(self::exportLineOf(...), $ownerList);
+        $exportText = implode("\n", $exports);
+        $allText = $exportText."\n";
 
         return [
             ...parent::output($transformed, $transformedCollection),

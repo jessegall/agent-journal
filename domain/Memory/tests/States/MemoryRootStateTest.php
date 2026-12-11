@@ -25,6 +25,8 @@ use PhpOption\None;
 #[Tests(MemoryRootState::class)]
 final class MemoryRootStateTest extends EngineTestCase
 {
+    private const string SAMPLE_55_FULL = '55% full';
+
     public function test_a_session_start_shows_the_heaviest_memories_first_and_stops_at_the_limit(): void
     {
         $agent = $this->agent();
@@ -108,12 +110,15 @@ final class MemoryRootStateTest extends EngineTestCase
     public function test_a_session_start_after_a_compaction_fades_the_memories_and_leaves_out_those_that_go(): void
     {
         $agent = $this->agent();
-        $kept = $this->remember($agent, 'Keep the diff small.', 3);
+        $text = 'Keep the diff small.';
+        $kept = $this->remember($agent, $text, 3);
         $gone = $this->remember($agent, 'An old detail.', 0);
 
         $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context;
 
-        $this->assertSame("Memory {$kept->number} (weight 3): Keep the diff small.", $lines);
+        $expected = "Memory {$kept->number} (weight 3): ".$text;
+
+        $this->assertSame($expected, $lines);
         $store = $this->domain(MemoryStore::class);
         $this->assertSame(2, $store->findOrFail($kept->id)->weight);
         $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
@@ -131,7 +136,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 4])));
         $afterWeighing = $this->hook($agent, 'Stop')->decision;
 
-        $this->assertStringContainsString('55% full', $asked);
+        $this->assertStringContainsString(self::SAMPLE_55_FULL, $asked);
         $this->assertSame('', $askedAgain);
         $this->assertSame(HookDecision::Deny, $held);
         $this->assertNotSame(HookDecision::Deny, $passedOnce);

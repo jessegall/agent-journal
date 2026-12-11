@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 
@@ -42,6 +43,7 @@ final class RecordedConnection implements ProgramConnection
     /**
      * Checks a written line against the next recorded input.
      */
+    #[DecodesAnyJson]
     public function write(string $line): void
     {
         $expected = array_shift($this->inputs) ?? Assert::fail("The recording expects no more input, but got {$line}.");
@@ -80,6 +82,7 @@ final class RecordedConnection implements ProgramConnection
     /**
      * Asserts that a value matches the recorded JSON, each recorded fake value standing for whatever the run wrote.
      */
+    #[DecodesAnyJson]
     public static function assertMatchesRecording(string $recordedJson, mixed $actual, string $message): void
     {
         $recorded = json_decode($recordedJson, true, flags: JSON_THROW_ON_ERROR);
@@ -101,11 +104,11 @@ final class RecordedConnection implements ProgramConnection
      */
     public static function withFakesFilled(mixed $expected, mixed $written): mixed
     {
-        if (is_string($expected) && self::isFake($expected)) {
+        if (self::isFakeText($expected)) {
             return $written;
         }
 
-        if (! is_array($expected) || ! is_array($written)) {
+        if (self::isNotBothArrays($expected, $written)) {
             return $expected;
         }
 
@@ -127,5 +130,26 @@ final class RecordedConnection implements ProgramConnection
         $matching = array_filter($entries, static fn (array $entry): bool => $entry['direction'] === $direction);
 
         return array_values(array_column($matching, 'line'));
+    }
+
+    /**
+     * Whether the expected value is a text that stands for a fake value.
+     *
+     * @phpstan-assert-if-true =string $expected
+     */
+    private static function isFakeText(mixed $expected): bool
+    {
+        return is_string($expected) && self::isFake($expected);
+    }
+
+    /**
+     * Whether the expected and the written value are not both arrays.
+     *
+     * @phpstan-assert-if-false =array<array-key, mixed> $expected
+     * @phpstan-assert-if-false =array<array-key, mixed> $written
+     */
+    private static function isNotBothArrays(mixed $expected, mixed $written): bool
+    {
+        return ! is_array($expected) || ! is_array($written);
     }
 }

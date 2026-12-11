@@ -78,7 +78,11 @@ final readonly class ScriptsStore
      */
     public function update(Actor $actor, string $scriptId, UpdateScriptData $data): ScriptResource
     {
-        return $this->commands->dispatch(new UpdateScriptCommand($actor->getKey(), $scriptId, $data));
+        return $this->commands->dispatch(new UpdateScriptCommand(
+            $actor->getKey(),
+            $scriptId,
+            $data,
+        ));
     }
 
     /**

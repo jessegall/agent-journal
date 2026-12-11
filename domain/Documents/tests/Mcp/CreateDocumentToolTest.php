@@ -12,12 +12,14 @@ use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 #[Tests(CreateDocumentTool::class)]
 final class CreateDocumentToolTest extends EngineTestCase
 {
+    private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';
+
     public function test_a_document_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreateDocumentTool::class, ['title' => 'Domain blueprint', 'abstract' => 'How every domain is built.', 'body' => '# Domain blueprint'])->assertHasNoErrors();
+        JournalServer::tool(CreateDocumentTool::class, ['title' => self::SAMPLE_DOMAIN_BLUEPRINT, 'abstract' => 'How every domain is built.', 'body' => '# Domain blueprint'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('documents', ['title' => 'Domain blueprint']);
+        $this->assertDatabaseHas('documents', ['title' => self::SAMPLE_DOMAIN_BLUEPRINT]);
     }
 }

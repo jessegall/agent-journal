@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Pages\NotFoundPage;
+use App\Http\Responses\NotFoundResponder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -37,11 +37,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (NotFoundHttpException $notFound, Request $request) {
             $missing = $notFound->getPrevious();
 
-            if (! $missing instanceof ModelNotFoundException || $request->expectsJson()) {
+            $isOtherFailure = ! $missing instanceof ModelNotFoundException || $request->expectsJson();
+
+            if ($isOtherFailure) {
                 return null;
             }
 
-            return app(NotFoundPage::class)->forMissingRecord($request, $missing);
+            return app(NotFoundResponder::class)->forMissingRecord($request, $missing);
         });
     })
     ->create();

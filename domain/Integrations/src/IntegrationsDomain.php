@@ -102,7 +102,11 @@ final readonly class IntegrationsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('integrations.index', 'Integrations', Icon::Connections),
+            new NavigationItem(
+                'integrations.index',
+                'Integrations',
+                Icon::Connections,
+            ),
         );
     }
 }

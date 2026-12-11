@@ -54,7 +54,7 @@ final class ShelfCheckState extends ActorState
 
         yield new ContextLine("Tool use {$this->toolUses}");
 
-        if ($call->toolName === $this->forbiddenTool) {
+        if ($this->isForbiddenTool($call)) {
             yield StateAnswer::deny("No {$call->toolName}");
         }
     }
@@ -72,5 +72,13 @@ final class ShelfCheckState extends ActorState
         $this->isDone = true;
 
         return [];
+    }
+
+    /**
+     * Whether the call is of the forbidden tool.
+     */
+    private function isForbiddenTool(HookCall $call): bool
+    {
+        return $call->toolName === $this->forbiddenTool;
     }
 }

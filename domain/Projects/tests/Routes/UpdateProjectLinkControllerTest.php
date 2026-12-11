@@ -24,7 +24,8 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
 
         $key = $this->domain(ProjectsStore::class)->linkOf($project)->get()->key()->get();
         $copy = "/Users/someone/agent-journal/projects/project-{$project->number}";
-        $response->assertOk()->assertSeeText("key={$key}\ncopy={$copy}", false);
+        $expected = "key={$key}\ncopy={$copy}";
+        $response->assertOk()->assertSeeText($expected, false);
     }
 
     public function test_a_wrong_code_is_refused(): void

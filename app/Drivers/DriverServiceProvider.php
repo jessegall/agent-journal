@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Claude\Hooks as ClaudeHooks;
 use App\Drivers\Claude\HooksDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver as ClaudeTerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\ExecDriver;
+use App\Drivers\Codex\Hooks as CodexHooks;
 use App\Drivers\Codex\TerminalDriver as CodexTerminalDriver;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\ProviderHooksRegistry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,9 +34,18 @@ final class DriverServiceProvider extends ServiceProvider
         CodexTerminalDriver::KEY => CodexTerminalDriver::class,
     ];
 
+    /**
+     * Each provider's hooks, by the word its relay names it with.
+     */
+    private const array HOOKS = [
+        ClaudeHooks::PROVIDER => ClaudeHooks::class,
+        CodexHooks::PROVIDER => CodexHooks::class,
+    ];
+
     public function register(): void
     {
         $this->app->singleton(DriverRegistry::class, $this->registry(...));
+        $this->app->singleton(ProviderHooksRegistry::class, $this->hooksRegistry(...));
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);
     }
@@ -44,5 +56,13 @@ final class DriverServiceProvider extends ServiceProvider
     private function registry(Application $app): DriverRegistry
     {
         return new DriverRegistry($app, self::DRIVERS);
+    }
+
+    /**
+     * Makes the registry of the providers' hooks.
+     */
+    private function hooksRegistry(Application $app): ProviderHooksRegistry
+    {
+        return new ProviderHooksRegistry($app, self::HOOKS);
     }
 }

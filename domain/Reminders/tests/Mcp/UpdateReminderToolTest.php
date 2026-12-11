@@ -16,13 +16,15 @@ use Domain\Reminders\Resources\ReminderResource;
 #[Tests(UpdateReminderTool::class)]
 final class UpdateReminderToolTest extends EngineTestCase
 {
+    private const string SAMPLE_CHECK_THE_RELEASE = 'Check the release notes';
+
     public function test_the_reminder_changes(): void
     {
         $reminder = $this->reminder();
 
-        JournalServer::tool(UpdateReminderTool::class, ['reminder' => $reminder->id, 'title' => 'Check the release notes'])->assertHasNoErrors();
+        JournalServer::tool(UpdateReminderTool::class, ['reminder' => $reminder->id, 'title' => self::SAMPLE_CHECK_THE_RELEASE])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'title' => 'Check the release notes']);
+        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'title' => self::SAMPLE_CHECK_THE_RELEASE]);
     }
 
     private function reminder(): ReminderResource

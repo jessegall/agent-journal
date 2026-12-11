@@ -12,9 +12,6 @@ use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\ParserFactory;
 use Tests\Deprecated\Support\ScanCache\Exceptions\ParsedTwice;
 use Tests\Deprecated\Support\ScanCache\Exceptions\ParseFailed;
-use Tests\Deprecated\Support\ScanCache\FileFingerprint;
-use Tests\Deprecated\Support\ScanCache\FactCache;
-use Tests\Deprecated\Support\ScanCache\WalkTimings;
 
 /**
  * The one place a PHP file of this project is parsed: each file's tree is kept on Redis, in the store the scan facts
@@ -71,6 +68,19 @@ final class ParsedTreeCache
         $traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false]), new ParentConnectingVisitor());
 
         return array_values($traverser->traverse(self::raw($path, $code)));
+    }
+
+    /**
+     * The tree of code a test made from a file, such as what a tool changed it into: parsed on its own, never kept and
+     * never counted as a second parse of the file the project holds.
+     *
+     * @return list<Node>
+     */
+    public static function scratch(string $path, string $code): array
+    {
+        $traverser = new NodeTraverser(new NameResolver(), new ParentConnectingVisitor());
+
+        return array_values($traverser->traverse(self::parse($path, $code)));
     }
 
     /**

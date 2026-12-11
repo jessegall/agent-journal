@@ -17,7 +17,6 @@ use Domain\Inboxes\Events\MessageReaderRemoved;
 use Domain\Inboxes\Events\MessageUpdated;
 use Domain\Inboxes\Exceptions\MessageRefused;
 use Domain\Inboxes\Resources\MessageResource;
-use Domain\Inboxes\Support\MessageNumberAllocator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,7 +59,7 @@ final class Message extends ChildModel
         $message = new self();
         $message->inbox_id = $inbox->id;
         $message->actor_id = $actor->getKey();
-        $message->number = MessageNumberAllocator::next($inbox);
+        $message->number = $inbox->nextMessageNumber();
         $message->body = $data->body;
         $message->answers_message_id = $data->answersMessageId;
         $message->save();
@@ -188,7 +187,7 @@ final class Message extends ChildModel
      */
     private function assertWriter(Actor $actor): void
     {
-        if ($this->actor_id !== $actor->getKey()) {
+        if ($this->isOtherActor($actor)) {
             throw MessageRefused::notWriter($this->id, $actor->getKey());
         }
     }
@@ -215,5 +214,13 @@ final class Message extends ChildModel
     protected function writtenBy(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey());
+    }
+
+    /**
+     * Whether the actor is not the one who wrote it.
+     */
+    private function isOtherActor(Actor $actor): bool
+    {
+        return $this->actor_id !== $actor->getKey();
     }
 }

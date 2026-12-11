@@ -27,7 +27,7 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'page-component-files-3';
+        return 'page-component-files-4';
     }
 
     public function collect(ParsedFile $file): array

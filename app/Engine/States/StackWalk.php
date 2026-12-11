@@ -80,7 +80,7 @@ final readonly class StackWalk
             return;
         }
 
-        if ($input instanceof BusMessage && $reflector->hasPublicInstanceMethod(self::ANY_EVENT)) {
+        if ($this->isMessageForAnyEvent($input, $reflector)) {
             $this->gather($result, $receiver, $receiver->{self::ANY_EVENT}($input));
         }
     }
@@ -95,5 +95,17 @@ final readonly class StackWalk
         foreach ($yields as $yielded) {
             $result->take($receiver, $yielded);
         }
+    }
+
+    /**
+     * Whether the input is a bus message and the receiver answers any event.
+     *
+     * @param  Reflector<object>  $reflector
+     *
+     * @phpstan-assert-if-true =BusMessage $input
+     */
+    private function isMessageForAnyEvent(object $input, Reflector $reflector): bool
+    {
+        return $input instanceof BusMessage && $reflector->hasPublicInstanceMethod(self::ANY_EVENT);
     }
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:49
+* @see Http/Controllers/Hooks/HookController.php:38
 * @route '/hooks/{provider}'
 */
 const HookController = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ HookController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:49
+* @see Http/Controllers/Hooks/HookController.php:38
 * @route '/hooks/{provider}'
 */
 HookController.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ HookController.url = (args: { provider: string | number } | [provider: string | 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:49
+* @see Http/Controllers/Hooks/HookController.php:38
 * @route '/hooks/{provider}'
 */
 HookController.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ HookController.post = (args: { provider: string | number } | [provider: string |
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:49
+* @see Http/Controllers/Hooks/HookController.php:38
 * @route '/hooks/{provider}'
 */
 const HookControllerForm = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const HookControllerForm = (args: { provider: string | number } | [provider: str
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see Http/Controllers/Hooks/HookController.php:49
+* @see Http/Controllers/Hooks/HookController.php:38
 * @route '/hooks/{provider}'
 */
 HookControllerForm.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

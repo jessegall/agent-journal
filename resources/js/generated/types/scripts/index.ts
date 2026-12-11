@@ -10,7 +10,7 @@ readonly name: string,
 readonly source: string,
 };
 export type ScriptShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

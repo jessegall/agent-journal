@@ -14,7 +14,7 @@ readonly body: string,
 readonly status: DocumentStatus,
 };
 export type DocumentShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

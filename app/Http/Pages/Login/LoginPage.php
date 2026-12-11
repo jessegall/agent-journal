@@ -8,6 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,13 +18,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class LoginPage extends PageObject
 {
     #[DataResolver(LoginFormDataResolver::class)]
-    public LoginFormData $form;
+    public ClosureLazy|LoginFormData $form;
 
     #[DataResolver(LoginHeaderDataResolver::class)]
-    public SetupHeaderData $header;
+    public ClosureLazy|SetupHeaderData $header;
 
     #[DataResolver(LoginLayoutDataResolver::class)]
-    public SetupStepLayoutData $layout;
+    public ClosureLazy|SetupStepLayoutData $layout;
 
     public string $emailLabel = 'Email';
 

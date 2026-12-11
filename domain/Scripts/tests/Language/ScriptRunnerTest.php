@@ -16,6 +16,8 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 #[Tests(ScriptRunner::class)]
 final class ScriptRunnerTest extends EngineTestCase
 {
+    private const string SAMPLE_REQUIRED_HOOK_STOP = 'Required: hook.stop.closingWords == "done"';
+
     private const string SOURCE = <<<'SCRIPT'
         ON PromptSubmitted
           IF hook.prompt.text == "review"
@@ -45,7 +47,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
         $this->assertInstanceOf(StateAnswer::class, $yields[0]);
         $this->assertSame(HookDecision::Deny, $yields[0]->decision);
-        $this->assertSame('Required: hook.stop.closingWords == "done"', $yields[0]->reason->get());
+        $this->assertSame(self::SAMPLE_REQUIRED_HOOK_STOP, $yields[0]->reason->get());
     }
 
     public function test_dispatch_builds_the_command_as_the_agent(): void

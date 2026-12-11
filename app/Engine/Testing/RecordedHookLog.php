@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 
 /**
@@ -23,6 +24,7 @@ final class RecordedHookLog implements HookLog
      *
      * @param  list<string>  $lines
      */
+    #[DecodesAnyJson]
     public function release(array $lines): void
     {
         foreach ($lines as $line) {
@@ -36,7 +38,9 @@ final class RecordedHookLog implements HookLog
         $after = [];
 
         foreach ($this->released as $call) {
-            if ($call->number > $number) {
+            $isAfter = $call->number > $number;
+
+            if ($isAfter) {
                 $after[] = $call;
             }
         }

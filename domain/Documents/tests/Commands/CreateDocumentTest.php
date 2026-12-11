@@ -14,15 +14,17 @@ use Domain\Documents\Exceptions\DocumentRefused;
 #[Tests(CreateDocumentCommand::class)]
 final class CreateDocumentTest extends EngineTestCase
 {
+    private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';
+
     public function test_a_document_gets_the_next_number(): void
     {
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateDocumentCommand($actor, new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint')));
-        $second = $this->dispatch(new CreateDocumentCommand($actor, new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint')));
+        $first = $this->dispatch(new CreateDocumentCommand($actor, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
+        $second = $this->dispatch(new CreateDocumentCommand($actor, new CreateDocumentData(self::SAMPLE_DOMAIN_BLUEPRINT, 'How every domain is built.', '# Domain blueprint')));
 
-        $this->assertSame('Domain blueprint', $first->title);
+        $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT, $first->title);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(DocumentCreated::class, fn (DocumentCreated $event) => $event->number === $second->number);
     }

@@ -23,7 +23,9 @@ final readonly class ShowTerminalBundleController
     {
         $request->project();
 
-        if ($this->bundle->digest() !== $digest) {
+        $isOutdated = $this->bundle->digest() !== $digest;
+
+        if ($isOutdated) {
             throw new NotFoundHttpException();
         }
 

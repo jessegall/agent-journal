@@ -19,7 +19,10 @@ final readonly class LiveGroup
      */
     public static function nameOf(string $group): string
     {
-        return substr(strrchr('\\'.$group, '\\'), 1);
+        $qualified = '\\'.$group;
+        $lastPart = (string) strrchr($qualified, '\\');
+
+        return substr($lastPart, 1);
     }
 
     /**
@@ -32,7 +35,9 @@ final readonly class LiveGroup
         $names = [];
 
         foreach (Reflector::of($event)->interfaces() as $interface) {
-            if ($interface->implements(BusMessage::class) && $interface->name() !== BusMessage::class) {
+            $isGroup = $interface->implements(BusMessage::class) && $interface->name() !== BusMessage::class;
+
+            if ($isGroup) {
                 $names[] = self::nameOf($interface->name());
             }
         }

@@ -16,14 +16,16 @@ use Domain\Documents\Resources\DocumentResource;
 #[Tests(UpdateDocumentCommand::class)]
 final class UpdateDocumentTest extends EngineTestCase
 {
+    private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';
+
     public function test_the_parts_given_change(): void
     {
         $document = $this->document();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateDocumentCommand($this->actor()->getKey(), $document->id, new UpdateDocumentData(body: '# Domain blueprint, revised')));
+        $updated = $this->dispatch(new UpdateDocumentCommand($this->actor()->getKey(), $document->id, new UpdateDocumentData(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED)));
 
-        $this->assertSame('# Domain blueprint, revised', $updated->body);
+        $this->assertSame(self::SAMPLE_DOMAIN_BLUEPRINT_REVISED, $updated->body);
         $this->assertRaised(DocumentUpdated::class);
     }
 

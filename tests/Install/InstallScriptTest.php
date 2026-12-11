@@ -14,6 +14,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class InstallScriptTest extends TestCase
 {
+    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --build';
+
+    private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
+
+    private const string SAMPLE_INFO_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
+
     private RecordedDocker|null $docker = null;
 
     /**
@@ -42,7 +48,7 @@ final class InstallScriptTest extends TestCase
 
         $this->assertTrue($run->succeeded(), $run->errorOutput);
         $this->assertFileExists($this->folder($docker).'/compose.yaml');
-        $this->assertContains('compose up -d --build', $docker->calls());
+        $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
     }
@@ -68,7 +74,7 @@ final class InstallScriptTest extends TestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('JOURNAL_REPLACE=yes', $run->errorOutput);
         $this->assertSame('mine', file_get_contents($this->folder($docker).'/keep.txt'));
-        $this->assertNotContains('compose up -d --build', $docker->calls());
+        $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
     }
 
     public function test_an_existing_folder_is_replaced_with_its_containers_and_volumes_when_replacing_is_named(): void
@@ -81,9 +87,9 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
 
         $this->assertTrue($run->succeeded(), $run->errorOutput);
-        $this->assertContains('compose down --volumes --remove-orphans', $docker->calls());
+        $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
         $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
-        $this->assertContains('compose up -d --build', $docker->calls());
+        $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
     }
 
     public function test_the_first_free_port_is_taken_when_the_first_is_in_use(): void
@@ -130,7 +136,7 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertSame(['info --format {{.ServerVersion}}'], $docker->calls());
+        $this->assertSame([self::SAMPLE_INFO_FORMAT_SERVERVERSION], $docker->calls());
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 

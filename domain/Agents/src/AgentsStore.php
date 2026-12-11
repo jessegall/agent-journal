@@ -84,7 +84,11 @@ final readonly class AgentsStore
      */
     public function create(Actor $actor, Actor $participant, CreateAgentData $data): AgentResource
     {
-        return $this->commands->dispatch(new CreateAgentCommand($actor->getKey(), $participant->getKey(), $data));
+        return $this->commands->dispatch(new CreateAgentCommand(
+            $actor->getKey(),
+            $participant->getKey(),
+            $data,
+        ));
     }
 
     /**
@@ -92,7 +96,11 @@ final readonly class AgentsStore
      */
     public function update(Actor $actor, string $agentId, UpdateAgentData $data): AgentResource
     {
-        return $this->commands->dispatch(new UpdateAgentCommand($actor->getKey(), $agentId, $data));
+        return $this->commands->dispatch(new UpdateAgentCommand(
+            $actor->getKey(),
+            $agentId,
+            $data,
+        ));
     }
 
     /**

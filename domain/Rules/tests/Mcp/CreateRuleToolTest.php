@@ -12,12 +12,14 @@ use Domain\Rules\Mcp\Tools\CreateRuleTool;
 #[Tests(CreateRuleTool::class)]
 final class CreateRuleToolTest extends EngineTestCase
 {
+    private const string SAMPLE_WRITE_PLAIN_ENGLISH = 'Write plain English.';
+
     public function test_a_rule_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreateRuleTool::class, ['text' => 'Write plain English.'])->assertHasNoErrors();
+        JournalServer::tool(CreateRuleTool::class, ['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('rules', ['text' => 'Write plain English.']);
+        $this->assertDatabaseHas('rules', ['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH]);
     }
 }

@@ -29,7 +29,7 @@ final class FakeSecretStore implements SecretStore
     {
         $entry = $this->kept[$reference] ?? null;
 
-        if ($entry === null || $entry['owner'] !== $owner) {
+        if ($this->isMissingOrOtherOwner($entry, $owner)) {
             throw SecretUnreadable::at($reference);
         }
 
@@ -55,5 +55,17 @@ final class FakeSecretStore implements SecretStore
     public function count(): int
     {
         return count($this->kept);
+    }
+
+    /**
+     * Whether there is no entry or it belongs to another owner.
+     *
+     * @param  array{secret: string, owner: string}|null  $entry
+     *
+     * @phpstan-assert-if-false !=null $entry
+     */
+    private function isMissingOrOtherOwner(array|null $entry, string $owner): bool
+    {
+        return $entry === null || $entry['owner'] !== $owner;
     }
 }

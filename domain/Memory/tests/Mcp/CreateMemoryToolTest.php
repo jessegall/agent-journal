@@ -12,12 +12,14 @@ use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 #[Tests(CreateMemoryTool::class)]
 final class CreateMemoryToolTest extends EngineTestCase
 {
+    private const string SAMPLE_RUN_ONLY_THE = 'Run only the domain tests.';
+
     public function test_a_memory_is_created(): void
     {
         $this->actor();
 
-        JournalServer::tool(CreateMemoryTool::class, ['text' => 'Run only the domain tests.', 'weight' => 9])->assertHasNoErrors();
+        JournalServer::tool(CreateMemoryTool::class, ['text' => self::SAMPLE_RUN_ONLY_THE, 'weight' => 9])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['text' => 'Run only the domain tests.']);
+        $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE]);
     }
 }

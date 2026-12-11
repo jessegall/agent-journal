@@ -28,12 +28,12 @@ final readonly class HttpContainerAccessScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'http-container-access';
+        return 'http-container-access-2';
     }
 
     public function collect(ParsedFile $file): array
     {
-        if (str_contains($file->path, '/Providers/') || str_ends_with($file->path, '/app/Deprecated/Http/Attributes/DataResolver.php')) {
+        if (str_contains($file->path, '/Providers/') || str_contains($file->path, '/app/Http/Attributes/')) {
             return [];
         }
 

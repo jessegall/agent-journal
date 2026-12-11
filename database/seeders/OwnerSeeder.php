@@ -9,8 +9,8 @@ use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
 use Illuminate\Database\Seeder;
 
 /**
- * Creates the local owner account, so the running app can be signed into. Set JOURNAL_OWNER_EMAIL to its email
- * (owner@journal.local); creating it grants nothing by itself.
+ * Creates the local owner account (owner@journal.local), so the running app can be signed into; creating it grants
+ * nothing by itself.
  */
 final class OwnerSeeder extends Seeder
 {

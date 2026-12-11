@@ -15,15 +15,17 @@ use Domain\Reminders\Exceptions\ReminderRefused;
 #[Tests(CreateReminderCommand::class)]
 final class CreateReminderTest extends EngineTestCase
 {
+    private const string SAMPLE_CHECK_THE_RELEASE = 'Check the release';
+
     public function test_a_reminder_gets_the_next_number(): void
     {
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateReminderCommand($actor, new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
-        $second = $this->dispatch(new CreateReminderCommand($actor, new CreateReminderData('Check the release', CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
+        $first = $this->dispatch(new CreateReminderCommand($actor, new CreateReminderData(self::SAMPLE_CHECK_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
+        $second = $this->dispatch(new CreateReminderCommand($actor, new CreateReminderData(self::SAMPLE_CHECK_THE_RELEASE, CarbonImmutable::parse('2026-12-11T09:00:00+00:00'))));
 
-        $this->assertSame('Check the release', $first->title);
+        $this->assertSame(self::SAMPLE_CHECK_THE_RELEASE, $first->title);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(ReminderCreated::class, fn (ReminderCreated $event) => $event->number === $second->number);
     }

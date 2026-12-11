@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStart;
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -54,9 +55,12 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * Reads a recording from a file, one entry to a line.
      */
+    #[DecodesAnyJson]
     public static function fromFile(string $path): self
     {
-        $lines = array_filter(explode("\n", (string) file_get_contents($path)));
+        $text = (string) file_get_contents($path);
+        $parts = explode("\n", $text);
+        $lines = array_filter($parts);
         $recording = array_map(static fn (string $line): array => json_decode($line, true, flags: JSON_THROW_ON_ERROR), $lines);
 
         return new self(array_values($recording));

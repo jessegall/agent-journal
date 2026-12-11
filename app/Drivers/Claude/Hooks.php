@@ -16,7 +16,7 @@ final readonly class Hooks extends JsonHooks
     /**
      * Claude's tools by what they do; Bash may read or write.
      */
-    private const array TOOL_TYPES = [
+    protected const array TOOL_TYPES = [
         'Read' => ToolType::Read,
         'Glob' => ToolType::Read,
         'Grep' => ToolType::Read,
@@ -40,11 +40,6 @@ final readonly class Hooks extends JsonHooks
         '--setting-sources',
         'project',
     ];
-
-    protected function typeOf(string $toolName): ToolType
-    {
-        return self::TOOL_TYPES[$toolName] ?? ToolType::Other;
-    }
 
     protected function outputOf(HookPayload $hook): string
     {
