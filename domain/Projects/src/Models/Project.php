@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -38,6 +39,21 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $name
  * @property string $folder
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read ProjectLink|null $link
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> linkWaitingOnDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> readyToList()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('projects')]
 final class Project extends RootModel implements ListedRecord, ReadableRecord

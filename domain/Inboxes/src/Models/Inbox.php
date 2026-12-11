@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Carbon;
 
 /**
  * A place its members write messages in: the root of the Inboxes domain.
@@ -37,6 +38,27 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @property string $id
  * @property string $label
  * @property int $unread_count how many messages an actor has not read, when read with withUnreadCount
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, InboxMember> $members
+ * @property-read int|null $members_count
+ * @property-read Collection<int, Message> $messages
+ * @property-read int|null $messages_count
+ * @property-read Collection<int, MessageReaction> $reactions
+ * @property-read int|null $reactions_count
+ * @property-read Collection<int, Upload> $uploads
+ * @property-read int|null $uploads_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
+ *
+ * @mixin \Eloquent
  */
 #[Table('inboxes')]
 final class Inbox extends RootModel implements ListedRecord, ReadableRecord

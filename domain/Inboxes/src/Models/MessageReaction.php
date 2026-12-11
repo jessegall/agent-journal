@@ -22,6 +22,14 @@ use Illuminate\Support\Carbon;
  * @property string $actor_id
  * @property Reaction $reaction
  * @property Carbon $created_at
+ * @property-read Message $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorAndReaction(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Inboxes\Enums\Reaction $reaction)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('message_reactions')]
 final class MessageReaction extends ChildModel

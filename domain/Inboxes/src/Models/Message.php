@@ -39,6 +39,24 @@ use PhpOption\Option;
  * @property string $body
  * @property Option<string> $answers_message_id
  * @property Carbon $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, MessageReaction> $reactions
+ * @property-read int|null $reactions_count
+ * @property-read Collection<int, MessageReader> $readers
+ * @property-read int|null $readers_count
+ * @property-read Inbox $root
+ * @property-read Collection<int, Upload> $uploads
+ * @property-read int|null $uploads_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenBy(\App\Engine\Actors\Contracts\Actor $actor)
+ *
+ * @mixin \Eloquent
  */
 #[Table('messages')]
 final class Message extends ChildModel

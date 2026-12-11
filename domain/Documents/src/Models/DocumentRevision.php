@@ -25,6 +25,14 @@ use Illuminate\Support\Carbon;
  * @property string $abstract
  * @property string $body
  * @property Carbon $created_at
+ * @property-read Document $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('document_revisions')]
 final class DocumentRevision extends ChildModel

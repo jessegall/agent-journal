@@ -14,6 +14,7 @@ use App\Engine\Records\Resources\LinkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * Two records of any domains joined, in either direction: the engine's own root.
@@ -24,6 +25,17 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $source_id
  * @property string $target_type
  * @property string $target_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> between(\App\Engine\Records\RecordReference $one, \App\Engine\Records\RecordReference $other)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('record_links')]
 final class Link extends RootModel

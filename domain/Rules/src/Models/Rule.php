@@ -27,6 +27,7 @@ use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -37,6 +38,18 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $text
  * @property RuleStatus $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> activeOldestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('rules')]
 final class Rule extends RootModel implements ListedRecord, ReadableRecord

@@ -27,6 +27,7 @@ use Domain\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -44,6 +45,19 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $account_id
  * @property Option<string> $effort
  * @property Option<string> $project_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('agents')]
 final class Agent extends RootModel implements ListedRecord, ReadableRecord

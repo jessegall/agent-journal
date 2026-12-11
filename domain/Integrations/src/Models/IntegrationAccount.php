@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use PhpOption\None;
@@ -50,6 +51,22 @@ use PhpOption\Some;
  * @property Option<string> $remote_id
  * @property Option<string> $secret_ref
  * @property Option<string> $connect_command
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, RepositoryImport> $imports
+ * @property-read int|null $imports_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(\Domain\Integrations\Enums\IntegrationProvider $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('integration_accounts')]
 final class IntegrationAccount extends RootModel implements ListedRecord, ReadableRecord

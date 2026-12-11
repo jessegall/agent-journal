@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * A provider login the journal holds, named by the folder it lies in: the engine's own root.
@@ -19,6 +20,16 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $id
  * @property AccountProvider $provider
  * @property string $label
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('accounts')]
 final class Account extends RootModel

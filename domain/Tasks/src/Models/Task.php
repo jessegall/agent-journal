@@ -27,7 +27,9 @@ use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -43,6 +45,23 @@ use Spatie\LaravelData\Optional;
  * @property string $brief
  * @property TaskStatus $status
  * @property Option<string> $outcome
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, TaskLog> $logs
+ * @property-read int|null $logs_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('tasks')]
 final class Task extends RootModel implements ListedRecord, ReadableRecord

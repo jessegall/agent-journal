@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -25,6 +26,16 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $text
  * @property bool $is_important
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Task $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('task_logs')]
 final class TaskLog extends ChildModel

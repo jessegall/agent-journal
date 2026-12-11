@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use PhpOption\None;
 use PhpOption\Option;
@@ -32,6 +33,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property string $mime_type
  * @property int $size
  * @property string $stored_path
+ * @property Carbon $created_at
+ * @property-read Inbox $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
+ *
+ * @mixin \Eloquent
  */
 #[Table('uploads')]
 final class Upload extends ChildModel

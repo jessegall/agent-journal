@@ -15,8 +15,10 @@ use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -27,6 +29,18 @@ use Spatie\LaravelData\Optional;
  * @property int $position
  * @property string $title
  * @property string $goal
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, PhaseTask> $phaseTasks
+ * @property-read int|null $phase_tasks_count
+ * @property-read Plan $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('plan_phases')]
 final class Phase extends ChildModel

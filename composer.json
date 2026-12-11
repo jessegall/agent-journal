@@ -102,6 +102,7 @@
             "Tests\\Fixtures\\": "tests/Fixtures/",
             "Tests\\": "tests/",
             "Tools\\CodeStyle\\": "tools/code-style/",
+            "Tools\\ModelDocs\\": "tools/model-docs/",
             "Tools\\Refactoring\\PHP\\": "tools/refactoring/PHP/"
         }
     },
@@ -149,7 +150,7 @@
             "@php -d memory_limit=512M artisan typescript:transform"
         ],
         "models:docs": [
-            "@php -d memory_limit=1G artisan ide-helper:models --write --reset --no-interaction"
+            "@php -d memory_limit=1G artisan ide-helper:models --write --no-interaction"
         ],
         "ide:helpers": [
             "@php -d memory_limit=1G artisan ide-helper:generate",

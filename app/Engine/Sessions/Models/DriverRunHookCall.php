@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use PhpOption\Option;
 
 /**
@@ -27,6 +28,18 @@ use PhpOption\Option;
  * @property ToolType $tool_type
  * @property Option<string> $detail
  * @property array<string, mixed> $payload
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read DriverRun $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
+ *
+ * @mixin \Eloquent
  */
 #[Table('driver_run_hook_calls')]
 final class DriverRunHookCall extends ChildModel

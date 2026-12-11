@@ -10,6 +10,7 @@ use App\Engine\States\Resources\ActorFrameResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * One frame of an actor's stack: the state's stored name and its own values, the lowest depth at the bottom.
@@ -19,6 +20,18 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int $depth
  * @property string $type
  * @property array<string, mixed> $data
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofTypes(list<string> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> topFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('actor_frames')]
 final class ActorFrame extends RootModel

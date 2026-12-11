@@ -16,6 +16,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -29,6 +30,16 @@ use PhpOption\Some;
  * @property string $command
  * @property Option<string> $output
  * @property ProcessState $state
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
+ *
+ * @mixin \Eloquent
  */
 #[Table('processes')]
 final class Process extends RootModel

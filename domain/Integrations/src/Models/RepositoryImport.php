@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Optional;
@@ -35,6 +36,17 @@ use Spatie\LaravelData\Optional;
  * @property string $folder
  * @property RepositoryImportStatus $status
  * @property Option<string> $project_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount $account
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('repository_imports')]
 final class RepositoryImport extends RootModel

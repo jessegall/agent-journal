@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
+use Tools\ModelDocs\ModelQueryScopeHook;
 
 return [
 
@@ -171,7 +172,9 @@ return [
     |
     */
 
-    'model_hooks' => [],
+    'model_hooks' => [
+        ModelQueryScopeHook::class,
+    ],
 
     /*
     |--------------------------------------------------------------------------

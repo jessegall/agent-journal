@@ -9,11 +9,21 @@ use App\Engine\Domains\RootModel;
 use Domain\Actors\Events\ActorCreated;
 use Domain\Actors\Resources\ActorResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Support\Carbon;
 
 /**
  * Someone who acts, named by its id: the root of the Actors domain.
  *
  * @property string $id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('actors')]
 final class Actor extends RootModel implements ActorContract

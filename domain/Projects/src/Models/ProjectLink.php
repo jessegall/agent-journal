@@ -32,6 +32,15 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $folder
  * @property Option<string> $remote
  * @property Option<string> $key_digest
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Project $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('project_links')]
 final class ProjectLink extends ChildModel

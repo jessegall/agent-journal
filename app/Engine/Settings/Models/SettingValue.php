@@ -11,6 +11,7 @@ use App\Engine\Settings\SettingDeclaration;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * The value a user gave a setting: the engine's own root.
@@ -18,6 +19,16 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $id
  * @property string $key
  * @property string|int|bool $value
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ * @method static \App\Engine\Domains\ModelQuery<static> withKey(string $key)
+ *
+ * @mixin \Eloquent
  */
 #[Table('setting_values')]
 final class SettingValue extends RootModel

@@ -36,6 +36,16 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
  * @property Carbon $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> inInboxOldestFirst(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
+ *
+ * @mixin \Eloquent
  */
 #[Table('chat_marks')]
 final class ChatMark extends RootModel
