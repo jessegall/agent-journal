@@ -80,10 +80,10 @@ final readonly class PruningThroughModelScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a retention class that deletes is found and a prunable model is not', ['tests/Deprecated/Fixtures/PruningThroughModels'], ['NoteRetention']), new FixtureCase('records are pruned only through their model', ['tests/Deprecated/Fixtures/PruningThroughModels'], ['NoteRetention'])];
+                return [new FixtureCase('a retention class that deletes is found and a prunable model is not', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention']), new FixtureCase('records are pruned only through their model', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention'])];
             }
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/PruningThroughModels';
+            private const string FIXTURES = 'tests/Fixtures/PruningThroughModels';
 
             private const string FIX = 'Give the model Prunable or MassPrunable with its prunable() query, so PruneModels prunes it:';
 

@@ -155,7 +155,7 @@ final readonly class CommandIdScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('core writes no domain model name (2)', ['tests/Deprecated/Fixtures/CoreDomainText', 'tests/Deprecated/Fixtures/CoreDomainModelNames'], []), new FixtureCase('a domain model name in a core name is found (2)', ['tests/Deprecated/Fixtures/CoreDomainText', 'tests/Deprecated/Fixtures/CoreDomainModelNames'], [])];
+                return [new FixtureCase('core writes no domain model name (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], []), new FixtureCase('a domain model name in a core name is found (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [])];
             }
         };
     }

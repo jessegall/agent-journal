@@ -161,7 +161,7 @@ final readonly class FluentChainValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Deprecated/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
+                return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
             }
         };
     }

@@ -114,7 +114,7 @@ final readonly class IdPropertyRuleValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('an id without its rule is listed and a ruled one passes', ['tests/Deprecated/Fixtures/IdProperties'], ['Tests\Fixtures\IdProperties\IdWithoutRule::agentId', 'Tests\Fixtures\IdProperties\IdWithoutRule::id'])];
+                return [new FixtureCase('an id without its rule is listed and a ruled one passes', ['tests/Fixtures/IdProperties'], ['Tests\Fixtures\IdProperties\IdWithoutRule::agentId', 'Tests\Fixtures\IdProperties\IdWithoutRule::id'])];
             }
         };
     }

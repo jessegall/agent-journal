@@ -72,7 +72,7 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('missing page and panel paths are reported', ['tests/Deprecated/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Deprecated/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Deprecated/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Deprecated/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
+                return [new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
             }
 
             #[TimeLimit(seconds: 20, reason: 'It scans the page files of the app and its domains.')]
@@ -86,7 +86,7 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
 
             public function test_missing_page_and_panel_paths_are_reported(): void
             {
-                $fixture = 'tests/Deprecated/Fixtures/PageComponentPaths';
+                $fixture = 'tests/Fixtures/PageComponentPaths';
                 $folders = [base_path($fixture)];
                 $faults = $this->missingComponentsIn($folders);
                 $locations = self::locationsOf($faults);

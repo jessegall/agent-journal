@@ -188,7 +188,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Deprecated/Fixtures/LazyPageObjects', 'tests/Deprecated/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];
+                return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Fixtures/LazyPageObjects', 'tests/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -201,15 +201,15 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
 
             public function test_a_plain_object_a_plain_lazy_a_plain_list_and_a_promoted_object_are_listed(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/LazyPageObjects')]);
+                $faults = $this->faultsIn([base_path('tests/Fixtures/LazyPageObjects')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
                 sort($locations);
 
                 $this->assertSame([
-                    'tests/Deprecated/Fixtures/LazyPageObjects/NotePage.php:18',
-                    'tests/Deprecated/Fixtures/LazyPageObjects/NotePage.php:22',
-                    'tests/Deprecated/Fixtures/LazyPageObjects/NotePage.php:26',
-                    'tests/Deprecated/Fixtures/LazyPageObjects/NotePage.php:50',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:18',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:22',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:26',
+                    'tests/Fixtures/LazyPageObjects/NotePage.php:50',
                 ], $locations);
             }
 

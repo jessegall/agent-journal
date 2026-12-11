@@ -238,7 +238,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         {
             public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void
             {
-                $root = base_path('tests/Deprecated/Fixtures/PageLayoutBase');
+                $root = base_path('tests/Fixtures/PageLayoutBase');
 
                 $expected = [
                     $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, ListPageLayout::class),

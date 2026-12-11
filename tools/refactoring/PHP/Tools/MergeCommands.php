@@ -433,12 +433,12 @@ final class MergeCommands extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'a retired command is built as its replacement from the template and its type follows',
                         MergeCommands::fromArguments([self::RETIRED.' | '.self::REPLACEMENT.' | {ticketId}, true']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/MergeCommands/Desk.php'],
+                        ['tests/Fixtures/RefactorTools/MergeCommands/Desk.php'],
                     ),
                     new ToolFixtureCase(
                         'a call whose template names no argument of it stays as it is',
                         MergeCommands::fromArguments([self::RETIRED.' | '.self::REPLACEMENT.' | {missing}, true']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/MergeCommands/Stuck.php'],
+                        ['tests/Fixtures/RefactorTools/MergeCommands/Stuck.php'],
                     ),
                 ];
             }

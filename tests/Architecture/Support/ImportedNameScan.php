@@ -57,7 +57,7 @@ final readonly class ImportedNameScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Deprecated/Fixtures/TraitInterfaces'], [])];
+                return [new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Fixtures/TraitInterfaces'], [])];
             }
         };
     }

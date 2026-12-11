@@ -63,7 +63,7 @@ final readonly class TestHome
         return new self(
             'tests/Unit/Tools',
             'Tests\\Unit\\Tools',
-            ['PHPUnit\\Framework\\TestCase', 'Tests\Deprecated\TestCase'],
+            ['PHPUnit\\Framework\\TestCase'],
             ['Tools\\Refactoring\\PHP\\Tools'],
             ['tools/refactoring/PHP/Tools'],
             'tools/refactoring/PHP/Support/RefactorTools.php',

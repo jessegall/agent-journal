@@ -71,7 +71,7 @@ final class GuidelineCode extends RefactorTool
         {
             public function test_the_code_starts_below_the_last_import(): void
             {
-                $path = base_path('tests/Deprecated/Fixtures/RefactorTools/GuidelineCode/Sample.php');
+                $path = base_path('tests/Fixtures/RefactorTools/GuidelineCode/Sample.php');
                 $codeOf = new ReflectionMethod(GuidelineCode::class, 'codeOf');
 
                 $code = $codeOf->invoke(null, $path);
@@ -96,7 +96,7 @@ final class GuidelineCode extends RefactorTool
                 $refusal = null;
 
                 try {
-                    $codeOf->invoke(null, base_path('tests/Deprecated/Fixtures/RefactorTools/GuidelineCode/NoSuchFile.php'));
+                    $codeOf->invoke(null, base_path('tests/Fixtures/RefactorTools/GuidelineCode/NoSuchFile.php'));
                 } catch (RuntimeException $caught) {
                     $refusal = $caught;
                 }

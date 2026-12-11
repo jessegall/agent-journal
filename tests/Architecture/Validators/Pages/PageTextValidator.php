@@ -167,12 +167,12 @@ final readonly class PageTextValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a layout or list page that writes its words is caught and partials are not', ['tests/Deprecated/Fixtures/PageTexts'], ['7	writes "Nothing chosen yet"', '2	writes "Every card"'])];
+                return [new FixtureCase('a layout or list page that writes its words is caught and partials are not', ['tests/Fixtures/PageTexts'], ['7	writes "Nothing chosen yet"', '2	writes "Every card"'])];
             }
 
             public function test_a_layout_or_list_page_that_writes_its_words_is_caught_and_partials_are_not(): void
             {
-                $root = base_path('tests/Deprecated/Fixtures/PageTexts');
+                $root = base_path('tests/Fixtures/PageTexts');
                 $faults = $this->faultsIn($root, [$root]);
 
                 $actual = array_map(fn (string $fault) => strtok($fault, ' '), $faults);

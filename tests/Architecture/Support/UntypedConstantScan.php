@@ -57,25 +57,24 @@ final readonly class UntypedConstantScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every class constant declares its type', ['tests/Deprecated/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']]), new FixtureCase('a constant without its type is found', ['tests/Deprecated/Fixtures/ClassConstants/UntypedLimit.php', 'tests/Deprecated/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']])];
+                return [new FixtureCase('every class constant declares its type', ['tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']]), new FixtureCase('a constant without its type is found', ['tests/Fixtures/ClassConstants/UntypedLimit.php', 'tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']])];
             }
 
             private const string HOW_TO_FIX = 'Write each of these constants with its type, as const <type> NAME:';
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/ClassConstants';
+            private const string FIXTURES = 'tests/Fixtures/ClassConstants';
 
             public function test_every_class_constant_declares_its_type(): void
             {
-                $found = $this->untypedConstantsIn(['app', 'domain', 'config', 'database', 'routes', 'tests/Architecture', 'tests/Fixtures']);
-                $outsideFixtures = array_filter($found, fn (string $result) => ! str_starts_with($result, self::FIXTURES.'/'));
+                $found = $this->untypedConstantsIn(['app', 'domain', 'config', 'database', 'routes', 'tests/Architecture']);
 
-                $this->assertNoResults(array_values($outsideFixtures), self::HOW_TO_FIX);
+                $this->assertNoResults($found, self::HOW_TO_FIX);
             }
 
             public function test_a_constant_without_its_type_is_found(): void
             {
                 $this->assertSame(
-                    ['tests/Deprecated/Fixtures/ClassConstants/UntypedLimit.php:14'],
+                    ['tests/Fixtures/ClassConstants/UntypedLimit.php:14'],
                     self::locationsOf($this->untypedConstantsIn([self::FIXTURES])),
                 );
             }

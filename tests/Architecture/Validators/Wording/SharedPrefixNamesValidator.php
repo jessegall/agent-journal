@@ -265,7 +265,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Deprecated/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
+                return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
             }
         };
     }

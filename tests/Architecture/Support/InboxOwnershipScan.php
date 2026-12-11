@@ -63,7 +63,7 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('actor specific names are found and the label passes', ['tests/Deprecated/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
+                return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
             }
 
             public function test_inboxes_do_not_name_an_owner_or_an_actors_default(): void
@@ -82,7 +82,7 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
 
             public function test_actor_specific_names_are_found_and_the_label_passes(): void
             {
-                $fixture = base_path('tests/Deprecated/Fixtures/InboxOwnership/InboxName.php');
+                $fixture = base_path('tests/Fixtures/InboxOwnership/InboxName.php');
 
                 $actual = ArchitectureTester::findingsByFile(InboxOwnershipScan::class, [$fixture]);
                 $this->assertSame(

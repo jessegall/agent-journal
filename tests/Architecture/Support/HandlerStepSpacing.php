@@ -163,10 +163,10 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('the formatter groups steps and preserves control statement spacing', ['tests/Deprecated/Fixtures/HandlerSteps'], ['the handler steps are not spaced']), new FixtureCase('every handler groups its steps', ['tests/Deprecated/Fixtures/HandlerSteps'], ['the handler steps are not spaced'])];
+                return [new FixtureCase('the formatter groups steps and preserves control statement spacing', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced']), new FixtureCase('every handler groups its steps', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced'])];
             }
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/HandlerSteps';
+            private const string FIXTURES = 'tests/Fixtures/HandlerSteps';
 
             public function test_the_formatter_groups_steps_and_preserves_control_statement_spacing(): void
             {

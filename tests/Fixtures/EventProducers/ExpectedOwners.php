@@ -29,6 +29,6 @@ return [
     FixtureChanged::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'builders' => ['tests/Deprecated/Fixtures/EventProducers/Senders/Forwarder.php'],
+        'builders' => ['tests/Fixtures/EventProducers/Senders/Forwarder.php'],
     ],
 ];

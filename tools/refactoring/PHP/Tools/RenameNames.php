@@ -402,7 +402,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
     {
         return new class extends RefactorToolTestCase
         {
-            private const string FIXTURE = 'tests/Deprecated/Fixtures/Architecture/Names';
+            private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
 
             private const string RECEIVER_FIXTURES = 'tests/Fixtures/RefactorTools/RenameNames';
 

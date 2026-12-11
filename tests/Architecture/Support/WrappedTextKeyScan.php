@@ -71,7 +71,7 @@ final readonly class WrappedTextKeyScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', ['tests/Deprecated/Fixtures/WrappedTextKeys', 'tests/Deprecated/Fixtures/WrappedTextKeys/AttentionPrompt.php'], [['line' => 19, 'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself']])];
+                return [new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', ['tests/Fixtures/WrappedTextKeys', 'tests/Fixtures/WrappedTextKeys/AttentionPrompt.php'], [['line' => 19, 'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -86,9 +86,9 @@ final readonly class WrappedTextKeyScan extends ArchitectureValidator
             {
                 $actual = array_map(
                     fn (string $fault) => explode("\t", $fault)[0],
-                    $this->faultsIn([base_path('tests/Deprecated/Fixtures/WrappedTextKeys')]),
+                    $this->faultsIn([base_path('tests/Fixtures/WrappedTextKeys')]),
                 );
-                $this->assertSame(['tests/Deprecated/Fixtures/WrappedTextKeys/AttentionPrompt.php:19'], $actual);
+                $this->assertSame(['tests/Fixtures/WrappedTextKeys/AttentionPrompt.php:19'], $actual);
             }
 
             /**

@@ -213,12 +213,12 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no accessor is read by its camel case name', ['tests/Deprecated/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']]), new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Deprecated/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']])];
+                return [new FixtureCase('no accessor is read by its camel case name', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']]), new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']])];
             }
 
             private const string HOW_TO_FIX = 'Read each accessor by its snake case name: ';
 
-            private const string FIXTURE = 'tests/Deprecated/Fixtures/AccessorReads';
+            private const string FIXTURE = 'tests/Fixtures/AccessorReads';
 
             public function test_no_accessor_is_read_by_its_camel_case_name(): void
             {

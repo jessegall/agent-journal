@@ -118,12 +118,12 @@ final readonly class ComparedValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no code validations which driver it runs on', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']])];
+                return [new FixtureCase('no code validations which driver it runs on', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'claude.stream-json'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\Hooks']])];
             }
 
             private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is:\n";
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/DriverChecks';
+            private const string FIXTURES = 'tests/Fixtures/DriverChecks';
 
             public function test_no_code_validations_which_driver_it_runs_on(): void
             {

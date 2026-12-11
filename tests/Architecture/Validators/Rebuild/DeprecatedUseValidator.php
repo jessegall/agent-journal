@@ -156,11 +156,11 @@ final readonly class DeprecatedUseValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a rebuilt domain using a deprecated class is found, and an old folder using it is not',
-                        ['tests/Deprecated/Fixtures/DeprecatedUse'],
+                        ['tests/Fixtures/DeprecatedUse'],
                         [
-                            "tests/Deprecated/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:14\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
-                            "tests/Deprecated/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:16\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
-                            "tests/Deprecated/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:7\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
+                            "tests/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:14\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
+                            "tests/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:16\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
+                            "tests/Fixtures/DeprecatedUse/Rebuilt/UsesOld.php:7\tTests\\Fixtures\\DeprecatedUse\\Old\\OldThing",
                         ],
                     ),
                 ];

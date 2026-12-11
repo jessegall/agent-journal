@@ -118,7 +118,7 @@ final readonly class RawSqlScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Deprecated/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
+                return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
             }
 
             private const string QUERY_FOLDER = 'app/Models/Support/';
@@ -128,7 +128,7 @@ final readonly class RawSqlScan extends ArchitectureValidator
 
             public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
             {
-                $found = ArchitectureTester::findingsInFolders(RawSqlScan::class, [base_path('tests/Deprecated/Fixtures/RawSql')]);
+                $found = ArchitectureTester::findingsInFolders(RawSqlScan::class, [base_path('tests/Fixtures/RawSql')]);
 
                 $this->assertSame([16, 22, 23, 24, 25], array_values($found)[0]);
             }

@@ -258,12 +258,12 @@ final readonly class PagePollValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'polls and timed page reads are found in core and domains',
-                        ['tests/Deprecated/Fixtures/PagePolls'],
+                        ['tests/Fixtures/PagePolls'],
                         ['3', '7', '1', '5', '10'],
                     ),
                     new FixtureCase(
                         'listeners that reload the page outside its live props are found',
-                        ['tests/Deprecated/Fixtures/PagePollListeners'],
+                        ['tests/Fixtures/PagePollListeners'],
                         ['5', '6', '10'],
                     ),
                 ];
@@ -279,7 +279,7 @@ final readonly class PagePollValidator extends ArchitectureValidator
 
             public function test_polls_and_timed_page_reads_are_found_in_core_and_domains(): void
             {
-                $root = base_path('tests/Deprecated/Fixtures/PagePolls');
+                $root = base_path('tests/Fixtures/PagePolls');
 
                 $this->assertSame(
                     [

@@ -138,7 +138,7 @@ final class AddCallArguments extends RefactorTool implements SkipsFailures, Take
                         AddCallArguments::fromArguments([
                             'Tests\\Fixtures\\RefactorTools\\AddCallArguments\\Shelf::label=\'oak\'',
                         ]),
-                        ['tests/Deprecated/Fixtures/RefactorTools/AddCallArguments/Library.php'],
+                        ['tests/Fixtures/RefactorTools/AddCallArguments/Library.php'],
                     ),
                 ];
             }

@@ -84,7 +84,7 @@ final readonly class ComposeCredentialValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Deprecated/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];
+                return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];
             }
         };
     }

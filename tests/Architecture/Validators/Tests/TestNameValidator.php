@@ -322,7 +322,7 @@ final readonly class TestNameValidator extends ArchitectureValidator
              */
             private static function holdsTests(string $folder): bool
             {
-                return ! in_array(basename($folder), ['Fixtures', 'Support', 'Deprecated'], true);
+                return ! in_array(basename($folder), ['Fixtures', 'Support'], true);
             }
         };
     }

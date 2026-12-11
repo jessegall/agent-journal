@@ -19,7 +19,7 @@ final class CommentProse
     /**
      * The samples the check's own test judges, which a scan of the project leaves out.
      */
-    public const string SAMPLES = 'tests/Deprecated/Fixtures/Comments';
+    public const string SAMPLES = 'tests/Fixtures/Comments';
 
     /**
      * The files the check never reads: dependencies, generated code and recorded data.

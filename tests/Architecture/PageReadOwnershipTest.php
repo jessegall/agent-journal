@@ -15,7 +15,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class PageReadOwnershipTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Deprecated/Fixtures/NativeDelivery/Reads';
+    private const string FIXTURES = 'tests/Fixtures/NativeDelivery/Reads';
 
     #[TimeLimit(seconds: 20, reason: 'It parses Vue and TypeScript in core and domains.')]
     public function test_every_native_page_read_reaches_a_declared_shared_route(): void

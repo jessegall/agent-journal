@@ -134,16 +134,16 @@ final class MoveClasses extends RefactorTool implements TakesArguments
                         'a rename in the same namespace changes the declaration, its file and every reference',
                         new MoveClasses([self::SPACE.'\Ledger' => self::SPACE.'\Account'], base_path()),
                         [
-                            'tests/Deprecated/Fixtures/RefactorTools/MoveClasses/Ledger.php',
-                            'tests/Deprecated/Fixtures/RefactorTools/MoveClasses/Auditor.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Ledger.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Auditor.php',
                         ],
                     ),
                     new ToolFixtureCase(
                         'a move to another namespace gives the user an import',
                         new MoveClasses([self::SPACE.'\Vault' => self::SPACE.'\Books\Vault'], base_path()),
                         [
-                            'tests/Deprecated/Fixtures/RefactorTools/MoveClasses/Vault.php',
-                            'tests/Deprecated/Fixtures/RefactorTools/MoveClasses/Teller.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Vault.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Teller.php',
                         ],
                     ),
                 ];

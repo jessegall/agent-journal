@@ -107,7 +107,7 @@ final readonly class RequestServiceScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a request method taking a repository is listed', ['tests/Deprecated/Fixtures/RequestServices', 'tests/Deprecated/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];
+                return [new FixtureCase('a request method taking a repository is listed', ['tests/Fixtures/RequestServices', 'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -120,10 +120,10 @@ final readonly class RequestServiceScan extends ArchitectureValidator
 
             public function test_a_request_method_taking_a_repository_is_listed(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/RequestServices')]);
+                $faults = $this->faultsIn([base_path('tests/Fixtures/RequestServices')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-                $this->assertSame(['tests/Deprecated/Fixtures/RequestServices/Http/Requests/NoteRequest.php:12'], $locations);
+                $this->assertSame(['tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php:12'], $locations);
             }
 
             /**

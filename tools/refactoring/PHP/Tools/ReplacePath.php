@@ -19,7 +19,7 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
  * that holds the old path
  * gets the new one, the rest of the file unchanged. For a folder moved with its classes:
  *
- *   php tools/refactor replace-path tests/Fixtures/ tests/Deprecated/Fixtures/ [--apply]
+ *   php tools/refactor replace-path app/Support/Files/ app/Files/ [--apply]
  */
 final class ReplacePath extends RefactorTool implements TakesArguments
 {
@@ -109,7 +109,7 @@ final class ReplacePath extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'the path in a string follows the folder, and a comment stays',
                         ReplacePath::fromArguments(['old/Shelves/', 'new/Shelves/']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/ReplacePath/Shelf.php'],
+                        ['tests/Fixtures/RefactorTools/ReplacePath/Shelf.php'],
                     ),
                 ];
             }

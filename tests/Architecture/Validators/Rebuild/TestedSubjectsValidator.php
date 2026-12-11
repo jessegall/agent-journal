@@ -155,8 +155,8 @@ final readonly class TestedSubjectsValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a command no test names is found',
-                        ['tests/Deprecated/Fixtures/TestedSubjects'],
-                        ["tests/Deprecated/Fixtures/TestedSubjects/src/Commands/LoneCommand.php\tTests\\Fixtures\\TestedSubjects\\src\\Commands\\LoneCommand"],
+                        ['tests/Fixtures/TestedSubjects'],
+                        ["tests/Fixtures/TestedSubjects/src/Commands/LoneCommand.php\tTests\\Fixtures\\TestedSubjects\\src\\Commands\\LoneCommand"],
                     ),
                 ];
             }

@@ -16,7 +16,7 @@ final class LineLengthTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Break the line at an argument or an operator:';
 
-    private const string FIXTURE = 'tests/Deprecated/Fixtures/TestsIntoValidators/Lines';
+    private const string FIXTURE = 'tests/Fixtures/TestsIntoValidators/Lines';
 
     public function test_no_file_has_a_line_past_the_width(): void
     {

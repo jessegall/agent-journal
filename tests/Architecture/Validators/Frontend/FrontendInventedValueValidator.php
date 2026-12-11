@@ -550,7 +550,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
         {
             public function test_empty_literals_constructed_values_and_casts_are_reported(): void
             {
-                $fixture = 'tests/Deprecated/Fixtures/FrontendInventedValues/Facts.ts';
+                $fixture = 'tests/Fixtures/FrontendInventedValues/Facts.ts';
                 $facts = ArchitectureTester::findingsByFile(FrontendInventedValueValidator::class, [base_path($fixture)]);
                 $findings = str_replace(base_path().'/', '', self::faultLines($facts));
 

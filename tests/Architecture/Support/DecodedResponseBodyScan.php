@@ -107,7 +107,7 @@ final readonly class DecodedResponseBodyScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no response body is decoded by hand', ['tests/Deprecated/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']]), new FixtureCase('a body decoded through a variable is listed and json is not', ['tests/Deprecated/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']])];
+                return [new FixtureCase('no response body is decoded by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']]), new FixtureCase('a body decoded through a variable is listed and json is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']])];
             }
         };
     }

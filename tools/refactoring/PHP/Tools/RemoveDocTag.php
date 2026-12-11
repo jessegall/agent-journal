@@ -116,7 +116,7 @@ final class RemoveDocTag extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'the tag goes, and a comment left empty goes whole',
                         RemoveDocTag::fromArguments(['@deprecated']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/RemoveDocTag/Shelf.php'],
+                        ['tests/Fixtures/RefactorTools/RemoveDocTag/Shelf.php'],
                     ),
                 ];
             }

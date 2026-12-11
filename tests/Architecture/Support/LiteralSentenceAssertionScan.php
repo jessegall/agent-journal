@@ -75,7 +75,7 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
 
         $files = [
             ...(ParsedFile::filesMatching(base_path('tests/Support/Seeding/*.php'))),
-            ...(ParsedFile::filesMatching(base_path('domain/*/tests/Deprecated/Fixtures/*FixtureCatalogue.php'))),
+            ...(ParsedFile::filesMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
         ];
         $declared = [];
 
@@ -204,12 +204,12 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no test asserts a literal sentence', ['tests/Deprecated/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Deprecated/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
+                return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
             }
 
             private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds.';
 
-            private const string FIXTURE = 'tests/Deprecated/Fixtures/LiteralSentences';
+            private const string FIXTURE = 'tests/Fixtures/LiteralSentences';
 
             /**
              * The rules themselves, whose own tests compare the findings their rule writes.
@@ -219,7 +219,7 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
             /**
              * Every rule's and tool's fixtures, which keep their faults on purpose.
              */
-            private const string FIXTURES = 'tests/Deprecated/Fixtures';
+            private const string FIXTURES = 'tests/Fixtures';
 
             public function test_no_test_asserts_a_literal_sentence(): void
             {

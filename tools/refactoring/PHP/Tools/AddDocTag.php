@@ -140,7 +140,7 @@ final class AddDocTag extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'each named type gets the tag in its doc comment, and an anonymous class none',
                         AddDocTag::fromArguments(['@deprecated']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/AddDocTag/Shelf.php'],
+                        ['tests/Fixtures/RefactorTools/AddDocTag/Shelf.php'],
                     ),
                 ];
             }

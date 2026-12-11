@@ -165,7 +165,7 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every architecture test asks a validator', ['tests/Deprecated/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Deprecated/Fixtures/ArchitectureTestsThroughValidators'], [])];
+                return [new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], [])];
             }
         };
     }

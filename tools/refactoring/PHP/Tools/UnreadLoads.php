@@ -138,7 +138,7 @@ final class UnreadLoads extends RefactorTool implements TakesArguments
             private function toolOn(bool $isClearing): UnreadLoads
             {
                 $tool = new ReflectionClass(UnreadLoads::class)->newInstanceWithoutConstructor();
-                $folder = base_path('tests/Deprecated/Fixtures/RefactorTools/UnreadLoads/usage');
+                $folder = base_path('tests/Fixtures/RefactorTools/UnreadLoads/usage');
                 $set = function (string $folder, bool $isClearing): void {
                     $this->folder = $folder;
                     $this->isClearing = $isClearing;

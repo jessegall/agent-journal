@@ -220,12 +220,12 @@ final class DataBases extends RefactorTool
                     new ToolFixtureCase(
                         'a value class that never leaves the server switches to the dto base',
                         new DataBases(),
-                        ['tests/Deprecated/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
+                        ['tests/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
                     ),
                     new ToolFixtureCase(
                         'a value class that already has the right base is left alone',
                         new DataBases(),
-                        ['tests/Deprecated/Fixtures/RefactorTools/DataBases/InternalCount.php'],
+                        ['tests/Fixtures/RefactorTools/DataBases/InternalCount.php'],
                     ),
                 ];
             }
