@@ -21,7 +21,7 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
-        $mark = $this->domain(ChatStore::class)->createMark($this->actor(), new CreateChatMarkData($chat->id, ChatMarkType::Done));
+        $mark = $this->domain(ChatStore::class)->createMark($this->actor()->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Done));
 
         JournalServer::tool(DeleteChatMarkTool::class, ['mark' => $mark->id])->assertHasNoErrors();
 

@@ -11,6 +11,7 @@ use Domain\Chat\Enums\ChatEntryType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Data;
@@ -25,6 +26,7 @@ final class ChatEntryData extends Data
 {
     /**
      * @param  Option<Icon>  $icon  the icon of a mark; none for a message
+     * @param  list<ChatMarkDetailData>  $details
      */
     public function __construct(
         #[Ulid]
@@ -39,6 +41,8 @@ final class ChatEntryData extends Data
         public readonly string $at,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $icon,
+        #[DataCollectionOf(ChatMarkDetailData::class)]
+        public readonly array $details,
     ) {}
 
     /**
@@ -55,11 +59,16 @@ final class ChatEntryData extends Data
         $html = SafeMarkdown::htmlOf($text);
         $icon = None::create();
 
-        return new self($id, ChatEntryType::Message, $actorId, $author, $isOwn, $text, $html, $at, $icon);
+        return new self($id, ChatEntryType::Message, $actorId, $author, $isOwn, $text, $html, $at, $icon, []);
     }
 
     /**
      * The entry of a mark, with its icon.
+     */
+    /**
+     * The chat entry of a mark: its line, icon and details.
+     *
+     * @param  list<ChatMarkDetailData>  $details
      */
     public static function ofMark(
         string $id,
@@ -69,10 +78,11 @@ final class ChatEntryData extends Data
         string $text,
         string $at,
         Icon $icon,
+        array $details,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
 
-        return new self($id, ChatEntryType::Mark, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon);
+        return new self($id, ChatEntryType::Mark, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon, $details);
     }
 }

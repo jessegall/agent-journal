@@ -189,6 +189,17 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to those of the actor whose subject starts with the prefix.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActorWithSubjectPrefix(Builder $query, string $actorId, string $prefix): void
+    {
+        $query->where('actor_id', $actorId)->where('subject', 'like', "{$prefix}%");
+    }
+
+    /**
      * Orders the runs the newest first.
      *
      * @param  Builder<self>  $query

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -15,6 +16,7 @@ use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
+use Domain\Chat\Listeners\MarkActorActivity;
 use Domain\Chat\Listeners\MarkHookCall;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
@@ -58,7 +60,10 @@ final readonly class ChatDomain implements Domain
 
     public function listeners(): array
     {
-        return [HookCalled::class => [MarkHookCall::class]];
+        return [
+            HookCalled::class => [MarkHookCall::class],
+            ActorActivity::class => [MarkActorActivity::class],
+        ];
     }
 
     public function migrations(): string

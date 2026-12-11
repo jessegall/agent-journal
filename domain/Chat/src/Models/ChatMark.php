@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Http\Enums\Icon;
+use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
@@ -16,6 +19,11 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\DataCollection;
+use Spatie\LaravelData\Optional;
 
 /**
  * A short line about what an actor in a chat is doing, drawn between the chat's messages: the root of the Chat domain.
@@ -25,6 +33,8 @@ use Illuminate\Support\Carbon;
  * @property string $actor_id
  * @property ChatMarkType $type
  * @property string $subject
+ * @property Option<string> $icon
+ * @property DataCollection<int, ChatMarkDetailData> $details
  * @property Carbon $created_at
  */
 #[Table('chat_marks')]
@@ -32,7 +42,11 @@ final class ChatMark extends RootModel
 {
     protected function casts(): array
     {
-        return ['type' => ChatMarkType::class];
+        return [
+            'type' => ChatMarkType::class,
+            'icon' => OptionCast::class,
+            'details' => DataCollection::class.':'.ChatMarkDetailData::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -47,6 +61,8 @@ final class ChatMark extends RootModel
         $mark->actor_id = $actor->getKey();
         $mark->type = $data->type;
         $mark->subject = trim($data->subject);
+        $mark->icon = self::iconValueOf($data);
+        $mark->details = ChatMarkDetailData::collect(self::detailsOf($data), DataCollection::class);
         $mark->save();
         $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));
 
@@ -71,11 +87,63 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The line the mark shows: what the agent is doing and on what.
+     * The line the mark shows: what the agent is doing and on what, or for an activity what the actor did.
      */
     public function text(): string
     {
+        if ($this->type === ChatMarkType::Activity) {
+            return $this->subject;
+        }
+
         return trim("{$this->type->value} {$this->subject}");
+    }
+
+    /**
+     * The details the mark's dialog shows, in the order the mark keeps them.
+     *
+     * @return list<ChatMarkDetailData>
+     */
+    public function shownDetails(): array
+    {
+        return array_values($this->details->all());
+    }
+
+    /**
+     * The icon the mark shows: its own, or else its type's.
+     */
+    public function shownIcon(): Icon
+    {
+        return $this->icon->map(Icon::from(...))->getOrElse($this->type->icon());
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The value of the icon the data gives the mark; none when it gives none.
+     *
+     * @return Option<string>
+     */
+    private static function iconValueOf(CreateChatMarkData $data): Option
+    {
+        if ($data->icon instanceof Optional) {
+            return None::create();
+        }
+
+        return new Some($data->icon->value);
+    }
+
+    /**
+     * The details the data gives the mark; none when it gives none.
+     *
+     * @return list<ChatMarkDetailData>
+     */
+    private static function detailsOf(CreateChatMarkData $data): array
+    {
+        if ($data->details instanceof Optional) {
+            return [];
+        }
+
+        return ChatMarkDetailData::listOf($data->details);
     }
 
     // ----------[ Scopes ]----------

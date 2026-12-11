@@ -151,6 +151,21 @@ final readonly class ChatStore
     }
 
     /**
+     * The chat the actor's newest run in a chat works for; none for an actor that has never worked in one.
+     *
+     * @return Option<string>
+     */
+    public function chatOfActorRun(string $actorId): Option
+    {
+        $run = DriverRun::query()
+            ->ofActorWithSubjectPrefix($actorId, self::INBOX_SUBJECT_PREFIX)
+            ->newestFirst()
+            ->first();
+
+        return Option::fromValue($run)->map(self::inboxIdOfRun(...));
+    }
+
+    /**
      * The chats the actor is in, the newest first, as the chat page's tabs.
      *
      * @return list<ChatTabData>
@@ -206,9 +221,9 @@ final readonly class ChatStore
     /**
      * Creates a chat mark.
      */
-    public function createMark(Actor $actor, CreateChatMarkData $data): ChatMarkResource
+    public function createMark(string $actorId, CreateChatMarkData $data): ChatMarkResource
     {
-        return $this->commands->dispatch(new CreateChatMarkCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateChatMarkCommand($actorId, $data));
     }
 
     /**
@@ -556,5 +571,15 @@ final readonly class ChatStore
             ChatAgentSettingData::ofValues(self::MODEL_LABEL, $agent->id, 'model', $models, $agent->model),
             ChatAgentSettingData::ofValues(self::EFFORT_LABEL, $agent->id, 'effort', $efforts, $currentEffort),
         ];
+    }
+
+    /**
+     * The inbox a chat run works for, read from its subject.
+     */
+    private static function inboxIdOfRun(DriverRun $run): string
+    {
+        $subjectPrefixLength = strlen(self::INBOX_SUBJECT_PREFIX);
+
+        return substr($run->subject, $subjectPrefixLength);
     }
 }

@@ -41,9 +41,10 @@ final readonly class ChatAuthors
         $isOwn = $this->isViewer($mark->actor_id);
         $at = $mark->created_at->toIso8601String();
         $text = $mark->text();
-        $icon = $mark->type->icon();
+        $icon = $mark->shownIcon();
+        $details = $mark->shownDetails();
 
-        return ChatEntryData::ofMark($mark->id, $author, $isOwn, $mark->actor_id, $text, $at, $icon);
+        return ChatEntryData::ofMark($mark->id, $author, $isOwn, $mark->actor_id, $text, $at, $icon, $details);
     }
 
     /**

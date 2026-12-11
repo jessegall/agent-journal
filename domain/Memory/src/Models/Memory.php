@@ -88,7 +88,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
         $memory->text = $label;
         $memory->weight = $data->weight;
         $memory->save();
-        $memory->raise(new MemoryCreated($memory->id, $memory->number, $memory->actor_id));
+        $memory->raise(new MemoryCreated($memory->id, $memory->number, $memory->actor_id, $memory->text));
 
         return $memory;
     }
@@ -116,7 +116,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
         }
 
         $this->save();
-        $this->raise(new MemoryUpdated($this->id, $this->number));
+        $this->raise(new MemoryUpdated($this->id, $this->number, $this->actor_id, $this->text));
     }
 
     /**

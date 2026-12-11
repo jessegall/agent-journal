@@ -14,6 +14,7 @@ const agentMessage: ChatEntryData = {
     html: "<p><strong>Done</strong></p>",
     at: "2026-12-11T05:00:00+00:00",
     icon: null,
+    details: [],
 };
 
 describe("ChatMessage", () => {

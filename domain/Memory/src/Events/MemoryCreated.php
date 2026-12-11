@@ -4,10 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Events;
 
+use App\Engine\Actors\Contracts\ActorActivity;
+use App\Http\Enums\Icon;
+
 /**
- * A memory was made for an actor.
+ * An actor saved a memory.
  */
-final readonly class MemoryCreated implements MemoryEvent
+final readonly class MemoryCreated implements ActorActivity, MemoryEvent
 {
-    public function __construct(public string $memoryId, public int $number, public string $actorId) {}
+    private const string MEMORY_LABEL = 'Memory';
+
+    public function __construct(
+        public string $memoryId,
+        public int $number,
+        public string $actorId,
+        public string $text,
+    ) {}
+
+    public function actorId(): string
+    {
+        return $this->actorId;
+    }
+
+    public function activityLine(): string
+    {
+        return "Saved memory {$this->number}";
+    }
+
+    public function activityIcon(): Icon
+    {
+        return Icon::Memory;
+    }
+
+    public function activityDetails(): array
+    {
+        return [self::MEMORY_LABEL => $this->text];
+    }
 }

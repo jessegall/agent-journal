@@ -36,7 +36,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Fix it'));
         $this->travel(1)->seconds();
-        $this->domain(ChatStore::class)->createMark($actor, new CreateChatMarkData($chat->id, ChatMarkType::Working));
+        $this->domain(ChatStore::class)->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
         $this->travel(1)->seconds();
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Done'));
 

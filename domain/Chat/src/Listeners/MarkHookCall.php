@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookMoment;
 use Domain\Chat\ChatStore;
@@ -31,7 +30,7 @@ final readonly class MarkHookCall
         foreach (self::markTypeOf($call->event) as $type) {
             $inboxId = self::inboxIdOf($call->subject);
             $mark = new CreateChatMarkData($inboxId, $type, $call->toolName);
-            $this->chats->createMark(new KeyedActor($call->actorId), $mark);
+            $this->chats->createMark($call->actorId, $mark);
         }
     }
 

@@ -46,6 +46,7 @@ readonly text: string,
 readonly html: string,
 readonly at: string,
 readonly icon: Icon | null,
+readonly details: ChatMarkDetailData[],
 };
 export type ChatEntryType = 'message' | 'mark';
 export type ChatLayoutData = {
@@ -64,9 +65,14 @@ readonly inspectorLabel: string,
 readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
+readonly markWhenLabel: string,
 readonly widthLabel: string,
 readonly newChatLabel: string,
 readonly newChatHref: string,
+};
+export type ChatMarkDetailData = {
+readonly label: string,
+readonly value: string,
 };
 export type ChatMarkResource = {
 readonly id: string,
@@ -75,7 +81,7 @@ readonly actorId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed';
+export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity';
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
@@ -120,6 +126,8 @@ export type CreateChatMarkData = {
 readonly inboxId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
+readonly icon?: Icon,
+readonly details?: Record<string, string>,
 };
 export type NewChatAccountData = {
 readonly id: string,

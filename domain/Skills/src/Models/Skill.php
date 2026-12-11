@@ -127,7 +127,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
         }
 
         SkillReader::create($this, $actor);
-        $this->raise(new SkillRead($this->id, $actor->getKey()));
+        $this->raise(new SkillRead($this->id, $actor->getKey(), $this->name));
     }
 
     public function delete(): bool

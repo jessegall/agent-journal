@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
+import ChatMarkDialog from "../../components/dialog/ChatMarkDialog.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
 import ChatMessage from "../../components/list/ChatMessage.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
@@ -22,6 +23,9 @@ const props = defineProps<
 
 const form = useForm({ body: "" });
 const openPanel = ref<ChatPanelData | null>(null);
+
+// The mark whose dialog is open, if any.
+const openMark = ref<ChatEntryData | null>(null);
 
 // The agent menu's Recent activity opens the activity panel beside the chat.
 function openActivity(): void {
@@ -99,7 +103,7 @@ watch(() => props.entries, markRead, { immediate: true });
                     <template v-for="(turn, index) in turns" :key="turn.entry.id">
                         <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
                             <template v-if="turn.entry.type === 'mark'">
-                                <ChatMarkLine :mark="turn.entry" />
+                                <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry" />
                             </template>
                             <template v-else-if="turn.entry.isOwn">
                                 <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
@@ -127,6 +131,9 @@ watch(() => props.entries, markRead, { immediate: true });
                 </template>
             </div>
         </div>
+        <template v-if="openMark !== null">
+            <ChatMarkDialog :mark="openMark" :when-label="layout.markWhenLabel" @close="openMark = null" />
+        </template>
         <template #panel="{ panel }">
             <ChatActivityList
                 :lines="linesOf(panel)"

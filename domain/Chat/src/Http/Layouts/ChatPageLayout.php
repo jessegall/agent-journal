@@ -86,6 +86,7 @@ abstract class ChatPageLayout extends PageObject
             'inputLabel' => 'Input',
             'outputLabel' => 'Output',
             'noOutputText' => 'No output yet.',
+            'markWhenLabel' => 'When',
             'widthLabel' => 'Width of the chat',
             'newChatLabel' => 'New chat',
             'newChatHref' => route('chats.new'),
