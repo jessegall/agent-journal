@@ -1,3 +1,0 @@
-# example.com/hello
-./main.go:6:14: undefined: greeting
-./main.go:7:2: count declared but not used

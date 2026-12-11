@@ -43,76 +43,9 @@
             <directory>tests/Drivers</directory>
             <directory>tests/Install</directory>
         </testsuite>
-        <!-- The old code's suites below run only when named by their testsuite option. -->
-        <testsuite name="Unit">
-            <directory>tests/Deprecated/Unit</directory>
-            <directory>domain/*/tests/Unit</directory>
-            <exclude>domain/Actors/tests</exclude>
-            <exclude>domain/Agents/tests</exclude>
-            <exclude>domain/Inboxes/tests</exclude>
-            <exclude>domain/Plans/tests</exclude>
-            <exclude>domain/Rules/tests</exclude>
-            <exclude>domain/Memory/tests</exclude>
-            <exclude>domain/Questions/tests</exclude>
-            <exclude>domain/Documents/tests</exclude>
-            <exclude>domain/Scripts/tests</exclude>
-            <exclude>domain/Profiles/tests</exclude>
-            <exclude>domain/Skills/tests</exclude>
-            <exclude>domain/Reminders/tests</exclude>
-            <exclude>domain/Comments/tests</exclude>
-            <exclude>domain/Projects/tests</exclude>
-            <exclude>domain/Notifications/tests</exclude>
-            <exclude>domain/Chat/tests</exclude>
-            <exclude>domain/Terminals/tests</exclude>
-            <exclude>domain/Tasks/tests</exclude>
-        </testsuite>
-        <testsuite name="Entry">
-            <directory>tests/Deprecated/Commands</directory>
-            <directory>tests/Deprecated/States</directory>
-            <directory>tests/Deprecated/Routes</directory>
-            <directory>tests/Deprecated/Mcp</directory>
-            <directory>tests/Deprecated/Middleware</directory>
-            <directory>tests/Deprecated/Reads</directory>
-            <directory>tests/Deprecated/Hooks</directory>
-            <directory>domain/*/tests/Commands</directory>
-            <directory>domain/*/tests/States</directory>
-            <directory>domain/*/tests/Routes</directory>
-            <directory>domain/*/tests/Mcp</directory>
-            <directory>domain/*/tests/Middleware</directory>
-            <directory>domain/*/tests/Reads</directory>
-            <exclude>domain/Actors/tests</exclude>
-            <exclude>domain/Agents/tests</exclude>
-            <exclude>domain/Inboxes/tests</exclude>
-            <exclude>domain/Plans/tests</exclude>
-            <exclude>domain/Rules/tests</exclude>
-            <exclude>domain/Memory/tests</exclude>
-            <exclude>domain/Questions/tests</exclude>
-            <exclude>domain/Documents/tests</exclude>
-            <exclude>domain/Profiles/tests</exclude>
-            <exclude>domain/Skills/tests</exclude>
-            <exclude>domain/Reminders/tests</exclude>
-            <exclude>domain/Comments/tests</exclude>
-            <exclude>domain/Projects/tests</exclude>
-            <exclude>domain/Notifications/tests</exclude>
-            <exclude>domain/Chat/tests</exclude>
-            <exclude>domain/Terminals/tests</exclude>
-            <exclude>domain/Tasks/tests</exclude>
-        </testsuite>
-        <testsuite name="Machinery">
-            <directory>tests/Deprecated/Machinery</directory>
-            <directory>domain/*/tests/Machinery</directory>
-        </testsuite>
         <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
-        </testsuite>
-        <!-- What crosses the wire between the journal and the programs it starts: run with test:wire. -->
-        <testsuite name="Wire">
-            <directory>tests/Deprecated/Wire</directory>
-        </testsuite>
-        <!-- The journal's Docker against the real agent daemon: run with test:docker. -->
-        <testsuite name="Docker">
-            <directory>tests/Deprecated/Docker</directory>
         </testsuite>
     </testsuites>
     <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->
