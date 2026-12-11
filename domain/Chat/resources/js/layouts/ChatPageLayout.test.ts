@@ -7,7 +7,9 @@ import type { ChatLayoutData } from "@generated/types/chat";
 
 const layout: ChatLayoutData = {
     title: "Talk",
-    tabs: [{ key: "01JAAAAAAAAAAAAAAAAAAAAAAA", label: "Talk", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA" }],
+    tabs: [
+        { key: "01JAAAAAAAAAAAAAAAAAAAAAAA", label: "Talk", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA", count: null },
+    ],
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     tabsLabel: "Open chats",
     listLabel: "All chats",

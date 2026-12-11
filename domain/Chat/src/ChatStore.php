@@ -95,7 +95,7 @@ final readonly class ChatStore
      */
     public function tabsOf(Actor $actor): array
     {
-        $inboxes = $this->inboxes->listQuery($actor)->limit(self::TAB_LIMIT)->get();
+        $inboxes = $this->inboxes->listQueryWithUnreadCounts($actor)->limit(self::TAB_LIMIT)->get();
 
         $tabs = $inboxes->map(ChatTabData::ofInbox(...));
 
@@ -103,6 +103,16 @@ final readonly class ChatStore
     }
 
     // ----------[ Writes ]----------
+
+    /**
+     * Records the actor as a reader of every message of the chat it has not read.
+     */
+    public function readChat(Actor $actor, string $inboxId): void
+    {
+        foreach ($this->inboxes->unreadMessageIdsOf($inboxId, $actor) as $messageId) {
+            $this->inboxes->readMessage($actor, $inboxId, $messageId);
+        }
+    }
 
     /**
      * Creates a chat mark.

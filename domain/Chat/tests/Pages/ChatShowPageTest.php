@@ -57,6 +57,23 @@ final class ChatShowPageTest extends EngineTestCase
             ->has('layout.panels', 2));
     }
 
+    public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void
+    {
+        $other = $this->actor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create($other, new CreateInboxData('Talk'), [$other, $viewer]);
+        $inboxes->createMessage($other, $chat->id, new CreateMessageData('One'));
+        $inboxes->createMessage($other, $chat->id, new CreateMessageData('Two'));
+        $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
+        $quiet = $inboxes->create($viewer, new CreateInboxData('Quiet'), [$viewer]);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.key', $quiet->id)
+            ->where('layout.tabs.0.count', null)
+            ->where('layout.tabs.1.count', 2));
+    }
+
     public function test_the_panels_list_the_tools_and_subagents_only_when_asked_for(): void
     {
         $actor = $this->actor();

@@ -54,6 +54,7 @@ export type ChatTabData = {
 readonly key: string,
 readonly label: string,
 readonly href: string,
+readonly count: number | null,
 };
 export type ChatsIndexPage = {
 results?: ListResultsData,

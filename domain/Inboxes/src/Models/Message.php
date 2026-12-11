@@ -208,6 +208,17 @@ final class Message extends ChildModel
     }
 
     /**
+     * Orders the messages oldest number first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('number');
+    }
+
+    /**
      * Limits the query to the messages the actor wrote.
      *
      * @param  Builder<self>  $query
@@ -216,6 +227,20 @@ final class Message extends ChildModel
     protected function writtenBy(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey());
+    }
+
+    /**
+     * Limits the query to the messages another actor wrote that the actor has not read.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unreadBy(Builder $query, Actor $actor): void
+    {
+        $actorId = $actor->getKey();
+
+        $query->where('actor_id', '!=', $actorId)
+            ->whereDoesntHave('readers', static fn (Builder $readers) => $readers->where('actor_id', $actorId));
     }
 
     /**

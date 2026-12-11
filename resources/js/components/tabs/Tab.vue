@@ -19,7 +19,7 @@ const props = defineProps<{
     value: string;
     label: string;
     icon?: IconName;
-    count?: number;
+    count?: number | null;
     closable?: boolean;
     bare?: boolean;
     href?: string;
@@ -135,7 +135,7 @@ function middleClick(event: MouseEvent): void {
                     <Icon :name="icon" size="sm" />
                 </template>
                 <span class="min-w-0 truncate">{{ label }}</span>
-                <template v-if="count !== undefined">
+                <template v-if="typeof count === 'number'">
                     <TabCount :count="count" />
                 </template>
             </slot>

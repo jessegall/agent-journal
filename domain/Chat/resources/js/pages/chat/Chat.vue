@@ -6,6 +6,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
+import { read as readChat } from "@generated/routes/chats";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatPanelData, ChatShowPage } from "@generated/types/chat";
 
@@ -40,9 +41,15 @@ function linesOf(panel: ChatPanelData): ChatShowPage["activity"] | undefined {
     return panel.prop === "subagents" ? props.subagents : props.activity;
 }
 
+// Showing the chat reads its messages, so its tab's unread count clears as new ones arrive.
+function markRead(): void {
+    router.visit(readChat(props.layout.currentKey), { preserveScroll: true, preserveState: true, only: ["layout"] });
+}
+
 // The panel shows what the agent did, so it reads again each time the conversation changes while it is open.
 watch(openPanel, readPanel);
 watch(() => props.entries, readPanel);
+watch(() => props.entries, markRead, { immediate: true });
 </script>
 
 <template>

@@ -127,4 +127,21 @@ describe("Tabs", () => {
         expect(tabs.find("[role='tab']").exists()).toBe(true);
         expect(tabs.find("[role='tabpanel']").exists()).toBe(false);
     });
+    it("shows a tab's count only when it has one", () => {
+        const tabs = mount(Tabs, {
+            props: {
+                modelValue: "one",
+                tabs: [
+                    { key: "one", label: "One", count: 3 },
+                    { key: "two", label: "Two", count: null },
+                ],
+                hasPanels: false,
+            },
+        });
+
+        const [counted, plain] = tabs.findAll("[role='tab']");
+
+        expect(counted.text()).toContain("3");
+        expect(plain.text()).toBe("Two");
+    });
 });

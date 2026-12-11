@@ -89,6 +89,28 @@ final readonly class InboxesStore
     }
 
     /**
+     * The inboxes the actor is a member of, newest first, each with how many of its messages the actor has not read.
+     *
+     * @return Builder<Inbox>
+     */
+    public function listQueryWithUnreadCounts(Actor $actor): Builder
+    {
+        return $this->listQuery($actor)->withUnreadCount($actor);
+    }
+
+    /**
+     * The ids of the inbox's messages another actor wrote that the actor has not read, oldest first.
+     *
+     * @return list<string>
+     */
+    public function unreadMessageIdsOf(string $inboxId, Actor $actor): array
+    {
+        $inbox = $this->findOrFail($inboxId);
+
+        return $inbox->unreadMessageIds($actor);
+    }
+
+    /**
      * The ids of the actors in the inbox.
      *
      * @return list<string>

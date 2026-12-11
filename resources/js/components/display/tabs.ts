@@ -6,7 +6,8 @@ export interface TabItem {
     key: string;
     label: string;
     icon?: IconName;
-    count?: number;
+    /** The number the tab shows beside its label; none or null shows none. */
+    count?: number | null;
     closable?: boolean;
     /** The address of a tab that is a page of its own: the tab is a link to it, prefetched on hover. */
     href?: string;

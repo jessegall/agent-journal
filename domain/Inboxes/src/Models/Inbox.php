@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property string $id
  * @property string $label
+ * @property int $unread_count how many messages an actor has not read, when read with withUnreadCount
  */
 #[Table('inboxes')]
 final class Inbox extends RootModel implements ListedRecord, ReadableRecord
@@ -175,6 +176,18 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
+     * The ids of the messages another actor wrote that the actor has not read, oldest first.
+     *
+     * @return list<string>
+     */
+    public function unreadMessageIds(Actor $actor): array
+    {
+        $ids = $this->messages()->unreadBy($actor)->oldestFirst()->pluck('id');
+
+        return array_values($ids->all());
+    }
+
+    /**
      * The ids of the actors in the inbox.
      *
      * @return list<string>
@@ -276,5 +289,27 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Limits the messages to those the actor has not read.
+     *
+     * @param  Builder<Message>  $messages
+     * @return Builder<Message>
+     */
+    private static function unreadMessagesOf(Builder $messages, Actor $actor): Builder
+    {
+        return $messages->unreadBy($actor);
+    }
+
+    /**
+     * Adds to each inbox how many messages the actor has not read, as unread_count.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withUnreadCount(Builder $query, Actor $actor): void
+    {
+        $query->withCount(['messages as unread_count' => static fn (Builder $messages) => self::unreadMessagesOf($messages, $actor)]);
     }
 }
