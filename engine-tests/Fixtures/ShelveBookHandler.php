@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 #[Handles(ShelveBookCommand::class)]
 final readonly class ShelveBookHandler extends CommandHandler
 {
-    public function handle(Shelf $shelf, ShelveBookCommand $command): Book
+    public function handle(ShelveBookCommand $command, Shelf $shelf): Book
     {
         return Book::create($shelf, $command->title);
     }

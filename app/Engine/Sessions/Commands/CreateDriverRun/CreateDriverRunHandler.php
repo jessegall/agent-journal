@@ -15,7 +15,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
     /**
      * Creates the driver run for the actor.
      */
-    public function handle(Actor $actor, CreateDriverRunCommand $command): DriverRun
+    public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
         return DriverRun::create($actor, $command->subject, $command->tokenHash, $command->driver);
     }

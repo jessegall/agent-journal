@@ -19,7 +19,7 @@ final readonly class ListenEventHandler extends StateStackHandler
      *
      * @return Generator<int, BusMessage>
      */
-    public function handle(Actor $actor, ListenEventCommand $command): Generator
+    public function handle(ListenEventCommand $command, Actor $actor): Generator
     {
         $method = 'on'.Reflector::of($command->event)->shortName();
 

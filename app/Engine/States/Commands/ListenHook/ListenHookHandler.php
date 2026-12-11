@@ -20,7 +20,7 @@ final readonly class ListenHookHandler extends StateStackHandler
      *
      * @return Generator<int, BusMessage, mixed, HookAnswer>
      */
-    public function handle(Actor $actor, ListenHookCommand $command): Generator
+    public function handle(ListenHookCommand $command, Actor $actor): Generator
     {
         yield from $this->pushMissingRootStates($actor);
         $moment = HookMoment::tryFrom($command->call->event);

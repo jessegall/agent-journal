@@ -14,7 +14,7 @@ final readonly class RemovePlanTaskHandler extends CommandHandler
     /**
      * Removes the task from the plan.
      */
-    public function handle(Plan $plan, RemovePlanTaskCommand $command): Plan
+    public function handle(RemovePlanTaskCommand $command, Plan $plan): Plan
     {
         $plan->removeTask($command->taskId);
 

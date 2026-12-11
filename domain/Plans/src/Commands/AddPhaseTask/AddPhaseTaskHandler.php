@@ -16,7 +16,7 @@ final readonly class AddPhaseTaskHandler extends CommandHandler
     /**
      * Adds the task to the phase.
      */
-    public function handle(Plan $plan, Phase $phase, AddPhaseTaskCommand $command): PhaseTask
+    public function handle(AddPhaseTaskCommand $command, Plan $plan, Phase $phase): PhaseTask
     {
         return $phase->addTask($plan, $command->taskId);
     }

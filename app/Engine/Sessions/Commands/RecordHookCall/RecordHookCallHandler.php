@@ -20,7 +20,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
     /**
      * Records the hook call on the driver run, with the files the run's driver says it changed.
      */
-    public function handle(DriverRun $run, RecordHookCallCommand $command): void
+    public function handle(RecordHookCallCommand $command, DriverRun $run): void
     {
         $run->listen($command->call);
         $run->recordFileChanges($this->changesOf($run, $command->call));

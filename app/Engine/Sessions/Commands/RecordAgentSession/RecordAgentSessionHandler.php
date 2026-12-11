@@ -15,7 +15,7 @@ final readonly class RecordAgentSessionHandler extends CommandHandler
     /**
      * Records the agent's session on the driver, with the id the provider gave it.
      */
-    public function handle(Actor $agent, RecordAgentSessionCommand $command): AgentSession
+    public function handle(RecordAgentSessionCommand $command, Actor $agent): AgentSession
     {
         return AgentSession::record($agent, $command->driver, $command->providerSessionId);
     }

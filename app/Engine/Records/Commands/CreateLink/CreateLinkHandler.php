@@ -16,7 +16,7 @@ final readonly class CreateLinkHandler extends CommandHandler
     /**
      * Creates a link between the two records for the actor.
      */
-    public function handle(Actor $actor, CreateLinkCommand $command): Link
+    public function handle(CreateLinkCommand $command, Actor $actor): Link
     {
         $source = RecordReference::fromText($command->source);
         $target = RecordReference::fromText($command->target);

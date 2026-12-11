@@ -17,7 +17,7 @@ final readonly class SubmitAccountLoginCodeHandler extends CommandHandler
     /**
      * Hands the waiting login the pasted code.
      */
-    public function handle(AccountLogin $login, SubmitAccountLoginCodeCommand $command): AccountLogin
+    public function handle(SubmitAccountLoginCodeCommand $command, AccountLogin $login): AccountLogin
     {
         $login->assertTakesCode();
         $this->launcher->answer($login->id, $command->code);

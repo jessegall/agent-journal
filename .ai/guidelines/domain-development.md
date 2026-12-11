@@ -59,6 +59,8 @@ example. Read both whole before writing or changing a domain. These are its rule
   (owner 72033, task 5537).
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. A handler only calls models, checks nothing itself, and uses only idempotent classes.
+- When `handle()` takes the command it handles, the command is its first parameter (owner 72048,
+  `HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
 - A command never dispatches another. A handler may yield commands, events or jobs: they are sent after the commit,
   never awaited. Each command is one transaction. Follow-up work in another domain is a listener that dispatches that
   domain's own command.

@@ -15,7 +15,7 @@ final readonly class CreateProcessHandler extends CommandHandler
     /**
      * Creates the process for the actor with the command of the shell call.
      */
-    public function handle(Actor $actor, CreateProcessCommand $command): Process
+    public function handle(CreateProcessCommand $command, Actor $actor): Process
     {
         return Process::create($actor, $command->runId, $command->call);
     }

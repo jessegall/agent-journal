@@ -23,10 +23,10 @@ final readonly class UpdateChatReactionHandler extends CommandHandler
      * @return Generator<int, Command, mixed, void>
      */
     public function handle(
+        UpdateChatReactionCommand $command,
         Actor $actor,
         Message $message,
         MessageReactionData $data,
-        UpdateChatReactionCommand $command,
     ): Generator {
         yield self::changeOf($message->hasReactionFrom($actor, $data->reaction), $command);
     }

@@ -29,7 +29,7 @@ final readonly class CreateChatHandler extends CommandHandler
      *
      * @return Generator<int, AtomicCommandBatch, InboxResource, string>
      */
-    public function handle(Actor $actor, Account $account, CreateChatData $data, CreateChatCommand $command): Generator
+    public function handle(CreateChatCommand $command, Actor $actor, Account $account, CreateChatData $data): Generator
     {
         $agentData = self::agentDataOf($data, $account, $command->projectId);
         $inbox = yield $this->atomic(self::stepsOf($actor->getKey(), $data->label, $agentData));

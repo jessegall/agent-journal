@@ -14,6 +14,7 @@ use Tools\Refactoring\PHP\Tools\CollectionValues;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBases;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
+use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
@@ -69,6 +70,7 @@ final class RefactorTools
         'rename-data-keys' => RenameDataKeys::class,
         'reorder-call-arguments' => ReorderCallArguments::class,
         'collection-values' => CollectionValues::class,
+        'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,
         'relation-api' => RelationApi::class,
