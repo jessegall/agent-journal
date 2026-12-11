@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents\Data;
+
+use App\Casts\OptionCast;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One way to sign in to a provider, as the add account dialog offers it: a pasted secret or the provider's own login,
+ * with its title, its line, what it bills and the label of what is pasted.
+ */
+#[TypeScript]
+final class AccountSignInData extends Data
+{
+    /**
+     * @param  Option<string>  $secretLabel  the label of what is pasted; none for a login
+     */
+    public function __construct(
+        public readonly string $value,
+        public readonly bool $isLogin,
+        public readonly string $title,
+        public readonly string $line,
+        public readonly string $aside,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $secretLabel,
+    ) {}
+
+    /**
+     * A sign-in by a pasted secret.
+     */
+    public static function secret(string $title, string $line, string $aside, string $secretLabel): self
+    {
+        return new self('secret', false, $title, $line, $aside, new Some($secretLabel));
+    }
+
+    /**
+     * A sign-in by the provider's own login, run for the user.
+     */
+    public static function login(string $title, string $line): self
+    {
+        return new self('login', true, $title, $line, 'Subscription', None::create());
+    }
+}

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Accounts\StartAccountLoginController;
+use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Setup\CreateAccountController;
@@ -25,6 +27,8 @@ Route::get('/setup', SetupPageController::class)->middleware('guest')->name('set
 Route::post('/setup', CreateFirstUserController::class)->middleware('guest')->name('setup.store');
 Route::page('/setup/accounts', AccountsSetupPage::class)->middleware('auth')->name('setup.accounts');
 Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth')->name('setup.accounts.store');
+Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
+Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)->middleware('auth')->name('accounts.logins.code');
 Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
 Route::fallback(NotFoundResponder::class)->middleware('auth');

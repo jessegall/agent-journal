@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Contracts;
+
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+
+/**
+ * Runs a provider's own login in a container: starts it, reads what it printed, hands it the pasted code, and keeps
+ * the login file it wrote as the account's.
+ */
+interface LoginLauncher
+{
+    /**
+     * Starts the provider's login for the login id, and gives its container's id.
+     */
+    public function start(string $loginId, AccountProvider $provider): string;
+
+    /**
+     * What the login's program printed so far.
+     */
+    public function outputOf(string $containerId): string;
+
+    /**
+     * Whether the login's program still runs.
+     */
+    public function isRunning(string $containerId): bool;
+
+    /**
+     * Hands the login's program the code the user pasted back.
+     */
+    public function answer(string $loginId, #[\SensitiveParameter] string $code): void;
+
+    /**
+     * Keeps the login file the program wrote as the account's, removes the container, and says whether a login came.
+     */
+    public function finish(string $loginId, AccountProvider $provider, string $containerId): bool;
+}

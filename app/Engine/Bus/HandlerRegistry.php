@@ -9,6 +9,10 @@ use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountHandler;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountHandler;
+use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginHandler;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeHandler;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginHandler;
+use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeHandler;
 use App\Engine\Records\Commands\CreateLink\CreateLinkHandler;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkHandler;
 use App\Engine\Reflection\Reflector;
@@ -41,6 +45,10 @@ final class HandlerRegistry
         RecordAgentSessionHandler::class,
         CreateAccountHandler::class,
         DeleteAccountHandler::class,
+        StartAccountLoginHandler::class,
+        ShowAccountLoginChallengeHandler::class,
+        FinishAccountLoginHandler::class,
+        SubmitAccountLoginCodeHandler::class,
         UpdateSettingHandler::class,
         ResetSettingHandler::class,
         CreateDriverRunHandler::class,

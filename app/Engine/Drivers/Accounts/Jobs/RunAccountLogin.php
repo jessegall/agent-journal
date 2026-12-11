@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
+use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Starts a provider login's program, and has it watched until it exits or its time runs out.
+ */
+final class RunAccountLogin implements BusMessage, ShouldQueue
+{
+    /**
+     * How long the login may wait for the user.
+     */
+    private const int MOST_SECONDS = 900;
+
+    /**
+     * A login starts once: a second try would start a second program.
+     */
+    public int $tries = 1;
+
+    public function __construct(public readonly string $loginId) {}
+
+    /**
+     * Starts the login's program and queues its first look.
+     */
+    public function handle(LoginLauncher $launcher, Queue $queue): void
+    {
+        $login = AccountLogin::query()->findOrFail($this->loginId);
+        $containerId = $launcher->start($login->id, $login->provider);
+        $deadline = now()->addSeconds(self::MOST_SECONDS)->getTimestamp();
+
+        $queue->push(new WatchAccountLogin($login->id, $containerId, $deadline));
+    }
+}

@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http\Layouts;
 
+use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\AddAccountDialogData;
+use Domain\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Builder;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
@@ -27,6 +33,15 @@ abstract class AgentsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(AgentsStore::class)]
     public AgentsStore $agents;
+
+    /**
+     * The viewer's newest provider login, which the add account dialog follows while it runs.
+     *
+     * @var list<AccountLoginResource>
+     */
+    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
+    #[DataCollectionOf(AccountLoginResource::class)]
+    public LiveProp|array $accountLogins;
 
     /**
      * The add account dialog the header's Add account action opens.

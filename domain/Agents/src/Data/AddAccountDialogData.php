@@ -41,6 +41,16 @@ final class AddAccountDialogData extends Data
         public readonly string $connectedTitle,
         public readonly string $doneLabel,
         public readonly string $url,
+        public readonly string $loginUrl,
+        public readonly string $startLoginLabel,
+        public readonly string $startingText,
+        public readonly string $openLinkLabel,
+        public readonly string $deviceCodeText,
+        public readonly string $codeLabel,
+        public readonly string $codeHint,
+        public readonly string $sendCodeLabel,
+        public readonly string $waitingText,
+        public readonly string $failedTitle,
     ) {}
 
     /**
@@ -76,6 +86,16 @@ final class AddAccountDialogData extends Data
             'connectedTitle' => 'Connected',
             'doneLabel' => 'Done',
             'url' => $url,
+            'loginUrl' => route('accounts.logins.store'),
+            'startLoginLabel' => 'Start sign-in',
+            'startingText' => 'Starting the sign-in…',
+            'openLinkLabel' => 'Open the sign-in page',
+            'deviceCodeText' => 'Enter this code on the sign-in page:',
+            'codeLabel' => 'Code',
+            'codeHint' => 'Paste the code the sign-in page gives you.',
+            'sendCodeLabel' => 'Send code',
+            'waitingText' => 'Waiting for the sign-in to finish…',
+            'failedTitle' => 'The sign-in failed',
         ]);
     }
 }

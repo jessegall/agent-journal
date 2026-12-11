@@ -1,13 +1,19 @@
-import { DriverMarkData, ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
+import { DriverMarkData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
-readonly methodTitle: string,
-readonly methodLine: string,
-readonly secretLabel: string,
-readonly secretHint: string,
+readonly signIns: AccountSignInData[],
+};
+export type AccountSignInData = {
+readonly value: string,
+readonly isLogin: boolean,
+readonly title: string,
+readonly line: string,
+readonly aside: string,
+readonly secretLabel: string | null,
 };
 export type AccountsIndexPage = {
+accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -29,6 +35,16 @@ readonly connectLabel: string,
 readonly connectedTitle: string,
 readonly doneLabel: string,
 readonly url: string,
+readonly loginUrl: string,
+readonly startLoginLabel: string,
+readonly startingText: string,
+readonly openLinkLabel: string,
+readonly deviceCodeText: string,
+readonly codeLabel: string,
+readonly codeHint: string,
+readonly sendCodeLabel: string,
+readonly waitingText: string,
+readonly failedTitle: string,
 };
 export type AgentResource = {
 readonly id: string,
@@ -40,6 +56,7 @@ readonly model: string,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
+accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -47,6 +64,7 @@ filters?: ListFiltersData,
 selectedKey: string | null,
 };
 export type AgentsIndexPage = {
+accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -54,6 +72,7 @@ filters?: ListFiltersData,
 selectedKey: string | null,
 };
 export type AgentsPageLayout = {
+accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,

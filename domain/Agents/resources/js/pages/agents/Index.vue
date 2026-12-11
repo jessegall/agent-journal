@@ -25,6 +25,6 @@ function openDialog(action: { dialog: string | null }): void {
         @dialog="openDialog"
     />
     <template v-if="isAddingAccount">
-        <AddAccountDialog :dialog="addAccount" @close="isAddingAccount = false" />
+        <AddAccountDialog :dialog="addAccount" :logins="accountLogins" @close="isAddingAccount = false" />
     </template>
 </template>

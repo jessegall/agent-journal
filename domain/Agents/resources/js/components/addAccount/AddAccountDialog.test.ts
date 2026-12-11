@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 const post = vi.fn();
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<typeof import("@inertiajs/vue3")>()),
-    useForm: (values: Record<string, string>) => ({ ...values, errors: {}, processing: false, post }),
+    useForm: (values: Record<string, string>) => ({ ...values, errors: {}, processing: false, post, reset: vi.fn() }),
 }));
 
 const { default: AddAccountDialog } = await import("./AddAccountDialog.vue");
@@ -15,12 +15,26 @@ const dialog = {
     title: "Add an account",
     providers: [
         {
-            value: "claude",
-            mark: { label: "Claude", markUrl: "/claude.svg", hasOwnColours: true },
-            methodTitle: "Setup token",
-            methodLine: "Paste the token",
-            secretLabel: "Setup token",
-            secretHint: "Paste the token",
+            value: "codex",
+            mark: { label: "Codex", markUrl: "/codex.svg", hasOwnColours: false },
+            signIns: [
+                {
+                    value: "login",
+                    isLogin: true,
+                    title: "Sign in with ChatGPT",
+                    line: "Enter a code",
+                    aside: "Subscription",
+                    secretLabel: null,
+                },
+                {
+                    value: "secret",
+                    isLogin: false,
+                    title: "API key",
+                    line: "Paste a key",
+                    aside: "API",
+                    secretLabel: "API key",
+                },
+            ],
         },
     ],
     providerLabel: "Provider",
@@ -34,28 +48,59 @@ const dialog = {
     connectedTitle: "Connected",
     doneLabel: "Done",
     url: "/setup/accounts",
+    loginUrl: "/accounts/logins",
+    startLoginLabel: "Start sign-in",
+    startingText: "Starting",
+    openLinkLabel: "Open the sign-in page",
+    deviceCodeText: "Enter this code",
+    codeLabel: "Code",
+    codeHint: "Paste the code",
+    sendCodeLabel: "Send code",
+    waitingText: "Waiting",
+    failedTitle: "Failed",
 };
 
+const waitingLogin = {
+    id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
+    provider: "codex" as const,
+    label: "Work",
+    status: "waiting" as const,
+    challengeUrl: "https://auth.openai.com/codex/device",
+    challengeCode: "FAKE-CODE1",
+    failure: null,
+};
+
+async function chooseSignIn(index: number): Promise<void> {
+    const cards = [...document.body.querySelectorAll<HTMLElement>("[role='radio']")].slice(-2);
+    cards[index]?.click();
+    await flushPromises();
+    [...document.body.querySelectorAll("button")].find((button) => button.textContent?.includes("Continue"))?.click();
+    await flushPromises();
+}
+
 describe("AddAccountDialog", () => {
-    it("asks for the login once a way to sign in is chosen, and posts it", async () => {
-        const view = mount(AddAccountDialog, { props: { dialog }, attachTo: document.body });
+    it("posts a pasted login with its name", async () => {
+        post.mockClear();
+        const view = mount(AddAccountDialog, { props: { dialog, logins: [] }, attachTo: document.body });
 
-        expect(document.body.textContent).toContain("Choose a way to sign in to continue.");
-
-        const signInCard = [...document.body.querySelectorAll<HTMLElement>("[role='radio']")].at(-1);
-        signInCard?.click();
-        await flushPromises();
-        const continueButton = [...document.body.querySelectorAll("button")].find((button) =>
-            button.textContent?.includes("Continue"),
-        );
-        continueButton?.click();
-        await flushPromises();
-        const loginForm = [...document.body.querySelectorAll("form")].at(-1);
-        loginForm?.dispatchEvent(new Event("submit", { cancelable: true }));
+        await chooseSignIn(1);
+        [...document.body.querySelectorAll("form")].at(-1)?.dispatchEvent(new Event("submit", { cancelable: true }));
         await flushPromises();
 
-        expect(document.body.textContent).toContain("Setup token");
         expect(post).toHaveBeenCalledWith("/setup/accounts", expect.anything());
+        view.unmount();
+    });
+
+    it("starts the provider's login and shows its device code once it waits", async () => {
+        post.mockImplementation((_url: string, options: { onSuccess?: () => void }) => options.onSuccess?.());
+        const view = mount(AddAccountDialog, { props: { dialog, logins: [waitingLogin] }, attachTo: document.body });
+
+        await chooseSignIn(0);
+        [...document.body.querySelectorAll("form")].at(-1)?.dispatchEvent(new Event("submit", { cancelable: true }));
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
+        expect(document.body.querySelector("[data-device-code]")?.textContent).toBe("FAKE-CODE1");
         view.unmount();
     });
 });

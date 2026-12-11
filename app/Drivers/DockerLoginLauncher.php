@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Drivers\Accounts\AccountLogins;
+use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+
+/**
+ * Runs a provider's own login in its agent image: the login writes its file into a folder of its own under the
+ * accounts folder, and reads a pasted code from a reply folder beside it.
+ */
+final readonly class DockerLoginLauncher implements LoginLauncher
+{
+    private const string CONTAINER_PREFIX = 'journal-login-';
+
+    /**
+     * The folder under the accounts folder each login keeps its own folders in.
+     */
+    private const string LOGINS_FOLDER = 'logins';
+
+    private const string REPLY_NAME = 'code';
+
+    /**
+     * The login runs as the agent image's own user, which must write its login file and read the reply.
+     */
+    private const int SHARED_FOLDER_MODE = 0777;
+
+    private const string LABEL = 'journal.account-login';
+
+    public function __construct(
+        private DockerService $docker,
+        private AgentImages $images,
+        private Filesystem $files,
+        private AccountLogins $logins,
+        #[Config('journal.accounts.root')]
+        private string $root,
+    ) {}
+
+    public function start(string $loginId, AccountProvider $provider): string
+    {
+        $image = $this->images->imageFor($provider->value);
+        $this->docker->buildImage($image);
+        $start = $this->containerStartOf($loginId, $provider, $image->name());
+
+        return $this->docker->startContainer($start)->id;
+    }
+
+    public function outputOf(string $containerId): string
+    {
+        return $this->docker->outputOf($containerId);
+    }
+
+    public function isRunning(string $containerId): bool
+    {
+        return $this->docker->isRunning($containerId);
+    }
+
+    public function answer(string $loginId, #[\SensitiveParameter] string $code): void
+    {
+        $folder = $this->ownFolder($this->replyFolderOf($loginId));
+        $path = $folder.'/'.self::REPLY_NAME;
+
+        $this->files->put($path, trim($code));
+    }
+
+    public function finish(string $loginId, AccountProvider $provider, string $containerId): bool
+    {
+        $loginPath = $this->configFolderOf($loginId).'/'.$provider->loginFile();
+        $isLoginHeld = $this->files->exists($loginPath);
+
+        if ($isLoginHeld) {
+            $login = $this->files->get($loginPath);
+            $this->logins->write($loginId, $provider, $login);
+        }
+
+        $this->docker->removeContainer($containerId);
+        $this->files->deleteDirectory($this->folderOf($loginId));
+
+        return $isLoginHeld;
+    }
+
+    /**
+     * The login's container: the provider's login command in its image, with its own config and reply folders.
+     */
+    private function containerStartOf(string $loginId, AccountProvider $provider, string $image): ContainerStart
+    {
+        $configFolder = $this->ownFolder($this->configFolderOf($loginId));
+        $replyFolder = $this->ownFolder($this->replyFolderOf($loginId));
+        $replyTarget = dirname(AccountProvider::LOGIN_REPLY_FILE);
+        $name = self::CONTAINER_PREFIX.strtolower($loginId);
+        $command = $provider->loginCommand();
+        $configMount = new Mount($configFolder, $provider->loginFolder(), false);
+
+        return new ContainerStart(
+            image: $image,
+            name: $name,
+            command: $command,
+            mounts: [
+                $configMount,
+                new Mount($replyFolder, $replyTarget, true),
+            ],
+            labels: [self::LABEL => $loginId],
+        );
+    }
+
+    /**
+     * Makes the folder, open to the image's own user, and gives its path.
+     */
+    private function ownFolder(string $folder): string
+    {
+        $this->files->ensureDirectoryExists($folder);
+        $this->files->chmod($folder, self::SHARED_FOLDER_MODE);
+
+        return $folder;
+    }
+
+    /**
+     * The login's own folder under the accounts folder.
+     */
+    private function folderOf(string $loginId): string
+    {
+        return "{$this->root}/".self::LOGINS_FOLDER."/{$loginId}";
+    }
+
+    /**
+     * Where the login's program writes its login file.
+     */
+    private function configFolderOf(string $loginId): string
+    {
+        return $this->folderOf($loginId).'/config';
+    }
+
+    /**
+     * Where the pasted code waits for the login's program.
+     */
+    private function replyFolderOf(string $loginId): string
+    {
+        return $this->folderOf($loginId).'/reply';
+    }
+}

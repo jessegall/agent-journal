@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http\Pages;
 
+use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Agents\Data\AddAccountDialogData;
+use Domain\Agents\Http\Resolvers\AccountLoginsResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,6 +32,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountsIndexPage extends ListPageLayout
 {
+    /**
+     * The viewer's newest provider login, which the add account dialog follows while it runs.
+     *
+     * @var list<AccountLoginResource>
+     */
+    #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
+    #[DataCollectionOf(AccountLoginResource::class)]
+    public LiveProp|array $accountLogins;
+
     /**
      * The add account dialog the header's Add account action opens.
      */

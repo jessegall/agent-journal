@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
+use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
+use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Looks at a running provider login once: shows its challenge once printed, looks again shortly while its program
+ * runs, and connects the account or fails the login once it exited or its time ran out.
+ */
+final class WatchAccountLogin implements BusMessage, ShouldQueue
+{
+    private const int LOOK_SECONDS = 2;
+
+    private const string TIMED_OUT = 'The sign-in took too long.';
+
+    private const string NO_LOGIN = 'The sign-in ended without signing in.';
+
+    public int $tries = 1;
+
+    public function __construct(
+        public readonly string $loginId,
+        public readonly string $containerId,
+        public readonly int $deadline,
+    ) {}
+
+    /**
+     * Looks at the login once.
+     */
+    public function handle(LoginLauncher $launcher, CommandBus $commands, Queue $queue): void
+    {
+        $login = AccountLogin::query()->findOrFail($this->loginId);
+        $output = $launcher->outputOf($this->containerId);
+        $this->showChallengeIn($login, $commands, $output);
+        $isRunning = $launcher->isRunning($this->containerId);
+
+        if ($this->isStillWaiting($isRunning)) {
+            $queue->later(self::LOOK_SECONDS, clone $this);
+
+            return;
+        }
+
+        $this->finish($login, $launcher, $commands, $output, $isRunning);
+    }
+
+    /**
+     * Shows the challenge the output holds, once.
+     */
+    private function showChallengeIn(AccountLogin $login, CommandBus $commands, string $output): void
+    {
+        if ($login->status !== AccountLoginStatus::Starting) {
+            return;
+        }
+
+        foreach ($login->provider->loginChallengeIn($output) as $challenge) {
+            $commands->dispatch(new ShowAccountLoginChallengeCommand($login->actor_id, $login->id, $challenge));
+        }
+    }
+
+    /**
+     * Keeps the login the program wrote and connects the account, or fails the login with the reason.
+     */
+    private function finish(
+        AccountLogin $login,
+        LoginLauncher $launcher,
+        CommandBus $commands,
+        string $output,
+        bool $isRunning,
+    ): void {
+        $isLoginHeld = $launcher->finish($login->id, $login->provider, $this->containerId);
+        $failure = $this->failureOf($output, $isRunning);
+
+        $commands->dispatch(new FinishAccountLoginCommand($login->actor_id, $login->id, $isLoginHeld, $failure));
+    }
+
+    /**
+     * Why a login without an account failed: its time ran out, or the last line its program printed.
+     */
+    private function failureOf(string $output, bool $isStillRunning): string
+    {
+        if ($isStillRunning) {
+            return self::TIMED_OUT;
+        }
+
+        $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
+        $lines = array_values(array_filter(array_map(trim(...), preg_split('/\R/', $plain) ?: [])));
+
+        if ($lines === []) {
+            return self::NO_LOGIN;
+        }
+
+        return mb_substr(end($lines), 0, 500);
+    }
+
+    /**
+     * Whether the login's program still runs within its time, so it is looked at again.
+     */
+    private function isStillWaiting(bool $isRunning): bool
+    {
+        return $isRunning && now()->getTimestamp() < $this->deadline;
+    }
+}

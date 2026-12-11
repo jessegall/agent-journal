@@ -46,6 +46,24 @@ final class Account extends RootModel
         return $account;
     }
 
+    /**
+     * The login a provider login left in its folder as an account; refused when the folder holds no login.
+     */
+    public static function createForLogin(AccountLogin $login, bool $isLoginHeld): self
+    {
+        if (! $isLoginHeld) {
+            throw AccountRefused::loginMissing($login->id, $login->provider->value);
+        }
+
+        $account = new self();
+        $account->id = $login->id;
+        $account->provider = $login->provider;
+        $account->label = $login->label;
+        $account->save();
+
+        return $account;
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): AccountResource

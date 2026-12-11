@@ -1,3 +1,13 @@
+export type AccountLoginResource = {
+readonly id: string,
+readonly provider: AccountProvider,
+readonly label: string,
+readonly status: AccountLoginStatus,
+readonly challengeUrl: string | null,
+readonly challengeCode: string | null,
+readonly failure: string | null,
+};
+export type AccountLoginStatus = 'starting' | 'waiting' | 'connected' | 'failed';
 export type AccountProvider = 'claude' | 'codex';
 export type AccountResource = {
 readonly id: string,
@@ -274,6 +284,10 @@ readonly pager: ListPagePagerData,
 readonly total: number,
 readonly isBlank: boolean,
 };
+export type LoginChallengeData = {
+readonly url: string,
+readonly code: string | null,
+};
 export type LoginFormData = {
 readonly email: string,
 readonly password: string,
@@ -477,6 +491,10 @@ readonly leaveFocusModeLabel: string,
 readonly reconnecting: string,
 readonly retry: string,
 readonly signOut: PageActionData,
+};
+export type StartAccountLoginData = {
+readonly provider: AccountProvider,
+readonly label: string,
 };
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'other';

@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Accounts\Events\AccountLoginChanged;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * One provider login an actor runs to connect an account: the provider's own login in a container, the challenge it
+ * shows, and how it ended. Its id is the folder the account takes once connected.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property AccountProvider $provider
+ * @property string $label
+ * @property AccountLoginStatus $status
+ * @property Option<string> $challenge_url
+ * @property Option<string> $challenge_code
+ * @property Option<string> $failure
+ */
+#[Table('account_logins')]
+final class AccountLogin extends RootModel
+{
+    protected $attributes = [
+        'status' => AccountLoginStatus::Starting->value,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'provider' => AccountProvider::class,
+            'status' => AccountLoginStatus::class,
+            'challenge_url' => OptionCast::class,
+            'challenge_code' => OptionCast::class,
+            'failure' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The actor's new login of the provider, starting.
+     */
+    public static function create(Actor $actor, StartAccountLoginData $data): self
+    {
+        $login = new self();
+        $login->actor_id = $actor->getKey();
+        $login->provider = $data->provider;
+        $login->label = trim($data->label);
+        $login->challenge_url = None::create();
+        $login->challenge_code = None::create();
+        $login->failure = None::create();
+        $login->save();
+        $login->raise(new AccountLoginChanged($login->id, $login->actor_id));
+
+        return $login;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Shows what the login asks the user to do, and waits for it.
+     */
+    public function showChallenge(LoginChallengeData $challenge): void
+    {
+        $this->assertLive();
+        $this->status = AccountLoginStatus::Waiting;
+        $this->challenge_url = new Some($challenge->url);
+        $this->challenge_code = $challenge->code;
+        $this->save();
+        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Ends the login with its account connected.
+     */
+    public function connect(): void
+    {
+        $this->assertLive();
+        $this->status = AccountLoginStatus::Connected;
+        $this->save();
+        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Ends the login without an account, saying why.
+     */
+    public function fail(string $reason): void
+    {
+        $this->assertLive();
+        $this->status = AccountLoginStatus::Failed;
+        $this->failure = new Some($reason);
+        $this->save();
+        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): AccountLoginResource
+    {
+        return AccountLoginResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refused when the login waits for no code from the user.
+     */
+    public function assertTakesCode(): void
+    {
+        $isWaitingForCode = $this->status === AccountLoginStatus::Waiting && $this->provider->takesLoginCode();
+
+        if (! $isWaitingForCode) {
+            throw AccountRefused::loginTakesNoCode($this->id);
+        }
+    }
+
+    /**
+     * Refused when the login already ended.
+     */
+    private function assertLive(): void
+    {
+        if (! $this->status->isLive()) {
+            throw AccountRefused::loginEnded($this->id);
+        }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the logins to the actor's, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestOfActor(Builder $query, Actor $actor): void
+    {
+        $query->where('actor_id', $actor->getKey())->orderByDesc('created_at')->orderByDesc('id');
+    }
+}

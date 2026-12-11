@@ -6,48 +6,42 @@ namespace Domain\Agents\Data;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One provider the add account dialog offers: its value, its mark, how its login is given and what to paste.
+ * One provider the add account dialog offers: its value, its mark and its ways to sign in.
  */
 #[TypeScript]
 final class AccountProviderChoiceData extends Data
 {
     /**
-     * How each provider's login is given: the method's title, its line and the label of what is pasted.
+     * @param  list<AccountSignInData>  $signIns
      */
-    private const array SIGN_INS = [
-        'claude' => [
-            'Setup token',
-            'Run claude setup-token on a machine where you use Claude and paste the token it prints.',
-            'Setup token',
-        ],
-        'codex' => [
-            'API key',
-            'Paste an OpenAI API key; the agent bills it per token.',
-            'API key',
-        ],
-    ];
-
     public function __construct(
         public readonly string $value,
         public readonly DriverMarkData $mark,
-        public readonly string $methodTitle,
-        public readonly string $methodLine,
-        public readonly string $secretLabel,
-        public readonly string $secretHint,
+        #[DataCollectionOf(AccountSignInData::class)]
+        public readonly array $signIns,
     ) {}
 
     /**
-     * The choice of a provider, with how its login is given.
+     * The choice of a provider, with its ways to sign in: its own login first, then its pasted secret.
      */
     public static function ofProvider(AccountProvider $provider): self
     {
-        [$methodTitle, $methodLine, $secretLabel] = self::SIGN_INS[$provider->value];
-        $mark = $provider->mark();
+        $signIns = match ($provider) {
+            AccountProvider::Claude => [
+                AccountSignInData::login('Sign in with Claude', "Sign in on Claude's site, then paste the code it gives you."),
+                AccountSignInData::secret('Setup token', 'Run claude setup-token on a machine where you use Claude and paste the token it prints.', 'Subscription', 'Setup token'),
+            ],
+            AccountProvider::Codex => [
+                AccountSignInData::login('Sign in with ChatGPT', "Enter a short code on OpenAI's site. The rest happens by itself."),
+                AccountSignInData::secret('API key', 'Paste an OpenAI API key; the agent bills it per token.', 'API', 'API key'),
+            ],
+        };
 
-        return new self($provider->value, $mark, $methodTitle, $methodLine, $secretLabel, $methodLine);
+        return new self($provider->value, $provider->mark(), $signIns);
     }
 }

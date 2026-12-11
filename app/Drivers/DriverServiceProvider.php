@@ -14,6 +14,7 @@ use App\Drivers\Codex\Hooks as CodexHooks;
 use App\Drivers\Codex\TerminalDriver as CodexTerminalDriver;
 use App\Engine\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Engine\Docker\LoggingDockerService;
+use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
@@ -47,6 +48,7 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->singleton(DriverRegistry::class, $this->registry(...));
         $this->app->singleton(ProviderHooksRegistry::class, $this->hooksRegistry(...));
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
+        $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(DockerServiceContract::class, LoggingDockerService::class);
     }
 

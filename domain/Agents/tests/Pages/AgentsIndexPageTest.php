@@ -50,6 +50,9 @@ final class AgentsIndexPageTest extends EngineTestCase
             ->where('addAccount.dialog', 'accounts.add')
             ->where('addAccount.providers.0.value', AccountProvider::Claude->value)
             ->where('addAccount.providers.1.mark.label', AccountProvider::Codex->label())
-            ->where('addAccount.url', route('setup.accounts.store')));
+            ->where('addAccount.url', route('setup.accounts.store'))
+            ->where('addAccount.loginUrl', route('accounts.logins.store'))
+            ->where('addAccount.providers.0.signIns.0.isLogin', true)
+            ->where('accountLogins', []));
     }
 }

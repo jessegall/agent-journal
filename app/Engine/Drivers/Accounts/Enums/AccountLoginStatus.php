@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Enums;
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * How far a provider login has come: starting its program, waiting for the user, connected, or failed.
+ */
+#[TypeScript]
+enum AccountLoginStatus: string
+{
+    case Starting = 'starting';
+    case Waiting = 'waiting';
+    case Connected = 'connected';
+    case Failed = 'failed';
+
+    /**
+     * Whether the login still runs.
+     */
+    public function isLive(): bool
+    {
+        return $this === self::Starting || $this === self::Waiting;
+    }
+}

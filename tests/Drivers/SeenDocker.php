@@ -19,10 +19,15 @@ use LogicException;
 
 /**
  * A Docker that keeps the images it was asked to build and the containers it was asked to start, for a test that checks
- * what a start asks of Docker; every call a start does not make fails.
+ * what a start asks of Docker; its containers print a recorded output and have exited, and every other call fails.
  */
 final class SeenDocker implements DockerService
 {
+    /**
+     * What every container printed, played from a recording; its program has exited.
+     */
+    public string $output = '';
+
     /**
      * @var list<DockerImage>
      */
@@ -89,7 +94,7 @@ final class SeenDocker implements DockerService
 
     public function isRunning(string $containerId): bool
     {
-        throw self::notMade(__FUNCTION__);
+        return false;
     }
 
     public function killContainer(string $containerId): void
@@ -99,7 +104,7 @@ final class SeenDocker implements DockerService
 
     public function outputOf(string $containerId): string
     {
-        throw self::notMade(__FUNCTION__);
+        return $this->output;
     }
 
     public function waitForExit(string $containerId, int $seconds): int
