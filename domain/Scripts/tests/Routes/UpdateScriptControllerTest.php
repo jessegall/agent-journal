@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Routes;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Http\Controllers\UpdateScriptController;
+use Domain\Scripts\Resources\ScriptResource;
+use Domain\Scripts\ScriptsStore;
+
+#[Tests(UpdateScriptController::class)]
+final class UpdateScriptControllerTest extends EngineTestCase
+{
+    public function test_a_post_saves_the_script_and_goes_back(): void
+    {
+        $script = $this->script();
+        $source = "ON PromptSubmitted\n  YIELD \"Run the tests.\"\nEND";
+
+        $response = $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['name' => 'Review', 'source' => $source]);
+
+        $response->assertRedirect("/scripts/{$script->id}")->assertInertiaFlash('notice', $script->savedNotice());
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $source]);
+    }
+
+    public function test_a_script_that_does_not_read_is_refused(): void
+    {
+        $script = $this->script();
+
+        $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['name' => 'Review', 'source' => 'ON'])
+            ->assertRedirect("/scripts/{$script->id}")
+            ->assertSessionHasErrors('source');
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+    }
+
+    private function script(): ScriptResource
+    {
+        $source = "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
+
+        return $this->domain(ScriptsStore::class)->create($this->actor(), new CreateScriptData('Review', $source));
+    }
+}

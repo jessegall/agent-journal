@@ -24,7 +24,8 @@ final class ScriptShowPageTest extends EngineTestCase
             ->where('selectedKey', $script->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.title', 'Review')
-            ->where('reader.body', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
+            ->where('reader.meta', 'Script')
+            ->where('reader.forms.0.fields.1.value', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n"));
     }
 
     public function test_an_unknown_script_is_not_found(): void

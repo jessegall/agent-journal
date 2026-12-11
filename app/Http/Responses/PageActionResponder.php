@@ -34,6 +34,14 @@ final readonly class PageActionResponder
     }
 
     /**
+     * Goes back to the page with an error under the form's field, for an action the record refused.
+     */
+    public function backWithError(string $field, string $error): RedirectResponse
+    {
+        return $this->redirect->back()->withErrors([$field => $error]);
+    }
+
+    /**
      * Goes to another page and shows the notice, for an action that removed the record the page showed.
      */
     public function toWithNotice(string $address, string $notice): RedirectResponse

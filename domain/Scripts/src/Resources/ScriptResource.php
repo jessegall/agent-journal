@@ -23,4 +23,12 @@ final class ScriptResource extends Resource
         public readonly string $name,
         public readonly string $source,
     ) {}
+
+    /**
+     * The notice that says the script is saved.
+     */
+    public function savedNotice(): string
+    {
+        return "{$this->name} saved.";
+    }
 }

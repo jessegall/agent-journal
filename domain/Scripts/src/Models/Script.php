@@ -19,6 +19,7 @@ use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
+use Domain\Scripts\Http\ScriptEditForm;
 use Domain\Scripts\Language\ScriptChecker;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
@@ -45,7 +46,7 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
 
     private const int NAME_MAX_LENGTH = 120;
 
-    private const string READER_OWNER = 'Owner';
+    private const string READER_META = 'Script';
 
     // ----------[ Constructors ]----------
 
@@ -109,9 +110,13 @@ final class Script extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
+        $code = "~~~~\n{$this->source}\n~~~~";
+        $form = ScriptEditForm::of($this->asResource());
+
         return RecordReaderData::titled($this->name)
-            ->withField(self::READER_OWNER, $this->actor_id)
-            ->withBody($this->source);
+            ->withMeta(self::READER_META)
+            ->withMarkdownBody($code)
+            ->withPrimaryForm(ScriptEditForm::LABEL, $form);
     }
 
     /**
