@@ -16,6 +16,7 @@ use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Inboxes\Events\InboxEvent;
+use Domain\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -31,7 +32,11 @@ final class ChatShowPage extends ChatPageLayout
     /**
      * @var list<ChatEntryData>
      */
-    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: [InboxEvent::class, ChatEvent::class])]
+    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: [
+        InboxEvent::class,
+        MessageEvent::class,
+        ChatEvent::class,
+    ])]
     #[DataCollectionOf(ChatEntryData::class)]
     public LiveProp|array $entries;
 
