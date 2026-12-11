@@ -6,8 +6,13 @@ namespace EngineTests;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use EngineTests\Fixtures\CircleFirstDomain;
+use EngineTests\Fixtures\CircleSecondDomain;
+use EngineTests\Fixtures\CircleThirdDomain;
+use EngineTests\Fixtures\SelfRequiringDomain;
 use EngineTests\Fixtures\ShelfLabelsDomain;
 use EngineTests\Fixtures\TestDomain;
 
@@ -26,6 +31,25 @@ final class DomainRegistryTest extends EngineTestCase
         $registry = new DomainRegistry([ShelfLabelsDomain::class]);
 
         $this->assertSame([], $this->classesOf($registry));
+    }
+
+    public function test_domains_that_require_each_other_in_a_circle_are_refused_with_the_circle_named(): void
+    {
+        $registry = new DomainRegistry([CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class]);
+        $circle = [CircleFirstDomain::class, CircleSecondDomain::class, CircleThirdDomain::class, CircleFirstDomain::class];
+
+        $this->expectExceptionObject(CircularDomainRequirement::of($circle));
+
+        $registry->domains();
+    }
+
+    public function test_a_domain_that_requires_itself_is_refused(): void
+    {
+        $registry = new DomainRegistry([SelfRequiringDomain::class]);
+
+        $this->expectExceptionObject(CircularDomainRequirement::of([SelfRequiringDomain::class, SelfRequiringDomain::class]));
+
+        $registry->domains();
     }
 
     /**

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use Illuminate\Container\Container;
+use PhpOption\Option;
 
 /**
  * The domains the journal runs, as config/journal.php lists them by their class.
@@ -19,7 +21,8 @@ final readonly class DomainRegistry
 
     /**
      * Each enabled domain whose required domains are enabled too, made by the container. A domain that requires a
-     * missing domain is left out, and so is every domain that requires that one.
+     * missing domain is left out, and so is every domain that requires that one; domains that require each other in a
+     * circle are refused.
      *
      * @return list<Domain>
      */
@@ -27,6 +30,7 @@ final readonly class DomainRegistry
     {
         $container = Container::getInstance();
         $domains = array_map(static fn (string $class) => $container->make($class), $this->classes);
+        self::assertNoCircularRequirement($domains);
 
         do {
             $before = count($domains);
@@ -65,5 +69,47 @@ final readonly class DomainRegistry
         $classes = array_map(static fn (Domain $kept): string => $kept::class, $domains);
 
         return array_diff($domain->requires(), $classes) === [];
+    }
+
+    /**
+     * Refuses domains that require each other in a circle, naming the domains of the circle in order.
+     *
+     * @param  list<Domain>  $domains
+     */
+    private static function assertNoCircularRequirement(array $domains): void
+    {
+        $requirementsByClass = [];
+
+        foreach ($domains as $domain) {
+            $requirementsByClass[$domain::class] = $domain->requires();
+        }
+
+        foreach (array_keys($requirementsByClass) as $class) {
+            self::followRequirements([$class], $requirementsByClass);
+        }
+    }
+
+    /**
+     * Follows every requirement of the path's last domain, and refuses one that leads back into the path.
+     *
+     * @param  non-empty-list<string>  $path
+     * @param  array<string, list<string>>  $requirementsByClass
+     */
+    private static function followRequirements(array $path, array $requirementsByClass): void
+    {
+        $last = $path[array_key_last($path)];
+        $requirements = Option::fromArraysValue($requirementsByClass, $last)->getOrElse([]);
+
+        foreach ($requirements as $required) {
+            $place = array_search($required, $path, true);
+
+            if ($place !== false) {
+                $circle = array_slice($path, $place);
+
+                throw CircularDomainRequirement::of([...$circle, $required]);
+            }
+
+            self::followRequirements([...$path, $required], $requirementsByClass);
+        }
     }
 }
