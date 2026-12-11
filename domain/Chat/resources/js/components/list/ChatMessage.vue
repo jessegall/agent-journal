@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/Text/RichText.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import type { ChatEntryData } from "@generated/types/chat";
@@ -17,6 +18,8 @@ const emit = defineEmits<{ reply: []; quote: [] }>();
 const REPLY_LABEL = "Reply";
 const QUOTE_LABEL = "Quote";
 const COPY_LABEL = "Copy";
+const DELIVERED_LABEL = "Delivered";
+const READ_LABEL = "Read";
 
 function copyText(): void {
     void navigator.clipboard.writeText(props.message.text);
@@ -72,6 +75,18 @@ const look = computed(() => {
         </template>
         <template v-if="message.isOwn">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ message.text }}</p>
+            <span
+                class="flex items-center gap-0.5 self-end text-badge text-text-3"
+                :title="message.isRead ? READ_LABEL : DELIVERED_LABEL"
+                :aria-label="message.isRead ? READ_LABEL : DELIVERED_LABEL"
+                :data-chat-delivery="message.isRead ? 'read' : 'delivered'"
+            >
+                <span>{{ time }}</span>
+                <Icon name="tick" :size="12" :class="message.isRead && 'text-brand'" />
+                <template v-if="message.isRead">
+                    <Icon name="tick" :size="12" class="-ml-2 text-brand" />
+                </template>
+            </span>
         </template>
         <template v-else>
             <RichText class="text-body" :html="message.html" />

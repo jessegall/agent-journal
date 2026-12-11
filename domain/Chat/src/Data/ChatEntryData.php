@@ -28,6 +28,7 @@ final class ChatEntryData extends Data
      * @param  Option<Icon>  $icon  the icon of a mark; none for a message
      * @param  list<ChatMarkDetailData>  $details
      * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
+     * @param  bool  $isRead  whether every other member of the chat has read the message; true for a mark
      */
     public function __construct(
         #[Ulid]
@@ -46,6 +47,7 @@ final class ChatEntryData extends Data
         public readonly array $details,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $replyTo,
+        public readonly bool $isRead,
     ) {}
 
     /**
@@ -61,11 +63,14 @@ final class ChatEntryData extends Data
         string $text,
         string $at,
         Option $replyTo,
+        bool $isRead,
     ): self {
         $html = SafeMarkdown::htmlOf($text);
         $icon = None::create();
 
-        return new self($id, ChatEntryType::Message, $actorId, $author, $isOwn, $text, $html, $at, $icon, [], $replyTo);
+        $type = ChatEntryType::Message;
+
+        return new self($id, $type, $actorId, $author, $isOwn, $text, $html, $at, $icon, [], $replyTo, $isRead);
     }
 
     /**
@@ -93,6 +98,6 @@ final class ChatEntryData extends Data
 
         $type = ChatEntryType::Mark;
 
-        return new self($id, $type, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon, $details, $replyTo);
+        return new self($id, $type, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon, $details, $replyTo, true);
     }
 }

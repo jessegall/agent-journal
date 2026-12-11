@@ -19,11 +19,13 @@ final readonly class ChatAuthors
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
      * @param  array<string, Message>  $messagesById
+     * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
      */
     public function __construct(
         private array $authorsByActorId,
         private string $viewerId,
         private array $messagesById,
+        private array $unreadIds,
     ) {}
 
     /**
@@ -39,7 +41,11 @@ final readonly class ChatAuthors
 
         $actorId = $message->actor_id;
 
-        return ChatEntryData::ofMessage($message->id, $author, $isOwn, $actorId, $message->body, $at, $replyTo);
+        $isRead = ! in_array($message->id, $this->unreadIds, true);
+
+        $body = $message->body;
+
+        return ChatEntryData::ofMessage($message->id, $author, $isOwn, $actorId, $body, $at, $replyTo, $isRead);
     }
 
     /**

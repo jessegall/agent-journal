@@ -19,6 +19,7 @@ const mark = {
     icon: "memory" as const,
     details: [{ label: "Memory", value: "Keep the tests fast" }],
     replyTo: null,
+    isRead: false,
 };
 
 describe("ChatMarkDialog", () => {

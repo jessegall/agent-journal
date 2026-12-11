@@ -16,6 +16,7 @@ const agentMessage: ChatEntryData = {
     icon: null,
     details: [],
     replyTo: null,
+    isRead: false,
 };
 
 describe("ChatMessage", () => {
@@ -52,5 +53,17 @@ describe("ChatMessage", () => {
 
         expect(message.emitted("reply")).toHaveLength(1);
         expect(message.emitted("quote")).toHaveLength(1);
+    });
+
+    it("marks your own message delivered, and read once the others read it", () => {
+        const delivered = mount(ChatMessage, {
+            props: { message: { ...agentMessage, isOwn: true }, continuesRun: false },
+        });
+        const read = mount(ChatMessage, {
+            props: { message: { ...agentMessage, isOwn: true, isRead: true }, continuesRun: false },
+        });
+
+        expect(delivered.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("delivered");
+        expect(read.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("read");
     });
 });

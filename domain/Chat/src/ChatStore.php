@@ -97,7 +97,8 @@ final readonly class ChatStore
         $inbox = $this->inboxes->findOrFail($inboxId);
         $messageModels = $this->inboxes->messagesOf($inbox);
         $markModels = ChatMark::query()->inInbox($inboxId)->get();
-        $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels);
+        $unreadIds = $this->unreadByAnyOtherOf($inboxId, $viewer);
+        $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels, $unreadIds);
 
         return self::entriesInOrder($authors, $messageModels, $markModels);
     }
@@ -293,13 +294,37 @@ final readonly class ChatStore
     }
 
     /**
+     * The ids of the chat's messages some member other than the viewer has not read yet.
+     *
+     * @return list<string>
+     */
+    private function unreadByAnyOtherOf(string $inboxId, Actor $viewer): array
+    {
+        $memberIds = $this->inboxes->memberIdsOf($inboxId);
+        $otherIds = array_diff($memberIds, [$viewer->getKey()]);
+        $unreadIds = [];
+
+        foreach ($otherIds as $memberId) {
+            $memberUnreadIds = $this->inboxes->unreadMessageIdsOf($inboxId, new KeyedActor($memberId));
+            array_push($unreadIds, ...$memberUnreadIds);
+        }
+
+        return array_values(array_unique($unreadIds));
+    }
+
+    /**
      * The authors of a chat's messages and marks, as the viewer sees them.
      *
      * @param  Collection<int, Message>  $messages
      * @param  Collection<int, ChatMark>  $marks
+     * @param  list<string>  $unreadIds
      */
-    private function authorsSeenBy(Actor $viewer, Collection $messages, Collection $marks): ChatAuthors
-    {
+    private function authorsSeenBy(
+        Actor $viewer,
+        Collection $messages,
+        Collection $marks,
+        array $unreadIds,
+    ): ChatAuthors {
         $messageActorIds = $messages->pluck('actor_id')->all();
         $markActorIds = $marks->pluck('actor_id')->all();
         $allActorIds = [
@@ -311,7 +336,7 @@ final readonly class ChatStore
         $authors = $this->authorsOf($actorIds);
         $messagesById = $messages->keyBy('id')->all();
 
-        return new ChatAuthors($authors, $viewer->getKey(), $messagesById);
+        return new ChatAuthors($authors, $viewer->getKey(), $messagesById, $unreadIds);
     }
 
     /**

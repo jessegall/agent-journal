@@ -7,6 +7,8 @@ import ChatActivityList from "../../components/list/ChatActivityList.vue";
 import ChatMarkDialog from "../../components/dialog/ChatMarkDialog.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
 import ChatMessage from "../../components/list/ChatMessage.vue";
+import ChatPendingMessage from "../../components/list/ChatPendingMessage.vue";
+import FieldError from "@components/form/FieldError.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { read as readChat } from "@generated/routes/chats";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
@@ -36,13 +38,20 @@ function openActivity(): void {
     openPanel.value = props.layout.panels.find((panel) => panel.prop === "activity") ?? null;
 }
 
+// The text of the message on its way, shown as pending until the chat holds it.
+const pendingText = ref<string | null>(null);
+
 function writeMessage(): void {
     form.answersMessageId = replyingTo.value?.id ?? null;
+    pendingText.value = form.body;
     form.submit(writeChatMessage(props.layout.currentKey), {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();
             replyingTo.value = null;
+        },
+        onFinish: () => {
+            pendingText.value = null;
         },
     });
 }
@@ -146,6 +155,9 @@ watch(() => props.entries, markRead, { immediate: true });
                             </template>
                         </div>
                     </template>
+                    <template v-if="pendingText !== null">
+                        <ChatPendingMessage :text="pendingText" />
+                    </template>
                 </div>
             </div>
             <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
@@ -159,6 +171,9 @@ watch(() => props.entries, markRead, { immediate: true });
                     @send="writeMessage"
                     @cancel-reply="replyingTo = null"
                 />
+                <template v-if="form.errors.body">
+                    <FieldError data-chat-send-refused>{{ form.errors.body }}</FieldError>
+                </template>
                 <template v-if="agentBar">
                     <ChatAgentBar :bar="agentBar" @activity="openActivity" />
                 </template>

@@ -49,6 +49,7 @@ readonly at: string,
 readonly icon: Icon | null,
 readonly details: ChatMarkDetailData[],
 readonly replyTo: ChatReplyData | null,
+readonly isRead: boolean,
 };
 export type ChatEntryType = 'message' | 'mark';
 export type ChatLayoutData = {

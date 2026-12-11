@@ -68,6 +68,21 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.stop.url', $stopUrl));
     }
 
+    public function test_your_message_is_read_once_every_other_member_reads_it(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $other = $actors->findOrFail($actors->create($actor)->id);
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create($actor, new CreateInboxData('Talk'), [$actor, $other]);
+        $message = $inboxes->createMessage($actor, $chat->id, new CreateMessageData('Hello'));
+        $unread = $this->get("/chats/{$chat->id}");
+        $inboxes->readMessage($other, $chat->id, $message->id);
+
+        $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', false));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.0.isRead', true));
+    }
+
     public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void
     {
         $actor = $this->actor();
