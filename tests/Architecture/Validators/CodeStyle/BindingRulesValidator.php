@@ -16,6 +16,7 @@ use Tests\Architecture\Support\NamespacesDeclared;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -306,6 +307,38 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
         return new class($this) extends ArchitectureValidatorTestCase
         {
             use RefreshHookDatabase;
+
+            public function test_the_project_binds_each_interface_in_its_own_area(): void
+            {
+                $owners = [PublicOwner::core(), ...array_map(self::domainOwnerOf(...), DomainFileReader::domainCode())];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+                $validator = new BindingRulesValidator();
+                $violations = BindingRulesValidator::judge(
+                    $validator->validate(ArchitectureTester::findingsInFolders(BindingRulesValidator::class, $folders)),
+                    $owners,
+                );
+                $found = array_map(self::lineOf(...), $violations);
+
+                $this->assertSame([], $found);
+            }
+
+            /**
+             * The owner a domain's code folder stands for, named after its domain.
+             */
+            private static function domainOwnerOf(string $code): PublicOwner
+            {
+                $name = basename(dirname($code));
+
+                return new PublicOwner($name, "Domain\\{$name}");
+            }
+
+            /**
+             * One violation as the place it stands and what it names.
+             */
+            private static function lineOf(Violation $violation): string
+            {
+                return "{$violation->file}:{$violation->line} {$violation->subject}";
+            }
 
             public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void
             {

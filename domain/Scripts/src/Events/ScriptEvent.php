@@ -9,4 +9,10 @@ use App\Engine\Bus\Contracts\BusMessage;
 /**
  * Something happened to a script.
  */
-interface ScriptEvent extends BusMessage {}
+interface ScriptEvent extends BusMessage
+{
+    /**
+     * The id of the script the event is about.
+     */
+    public string $scriptId { get; }
+}

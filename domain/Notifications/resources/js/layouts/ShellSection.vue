@@ -6,14 +6,14 @@ import CountBadge from "@components/display/CountBadge.vue";
 import type { NotificationBellPropsData } from "@generated/types/notifications";
 
 /**
- * The notification bell in the top bar: the signed-in actor's unread count, which follows the live prop, and a link to
- * the notifications page. Its texts come from the server.
+ * The notification bell in the top bar: the signed-in actor's unread count, which follows the live prop and shows once
+ * it has arrived, and a link to the notifications page. Its texts come from the server.
  */
 const page = usePage<NotificationBellPropsData>();
 const bell = computed(() => page.props.notificationBell);
-const unread = computed(() => page.props.unreadNotifications ?? 0);
+const unread = computed(() => page.props.unreadNotifications);
 const label = computed(() => {
-    if (bell.value === undefined || unread.value === 0) {
+    if (bell.value === undefined || unread.value === undefined || unread.value === 0) {
         return bell.value?.label ?? "";
     }
 
@@ -24,7 +24,7 @@ const label = computed(() => {
 <template>
     <template v-if="bell !== undefined">
         <IconButton dense icon="bell" :label="label" :href="bell.href" data-notification-bell>
-            <template #badge><CountBadge :count="unread" /></template>
+            <template v-if="unread !== undefined" #badge><CountBadge :count="unread" /></template>
         </IconButton>
     </template>
 </template>

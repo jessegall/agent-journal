@@ -1,24 +1,21 @@
-# Files are listed and read through the project's own funnel
+# Files are read through an injected Filesystem
 
-Every part of the journal that lists folders or reads files, the app as much as the architecture validators, the
-refactor tools and the tests, goes through the project's own file code, so a closed folder, a link or a private root
-is never entered by accident.
+The app reads, writes and lists files through Laravel's `Illuminate\Filesystem\Filesystem`, injected into the class
+that needs it, so a test can swap it and no class touches the disk behind the container's back.
 
-## Listing folders
+## In the app
 
-- The app lists a folder with `App\Support\Files\FolderWalker`: links are listed and never entered, the closed folders
-  of a root folder (`.git`, `vendor`, `node_modules`, `.journal/worktrees`, `storage/app/private`) and every private
-  root folder are left out, and a folder entered twice is refused.
-- The architecture walk, the validators and the refactor tools list files through
-  `Tests\Support\ScanCache\DomainFileReader`, which walks through `FolderWalker` for any folder inside a root folder
-  and lists no linked file. Only a folder outside every root folder, such as a test's temporary copy, is walked by
-  itself, still leaving links out.
-- No code walks a folder with `scandir`, `glob`, `RecursiveDirectoryIterator`, Finder or a shell command of its own.
+- A class that reads or writes files takes `Filesystem` in its constructor and calls it: `get`, `put`, `exists`,
+  `ensureDirectoryExists`, `files`, `allFiles`, `chmod`, `json`. It never calls `file_get_contents`, `fopen`,
+  `scandir` or another PHP file function itself.
+- A path the app builds from a setting comes from the config through `#[Config]`, never from a path written in the
+  class.
 
-## Reading files
+## In the architecture walk and the refactor tools
 
-- The app reads and writes files through the Files service; `DirectFileAccessTest` fails on a direct file function
-  outside it.
+- The walk, the validators and the refactor tools list files through `Tests\Support\ScanCache\DomainFileReader`,
+  which leaves out links and the closed folders of the project (`.git`, `vendor`, `node_modules`,
+  `.journal/worktrees`, `storage/app/private`).
 - A validator reads nothing itself: the walk hands it each file as a `ParsedFile` (`$file->code`, `$file->statements`),
   and a file that is not PHP reaches it through `fileNames()`.
 - A refactor tool reads only through its tree (`$tree->files()`, `$tree->textFile()`, `$tree->codeOf()`), and the

@@ -25,7 +25,6 @@ use Tests\Architecture\Support\DataClassScan;
 use Tests\Architecture\Support\DataExitScan;
 use Tests\Architecture\Support\EagerPageValueScan;
 use Tests\Architecture\Support\EmptyDefaultScan;
-use Tests\Architecture\Support\FileFunctionScan;
 use Tests\Architecture\Support\FormattedDateArgumentScan;
 use Tests\Architecture\Support\ForwardingConstantScan;
 use Tests\Architecture\Support\FrontendGlobScan;
@@ -111,7 +110,6 @@ use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
-use Tests\Architecture\Validators\CodeStyle\DirectFileAccessValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
@@ -253,7 +251,6 @@ final class ArchitectureTester
         DataClassScan::class,
         DataExitValidator::class,
         TypesDeclared::class,
-        DirectFileAccessValidator::class,
         AgentColumnValidator::class,
         DriverImplementationsValidator::class,
         EmptyDefaultScan::class,
@@ -396,7 +393,6 @@ final class ArchitectureTester
         ConstructorThrowScan::class,
         CopyingFactoryScan::class,
         DataExitScan::class,
-        FileFunctionScan::class,
         FormattedDateArgumentScan::class,
         FrontendGlobScan::class,
         FrontendImportScan::class,

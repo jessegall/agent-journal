@@ -9,4 +9,20 @@ use App\Engine\Bus\Contracts\BusMessage;
 /**
  * Something happened to an agent.
  */
-interface AgentEvent extends BusMessage {}
+interface AgentEvent extends BusMessage
+{
+    /**
+     * The actor the event is about.
+     */
+    public string $actorId { get; }
+
+    /**
+     * The id of the agent the event is about.
+     */
+    public string $agentId { get; }
+
+    /**
+     * The number the record goes by.
+     */
+    public int $number { get; }
+}

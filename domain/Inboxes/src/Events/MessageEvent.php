@@ -9,4 +9,10 @@ use App\Engine\Bus\Contracts\BusMessage;
 /**
  * Something happened to a message, its readers or an upload.
  */
-interface MessageEvent extends BusMessage {}
+interface MessageEvent extends BusMessage
+{
+    /**
+     * The inbox the event happened in.
+     */
+    public string $inboxId { get; }
+}

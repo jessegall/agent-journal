@@ -9,4 +9,15 @@ use App\Engine\Bus\Contracts\BusMessage;
 /**
  * Something happened to a notification.
  */
-interface NotificationEvent extends BusMessage {}
+interface NotificationEvent extends BusMessage
+{
+    /**
+     * The id of the notification the event is about.
+     */
+    public string $notificationId { get; }
+
+    /**
+     * The number the record goes by.
+     */
+    public int $number { get; }
+}

@@ -13,6 +13,11 @@ export const SEARCH_DEBOUNCE_MS = 200;
 export const MINIMUM_CHARACTERS = 2;
 
 /**
+ * What the palette lists while the server has answered no search, or one for other words.
+ */
+const NO_RESULTS: SearchResultData[] = [];
+
+/**
  * The words typed into the search palette and the records the server found for them. The server answers a partial
  * reload of the app context's searchResults prop with the words in the request; a newer reload replaces the one on its
  * way, and the results shown are only those that answer the words as they stand now.
@@ -27,7 +32,9 @@ export function useSearchResults() {
 
     const typed = computed(() => words.value.trim());
     const isTooShort = computed(() => typed.value.length < MINIMUM_CHARACTERS);
-    const results = computed(() => (answered.value === typed.value ? (page.props.searchResults ?? []) : []));
+    const results = computed(() =>
+        answered.value === typed.value ? (page.props.searchResults ?? NO_RESULTS) : NO_RESULTS,
+    );
 
     function stopWaiting(): void {
         if (timer !== null) {

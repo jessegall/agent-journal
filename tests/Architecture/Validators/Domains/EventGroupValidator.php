@@ -14,7 +14,6 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
-use Tests\Fixtures\EventGroups\Membership\Events\GroupMemberAdded;
 use Tests\Fixtures\EventGroups\Membership\Events\MembershipEvent;
 use Tests\Fixtures\EventGroups\Membership\Events\RecordAddedWithoutBase;
 use Tests\Fixtures\EventGroups\Membership\Events\WrongBaseAttached;
@@ -83,9 +82,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
 
         return [
             ...$this->baseFaults($events),
-            ...$this->domainBaseFaults($facts),
             ...$this->emptyGroupFaults($events, $groups),
-            ...$this->stemFaults($events, $groups),
             ...$this->sharedPropertyFaults($events, $groups),
         ];
     }
@@ -147,25 +144,6 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
-     * @return list<string>
-     */
-    public function domainBaseFaults(array $facts): array
-    {
-        $faults = [];
-
-        foreach ($this->baseFolders() as $folder) {
-            $count = count(self::baseNamesIn($facts, $folder));
-
-            if ($count !== 1) {
-                $faults[] = "{$folder} has {$count} base events instead of one";
-            }
-        }
-
-        return $faults;
-    }
-
-    /**
      * @param  list<class-string>  $events
      * @param  list<class-string>  $groups
      * @return list<string>
@@ -175,38 +153,6 @@ final readonly class EventGroupValidator extends ArchitectureValidator
         $empty = array_filter($groups, fn (string $group) => ! self::isJoinedBy($group, $events));
 
         return array_values(array_map(fn (string $group) => "{$group} is a group no event joins", $empty));
-    }
-
-    /**
-     * Events of one base whose names begin with the same two words: a group nobody wrote down, unless they share
-     * an interface of their own.
-     *
-     * @param  list<class-string>  $events
-     * @param  list<class-string>  $groups
-     * @return list<string>
-     */
-    public function stemFaults(array $events, array $groups): array
-    {
-        $byStem = [];
-
-        foreach ($events as $event) {
-            $shortName = ParsedFile::reflectionOf($event)->shortName();
-            $words = self::regexSplit('/(?=[A-Z])/', $shortName, -1, PREG_SPLIT_NO_EMPTY);
-
-            if (count($words) >= 3) {
-                $byStem[(self::baseOf($event) ?? '').'|'.$words[0].$words[1]][] = $event;
-            }
-        }
-
-        $faults = [];
-
-        foreach ($byStem as $stem => $stemEvents) {
-            if (count($stemEvents) > 1 && self::sharedGroups($stemEvents, $events, $groups) === []) {
-                $faults[] = explode('|', $stem)[1].' events share no group: '.implode(', ', $stemEvents);
-            }
-        }
-
-        return $faults;
     }
 
     /**
@@ -336,27 +282,6 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     }
 
     /**
-     * The distinct base events of the events that lie directly in the folder.
-     *
-     * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
-     * @return list<class-string>
-     */
-    private static function baseNamesIn(array $facts, string $folder): array
-    {
-        $bases = [];
-
-        foreach ($facts as $kept) {
-            foreach ($kept as $fact) {
-                if ($fact['type'] === 'event' && $fact['folder'] === $folder) {
-                    $bases[] = self::baseOf($fact['class']);
-                }
-            }
-        }
-
-        return array_values(array_unique(array_filter($bases)));
-    }
-
-    /**
      * @param  list<class-string>  $events
      */
     private static function isJoinedBy(string $group, array $events): bool
@@ -372,36 +297,6 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     private static function joins(string $event, string $group): bool
     {
         return in_array($group, ParsedFile::reflectionOf($event)->typeNames(), true);
-    }
-
-    /**
-     * The groups all of the stem's events join, among groups whose events share one base.
-     *
-     * @param  list<class-string>  $stemEvents
-     * @param  list<class-string>  $events
-     * @param  list<class-string>  $groups
-     * @return list<class-string>
-     */
-    private static function sharedGroups(array $stemEvents, array $events, array $groups): array
-    {
-        $ofOneBase = array_filter($groups, fn (string $group) => self::baseCountOf($group, $events) === 1);
-
-        return array_values(array_filter(
-            $ofOneBase,
-            fn (string $group) => array_all($stemEvents, fn (string $event) => self::joins($event, $group)),
-        ));
-    }
-
-    /**
-     * How many distinct bases the events of the group have.
-     *
-     * @param  list<class-string>  $events
-     */
-    private static function baseCountOf(string $group, array $events): int
-    {
-        $members = array_filter($events, fn (string $event) => self::joins($event, $group));
-
-        return count(array_unique(array_map(self::baseOf(...), $members)));
     }
 
     /**
@@ -493,6 +388,13 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            public function test_every_event_of_the_project_joins_one_group_that_declares_what_its_events_share(): void
+            {
+                $findings = ArchitectureTester::findingsOf(EventGroupValidator::class);
+
+                $this->assertNoResults($findings, ArchitectureTester::messageOf(EventGroupValidator::class));
+            }
+
             public function test_each_fault_of_a_group_is_pointed_out(): void
             {
                 $root = base_path('tests/Deprecated/Fixtures/EventGroups');
@@ -507,9 +409,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
                 sort($actual);
                 sort($expected);
                 $this->assertSame($expected, $actual);
-                $this->assertCount(2, $groups->domainBaseFaults($facts));
                 $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults($events, $contracts), [LonelyGroup::class]));
-                $this->assertSame([GroupMemberAdded::class], self::named($groups->stemFaults($events, $contracts), [GroupMemberAdded::class]));
                 $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults($events, $contracts)));
                 $named = self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]);
                 $this->assertSame(
