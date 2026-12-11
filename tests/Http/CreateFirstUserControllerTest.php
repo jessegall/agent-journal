@@ -27,7 +27,7 @@ final class CreateFirstUserControllerTest extends EngineTestCase
 
     public function test_the_setup_makes_the_first_user_and_signs_them_in(): void
     {
-        $this->post('/setup', self::FIRST_USER)->assertRedirect('/');
+        $this->post('/setup', self::FIRST_USER)->assertRedirect('/setup/accounts');
 
         $this->assertAuthenticatedAs(User::query()->firstOrFail());
     }

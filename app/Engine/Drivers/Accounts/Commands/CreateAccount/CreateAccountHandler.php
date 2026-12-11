@@ -16,10 +16,12 @@ final readonly class CreateAccountHandler extends CommandHandler
     public function __construct(private AccountLogins $logins) {}
 
     /**
-     * Creates the account once its folder holds a login.
+     * Writes the provider's login from the pasted secret and creates the account once its folder holds it.
      */
     public function handle(CreateAccountData $data): Account
     {
+        $login = $data->provider->loginTextOf($data->secret);
+        $this->logins->write($data->folderId, $data->provider, $login);
         $isLoginHeld = $this->logins->holds($data->folderId, $data->provider);
 
         return Account::create($data, $isLoginHeld);

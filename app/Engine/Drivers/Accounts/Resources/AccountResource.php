@@ -9,10 +9,12 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An account as it is sent out.
  */
+#[TypeScript]
 #[MapInputName(SnakeCaseMapper::class)]
 final class AccountResource extends Resource
 {
@@ -22,4 +24,12 @@ final class AccountResource extends Resource
         public readonly AccountProvider $provider,
         public readonly string $label,
     ) {}
+
+    /**
+     * The notice shown once the account is connected.
+     */
+    public function connectedNotice(): string
+    {
+        return "{$this->label} is connected.";
+    }
 }

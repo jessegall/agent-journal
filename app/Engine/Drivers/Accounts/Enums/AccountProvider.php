@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Enums;
 
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
 /**
  * Whose login an account holds: the provider's program name, its login file and where its program reads it.
  */
+#[TypeScript]
 enum AccountProvider: string
 {
     case Claude = 'claude';
@@ -21,6 +24,19 @@ enum AccountProvider: string
             self::Claude => '.credentials.json',
             self::Codex => 'auth.json',
         };
+    }
+
+    /**
+     * The text of the provider's login file for a pasted secret: a Claude setup token or a Codex API key.
+     */
+    public function loginTextOf(string $secret): string
+    {
+        $login = match ($this) {
+            self::Claude => ['claudeAiOauth' => ['accessToken' => $secret, 'refreshToken' => null, 'scopes' => ['user:inference']]],
+            self::Codex => ['OPENAI_API_KEY' => $secret],
+        };
+
+        return json_encode($login, JSON_THROW_ON_ERROR);
     }
 
     /**

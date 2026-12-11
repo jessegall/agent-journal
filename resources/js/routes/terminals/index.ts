@@ -181,7 +181,7 @@ bundle.form = bundleForm
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:25
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 export const sessions = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ sessions.definition = {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:25
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessions.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ sessions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:25
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:25
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \Domain\Terminals\Http\Controllers\CreateTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:25
+* @see domain/Terminals/src/Http/Controllers/CreateTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

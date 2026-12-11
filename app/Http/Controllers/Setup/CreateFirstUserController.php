@@ -19,7 +19,7 @@ final readonly class CreateFirstUserController
     public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
 
     /**
-     * Creates the first user and signs them in, refusing once a user exists.
+     * Creates the first user, signs them in and goes on to the accounts step, refusing once a user exists.
      */
     public function __invoke(CreateFirstUserRequest $request): RedirectResponse
     {
@@ -30,6 +30,6 @@ final readonly class CreateFirstUserController
         $user = User::createFirst($request->name(), $request->email(), $request->password());
         $this->guard->login($user);
 
-        return $this->redirect->to('/');
+        return $this->redirect->route('setup.accounts');
     }
 }

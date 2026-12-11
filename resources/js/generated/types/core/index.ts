@@ -4,6 +4,19 @@ readonly id: string,
 readonly provider: AccountProvider,
 readonly label: string,
 };
+export type AccountsSetupPage = {
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+accounts?: AccountResource[],
+labelLabel: string,
+labelHint: string,
+secretLabel: string,
+claudeSecretHint: string,
+codexSecretHint: string,
+connectedTitle: string,
+doneLabel: string,
+connectingLabel: string,
+};
 export type ActorFrameResource = {
 readonly id: string,
 readonly actorId: string,
@@ -91,6 +104,7 @@ export type CreateAccountData = {
 readonly folderId: string,
 readonly provider: AccountProvider,
 readonly label: string,
+readonly secret: string,
 };
 export type CreationFieldData = {
 readonly name: string,
