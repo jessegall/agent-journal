@@ -46,7 +46,7 @@ final readonly class ProfilesStore
      */
     public function findOrFail(string $id): Profile
     {
-        return Profile::query()->withId($id)->firstOrFail();
+        return Profile::query()->findOrFail($id);
     }
 
     /**

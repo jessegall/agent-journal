@@ -41,7 +41,7 @@ final readonly class CommentsStore
      */
     public function findOrFail(string $id): Comment
     {
-        return Comment::query()->withId($id)->firstOrFail();
+        return Comment::query()->findOrFail($id);
     }
 
     /**

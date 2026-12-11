@@ -40,7 +40,7 @@ final readonly class DocumentsStore
      */
     public function findOrFail(string $id): Document
     {
-        return Document::query()->withId($id)->firstOrFail();
+        return Document::query()->findOrFail($id);
     }
 
     /**

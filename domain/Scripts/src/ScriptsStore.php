@@ -50,7 +50,7 @@ final readonly class ScriptsStore
      */
     public function findOrFail(string $id): Script
     {
-        return Script::query()->withId($id)->firstOrFail();
+        return Script::query()->findOrFail($id);
     }
 
     /**

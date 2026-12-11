@@ -54,7 +54,6 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> required()
- * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
  *
  * @mixin \Eloquent
  */

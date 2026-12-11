@@ -61,7 +61,7 @@ final readonly class InboxesStore
      */
     public function findOrFail(string $id): Inbox
     {
-        return Inbox::query()->withId($id)->firstOrFail();
+        return Inbox::query()->findOrFail($id);
     }
 
     /**

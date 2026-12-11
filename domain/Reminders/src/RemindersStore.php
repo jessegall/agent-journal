@@ -40,7 +40,7 @@ final readonly class RemindersStore
      */
     public function findOrFail(string $id): Reminder
     {
-        return Reminder::query()->withId($id)->firstOrFail();
+        return Reminder::query()->findOrFail($id);
     }
 
     /**

@@ -53,7 +53,7 @@ final readonly class QuestionsStore
      */
     public function findOrFail(string $id): Question
     {
-        return Question::query()->withId($id)->firstOrFail();
+        return Question::query()->findOrFail($id);
     }
 
     /**

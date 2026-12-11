@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -32,19 +30,6 @@ abstract class RootModel extends DomainModel
      */
     public static function findById(string $id): Option
     {
-        return static::query()->withId($id)->option();
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the record with the id.
-     *
-     * @param  Builder<static>  $query
-     */
-    #[Scope]
-    protected function withId(Builder $query, string $id): void
-    {
-        $query->whereKey($id);
+        return static::query()->whereKey($id)->option();
     }
 }

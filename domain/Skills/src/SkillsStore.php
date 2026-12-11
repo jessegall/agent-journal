@@ -42,7 +42,7 @@ final readonly class SkillsStore
      */
     public function findOrFail(string $id): Skill
     {
-        return Skill::query()->withId($id)->firstOrFail();
+        return Skill::query()->findOrFail($id);
     }
 
     /**

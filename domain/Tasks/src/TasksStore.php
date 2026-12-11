@@ -45,7 +45,7 @@ final readonly class TasksStore
      */
     public function findOrFail(string $id): Task
     {
-        return Task::query()->withId($id)->firstOrFail();
+        return Task::query()->findOrFail($id);
     }
 
     /**

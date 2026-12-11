@@ -35,7 +35,7 @@ final readonly class ActorsStore
      */
     public function findOrFail(string $id): Actor
     {
-        return Actor::query()->withId($id)->firstOrFail();
+        return Actor::query()->findOrFail($id);
     }
 
     // ----------[ Writes ]----------

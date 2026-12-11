@@ -156,6 +156,7 @@ use Tests\Architecture\Validators\Models\ModelSectionValidator;
 use Tests\Architecture\Validators\Models\ModelThrowValidator;
 use Tests\Architecture\Validators\Models\ModelTimestampCastValidator;
 use Tests\Architecture\Validators\Models\OutsideQueryValidator;
+use Tests\Architecture\Validators\Models\RedundantScopeValidator;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
@@ -348,6 +349,7 @@ final class ArchitectureTester
         FirstWrappedInOptionValidator::class,
         StoreQueryValidator::class,
         ReturnTagValidator::class,
+        RedundantScopeValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,

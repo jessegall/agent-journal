@@ -40,7 +40,7 @@ final readonly class MemoryStore
      */
     public function findOrFail(string $id): Memory
     {
-        return Memory::query()->withId($id)->firstOrFail();
+        return Memory::query()->findOrFail($id);
     }
 
     /**

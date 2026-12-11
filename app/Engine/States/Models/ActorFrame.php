@@ -29,7 +29,6 @@ use Illuminate\Support\Carbon;
  * @method static \App\Engine\Domains\ModelQuery<static> ofTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> topFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
  *
  * @mixin \Eloquent
  */

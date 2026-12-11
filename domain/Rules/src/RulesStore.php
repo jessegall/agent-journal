@@ -40,7 +40,7 @@ final readonly class RulesStore
      */
     public function findOrFail(string $id): Rule
     {
-        return Rule::query()->withId($id)->firstOrFail();
+        return Rule::query()->findOrFail($id);
     }
 
     /**

@@ -42,7 +42,7 @@ final readonly class NotificationsStore
      */
     public function findOrFail(string $id): Notification
     {
-        return Notification::query()->withId($id)->firstOrFail();
+        return Notification::query()->findOrFail($id);
     }
 
     /**

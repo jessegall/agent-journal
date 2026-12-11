@@ -46,7 +46,7 @@ final readonly class IntegrationsStore
      */
     public function findOrFail(string $id): IntegrationAccount
     {
-        return IntegrationAccount::query()->withId($id)->firstOrFail();
+        return IntegrationAccount::query()->findOrFail($id);
     }
 
     /**

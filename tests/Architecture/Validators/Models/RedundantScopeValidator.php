@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Models;
+
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Expression;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\RedundantScopes;
+
+/**
+ * A model scope whose body only calls a method Eloquent's builder already has: whereKey, a where or whereIn on the
+ * key, or ordering by created_at alone. Each fault is "line<TAB>Model::scope<TAB>builder method".
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class RedundantScopeValidator extends ArchitectureValidator
+{
+    /**
+     * The builder calls a scope may only repeat, by the builder method that already does it.
+     */
+    private const array KEY_CALLS = [
+        'whereKey' => 'whereKey',
+        'whereKeyNot' => 'whereKeyNot',
+        'where' => 'whereKey',
+        'whereIn' => 'whereKey',
+        'latest' => 'latest',
+        'oldest' => 'oldest',
+        'orderByDesc' => 'latest',
+        'orderBy' => 'oldest',
+    ];
+
+    /**
+     * The columns a key or time call must name to repeat a builder method.
+     */
+    private const array REPEATED_COLUMNS = [
+        'where' => 'id',
+        'whereIn' => 'id',
+        'orderByDesc' => 'created_at',
+        'orderBy' => 'created_at',
+    ];
+
+    // ----------[ Rule ]----------
+
+    public function key(): string
+    {
+        return 'redundant-scope:1';
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $faults = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
+            $typeName = $type->name === null ? 'class@anonymous' : $type->name->toString();
+
+            foreach ($type->getMethods() as $method) {
+                $builderMethod = self::builderMethodRepeatedBy($method);
+
+                if ($builderMethod !== null) {
+                    $faults[] = "{$method->getStartLine()}\t{$typeName}::{$method->name->toString()}\t{$builderMethod}";
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'Call the builder method the scope repeats, and remove the scope. Fix them all with '
+            .'php tools/refactor redundant-scopes --apply';
+    }
+
+    public function fixingTool(): RefactorTool
+    {
+        return new RedundantScopes();
+    }
+
+    /**
+     * The builder method a scope only repeats; none for a scope that does more.
+     *
+     * @return string|null
+     */
+    public static function builderMethodRepeatedBy(ClassMethod $method): string|null
+    {
+        $call = self::onlyQueryCallOf($method);
+        $name = $call?->name instanceof Identifier ? $call->name->name : '';
+
+        if ($call === null || ! isset(self::KEY_CALLS[$name])) {
+            return null;
+        }
+
+        $arguments = $call->getArgs();
+        $column = self::REPEATED_COLUMNS[$name] ?? null;
+        $namesColumn = $column === null || self::isColumn($arguments[0] ?? null, $column);
+        $hasNoExtra = count($arguments) <= ($column === null ? 1 : 2);
+
+        return $namesColumn && $hasNoExtra ? self::KEY_CALLS[$name] : null;
+    }
+
+    /**
+     * The one call a scope makes on its query, when its body is that call alone.
+     */
+    private static function onlyQueryCallOf(ClassMethod $method): MethodCall|null
+    {
+        $isScope = $method->getAttrGroups() !== [] && str_contains(self::attributeNames($method), 'Scope');
+        $statements = (array) $method->getStmts();
+        $only = count($statements) === 1 && $statements[0] instanceof Expression ? $statements[0]->expr : null;
+        $isOnQuery = $only instanceof MethodCall && $only->var instanceof Variable && $only->var->name === 'query';
+
+        return $isScope && $isOnQuery ? $only : null;
+    }
+
+    /**
+     * The names of the method's attributes, joined.
+     */
+    private static function attributeNames(ClassMethod $method): string
+    {
+        $names = [];
+
+        foreach ($method->getAttrGroups() as $group) {
+            foreach ($group->attrs as $attribute) {
+                $names[] = $attribute->name->getLast();
+            }
+        }
+
+        return implode(' ', $names);
+    }
+
+    /**
+     * Whether the argument is the column's name as a string.
+     */
+    private static function isColumn(Arg|null $argument, string $column): bool
+    {
+        return $argument?->value instanceof String_ && $argument->value->value === $column;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * No scope only repeats a method Eloquent's builder already has.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a scope that only repeats a key or time method is found; one that filters on more is not',
+                        ['tests/Fixtures/RedundantScopes'],
+                        ["13\tBook::withId\twhereKey", "19\tBook::withIds\twhereKey", "25\tBook::newestFirst\tlatest"],
+                    ),
+                ];
+            }
+        };
+    }
+}

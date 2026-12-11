@@ -41,7 +41,7 @@ final readonly class AgentsStore
      */
     public function findOrFail(string $id): Agent
     {
-        return Agent::query()->withId($id)->firstOrFail();
+        return Agent::query()->findOrFail($id);
     }
 
     /**

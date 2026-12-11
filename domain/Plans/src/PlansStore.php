@@ -49,7 +49,7 @@ final readonly class PlansStore
      */
     public function findOrFail(string $id): Plan
     {
-        return Plan::query()->withId($id)->firstOrFail();
+        return Plan::query()->findOrFail($id);
     }
 
     /**

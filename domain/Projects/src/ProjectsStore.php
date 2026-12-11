@@ -45,7 +45,7 @@ final readonly class ProjectsStore
      */
     public function findOrFail(string $id): Project
     {
-        return Project::query()->withId($id)->firstOrFail();
+        return Project::query()->findOrFail($id);
     }
 
     /**
