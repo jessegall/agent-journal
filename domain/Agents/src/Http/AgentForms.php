@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http;
 
-use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
-use App\Http\Enums\CreationFieldType;
 use Domain\Agents\Resources\AgentResource;
 
 /**
@@ -30,9 +28,8 @@ final readonly class AgentForms
     public static function rename(AgentResource $agent): CreationFormData
     {
         $url = route('agents.update', $agent->id);
-        $fields = [new CreationFieldData('name', 'Name', CreationFieldType::Text, 'Ada', $agent->name)];
 
-        return CreationFormData::of('agents.rename', "Rename {$agent->name}", $fields, 'Save', $url);
+        return CreationFormData::rename('agents.rename', $agent->name, 'name', $url);
     }
 
     /**
@@ -42,6 +39,6 @@ final readonly class AgentForms
     {
         $url = route('agents.remove', $agent->id);
 
-        return CreationFormData::of('agents.delete', "Delete {$agent->name}", [], self::DELETE, $url);
+        return CreationFormData::confirm('agents.delete', "Delete {$agent->name}", self::DELETE, $url);
     }
 }

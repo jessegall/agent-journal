@@ -33,4 +33,12 @@ final class MessageResource extends Resource
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $answersMessageId,
     ) {}
+
+    /**
+     * The notice that says the message is sent.
+     */
+    public function sentNotice(): string
+    {
+        return "Message {$this->number} sent.";
+    }
 }

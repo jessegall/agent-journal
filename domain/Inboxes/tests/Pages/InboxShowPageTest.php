@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Http\InboxForms;
 use Domain\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
@@ -29,6 +30,8 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.owner', 'Inboxes')
             ->where('frame.slotComponent.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
+            ->where('reader.primaryActions.0.label', InboxForms::WRITE)
+            ->has('reader.secondaryActions', 2)
             ->has('reader.sections', 1)
             ->has('reader.sections.0.lines', 1)
             ->has('messages.items', 2)

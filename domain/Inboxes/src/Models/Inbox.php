@@ -22,6 +22,7 @@ use Domain\Inboxes\Events\InboxMemberAdded;
 use Domain\Inboxes\Events\InboxMemberRemoved;
 use Domain\Inboxes\Events\InboxUpdated;
 use Domain\Inboxes\Exceptions\InboxRefused;
+use Domain\Inboxes\Http\InboxForms;
 use Domain\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -44,6 +45,8 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'label';
 
     private const string READER_MESSAGES = 'Messages';
+
+    private const string READER_META = 'Inbox';
 
     private const string READER_MEMBERS = 'Members';
 
@@ -140,8 +143,14 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     {
         $members = array_values($this->members()->get()->map->toReaderLine()->all());
 
+        $inbox = $this->asResource();
+
         return RecordReaderData::titled($this->label)
-            ->withSection(self::READER_MEMBERS, $members);
+            ->withMeta(self::READER_META)
+            ->withSection(self::READER_MEMBERS, $members)
+            ->withPrimaryForm(InboxForms::WRITE, InboxForms::write($inbox))
+            ->withSecondaryForm(InboxForms::RENAME, InboxForms::rename($inbox))
+            ->withSecondaryForm(InboxForms::DELETE, InboxForms::delete($inbox));
     }
 
     /**

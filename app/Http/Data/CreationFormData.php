@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Http\Enums\CreationFieldType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +17,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CreationFormData extends Data
 {
     private const string CANCEL = 'Cancel';
+
+    /**
+     * The label of a rename dialog's field.
+     */
+    private const string NAME_LABEL = 'Name';
+
+    /**
+     * The submit button of a rename dialog.
+     */
+    private const string SAVE = 'Save';
 
     /**
      * @param  list<CreationFieldData>  $fields
@@ -45,5 +56,23 @@ final class CreationFormData extends Data
             'cancel' => self::CANCEL,
             'url' => $url,
         ]);
+    }
+
+    /**
+     * A dialog that asks nothing and confirms an action, such as deleting a record.
+     */
+    public static function confirm(string $dialog, string $title, string $submit, string $url): self
+    {
+        return self::of($dialog, $title, [], $submit, $url);
+    }
+
+    /**
+     * A dialog that gives a record another name, its one field filled with the name it has.
+     */
+    public static function rename(string $dialog, string $name, string $field, string $url): self
+    {
+        $fields = [new CreationFieldData($field, self::NAME_LABEL, CreationFieldType::Text, $name, $name)];
+
+        return self::of($dialog, "Rename {$name}", $fields, self::SAVE, $url);
     }
 }

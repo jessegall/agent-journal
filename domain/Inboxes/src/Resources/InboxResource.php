@@ -20,4 +20,20 @@ final class InboxResource extends Resource
         public readonly string $id,
         public readonly string $label,
     ) {}
+
+    /**
+     * The notice that says the inbox is saved.
+     */
+    public function savedNotice(): string
+    {
+        return "{$this->label} saved.";
+    }
+
+    /**
+     * The notice that says the inbox is gone.
+     */
+    public function deletedNotice(): string
+    {
+        return "{$this->label} deleted.";
+    }
 }
