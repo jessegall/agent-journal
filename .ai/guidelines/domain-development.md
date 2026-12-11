@@ -20,6 +20,11 @@ example. Read both whole before writing or changing a domain. These are its rule
 
 - A domain has one root (`RootModel`); every other model is a child (`ChildModel`) with `root(): BelongsTo`. A child is
   reached only through its root; its static reads throw `ChildModelReadRefused`.
+- A child is created only through its parent's generated `create<Child>` (`$inbox->createMessage(...)`), never with
+  `Child::create(...)` elsewhere (`ChildCreationValidator`). `php tools/refactor relation-api --apply` writes each model's
+  relation API from its relations (get, has and count reads per relation, scoped relations included, and the public
+  `create<Child>`), has the model use its `<Model>RelationApi` trait, and rewrites stray child creations; run it after
+  changing a relation or a child's `create`.
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
   `update`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
@@ -27,12 +32,17 @@ example. Read both whole before writing or changing a domain. These are its rule
 - Only the `Actor` contract's method is called `getKey()`, as Laravel names a model's key; everything else says id:
   `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey` (owner 69358).
 - A condition on a model's rows is a scope the model declares; outside the model a query only chains scopes and ends
-  in a read or an aggregate. No `where`, `orderBy`, `join` or raw clause anywhere else.
+  in a read or an aggregate. No `where`, `orderBy`, `join`, `with` or raw clause anywhere else; a relation a read needs
+  is loaded on the records read (`->get()->load('members')`).
+- A query that may find no record ends in `->option()` (the engine's `ModelQuery`), never `->first()` wrapped in
+  `Option::fromValue` (`FirstWrappedInOptionValidator`, `php tools/refactor query-option-calls --apply`).
+- No scope repeats a builder method: use `find`, `findOrFail`, `findMany`, `whereKey`, `latest` or `oldest`
+  (`RedundantScopeValidator`, `php tools/refactor redundant-scopes --apply`).
 - A numbered model takes its number in `create` from the engine's `NumberAllocator::of(self::class)->next()`, which
   reads the model's own sequence (`<table>_number_seq`); no numbering trait.
 - What every model shares comes from the engine, so a model declares only what differs: `RequiredText::assertFits()`
   refuses an empty or too long text with the model's own refusal, the `MatchesWords` scope finds rows by the column its
-  `WORDS_COLUMN` names, and a status enum that `use EndsOnce` refuses a move once it has ended.
+  `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone.
 - A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
   the model's Resource keeps the same `Option` property through the same cast.
@@ -60,6 +70,9 @@ example. Read both whole before writing or changing a domain. These are its rule
   Nothing is discovered.
 - Each domain has one `<Name>Store` (`TasksStore`): the only part another domain, a page, a listener, a state or a tool
   touches. Its reads return models or an `Option`, never null; its writes dispatch commands and give back their result.
+- A store never returns a query builder or a relation (`StoreQueryValidator`): a list page's read returns a
+  `ListQuery` (`new ListQuery(Task::query()->newestNumberFirst())`), which the page narrows and pages, and every other
+  read returns the records themselves.
 - The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
   (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain
   that requires it in turn.

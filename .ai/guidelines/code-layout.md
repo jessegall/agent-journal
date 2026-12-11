@@ -6,3 +6,9 @@
   method that lacks one.
 - A returned array is written one item per line. The project's `ArrayLinesFixer` does it:
   `vendor/bin/php-cs-fixer fix --config=tools/code-style/php-cs-fixer.php --path-mode=intersection <paths>`.
+- A doc comment that carries tags (`@param`, `@template`, `@phpstan-assert`) also states its `@return`
+  (`ReturnTagValidator`, `php tools/refactor return-tags --apply`). Pint keeps a `@return` that repeats the native type.
+- Model docs are generated: `composer models:docs` writes each model's doc block from scratch (ide-helper with `--reset`
+  and the hooks in `tools/model-docs`) and the scopes stub file. State a column type the generator cannot know with an
+  `@column <name> <type>` line in the model's `casts()` doc comment, and declare a count a scope selects as an integer
+  cast. After changing a model, a scope or a name, run `composer models:docs` and `composer ide:helpers`.
