@@ -43,6 +43,8 @@ final readonly class RecordTypes
      * Whether the class is missing or is no root model.
      *
      * @phpstan-assert-if-false class-string<RootModel> $class
+     *
+     * @return bool
      */
     private function isNotRootModel(string|null $class = null): bool
     {

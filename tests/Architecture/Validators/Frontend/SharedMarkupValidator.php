@@ -189,6 +189,7 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
 
     /**
      * @param  array{tag: string, root: string, shape: list<string>, look: list<string>, drawn: int}  $piece
+     * @return bool
      */
     private static function isPiece(array $piece): bool
     {
@@ -282,6 +283,7 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
     /**
      * @param  array{shape: list<string>, look: list<string>}  $one
      * @param  array{shape: list<string>, look: list<string>}  $other
+     * @return string|null
      */
     private static function typeOf(array $one, array $other): string|null
     {
@@ -343,6 +345,7 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
      *
      * @param  list<string>  $one
      * @param  list<string>  $other
+     * @return float
      */
     private static function likeness(array $one, array $other): float
     {
@@ -354,6 +357,7 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
      *
      * @param  list<string>  $one
      * @param  list<string>  $other
+     * @return bool
      */
     private static function isHeld(array $one, array $other): bool
     {
@@ -367,6 +371,7 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
     /**
      * @param  list<string>  $one
      * @param  list<string>  $other
+     * @return int
      */
     private static function commonCount(array $one, array $other): int
     {

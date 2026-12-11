@@ -29,6 +29,8 @@ final class PublicPropertiesNormalizer implements Normalizer
      * Whether the value is no object whose public properties can be read, such as a scalar or an enum case.
      *
      * @phpstan-assert-if-false =object $value
+     *
+     * @return bool
      */
     private function hasNoPublicPropertiesToRead(mixed $value): bool
     {

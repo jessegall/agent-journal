@@ -82,6 +82,7 @@ final readonly class ArrayLayout
      *
      * @param  list<Array_>  $arrays
      * @param  callable(Array_): string  $written
+     * @return string
      */
     private function rewritten(string $source, array $arrays, callable $written): string
     {

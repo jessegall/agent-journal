@@ -86,6 +86,7 @@ final class CodebaseTree
 
     /**
      * @param  list<string>  $paths
+     * @return string
      */
     private static function folderSharedBy(array $paths): string
     {
@@ -109,6 +110,7 @@ final class CodebaseTree
      * The tree of the project's PHP code under its root, or of the given folders of it only.
      *
      * @param  list<string>  $only  folders relative to the root
+     * @return self
      */
     public static function ofProject(string $root, array $only = []): self
     {
@@ -269,6 +271,7 @@ final class CodebaseTree
      * Adds a new file a step wrote, such as a command; the next commit prints it.
      *
      * @param  list<Stmt>  $statements
+     * @return TreeFile
      */
     public function addFile(string $path, array $statements): TreeFile
     {
@@ -386,6 +389,7 @@ final class CodebaseTree
 
     /**
      * @param  string|list<string>|null  $words
+     * @return bool
      */
     private static function mentions(string $code, string|array|null $words): bool
     {
@@ -431,6 +435,7 @@ final class CodebaseTree
 
     /**
      * @param  list<Node>  $original
+     * @return TreeFile
      */
     private static function fromOriginal(string $path, string $code, array $original): TreeFile
     {

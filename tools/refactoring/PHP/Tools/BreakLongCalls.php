@@ -72,6 +72,7 @@ final class BreakLongCalls extends RefactorTool
      *
      * @param  list<PhpToken>  $tokens
      * @param  array<int, true>  $breaks  the index of each opening bracket
+     * @return string
      */
     private static function broken(array $tokens, array $breaks): string
     {
@@ -145,6 +146,7 @@ final class BreakLongCalls extends RefactorTool
      * The index of the opening bracket on the line whose group is widest and closes on the same line, or null.
      *
      * @param  list<PhpToken>  $tokens
+     * @return int|null
      */
     private static function widestGroupOpening(array $tokens, int $lineNumber): int|null
     {
@@ -210,6 +212,7 @@ final class BreakLongCalls extends RefactorTool
      * bracket after an operator or a control keyword only groups an expression.
      *
      * @param  list<PhpToken>  $tokens
+     * @return bool
      */
     private static function opensAList(array $tokens, int $open): bool
     {
@@ -271,6 +274,7 @@ final class BreakLongCalls extends RefactorTool
      * The index of the bracket that closes the one opened at the index.
      *
      * @param  list<PhpToken>  $tokens
+     * @return int
      */
     private static function closingOf(array $tokens, int $open): int
     {
@@ -327,6 +331,7 @@ final class BreakLongCalls extends RefactorTool
      * Whether the last token before the closing bracket is already a comma.
      *
      * @param  list<PhpToken>  $tokens
+     * @return bool
      */
     private static function isTrailingComma(array $tokens, int $close): bool
     {

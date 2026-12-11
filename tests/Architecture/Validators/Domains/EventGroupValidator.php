@@ -283,6 +283,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
 
     /**
      * @param  list<class-string>  $events
+     * @return bool
      */
     private static function isJoinedBy(string $group, array $events): bool
     {
@@ -293,6 +294,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * Whether the event implements the group.
      *
      * @param  class-string  $event
+     * @return bool
      */
     private static function joins(string $event, string $group): bool
     {
@@ -365,6 +367,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      * Whether the type is an event or a group of events: a bus message that is no command.
      *
      * @param  class-string  $type
+     * @return bool
      */
     private static function isEvent(string $type): bool
     {

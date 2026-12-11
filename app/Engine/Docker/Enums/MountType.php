@@ -21,6 +21,7 @@ enum MountType: string
      * for a tmpfs, which has no source.
      *
      * @param  array<string, mixed>  $reported
+     * @return string
      */
     public function sourceIn(array $reported): string
     {

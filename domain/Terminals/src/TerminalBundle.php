@@ -138,6 +138,7 @@ final readonly class TerminalBundle
      * A digest of the files' names and texts, the same for the same files.
      *
      * @param  array<string, string>  $contents
+     * @return string
      */
     private static function fingerprintOf(array $contents): string
     {

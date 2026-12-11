@@ -91,6 +91,7 @@ final readonly class NamedIfScan extends ArchitectureValidator
      * Whether the nodes hold a call or a joined condition: a question that needs a name of its own.
      *
      * @param  array<Node>  $nodes
+     * @return bool
      */
     private static function hasUnnamedQuestion(array $nodes): bool
     {

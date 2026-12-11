@@ -24,6 +24,8 @@ final class ExecState extends Dto
      * Whether the command ended and Docker reports its exit code.
      *
      * @phpstan-assert-if-true !null $this->exitCode
+     *
+     * @return bool
      */
     public function hasExited(): bool
     {

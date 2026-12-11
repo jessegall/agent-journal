@@ -36,6 +36,7 @@ final readonly class FluentChainScan
      * The classes the PHP files under the folders declare, read through the PSR-4 map of the root.
      *
      * @param  array<string, string>  $namespaces  each namespace prefix by its folder
+     * @return self
      */
     public static function inFolders(array $namespaces): self
     {
@@ -98,6 +99,7 @@ final readonly class FluentChainScan
 
     /**
      * @param  class-string  $class
+     * @return bool
      */
     private static function isFluent(string $class): bool
     {

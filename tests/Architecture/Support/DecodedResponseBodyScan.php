@@ -52,6 +52,7 @@ final readonly class DecodedResponseBodyScan extends ArchitectureValidator
 
     /**
      * @param  list<string>  $bodyVariables
+     * @return bool
      */
     private static function isFromBody(Node\Expr $value, array $bodyVariables): bool
     {

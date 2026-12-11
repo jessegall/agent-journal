@@ -228,6 +228,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
      * Whether another inline argument that stays holds this one: it waits with it.
      *
      * @param  array<int, true>  $pending
+     * @return bool
      */
     private static function isInsideUnmoved(Arg $argument, array $pending): bool
     {
@@ -478,6 +479,7 @@ final class HoistArguments extends RefactorTool implements TakesArguments
      * or the class a factory makes; null when none says what the value is or the name is taken in the function.
      *
      * @param  array<int, array<string, true>>  $taken
+     * @return string|null
      */
     private static function nameFor(Arg $argument, CallLike $call, FunctionLike $function, array $taken): string|null
     {

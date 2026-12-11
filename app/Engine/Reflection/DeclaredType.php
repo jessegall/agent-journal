@@ -139,6 +139,8 @@ final readonly class DeclaredType
     /**
      * The one name of a named type, without its question mark, such as int or App\Models\User.
      *
+     * @return string
+     *
      * @throws TypeNotNamed
      */
     public function name(): string
@@ -247,6 +249,8 @@ final readonly class DeclaredType
      * Whether the reflected type is one type, not a union or an intersection.
      *
      * @phpstan-assert-if-false ReflectionUnionType|ReflectionIntersectionType $type
+     *
+     * @return bool
      */
     private function hasSingleType(ReflectionType $type): bool
     {

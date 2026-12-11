@@ -28,6 +28,7 @@ final readonly class ScopeStubWriter
      * The scopes of every model in the folders.
      *
      * @param  list<string>  $folders
+     * @return self
      */
     public static function of(array $folders): self
     {

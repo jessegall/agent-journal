@@ -247,6 +247,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
 
     /**
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @return bool
      */
     private static function opensBlock(array $tokens, int $place): bool
     {
@@ -333,6 +334,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
      * from, or at a new line that does not go on from the line before.
      *
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @return bool
      */
     private static function endsAt(array $tokens, int $place, bool $closesBlock): bool
     {
@@ -354,6 +356,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
     /**
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
      * @param  array{int, int}  $statement
+     * @return bool
      */
     private static function isExecutable(array $tokens, array $statement): bool
     {

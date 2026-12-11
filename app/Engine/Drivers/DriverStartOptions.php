@@ -37,6 +37,7 @@ final readonly class DriverStartOptions
      * The same start with more in the program's environment.
      *
      * @param  array<string, string>  $environment
+     * @return self
      */
     public function withEnvironment(array $environment): self
     {

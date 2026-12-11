@@ -311,6 +311,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
      * @param  array<string, list<string>>  $scopes
      * @param  array<string, true>  $relations
      * @param  array<string, list<string>>  $modelTraits
+     * @return string|null
      */
     private static function faultOfChain(array $chain, array $scopes, array $relations, array $modelTraits): string|null
     {
@@ -400,6 +401,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
      * Whether a name is a scope of any model, as a relation's chain may call its related model's scopes.
      *
      * @param  array<string, list<string>>  $scopes
+     * @return bool
      */
     private static function isAnyScope(string $name, array $scopes): bool
     {
@@ -408,6 +410,7 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, list<string>>  $modelTraits
+     * @return bool
      */
     private static function isTraitOfAModel(string|null $writer, array $modelTraits): bool
     {

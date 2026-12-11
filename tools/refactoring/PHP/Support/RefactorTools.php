@@ -38,6 +38,7 @@ use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ReplaceEnumCases;
 use Tools\Refactoring\PHP\Tools\ReplacePath;
 use Tools\Refactoring\PHP\Tools\ResourcesFromModels;
+use Tools\Refactoring\PHP\Tools\ReturnTags;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
@@ -65,6 +66,7 @@ final class RefactorTools
         'rename-data-keys' => RenameDataKeys::class,
         'reorder-call-arguments' => ReorderCallArguments::class,
         'query-option-calls' => QueryOptionCalls::class,
+        'return-tags' => ReturnTags::class,
         'shared-prefix-names' => SharedPrefixNames::class,
         'split-long-strings' => SplitLongStrings::class,
         'test-names-after-subjects' => TestNamesAfterSubjects::class,

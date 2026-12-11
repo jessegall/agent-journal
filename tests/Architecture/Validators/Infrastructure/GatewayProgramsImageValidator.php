@@ -72,6 +72,7 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
      * Why the target does not carry the program ahead of the code; none when it does.
      *
      * @param  array<string, array{parent: string, lines: list<string>}>  $stages
+     * @return string|null
      */
     private static function faultOf(array $stages, string $target, string $program): string|null
     {

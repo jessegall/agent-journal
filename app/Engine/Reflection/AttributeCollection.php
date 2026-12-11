@@ -72,6 +72,8 @@ final class AttributeCollection implements Countable, IteratorAggregate
      * Whether there are any entries.
      *
      * @phpstan-assert-if-true !array{} $this->entries
+     *
+     * @return bool
      */
     private function hasEntries(): bool
     {

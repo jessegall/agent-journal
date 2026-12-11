@@ -33,6 +33,7 @@ final readonly class HookPayload
      * Makes a payload from the decoded hook input.
      *
      * @param  array<string, mixed>  $values
+     * @return self
      */
     public static function fromArray(array $values): self
     {

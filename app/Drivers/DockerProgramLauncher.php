@@ -92,6 +92,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * Starts the program's agent container with socat serving it as the command says, and gives its socket.
      *
      * @param  list<string>  $command
+     * @return ContainerSocket
      */
     private function startContainer(ProgramStartOptions $start, array $command): ContainerSocket
     {

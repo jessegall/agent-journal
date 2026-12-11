@@ -45,6 +45,7 @@ final class CreationFormData extends Data
      * A page's creation dialog, closed by the cancel button every dialog shares.
      *
      * @param  list<CreationFieldData>  $fields
+     * @return self
      */
     public static function of(string $dialog, string $title, array $fields, string $submit, string $url): self
     {

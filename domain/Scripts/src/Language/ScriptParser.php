@@ -382,6 +382,8 @@ final class ScriptParser
      * Whether the line holds something besides a comment.
      *
      * @phpstan-assert-if-true !='' $trimmed
+     *
+     * @return bool
      */
     private static function isContent(string $trimmed): bool
     {

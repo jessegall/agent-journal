@@ -100,6 +100,7 @@ final readonly class HttpRequestScan extends ArchitectureValidator
      *
      * @param  list<string>  $clientProperties
      * @param  list<string>  $clientMethods
+     * @return bool
      */
     private static function isRequest(
         Expr\MethodCall|Expr\StaticCall $call,
@@ -147,6 +148,7 @@ final readonly class HttpRequestScan extends ArchitectureValidator
      *
      * @param  list<string>  $clientProperties
      * @param  list<string>  $clientMethods
+     * @return bool
      */
     private static function isClient(Node $receiver, array $clientProperties, array $clientMethods): bool
     {
@@ -328,6 +330,7 @@ final readonly class HttpRequestScan extends ArchitectureValidator
              * A request shares its method with another, or sits in a method other code can call outside a client class.
              *
              * @param  array{class: string, isPrivate: bool, requestCount: int}  $request
+             * @return bool
              */
             private static function isMisplaced(array $request): bool
             {
@@ -338,6 +341,7 @@ final readonly class HttpRequestScan extends ArchitectureValidator
 
             /**
              * @param  array{variable: string|null}  $request
+             * @return bool
              */
             private static function isMisnamed(array $request): bool
             {

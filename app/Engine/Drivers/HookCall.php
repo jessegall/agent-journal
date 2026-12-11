@@ -137,6 +137,8 @@ final readonly class HookCall
      * Whether the reported value is a whole or a decimal number.
      *
      * @phpstan-assert-if-false !=int $reported
+     *
+     * @return bool
      */
     private function isNumber(mixed $reported): bool
     {
@@ -148,6 +150,8 @@ final readonly class HookCall
      *
      * @phpstan-assert-if-false =int $tokens
      * @phpstan-assert-if-false =int $window
+     *
+     * @return bool
      */
     private function isUnusableSize(mixed $tokens, mixed $window): bool
     {

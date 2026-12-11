@@ -202,6 +202,7 @@ final readonly class TypesDeclared extends ArchitectureValidator
             /**
              * @param  array<string, string>  $resources
              * @param  array<string, array<string, string>>  $fields
+             * @return bool
              */
             private static function sharesResource(string $resource, string $other, int $overlap, array $resources, array $fields): bool
             {

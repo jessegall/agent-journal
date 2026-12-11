@@ -33,6 +33,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
 
     /**
      * @param  array<string, mixed>  $attributes
+     * @return mixed
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): mixed
     {

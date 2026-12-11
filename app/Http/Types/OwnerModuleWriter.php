@@ -70,6 +70,7 @@ final class OwnerModuleWriter extends ModuleWriter
      * The text of the index module that exports every owner's module.
      *
      * @param  list<string>  $owners
+     * @return string
      */
     private static function allIndexOf(array $owners): string
     {

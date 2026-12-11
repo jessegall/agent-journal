@@ -30,6 +30,7 @@ final readonly class RecordReader implements InjectsPropertyValue
      *
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $creationContext
+     * @return mixed
      */
     public function resolve(
         DataProperty $dataProperty,

@@ -15,6 +15,7 @@ final class CircularDomainRequirement extends LogicException
      * Fails for domains that require each other in the given order, the first repeated at the end.
      *
      * @param  list<string>  $cycle
+     * @return self
      */
     public static function of(array $cycle): self
     {

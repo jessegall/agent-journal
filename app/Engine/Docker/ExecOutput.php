@@ -26,6 +26,8 @@ final readonly class ExecOutput
     /**
      * Reads up to the byte limit of the run's output.
      *
+     * @return string
+     *
      * @throws ExecStreamFailed
      */
     public function read(int $byteLimit): string
@@ -92,6 +94,8 @@ final readonly class ExecOutput
      * Whether the reply is a failure instead of a response.
      *
      * @phpstan-assert-if-true Throwable $reply
+     *
+     * @return bool
      */
     private static function isTransferFailure(mixed $reply): bool
     {

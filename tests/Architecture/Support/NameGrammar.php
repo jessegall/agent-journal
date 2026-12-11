@@ -242,6 +242,7 @@ final class NameGrammar
      * A type name holding a word only type names may not hold.
      *
      * @param  array<string, string>  $forbiddenInTypes
+     * @return string|null
      */
     private static function typeWordFault(DeclaredName $declared, array $forbiddenInTypes): string|null
     {
@@ -258,6 +259,7 @@ final class NameGrammar
     /**
      * @param  array<string, string>  $forbidden
      * @param  array<string, list<string>>  $allowedFolders  word => the folders, or with:<word> companions, that allow it
+     * @return string|null
      */
     private static function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $allowedFolders): string|null
     {
@@ -298,6 +300,7 @@ final class NameGrammar
      * An action's verb that has a better coding word: report says notify.
      *
      * @param  array<string, string>  $betterVerbs
+     * @return string|null
      */
     private static function betterVerbFault(DeclaredName $declared, array $betterVerbs): string|null
     {
@@ -321,6 +324,7 @@ final class NameGrammar
      *
      * @param  array<string, true>  $verbs
      * @param  array<string, true>  $nouns
+     * @return string|null
      */
     private static function purposeFault(DeclaredName $declared, array $verbs, array $nouns): string|null
     {
@@ -365,6 +369,7 @@ final class NameGrammar
      * @param  array<string, true>  $commandVerbs
      * @param  array<string, true>  $nouns
      * @param  array<string, true>  $sharedVerbs  first words several action classes share, which is a verb's evidence
+     * @return string|null
      */
     private static function actionClassFault(DeclaredName $declared, array $commandVerbs, array $nouns, array $sharedVerbs): string|null
     {
@@ -443,6 +448,7 @@ final class NameGrammar
      * (ReadingMessageState); an -ing word is fine where it names the subject of an event (ClosingWordsOffered).
      *
      * @param  array<string, true>  $happenings
+     * @return string|null
      */
     private static function stateFault(DeclaredName $declared, array $happenings): string|null
     {
@@ -496,6 +502,7 @@ final class NameGrammar
      * @param  array<string, true>  $verbs
      * @param  array<string, true>  $nouns
      * @param  array<string, true>  $happenings  the events of the code, as their words joined by spaces
+     * @return string|null
      */
     private static function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns, array $happenings): string|null
     {
@@ -569,6 +576,7 @@ final class NameGrammar
      * that only ends that way (speed, need).
      *
      * @param  array<string, true>  $verbs
+     * @return bool
      */
     private static function isParticiple(string $word, array $verbs): bool
     {
@@ -587,6 +595,7 @@ final class NameGrammar
      * A command (a method or function that returns nothing) is imperative: close, not closes.
      *
      * @param  array<string, true>  $verbs
+     * @return string|null
      */
     private static function commandMoodFault(DeclaredName $declared, array $verbs): string|null
     {
@@ -610,6 +619,7 @@ final class NameGrammar
      * that answers whether it did its work.
      *
      * @param  array<string, true>  $verbs
+     * @return string|null
      */
     private static function questionFault(DeclaredName $declared, array $verbs): string|null
     {
@@ -706,6 +716,7 @@ final class NameGrammar
      *
      * @param  array<string, true>  $verbs
      * @param  array<string, true>  $nouns
+     * @return string|null
      */
     private static function shellFunctionFault(DeclaredName $declared, array $verbs, array $nouns): string|null
     {
@@ -730,6 +741,7 @@ final class NameGrammar
      * The verb a word is the third person of (allows of allow, closes of close, carries of carry), or null when it is none.
      *
      * @param  array<string, true>  $verbs
+     * @return string|null
      */
     private static function stemOfThirdPerson(string $word, array $verbs): string|null
     {

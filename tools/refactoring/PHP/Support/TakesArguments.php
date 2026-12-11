@@ -12,6 +12,7 @@ interface TakesArguments
 {
     /**
      * @param  list<string>  $arguments  the run's arguments after the tool's name, with each --list file's lines
+     * @return static
      */
     public static function fromArguments(array $arguments): static;
 }

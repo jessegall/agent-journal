@@ -14,6 +14,7 @@ final class TextCuts
      * The text with each span, given as first and last character, cut out; overlapping and repeated spans count once.
      *
      * @param  list<array{int, int}>  $cuts
+     * @return string
      */
     public static function applied(string $code, array $cuts): string
     {

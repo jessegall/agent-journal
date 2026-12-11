@@ -26,6 +26,7 @@ final readonly class ReaderCommandBuilder
      * found.
      *
      * @param  class-string<Command>  $command
+     * @return Command
      */
     public function build(string $command, Actor $actor, Request $request): Command
     {

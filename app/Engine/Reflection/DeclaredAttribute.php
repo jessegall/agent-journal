@@ -54,6 +54,8 @@ final class DeclaredAttribute
     /**
      * The built attribute. A constructor that throws leaves it unbuilt, so the next read throws again.
      *
+     * @return object
+     *
      * @throws AttributeBuiltRecursively
      */
     public function instance(): object

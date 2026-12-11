@@ -319,6 +319,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
      *
      * @param  list<string>  $words
      * @param  list<string>  $phrase
+     * @return bool
      */
     private static function holdsPhrase(array $words, array $phrase): bool
     {
@@ -366,6 +367,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
      * @param  list<string>  $segments
      * @param  list<int>  $run
      * @param  list<string>  $replacement
+     * @return string
      */
     private static function spelledLike(array $segments, array $run, array $replacement): string
     {

@@ -226,6 +226,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      *
      * @param  array<string, list<string>>  $imports
      * @param  array<string, string>  $aliases
+     * @return string|null
      */
     private static function resolved(string $file, string $specifier, array $imports, array $aliases): string|null
     {
@@ -244,6 +245,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, string>  $aliases
+     * @return string|null
      */
     private static function unaliased(string $specifier, array $aliases): string|null
     {
@@ -260,6 +262,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * The owner's script folder the file sits in, the longest that holds it, or the shell's root.
      *
      * @param  list<string>  $roots
+     * @return string
      */
     private static function rootOf(string $file, array $roots): string
     {
@@ -273,6 +276,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * The file's path inside its root.
      *
      * @param  list<string>  $roots
+     * @return string
      */
     private static function locationOf(string $file, array $roots): string
     {
@@ -283,6 +287,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * The page folder a file sits in, pages/<page>/ of its root; null outside every page.
      *
      * @param  list<string>  $roots
+     * @return string|null
      */
     private static function pageOf(string $file, array $roots): string|null
     {
@@ -433,6 +438,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, string>  $owners
+     * @return string|null
      */
     private static function domainRefusal(string $owner, string $file, string $specifier, array $owners): string|null
     {
@@ -459,6 +465,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, string>  $owners
+     * @return string|null
      */
     private static function coreRefusal(string $specifier, array $owners): string|null
     {
@@ -478,6 +485,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, string>  $owners
+     * @return string|null
      */
     private static function leavesFolder(string $owner, string $file, string $specifier, array $owners): string|null
     {
@@ -488,6 +496,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, string>  $owners
+     * @return bool
      */
     private static function isDomain(string $owner, array $owners): bool
     {
@@ -498,6 +507,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * The owner whose folder holds the file, the deepest first; the shell holds the rest of resources/js.
      *
      * @param  array<string, string>  $owners
+     * @return string
      */
     private static function ownerOf(string $file, array $owners): string
     {
@@ -547,6 +557,7 @@ final readonly class FrontendImportValidator extends ArchitectureValidator
      * The one domain that imports a file, when no core code does.
      *
      * @param  list<string>  $importers
+     * @return string|null
      */
     private static function soleDomainOf(array $importers): string|null
     {

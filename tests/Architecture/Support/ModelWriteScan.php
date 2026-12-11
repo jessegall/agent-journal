@@ -497,6 +497,7 @@ final readonly class ModelWriteScan extends ArchitectureValidator
 
     /**
      * @param  array<Node>  $arguments
+     * @return bool
      */
     private function namesWritingService(array $arguments): bool
     {

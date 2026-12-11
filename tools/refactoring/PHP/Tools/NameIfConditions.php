@@ -230,6 +230,7 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
      * The private method that answers the condition as a question.
      *
      * @param  Question  $entry
+     * @return ClassMethod
      */
     private static function methodOf(Expr $condition, IfQuestionScope $scope, array $entry): ClassMethod
     {

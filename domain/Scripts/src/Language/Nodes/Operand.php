@@ -26,6 +26,7 @@ final readonly class Operand
      * An operand that reads the field at the path.
      *
      * @param  list<string>  $path
+     * @return self
      */
     public static function field(array $path): self
     {
@@ -44,6 +45,7 @@ final readonly class Operand
      * The value in the objects; a path nothing holds reads as null.
      *
      * @param  array<string, mixed>  $objects
+     * @return mixed
      */
     public function valueIn(array $objects): mixed
     {

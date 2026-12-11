@@ -236,6 +236,7 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
 
             /**
              * @param  ConstructorFault  $fault
+             * @return string
              */
             private static function nameOf(array $fault): string
             {
@@ -271,6 +272,7 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
 
             /**
              * @param  ConstructorFault  $fault
+             * @return string
              */
             private static function findingOf(string $path, array $fault): string
             {

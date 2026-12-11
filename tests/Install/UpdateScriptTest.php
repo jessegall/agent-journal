@@ -244,6 +244,7 @@ final class UpdateScriptTest extends TestCase
      * Runs update.sh in the installation.
      *
      * @param  array<string, string>  $environment
+     * @return ShellRun
      */
     private function update(array $environment = []): ShellRun
     {

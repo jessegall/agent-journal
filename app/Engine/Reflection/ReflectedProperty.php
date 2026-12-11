@@ -182,6 +182,7 @@ final class ReflectedProperty
      * Whether the property carries the attribute.
      *
      * @param  class-string  $attribute
+     * @return bool
      */
     public function isMarkedWith(string $attribute): bool
     {

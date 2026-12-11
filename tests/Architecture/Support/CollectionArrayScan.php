@@ -113,6 +113,7 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
     /**
      * @param  array<string, bool>  $collections
      * @param  array<string, bool>  $arrays
+     * @return bool
      */
     private static function isConverted(Expr $expression, array $collections, array $arrays): bool
     {

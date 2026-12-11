@@ -61,6 +61,7 @@ final class FakeSecretStore implements SecretStore
      * Whether there is no entry or it belongs to another owner.
      *
      * @param  array{secret: string, owner: string}|null  $entry
+     * @return bool
      *
      * @phpstan-assert-if-false !=null $entry
      */

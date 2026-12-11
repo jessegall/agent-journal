@@ -42,6 +42,7 @@ final class ChatActivityData extends Data
      * The activity line of a tool request, with the call made when the tool finished, if it has.
      *
      * @param  Option<DriverRunHookCallResource>  $finish
+     * @return self
      */
     public static function ofToolCall(DriverRunHookCallResource $request, Option $finish): self
     {

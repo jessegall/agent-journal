@@ -60,6 +60,7 @@ abstract class ChatsPageLayout extends ListPageLayout
      * Draws an inbox as a chat list item with its label.
      *
      * @param  Inbox  $record
+     * @return ListPageItemData
      */
     final protected function itemOf(Model $record): ListPageItemData
     {

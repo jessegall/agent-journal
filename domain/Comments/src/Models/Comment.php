@@ -162,6 +162,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
      * The comment as a line of the reader of the record it is on.
      *
      * @param  array<string, int>  $numbers  the numbers of the comments on the same record, by id
+     * @return ReaderLineData
      */
     public function toReaderLine(array $numbers): ReaderLineData
     {

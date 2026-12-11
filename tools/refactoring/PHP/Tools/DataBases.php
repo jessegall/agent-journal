@@ -167,6 +167,7 @@ final class DataBases extends RefactorTool
      * stays where it is.
      *
      * @param  array<string, true>  $takenNames
+     * @return string
      */
     private static function homeOf(string $class, string $needed, array $takenNames): string
     {

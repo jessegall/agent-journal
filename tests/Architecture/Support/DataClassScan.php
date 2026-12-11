@@ -69,6 +69,7 @@ final readonly class DataClassScan extends ArchitectureValidator
      * Whether the namespace is a Data folder's support folder, such as App\\Data\\Casts.
      *
      * @param  list<string>  $pieces
+     * @return bool
      */
     private static function isSupportFolder(array $pieces): bool
     {

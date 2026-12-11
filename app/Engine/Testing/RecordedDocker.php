@@ -56,6 +56,7 @@ final class RecordedDocker
      * a recording that changes an answer comes before the ones it changes.
      *
      * @param  list<string>  $paths
+     * @return self
      */
     #[DecodesAnyJson]
     public static function fromFiles(array $paths): self
@@ -82,6 +83,7 @@ final class RecordedDocker
      * Runs the shell script with this world's PATH, a home folder of its own and the given environment.
      *
      * @param  array<string, string>  $environment
+     * @return ShellRun
      */
     public function run(string $script, array $environment = []): ShellRun
     {

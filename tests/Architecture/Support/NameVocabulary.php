@@ -29,6 +29,7 @@ final readonly class NameVocabulary
 
     /**
      * @param  list<DeclaredName>  $names
+     * @return self
      */
     public static function of(array $names): self
     {

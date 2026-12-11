@@ -137,6 +137,7 @@ final readonly class TableModelValidator extends ArchitectureValidator
              * Whether the model stands for a joining row: a Pivot, or a domain's child, which joins its root to an actor.
              *
              * @param  class-string<Model>  $model
+             * @return bool
              */
             private function isPivotModel(string $model): bool
             {

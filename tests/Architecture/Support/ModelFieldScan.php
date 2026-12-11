@@ -187,6 +187,7 @@ final readonly class ModelFieldScan extends ArchitectureValidator
      * The model class of a model parameter the value names; null for any other value.
      *
      * @param  array<string, string>  $models
+     * @return string|null
      */
     private static function modelOf(Expr $value, array $models): string|null
     {

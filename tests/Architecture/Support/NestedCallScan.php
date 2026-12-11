@@ -90,6 +90,8 @@ final readonly class NestedCallScan extends ArchitectureValidator
 
     /**
      * @phpstan-assert-if-true MethodCall|NullsafeMethodCall|StaticCall $node
+     *
+     * @return bool
      */
     private static function isCall(Node $node): bool
     {

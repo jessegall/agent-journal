@@ -17,6 +17,7 @@ interface CommandMiddleware
      * Does its part for the command, then passes the envelope on.
      *
      * @param  Closure(CommandEnvelope): mixed  $next
+     * @return mixed
      */
     public function handle(CommandEnvelope $envelope, Closure $next): mixed;
 }

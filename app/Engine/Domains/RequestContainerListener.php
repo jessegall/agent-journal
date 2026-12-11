@@ -23,6 +23,7 @@ final readonly class RequestContainerListener
      * The closure the dispatcher keeps for a listener class.
      *
      * @param  class-string  $listener
+     * @return Closure
      */
     public static function for(string $listener): Closure
     {

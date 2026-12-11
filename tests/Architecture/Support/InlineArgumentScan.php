@@ -304,6 +304,8 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
     /**
      * @phpstan-assert-if-true FuncCall|MethodCall|NullsafeMethodCall|StaticCall $value
+     *
+     * @return bool
      */
     private static function isCall(Expr $value): bool
     {

@@ -204,6 +204,7 @@ final readonly class PagePollValidator extends ArchitectureValidator
     /**
      * @param  list<string>  $reads
      * @param  list<string>  $seen
+     * @return bool
      */
     private static function reaches(string $body, string $code, array $reads, array $seen): bool
     {

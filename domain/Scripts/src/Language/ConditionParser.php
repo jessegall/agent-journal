@@ -219,6 +219,7 @@ final class ConditionParser
      * Whether the list holds exactly one condition.
      *
      * @param  array<array-key, mixed>  $conditions
+     * @return bool
      */
     private function isSingle(array $conditions): bool
     {
@@ -237,6 +238,8 @@ final class ConditionParser
      * Whether the token is empty or an operator or a bracket.
      *
      * @phpstan-assert-if-false !='' $token
+     *
+     * @return bool
      */
     private function isEndOfOperand(string $token): bool
     {
@@ -267,6 +270,7 @@ final class ConditionParser
      * Whether the tokens are none or more than the limit.
      *
      * @param  array<array-key, mixed>  $tokens
+     * @return bool
      *
      * @phpstan-assert-if-false !=array{} $tokens
      */

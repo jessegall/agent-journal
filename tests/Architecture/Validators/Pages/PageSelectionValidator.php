@@ -289,6 +289,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
      * The class a DataResolver or RecordReader attribute names.
      *
      * @param  array<Attribute>  $attributes
+     * @return string|null
      */
     private static function resolverOf(array $attributes): string|null
     {
@@ -505,6 +506,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
      * The component the class or its nearest parent names.
      *
      * @param  array<string, array<string, mixed>>  $classes
+     * @return string|null
      */
     private static function componentIn(string $name, array $classes): string|null
     {
@@ -521,6 +523,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
      * Whether the class descends from the page object base.
      *
      * @param  array<string, array<string, mixed>>  $classes
+     * @return bool
      */
     private static function isPageObject(string $name, array $classes): bool
     {
@@ -687,6 +690,7 @@ final readonly class PageSelectionValidator extends ArchitectureValidator
      *
      * @param  array<string, mixed>  $selection
      * @param  list<array<string, mixed>>  $reads
+     * @return bool
      */
     private function isExcess(array $selection, string $root, array $reads): bool
     {

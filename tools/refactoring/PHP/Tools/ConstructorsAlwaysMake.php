@@ -338,6 +338,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
      * Whether the statements only give back null or an empty option.
      *
      * @param  list<Stmt>  $statements
+     * @return bool
      */
     private static function givesBackNothing(array $statements): bool
     {
@@ -357,6 +358,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     /**
      * @param  Expr\MethodCall  $call
+     * @return Stmt\Expression
      */
     private static function saveOf(Expr $call, string $save): Stmt\Expression
     {

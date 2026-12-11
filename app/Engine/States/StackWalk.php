@@ -18,6 +18,7 @@ final readonly class StackWalk
      * Passes the input to the states from the top down until one answers.
      *
      * @param  list<ActorState>  $states  the stack, top first
+     * @return WalkResult
      */
     public function askStates(array $states, string $method, object $input): WalkResult
     {

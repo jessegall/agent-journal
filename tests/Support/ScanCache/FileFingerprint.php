@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
-use Tests\Support\ScanCache\ParsedFile;
 /**
  * The one place a file's content is hashed, for every cache of the scans and the refactor tools: a fingerprint is the
  * sha1 of the code alone, so the same code has the same fingerprint in every checkout, container and process.
@@ -39,6 +38,7 @@ final class FileFingerprint
      * One fingerprint of several values in a steady order, such as a rule's key with the fingerprints it rests on.
      *
      * @param  list<string>  $parts
+     * @return string
      */
     public static function combined(array $parts): string
     {

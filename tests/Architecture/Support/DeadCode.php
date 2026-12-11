@@ -179,6 +179,7 @@ final class DeadCode
      * Whether the word is named by a file other than the one that declares it.
      *
      * @param  array<string, array<string, true>>  $wordsByFile
+     * @return bool
      */
     private static function isReferencedOutside(array $wordsByFile, string $word, string $declaringFile): bool
     {
@@ -189,6 +190,7 @@ final class DeadCode
 
     /**
      * @param  array<string, true>  $names
+     * @return bool
      */
     private static function isNamedAmong(array $names, string $method): bool
     {
@@ -296,6 +298,7 @@ final class DeadCode
 
     /**
      * @param  list<string>  $users
+     * @return bool
      */
     private static function frameworkCalls(string $owner, string $method, array $users): bool
     {
@@ -347,6 +350,7 @@ final class DeadCode
     /**
      * @param  class-string  $trait
      * @param  list<string>  $users
+     * @return bool
      */
     private static function traitMethodCalledByFramework(string $trait, string $method, array $users): bool
     {
@@ -641,6 +645,7 @@ final class DeadCode
      * Whether a reference is the key, or a key below it, or the key below the reference.
      *
      * @param  list<string>  $references
+     * @return bool
      */
     private static function isReferencedAmong(array $references, string $key): bool
     {

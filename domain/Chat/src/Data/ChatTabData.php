@@ -40,6 +40,7 @@ final class ChatTabData extends Data
      * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works.
      *
      * @param  Option<DriverMarkData>  $mark
+     * @return self
      */
     public static function ofInbox(Inbox $inbox, Option $mark, bool $isWorking): self
     {

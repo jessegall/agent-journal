@@ -151,6 +151,7 @@ final class ResourcesFromModels extends RefactorTool
      * Whether each argument is the model's own column whose camel case name is the parameter's at its place.
      *
      * @param  list<string>  $parameters
+     * @return bool
      */
     private function passesOwnColumns(New_ $new, array $parameters): bool
     {

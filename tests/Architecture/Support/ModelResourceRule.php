@@ -91,6 +91,7 @@ final class ModelResourceRule
      * Whether the class extends DomainModel, directly or through classes the scan read.
      *
      * @param  array<string, string>  $parents
+     * @return bool
      */
     private static function isModel(string $class, array $parents): bool
     {

@@ -55,6 +55,7 @@ final class MappedCollectionRule
      * The constructor parameter a slot fills: by its name, or #n for the nth.
      *
      * @param  list<ReflectedParameter>  $parameters  the class's constructor parameters
+     * @return ReflectedParameter|null
      */
     private static function parameterOf(array $parameters, string $slot): ReflectedParameter|null
     {

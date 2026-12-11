@@ -256,6 +256,7 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
      * The fixed key of the method as the class or a class it extends declares it; none when neither gives one.
      *
      * @param  array<string, array{parent: string|null, singleKeys: array<string, string>}>  $classes
+     * @return string|null
      */
     private static function inheritedSingleKey(array $classes, string $class, string $method): string|null
     {

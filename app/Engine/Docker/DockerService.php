@@ -115,6 +115,8 @@ final readonly class DockerService implements DockerServiceContract
     }
 
     /**
+     * @return ExecOutput
+     *
      * @throws ExecStreamFailed
      */
     public function streamExec(string $execId): ExecOutput

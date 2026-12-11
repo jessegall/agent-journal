@@ -142,6 +142,7 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
     /**
      * @param  array<string, string>  $moves
      * @param  array<string, string>  $aliases
+     * @return string
      */
     private function rewrittenImports(string $source, string $file, string $destination, array $moves, array $aliases): string
     {
@@ -159,6 +160,7 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
      *
      * @param  array<string, string>  $moves
      * @param  array<string, string>  $aliases
+     * @return string
      */
     private function specifierAfter(string $specifier, string $file, string $destination, array $moves, array $aliases): string
     {
@@ -182,6 +184,7 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
      * The project path an import names, or none for a package.
      *
      * @param  array<string, string>  $aliases
+     * @return string|null
      */
     private function targetOf(string $specifier, string $file, array $aliases): string|null
     {
@@ -203,6 +206,7 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
      * through an alias that holds the target.
      *
      * @param  array<string, string>  $aliases
+     * @return string
      */
     private function specifierFor(string $target, string $destination, array $aliases): string
     {

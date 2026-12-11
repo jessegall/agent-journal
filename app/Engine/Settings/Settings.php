@@ -28,6 +28,8 @@ final readonly class Settings
     /**
      * The value of a setting that holds a number, its default when none is stored.
      *
+     * @return int
+     *
      * @throws SettingRefused when the setting holds no number
      */
     public function numberOf(string $key): int
@@ -43,6 +45,8 @@ final readonly class Settings
 
     /**
      * The value of a setting that holds text, its default when none is stored.
+     *
+     * @return string
      *
      * @throws SettingRefused when the setting holds no text
      */

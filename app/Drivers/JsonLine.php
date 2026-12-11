@@ -39,6 +39,7 @@ final readonly class JsonLine
      * Makes a line from an already decoded value.
      *
      * @param  array<array-key, mixed>  $value
+     * @return self
      */
     public static function fromArray(array $value): self
     {
@@ -100,6 +101,7 @@ final readonly class JsonLine
      * Gives the value at the path, or null when the path does not lead anywhere.
      *
      * @param  array<array-key, string>  $path
+     * @return mixed
      */
     private function at(array $path): mixed
     {

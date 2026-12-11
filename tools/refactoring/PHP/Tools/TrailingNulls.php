@@ -327,6 +327,7 @@ final class TrailingNulls extends RefactorTool
 
     /**
      * @param  array<string, Param>  $parameters
+     * @return bool
      */
     private static function isDroppable(Arg $argument, int $position, ClassMethod $method, array $parameters): bool
     {

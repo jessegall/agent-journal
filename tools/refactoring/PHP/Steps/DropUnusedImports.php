@@ -91,6 +91,7 @@ final readonly class DropUnusedImports implements RefactorStep
     /**
      * @param  array<string, true>  $used
      * @param  list<string>  $comments
+     * @return bool
      */
     private static function isUsed(UseItem $item, array $used, array $comments): bool
     {

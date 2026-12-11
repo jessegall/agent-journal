@@ -266,6 +266,7 @@ final class ReflectedMethod
      * Whether there is at least one parameter.
      *
      * @param  array<array-key, mixed>  $parameters
+     * @return bool
      *
      * @phpstan-assert-if-true !array{} $parameters
      */

@@ -132,6 +132,7 @@ final readonly class StateTypes
      * The name a state class is stored under.
      *
      * @param  class-string<ActorState>  $class
+     * @return string
      */
     private static function nameOfClass(string $class): string
     {
@@ -148,6 +149,7 @@ final readonly class StateTypes
      * Whether the state class is a root of the actor's type.
      *
      * @param  class-string<ActorState>  $class
+     * @return bool
      */
     private static function isRootOf(string $class, Actor $actor): bool
     {
@@ -158,6 +160,7 @@ final readonly class StateTypes
      * Whether the actor is of the type: an instance of it, or, for an actor known only by its id, a record of it.
      *
      * @param  class-string<Actor>  $type
+     * @return bool
      */
     private static function isOfType(Actor $actor, string $type): bool
     {
@@ -173,6 +176,7 @@ final readonly class StateTypes
      *
      * @param  class-string<ActorState>  $class
      * @param  class-string  $event
+     * @return bool
      */
     private static function handles(string $class, string $event): bool
     {
@@ -253,6 +257,7 @@ final readonly class StateTypes
      * Whether the state class has the name.
      *
      * @param  class-string<ActorState>  $class
+     * @return bool
      */
     private function hasName(string $class, string $name): bool
     {

@@ -136,6 +136,8 @@ final class RecordedConnection implements ProgramConnection
      * Whether the expected value is a text that stands for a fake value.
      *
      * @phpstan-assert-if-true =string $expected
+     *
+     * @return bool
      */
     private static function isFakeText(mixed $expected): bool
     {
@@ -147,6 +149,8 @@ final class RecordedConnection implements ProgramConnection
      *
      * @phpstan-assert-if-false =array<array-key, mixed> $expected
      * @phpstan-assert-if-false =array<array-key, mixed> $written
+     *
+     * @return bool
      */
     private static function isNotBothArrays(mixed $expected, mixed $written): bool
     {

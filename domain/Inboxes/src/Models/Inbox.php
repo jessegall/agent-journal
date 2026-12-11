@@ -56,7 +56,6 @@ use Illuminate\Support\Carbon;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withId(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> withMembers()
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
@@ -182,6 +181,7 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      * One page of the inbox's messages, newest first, as lines that grow by a page as the reader scrolls.
      *
      * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
+     * @return ScrolledLinesData
      */
     public function toScrolledMessages(array $authorNames): ScrolledLinesData
     {
@@ -390,17 +390,6 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     private static function unreadMessagesOf(Builder $messages, Actor $actor): Builder
     {
         return $messages->unreadBy($actor);
-    }
-
-    /**
-     * Loads each inbox's members with it.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withMembers(Builder $query): void
-    {
-        $query->with('members');
     }
 
     /**

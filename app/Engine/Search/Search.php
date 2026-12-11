@@ -70,6 +70,7 @@ final readonly class Search
      * Whether the hits reach the most the search gives back.
      *
      * @param  array<array-key, mixed>  $hits
+     * @return bool
      */
     private function hasEnoughHits(array $hits, int $limit): bool
     {

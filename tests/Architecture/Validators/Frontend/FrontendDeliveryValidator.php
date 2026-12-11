@@ -188,6 +188,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     /**
      * @param  array<array-key, string>  $found
+     * @return string
      */
     private static function maskOf(array $found, bool $blankStrings): string
     {
@@ -545,6 +546,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     /**
      * @param  list<array{int, string, bool}>  $events
+     * @return bool
      */
     private static function holdsFetch(array $events, string $initial, int $offset): bool
     {
@@ -613,6 +615,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     /**
      * @param  list<array{string, int, int}>  $shadows
+     * @return bool
      */
     private static function isShadowed(array $shadows, string $name, int $offset): bool
     {

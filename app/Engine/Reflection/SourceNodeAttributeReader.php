@@ -31,6 +31,7 @@ final class SourceNodeAttributeReader
      * Whether the node carries at least one attribute of exactly this class.
      *
      * @param  class-string  $attribute
+     * @return bool
      */
     public function hasAttribute(PhpClassNode|PhpPropertyNode $node, string $attribute): bool
     {
@@ -48,6 +49,7 @@ final class SourceNodeAttributeReader
      * The named argument of the first attribute of this class the node carries; ask carries() first.
      *
      * @param  class-string  $attribute
+     * @return mixed
      */
     public function argument(PhpClassNode|PhpPropertyNode $node, string $attribute, string $name): mixed
     {
@@ -58,6 +60,7 @@ final class SourceNodeAttributeReader
      * Whether the replies hold an answer for the attribute.
      *
      * @param  array<array-key, mixed>  $replies
+     * @return bool
      */
     private function hasAttributeReply(string $attribute, array $replies): bool
     {

@@ -127,6 +127,7 @@ final class RecordedTerminal implements TerminalConnection
      * Whether the entry went in the direction.
      *
      * @param  array<array-key, mixed>  $entry
+     * @return bool
      */
     private static function isInDirection(array $entry, string $direction): bool
     {
@@ -138,6 +139,7 @@ final class RecordedTerminal implements TerminalConnection
      *
      * @param  array<array-key, mixed>  $entry
      * @param  array<array-key, mixed>  $screens
+     * @return bool
      *
      * @phpstan-assert-if-true !=array{} $screens
      */

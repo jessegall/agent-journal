@@ -52,6 +52,7 @@ final readonly class AffectedTestPicker
      * further out is read only while the nearer steps hold fewer.
      *
      * @param  list<string>  $changedFiles  paths relative to the project root
+     * @return AffectedTestSelection
      */
     public function for(array $changedFiles): AffectedTestSelection
     {
@@ -289,6 +290,7 @@ final readonly class AffectedTestPicker
 
     /**
      * @param  list<RankedTest>  $ranked
+     * @return int
      */
     private function methodCountOf(array $ranked): int
     {

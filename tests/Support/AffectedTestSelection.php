@@ -30,6 +30,7 @@ final readonly class AffectedTestSelection
      * The same selection with the architecture tests taken whole, outside the count of the nearest methods.
      *
      * @param  array<string, array{class: string, methods: list<string>}>  $architectureByFile
+     * @return self
      */
     public function withArchitecture(array $architectureByFile): self
     {
@@ -41,6 +42,7 @@ final readonly class AffectedTestSelection
      * first methods, and every method past the most counts as left out.
      *
      * @param  list<RankedTest>  $ranked
+     * @return self
      */
     public static function nearestOf(array $ranked, int $most, int $reach): self
     {

@@ -98,6 +98,7 @@ final class ProjectNames
 
     /**
      * @param  list<string>  $roots
+     * @return bool
      */
     private static function isFrontendNameSource(string $file, array $roots): bool
     {

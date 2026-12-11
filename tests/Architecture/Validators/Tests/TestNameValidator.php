@@ -197,6 +197,7 @@ final readonly class TestNameValidator extends ArchitectureValidator
      *
      * @param  TestFact  $test
      * @param  list<string>  $folderNames  the test class names of its folder
+     * @return bool
      */
     private function isMisnamed(array $test, array $folderNames): bool
     {

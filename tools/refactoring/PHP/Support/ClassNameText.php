@@ -16,6 +16,7 @@ final class ClassNameText
      *
      * @param  array<string, string>  $renames  old class to new class
      * @param  array<string, string>  $paths  old file path to new file path
+     * @return string
      */
     public static function renamedText(string $text, array $renames, array $paths): string
     {
@@ -29,6 +30,7 @@ final class ClassNameText
      * @param  array<string, string>  $shortRenames  old short name, lowercase, to new short name, for the file's imports
      * @param  array<string, string>  $renames
      * @param  array<string, string>  $imported  alias, lowercase, to the class it names
+     * @return string
      */
     public static function renamedBareNames(string $text, array $shortRenames, array $renames, string $namespace, array $imported): string
     {

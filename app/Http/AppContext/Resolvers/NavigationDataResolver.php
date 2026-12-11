@@ -133,6 +133,8 @@ final readonly class NavigationDataResolver implements PageResolver
      * Whether the page is no navigation item or has no route.
      *
      * @phpstan-assert-if-false =NavigationItem $page
+     *
+     * @return bool
      */
     private function isUnroutedPage(mixed $page): bool
     {
@@ -143,6 +145,7 @@ final readonly class NavigationDataResolver implements PageResolver
      * Whether the item or one of its children is the current page.
      *
      * @param  array<array-key, mixed>  $childKeys
+     * @return bool
      *
      * @phpstan-assert-if-false =array{} $childKeys
      */

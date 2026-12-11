@@ -475,6 +475,7 @@ final class MethodTypeReader
      * The class a declared type names, none for a builtin or no type.
      *
      * @param  Option<DeclaredType>  $type
+     * @return string|null
      */
     private static function classOfType(Option $type): string|null
     {
@@ -508,6 +509,7 @@ final class MethodTypeReader
 
     /**
      * @param  Reflector<object>  $class
+     * @return string|null
      */
     private static function documentedPropertyOf(Reflector $class, string $name): string|null
     {
@@ -606,6 +608,7 @@ final class MethodTypeReader
      * collection and the $this of a relation are passed over.
      *
      * @param  list<string>  $arguments
+     * @return string|null
      */
     private static function itemArgumentOf(array $arguments): string|null
     {
@@ -662,6 +665,7 @@ final class MethodTypeReader
      * Whether a name names one of the types or one of their subtypes.
      *
      * @param  list<string>  $types
+     * @return bool
      */
     private static function matchesAnyType(string $name, array $types): bool
     {

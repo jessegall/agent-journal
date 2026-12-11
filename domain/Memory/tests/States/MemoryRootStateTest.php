@@ -166,6 +166,7 @@ final class MemoryRootStateTest extends EngineTestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @return HookAnswer
      */
     private function hook(KeyedActor $agent, string $event, array $payload = []): HookAnswer
     {

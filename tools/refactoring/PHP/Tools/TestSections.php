@@ -565,6 +565,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
 
     /**
      * @param  list<string>  $methods
+     * @return bool
      */
     private static function isAvailableMethod(string $method, array $methods): bool
     {
@@ -812,6 +813,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
      * The code before the class body with the imports added after its last import.
      *
      * @param  list<string>  $imports
+     * @return string
      */
     private static function withImports(string $before, array $imports): string
     {

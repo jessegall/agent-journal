@@ -229,6 +229,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Whether the code spells one of the names anywhere, the test that keeps a file's tree for the renames.
      *
      * @param  list<string>  $names
+     * @return bool
      */
     private static function spellsAny(string $code, array $names): bool
     {
@@ -644,6 +645,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * Whether the node calls or reads the member by name on an instance: a method call, or a property access.
      *
      * @phpstan-assert-if-true Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall|Node\Expr\PropertyFetch|Node\Expr\NullsafePropertyFetch $node
+     *
+     * @return bool
      */
     private static function isInstanceUse(Node $node, string $what, string $old): bool
     {
@@ -660,6 +663,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Where a resolved receiver type lies: in the renamed family, elsewhere, or unknown when it could not be resolved.
      *
      * @param  array<string, true>  $family
+     * @return string
      */
     private static function receiverIn(string|null $type, array $family): string
     {
@@ -677,6 +681,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
+     * @return string|null
      */
     private static function receiverType(Node\Expr $receiver, array $index): string|null
     {
@@ -729,6 +734,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  'propertyTypes'|'returns'  $type
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
+     * @return string|null
      */
     private static function memberType(string|null $class, Node $name, string $type, array $index): string|null
     {
@@ -760,6 +766,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
+     * @return string|null
      */
     private static function variableType(Node $at, string $name, array $index): string|null
     {
@@ -795,6 +802,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
+     * @return string|null
      */
     private static function assignedType(Node\Expr\Assign $assignment, array $index): string|null
     {
@@ -854,6 +862,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Whether the node stands inside a class of the family.
      *
      * @param  array<string, true>  $family
+     * @return bool
      */
     private static function isInsideFamily(Node $node, array $family): bool
     {
@@ -959,6 +968,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * parent inside one of them.
      *
      * @param  array<string, true>  $family
+     * @return bool
      */
     private static function staticCallReaches(Node\Expr\StaticCall $call, array $family): bool
     {

@@ -46,6 +46,7 @@ final class HookCallTest extends EngineTestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @return HookCall
      */
     private function callWith(array $payload): HookCall
     {

@@ -10,6 +10,7 @@ final class ProjectCommandFailed extends RuntimeException
 {
     /**
      * @param  list<string>  $command
+     * @return self
      */
     public static function notStarted(array $command): self
     {
@@ -18,6 +19,7 @@ final class ProjectCommandFailed extends RuntimeException
 
     /**
      * @param  list<string>  $command
+     * @return self
      */
     public static function failed(array $command, string $errors): self
     {

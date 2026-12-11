@@ -471,6 +471,7 @@ final class PageDeclarationIndex
      * The text a string or a class constant holds, such as a prop key or a key family's prefix.
      *
      * @param  list<Node>  $statements
+     * @return string|null
      */
     private static function textOf(Node|null $value, array $statements): string|null
     {

@@ -40,6 +40,7 @@ final class PageActionSetData extends Data
      * A primary action with the options behind its caret, and no menu.
      *
      * @param  list<PageActionData>  $options
+     * @return self
      */
     public static function withOptions(PageActionData $primary, array $options): self
     {

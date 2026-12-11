@@ -106,9 +106,9 @@ final readonly class InboxesStore
             ->withMember($actor)
             ->newestFirst()
             ->withUnreadCount($actor)
-            ->withMembers()
             ->limit($limit)
-            ->get();
+            ->get()
+            ->load('members');
     }
 
     /**
@@ -185,11 +185,11 @@ final readonly class InboxesStore
     }
 
     // ----------[ Writes ]----------
-
     /**
      * Creates an inbox with the actor and the given members.
      *
      * @param  list<Actor>  $members
+     * @return InboxResource
      */
     public function create(Actor $actor, CreateInboxData $data, array $members = []): InboxResource
     {

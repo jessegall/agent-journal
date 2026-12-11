@@ -119,6 +119,7 @@ final class DeclaredNames
      * Whether a trait's method keeps a name a vendor parent of a class using the trait declares.
      *
      * @param  array<string, list<string>>  $traitUserParents
+     * @return bool
      */
     private static function isTraitOverride(DeclaredName $declared, array $traitUserParents): bool
     {
@@ -293,6 +294,7 @@ final class DeclaredNames
      * cannot rename: one of the parents declares it, through a class outside the project's namespaces.
      *
      * @param  list<string>  $parents
+     * @return bool
      */
     private static function overridesVendor(string $method, array $parents): bool
     {

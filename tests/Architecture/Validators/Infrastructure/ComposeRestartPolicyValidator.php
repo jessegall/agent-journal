@@ -102,6 +102,7 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
 
     /**
      * @param  array{string, string, string}  $service
+     * @return bool
      */
     private static function isInstalled(array $service): bool
     {

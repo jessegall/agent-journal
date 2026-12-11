@@ -13,6 +13,7 @@ final class RefactorToolUnknown extends InvalidArgumentException
 {
     /**
      * @param  list<string>  $known
+     * @return self
      */
     public static function named(string $name, array $known): self
     {

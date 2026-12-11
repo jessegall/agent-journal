@@ -79,6 +79,7 @@ final class ModelFieldRule
      * The Resource the model's asResource() gives.
      *
      * @param  class-string  $model
+     * @return string|null
      */
     private static function resourceOf(string $model): string|null
     {

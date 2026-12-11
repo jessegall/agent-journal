@@ -21,6 +21,7 @@ final readonly class ModelIndex
 
     /**
      * @param  list<string>  $folders
+     * @return self
      */
     public static function in(array $folders): self
     {

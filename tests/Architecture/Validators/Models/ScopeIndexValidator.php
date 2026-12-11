@@ -273,6 +273,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
      * @param  list<mixed>  $query
      * @param  array{table: string, traits: list<string>, scopes: array<string, Use>}  $model
      * @param  array<string, list<list<string>>>  $indexes
+     * @return string|null
      */
     private static function faultOfQuery(array $query, array $model, array $indexes): string|null
     {
@@ -418,6 +419,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
      *
      * @param  Use  $use
      * @param  list<list<string>>  $indexes
+     * @return bool
      */
     private static function isServed(array $use, array $indexes): bool
     {
@@ -542,6 +544,7 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
      * variable bound to a qualifyColumn call names that column.
      *
      * @param  array<string, string>  $qualified
+     * @return string|null
      */
     private static function columnOf(MethodCall $call, array $qualified): string|null
     {

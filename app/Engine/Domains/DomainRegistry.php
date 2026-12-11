@@ -63,6 +63,7 @@ final readonly class DomainRegistry
      * Whether every domain the domain requires is among the domains kept so far.
      *
      * @param  list<Domain>  $domains
+     * @return bool
      */
     private static function hasRequirementsAmong(Domain $domain, array $domains): bool
     {

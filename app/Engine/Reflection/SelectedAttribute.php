@@ -84,6 +84,8 @@ final class SelectedAttribute
      * Whether the built attribute is of the requested type.
      *
      * @phpstan-assert-if-true A $instance
+     *
+     * @return bool
      */
     private function hasRequestedType(object $instance): bool
     {

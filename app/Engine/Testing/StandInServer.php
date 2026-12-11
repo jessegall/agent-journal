@@ -22,6 +22,7 @@ final readonly class StandInServer
      * Serves the router script with the environment it reads, once its port answers.
      *
      * @param  array<string, string>  $environment
+     * @return self
      */
     public static function start(string $router, array $environment): self
     {

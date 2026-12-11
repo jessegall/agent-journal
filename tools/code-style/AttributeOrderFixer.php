@@ -134,6 +134,7 @@ final class AttributeOrderFixer implements FixerInterface
      * The group's length as one line, its line breaks and their indentation left out.
      *
      * @param  list<Token>  $group
+     * @return int
      */
     private function lengthOf(array $group): int
     {

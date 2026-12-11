@@ -216,6 +216,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
     /**
      * @param  list<string>  $scoped
      * @param  list<string>  $visited
+     * @return string|null
      */
     private static function firstScopedDependency(string $class, array $scoped, array $visited): string|null
     {
@@ -272,6 +273,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
 
     /**
      * @param  list<PublicOwner>  $owners
+     * @return bool
      */
     private static function isCoreExport(string $name, array $owners): bool
     {
@@ -280,6 +282,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
 
     /**
      * @param  list<PublicOwner>  $owners
+     * @return string
      */
     private static function ownerNameOfClass(string $name, array $owners): string
     {
@@ -290,6 +293,8 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
      * Whether the name is a class or an interface that can be loaded.
      *
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     private static function exists(string $name): bool
     {

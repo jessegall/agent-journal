@@ -300,6 +300,8 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      * Whether an outcome is given for a task that has ended.
      *
      * @phpstan-assert-if-true string $data->outcome
+     *
+     * @return bool
      */
     private function isOutcomeGivenAfterEnd(UpdateTaskData $data): bool
     {

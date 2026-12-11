@@ -37,6 +37,7 @@ final readonly class ModelWriteRule
 
     /**
      * @param  list<string>  $folders
+     * @return self
      */
     public static function in(string $projectRoot, array $folders): self
     {
@@ -168,6 +169,7 @@ final readonly class ModelWriteRule
 
     /**
      * @param  Type  $type
+     * @return bool
      */
     private static function isModel(array $type): bool
     {
@@ -296,6 +298,7 @@ final readonly class ModelWriteRule
     /**
      * @param  Method  $method
      * @param  array<string, list<string>>  $writers
+     * @return bool
      */
     private static function isWriter(array $method, string $class, array $writers): bool
     {
@@ -343,6 +346,7 @@ final readonly class ModelWriteRule
 
     /**
      * @param  array<string, list<string>>  $writers
+     * @return string|null
      */
     private static function callForm(string|null $receiver, string $method, string $class, array $writers): string|null
     {

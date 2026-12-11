@@ -112,6 +112,7 @@ final class AddDocTag extends RefactorTool implements TakesArguments
 
     /**
      * @param  array<int, string>  $insertions
+     * @return string
      */
     private static function applied(string $code, array $insertions): string
     {

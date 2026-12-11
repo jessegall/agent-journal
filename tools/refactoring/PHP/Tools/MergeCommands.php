@@ -179,6 +179,7 @@ final class MergeCommands extends RefactorTool implements TakesArguments
      * Moves one use of a retired command onto its replacement; false for a use this tool cannot move.
      *
      * @param  array{replacement: string, template: list<string>, imports: list<string>}  $merge
+     * @return bool
      */
     private function moveUse(Node $use, array $merge): bool
     {
@@ -321,6 +322,7 @@ final class MergeCommands extends RefactorTool implements TakesArguments
      * One template argument as a node: a placeholder with the properties read from it, or a constant.
      *
      * @param  array<string, Expr>  $values
+     * @return Expr|null
      */
     private static function templateValue(string $item, array $values): Expr|null
     {

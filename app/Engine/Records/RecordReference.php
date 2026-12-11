@@ -58,6 +58,7 @@ final readonly class RecordReference
      * Whether the text did not split into a type and an id.
      *
      * @param  array<array-key, mixed>  $parts
+     * @return bool
      */
     private static function isNotTwoParts(array $parts): bool
     {

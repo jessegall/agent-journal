@@ -83,6 +83,8 @@ final readonly class NestedClosureScan extends ArchitectureValidator
 
     /**
      * @phpstan-assert-if-true BooleanAnd|BooleanOr|LogicalAnd|LogicalOr $node
+     *
+     * @return bool
      */
     private static function isCondition(Node $node): bool
     {

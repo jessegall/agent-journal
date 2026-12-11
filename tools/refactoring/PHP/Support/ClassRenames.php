@@ -29,6 +29,7 @@ final readonly class ClassRenames
     /**
      * @param  array<string, string>  $renames  old class to new class
      * @param  array<string, string>  $paths  old file path to new file path
+     * @return self
      */
     public static function of(array $renames, array $paths): self
     {
@@ -59,6 +60,7 @@ final readonly class ClassRenames
 
     /**
      * @param  array<int, string>  $match
+     * @return string
      */
     private function renamedName(array $match): string
     {
@@ -70,6 +72,7 @@ final readonly class ClassRenames
      * name ends.
      *
      * @param  array<int, string>  $match
+     * @return string
      */
     private function renamedPath(array $match): string
     {

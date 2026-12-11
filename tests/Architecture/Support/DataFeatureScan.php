@@ -288,6 +288,7 @@ final readonly class DataFeatureScan implements FileScan
 
     /**
      * @param  list<string>  $exported
+     * @return bool
      */
     private static function removesFromExport(ClassMethod|Function_ $function, Expr $call, array $exported): bool
     {
@@ -306,6 +307,7 @@ final readonly class DataFeatureScan implements FileScan
 
     /**
      * @param  list<string>  $names
+     * @return bool
      */
     private static function isVariableIn(Expr $expression, array $names): bool
     {

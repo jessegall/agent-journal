@@ -34,6 +34,7 @@ final class DocumentationComment
      * A doc comment of one line of text and the tags given, as "@name" => value.
      *
      * @param  array<string, string>  $tags
+     * @return string
      */
     public static function of(string $text, array $tags): string
     {
@@ -130,6 +131,7 @@ final class DocumentationComment
 
     /**
      * @param  list<TypeNode>  $types
+     * @return TypeNode
      */
     private static function unionOf(array $types): TypeNode
     {

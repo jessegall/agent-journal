@@ -231,6 +231,7 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
      * The Data class an expression builds an item of, with nothing but the given variables as its arguments.
      *
      * @param  list<string>  $names
+     * @return string|null
      */
     private static function dataClassMadeFrom(Expr $expression, array $names, string $className): string|null
     {

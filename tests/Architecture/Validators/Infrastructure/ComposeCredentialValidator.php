@@ -62,6 +62,7 @@ final readonly class ComposeCredentialValidator extends ArchitectureValidator
 
     /**
      * @param  array<string, mixed>  $service
+     * @return bool
      */
     private static function holdsCredentials(array $service): bool
     {

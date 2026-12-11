@@ -70,6 +70,7 @@ final readonly class HandBuiltRequestScan extends ArchitectureValidator
 
     /**
      * @param  list<string>  $names
+     * @return bool
      */
     private static function isNamed(FuncCall $call, array $names): bool
     {

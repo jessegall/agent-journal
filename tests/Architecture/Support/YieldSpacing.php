@@ -71,6 +71,7 @@ final class YieldSpacing
      * closing one, or where one stands already.
      *
      * @param  list<string>  $written
+     * @return bool
      */
     private static function needsBlankBetween(array $written, string $next): bool
     {
@@ -84,6 +85,7 @@ final class YieldSpacing
      *
      * @param  list<string>  $lines
      * @param  array<int, true>  $isYieldLine
+     * @return bool
      */
     private static function followsYieldAcrossBlank(array $lines, array $isYieldLine, int $index): bool
     {

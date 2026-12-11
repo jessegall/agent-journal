@@ -182,6 +182,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
      * The outermost closure starting on the line that holds another closure.
      *
      * @param  array<Node>  $statements
+     * @return Closure|ArrowFunction|null
      */
     private static function outerClosureAt(array $statements, int $line): Closure|ArrowFunction|null
     {
@@ -205,6 +206,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
      * The call given a closure that starts on the line as one side of an && or ||.
      *
      * @param  array<Node>  $statements
+     * @return Expr\CallLike|null
      */
     private static function loopAt(array $statements, int $line): Expr\CallLike|null
     {
@@ -352,6 +354,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
      * that hands the method what it reads otherwise, and the method's answer for a loop.
      *
      * @param  array<string, mixed>  $site
+     * @return Expr
      */
     private static function callOf(array $site): Expr
     {
@@ -381,6 +384,7 @@ final class NameClosures extends RefactorTool implements TakesArguments
      * @param  array<string, mixed>  $site
      * @param  list<Param>  $parameters
      * @param  list<string>  $tags
+     * @return Stmt\ClassMethod
      */
     private static function methodOf(array $site, array $parameters, Node $returnType, array $tags): Stmt\ClassMethod
     {

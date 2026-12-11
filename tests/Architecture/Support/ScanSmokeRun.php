@@ -40,6 +40,7 @@ final readonly class ScanSmokeRun implements FileScan
 
     /**
      * @param  class-string  $scan
+     * @return string
      */
     private static function versionOf(string $scan): string
     {

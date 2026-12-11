@@ -166,6 +166,8 @@ final class ParsedFile
      * Whether a class, interface, trait or enum of the name can be loaded.
      *
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     public static function isLoadable(string $name): bool
     {
@@ -176,6 +178,8 @@ final class ParsedFile
      * Whether a class, and not an interface, trait or enum, of the name can be loaded.
      *
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     public static function isExistingClass(string $name): bool
     {
@@ -196,6 +200,7 @@ final class ParsedFile
      * @template S of object
      *
      * @param  class-string<S>  $type
+     * @return bool
      *
      * @phpstan-assert-if-true class-string<S> $name
      */

@@ -104,6 +104,7 @@ final readonly class ModelSectionValidator extends ArchitectureValidator
      *
      * @param  list<mixed>  $builder
      * @param  array<string, int>  $counts
+     * @return string|null
      */
     private static function builderFault(array $builder, array $counts): string|null
     {

@@ -137,6 +137,8 @@ final class Reflector implements ReflectorContract
      * does not load. A type whose parent, interface or trait no longer exists does not load either.
      *
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     public static function exists(string $name): bool
     {
@@ -159,6 +161,8 @@ final class Reflector implements ReflectorContract
      * Whether a class, interface, trait or enum of this name can be loaded.
      *
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     public static function isExistingClass(string $name): bool
     {
@@ -278,6 +282,7 @@ final class Reflector implements ReflectorContract
      * given, such as start.origin.
      *
      * @param  list<string>  $leftOut
+     * @return bool
      */
     public static function propertiesMatch(object $first, object $second, array $leftOut = []): bool
     {
@@ -297,6 +302,7 @@ final class Reflector implements ReflectorContract
      *
      * @param  self<object>  $secondClass
      * @param  list<string>  $leftOut
+     * @return bool
      */
     private static function propertyMatches(
         ReflectedProperty $property,
@@ -409,6 +415,7 @@ final class Reflector implements ReflectorContract
      * @template S of object
      *
      * @param  class-string<S>  $type
+     * @return bool
      *
      * @phpstan-assert-if-true self<S> $this
      */
@@ -421,6 +428,8 @@ final class Reflector implements ReflectorContract
      * Whether the value is an object of this type or of a subtype of it.
      *
      * @phpstan-assert-if-true =T $value
+     *
+     * @return bool
      */
     public function isInstance(mixed $value): bool
     {
@@ -447,6 +456,7 @@ final class Reflector implements ReflectorContract
      * @template S of object
      *
      * @param  class-string<S>  $type
+     * @return bool
      *
      * @phpstan-assert-if-true self<S> $this
      */
@@ -457,6 +467,8 @@ final class Reflector implements ReflectorContract
 
     /**
      * The parameter Laravel's container hands a contextual attribute, as the native parameter it is.
+     *
+     * @return ReflectedParameter
      *
      * @throws ParameterNotNative
      */
@@ -478,6 +490,7 @@ final class Reflector implements ReflectorContract
      * @template S of object
      *
      * @param  class-string<S>  $type
+     * @return bool
      *
      * @phpstan-assert-if-true class-string<S> $name
      */
@@ -500,6 +513,7 @@ final class Reflector implements ReflectorContract
      * @template S of object
      *
      * @param  class-string<S>  $interface
+     * @return bool
      *
      * @phpstan-assert-if-true self<S> $this
      */
@@ -512,6 +526,7 @@ final class Reflector implements ReflectorContract
      * Whether it, a class it extends or a trait any of them uses uses this trait.
      *
      * @param  class-string  $trait
+     * @return bool
      */
     public function uses(string $trait): bool
     {
@@ -767,6 +782,8 @@ final class Reflector implements ReflectorContract
     /**
      * The property of this name, its own or inherited, read from the kept list.
      *
+     * @return ReflectedProperty
+     *
      * @throws PropertyMissing
      */
     public function property(string $name): ReflectedProperty
@@ -926,6 +943,8 @@ final class Reflector implements ReflectorContract
     /**
      * The method of this name as PHP reflects it for this class: its own, an override, or the one it inherits.
      *
+     * @return ReflectedMethod
+     *
      * @throws MethodMissing
      */
     public function method(string $name): ReflectedMethod
@@ -973,6 +992,7 @@ final class Reflector implements ReflectorContract
      * Whether two values are equal, comparing arrays and objects by what they hold and leaving out the paths given.
      *
      * @param  list<string>  $leftOut  the left-out paths inside these values
+     * @return bool
      */
     private static function valuesMatch(mixed $first, mixed $second, array $leftOut): bool
     {
@@ -1000,6 +1020,7 @@ final class Reflector implements ReflectorContract
      * @param  array<array-key, mixed>  $first
      * @param  array<array-key, mixed>  $second
      * @param  list<string>  $leftOut
+     * @return bool
      */
     private static function listsMatch(array $first, array $second, array $leftOut): bool
     {
@@ -1093,6 +1114,7 @@ final class Reflector implements ReflectorContract
      *
      * @param  self<object>  $class
      * @param  class-string  $trait
+     * @return bool
      */
     private function usesTrait(self $class, string $trait): bool
     {
@@ -1120,6 +1142,7 @@ final class Reflector implements ReflectorContract
      *
      * @param  self<object>  $secondClass
      * @param  list<string>  $leftOut
+     * @return bool
      */
     private static function isComparableProperty(
         ReflectedProperty $property,
@@ -1138,6 +1161,7 @@ final class Reflector implements ReflectorContract
      * Whether the property holds equal values in both objects, leaving out the paths given.
      *
      * @param  list<string>  $leftOut
+     * @return bool
      */
     private static function hasMatchingPropertyValues(
         ReflectedProperty $property,
@@ -1159,6 +1183,8 @@ final class Reflector implements ReflectorContract
      * @phpstan-assert-if-true ReflectionParameter $parameter
      *
      * @phpstan-assert-if-false !\ReflectionParameter $parameter
+     *
+     * @return bool
      */
     private static function isReflectionParameter(object $parameter): bool
     {
@@ -1201,6 +1227,7 @@ final class Reflector implements ReflectorContract
      * Whether the name is among the captured variables.
      *
      * @param  array<array-key, mixed>  $captured
+     * @return bool
      */
     private static function hasCapturedVariable(string $name, array $captured): bool
     {
@@ -1211,6 +1238,8 @@ final class Reflector implements ReflectorContract
      * Whether the name is an enum.
      *
      * @phpstan-assert-if-true class-string<UnitEnum> $name
+     *
+     * @return bool
      */
     private static function hasEnumType(string $name): bool
     {
@@ -1240,6 +1269,8 @@ final class Reflector implements ReflectorContract
      *
      * @phpstan-assert-if-true =array<array-key, mixed> $first
      * @phpstan-assert-if-true =array<array-key, mixed> $second
+     *
+     * @return bool
      */
     private static function areArrays(mixed $first, mixed $second): bool
     {
@@ -1251,6 +1282,8 @@ final class Reflector implements ReflectorContract
      *
      * @phpstan-assert-if-false =object $first
      * @phpstan-assert-if-false =object $second
+     *
+     * @return bool
      */
     private static function shouldCompareDirectly(mixed $first, mixed $second): bool
     {
@@ -1262,6 +1295,8 @@ final class Reflector implements ReflectorContract
      *
      * @phpstan-assert-if-true =\Traversable<array-key, mixed> $first
      * @phpstan-assert-if-true =\Traversable<array-key, mixed> $second
+     *
+     * @return bool
      */
     private static function areTraversable(mixed $first, mixed $second): bool
     {
@@ -1273,6 +1308,7 @@ final class Reflector implements ReflectorContract
      *
      * @param  array<array-key, mixed>  $first
      * @param  array<array-key, mixed>  $second
+     * @return bool
      */
     private static function haveDifferentKeys(array $first, array $second): bool
     {

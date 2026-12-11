@@ -13,6 +13,7 @@ interface Condition
      * Whether the condition holds for the objects.
      *
      * @param  array<string, mixed>  $objects
+     * @return bool
      */
     public function holds(array $objects): bool;
 

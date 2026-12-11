@@ -114,6 +114,8 @@ interface DockerService
      * (the stream, then the length) and that many bytes. A read waits at most a second, so it may return no bytes
      * while the run is silent; the stream ends when the run does.
      *
+     * @return ExecOutput
+     *
      * @throws ExecStreamFailed
      */
     public function streamExec(string $execId): ExecOutput;

@@ -137,6 +137,8 @@ final readonly class SingleImplementationValidator extends ArchitectureValidator
      * Whether the type is one that implements or extends: a class, an enum or an interface.
      *
      * @phpstan-assert-if-true Class_|Enum_|Interface_ $node
+     *
+     * @return bool
      */
     private static function isDeclaration(ClassLike $node): bool
     {

@@ -16,6 +16,7 @@ final class ParameterTypeWriter
      * anew in the comment, or a comment written above a method that has none.
      *
      * @param  array<string, string>  $types  the doc type of each parameter, by its name
+     * @return string
      */
     public static function write(string $code, ClassMethod $method, array $types): string
     {
@@ -41,6 +42,7 @@ final class ParameterTypeWriter
      * The comment with the parameters' lines in the order given, above the lines of its other parameters.
      *
      * @param  array<string, string>  $types
+     * @return string
      */
     private static function withLines(string $comment, array $types): string
     {

@@ -176,6 +176,7 @@ final readonly class PagePollScan
     /**
      * @param  list<string>  $reads
      * @param  list<string>  $seen
+     * @return bool
      */
     private function reaches(string $body, string $code, array $reads, array $seen): bool
     {

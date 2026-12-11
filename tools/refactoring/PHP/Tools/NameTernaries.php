@@ -285,6 +285,7 @@ final class NameTernaries extends RefactorTool implements TakesArguments
      * @param  array<string, mixed>  $site
      * @param  list<Param>  $parameters
      * @param  list<string>  $tags
+     * @return Stmt\ClassMethod
      */
     private static function methodOf(array $site, Ternary $ternary, array $parameters, string $returnNative, array $tags): Stmt\ClassMethod
     {

@@ -131,6 +131,8 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      * @param  0|256|512|768  $flags
      *
      * @param-out  array<array-key, mixed>  $matches
+     *
+     * @return int
      */
     protected static function regexMatch(
         string $pattern,
@@ -147,6 +149,8 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      * @param  array<array-key, mixed>  $matches
      *
      * @param-out  array<array-key, mixed>  $matches
+     *
+     * @return int
      */
     protected static function regexMatchAll(
         string $pattern,
@@ -162,6 +166,7 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      *
      * @param  string|list<string>  $pattern
      * @param  string|list<string>  $replacement
+     * @return string
      */
     protected static function regexReplace(
         string|array $pattern,

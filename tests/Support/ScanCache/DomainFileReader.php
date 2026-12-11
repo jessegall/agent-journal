@@ -106,6 +106,7 @@ final class DomainFileReader
 
     /**
      * @param  list<string>  $patterns
+     * @return bool
      */
     private static function isNamedLike(string $file, array $patterns): bool
     {

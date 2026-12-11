@@ -457,6 +457,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
      * Whether the brace in a return type opens an object type, which a body, an arrow or an operator follows.
      *
      * @param  array<int, int>  $matches
+     * @return bool
      */
     private static function isTypeLiteral(string $clean, array $matches, int $open): bool
     {
@@ -709,6 +710,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
      * The offset of the comma that carries a variable list on to its next declarator, or -1 when the list ends.
      *
      * @param  array<int, int>  $matches
+     * @return int
      */
     private static function declaratorEnd(string $clean, array $matches, int $from): int
     {
@@ -814,6 +816,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
 
     /**
      * @param  list<array{int, int}>  $regions
+     * @return bool
      */
     private static function isInside(array $regions, int $offset): bool
     {

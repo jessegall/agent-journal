@@ -18,6 +18,7 @@ final readonly class NumberAllocator
      * The allocator of a numbered model's sequence.
      *
      * @param  class-string<Model>  $model
+     * @return self
      */
     public static function of(string $model): self
     {

@@ -111,6 +111,7 @@ use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
+use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
@@ -346,6 +347,7 @@ final class ArchitectureTester
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
         StoreQueryValidator::class,
+        ReturnTagValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
@@ -594,6 +596,7 @@ final class ArchitectureTester
      * What a failure of the rule asks the reader to do.
      *
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @return string
      */
     public static function messageOf(string $validator): string
     {
@@ -768,6 +771,7 @@ final class ArchitectureTester
      * A registered rule is kept by its class, a configured scan by its class and key.
      *
      * @param  class-string<ArchitectureValidator<mixed>>|FileScan<mixed>  $validator
+     * @return string
      */
     private static function memoKeyOf(string|FileScan $validator): string
     {

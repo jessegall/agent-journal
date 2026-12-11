@@ -27,6 +27,7 @@ final class ChatAgentSettingData extends Data
      * The setting of the agent with one choice for each value, the current value marked.
      *
      * @param  list<string>  $values
+     * @return self
      */
     public static function ofValues(
         string $title,

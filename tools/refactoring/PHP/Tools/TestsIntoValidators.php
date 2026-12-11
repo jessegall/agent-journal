@@ -235,6 +235,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     /**
      * @param  list<array<string, mixed>>  $cases  the cases this file adds
      * @param  array<string, mixed>  $proof
+     * @return bool
      */
     private function hasCase(CodebaseTree $tree, array $cases, array $proof): bool
     {
@@ -326,6 +327,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * The value a local holds, or null when the test builds it in a way the tool cannot read; reading it then refuses.
      *
      * @param  array<string, Node|null>  $environment
+     * @return Node|null
      */
     private function bound(Expr $expression, array $environment, Class_ $class): Node|null
     {
@@ -885,12 +887,12 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     }
 
     // ----------[ Following values through the test ]----------
-
     /**
      * A copy of the expression that stands alone: locals, constants of the test and support methods of the test written out,
      * every class named in full, and none of the test file's positions.
      *
      * @param  array<string, Node|null>  $environment
+     * @return Node
      */
     private function copy(Node $node, array $environment, Class_ $class, int $depth = 0): Node
     {
@@ -926,6 +928,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
     /**
      * @param  array<string, Node|null>  $environment
+     * @return mixed
      */
     private function copyValue(mixed $value, array $environment, Class_ $class, int $depth): mixed
     {
@@ -948,6 +951,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
     /**
      * @param  array<string, Node|null>  $environment
+     * @return Node
      */
     private static function boundValue(Variable $variable, array $environment): Node
     {
@@ -1018,6 +1022,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * What a support method of the test returns for the call's arguments, when it only binds locals and returns one value.
      *
      * @param  array<string, Node|null>  $environment
+     * @return Node
      */
     private function helperResult(MethodCall|StaticCall $call, array $environment, Class_ $class, int $depth): Node
     {
@@ -1168,6 +1173,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * The fixture case of the rule that judges exactly these files, when its list holds one.
      *
      * @param  list<string>  $paths
+     * @return New_|null
      */
     private function existingCase(CodebaseTree $tree, string $validator, array $paths): New_|null
     {
@@ -1326,6 +1332,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
     /**
      * @param  array<string, mixed>  $action
+     * @return New_
      */
     private function caseNode(TreeFile $file, array $action): New_
     {
@@ -1668,6 +1675,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      * rule cannot judge them or gives back something a fixture case cannot hold.
      *
      * @param  list<string>  $paths
+     * @return mixed
      */
     private function findingsNow(CodebaseTree $tree, string $rule, array $settings, array $paths): mixed
     {
@@ -1817,6 +1825,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
     /**
      * @param  array<string, Expr>  $locals
+     * @return mixed
      */
     private static function evaluated(Expr $expression, array $locals, string $root, Class_ $test, int $depth = 0): mixed
     {
@@ -1833,6 +1842,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 
     /**
      * @param  array<string, Expr>  $locals
+     * @return mixed
      */
     private static function evaluatedPart(Expr $part, array $locals, string $root, Class_ $test, int $depth): mixed
     {

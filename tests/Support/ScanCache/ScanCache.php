@@ -9,14 +9,6 @@ use Composer\Autoload\ClassLoader;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Tests\Support\ScanCache\FileScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\FactCache;
-use Tests\Support\ScanCache\FileFingerprint;
-use Tests\Support\ScanCache\WalkTimings;
-use Tests\Support\ScanCache\DependentFileScan;
-use Tests\Support\ScanCache\CodeDependentScan;
-use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The file walker of the architecture scans: each file is read once, fingerprinted by its content, and its facts are
@@ -236,6 +228,7 @@ final class ScanCache
     /**
      * @param  list<FileScan<mixed>>  $scans
      * @param  list<list<string>>  $filesByScan
+     * @return string
      */
     private static function walkStampOf(array $scans, array $filesByScan): string
     {
@@ -408,6 +401,7 @@ final class ScanCache
      * @param  array<string, array<string, list<mixed>|null>>  $cached
      * @param  list<string>  $identities
      * @param  list<int>  $indexes
+     * @return bool
      */
     private static function isMissingIn(array $cached, array $identities, array $indexes, string $checkoutPath): bool
     {
@@ -547,6 +541,7 @@ final class ScanCache
      * file a dependent scan reads with it.
      *
      * @param  FileScan<mixed>  $scan
+     * @return string
      */
     private static function fingerprintOf(FileScan $scan, string $path, string $code): string
     {
@@ -584,6 +579,7 @@ final class ScanCache
      * The scan's key with the version of its code, so a changed scan never reads the facts of its old self.
      *
      * @param  FileScan<mixed>  $scan
+     * @return string
      */
     private static function identityOf(FileScan $scan): string
     {
@@ -594,6 +590,7 @@ final class ScanCache
 
     /**
      * @param  FileScan<mixed>  $scan
+     * @return string
      */
     private static function versionedKeyOf(FileScan $scan): string
     {
@@ -608,6 +605,7 @@ final class ScanCache
      * One digest of the code of the files and patterns named, in a steady order.
      *
      * @param  list<string>  $files
+     * @return string
      */
     private static function codeOf(array $files): string
     {

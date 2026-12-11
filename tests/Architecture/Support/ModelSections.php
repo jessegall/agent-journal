@@ -485,6 +485,7 @@ final class ModelSections
      * place; none under a section placed by looks, an unknown one or no marker, so the method is placed by its looks.
      *
      * @param  array<int, string>  $marked
+     * @return string|null
      */
     private static function currentSectionOf(array $marked, ClassMethod $method): string|null
     {
@@ -511,6 +512,7 @@ final class ModelSections
      * put it, any other method in the section it already sits in, or where its looks put it.
      *
      * @param  array<int, string>  $marked
+     * @return string
      */
     private static function placedSection(array $marked, ClassMethod $method, string $body): string
     {

@@ -28,6 +28,8 @@ final readonly class RequiredText
      * Whether the text is empty or longer than the most it may hold.
      *
      * @phpstan-assert-if-false !='' $text
+     *
+     * @return bool
      */
     private static function isEmptyOrTooLong(string $text, int $maxLength): bool
     {

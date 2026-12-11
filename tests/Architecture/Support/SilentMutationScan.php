@@ -84,6 +84,7 @@ final readonly class SilentMutationScan extends ArchitectureValidator
      * @param  array<string, ClassMethod>  $methods
      * @param  callable(Node): bool  $validation
      * @param  list<string>  $seen
+     * @return bool
      */
     private function reaches(string $name, array $methods, callable $validation, array $seen = []): bool
     {

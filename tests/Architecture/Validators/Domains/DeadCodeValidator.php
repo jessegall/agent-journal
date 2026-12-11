@@ -282,6 +282,7 @@ final readonly class DeadCodeValidator extends ArchitectureValidator
 
     /**
      * @param  array<int, true>  $groups
+     * @return string
      */
     private static function groupPrefix(MethodCall|StaticCall $call, array &$groups): string
     {

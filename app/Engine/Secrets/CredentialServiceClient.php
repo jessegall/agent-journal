@@ -61,11 +61,11 @@ final readonly class CredentialServiceClient implements SecretStore
     }
 
     // ----------[ Internals ]----------
-
     /**
      * Posts the operation to the container and gives its answer, failing when the container is not reached.
      *
      * @param  array<string, string>  $sent
+     * @return Response
      */
     private function send(string $operation, #[SensitiveParameter] array $sent): Response
     {

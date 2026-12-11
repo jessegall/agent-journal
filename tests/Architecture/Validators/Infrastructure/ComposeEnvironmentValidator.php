@@ -72,6 +72,7 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
      *
      * @param  array<string, mixed>  $service
      * @param  array<string, string>  $shared
+     * @return bool
      */
     private static function holdsAll(array $service, array $shared): bool
     {

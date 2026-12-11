@@ -66,6 +66,7 @@ final class ChatEntryData extends Data
      * @param  Option<ChatReplyData>  $replyTo
      * @param  list<ChatAttachmentData>  $attachments
      * @param  list<ChatReactionData>  $reactions
+     * @return self
      */
     public static function ofMessage(
         Message $message,
@@ -111,6 +112,7 @@ final class ChatEntryData extends Data
      * The chat entry of a mark: its line, icon and details.
      *
      * @param  list<ChatMarkDetailData>  $details
+     * @return self
      */
     public static function ofMark(
         string $id,

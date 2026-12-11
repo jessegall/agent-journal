@@ -237,6 +237,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
      *
      * @param  list<string>  $first
      * @param  list<string>  $second
+     * @return bool
      */
     private static function sharesItsSubjects(array $first, array $second): bool
     {
@@ -266,6 +267,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
      *
      * @param  list<string>  $first
      * @param  list<string>  $second
+     * @return float
      */
     private static function sequenceSimilarity(array $first, array $second): float
     {
@@ -296,6 +298,7 @@ final readonly class TestOverlapValidator extends ArchitectureValidator
      *
      * @param  list<string>  $first
      * @param  list<string>  $second
+     * @return float
      */
     private static function jaccard(array $first, array $second): float
     {

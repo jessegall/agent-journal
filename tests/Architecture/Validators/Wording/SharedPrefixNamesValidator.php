@@ -164,6 +164,7 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
      * method shares it, as $profileKey and $profileRevision do.
      *
      * @param  list<string>  $parameters
+     * @return bool
      */
     private function contextSays(string $word, string $class, string $method, array $parameters): bool
     {

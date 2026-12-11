@@ -114,6 +114,7 @@ final class RecordReaderData extends Data
      * The reader with one more labelled value when the record has it.
      *
      * @param  Option<string>  $value
+     * @return self
      */
     public function withFieldWhenSet(string $label, Option $value): self
     {
@@ -148,6 +149,7 @@ final class RecordReaderData extends Data
      * The reader with one more titled section of lines.
      *
      * @param  list<ReaderLineData>  $lines
+     * @return self
      */
     public function withSection(string $title, array $lines): self
     {

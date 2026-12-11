@@ -68,6 +68,7 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
     /**
      * @param  list<string>  $inputVariables
+     * @return bool
      */
     private static function givesNullOnMissingInput(If_ $validation, array $inputVariables): bool
     {
@@ -102,6 +103,7 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
     /**
      * @param  list<string>  $inputVariables
+     * @return bool
      */
     private static function isEmptyInputValidation(Node $condition, array $inputVariables): bool
     {
@@ -127,6 +129,7 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
     /**
      * @param  list<string>  $names
+     * @return bool
      */
     private static function isVariableIn(Node $node, array $names): bool
     {
@@ -163,6 +166,7 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
     /**
      * @param  list<string>  $methods
+     * @return bool
      */
     private static function isThisCall(Node $node, array $methods): bool
     {

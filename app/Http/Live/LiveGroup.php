@@ -16,6 +16,7 @@ final readonly class LiveGroup
      * The name of the group an interface stands for.
      *
      * @param  class-string  $group
+     * @return string
      */
     public static function nameOf(string $group): string
     {

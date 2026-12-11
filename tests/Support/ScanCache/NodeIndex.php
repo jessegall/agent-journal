@@ -121,6 +121,7 @@ final class NodeIndex
      *
      * @param  Node|array<array-key, mixed>  $nodes
      * @param  callable(Node): bool  $filter
+     * @return Node|null
      */
     public static function findFirst(Node|array $nodes, callable $filter): Node|null
     {

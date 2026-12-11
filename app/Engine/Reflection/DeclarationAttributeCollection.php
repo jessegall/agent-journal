@@ -78,6 +78,7 @@ final class DeclarationAttributeCollection
      * Whether an attribute of exactly this class is written, without building any.
      *
      * @param  class-string  $type
+     * @return bool
      */
     public function hasAttribute(string $type): bool
     {
@@ -146,6 +147,7 @@ final class DeclarationAttributeCollection
      * Makes the occurrence of one attribute the declaration carries.
      *
      * @param  ReflectionAttribute<object>  $attribute
+     * @return DeclaredAttribute
      */
     private function occurrenceOf(ReflectionAttribute $attribute): DeclaredAttribute
     {

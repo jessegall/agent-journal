@@ -27,6 +27,7 @@ final readonly class ScriptRun
      *
      * @param  class-string<Command>  $class
      * @param  array<string, mixed>  $values
+     * @return Command
      */
     public function buildCommand(string $class, array $values): Command
     {
@@ -67,6 +68,7 @@ final readonly class ScriptRun
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $rest
+     * @return mixed
      */
     private static function argumentOf(ReflectedParameter $parameter, array $values, array $rest): mixed
     {

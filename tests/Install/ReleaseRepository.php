@@ -37,6 +37,7 @@ final class ReleaseRepository
      * Copies files and folders of this project into the release, by their path from the project's root.
      *
      * @param  list<string>  $paths
+     * @return self
      */
     public function addProjectFiles(array $paths): self
     {
@@ -116,6 +117,7 @@ final class ReleaseRepository
      * Runs git in the release's repository and gives what it printed.
      *
      * @param  list<string>  $arguments
+     * @return string
      */
     private function git(array $arguments): string
     {

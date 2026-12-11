@@ -176,6 +176,7 @@ final readonly class TestClassMethodScan extends ArchitectureValidator
 
             /**
              * @param  array<string, string|null>  $parents
+             * @return bool
              */
             private function extendsTestCase(string $class, array $parents): bool
             {

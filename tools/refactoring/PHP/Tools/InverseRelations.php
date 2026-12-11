@@ -160,6 +160,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
      * than its model (a user's defaultInbox), the role comes first (an inbox's defaultInboxUsers).
      *
      * @param  list<string>  $keys  the relation's string arguments after its model
+     * @return string
      */
     private static function inverseNameOf(string $kind, string $owner, string $method, string $related, array $keys): string
     {
@@ -192,6 +193,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
      * The inverse relation's method, written as a model writes its relations.
      *
      * @param  list<string>  $arguments
+     * @return string
      */
     private static function inverseText(string $kind, string $owner, string $method, string $name, array $arguments): string
     {

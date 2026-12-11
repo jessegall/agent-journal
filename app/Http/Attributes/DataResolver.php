@@ -62,6 +62,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $creationContext
+     * @return mixed
      */
     public function resolve(
         DataProperty $dataProperty,
@@ -115,6 +116,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * The name an event group is broadcast as, with the dot that makes Echo match it exactly.
      *
      * @param  class-string  $group
+     * @return string
      */
     private static function broadcastNameOf(string $group): string
     {

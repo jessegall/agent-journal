@@ -106,6 +106,7 @@ final class ModelCallList
 
     /**
      * @param  class-string  $class
+     * @return bool
      */
     private static function returnsInstance(string $class, string $method): bool
     {
@@ -128,6 +129,7 @@ final class ModelCallList
 
     /**
      * @param  list<string>  $prefixes
+     * @return bool
      */
     private static function startsWith(string $name, array $prefixes): bool
     {

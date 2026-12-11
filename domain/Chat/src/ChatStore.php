@@ -420,6 +420,7 @@ final readonly class ChatStore
      *
      * @param  Collection<int, Message>  $messages
      * @param  Collection<int, ChatMark>  $marks
+     * @return ChatEntryFactory
      */
     private function entryFactoryFor(
         Actor $viewer,

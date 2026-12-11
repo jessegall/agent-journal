@@ -119,6 +119,7 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
      * arrays; answers whether it renamed any.
      *
      * @param  array<string, string>  $renamed
+     * @return bool
      */
     private function renameIn(Expr $value, array $renamed): bool
     {

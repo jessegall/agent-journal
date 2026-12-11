@@ -44,6 +44,7 @@ final class ModelAccessors
      * model that does.
      *
      * @param  list<string>  $followed  the methods of the model already followed, so a loop of calls ends
+     * @return bool
      */
     private static function readsRows(string $source, string $class, Class_ $model, ClassMethod $method, array $followed): bool
     {

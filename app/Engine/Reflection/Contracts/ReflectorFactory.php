@@ -47,6 +47,7 @@ interface ReflectorFactory
      * @template S of object
      *
      * @param  class-string<S>  $type
+     * @return bool
      *
      * @phpstan-assert-if-true class-string<S>|S $subject
      */
@@ -59,6 +60,7 @@ interface ReflectorFactory
      * @template S of object
      *
      * @param  class-string<S>  $type
+     * @return bool
      *
      * @phpstan-assert-if-true class-string<S>|S $subject
      */

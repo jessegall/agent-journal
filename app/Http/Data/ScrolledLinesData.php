@@ -33,6 +33,7 @@ final class ScrolledLinesData extends Data
      * The lines of one page of a paginated read, with the pages before and after it.
      *
      * @param  Paginator<int, ReaderLineData>  $page
+     * @return self
      */
     public static function ofPage(string $title, Paginator $page): self
     {

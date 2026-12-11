@@ -64,6 +64,7 @@ final readonly class HttpRequestCallScan
      *
      * @param  list<string>  $clientProperties
      * @param  list<string>  $requestMakers
+     * @return bool
      */
     private static function startsAtClient(Node\Expr $link, array $clientProperties, array $requestMakers): bool
     {

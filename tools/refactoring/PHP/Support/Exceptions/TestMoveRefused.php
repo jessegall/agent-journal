@@ -18,6 +18,7 @@ final class TestMoveRefused extends RuntimeException
 
     /**
      * @param  list<string>  $validators
+     * @return self
      */
     public static function severalValidators(array $validators): self
     {

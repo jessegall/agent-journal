@@ -164,6 +164,7 @@ final class StateSectionsFixer implements FixerInterface
      * The section a state's method belongs in; the empty name for what stands above the first marker.
      *
      * @param  list<string>  $hooks
+     * @return string
      */
     private function sectionOf(ClassMethod $method, array $hooks): string
     {

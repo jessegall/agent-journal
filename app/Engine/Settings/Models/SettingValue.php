@@ -37,6 +37,8 @@ final class SettingValue extends RootModel
      * The value is stored as JSON.
      *
      * @column value string|int|bool
+     *
+     * @return array<string, string>
      */
     protected function casts(): array
     {

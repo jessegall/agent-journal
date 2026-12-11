@@ -34,6 +34,8 @@ final readonly class SealedFileStore implements SecretStore
     /**
      * Seals the secret into a new file and gives back the reference that names it.
      *
+     * @return string
+     *
      * @throws SecretKeyMissing
      */
     public function seal(#[SensitiveParameter] string $secret, string $owner): string
@@ -47,6 +49,8 @@ final readonly class SealedFileStore implements SecretStore
 
     /**
      * The secret the reference names, opened for the owner.
+     *
+     * @return string
      *
      * @throws SecretUnreadable
      * @throws SecretKeyMissing
@@ -133,6 +137,8 @@ final readonly class SealedFileStore implements SecretStore
     /**
      * The key's bytes, refused when the installer wrote none or one of the wrong size.
      *
+     * @return string
+     *
      * @throws SecretKeyMissing
      */
     private function keyBytes(): string
@@ -150,6 +156,8 @@ final readonly class SealedFileStore implements SecretStore
      * Whether the decoded key is missing or has the wrong number of bytes.
      *
      * @phpstan-assert-if-false !=false $bytes
+     *
+     * @return bool
      */
     private function isWrongKeyLength(string|false $bytes): bool
     {

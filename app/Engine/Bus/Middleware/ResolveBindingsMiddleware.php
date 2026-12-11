@@ -112,6 +112,7 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
      * The actor with the id, refused when it is not of the type.
      *
      * @param  class-string<Actor>  $type
+     * @return Actor
      */
     private function actorOf(Command $command, string $id, string $type): Actor
     {
@@ -154,6 +155,7 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
      * The value for one handler parameter: a resolved target, the data, the actor or the command.
      *
      * @param  array<string, mixed>  $values
+     * @return mixed
      */
     private function argumentFor(ReflectedParameter $parameter, Command $command, array $values, string $handler): mixed
     {

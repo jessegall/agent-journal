@@ -25,6 +25,7 @@ final class TreeTypes
      * What a place stands for in a message: its variable, or the ternary's value.
      *
      * @param  array<string, mixed>  $site
+     * @return string
      */
     public static function unknownPartOf(array $site, int $place): string
     {
@@ -235,6 +236,7 @@ final class TreeTypes
      * The types as one union, each once and null last.
      *
      * @param  list<string>  $types
+     * @return string
      */
     public static function joined(array $types): string
     {

@@ -96,6 +96,7 @@ final readonly class AgentImages
      * Gives a short digest of the files' names and texts, the same for the same files.
      *
      * @param  array<string, string>  $contents
+     * @return string
      */
     private static function digestOf(array $contents): string
     {

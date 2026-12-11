@@ -20,6 +20,7 @@ final readonly class CommandEnvelope
      * Gives the same envelope with the handler's arguments set.
      *
      * @param  list<mixed>  $arguments
+     * @return self
      */
     public function withArguments(array $arguments): self
     {

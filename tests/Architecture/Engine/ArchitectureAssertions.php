@@ -63,6 +63,7 @@ trait ArchitectureAssertions
      * tester's one walk.
      *
      * @param  class-string<ArchitectureValidator<string>>  $validator
+     * @return string
      */
     protected static function validatorFaults(string $validator, string ...$paths): string
     {
@@ -136,6 +137,7 @@ trait ArchitectureAssertions
      * Each file's tool faults as one "path:line<TAB>fault" line, as the tool prints them.
      *
      * @param  array<string, list<mixed>>  $faultsByFile
+     * @return string
      */
     protected static function faultLines(array $faultsByFile): string
     {
@@ -194,6 +196,7 @@ trait ArchitectureAssertions
 
     /**
      * @param  list<string>  $paths
+     * @return bool
      */
     private static function namesAny(string $result, array $paths): bool
     {

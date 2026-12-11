@@ -238,6 +238,7 @@ final class FactCache
 
     /**
      * @param  list<mixed>  $facts
+     * @return string
      */
     private static function storedFormOf(array $facts): string
     {

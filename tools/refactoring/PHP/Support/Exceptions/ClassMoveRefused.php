@@ -19,6 +19,7 @@ final class ClassMoveRefused extends RuntimeException
 
     /**
      * @param  list<string>  $words
+     * @return self
      */
     public static function unpaired(array $words): self
     {

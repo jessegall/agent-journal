@@ -76,6 +76,7 @@ final class CoreDomainText
      * The domain a line names, or null when it names none.
      *
      * @param  list<string>  $domains
+     * @return string|null
      */
     public static function mentionedDomain(string $line, array $domains): string|null
     {

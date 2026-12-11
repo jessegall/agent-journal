@@ -21,6 +21,7 @@ final class ContainerUsageData extends Data
      * The container's memory and CPU use as Docker reports it.
      *
      * @param  Fluent<string, mixed>  $report
+     * @return self
      */
     public static function fromReport(Fluent $report): self
     {
@@ -38,6 +39,7 @@ final class ContainerUsageData extends Data
      * The share of CPU the container used since the last report, none when it cannot be measured.
      *
      * @param  Fluent<string, mixed>  $report
+     * @return float|null
      */
     private static function cpuPercentOf(Fluent $report): float|null
     {
@@ -57,6 +59,7 @@ final class ContainerUsageData extends Data
      * Whether the report holds enough to measure CPU use.
      *
      * @param  Fluent<string, mixed>  $report
+     * @return bool
      */
     private static function canMeasureCpu(Fluent $report, int $total, int $cores): bool
     {

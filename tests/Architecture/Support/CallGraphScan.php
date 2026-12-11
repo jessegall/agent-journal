@@ -146,6 +146,7 @@ final readonly class CallGraphScan extends ArchitectureValidator
 
     /**
      * @param  Reflector<object>  $class
+     * @return string|null
      */
     private static function traitHolding(Reflector $class, string $file): string|null
     {

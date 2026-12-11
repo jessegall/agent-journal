@@ -59,6 +59,7 @@ trait InspectsDeclaredAttributes
      * Whether the declaration carries an attribute of exactly this class, without building any.
      *
      * @param  class-string  $type
+     * @return bool
      */
     public function hasAttribute(string $type): bool
     {

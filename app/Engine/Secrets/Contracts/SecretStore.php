@@ -16,12 +16,16 @@ interface SecretStore
     /**
      * Seals the secret for its owner and gives back the reference that names it.
      *
+     * @return string
+     *
      * @throws SecretServiceUnreachable
      */
     public function seal(#[\SensitiveParameter] string $secret, string $owner): string;
 
     /**
      * The secret the reference names, opened for the owner it was sealed for.
+     *
+     * @return string
      *
      * @throws SecretUnreadable
      * @throws SecretServiceUnreachable

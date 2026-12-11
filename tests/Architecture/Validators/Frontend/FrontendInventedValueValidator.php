@@ -153,6 +153,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
     /**
      * @param  array<array-key, string>  $found
+     * @return string
      */
     private static function maskOf(array $found): string
     {
@@ -211,6 +212,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
 
     /**
      * @param  array<array-key, string>  $found
+     * @return string
      */
     private static function commentBlank(array $found): string
     {
@@ -283,6 +285,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
      * Whether the chain starts from a known server name, or goes through a property named props or dataset.
      *
      * @param  array<string, int>  $known
+     * @return bool
      */
     private static function isFromServer(string $chain, array $known, int $at): bool
     {

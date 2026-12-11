@@ -47,6 +47,7 @@ final class Mount extends Dto
      * Whether a mount Docker reports for a container is this one: the same type, source, target and access.
      *
      * @param  array<string, mixed>  $reported
+     * @return bool
      */
     public function isReportedAs(array $reported): bool
     {

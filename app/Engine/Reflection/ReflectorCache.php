@@ -72,6 +72,8 @@ final class ReflectorCache
      * Whether a class, interface, trait or enum of this name can be loaded.
      *
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     private static function loads(string $name): bool
     {

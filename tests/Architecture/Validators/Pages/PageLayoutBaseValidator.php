@@ -210,6 +210,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
      * @param  array{kind: string, scope: string, name: string, items: list<string>}  $page
      * @param  class-string  $base
      * @param  array<array-key, array{kind: string, scope: string, name: string, items: list<string>}>  $objects
+     * @return string|null
      */
     private static function faultOf(array $page, string $base, array $objects): string|null
     {

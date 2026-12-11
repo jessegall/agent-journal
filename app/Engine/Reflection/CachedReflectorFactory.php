@@ -95,6 +95,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
      * Whether the type is an object rather than a class name.
      *
      * @phpstan-assert-if-true object $type
+     *
+     * @return bool
      */
     private function isTypeObject(string|object $type): bool
     {
@@ -105,6 +107,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
      * Whether the subject is an object rather than a class name.
      *
      * @phpstan-assert-if-true object $subject
+     *
+     * @return bool
      */
     private function isSubjectObject(string|object $subject): bool
     {

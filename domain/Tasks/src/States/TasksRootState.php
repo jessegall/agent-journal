@@ -44,11 +44,11 @@ final class TasksRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * What the agent reads when its stop is refused: the tasks still started, and what to do with each.
      *
      * @param  non-empty-list<Task>  $started
+     * @return string
      */
     private static function refusalFor(array $started): string
     {

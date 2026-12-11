@@ -150,6 +150,7 @@ final class ModelAttributeDefaults extends RefactorTool
      * The name of the variable create() makes its row in with new self().
      *
      * @param  list<Node\Stmt>  $statements
+     * @return string
      */
     private function newRowName(array $statements): string
     {
@@ -191,6 +192,7 @@ final class ModelAttributeDefaults extends RefactorTool
 
     /**
      * @param  list<array{Expression, string, string}>  $defaults
+     * @return string
      */
     private function propertyText(array $defaults): string
     {

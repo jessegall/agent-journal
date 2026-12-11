@@ -65,11 +65,11 @@ final class ActorFrame extends RootModel
     }
 
     // ----------[ Internals ]----------
-
     /**
      * Creates the frame at a depth of the actor's stack.
      *
      * @param  array<string, mixed>  $data
+     * @return self
      */
     private static function createAt(Actor $actor, int $depth, string $type, array $data): self
     {
@@ -84,11 +84,11 @@ final class ActorFrame extends RootModel
     }
 
     // ----------[ Queries ]----------
-
     /**
      * A frame on top of the actor's stack.
      *
      * @param  array<string, mixed>  $data
+     * @return self
      */
     public static function pushOn(Actor $actor, string $type, array $data): self
     {
@@ -101,6 +101,7 @@ final class ActorFrame extends RootModel
      * A frame below every frame of the actor's stack, for a root it was missing.
      *
      * @param  array<string, mixed>  $data
+     * @return self
      */
     public static function pushUnder(Actor $actor, string $type, array $data): self
     {

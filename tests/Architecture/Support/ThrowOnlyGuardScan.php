@@ -71,6 +71,7 @@ final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
 
     /**
      * @param  array<Stmt>  $statements
+     * @return bool
      */
     private static function doesOnlyThrow(array $statements): bool
     {
@@ -109,6 +110,7 @@ final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
 
     /**
      * @param  array<Stmt>  $statements
+     * @return bool
      */
     private static function containsThrow(array $statements): bool
     {

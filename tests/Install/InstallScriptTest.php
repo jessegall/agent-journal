@@ -190,6 +190,7 @@ final class InstallScriptTest extends TestCase
      * Runs install.sh in the world, installing from a repository folder holding the branch's tarball.
      *
      * @param  array<string, string>  $environment
+     * @return ShellRun
      */
     private function install(RecordedDocker $docker, array $environment, bool $withFolder = true): ShellRun
     {

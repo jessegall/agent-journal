@@ -714,6 +714,7 @@ final readonly class DataExitScan extends ArchitectureValidator
 
     /**
      * @param  array<Node\AttributeGroup>  $groups
+     * @return bool
      */
     private static function hasAttribute(array $groups, string $name): bool
     {

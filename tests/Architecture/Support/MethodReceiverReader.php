@@ -52,6 +52,7 @@ final readonly class MethodReceiverReader
 
     /**
      * @param  list<string>  $recordMakers
+     * @return self
      */
     public static function of(string $type, bool $records, Stmt\ClassMethod $method, array $recordMakers = []): self
     {

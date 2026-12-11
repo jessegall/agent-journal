@@ -171,6 +171,7 @@ final readonly class BindingRuleValidator
     /**
      * @param  list<string>  $scoped
      * @param  list<string>  $visited
+     * @return string|null
      */
     private function firstScopedDependency(string $class, array $scoped, array $visited): string|null
     {
@@ -364,6 +365,8 @@ final readonly class BindingRuleValidator
 
     /**
      * @phpstan-assert-if-true class-string $name
+     *
+     * @return bool
      */
     private static function exists(string $name): bool
     {

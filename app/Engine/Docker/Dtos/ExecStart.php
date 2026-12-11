@@ -43,6 +43,7 @@ final class ExecStart extends Dto
      * The command's words run as the agent, led by the watched start, in the container's working folder.
      *
      * @param  list<string>  $arguments
+     * @return self
      */
     public static function watched(array $arguments): self
     {

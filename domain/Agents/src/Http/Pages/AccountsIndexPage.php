@@ -76,6 +76,7 @@ final class AccountsIndexPage extends ListPageLayout
      * Draws an account as a list item with its name and provider.
      *
      * @param  Account  $record
+     * @return ListPageItemData
      */
     protected function itemOf(Model $record): ListPageItemData
     {

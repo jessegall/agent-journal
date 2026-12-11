@@ -94,6 +94,7 @@ final readonly class ContainerDescriptor
      * @param  list<string>  $command
      * @param  array<string, string>  $labels
      * @param  list<string>  $mounts
+     * @return self
      */
     private static function described(
         string $image,
@@ -132,6 +133,7 @@ final readonly class ContainerDescriptor
      * The mount Docker reports, as one line to compare.
      *
      * @param  array<string, mixed>  $reported
+     * @return string
      */
     private static function reportedMount(array $reported): string
     {

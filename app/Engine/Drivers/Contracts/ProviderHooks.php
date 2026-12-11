@@ -17,6 +17,7 @@ interface ProviderHooks
      * The hook call the program's payload stands for.
      *
      * @param  array<string, mixed>  $payload
+     * @return HookCall
      */
     public function callOf(array $payload): HookCall;
 
