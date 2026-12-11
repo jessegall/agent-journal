@@ -32,7 +32,9 @@ final class NotificationBellPropsDataTest extends EngineTestCase
             ->where('unreadNotifications', 2)
             ->where('notificationBell.href', route('notifications.index', absolute: false))
             ->has('notificationBell.label')
-            ->has('notificationBell.unreadLabel'));
+            ->has('notificationBell.unreadLabel')
+            ->has('recentNotificationItems', 3)
+            ->where('recentNotificationItems.0.label', 'Task 12 is done'));
     }
 
     public function test_a_new_notification_raises_the_count_on_the_next_read(): void

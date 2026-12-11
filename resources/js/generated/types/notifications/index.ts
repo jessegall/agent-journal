@@ -1,4 +1,4 @@
-import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { ListPageItemData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type CreateNotificationData = {
 readonly title: string,
 readonly text: string,
@@ -9,10 +9,13 @@ export type NotificationBellData = {
 readonly label: string,
 readonly unreadLabel: string,
 readonly href: string,
+readonly seeAllLabel: string,
+readonly emptyLabel: string,
 };
 export type NotificationBellPropsData = {
 notificationBell?: NotificationBellData,
 unreadNotifications?: number,
+recentNotificationItems: ListPageItemData[],
 };
 export type NotificationListFilter = '' | 'unread';
 export type NotificationResource = {

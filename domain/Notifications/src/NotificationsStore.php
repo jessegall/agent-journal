@@ -6,6 +6,7 @@ namespace Domain\Notifications;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Http\Data\ListPageItemData;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
@@ -52,6 +53,18 @@ final readonly class NotificationsStore
     public function listQuery(): Builder
     {
         return Notification::query()->newestNumberFirst();
+    }
+
+    /**
+     * The actor's newest notifications as list items, at most this many.
+     *
+     * @return list<ListPageItemData>
+     */
+    public function newestItemsFor(Actor $actor, int $most): array
+    {
+        $newest = Notification::query()->addressedTo($actor->getKey())->newestNumberFirst()->limit($most)->get();
+
+        return array_values($newest->map->toListItem()->all());
     }
 
     /**

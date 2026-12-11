@@ -17,5 +17,7 @@ final class NotificationBellData extends Data
         public readonly string $label,
         public readonly string $unreadLabel,
         public readonly string $href,
+        public readonly string $seeAllLabel,
+        public readonly string $emptyLabel,
     ) {}
 }

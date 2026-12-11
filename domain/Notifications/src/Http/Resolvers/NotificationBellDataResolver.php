@@ -18,12 +18,12 @@ final readonly class NotificationBellDataResolver implements PageResolver
     public function __construct(private UrlGenerator $urls) {}
 
     /**
-     * The bell's label, the word after its count and its link.
+     * The bell's label, the word after its count, its link and the texts of its list.
      */
     public function resolve(): NotificationBellData
     {
         $href = $this->urls->route('notifications.index', absolute: false);
 
-        return new NotificationBellData('Notifications', 'unread', $href);
+        return new NotificationBellData('Notifications', 'unread', $href, 'See all notifications', 'No notifications yet');
     }
 }

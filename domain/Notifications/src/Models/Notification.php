@@ -190,6 +190,17 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
     }
 
     /**
+     * Keeps the notifications addressed to the recipient.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function addressedTo(Builder $query, string $recipient): void
+    {
+        $query->where('recipient', $recipient);
+    }
+
+    /**
      * Keeps the notifications not read yet.
      *
      * @param  Builder<self>  $query

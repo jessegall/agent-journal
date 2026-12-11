@@ -5,8 +5,25 @@ import { defineComponent, h, reactive } from "vue";
 
 const page = reactive<{ props: Record<string, unknown> }>({
     props: {
-        notificationBell: { label: "Notifications", unreadLabel: "unread", href: "/notifications" },
+        notificationBell: {
+            label: "Notifications",
+            unreadLabel: "unread",
+            href: "/notifications",
+            seeAllLabel: "See all notifications",
+            emptyLabel: "No notifications yet",
+        },
         unreadNotifications: 3,
+        recentNotificationItems: [
+            {
+                key: "n1",
+                label: "Task done",
+                line: "Task 7 is done.",
+                href: "/notifications/n1",
+                icon: "activity",
+                mark: "busy",
+                markLabel: "Unread",
+            },
+        ],
     },
 });
 
@@ -14,19 +31,29 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
     Link: defineComponent({
         props: { href: { type: String, required: true } },
-        setup: (props, { slots, attrs }) => () => h("a", { ...attrs, href: props.href }, slots.default?.()),
+        setup:
+            (props, { slots, attrs }) =>
+            () =>
+                h("a", { ...attrs, href: props.href }, slots.default?.()),
     }),
 }));
 
 const { default: ShellSection } = await import("./ShellSection.vue");
 
 describe("the notification bell", () => {
-    it("links to the notifications page and names the unread count", () => {
-        const bell = mount(ShellSection).get("[data-notification-bell]");
+    it("names the unread count and opens the newest notifications with a link to them all", async () => {
+        const view = mount(ShellSection, { attachTo: document.body });
+        const bell = view.get("[data-notification-bell]");
 
-        expect(bell.attributes("href")).toBe("/notifications");
         expect(bell.attributes("aria-label")).toBe("Notifications, 3 unread");
         expect(bell.text()).toContain("3");
+
+        await bell.trigger("click");
+
+        const list = document.querySelector("[data-notification-list]");
+        expect(list?.textContent).toContain("Task done");
+        expect(list?.querySelector("a[href='/notifications']")?.textContent).toContain("See all notifications");
+        view.unmount();
     });
 
     it("follows the live count and shows no number at zero", async () => {
