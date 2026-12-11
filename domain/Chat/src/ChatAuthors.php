@@ -8,10 +8,13 @@ use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatQuestionData;
+use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
+use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\Models\Message;
+use Domain\Inboxes\Models\MessageReaction;
 use Domain\Inboxes\Models\Upload;
 use Domain\Questions\Models\Question;
 use PhpOption\Option;
@@ -27,6 +30,7 @@ final readonly class ChatAuthors
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
      * @param  array<string, list<Upload>>  $uploadsByMessage
      * @param  array<string, Question>  $questionsById  the questions the chat's question marks name
+     * @param  array<string, list<MessageReaction>>  $reactionsByMessage
      */
     public function __construct(
         private array $authorsByActorId,
@@ -35,6 +39,7 @@ final readonly class ChatAuthors
         private array $unreadIds,
         private array $uploadsByMessage,
         private array $questionsById,
+        private array $reactionsByMessage,
     ) {}
 
     /**
@@ -47,8 +52,9 @@ final readonly class ChatAuthors
         $replyTo = $message->answers_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
         $isRead = ! in_array($message->id, $this->unreadIds, true);
         $attachments = $this->attachmentsOf($message);
+        $reactions = $this->reactionsOf($message);
 
-        return ChatEntryData::ofMessage($message, $author, $isOwn, $replyTo, $isRead, $attachments);
+        return ChatEntryData::ofMessage($message, $author, $isOwn, $replyTo, $isRead, $attachments, $reactions);
     }
 
     /**
@@ -151,5 +157,27 @@ final readonly class ChatAuthors
         $details = $mark->shownDetails();
 
         return ChatEntryData::ofMark($mark->id, $author, $isOwn, $mark->actor_id, $text, $at, $icon, $details);
+    }
+
+    /**
+     * The reactions under a message, one for each emoji given, in the order of the journal's set.
+     *
+     * @return list<ChatReactionData>
+     */
+    private function reactionsOf(Message $message): array
+    {
+        $given = Option::fromArraysValue($this->reactionsByMessage, $message->id)->getOrElse([]);
+        $reactions = [];
+
+        foreach (Reaction::cases() as $reaction) {
+            $givers = array_filter($given, static fn (MessageReaction $one): bool => $one->reaction === $reaction);
+            $isMine = array_any($givers, fn (MessageReaction $one): bool => $one->actor_id === $this->viewerId);
+
+            if ($givers !== []) {
+                $reactions[] = new ChatReactionData($reaction->value, count($givers), $isMine);
+            }
+        }
+
+        return $reactions;
     }
 }

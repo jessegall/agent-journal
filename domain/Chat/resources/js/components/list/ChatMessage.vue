@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/Text/RichText.vue";
@@ -11,15 +12,29 @@ import type { ChatEntryData } from "@generated/types/chat";
  * the left in a fainter bubble, drawn from its Markdown, under a head of avatar, name and time unless it follows another
  * message of the same author.
  */
-const props = withDefaults(defineProps<{ message: ChatEntryData; continuesRun: boolean; showsReplyTo?: boolean }>(), {
-    showsReplyTo: true,
-});
-const emit = defineEmits<{ reply: []; quote: [] }>();
+const props = withDefaults(
+    defineProps<{
+        message: ChatEntryData;
+        continuesRun: boolean;
+        showsReplyTo?: boolean;
+        reactionChoices?: string[];
+    }>(),
+    { showsReplyTo: true, reactionChoices: () => [] },
+);
+const emit = defineEmits<{ reply: []; quote: []; react: [reaction: string] }>();
+
+const isPicking = ref(false);
+
+function react(reaction: string): void {
+    isPicking.value = false;
+    emit("react", reaction);
+}
 
 // The words of the message's own actions.
 const REPLY_LABEL = "Reply";
 const QUOTE_LABEL = "Quote";
 const COPY_LABEL = "Copy";
+const REACT_LABEL = "React";
 const DELIVERED_LABEL = "Delivered";
 const READ_LABEL = "Read";
 
@@ -64,6 +79,7 @@ const look = computed(() => {
             <IconButton icon="reply" size="xs" :label="REPLY_LABEL" data-chat-reply @click="emit('reply')" />
             <IconButton icon="speech" size="xs" :label="QUOTE_LABEL" data-chat-quote @click="emit('quote')" />
             <IconButton icon="copy" size="xs" :label="COPY_LABEL" data-chat-copy @click="copyText" />
+            <IconButton icon="smile" size="xs" :label="REACT_LABEL" data-chat-react @click="isPicking = !isPicking" />
         </span>
         <template v-if="message.replyTo !== null && showsReplyTo">
             <a
@@ -110,6 +126,40 @@ const look = computed(() => {
         </template>
         <template v-else>
             <RichText class="text-body" :html="message.html" />
+        </template>
+        <template v-if="isPicking">
+            <span
+                class="flex items-center gap-0.5 self-start rounded-field border border-line bg-bg p-0.5"
+                data-chat-reaction-picker
+            >
+                <template v-for="choice in reactionChoices" :key="choice">
+                    <Button
+                        variant="bare"
+                        size="small"
+                        class="px-1.5"
+                        :data-chat-reaction-choice="choice"
+                        @click="react(choice)"
+                        >{{ choice }}</Button
+                    >
+                </template>
+            </span>
+        </template>
+        <template v-if="message.reactions.length > 0">
+            <span class="mt-1 flex flex-wrap gap-1" data-chat-reactions>
+                <template v-for="given in message.reactions" :key="given.reaction">
+                    <Button
+                        variant="bare"
+                        size="small"
+                        class="rounded-full border px-2 text-small"
+                        :class="given.isMine ? 'border-brand text-text' : 'border-line text-text-2'"
+                        :aria-pressed="given.isMine"
+                        :data-chat-reaction="given.reaction"
+                        @click="react(given.reaction)"
+                    >
+                        {{ given.reaction }} {{ given.count }}
+                    </Button>
+                </template>
+            </span>
         </template>
     </article>
 </template>

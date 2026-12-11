@@ -19,6 +19,7 @@ final class ChatLayoutData extends Data
     /**
      * @param  list<ChatTabData>  $tabs
      * @param  list<ChatPanelData>  $panels
+     * @param  list<string>  $reactions  the emoji a message can be given
      */
     public function __construct(
         public readonly string $title,
@@ -40,6 +41,7 @@ final class ChatLayoutData extends Data
         public readonly string $outputLabel,
         public readonly string $noOutputText,
         public readonly string $markWhenLabel,
+        public readonly array $reactions,
         public readonly string $widthLabel,
         public readonly string $newChatLabel,
         public readonly string $newChatHref,

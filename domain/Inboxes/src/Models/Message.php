@@ -10,8 +10,11 @@ use App\Engine\Domains\ChildModel;
 use App\Http\Data\ReaderLineData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\UpdateMessageData;
+use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\Events\MessageCreated;
 use Domain\Inboxes\Events\MessageDeleted;
+use Domain\Inboxes\Events\MessageReactionAdded;
+use Domain\Inboxes\Events\MessageReactionRemoved;
 use Domain\Inboxes\Events\MessageRead;
 use Domain\Inboxes\Events\MessageReaderRemoved;
 use Domain\Inboxes\Events\MessageUpdated;
@@ -128,7 +131,40 @@ final class Message extends ChildModel
         $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
     }
 
+    /**
+     * Gives the message the actor's reaction; a reaction the actor already gave stays as it is.
+     */
+    public function addReaction(Actor $actor, Reaction $reaction): void
+    {
+        if ($this->hasReactionFrom($actor, $reaction)) {
+            return;
+        }
+
+        MessageReaction::create($this, $actor, $reaction);
+        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $reaction));
+    }
+
+    /**
+     * Takes the actor's reaction from the message; a reaction the actor never gave changes nothing.
+     */
+    public function removeReaction(Actor $actor, Reaction $reaction): void
+    {
+        $removed = $this->reactions()->givenBy($actor, $reaction)->delete();
+
+        if ($removed > 0) {
+            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $reaction));
+        }
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor gave the message the reaction.
+     */
+    public function hasReactionFrom(Actor $actor, Reaction $reaction): bool
+    {
+        return $this->reactions()->givenBy($actor, $reaction)->exists();
+    }
 
     /**
      * Whether the actor has read the message.
@@ -168,6 +204,16 @@ final class Message extends ChildModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The reactions actors gave the message.
+     *
+     * @return HasMany<MessageReaction, $this>
+     */
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(MessageReaction::class);
+    }
 
     /**
      * @return BelongsTo<Inbox, $this>

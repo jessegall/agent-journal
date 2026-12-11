@@ -40,6 +40,15 @@ frame?: ListFrameData,
 filters?: ListFiltersData,
 selectedKey: string | null,
 };
+export type MessageReactionData = {
+readonly reaction: Reaction,
+};
+export type MessageReactionResource = {
+readonly id: string,
+readonly messageId: string,
+readonly actorId: string,
+readonly reaction: Reaction,
+};
 export type MessageReaderResource = {
 readonly id: string,
 readonly messageId: string,
@@ -53,6 +62,7 @@ readonly number: number,
 readonly body: string,
 readonly answersMessageId: string | null,
 };
+export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type UpdateInboxData = {
 readonly label: string,
 };

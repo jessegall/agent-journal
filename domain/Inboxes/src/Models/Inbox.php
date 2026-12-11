@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * A place its members write messages in: the root of the Inboxes domain.
@@ -225,6 +226,22 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
+     * The reactions given to the inbox's messages, by the message each was given to.
+     *
+     * @return array<string, list<MessageReaction>>
+     */
+    public function reactionsByMessage(): array
+    {
+        $reactionsByMessage = [];
+
+        foreach ($this->reactions()->get() as $reaction) {
+            $reactionsByMessage[$reaction->message_id][] = $reaction;
+        }
+
+        return $reactionsByMessage;
+    }
+
+    /**
      * One of the inbox's uploads; refused when the inbox has none with the id.
      */
     public function uploadOrFail(string $uploadId): Upload
@@ -249,6 +266,16 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The reactions given to the inbox's messages.
+     *
+     * @return HasManyThrough<MessageReaction, Message, $this>
+     */
+    public function reactions(): HasManyThrough
+    {
+        return $this->hasManyThrough(MessageReaction::class, Message::class);
+    }
 
     /**
      * The inbox's members.

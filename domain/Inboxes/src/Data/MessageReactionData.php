@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Data;
+
+use Domain\Inboxes\Enums\Reaction;
+use Spatie\LaravelData\Data;
+
+/**
+ * The reaction to add to a message or take from it.
+ */
+final class MessageReactionData extends Data
+{
+    public function __construct(
+        public readonly Reaction $reaction,
+    ) {}
+}

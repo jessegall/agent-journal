@@ -11,6 +11,7 @@ use Domain\Chat\ChatStore;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Inboxes\Enums\Reaction;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -87,6 +88,7 @@ abstract class ChatPageLayout extends PageObject
             'outputLabel' => 'Output',
             'noOutputText' => 'No output yet.',
             'markWhenLabel' => 'When',
+            'reactions' => array_column(Reaction::cases(), 'value'),
             'widthLabel' => 'Width of the chat',
             'newChatLabel' => 'New chat',
             'newChatHref' => route('chats.new'),

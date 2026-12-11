@@ -19,6 +19,7 @@ const agentMessage: ChatEntryData = {
     isRead: false,
     attachments: [],
     question: null,
+    reactions: [],
 };
 
 describe("ChatMessage", () => {
@@ -84,5 +85,18 @@ describe("ChatMessage", () => {
         expect(link.text()).toContain("notes.txt");
         expect(link.attributes("href")).toBe("/chats/c1/uploads/u1");
         expect(link.attributes("download")).toBeDefined();
+    });
+
+    it("shows its reactions and asks to react from its picker", async () => {
+        const reacted = { ...agentMessage, reactions: [{ reaction: "👍", count: 2, isMine: true }] };
+        const message = mount(ChatMessage, {
+            props: { message: reacted, continuesRun: false, reactionChoices: ["👍", "🎉"] },
+        });
+
+        expect(message.get("[data-chat-reaction='👍']").text()).toContain("2");
+        await message.get("[data-chat-react]").trigger("click");
+        await message.get("[data-chat-reaction-choice='🎉']").trigger("click");
+
+        expect(message.emitted("react")).toEqual([["🎉"]]);
     });
 });

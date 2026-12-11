@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use Domain\Inboxes\Enums\Reaction;
+use Domain\Inboxes\Resources\MessageReactionResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * A reaction an actor gave a message.
+ *
+ * @property string $id
+ * @property string $message_id
+ * @property string $actor_id
+ * @property Reaction $reaction
+ * @property Carbon $created_at
+ */
+#[Table('message_reactions')]
+final class MessageReaction extends ChildModel
+{
+    public const string|null UPDATED_AT = null;
+
+    protected function casts(): array
+    {
+        return ['reaction' => Reaction::class];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its message.
+     */
+    public static function create(Message $message, Actor $actor, Reaction $reaction): self
+    {
+        $given = new self();
+        $given->message_id = $message->id;
+        $given->actor_id = $actor->getKey();
+        $given->reaction = $reaction;
+        $given->save();
+
+        return $given;
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): MessageReactionResource
+    {
+        return MessageReactionResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'message_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the actor's reactions of the kind.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function givenBy(Builder $query, Actor $actor, Reaction $reaction): void
+    {
+        $query->where('actor_id', $actor->getKey())->where('reaction', $reaction->value);
+    }
+}

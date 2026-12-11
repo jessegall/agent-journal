@@ -12,7 +12,7 @@ import ChatQuestionCard from "../../components/list/ChatQuestionCard.vue";
 import FieldError from "@components/form/FieldError.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { read as readChat } from "@generated/routes/chats";
-import { store as writeChatMessage } from "@generated/routes/chats/messages";
+import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatPanelData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
@@ -62,6 +62,11 @@ function writeMessage(): void {
     form.body = "";
     form.files = [];
     replyingTo.value = null;
+}
+
+function react(entry: ChatEntryData, reaction: string): void {
+    const address = reactToMessage({ inbox: props.layout.currentKey, message: entry.id });
+    router.post(address.url, { reaction }, { preserveScroll: true, preserveState: true });
 }
 
 function replyTo(entry: ChatEntryData): void {
@@ -162,6 +167,8 @@ watch(() => props.entries, markRead, { immediate: true });
                                         :shows-reply-to="turn.showsReplyTo"
                                         @reply="replyTo(turn.entry)"
                                         @quote="quote(turn.entry)"
+                                        :reaction-choices="layout.reactions"
+                                        @react="react(turn.entry, $event)"
                                     />
                                 </div>
                             </template>
@@ -171,7 +178,9 @@ watch(() => props.entries, markRead, { immediate: true });
                                     :continues-run="turn.continuesRun"
                                     :shows-reply-to="turn.showsReplyTo"
                                     @reply="replyTo(turn.entry)"
+                                    :reaction-choices="layout.reactions"
                                     @quote="quote(turn.entry)"
+                                    @react="react(turn.entry, $event)"
                                 />
                             </template>
                         </div>

@@ -31,6 +31,7 @@ const layout = {
     outputLabel: "Output",
     noOutputText: "No output yet.",
     markWhenLabel: "When",
+    reactions: ["👍"],
     widthLabel: "Width of the chat",
     newChatLabel: "New chat",
     newChatHref: "/chats/new",

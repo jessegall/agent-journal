@@ -38,6 +38,7 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
@@ -107,17 +108,7 @@ final readonly class ChatStore
         $inbox = $this->inboxes->findOrFail($inboxId);
         $messageModels = $this->inboxes->messagesOf($inbox);
         $markModels = ChatMark::query()->inInbox($inboxId)->get();
-        $unreadIds = $this->unreadByAnyOtherOf($inboxId, $viewer);
-        $uploadsByMessage = $this->inboxes->uploadsByMessageOf($inbox);
-        $questionsById = $this->questionsOfMarks($markModels);
-        $authors = $this->authorsSeenBy(
-            $viewer,
-            $messageModels,
-            $markModels,
-            $unreadIds,
-            $uploadsByMessage,
-            $questionsById,
-        );
+        $authors = $this->authorsSeenBy($viewer, $inbox, $messageModels, $markModels);
 
         return self::entriesInOrder($authors, $messageModels, $markModels);
     }
@@ -326,6 +317,20 @@ final readonly class ChatStore
     }
 
     /**
+     * Gives a message of the chat the actor's reaction, or takes it back when the actor already gave it.
+     */
+    public function toggleReaction(Actor $actor, string $inboxId, string $messageId, Reaction $reaction): void
+    {
+        if ($this->inboxes->hasReaction($actor, $inboxId, $messageId, $reaction)) {
+            $this->inboxes->removeReaction($actor, $inboxId, $messageId, $reaction);
+
+            return;
+        }
+
+        $this->inboxes->addReaction($actor, $inboxId, $messageId, $reaction);
+    }
+
+    /**
      * Records the actor as a reader of every message of the chat it has not read.
      */
     public function readChat(Actor $actor, string $inboxId): void
@@ -401,17 +406,12 @@ final readonly class ChatStore
      *
      * @param  Collection<int, Message>  $messages
      * @param  Collection<int, ChatMark>  $marks
-     * @param  list<string>  $unreadIds
-     * @param  array<string, list<Upload>>  $uploadsByMessage
-     * @param  array<string, Question>  $questionsById
      */
     private function authorsSeenBy(
         Actor $viewer,
+        Inbox $inbox,
         Collection $messages,
         Collection $marks,
-        array $unreadIds,
-        array $uploadsByMessage,
-        array $questionsById,
     ): ChatAuthors {
         $messageActorIds = $messages->pluck('actor_id')->all();
         $markActorIds = $marks->pluck('actor_id')->all();
@@ -423,10 +423,22 @@ final readonly class ChatStore
         $actorIds = array_values($uniqueActorIds);
         $authors = $this->authorsOf($actorIds);
         $messagesById = $messages->keyBy('id')->all();
+        $unreadIds = $this->unreadByAnyOtherOf($inbox->id, $viewer);
+        $uploadsByMessage = $this->inboxes->uploadsByMessageOf($inbox);
+        $questionsById = $this->questionsOfMarks($marks);
+        $reactionsByMessage = $this->inboxes->reactionsByMessageOf($inbox);
 
         $viewerId = $viewer->getKey();
 
-        return new ChatAuthors($authors, $viewerId, $messagesById, $unreadIds, $uploadsByMessage, $questionsById);
+        return new ChatAuthors(
+            $authors,
+            $viewerId,
+            $messagesById,
+            $unreadIds,
+            $uploadsByMessage,
+            $questionsById,
+            $reactionsByMessage,
+        );
     }
 
     /**

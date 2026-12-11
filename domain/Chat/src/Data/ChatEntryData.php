@@ -32,6 +32,7 @@ final class ChatEntryData extends Data
      * @param  bool  $isRead  whether every other member of the chat has read the message; true for a mark
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
      * @param  Option<ChatQuestionData>  $question  the question a question entry shows; none for any other entry
+     * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -55,6 +56,8 @@ final class ChatEntryData extends Data
         public readonly array $attachments,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $question,
+        #[DataCollectionOf(ChatReactionData::class)]
+        public readonly array $reactions = [],
     ) {}
 
     /**
@@ -62,6 +65,7 @@ final class ChatEntryData extends Data
      *
      * @param  Option<ChatReplyData>  $replyTo
      * @param  list<ChatAttachmentData>  $attachments
+     * @param  list<ChatReactionData>  $reactions
      */
     public static function ofMessage(
         Message $message,
@@ -70,6 +74,7 @@ final class ChatEntryData extends Data
         Option $replyTo,
         bool $isRead,
         array $attachments,
+        array $reactions,
     ): self {
         $html = SafeMarkdown::htmlOf($message->body);
         $at = $message->created_at->toIso8601String();
@@ -95,6 +100,7 @@ final class ChatEntryData extends Data
             $isRead,
             $attachments,
             None::create(),
+            $reactions,
         );
     }
 

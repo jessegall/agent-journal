@@ -58,6 +58,7 @@ readonly replyTo: ChatReplyData | null,
 readonly isRead: boolean,
 readonly attachments: ChatAttachmentData[],
 readonly question: ChatQuestionData | null,
+readonly reactions: ChatReactionData[],
 };
 export type ChatEntryType = 'message' | 'mark' | 'question';
 export type ChatLayoutData = {
@@ -77,6 +78,7 @@ readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
 readonly markWhenLabel: string,
+readonly reactions: string[],
 readonly widthLabel: string,
 readonly newChatLabel: string,
 readonly newChatHref: string,
@@ -113,6 +115,11 @@ readonly context: string,
 readonly answer: string | null,
 readonly isOpen: boolean,
 readonly answerUrl: string,
+};
+export type ChatReactionData = {
+readonly reaction: string,
+readonly count: number,
+readonly isMine: boolean,
 };
 export type ChatReplyData = {
 readonly id: string,

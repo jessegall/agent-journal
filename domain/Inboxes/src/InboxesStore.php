@@ -7,6 +7,7 @@ namespace Domain\Inboxes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Inboxes\Commands\CreateUpload\CreateUploadCommand;
@@ -14,16 +15,20 @@ use Domain\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Data\MessageReactionData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Data\UpdateMessageData;
+use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
+use Domain\Inboxes\Models\MessageReaction;
 use Domain\Inboxes\Models\Upload;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
@@ -142,6 +147,24 @@ final readonly class InboxesStore
     public function uploadsByMessageOf(Inbox $inbox): array
     {
         return $inbox->uploadsByMessage();
+    }
+
+    /**
+     * The reactions given to the inbox's messages, by the message each was given to.
+     *
+     * @return array<string, list<MessageReaction>>
+     */
+    public function reactionsByMessageOf(Inbox $inbox): array
+    {
+        return $inbox->reactionsByMessage();
+    }
+
+    /**
+     * Whether the actor gave a message of the inbox the reaction.
+     */
+    public function hasReaction(Actor $actor, string $inboxId, string $messageId, Reaction $reaction): bool
+    {
+        return $this->messageOf($inboxId, $messageId)->hasReactionFrom($actor, $reaction);
     }
 
     /**
@@ -273,6 +296,46 @@ final readonly class InboxesStore
             $inboxId,
             $messageId,
         ));
+    }
+
+    /**
+     * Gives a message the actor's reaction.
+     */
+    public function addReaction(
+        Actor $actor,
+        string $inboxId,
+        string $messageId,
+        Reaction $reaction,
+    ): MessageResource {
+        $data = new MessageReactionData($reaction);
+        $command = new AddMessageReactionCommand(
+            $actor->getKey(),
+            $inboxId,
+            $messageId,
+            $data,
+        );
+
+        return $this->commands->dispatch($command);
+    }
+
+    /**
+     * Takes the actor's reaction from a message.
+     */
+    public function removeReaction(
+        Actor $actor,
+        string $inboxId,
+        string $messageId,
+        Reaction $reaction,
+    ): MessageResource {
+        $data = new MessageReactionData($reaction);
+        $command = new RemoveMessageReactionCommand(
+            $actor->getKey(),
+            $inboxId,
+            $messageId,
+            $data,
+        );
+
+        return $this->commands->dispatch($command);
     }
 
     /**
