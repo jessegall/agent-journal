@@ -4,28 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\ChatStore;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 
 /**
- * Marks a chat's agent as stopped when its run ends while the chat still shows it at work, as a stopped turn does.
+ * Marks a chat's agent as stopped as soon as someone asks its run to stop.
  */
 final readonly class MarkStoppedRun
 {
     public function __construct(private ChatStore $chats) {}
 
     /**
-     * Creates the stopped mark in the run's chat when the agent there still shows at work; none otherwise.
+     * Creates the stopped mark in the chat the run works for; a run for anything else gets none.
      */
-    public function handle(DriverRunEnded $end): void
+    public function handle(DriverRunStopRequested $stop): void
     {
-        $workingChat = ChatStore::chatOfSubject($end->subject)->filter($this->chats->isAgentWorkingIn(...));
-
-        foreach ($workingChat as $inboxId) {
+        foreach (ChatStore::chatOfSubject($stop->subject) as $inboxId) {
             $mark = new CreateChatMarkData($inboxId, ChatMarkType::Stopped);
-            $this->chats->createMark($end->actorId, $mark);
+            $this->chats->createMark($stop->actorId, $mark);
         }
     }
 }

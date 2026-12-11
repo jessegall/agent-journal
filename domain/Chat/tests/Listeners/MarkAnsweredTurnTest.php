@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Listeners;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Actors\ActorsStore;
+use Domain\Agents\AgentsStore;
+use Domain\Agents\Data\CreateAgentData;
+use Domain\Chat\ChatStore;
+use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Listeners\MarkAnsweredTurn;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\InboxesStore;
+
+#[Tests(MarkAnsweredTurn::class)]
+final class MarkAnsweredTurnTest extends EngineTestCase
+{
+    public function test_an_agents_reply_is_followed_by_the_done_mark_and_yours_is_not(): void
+    {
+        $user = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $agent = $actors->findOrFail($actors->create($user)->id);
+        $this->domain(AgentsStore::class)->create($user, $agent, new CreateAgentData('Ada'));
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user]);
+
+        $inboxes->createMessage($user, $chat->id, new CreateMessageData('Hello'));
+        $this->assertDatabaseMissing('chat_marks', ['type' => 'done']);
+
+        $inboxes->addMember($user, $chat->id, $agent);
+        $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Hi'));
+        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done', 'actor_id' => $agent->getKey()]);
+    }
+
+    public function test_a_stopped_turn_gets_no_done_mark(): void
+    {
+        $user = $this->actor();
+        $actors = $this->domain(ActorsStore::class);
+        $agent = $actors->findOrFail($actors->create($user)->id);
+        $this->domain(AgentsStore::class)->create($user, $agent, new CreateAgentData('Ada'));
+        $inboxes = $this->domain(InboxesStore::class);
+        $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agent]);
+        $this->domain(ChatStore::class)->createMark($agent->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Stopped));
+
+        $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Partly done'));
+
+        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done']);
+    }
+}

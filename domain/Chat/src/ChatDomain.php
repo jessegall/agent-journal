@@ -10,7 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Http\Enums\Icon;
 use Domain\Actors\ActorsDomain;
@@ -18,11 +18,13 @@ use Domain\Agents\AgentsDomain;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkHandler;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkHandler;
 use Domain\Chat\Listeners\MarkActorActivity;
+use Domain\Chat\Listeners\MarkAnsweredTurn;
 use Domain\Chat\Listeners\MarkAskedQuestion;
 use Domain\Chat\Listeners\MarkHookCall;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
+use Domain\Inboxes\Events\MessageCreated;
 use Domain\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -69,7 +71,8 @@ final readonly class ChatDomain implements Domain
         return [
             HookCalled::class => [MarkHookCall::class],
             ActorActivity::class => [MarkActorActivity::class],
-            DriverRunEnded::class => [MarkStoppedRun::class],
+            DriverRunStopRequested::class => [MarkStoppedRun::class],
+            MessageCreated::class => [MarkAnsweredTurn::class],
             QuestionCreated::class => [MarkAskedQuestion::class],
         ];
     }

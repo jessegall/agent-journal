@@ -19,11 +19,13 @@ final readonly class MarkHookCall
     public function __construct(private ChatStore $chats) {}
 
     /**
-     * Creates a chat mark for a hook call made in an inbox's session.
+     * Creates a chat mark for a tool an agent asks to use in a chat, unless its turn was stopped.
      */
     public function handle(HookCalled $call): void
     {
-        foreach (ChatStore::chatOfSubject($call->subject) as $inboxId) {
+        $chat = ChatStore::chatOfSubject($call->subject)->filterNot($this->chats->isTurnStoppedIn(...));
+
+        foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
                 $mark = new CreateChatMarkData($inboxId, $type, $call->toolName);
                 $this->chats->createMark($call->actorId, $mark);
@@ -32,7 +34,7 @@ final readonly class MarkHookCall
     }
 
     /**
-     * The mark a hook moment shows: using a tool, or done; none for any other moment.
+     * The mark a hook moment shows: using a tool; none for any other moment, as a turn ends with the agent's reply.
      *
      * @return Option<ChatMarkType>
      */
@@ -40,7 +42,6 @@ final readonly class MarkHookCall
     {
         $type = match (HookMoment::tryFrom($event)) {
             HookMoment::ToolRequested => ChatMarkType::Using,
-            HookMoment::StopRequested => ChatMarkType::Done,
             default => null,
         };
 

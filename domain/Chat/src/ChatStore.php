@@ -179,9 +179,23 @@ final readonly class ChatStore
      */
     public function isAgentWorkingIn(string $inboxId): bool
     {
-        $newestMarks = ChatMark::query()->newestOfInboxes([$inboxId])->get()->all();
+        return $this->newestMarkOf($inboxId)->map(self::isWorkingMark(...))->getOrElse(false);
+    }
 
-        return Option::fromArraysValue($newestMarks, 0)->map(self::isWorkingMark(...))->getOrElse(false);
+    /**
+     * Whether the chat's newest mark says its agent's turn was stopped.
+     */
+    public function isTurnStoppedIn(string $inboxId): bool
+    {
+        return $this->newestMarkOf($inboxId)->map(self::isStoppedMark(...))->getOrElse(false);
+    }
+
+    /**
+     * Whether the actor is an agent.
+     */
+    public function isAgent(string $actorId): bool
+    {
+        return $this->agents->forActorIds([$actorId])->isNotEmpty();
     }
 
     /**
@@ -765,5 +779,25 @@ final readonly class ChatStore
         $questionIds = array_map(self::subjectOfMark(...), $questionMarks);
 
         return $this->questions->byIds(array_values($questionIds));
+    }
+
+    /**
+     * The chat's newest mark; none for a chat without marks.
+     *
+     * @return Option<ChatMark>
+     */
+    private function newestMarkOf(string $inboxId): Option
+    {
+        $newestMarks = ChatMark::query()->newestOfInboxes([$inboxId])->get()->all();
+
+        return Option::fromArraysValue($newestMarks, 0);
+    }
+
+    /**
+     * Whether the mark says a turn was stopped.
+     */
+    private static function isStoppedMark(ChatMark $mark): bool
+    {
+        return $mark->type === ChatMarkType::Stopped;
     }
 }
