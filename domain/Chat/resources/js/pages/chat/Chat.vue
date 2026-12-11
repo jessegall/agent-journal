@@ -42,19 +42,26 @@ function openActivity(): void {
 // The text of the message on its way, shown as pending until the chat holds it.
 const pendingText = ref<string | null>(null);
 
+// The composer empties as the message leaves, since a live reload of the chat can end the send's own visit before
+// it reports back; a refused send puts the text, the files and the reply back.
 function writeMessage(): void {
-    form.answersMessageId = replyingTo.value?.id ?? null;
-    pendingText.value = form.body;
+    const sent = { body: form.body, files: form.files, replyTo: replyingTo.value };
+    form.answersMessageId = sent.replyTo?.id ?? null;
+    pendingText.value = sent.body;
     form.submit(writeChatMessage(props.layout.currentKey), {
         preserveScroll: true,
-        onSuccess: () => {
-            form.reset();
-            replyingTo.value = null;
+        onError: () => {
+            form.body = sent.body;
+            form.files = sent.files;
+            replyingTo.value = sent.replyTo;
         },
         onFinish: () => {
             pendingText.value = null;
         },
     });
+    form.body = "";
+    form.files = [];
+    replyingTo.value = null;
 }
 
 function replyTo(entry: ChatEntryData): void {
