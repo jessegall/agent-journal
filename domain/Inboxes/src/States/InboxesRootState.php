@@ -25,14 +25,17 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'inboxes.tool_uses_before_reading';
 
-    private const string REFUSAL = 'A message waits for you: read your unread messages before you go on.';
+    /**
+     * The refusal's opening; each waiting message follows it with its inbox, as messages_read takes them.
+     */
+    private const string REFUSAL = 'A message waits for you: read it with messages_read before you go on.';
 
     /**
-     * The ids of the messages others wrote to the agent that it has not read yet.
+     * The inbox of each message others wrote to the agent that it has not read yet, by the message's id.
      *
-     * @var list<string>
+     * @var array<string, string>
      */
-    public array $unreadMessageIds = [];
+    public array $unreadInboxIds = [];
 
     /**
      * The tools the agent used since a message began waiting.
@@ -50,7 +53,9 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_READING);
 
-        return [new ToolUseCountdown($this, $limit, self::REFUSAL)];
+        $refusal = $this->refusal();
+
+        return [new ToolUseCountdown($this, $limit, $refusal)];
     }
 
     /**
@@ -58,7 +63,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      */
     public function isCounting(): bool
     {
-        return $this->unreadMessageIds !== [];
+        return $this->unreadInboxIds !== [];
     }
 
     /**
@@ -90,7 +95,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
             && in_array($this->actorId, $this->inboxes->memberIdsOf($event->inboxId), true);
 
         if ($isForAgent) {
-            $this->unreadMessageIds[] = $event->messageId;
+            $this->unreadInboxIds[$event->messageId] = $event->inboxId;
         }
 
         return [];
@@ -104,15 +109,32 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     public function onMessageRead(MessageRead $event): iterable
     {
         if ($this->isOwnRead($event)) {
-            $remaining = array_diff($this->unreadMessageIds, [$event->messageId]);
-            $this->unreadMessageIds = array_values($remaining);
+            unset($this->unreadInboxIds[$event->messageId]);
         }
 
-        if ($this->unreadMessageIds === []) {
+        if ($this->unreadInboxIds === []) {
             $this->toolUses = 0;
         }
 
         return [];
+    }
+
+    /**
+     * The refusal that names each waiting message with its inbox, so the agent can read it.
+     */
+    private function refusal(): string
+    {
+        $waiting = array_map(self::waitingLine(...), array_keys($this->unreadInboxIds), $this->unreadInboxIds);
+
+        return implode(' ', [self::REFUSAL, ...$waiting]);
+    }
+
+    /**
+     * One waiting message, as messages_read takes it.
+     */
+    private static function waitingLine(string $messageId, string $inboxId): string
+    {
+        return "Message {$messageId} in inbox {$inboxId}.";
     }
 
     /**

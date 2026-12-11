@@ -46,6 +46,25 @@ final class InboxesRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $afterReading);
     }
 
+    public function test_the_refusal_names_each_waiting_message_with_its_inbox(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agent();
+        $inboxes = $this->domain(InboxesStore::class);
+        $inbox = $inboxes->create($user, new CreateInboxData('Team'), [$user, $agent]);
+        $message = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Please look at the socket.'));
+
+        foreach (range(1, 3) as $use) {
+            $this->tool($agent, ToolType::Write);
+        }
+
+        $call = new HookCall('PreToolUse', 'Tool', None::create(), [], ToolType::Write, None::create());
+        $refusal = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->reason->get();
+
+        $this->assertStringContainsString($message->id, $refusal);
+        $this->assertStringContainsString($inbox->id, $refusal);
+    }
+
     public function test_the_agent_s_own_message_holds_nothing(): void
     {
         $this->actor();
