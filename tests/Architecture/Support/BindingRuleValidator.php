@@ -331,7 +331,7 @@ final readonly class BindingRuleValidator
             return null;
         }
 
-        return Reflector::of($name)->attributes(Bind::class)->first()
+        return Reflector::of($name)->findAttribute(Bind::class)
             ->map(fn (Bind $bind) => $bind->concrete)
             ->getOrElse(null);
     }

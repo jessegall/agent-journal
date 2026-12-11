@@ -67,6 +67,21 @@ final class DeclarationAttributeCollection
     }
 
     /**
+     * The first attribute of exactly this class, built; none when the declaration carries none.
+     *
+     * @template A of object
+     *
+     * @param  class-string<A>  $type
+     * @return Option<A>
+     */
+    public function findAttribute(string $type): Option
+    {
+        $found = $this->attributes($type);
+
+        return $found->first();
+    }
+
+    /**
      * The first attribute of exactly this class, built.
      *
      * @template A of object
@@ -78,7 +93,7 @@ final class DeclarationAttributeCollection
      */
     public function attribute(string $type): object
     {
-        return $this->attributes($type)->first()->getOrThrow(AttributeMissing::on($this->label, $type));
+        return $this->findAttribute($type)->getOrThrow(AttributeMissing::on($this->label, $type));
     }
 
     /**

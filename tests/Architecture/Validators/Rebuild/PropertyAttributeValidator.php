@@ -25,6 +25,11 @@ final readonly class PropertyAttributeValidator extends ArchitectureValidator
 {
     // ----------[ Rule ]----------
 
+    private const array ATTRIBUTE_READS = [
+        'attributes',
+        'findAttribute',
+    ];
+
     public function key(): string
     {
         return 'property-attribute:1';
@@ -56,7 +61,7 @@ final readonly class PropertyAttributeValidator extends ArchitectureValidator
     }
 
     /**
-     * The variable whose attributes the loop walks, such as $property in foreach ($property->attributes(...)); none
+     * The variable whose attributes the loop walks, such as $property in foreach ($property->findAttribute(...)); none
      * for any other loop.
      */
     private static function attributeOwnerOf(Foreach_ $loop): string|null
@@ -68,13 +73,13 @@ final readonly class PropertyAttributeValidator extends ArchitectureValidator
     }
 
     /**
-     * Whether the node calls attributes() on a variable.
+     * Whether the node reads attributes on a variable: attributes() or findAttribute().
      */
     private static function isAttributesCall(Node $node): bool
     {
         return $node instanceof MethodCall
             && $node->name instanceof Identifier
-            && $node->name->name === 'attributes'
+            && in_array($node->name->name, self::ATTRIBUTE_READS, true)
             && $node->var instanceof Variable;
     }
 

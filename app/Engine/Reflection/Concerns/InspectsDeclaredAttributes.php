@@ -7,6 +7,7 @@ namespace App\Engine\Reflection\Concerns;
 use App\Engine\Reflection\AttributeCollection;
 use App\Engine\Reflection\DeclarationAttributeCollection;
 use App\Engine\Reflection\Exceptions\AttributeMissing;
+use PhpOption\Option;
 
 /**
  * The attribute reads every reflected declaration answers, a class, a method, a property or a parameter, through the
@@ -53,6 +54,19 @@ trait InspectsDeclaredAttributes
     public function attribute(string $type): object
     {
         return $this->declaredAttributes()->attribute($type);
+    }
+
+    /**
+     * The declaration's first own attribute of exactly this class, built; none when it carries none.
+     *
+     * @template A of object
+     *
+     * @param  class-string<A>  $type
+     * @return Option<A>
+     */
+    public function findAttribute(string $type): Option
+    {
+        return $this->declaredAttributes()->findAttribute($type);
     }
 
     /**

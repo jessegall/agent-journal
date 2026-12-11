@@ -61,7 +61,8 @@ example. Read both whole before writing or changing a domain. These are its rule
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
   reads, resolves and names it itself; code never reaches back to the property beside its attribute (owner 71960,
-  `PropertyAttributeValidator`). A handler only calls models, checks nothing itself, and uses only idempotent classes.
+  `PropertyAttributeValidator`). One attribute is read with `findAttribute(X::class)`, an Option, never
+  `attributes(X)->first()` (owner 72082, `php tools/refactor find-attribute --apply`). A handler only calls models, checks nothing itself, and uses only idempotent classes.
 - A handler gives back the record it created or changed (the model, or the resource an atomic batch answers), never
   its id; the caller reads the id (owner 72054, `HandlerReturnsRecordValidator`).
 - When `handle()` takes the command it handles, the command is its first parameter (owner 72048,

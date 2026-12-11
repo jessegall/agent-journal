@@ -261,7 +261,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
             return null;
         }
 
-        return ParsedFile::reflectionOf($name)->attributes(Bind::class)->first()
+        return ParsedFile::reflectionOf($name)->findAttribute(Bind::class)
             ->map(fn (Bind $bind) => $bind->concrete)
             ->getOrElse(null);
     }

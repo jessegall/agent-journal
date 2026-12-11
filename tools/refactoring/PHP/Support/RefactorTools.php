@@ -13,6 +13,7 @@ use Tools\Refactoring\PHP\Tools\BreakLongConditions;
 use Tools\Refactoring\PHP\Tools\CollectionValues;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBases;
+use Tools\Refactoring\PHP\Tools\FindAttribute;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
@@ -70,6 +71,7 @@ final class RefactorTools
         'rename-data-keys' => RenameDataKeys::class,
         'reorder-call-arguments' => ReorderCallArguments::class,
         'collection-values' => CollectionValues::class,
+        'find-attribute' => FindAttribute::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

@@ -11,7 +11,7 @@ final class BindingReader
         $values = [];
 
         foreach ($properties as $property) {
-            foreach ($property->attributes(Target::class)->first() as $target) {
+            foreach ($property->findAttribute(Target::class) as $target) {
                 $values[$property->name()] = $target->class;
             }
         }
@@ -24,7 +24,7 @@ final class BindingReader
         $values = [];
 
         foreach ($properties as $property) {
-            foreach ($property->attributes(Target::class)->first() as $target) {
+            foreach ($property->findAttribute(Target::class) as $target) {
                 $values[$target->parameterName()] = $target->targetIn($command);
             }
         }

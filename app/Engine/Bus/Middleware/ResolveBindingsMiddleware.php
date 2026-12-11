@@ -69,17 +69,17 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
         $root = null;
 
         foreach (self::publicPropertiesOf($command) as $property) {
-            foreach ($property->attributes(AuthenticatedActor::class)->first() as $authenticated) {
+            foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
                 $values['actor'] = $authenticated->actorIn($command);
             }
 
-            foreach ($property->attributes(Target::class)->first() as $target) {
+            foreach ($property->findAttribute(Target::class) as $target) {
                 $resolved = $target->targetIn($command);
                 $values[$target->parameterName()] = $resolved;
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
 
-            array_push($children, ...$property->attributes(Child::class)->first());
+            array_push($children, ...$property->findAttribute(Child::class));
         }
 
         foreach ($children as $child) {
