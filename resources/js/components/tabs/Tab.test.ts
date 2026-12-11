@@ -32,14 +32,14 @@ describe("Tab that is a page of its own", () => {
     it("hands its Link the props a visit from another tab of the same record selects", () => {
         const view = mount(Tabs, {
             props: {
-                label: "Task",
+                label: "Note",
                 modelValue: "logs",
                 tabs: [
-                    { key: "logs", label: "Logs", href: "/tasks/12/logs", only: ["tab", "tabComponent", "logs"] },
+                    { key: "logs", label: "Logs", href: "/notes/12/logs", only: ["tab", "tabComponent", "logs"] },
                     {
                         key: "proofs",
                         label: "Proofs",
-                        href: "/tasks/12/proofs",
+                        href: "/notes/12/proofs",
                         only: ["tab", "tabComponent", "proofs"],
                     },
                 ],

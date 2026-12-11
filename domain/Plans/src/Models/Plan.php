@@ -204,7 +204,7 @@ final class Plan extends RootModel implements ListedRecord, ReadableRecord
         $href = route('plans.show', $this->id);
         $progress = $this->progressLine();
 
-        return ListPageItemData::of($this->id, $label, Icon::Plan, $href)
+        return ListPageItemData::of($this->id, $label, Icon::Flag, $href)
             ->withLine($progress);
     }
 

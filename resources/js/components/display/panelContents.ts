@@ -20,7 +20,7 @@ function ownerOf(path: string): string | undefined {
 }
 
 /**
- * The panel file's name for a record type's name: task-list becomes TaskList.vue.
+ * The panel file's name for a record type's name: note-list becomes NoteList.vue.
  */
 function fileNameOf(name: string): string {
     const words = name.split(/[-_]+/).map((word) => word.charAt(0).toUpperCase() + word.slice(1));

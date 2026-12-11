@@ -33,7 +33,7 @@ final readonly class MemoryCreated implements ActorActivity, MemoryEvent
 
     public function activityIcon(): Icon
     {
-        return Icon::Memory;
+        return Icon::Bulb;
     }
 
     public function activityDetails(): array

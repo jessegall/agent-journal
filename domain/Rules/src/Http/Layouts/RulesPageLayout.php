@@ -48,7 +48,7 @@ abstract class RulesPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Rules, 'No rules yet', 'A rule holds for every agent once it is active.');
+        return new PageNoticeData(Icon::Lines, 'No rules yet', 'A rule holds for every agent once it is active.');
     }
 
     /**

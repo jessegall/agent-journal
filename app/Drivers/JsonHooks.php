@@ -38,7 +38,7 @@ abstract readonly class JsonHooks implements ProviderHooks
     private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
 
     /**
-     * The inputs of a journal tool that say what it is about, the first one given wins: a task's title, a memory's text.
+     * The inputs of a journal tool that say what it is about, the first one given wins: a record's title, a note's text.
      */
     private const array JOURNAL_DETAIL_KEYS = [
         'title',

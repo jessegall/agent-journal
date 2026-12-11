@@ -190,7 +190,7 @@ use Tests\Architecture\Validators\Tests\WireTestsValidator;
 use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
 use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
-use Tests\Architecture\Validators\Wording\CoreChatValidator;
+use Tests\Architecture\Validators\Wording\CoreDomainWordValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
 use Tests\Architecture\Validators\Wording\DocCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
@@ -301,7 +301,7 @@ final class ArchitectureTester
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
         NegatedFilterScan::class,
-        CoreChatValidator::class,
+        CoreDomainWordValidator::class,
         PagePollValidator::class,
         NullableOptionScan::class,
         OldCodeWordsValidator::class,

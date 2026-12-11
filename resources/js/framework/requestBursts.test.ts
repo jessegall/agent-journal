@@ -8,7 +8,7 @@ describe("RequestBurstGuard", () => {
     it("allows all of Inertia's first-paint deferred visits without counting them in a burst", () => {
         watchRequestBursts();
         const before = on.mock.calls[0][1];
-        const url = new URL("https://journal.test/integrations/github");
+        const url = new URL("https://journal.test/links/github");
         const visit = { method: "get", url, headers: {}, only: ["repositories"] };
 
         for (const deferredProps of [true, true, true, false]) {

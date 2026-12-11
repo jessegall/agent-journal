@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ProjectResource } from "@/generated/types/projects";
 
 const page = reactive({
-    url: "/tasks",
+    url: "/notes",
     props: {
         projects: [
             { id: "01jd8x0g9m3qz6v4k2t7r5w1ca", actorId: "actor-1", number: 1, name: "Journal", folder: "/journal" },

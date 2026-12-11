@@ -3,9 +3,9 @@ import { expect, it } from "vitest";
 import { isOtherSite } from "./otherSite";
 
 it("keeps the journal's own pages inside the app, whether paths or full addresses", () => {
-    expect(isOtherSite("/chats/new")).toBe(false);
-    expect(isOtherSite(`${window.location.origin}/chats/new`)).toBe(false);
-    expect(isOtherSite({ url: "/tasks", method: "get" })).toBe(false);
+    expect(isOtherSite("/threads/new")).toBe(false);
+    expect(isOtherSite(`${window.location.origin}/threads/new`)).toBe(false);
+    expect(isOtherSite({ url: "/notes", method: "get" })).toBe(false);
     expect(isOtherSite(undefined)).toBe(false);
 });
 

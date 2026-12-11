@@ -43,7 +43,7 @@ abstract class MemoryPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Memory, 'No memories yet', 'A memory keeps what matters past the context window.');
+        return new PageNoticeData(Icon::Bulb, 'No memories yet', 'A memory keeps what matters past the context window.');
     }
 
     final protected function listHref(): string

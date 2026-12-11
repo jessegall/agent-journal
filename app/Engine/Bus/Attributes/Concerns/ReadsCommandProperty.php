@@ -29,7 +29,7 @@ trait ReadsCommandProperty
     }
 
     /**
-     * The handle() parameter the property fills: its name without the Id or Ids it ends in (inboxId fills $inbox,
+     * The handle() parameter the property fills: its name without the Id or Ids it ends in (recordId fills $record,
      * memberIds fills $members).
      */
     public function parameterName(): string

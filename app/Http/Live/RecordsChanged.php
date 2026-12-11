@@ -8,7 +8,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 /**
- * The broadcast that records of one event group changed, such as InboxEvent, sent to one user's channel. It carries
+ * The broadcast that records of one event group changed, such as NoteEvent, sent to one user's channel. It carries
  * no data: a page with a live prop on that group reloads the prop.
  */
 final readonly class RecordsChanged implements ShouldBroadcastNow

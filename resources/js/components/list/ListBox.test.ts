@@ -18,8 +18,8 @@ function listBox(props: Record<string, unknown> = {}) {
         slots: {
             default: () => [
                 h(MenuGroup, { label: "Windows" }, () => [
-                    h(MenuItem, { id: "o-tasks", option: true }, () => "Tasks"),
-                    h(MenuItem, { id: "o-plans", option: true, disabled: true }, () => "Plans"),
+                    h(MenuItem, { id: "o-notes", option: true }, () => "Notes"),
+                    h(MenuItem, { id: "o-boards", option: true, disabled: true }, () => "Boards"),
                     h(MenuItem, { id: "o-docs", option: true }, () => "Documents"),
                 ]),
             ],
@@ -56,19 +56,19 @@ describe("ListBox", () => {
         const view = listBox();
         await nextTick();
 
-        expect(view.emitted("update:activeId")?.[0]).toEqual(["o-tasks"]);
-        expect(view.get("#o-tasks").classes()).toEqual(expect.arrayContaining(["bg-sel", "ring-2", "ring-focus"]));
+        expect(view.emitted("update:activeId")?.[0]).toEqual(["o-notes"]);
+        expect(view.get("#o-notes").classes()).toEqual(expect.arrayContaining(["bg-sel", "ring-2", "ring-focus"]));
     });
 
     it("moves the active option with Down and Up, skips a disabled one and wraps", async () => {
-        const view = listBox({ activeId: "o-tasks" });
+        const view = listBox({ activeId: "o-notes" });
 
         press(view, "ArrowDown");
         expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-docs"]);
 
         await view.setProps({ activeId: "o-docs" });
         press(view, "ArrowDown");
-        expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-tasks"]);
+        expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-notes"]);
 
         press(view, "ArrowUp");
         expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-docs"]);
@@ -80,7 +80,7 @@ describe("ListBox", () => {
         view.get("#o-docs").element.addEventListener("click", chosen);
 
         press(view, "Home");
-        expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-tasks"]);
+        expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-notes"]);
 
         press(view, "End");
         expect(view.emitted("update:activeId")?.at(-1)).toEqual(["o-docs"]);

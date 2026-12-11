@@ -105,7 +105,7 @@ final readonly class MemoryDomain implements Domain
             new NavigationItem(
                 'memories.index',
                 'Memories',
-                Icon::Memory,
+                Icon::Bulb,
             ),
         );
     }

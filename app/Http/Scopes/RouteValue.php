@@ -8,7 +8,7 @@ use App\Http\Pages\Contracts\ScopeValue;
 use Illuminate\Http\Request;
 
 /**
- * The value of one of the route's parameters, such as the actor id in /tasks/actors/{actor}.
+ * The value of one of the route's parameters, such as the actor id in /notes/actors/{actor}.
  */
 final readonly class RouteValue implements ScopeValue
 {

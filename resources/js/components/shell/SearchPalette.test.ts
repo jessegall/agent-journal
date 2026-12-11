@@ -58,7 +58,7 @@ describe("SearchPalette", () => {
 
     it("lists each hit with its line and opens the chosen one's address with Enter", async () => {
         words.value = "sock";
-        results.value = [hit("task:1", "#1 Fix the socket", "open"), hit("rule:2", "Close every socket")];
+        results.value = [hit("note:1", "#1 Fix the socket", "open"), hit("rule:2", "Close every socket")];
         open();
         await nextTick();
 
@@ -75,14 +75,14 @@ describe("SearchPalette", () => {
 
     it("opens a hit that is clicked and forgets the words when it closes", async () => {
         words.value = "sock";
-        results.value = [hit("task:1", "#1 Fix the socket")];
+        results.value = [hit("note:1", "#1 Fix the socket")];
         open();
         await nextTick();
 
         (document.body.querySelector('[role="option"]') as HTMLElement).click();
         await nextTick();
 
-        expect(visit).toHaveBeenCalledWith("/task/1");
+        expect(visit).toHaveBeenCalledWith("/note/1");
         expect(reset).toHaveBeenCalled();
     });
 });

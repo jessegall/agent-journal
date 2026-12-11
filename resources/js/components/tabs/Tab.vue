@@ -26,7 +26,7 @@ const props = defineProps<{
     only?: string[];
 }>();
 const group = inject(tabsKey);
-// A tab in a strip, such as the chat page's open chats: a bordered cell, raised and underlined while chosen.
+// A tab in a strip, such as the thread page's open threads: a bordered cell, raised and underlined while chosen.
 const stripLook = computed(() => {
     const state =
         group?.active.value === props.value

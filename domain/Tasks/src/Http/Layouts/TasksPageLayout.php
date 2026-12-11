@@ -56,7 +56,7 @@ abstract class TasksPageLayout extends ListPageLayout
 
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Tasks, 'No tasks yet', 'A task is one unit of work, logged as it goes.');
+        return new PageNoticeData(Icon::Todos, 'No tasks yet', 'A task is one unit of work, logged as it goes.');
     }
 
     /**

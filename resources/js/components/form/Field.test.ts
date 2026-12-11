@@ -19,8 +19,8 @@ describe("Field", () => {
 
         expect(view.get("label").attributes("for")).toBe("title");
         expect(view.get("input").attributes("id")).toBe("title");
-        await view.get("input").setValue("A plan");
-        expect(view.emitted("update:modelValue")?.at(-1)).toEqual(["A plan"]);
+        await view.get("input").setValue("A board");
+        expect(view.emitted("update:modelValue")?.at(-1)).toEqual(["A board"]);
     });
 
     it("points aria-describedby at the hint and the error and marks the input invalid", () => {

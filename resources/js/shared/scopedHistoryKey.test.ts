@@ -12,13 +12,13 @@ const scope = { viewer: "one", authority: "owner", project: "alpha" };
 describe("scopedHistoryKey", () => {
     it("differs per viewer, authority, project, field and part", () => {
         const keys = [
-            scopedHistoryKey(scope, "dock", "inbox", "left"),
-            scopedHistoryKey({ ...scope, viewer: "two" }, "dock", "inbox", "left"),
-            scopedHistoryKey({ ...scope, authority: "guest" }, "dock", "inbox", "left"),
-            scopedHistoryKey({ ...scope, project: "beta" }, "dock", "inbox", "left"),
-            scopedHistoryKey(scope, "wait-focus", "inbox", "left"),
+            scopedHistoryKey(scope, "dock", "folder", "left"),
+            scopedHistoryKey({ ...scope, viewer: "two" }, "dock", "folder", "left"),
+            scopedHistoryKey({ ...scope, authority: "guest" }, "dock", "folder", "left"),
+            scopedHistoryKey({ ...scope, project: "beta" }, "dock", "folder", "left"),
+            scopedHistoryKey(scope, "wait-focus", "folder", "left"),
             scopedHistoryKey(scope, "dock", "other", "left"),
-            scopedHistoryKey(scope, "dock", "inbox", "right"),
+            scopedHistoryKey(scope, "dock", "folder", "right"),
         ];
 
         expect(new Set(keys).size).toBe(keys.length);
@@ -34,8 +34,8 @@ describe("scopedHistoryKey", () => {
         expect(current.value).toEqual(scope);
 
         page.props.selectedProject = null;
-        page.props.viewer = { id: "two", type: "inbox-member" };
+        page.props.viewer = { id: "two", type: "folder-member" };
 
-        expect(current.value).toEqual({ viewer: "two", authority: "inbox-member", project: null });
+        expect(current.value).toEqual({ viewer: "two", authority: "folder-member", project: null });
     });
 });

@@ -7,7 +7,7 @@ import Dialog from "@components/dialog/Dialog.vue";
 function dialog(props: Record<string, unknown> = {}) {
     return mount(Dialog, {
         attachTo: document.body,
-        props: { open: true, title: "New task", ...props },
+        props: { open: true, title: "New note", ...props },
         slots: {
             default: () => [h("input", { id: "first" }), h("input", { id: "second" })],
             footer: () => [h("button", { id: "cancel" }, "Cancel"), h("button", { id: "save" }, "Save")],
@@ -45,7 +45,7 @@ describe("Dialog", () => {
 
         expect(shell().getAttribute("aria-modal")).toBe("true");
         expect(shell().getAttribute("aria-labelledby")).toBe(title.id);
-        expect(title.textContent).toBe("New task");
+        expect(title.textContent).toBe("New note");
         expect(document.body.querySelector('[aria-hidden="true"].bg-scrim')).not.toBeNull();
     });
 
@@ -130,7 +130,7 @@ describe("Dialog", () => {
     it("is named by aria-label when it has no header", () => {
         dialog({ header: false });
 
-        expect(shell().getAttribute("aria-label")).toBe("New task");
+        expect(shell().getAttribute("aria-label")).toBe("New note");
         expect(shell().getAttribute("aria-labelledby")).toBeNull();
     });
     it("rises as a bottom sheet below 760 px only when asked", async () => {

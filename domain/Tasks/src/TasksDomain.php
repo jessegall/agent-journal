@@ -97,7 +97,7 @@ final readonly class TasksDomain implements Domain
             new NavigationItem(
                 'tasks.index',
                 'Tasks',
-                Icon::Tasks,
+                Icon::Todos,
             ),
         );
     }

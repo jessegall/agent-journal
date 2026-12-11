@@ -7,7 +7,7 @@ namespace App\Engine\States\Attributes;
 use Attribute;
 
 /**
- * The name a state is stored under, such as inboxes.read-message.
+ * The name a state is stored under, such as records.read-note.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class StateType

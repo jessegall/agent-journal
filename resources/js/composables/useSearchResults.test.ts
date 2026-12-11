@@ -77,13 +77,13 @@ describe("the search palette's reads", () => {
         const search = mountSearch();
         await type(search, "sock");
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
-        page.props = { searchResults: [{ key: "task:1" }] };
+        page.props = { searchResults: [{ key: "note:1" }] };
 
         expect(search.results.value).toEqual([]);
 
         visits[0]?.onSuccess();
         visits[0]?.onFinish();
-        expect(search.results.value).toEqual([{ key: "task:1" }]);
+        expect(search.results.value).toEqual([{ key: "note:1" }]);
         expect(search.isLoading.value).toBe(false);
 
         await type(search, "socket");
@@ -99,7 +99,7 @@ describe("the search palette's reads", () => {
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
         await type(search, "socket");
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
-        page.props = { searchResults: [{ key: "task:1" }] };
+        page.props = { searchResults: [{ key: "note:1" }] };
 
         visits[0]?.onSuccess();
         visits[0]?.onFinish();

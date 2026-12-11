@@ -11,9 +11,9 @@ enum Icon: string
 {
     case Home = 'home';
     case Speech = 'speech';
-    case Plan = 'plan';
-    case Tasks = 'todos';
-    case Rules = 'rules';
+    case Flag = 'flag';
+    case Todos = 'todos';
+    case Lines = 'lines';
     case Documents = 'document';
     case Report = 'report';
     case Command = 'command';
@@ -32,7 +32,7 @@ enum Icon: string
     case Settings = 'settings';
     case Agents = 'agents';
     case Profiles = 'profiles';
-    case Skills = 'skill';
+    case Book = 'book';
     case Project = 'folder';
     case Github = 'github';
     case Laptop = 'laptop';
@@ -44,7 +44,7 @@ enum Icon: string
     case Back = 'back';
     case Add = 'plus';
     case Done = 'tick';
-    case Memory = 'memory';
+    case Bulb = 'bulb';
     case Model = 'chip';
     case Effort = 'bolt';
     case Compacted = 'minimize';

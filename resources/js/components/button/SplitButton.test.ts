@@ -14,9 +14,9 @@ function splitButton(props: Record<string, unknown> = {}) {
     return mount(SplitButton, {
         attachTo: document.body,
         props: {
-            label: "New task",
+            label: "New note",
             icon: "plus",
-            menuLabel: "More ways to make a task",
+            menuLabel: "More ways to make a note",
             ...props,
         },
         slots: { default: () => [h(MenuItem, () => "With an agent")] },
@@ -34,7 +34,7 @@ describe("SplitButton", () => {
 
         await main.trigger("click");
 
-        expect(main.text()).toContain("New task");
+        expect(main.text()).toContain("New note");
         expect(main.attributes("aria-describedby")).toBeUndefined();
         expect(main.attributes("title")).toBeUndefined();
         expect(view.emitted("create")).toHaveLength(1);
@@ -60,7 +60,7 @@ describe("SplitButton", () => {
     it("names the chevron by its menu label, with aria-haspopup menu", () => {
         const chevron = splitButton().findAll("button")[1];
 
-        expect(chevron.attributes("aria-label")).toBe("More ways to make a task");
+        expect(chevron.attributes("aria-label")).toBe("More ways to make a note");
         expect(chevron.attributes("aria-haspopup")).toBe("menu");
     });
 

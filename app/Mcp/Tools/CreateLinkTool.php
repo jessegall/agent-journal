@@ -12,7 +12,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Links two records of any kind, such as task:01J... and plan:01J....')]
+#[Description('Links two records of any kind, each written as its type and id, such as note:01J... and doc:01J....')]
 final class CreateLinkTool extends CommandTool
 {
     protected string $name = 'links_create';

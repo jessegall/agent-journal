@@ -31,7 +31,7 @@ export const shortcutGroups: { title: string; shortcuts: Shortcut[] }[] = [
         title: "Messaging",
         shortcuts: [
             { keys: ["Alt", "N"], does: "Start messaging" },
-            { keys: ["Alt", "F"], does: "Find an inbox or an agent" },
+            { keys: ["Alt", "F"], does: "Find a record or an agent" },
         ],
     },
     {

@@ -56,12 +56,12 @@ describe("useProject", () => {
     });
 
     it("drops the visits under way, then opens the same page at its start under the new choice", () => {
-        window.history.replaceState(null, "", "/tasks?cursor=abc");
+        window.history.replaceState(null, "", "/notes?cursor=abc");
 
         useProject().choose(SECOND);
 
         expect(calls).toEqual(["cancelAll", "visit"]);
-        expect(visits).toEqual(["/tasks"]);
+        expect(visits).toEqual(["/notes"]);
         expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": SECOND });
         expect(window.location.search).toBe("?cursor=abc");
     });

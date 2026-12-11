@@ -196,7 +196,7 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
     {
         $href = route('skills.show', $this->id);
 
-        return ListPageItemData::of($this->id, $this->name, Icon::Skills, $href)
+        return ListPageItemData::of($this->id, $this->name, Icon::Book, $href)
             ->withLine($this->description);
     }
 

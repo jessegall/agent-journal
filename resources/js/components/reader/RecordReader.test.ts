@@ -8,7 +8,7 @@ describe("RecordReader", () => {
         const view = mount(RecordReader, {
             props: {
                 reader: {
-                    title: "Task 7",
+                    title: "Note 7",
                     subtitle: "Fix the socket",
                     fields: [{ label: "Status", value: "open" }],
                     body: "The brief",
@@ -20,7 +20,7 @@ describe("RecordReader", () => {
             },
         });
 
-        expect(view.get("h2").text()).toBe("Task 7");
+        expect(view.get("h2").text()).toBe("Note 7");
         expect(view.get("dt").text()).toBe("Status");
         expect(view.get("dd").text()).toBe("open");
         expect(view.text()).toContain("The brief");
@@ -48,18 +48,18 @@ describe("RecordReader", () => {
 
     it("shows the record's number, state and actions, and opens an action's form", async () => {
         const form = {
-            dialog: "tasks.start",
-            title: "Start task 7",
+            dialog: "notes.start",
+            title: "Start note 7",
             fields: [],
             submit: "Start",
             cancel: "Cancel",
-            url: "/tasks/t1/start",
+            url: "/notes/t1/start",
         };
         const start = {
             label: "Start",
             icon: null,
             href: null,
-            dialog: "tasks.start",
+            dialog: "notes.start",
             options: [],
             isDrafted: false,
             optionsLabel: null,
@@ -70,7 +70,7 @@ describe("RecordReader", () => {
             props: {
                 reader: {
                     title: "Fix the socket",
-                    meta: "Task 7",
+                    meta: "Note 7",
                     state: { label: "Open", tone: "quiet" },
                     fields: [],
                     sections: [],
@@ -81,12 +81,12 @@ describe("RecordReader", () => {
             },
         });
 
-        expect(view.get("[data-reader-meta]").text()).toBe("Task 7");
+        expect(view.get("[data-reader-meta]").text()).toBe("Note 7");
         expect(view.get("[data-state-badge]").text()).toBe("Open");
 
         await view.get("button").trigger("click");
 
-        expect(document.body.textContent).toContain("Start task 7");
+        expect(document.body.textContent).toContain("Start note 7");
         view.unmount();
     });
 });

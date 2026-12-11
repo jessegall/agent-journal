@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One labelled value of a record a reader shows, such as a task's status.
+ * One labelled value of a record a reader shows, such as a record's status.
  */
 #[TypeScript]
 final class ReaderFieldData extends Data

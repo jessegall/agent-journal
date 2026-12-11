@@ -181,6 +181,9 @@ frame?: ListFrameData,
 filters?: ListFiltersData,
 selectedKey: string | null,
 };
+export type CreateChatAnswerData = {
+readonly answer: string,
+};
 export type CreateChatData = {
 readonly label: string,
 readonly model: string,

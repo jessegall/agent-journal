@@ -26,7 +26,7 @@ final readonly class SkillRead implements ActorActivity, SkillEvent
 
     public function activityIcon(): Icon
     {
-        return Icon::Skills;
+        return Icon::Book;
     }
 
     /**

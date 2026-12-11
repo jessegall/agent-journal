@@ -14,13 +14,13 @@ const { default: MenuSeparator } = await import("@components/menu/MenuSeparator.
 function menu() {
     return mount(Menu, {
         attachTo: document.body,
-        props: { label: "Actions for build plan 7" },
+        props: { label: "Actions for build board 7" },
         slots: {
             default: () => [
-                h(MenuItem, () => "Start plan"),
+                h(MenuItem, () => "Start board"),
                 h(MenuSeparator),
-                h(MenuItem, { disabled: true }, () => "Pause plan"),
-                h(MenuItem, { href: "/plans?plan=12" }, () => "Open plan"),
+                h(MenuItem, { disabled: true }, () => "Pause board"),
+                h(MenuItem, { href: "/boards?board=12" }, () => "Open board"),
                 h(MenuItem, { checked: true }, () => "Wide"),
             ],
         },
@@ -36,14 +36,14 @@ describe("Menu", () => {
         const view = menu();
         const button = view.get('button[aria-haspopup="menu"]');
 
-        expect(button.attributes("aria-label")).toBe("Actions for build plan 7");
+        expect(button.attributes("aria-label")).toBe("Actions for build board 7");
         expect(button.attributes("aria-expanded")).toBe("false");
-        expect(view.get('[role="menu"]').attributes("aria-label")).toBe("Actions for build plan 7");
+        expect(view.get('[role="menu"]').attributes("aria-label")).toBe("Actions for build board 7");
 
         await button.trigger("click");
 
         expect(button.attributes("aria-expanded")).toBe("true");
-        expect(document.activeElement?.textContent).toBe("Start plan");
+        expect(document.activeElement?.textContent).toBe("Start board");
     });
 
     it("moves between the enabled items with Down and Up, wraps, and jumps with Home and End", async () => {
@@ -52,17 +52,17 @@ describe("Menu", () => {
         const panel = view.get('[role="menu"]');
 
         await panel.trigger("keydown", { key: "ArrowDown" });
-        expect(document.activeElement?.textContent).toBe("Open plan");
+        expect(document.activeElement?.textContent).toBe("Open board");
 
         await panel.trigger("keydown", { key: "ArrowDown" });
         await panel.trigger("keydown", { key: "ArrowDown" });
-        expect(document.activeElement?.textContent).toBe("Start plan");
+        expect(document.activeElement?.textContent).toBe("Start board");
 
         await panel.trigger("keydown", { key: "ArrowUp" });
         expect(document.activeElement?.textContent).toBe("Wide");
 
         await panel.trigger("keydown", { key: "Home" });
-        expect(document.activeElement?.textContent).toBe("Start plan");
+        expect(document.activeElement?.textContent).toBe("Start board");
 
         await panel.trigger("keydown", { key: "End" });
         expect(document.activeElement?.textContent).toBe("Wide");
@@ -74,10 +74,10 @@ describe("Menu", () => {
         const panel = view.get('[role="menu"]');
 
         await panel.trigger("keydown", { key: "o" });
-        expect(document.activeElement?.textContent).toBe("Open plan");
+        expect(document.activeElement?.textContent).toBe("Open board");
 
         await panel.trigger("keydown", { key: "p" });
-        expect(document.activeElement?.textContent).toBe("Open plan");
+        expect(document.activeElement?.textContent).toBe("Open board");
 
         await new Promise((resolve) => setTimeout(resolve, 600));
         await panel.trigger("keydown", { key: "w" });

@@ -159,7 +159,7 @@ final class Rule extends RootModel implements ListedRecord, ReadableRecord
         $href = route('rules.show', $this->id);
         $line = "Rule {$this->number} · {$this->status->label()}";
 
-        return ListPageItemData::of($this->id, $this->text, Icon::Rules, $href)
+        return ListPageItemData::of($this->id, $this->text, Icon::Lines, $href)
             ->withLine($line);
     }
 

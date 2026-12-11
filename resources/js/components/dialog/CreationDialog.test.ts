@@ -25,15 +25,15 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: CreationDialog } = await import("@components/dialog/CreationDialog.vue");
 
 const form: CreationFormData = {
-    dialog: "tasks.create",
-    title: "New task",
+    dialog: "notes.create",
+    title: "New note",
     fields: [
         { name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "" },
         { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like", value: "" },
     ],
-    submit: "Create task",
+    submit: "Create note",
     cancel: "Cancel",
-    url: "/tasks",
+    url: "/notes",
 };
 
 afterEach(() => {
@@ -52,14 +52,14 @@ describe("CreationDialog", () => {
     it("draws the form's title, fields and labels from its data", () => {
         mount(CreationDialog, { attachTo: document.body, props: { form } });
 
-        expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain("New task");
+        expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain("New note");
         expect(document.body.querySelector('[data-creation-field="title"] input')?.getAttribute("placeholder")).toBe(
             "What needs doing",
         );
         expect(document.body.querySelector('[data-creation-field="brief"] textarea')?.getAttribute("placeholder")).toBe(
             "Done looks like",
         );
-        expect(buttonLabelled("Create task")).toBeDefined();
+        expect(buttonLabelled("Create note")).toBeDefined();
         expect(buttonLabelled("Cancel")).toBeDefined();
     });
 
@@ -69,10 +69,10 @@ describe("CreationDialog", () => {
         const title = document.body.querySelector('[data-creation-field="title"] input') as HTMLInputElement;
         title.value = "Fix the socket";
         title.dispatchEvent(new Event("input"));
-        buttonLabelled("Create task").click();
+        buttonLabelled("Create note").click();
         await flushPromises();
 
-        expect(posts).toEqual([{ url: "/tasks", sent: { title: "Fix the socket", brief: "" } }]);
+        expect(posts).toEqual([{ url: "/notes", sent: { title: "Fix the socket", brief: "" } }]);
         expect(view.emitted("close")).toHaveLength(1);
     });
 
@@ -80,7 +80,7 @@ describe("CreationDialog", () => {
         refusal = { title: "The title field is required." };
         const view = mount(CreationDialog, { attachTo: document.body, props: { form } });
 
-        buttonLabelled("Create task").click();
+        buttonLabelled("Create note").click();
         await flushPromises();
 
         expect(view.emitted("close")).toBeUndefined();

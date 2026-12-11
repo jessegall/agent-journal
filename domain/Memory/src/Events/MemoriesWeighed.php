@@ -31,7 +31,7 @@ final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
 
     public function activityIcon(): Icon
     {
-        return Icon::Memory;
+        return Icon::Bulb;
     }
 
     /**

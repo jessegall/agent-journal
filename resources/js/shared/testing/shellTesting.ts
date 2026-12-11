@@ -24,7 +24,7 @@ export const shell: ShellData = {
     accountLabel: "Account",
     pagesLabel: "Pages",
     ownerLabel: "Owner",
-    memberLabel: "Inbox member",
+    memberLabel: "Folder member",
     schemeLabel: "Appearance",
     schemes: { system: "System", light: "Light", dark: "Dark" },
     fullScreenLabel: "Full screen",

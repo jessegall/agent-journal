@@ -21,8 +21,8 @@ it("opens another site's address in a new tab as a plain link", () => {
 });
 
 it("keeps a full address of the journal itself in the app, not a new tab", () => {
-    const href = `${window.location.origin}/chats/new`;
-    const button = mount(Button, { props: { href }, slots: { default: "New chat" } });
+    const href = `${window.location.origin}/threads/new`;
+    const button = mount(Button, { props: { href }, slots: { default: "New thread" } });
 
     expect(button.attributes("target")).toBeUndefined();
 });

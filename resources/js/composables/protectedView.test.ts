@@ -244,7 +244,7 @@ describe("the recovery gate", () => {
     it("flushes a prefetched page before the recovery visit, so a clicked link needs a fresh authorization", () => {
         const shell = mountGate();
 
-        recover("/tasks/1");
+        recover("/notes/1");
 
         expect(router.flushAll).toHaveBeenCalledOnce();
         expect(router.flushAll.mock.invocationCallOrder[0]).toBeLessThan(router.visit.mock.invocationCallOrder[0]);

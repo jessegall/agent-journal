@@ -17,10 +17,10 @@ describe("EmptyState", () => {
     });
 
     it("draws its icon on the title line, before the title", () => {
-        const view = mount(EmptyState, { props: { title: "Chats", icon: "speech" } });
+        const view = mount(EmptyState, { props: { title: "Threads", icon: "speech" } });
         const title = view.get("[data-empty-state-title]");
 
         expect(title.find("svg").exists()).toBe(true);
-        expect(title.text()).toBe("Chats");
+        expect(title.text()).toBe("Threads");
     });
 });

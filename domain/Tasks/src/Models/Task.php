@@ -191,7 +191,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
         $label = "Task {$this->number} · {$this->title}";
         $standing = $this->status->label();
 
-        return ListPageItemData::of($this->id, $label, Icon::Tasks, $href)
+        return ListPageItemData::of($this->id, $label, Icon::Todos, $href)
             ->withLine($standing);
     }
 

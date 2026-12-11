@@ -16,7 +16,7 @@ const mark = {
     text: "Saved memory 7",
     html: "Saved memory 7",
     at: "2026-12-11T15:00:00+00:00",
-    icon: "memory" as const,
+    icon: "bulb" as const,
     details: [{ label: "Memory", value: "Keep the tests fast" }],
     replyTo: null,
     isRead: false,

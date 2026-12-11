@@ -206,25 +206,25 @@ describe("ListPageLayout", () => {
 
     it("opens the creation form an action names, and closes it on cancel", async () => {
         const action = {
-            label: "New task",
+            label: "New note",
             icon: null,
             href: null,
-            dialog: "tasks.create",
+            dialog: "notes.create",
             options: [],
             isDrafted: false,
             optionsLabel: null,
             only: [],
         };
         const form: CreationFormData = {
-            dialog: "tasks.create",
-            title: "New task",
+            dialog: "notes.create",
+            title: "New note",
             fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "" }],
-            submit: "Create task",
+            submit: "Create note",
             cancel: "Cancel",
-            url: "/tasks",
+            url: "/notes",
         };
         const props = listPageLayout({
-            title: "Tasks",
+            title: "Notes",
             items: [...rows],
             actions: { primary: action, secondary: [], menu: [], menuLabel: "" },
             forms: [form],
@@ -250,16 +250,16 @@ describe("ListPageLayout", () => {
 describe("ListPageLayout search", () => {
     it("shows the search field, and the no-match state with Clear search when nothing matches", () => {
         const search = {
-            label: "Search tasks",
+            label: "Search notes",
             words: "socket",
-            noMatch: "No tasks match",
+            noMatch: "No notes match",
             clearLabel: "Clear search",
             parameter: "search",
-            href: "/tasks",
+            href: "/notes",
         };
         const view = mount(ListPage, { props: listPageLayout({ items: [], search }) });
 
         expect(view.find("[data-list-search]").exists()).toBe(true);
-        expect(view.get("[data-list-page-no-match]").text()).toContain("No tasks match");
+        expect(view.get("[data-list-page-no-match]").text()).toContain("No notes match");
     });
 });

@@ -313,7 +313,7 @@ final class DriverRun extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the runs to those whose subject is the record the prefix and id name, such as inbox:<id>.
+     * Limits the runs to those whose subject is the record the prefix and id name, such as record:<id>.
      *
      * @param  Builder<self>  $query
      */

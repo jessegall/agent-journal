@@ -9,7 +9,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A titled part of a record a reader shows, made of lines, such as a task's log.
+ * A titled part of a record a reader shows, made of lines, such as a record's log.
  */
 #[TypeScript]
 final class ReaderSectionData extends Data

@@ -8,7 +8,7 @@ use Closure;
 use Illuminate\Container\Container;
 
 /**
- * A listener class built when its event is raised, from the container of the request, task or tick that raised it.
+ * A listener class built when its event is raised, from the container of the request, job or tick that raised it.
  * Under Octane the dispatcher outlives each request, and the listener must get that request's scoped services, its
  * actor among them.
  */

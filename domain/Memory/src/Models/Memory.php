@@ -207,7 +207,7 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
         $standing = $this->status === MemoryStatus::Faded ? 'Faded' : "Weight {$this->weight}";
         $line = "Memory {$this->number} · {$standing}";
 
-        return ListPageItemData::of($this->id, $this->text, Icon::Memory, $href)
+        return ListPageItemData::of($this->id, $this->text, Icon::Bulb, $href)
             ->withLine($line);
     }
 

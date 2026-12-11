@@ -110,7 +110,7 @@ final readonly class PlansDomain implements Domain
             new NavigationItem(
                 'plans.index',
                 'Plans',
-                Icon::Plan,
+                Icon::Flag,
             ),
         );
     }

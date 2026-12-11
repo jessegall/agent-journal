@@ -9,7 +9,6 @@ export type LiveTraceStep =
     | "subscription refused"
     | "foreign channel refused"
     | "signal received"
-    | "inbox access ended"
     | "read started"
     | "read applied"
     | "read failed"

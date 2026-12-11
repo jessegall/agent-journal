@@ -43,7 +43,7 @@ abstract class SkillsPageLayout extends ListPageLayout
      */
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Skills, 'No skills yet', 'A skill tells an agent how to do one kind of work.');
+        return new PageNoticeData(Icon::Book, 'No skills yet', 'A skill tells an agent how to do one kind of work.');
     }
 
     final protected function listHref(): string

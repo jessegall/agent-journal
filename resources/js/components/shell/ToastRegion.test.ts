@@ -20,9 +20,9 @@ describe("ToastRegion", () => {
         const view = mount(ToastRegion);
         expect(view.find('[role="status"]').exists()).toBe(false);
 
-        page.flash = { notice: "Task 12 created." };
+        page.flash = { notice: "Note 12 created." };
         await view.vm.$nextTick();
-        expect(view.get('[role="status"]').text()).toBe("Task 12 created.");
+        expect(view.get('[role="status"]').text()).toBe("Note 12 created.");
 
         vi.advanceTimersByTime(4000);
         await view.vm.$nextTick();

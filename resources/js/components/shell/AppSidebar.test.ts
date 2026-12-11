@@ -6,7 +6,7 @@ import { shell } from "@shared/testing/shellTesting";
 import type { NavigationItemData } from "@/generated/types/all";
 
 const page = reactive({
-    url: "/plans?state=open",
+    url: "/boards?state=open",
     props: {
         viewer: { type: "owner", name: "Sam Rivers", canShare: true },
         installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
@@ -54,21 +54,21 @@ describe("the sidebar", () => {
             items: [
                 item({ key: "web.home", label: "Home", url: "/", icon: "home" }),
                 item({
-                    key: "plans.list",
-                    label: "Plans",
-                    url: "/plans",
+                    key: "boards.list",
+                    label: "Boards",
+                    url: "/boards",
                     group: "web.work",
                     children: [
                         item({
-                            key: "plans.open",
+                            key: "boards.open",
                             label: "Open",
-                            url: "/plans?state=open",
+                            url: "/boards?state=open",
                             isCounted: true,
                         }),
                         item({
-                            key: "plans.waiting",
+                            key: "boards.waiting",
                             label: "Waiting",
-                            url: "/plans?state=waiting",
+                            url: "/boards?state=waiting",
                             isCounted: true,
                         }),
                     ],
@@ -97,7 +97,7 @@ describe("the sidebar", () => {
                 { key: "web.agents", label: "Agents" },
                 { key: "other.agents", label: "Agents" },
             ],
-            current: ["plans.list", "plans.open"],
+            current: ["boards.list", "boards.open"],
         };
 
         const view = mount(AppSidebar);
@@ -107,8 +107,8 @@ describe("the sidebar", () => {
             .map((heading) => heading.text());
 
         expect(headings).toEqual([]);
-        expect(view.find('[aria-current="page"]').attributes("href")).toBe("/plans?state=open");
-        expect(view.find('a[href="/plans?state=waiting"]').text()).toBe("Waiting");
+        expect(view.find('[aria-current="page"]').attributes("href")).toBe("/boards?state=open");
+        expect(view.find('a[href="/boards?state=waiting"]').text()).toBe("Waiting");
         expect(view.find('nav[aria-label="More pages"]').text()).toContain("Help");
         expect(view.find('nav[aria-label="Pages"]').text()).not.toContain("Help");
     });
@@ -137,11 +137,11 @@ describe("the sidebar", () => {
     it("is 216 px wide, marks the current page with a bar as well as its colour, and folds to a 48 px rail", async () => {
         page.props.navigation = {
             items: [
-                item({ key: "plans.list", label: "Plans", url: "/plans" }),
+                item({ key: "boards.list", label: "Boards", url: "/boards" }),
                 item({ key: "rules.list", label: "Rules", url: "/rules" }),
             ],
             groups: [],
-            current: ["plans.list"],
+            current: ["boards.list"],
         };
 
         const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
@@ -179,17 +179,17 @@ describe("the sidebar", () => {
         page.props.navigation = {
             items: [
                 item({
-                    key: "plans.list",
-                    label: "Plans",
-                    url: "/plans",
-                    icon: "plan",
+                    key: "boards.list",
+                    label: "Boards",
+                    url: "/boards",
+                    icon: "flag",
                 }),
             ],
             groups: [],
             current: [],
         };
 
-        const icon = mount(AppSidebar).get('a[href="/plans"] svg');
+        const icon = mount(AppSidebar).get('a[href="/boards"] svg');
 
         expect(icon.attributes("style")).toContain("width: 16px");
     });

@@ -10,7 +10,7 @@ namespace App\Http\Pages\Contracts;
 interface ActionNotice
 {
     /**
-     * The notice shown after an action changed the record, such as Task 7: Working.
+     * The notice shown after an action changed the record, such as Note 7: Saved.
      */
     public function actionNotice(): string;
 }

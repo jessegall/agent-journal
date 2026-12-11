@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
- * What the checks that read core as text share: the files of core that are read, and the words that name a domain or
- * chat on a line. CoreNamesDomainValidator and CoreChatValidator judge with it, and CoreNamesNoDomainTest lists the files.
+ * What the checks that read core as text share: the files of core that are read, and the words that name a domain
+ * on a line. CoreNamesDomainValidator judges with it, and CoreNamesNoDomainTest lists the files.
  */
 final class CoreDomainText
 {
@@ -95,11 +95,6 @@ final class CoreDomainText
         }
 
         return null;
-    }
-
-    public static function namesChatWord(string $text): bool
-    {
-        return preg_match('/chat(?!gpt)|conversation/i', $text) === 1;
     }
 
     private static function isRead(string $relative): bool

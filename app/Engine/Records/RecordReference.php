@@ -17,7 +17,7 @@ final readonly class RecordReference
     public function __construct(public string $type, public string $id) {}
 
     /**
-     * The reference a text such as task:01J... writes.
+     * The reference a text such as note:01J... writes.
      */
     public static function fromText(string $text): self
     {

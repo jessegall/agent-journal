@@ -106,7 +106,7 @@ final readonly class SkillsDomain implements Domain
             new NavigationItem(
                 'skills.index',
                 'Skills',
-                Icon::Skills,
+                Icon::Book,
             ),
         );
     }

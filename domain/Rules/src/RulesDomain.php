@@ -93,7 +93,7 @@ final readonly class RulesDomain implements Domain
             new NavigationItem(
                 'rules.index',
                 'Rules',
-                Icon::Rules,
+                Icon::Lines,
             ),
         );
     }

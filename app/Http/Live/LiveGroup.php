@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
 
 /**
- * The name a live prop and a broadcast share for an event group: the group interface's short name, such as InboxEvent.
+ * The name a live prop and a broadcast share for an event group: the group interface's short name, such as NoteEvent.
  */
 final readonly class LiveGroup
 {

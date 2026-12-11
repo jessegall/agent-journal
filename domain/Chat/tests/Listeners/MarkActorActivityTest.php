@@ -29,7 +29,7 @@ final class MarkActorActivityTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.0.text', 'Saved a memory')
-            ->where('entries.0.icon', Icon::Memory->value)
+            ->where('entries.0.icon', Icon::Bulb->value)
             ->where('entries.0.details.0.label', 'Memory')
             ->where('entries.0.details.0.value', 'Keep the tests fast'));
     }
@@ -62,7 +62,7 @@ final class MarkActorActivityTest extends EngineTestCase
 
             public function activityIcon(): Icon
             {
-                return Icon::Memory;
+                return Icon::Bulb;
             }
 
             /**
