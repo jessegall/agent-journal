@@ -13,7 +13,16 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(SettingsPage::class)]
 final class SettingsPageTest extends TestDomainTestCase
 {
-    public function test_every_declared_setting_shows_with_its_value(): void
+    public function test_every_declared_setting_shows_in_its_group_with_its_value(): void
+    {
+        $this->actingAs($this->user())->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('groups.0.title', 'Shelves')
+            ->where('groups.0.settings.0.key', 'shelves.label_prefix')
+            ->where('groups.0.settings.0.value', 'Shelf'));
+    }
+
+    private function user(): User
     {
         $user = new User();
         $user->name = 'Ada';
@@ -21,9 +30,6 @@ final class SettingsPageTest extends TestDomainTestCase
         $user->password = 'secret-words';
         $user->save();
 
-        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('settings/Index')
-            ->where('settings.0.key', 'shelves.label_prefix')
-            ->where('settings.0.value', 'Shelf'));
+        return $user;
     }
 }

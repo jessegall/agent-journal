@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Settings\Data\SettingData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -20,10 +19,20 @@ final class SettingsPage extends PageObject
     public string $title = 'Settings';
 
     /**
-     * @var list<SettingData>
+     * @var list<SettingGroupData>
      */
-    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingData::class)]
-    public ClosureLazy|array $settings;
+    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingGroupData::class)]
+    public ClosureLazy|array $groups;
+
+    /**
+     * The word on a setting's save button.
+     */
+    public string $saveLabel = 'Save';
+
+    /**
+     * The word on a changed setting's reset button.
+     */
+    public string $resetLabel = 'Reset to default';
 
     /**
      * The settings page under the app's pages.

@@ -445,6 +445,10 @@ readonly value: string | number | boolean,
 readonly default: string | number | boolean,
 readonly isChanged: boolean,
 };
+export type SettingGroupData = {
+readonly title: string,
+readonly settings: SettingData[],
+};
 export type SettingType = 'text' | 'number' | 'switch';
 export type SettingValueResource = {
 readonly key: string,
@@ -452,7 +456,9 @@ readonly value: string | number | boolean,
 };
 export type SettingsPage = {
 title: string,
-settings: SettingData[],
+groups: SettingGroupData[],
+saveLabel: string,
+resetLabel: string,
 };
 export type SetupActionData = {
 readonly label: string,

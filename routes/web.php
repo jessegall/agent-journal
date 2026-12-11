@@ -6,6 +6,8 @@ use App\Http\Controllers\Accounts\StartAccountLoginController;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hooks\HookController;
+use App\Http\Controllers\Settings\ResetSettingController;
+use App\Http\Controllers\Settings\UpdateSettingController;
 use App\Http\Controllers\Setup\CreateAccountController;
 use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Http\Controllers\Setup\SetupPageController;
@@ -23,6 +25,8 @@ Route::page('/login', LoginPage::class)->middleware(['guest', SendToSetupWithout
 Route::post('/login', SignInController::class)->middleware('guest')->name('login.store');
 Route::post('/logout', SignOutController::class)->middleware('auth')->name('logout');
 Route::page('/settings', SettingsPage::class)->middleware('auth')->name('settings');
+Route::post('/settings/{setting}', UpdateSettingController::class)->middleware('auth')->name('settings.update');
+Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware('auth')->name('settings.reset');
 Route::get('/setup', SetupPageController::class)->middleware('guest')->name('setup');
 Route::post('/setup', CreateFirstUserController::class)->middleware('guest')->name('setup.store');
 Route::page('/setup/accounts', AccountsSetupPage::class)->middleware('auth')->name('setup.accounts');
