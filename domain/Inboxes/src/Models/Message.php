@@ -146,10 +146,14 @@ final class Message extends ChildModel
 
     /**
      * The message as a line of its inbox's reader: its text, noted with its number.
+     *
+     * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
      */
-    public function toReaderLine(): ReaderLineData
+    public function toReaderLine(array $authorNames): ReaderLineData
     {
-        return new ReaderLineData($this->body, "Message {$this->number}");
+        $author = Option::fromArraysValue($authorNames, $this->actor_id)->getOrElse($this->actor_id);
+
+        return new ReaderLineData($this->body, "{$author} · Message {$this->number}");
     }
 
     // ----------[ Relations ]----------

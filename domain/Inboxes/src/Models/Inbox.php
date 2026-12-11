@@ -151,13 +151,15 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 
     /**
      * One page of the inbox's messages, newest first, as lines that grow by a page as the reader scrolls.
+     *
+     * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
      */
-    public function toScrolledMessages(): ScrolledLinesData
+    public function toScrolledMessages(array $authorNames): ScrolledLinesData
     {
         $page = $this->messages()
             ->newestFirst()
             ->simplePaginate(self::MESSAGE_PAGE_LIMIT, pageName: self::MESSAGES_PAGE_NAME)
-            ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine());
+            ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine($authorNames));
 
         return ScrolledLinesData::ofPage(self::READER_MESSAGES, $page);
     }

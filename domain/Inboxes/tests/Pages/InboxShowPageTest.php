@@ -36,7 +36,8 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('members.title', 'Members')
             ->has('members.lines', 1)
             ->has('messages.items', 2)
-            ->where('messages.items.0.text', 'Second'));
+            ->where('messages.items.0.text', 'Second')
+            ->where('messages.items.0.note', fn (string $note) => str_starts_with($note, 'Tester')));
         $this->assertDatabaseCount('message_readers', 0);
     }
 
