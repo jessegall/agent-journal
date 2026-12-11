@@ -181,7 +181,7 @@ show.form = showForm
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ store.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -237,7 +237,7 @@ store.form = storeForm
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 export const link = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -252,7 +252,7 @@ link.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 link.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -279,7 +279,7 @@ link.url = (args: { project: string | number } | [project: string | number ] | s
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 link.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -289,7 +289,7 @@ link.post = (args: { project: string | number } | [project: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 const linkForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -299,7 +299,7 @@ const linkForm = (args: { project: string | number } | [project: string | number
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 linkForm.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -410,7 +410,7 @@ linkScript.form = linkScriptForm
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 export const linkFolder = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -425,7 +425,7 @@ linkFolder.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 linkFolder.url = (options?: RouteQueryOptions) => {
@@ -434,7 +434,7 @@ linkFolder.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -444,7 +444,7 @@ linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 const linkFolderForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -454,7 +454,7 @@ const linkFolderForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 linkFolderForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -10,7 +10,7 @@ use App\Engine\States\Attributes\RootState;
 use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
 use Domain\Actors\Models\Actor;
-use Domain\Rules\RulesStore;
+use Domain\Rules\Models\Rule;
 
 /**
  * Gives every agent the rules that hold, as lines of its context, whenever a session starts, which is also right after
@@ -20,8 +20,6 @@ use Domain\Rules\RulesStore;
 #[StateType('rules.root')]
 final class RulesRootState extends ActorState
 {
-    public function __construct(private readonly RulesStore $rules) {}
-
     // ----------[ Hooks ]----------
 
     /**
@@ -31,7 +29,7 @@ final class RulesRootState extends ActorState
      */
     public function onSessionStarted(HookCall $call): iterable
     {
-        foreach ($this->rules->activeRules() as $rule) {
+        foreach (Rule::query()->activeOldestFirst()->get()->values()->all() as $rule) {
             yield $rule->toContextLine();
         }
     }

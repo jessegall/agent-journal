@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Listeners;
 
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 
 /**
@@ -12,7 +12,7 @@ use Domain\Integrations\Events\IntegrationAccountDeleted;
  */
 final readonly class EraseDeletedAccountToken
 {
-    public function __construct(private SecretStore $secrets) {}
+    public function __construct(private SecretStorage $secrets) {}
 
     /**
      * Erases the token the deleted account held, when it held one.

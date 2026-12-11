@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatStore;
+use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Http\Requests\ChatRequest;
 
@@ -16,7 +17,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
  */
 final readonly class ChatFileEditsDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private ChatStore $chats) {}
+    public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
      * The files the chat's agents changed, the newest first.
@@ -27,6 +28,8 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
     {
         $inboxId = $this->request->recordId();
 
-        return $this->chats->fileEditsOf($inboxId);
+        $changes = $this->runs->fileChangesOf(ChatSubject::PREFIX, $inboxId);
+
+        return array_values(ChatFileEditData::collect($changes));
     }
 }

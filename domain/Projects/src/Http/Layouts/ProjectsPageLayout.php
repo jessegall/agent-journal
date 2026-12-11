@@ -14,9 +14,6 @@ use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every project, newest number first: the list every project page shows.
@@ -25,9 +22,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ProjectsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(ProjectsStore::class)]
-    public ProjectsStore $projects;
-
     /**
      * The page's Inertia component.
      */
@@ -46,7 +40,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->projects->listQuery();
+        return new ListQuery(Project::query()->newestNumberFirst()->readyToList());
     }
 
     /**

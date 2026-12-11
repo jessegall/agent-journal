@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController;
+use Domain\Notifications\Models\Notification;
 use Domain\Notifications\NotificationsStore;
 
 #[Tests(UpdateUnreadNotificationsController::class)]
@@ -23,6 +24,6 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
         $this->from('/notifications')->post('/notifications/unread')->assertRedirect('/notifications');
 
         $this->assertDatabaseMissing('notifications', ['status' => 'unread']);
-        $this->assertSame(0, $notifications->unreadCountFor($actor));
+        $this->assertSame(0, Notification::query()->unreadFor($actor->getKey())->count());
     }
 }

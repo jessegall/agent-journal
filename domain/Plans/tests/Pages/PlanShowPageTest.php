@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanShowPage;
@@ -25,7 +26,7 @@ final class PlanShowPageTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
-        $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plans/Index')

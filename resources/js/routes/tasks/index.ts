@@ -280,7 +280,7 @@ actor.form = actorForm
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:35
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
 * @route '/tasks'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -295,7 +295,7 @@ store.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:35
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
 * @route '/tasks'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -304,7 +304,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:35
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
 * @route '/tasks'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -314,7 +314,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:35
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
 * @route '/tasks'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -324,7 +324,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:35
+* @see domain/Tasks/src/Http/Controllers/CreateTaskController.php:36
 * @route '/tasks'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

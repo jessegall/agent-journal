@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -18,7 +17,7 @@ final class IntegrationRequest extends RecordRequest
      */
     public function record(): IntegrationAccount
     {
-        return $this->makeStore(IntegrationsStore::class)->findOrFail($this->recordId());
+        return IntegrationAccount::query()->findOrFail($this->recordId());
     }
 
     /**

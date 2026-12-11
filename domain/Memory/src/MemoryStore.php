@@ -6,7 +6,7 @@ namespace Domain\Memory;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Memory domain.
  */
-final readonly class MemoryStore
+final readonly class MemoryStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -41,44 +41,6 @@ final readonly class MemoryStore
     public function findOrFail(string $id): Memory
     {
         return Memory::query()->findOrFail($id);
-    }
-
-    /**
-     * Every memory, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Memory>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Memory::query()->newestNumberFirst());
-    }
-
-    /**
-     * The id of the memory with the number; fails when there is none.
-     */
-    public function idOfNumber(int $number): string
-    {
-        return Memory::query()->withNumber($number)->firstOrFail()->id;
-    }
-
-    /**
-     * The actor's active memories, heaviest first then by number, at most the limit.
-     *
-     * @return list<Memory>
-     */
-    public function heaviestMemoriesOf(Actor $actor, int $limit): array
-    {
-        $memories = Memory::query()->ofActor($actor->getKey())->active()->heaviestFirst()->limit($limit)->get();
-
-        return $memories->values()->all();
-    }
-
-    /**
-     * How many active memories the actor holds.
-     */
-    public function activeCountOf(string $actorId): int
-    {
-        return Memory::query()->ofActor($actorId)->active()->count();
     }
 
     // ----------[ Writes ]----------

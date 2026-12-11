@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
-use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\Scoped;
@@ -45,7 +44,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ListPageLayout extends PageObject
 {
-    private const int PAGE_SIZE = 50;
+    protected const int PAGE_SIZE = 50;
 
     /**
      * The query values of the list's search and of its page.
@@ -467,19 +466,17 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * Whether the list can be searched: its model finds its rows by words.
+     * Whether the list can be searched by words.
      */
     private function isSearchable(): bool
     {
-        $modelClass = $this->query()->modelClass();
-
-        return Reflector::of($modelClass)->uses(MatchesWords::class);
+        return $this->query()->isSearchable();
     }
 
     /**
      * The words searched for; empty while nothing is searched.
      */
-    private function searchWords(): string
+    protected function searchWords(): string
     {
         return trim($this->layoutRequest->string(self::SEARCH_PARAMETER)->toString());
     }

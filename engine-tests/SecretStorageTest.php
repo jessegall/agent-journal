@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\CredentialServiceClient;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
-use App\Engine\Secrets\SealedFileStore;
+use App\Engine\Secrets\SealedFileStorage;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-#[EngineTest(SecretStore::class)]
-final class SecretStoreTest extends EngineTestCase
+#[EngineTest(SecretStorage::class)]
+final class SecretStorageTest extends EngineTestCase
 {
     private const string OWNER = 'actor-one|github';
 
@@ -42,7 +42,7 @@ final class SecretStoreTest extends EngineTestCase
 
     public function test_a_sealed_secret_opens_for_its_owner_and_is_not_on_disk_in_the_clear(): void
     {
-        $store = $this->app->make(SealedFileStore::class);
+        $store = $this->app->make(SealedFileStorage::class);
 
         $reference = $store->seal(self::FAKE_SECRET, self::OWNER);
 
@@ -53,7 +53,7 @@ final class SecretStoreTest extends EngineTestCase
 
     public function test_a_secret_does_not_open_for_another_owner(): void
     {
-        $store = $this->app->make(SealedFileStore::class);
+        $store = $this->app->make(SealedFileStorage::class);
         $reference = $store->seal(self::FAKE_SECRET, self::OWNER);
 
         $this->assertThrows(fn () => $store->open($reference, 'actor-two|github'), SecretUnreadable::class);
@@ -61,7 +61,7 @@ final class SecretStoreTest extends EngineTestCase
 
     public function test_an_erased_secret_no_longer_opens_and_erasing_twice_is_fine(): void
     {
-        $store = $this->app->make(SealedFileStore::class);
+        $store = $this->app->make(SealedFileStorage::class);
         $reference = $store->seal(self::FAKE_SECRET, self::OWNER);
 
         $store->erase($reference);
@@ -73,7 +73,7 @@ final class SecretStoreTest extends EngineTestCase
     public function test_a_missing_key_refuses_to_seal(): void
     {
         config(['journal.secrets.key' => 'not-a-key']);
-        $store = $this->app->make(SealedFileStore::class);
+        $store = $this->app->make(SealedFileStorage::class);
 
         $this->assertThrows(fn () => $store->seal(self::FAKE_SECRET, self::OWNER), SecretKeyMissing::class);
     }

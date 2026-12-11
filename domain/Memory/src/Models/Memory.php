@@ -357,6 +357,18 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
+     * Keeps the memories of the numbers.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<int>  $numbers
+     */
+    #[Scope]
+    protected function withNumbers(Builder $query, array $numbers): void
+    {
+        $query->whereIn('number', $numbers);
+    }
+
+    /**
      * Whether the weight lies outside the allowed range.
      */
     private static function isOutOfRange(int $weight): bool

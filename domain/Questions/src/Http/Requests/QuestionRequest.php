@@ -6,7 +6,6 @@ namespace Domain\Questions\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsStore;
 
 /**
  * The request of a page about one question.
@@ -18,7 +17,7 @@ final class QuestionRequest extends RecordRequest
      */
     public function record(): Question
     {
-        return $this->makeStore(QuestionsStore::class)->findOrFail($this->recordId());
+        return Question::query()->findOrFail($this->recordId());
     }
 
     /**

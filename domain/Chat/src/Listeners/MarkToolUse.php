@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookMoment;
-use Domain\Chat\ChatStore;
+use Domain\Chat\ChatSubject;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Models\ChatMark;
 use PhpOption\Option;
 
 /**
@@ -18,19 +21,19 @@ final readonly class MarkToolUse
 {
     private const string DETAIL_LABEL = 'About';
 
-    public function __construct(private ChatStore $chats) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Creates a chat mark for a tool an agent asks to use in a chat, unless its turn was stopped.
      */
     public function handle(HookCalled $call): void
     {
-        $chat = ChatStore::chatIdOfSubject($call->subject)->filterNot($this->chats->isTurnStoppedIn(...));
+        $chat = ChatSubject::chatIdOf($call->subject)->filterNot(ChatMark::isTurnStoppedIn(...));
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
                 $mark = new CreateChatMarkData($type, $call->toolName, details: self::detailsOf($call));
-                $this->chats->createMark($call->actorId, $inboxId, $mark);
+                $this->commands->dispatch(new CreateChatMarkCommand($call->actorId, $inboxId, $mark));
             }
         }
     }

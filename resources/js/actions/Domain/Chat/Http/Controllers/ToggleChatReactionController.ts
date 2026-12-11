@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:24
+* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
 const ToggleChatReactionController = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ToggleChatReactionController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:24
+* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
 ToggleChatReactionController.url = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ ToggleChatReactionController.url = (args: { inbox: string | number, message: str
 
 /**
 * @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:24
+* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
 ToggleChatReactionController.post = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ ToggleChatReactionController.post = (args: { inbox: string | number, message: st
 
 /**
 * @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:24
+* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
 const ToggleChatReactionControllerForm = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const ToggleChatReactionControllerForm = (args: { inbox: string | number, messag
 
 /**
 * @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
-* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:24
+* @see domain/Chat/src/Http/Controllers/ToggleChatReactionController.php:26
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
 ToggleChatReactionControllerForm.post = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

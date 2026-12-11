@@ -12,15 +12,12 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\AddAccountDialogData;
 use Domain\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Agents\Models\Agent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
@@ -31,9 +28,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class AgentsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(AgentsStore::class)]
-    public AgentsStore $agents;
-
     /**
      * The viewer's newest provider login, which the add account dialog follows while it runs.
      *
@@ -69,7 +63,7 @@ abstract class AgentsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->agents->listQuery();
+        return new ListQuery(Agent::query()->newestNumberFirst());
     }
 
     /**

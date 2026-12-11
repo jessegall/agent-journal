@@ -81,6 +81,22 @@ final class ChatMark extends RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the chat's agent is at work, by the chat's newest mark.
+     */
+    public static function isAgentWorkingIn(string $inboxId): bool
+    {
+        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type->isWorking())->getOrElse(false);
+    }
+
+    /**
+     * Whether the chat's newest mark says its agent's turn was stopped.
+     */
+    public static function isTurnStoppedIn(string $inboxId): bool
+    {
+        return self::newestOf($inboxId)->map(static fn (self $mark): bool => $mark->type === ChatMarkType::Stopped)->getOrElse(false);
+    }
+
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -131,6 +147,16 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The chat's newest mark; none for a chat without marks.
+     *
+     * @return Option<self>
+     */
+    private static function newestOf(string $inboxId): Option
+    {
+        return self::query()->newestPerInbox([$inboxId])->option();
+    }
 
     /**
      * The value of the icon the data gives the mark; none when it gives none.

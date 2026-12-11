@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Chat\ChatStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Http\Requests\CreateChatRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -16,7 +17,7 @@ use Illuminate\Routing\Redirector;
 final readonly class CreateChatController
 {
     public function __construct(
-        private ChatStore $chats,
+        private CommandBus $commands,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -27,7 +28,9 @@ final readonly class CreateChatController
     public function __invoke(CreateChatRequest $request): RedirectResponse
     {
         $actor = $this->current->actor();
-        $chat = $this->chats->createChat($actor, $request->accountId(), $request->chat(), $request->projectId());
+        $chat = $this->commands->dispatch(
+            new CreateChatCommand($actor->getKey(), $request->accountId(), $request->chat(), $request->projectId()),
+        );
 
         return $this->redirect->route('chats.show', $chat->id);
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Http\Requests\ProjectRequest;
-use Domain\Projects\ProjectsStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
@@ -22,8 +22,7 @@ final readonly class CreateProjectLinkController
     private const string NOTICE = 'notice';
 
     public function __construct(
-        private ProjectsStore $projects,
-        private CurrentActor $current,
+        private CommandBus $commands,
         private Redirector $redirect,
         private ResponseFactory $inertia,
     ) {}
@@ -33,7 +32,7 @@ final readonly class CreateProjectLinkController
      */
     public function __invoke(ProjectRequest $request): RedirectResponse
     {
-        $project = $this->projects->createLink($this->current->actor(), $request->recordId());
+        $project = $this->commands->dispatch(new CreateProjectLinkCommand($request->recordId()));
         $this->inertia->flash(self::NOTICE, $project->linkLineNotice());
 
         return $this->redirect->back();

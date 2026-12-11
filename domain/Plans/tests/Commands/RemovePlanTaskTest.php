@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
@@ -25,7 +26,7 @@ final class RemovePlanTaskTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
-        $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
         $this->recordEvents();
 
         $this->dispatch(new RemovePlanTaskCommand($plan->id, $task->id));
@@ -39,7 +40,7 @@ final class RemovePlanTaskTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
-        $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         $this->domain(TasksStore::class)->delete($this->actor(), $task->id);
 

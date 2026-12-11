@@ -9,10 +9,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\RemindersStore;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every reminder, newest number first: the list every reminder page shows.
@@ -21,9 +18,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class RemindersPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(RemindersStore::class)]
-    public RemindersStore $reminders;
-
     /**
      * The page's Inertia component.
      */
@@ -42,7 +36,7 @@ abstract class RemindersPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->reminders->listQuery();
+        return new ListQuery(Reminder::query()->newestNumberFirst());
     }
 
     /**

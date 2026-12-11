@@ -6,7 +6,7 @@ namespace Domain\Questions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Questions domain.
  */
-final readonly class QuestionsStore
+final readonly class QuestionsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -54,16 +54,6 @@ final readonly class QuestionsStore
     public function findOrFail(string $id): Question
     {
         return Question::query()->findOrFail($id);
-    }
-
-    /**
-     * Every question, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Question>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Question::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

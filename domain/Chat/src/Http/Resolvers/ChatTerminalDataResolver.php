@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatStore;
+use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 
@@ -17,7 +18,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
  */
 final readonly class ChatTerminalDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private ChatStore $chats) {}
+    public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
      * The commands the chat's agents ran, the newest first.
@@ -28,6 +29,8 @@ final readonly class ChatTerminalDataResolver implements PageResolver
     {
         $inboxId = $this->request->recordId();
 
-        return $this->chats->toolCallsOf($inboxId, ToolType::Shell);
+        $calls = $this->runs->toolCallsOfType(ChatSubject::PREFIX, $inboxId, ToolType::Shell);
+
+        return array_values(ChatActivityData::collect($calls));
     }
 }

@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\DriverRegistry;
 use App\Http\Enums\Icon;
 use App\Http\Pages\PageObject;
-use Domain\Chat\ChatStore;
+use Domain\Agents\AgentsStore;
+use Domain\Agents\Models\Agent;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
+use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Models\ChatMark;
 use Domain\Inboxes\Enums\Reaction;
+use Domain\Inboxes\InboxesStore;
+use Domain\Inboxes\Models\Inbox;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -24,8 +33,19 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ChatPageLayout extends PageObject
 {
-    #[Hidden, FromContainer(ChatStore::class)]
-    public ChatStore $chats;
+    /**
+     * The most chats the tab bar shows.
+     */
+    private const int TAB_LIMIT = 12;
+
+    #[Hidden, FromContainer(InboxesStore::class)]
+    public InboxesStore $inboxes;
+
+    #[Hidden, FromContainer(AgentsStore::class)]
+    public AgentsStore $agents;
+
+    #[Hidden, FromContainer(DriverRegistry::class)]
+    public DriverRegistry $drivers;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -94,9 +114,11 @@ abstract class ChatPageLayout extends PageObject
     private function layoutOf(): ChatLayoutData
     {
         $inbox = $this->chatRequest->record();
-        $tabs = $this->chats->tabsOf($this->current->actor());
+        $viewer = $this->current->actor();
+        $tabs = $this->tabsOf($viewer);
         $listHref = route('chats.index');
-        $firstUnreadKey = $this->chats->firstUnreadOf($inbox->id, $this->current->actor());
+        $unreadIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $viewer);
+        $firstUnreadKey = Option::fromArraysValue($unreadIds, 0);
 
         return ChatLayoutData::from([
             'title' => $inbox->label,
@@ -121,5 +143,51 @@ abstract class ChatPageLayout extends PageObject
             'newChatLabel' => 'New chat',
             'newChatHref' => route('chats.new'),
         ]);
+    }
+
+    /**
+     * The chats the actor is in, as the chat page's tabs: the newest few whose tab the actor did not close, oldest first,
+     * so a new chat is the last tab.
+     *
+     * @return list<ChatTabData>
+     */
+    private function tabsOf(Actor $actor): array
+    {
+        $inboxes = $this->inboxes->newestShownWithUnreadCounts($actor, self::TAB_LIMIT);
+        /**
+         * @var list<string> $inboxIds
+         */
+        $inboxIds = $inboxes->modelKeys();
+        $newestMarks = ChatMark::query()->newestPerInbox($inboxIds)->get()->keyBy('inbox_id')->all();
+        /**
+         * @var list<string> $memberIds
+         */
+        $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
+        $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
+        $tabs = [];
+
+        foreach (array_reverse($inboxes->all()) as $inbox) {
+            $agent = self::agentOf($inbox, $agentsByActorId);
+            $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
+            $newestMark = Option::fromArraysValue($newestMarks, $inbox->id);
+            $isWorking = $newestMark->map(static fn (ChatMark $last): bool => $last->type->isWorking())->getOrElse(false);
+            $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
+        }
+
+        return $tabs;
+    }
+
+    /**
+     * The first agent among the inbox's members; none for an inbox without one.
+     *
+     * @param  array<string, Agent>  $agentsByActorId
+     * @return Option<Agent>
+     */
+    private static function agentOf(Inbox $inbox, array $agentsByActorId): Option
+    {
+        $memberIds = array_flip($inbox->memberActorIds());
+        $memberAgents = array_values(array_intersect_key($agentsByActorId, $memberIds));
+
+        return Option::fromArraysValue($memberAgents, 0);
     }
 }

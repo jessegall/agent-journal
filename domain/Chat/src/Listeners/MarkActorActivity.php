@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\Contracts\ActorActivity;
-use Domain\Chat\ChatStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\DriverRunStore;
+use Domain\Chat\ChatSubject;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 
@@ -14,7 +17,7 @@ use Domain\Chat\Enums\ChatMarkType;
  */
 final readonly class MarkActorActivity
 {
-    public function __construct(private ChatStore $chats) {}
+    public function __construct(private DriverRunStore $runs, private CommandBus $commands) {}
 
     /**
      * Creates the activity's mark in the actor's chat; an actor working in no chat gets none.
@@ -23,12 +26,14 @@ final readonly class MarkActorActivity
     {
         $actorId = $activity->actorId();
 
-        foreach ($this->chats->lastChatOf($actorId) as $inboxId) {
+        $chat = $this->runs->lastSubjectOf($actorId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
+
+        foreach ($chat as $inboxId) {
             $line = $activity->activityLine();
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();
             $mark = new CreateChatMarkData(ChatMarkType::Activity, $line, $icon, $details);
-            $this->chats->createMark($actorId, $inboxId, $mark);
+            $this->commands->dispatch(new CreateChatMarkCommand($actorId, $inboxId, $mark));
         }
     }
 }

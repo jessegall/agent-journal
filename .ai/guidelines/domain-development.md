@@ -99,6 +99,9 @@ example. Read both whole before writing or changing a domain. These are its rule
 - The domain is the only place that queries its own models (owner 72251): code outside it (core, another domain, a
   page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
   domain only through its store.
+- Every store implements `ResourceStore`, and every method of a store either reads the domain's own models through a
+  query or dispatches one of its own commands; a method that does neither (a helper, a text, a constant, a pass-through)
+  is a fault, and every mutation goes through a command (owner 72315, 72318).
 - Nothing inside a domain uses its own store: the domain's pages, resolvers, listeners, states, tools and handlers read
   its models through their scopes and dispatch its commands themselves.
 - A store never reaches outside its domain: it uses only its own models, commands, Data, Resources and the engine,
@@ -107,9 +110,11 @@ example. Read both whole before writing or changing a domain. These are its rule
   other domain's store itself. A store holds only what other domains really need, never a god class of the domain.
   One code validator flags all three faults: a store reaching outside its domain, a domain using its own store, and
   code outside a domain querying its models (task 5550).
-- A store never returns a query builder or a relation (`StoreQueryValidator`): a list page's read returns a
-  `ListQuery` (`new ListQuery(Task::query()->newestNumberFirst())`), which the page narrows and pages, and every other
-  read returns the records themselves.
+- A store never returns a query of any kind, a builder, a relation or a `ListQuery` (`StoreQueryValidator`, owner
+  72334): every read returns the records themselves. A domain's own list page builds its `ListQuery` from its own
+  models (`new ListQuery(Task::query()->newestNumberFirst())`); a page listing another domain's records gets one
+  finished page from that domain's store, `paginator(...)` returning a `LengthAwarePaginator`, and hands it to the
+  layout as `new ListQuery($paginator)` (owner 72341, 72346).
 - The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
   (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain
   that requires it in turn.

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 const CreateProjectController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateProjectController.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 CreateProjectController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateProjectController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 CreateProjectController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateProjectController.post = (options?: RouteQueryOptions): RouteDefinition<'p
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 const CreateProjectControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateProjectControllerForm = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:35
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
 */
 CreateProjectControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:26
+* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:26
+* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 update.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:26
+* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:26
+* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:26
+* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 updateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

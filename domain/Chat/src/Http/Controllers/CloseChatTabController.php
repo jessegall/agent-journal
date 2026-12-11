@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Chat\ChatStore;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Inboxes\InboxesStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -16,7 +17,7 @@ use Illuminate\Routing\Redirector;
 final readonly class CloseChatTabController
 {
     public function __construct(
-        private ChatStore $chats,
+        private InboxesStore $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -26,7 +27,7 @@ final readonly class CloseChatTabController
      */
     public function __invoke(ChatRequest $request): RedirectResponse
     {
-        $this->chats->closeTab($this->current->actor(), $request->recordId());
+        $this->inboxes->updateMember($this->current->actor(), $request->recordId(), new UpdateInboxMemberData(isHidden: true));
 
         return $this->redirect->back();
     }

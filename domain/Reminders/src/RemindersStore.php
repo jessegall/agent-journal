@@ -6,7 +6,7 @@ namespace Domain\Reminders;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Reminders domain.
  */
-final readonly class RemindersStore
+final readonly class RemindersStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -41,16 +41,6 @@ final readonly class RemindersStore
     public function findOrFail(string $id): Reminder
     {
         return Reminder::query()->findOrFail($id);
-    }
-
-    /**
-     * Every reminder, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Reminder>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Reminder::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

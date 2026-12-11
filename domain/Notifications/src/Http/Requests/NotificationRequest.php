@@ -6,7 +6,6 @@ namespace Domain\Notifications\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Notifications\Models\Notification;
-use Domain\Notifications\NotificationsStore;
 
 /**
  * The request of a page about one notification.
@@ -18,7 +17,7 @@ final class NotificationRequest extends RecordRequest
      */
     public function record(): Notification
     {
-        return $this->makeStore(NotificationsStore::class)->findOrFail($this->recordId());
+        return Notification::query()->findOrFail($this->recordId());
     }
 
     /**

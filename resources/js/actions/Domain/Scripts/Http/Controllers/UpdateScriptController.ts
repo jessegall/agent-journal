@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 const UpdateScriptController = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UpdateScriptController.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 UpdateScriptController.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ UpdateScriptController.url = (args: { script: string | number } | [script: strin
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 UpdateScriptController.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ UpdateScriptController.post = (args: { script: string | number } | [script: stri
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 const UpdateScriptControllerForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const UpdateScriptControllerForm = (args: { script: string | number } | [script:
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 UpdateScriptControllerForm.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

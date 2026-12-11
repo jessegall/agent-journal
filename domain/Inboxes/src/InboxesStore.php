@@ -6,37 +6,33 @@ namespace Domain\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
-use Domain\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
-use Domain\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Data\MessageReactionData;
 use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Inboxes\Data\UpdateMessageData;
 use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
-use Domain\Inboxes\Models\MessageReaction;
 use Domain\Inboxes\Models\Upload;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
 use Domain\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -44,7 +40,7 @@ use PhpOption\Some;
 /**
  * The reads and writes of the Inboxes domain.
  */
-final readonly class InboxesStore
+final readonly class InboxesStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -79,23 +75,18 @@ final readonly class InboxesStore
     }
 
     /**
-     * The inboxes the actor is in, newest first, each with its unread count, for a list page to search and page.
+     * One page of the inboxes the member is in whose label holds the words, newest first, each with its unread count.
      *
-     * @return ListQuery<Inbox>
+     * @return LengthAwarePaginator<int, Inbox>
      */
-    public function listQuery(Actor $actor): ListQuery
+    public function paginator(Actor $member, int $size, string $words): LengthAwarePaginator
     {
-        return new ListQuery(Inbox::query()->withMember($actor)->newestFirst()->withUnreadCount($actor));
-    }
+        $inboxes = Inbox::query()->withMember($member)
+            ->containingWords($words)
+            ->newestFirst()
+            ->withUnreadCount($member);
 
-    /**
-     * The inbox's messages, newest first.
-     *
-     * @return Collection<int, Message>
-     */
-    public function messagesOf(Inbox $inbox): Collection
-    {
-        return $inbox->messagesNewestFirst();
+        return $inboxes->paginate($size);
     }
 
     /**
@@ -169,34 +160,6 @@ final readonly class InboxesStore
         $inbox = $this->findOrFail($inboxId);
 
         return $inbox->messageOrFail($messageId);
-    }
-
-    /**
-     * The uploads of the inbox's messages, by the message each was given to.
-     *
-     * @return array<string, list<Upload>>
-     */
-    public function uploadsByMessageOf(Inbox $inbox): array
-    {
-        return $inbox->uploadsByMessage();
-    }
-
-    /**
-     * The reactions given to the inbox's messages, by the message each was given to.
-     *
-     * @return array<string, list<MessageReaction>>
-     */
-    public function reactionsByMessageOf(Inbox $inbox): array
-    {
-        return $inbox->reactionsByMessage();
-    }
-
-    /**
-     * Whether the actor gave a message of the inbox the reaction.
-     */
-    public function hasReaction(Actor $actor, string $inboxId, string $messageId, Reaction $reaction): bool
-    {
-        return $this->messageOf($inboxId, $messageId)->hasReactionFrom($actor, $reaction);
     }
 
     /**
@@ -306,40 +269,6 @@ final readonly class InboxesStore
     public function readMessage(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
         return $this->commands->dispatch(new ReadMessageCommand(
-            $actor->getKey(),
-            $inboxId,
-            $messageId,
-        ));
-    }
-
-    /**
-     * Updates the message.
-     */
-    public function updateMessage(
-        Actor $actor,
-        string $inboxId,
-        string $messageId,
-        UpdateMessageData $data,
-    ): MessageResource {
-        $command = new UpdateMessageCommand($actor->getKey(), $inboxId, $messageId, $data);
-
-        return $this->commands->dispatch($command);
-    }
-
-    /**
-     * Deletes the message.
-     */
-    public function deleteMessage(Actor $actor, string $inboxId, string $messageId): void
-    {
-        $this->commands->dispatch(new DeleteMessageCommand($inboxId, $messageId));
-    }
-
-    /**
-     * Removes the actor from the message's readers.
-     */
-    public function removeMessageReader(Actor $actor, string $inboxId, string $messageId): MessageResource
-    {
-        return $this->commands->dispatch(new RemoveMessageReaderCommand(
             $actor->getKey(),
             $inboxId,
             $messageId,

@@ -6,7 +6,6 @@ namespace Domain\Scripts\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\ScriptsStore;
 
 /**
  * The request of a page about one script.
@@ -18,7 +17,7 @@ final class ScriptRequest extends RecordRequest
      */
     public function record(): Script
     {
-        return $this->makeStore(ScriptsStore::class)->findOrFail($this->recordId());
+        return Script::query()->findOrFail($this->recordId());
     }
 
     /**

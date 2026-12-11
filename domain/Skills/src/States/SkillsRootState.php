@@ -15,7 +15,6 @@ use App\Engine\States\Contracts\ToolUseCounter;
 use Domain\Actors\Models\Actor;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\SkillsStore;
 
 /**
  * Names the skills an agent must read when a session starts, and holds its tools that may change something, after a
@@ -41,7 +40,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     public int $toolUses = 0;
 
-    public function __construct(private readonly SkillsStore $skills, private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings) {}
 
     /**
      * The countdown that holds the agent's tools while a skill it must read is unread.
@@ -127,7 +126,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     private function unreadSkills(): array
     {
-        return $this->skills->requiredSkills()->reject($this->isRead(...))->values()->all();
+        return Skill::query()->required()->oldestNumberFirst()->get()->reject($this->isRead(...))->values()->all();
     }
 
     /**

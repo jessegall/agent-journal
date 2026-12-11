@@ -7,7 +7,7 @@ namespace Domain\Notifications\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Notifications\NotificationsStore;
+use Domain\Notifications\Models\Notification;
 
 /**
  * The signed-in actor's newest notifications, as the bell's list shows them.
@@ -21,7 +21,7 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
      */
     private const int SHOWN_LIMIT = 8;
 
-    public function __construct(private CurrentActor $current, private NotificationsStore $notifications) {}
+    public function __construct(private CurrentActor $current) {}
 
     /**
      * The newest notifications for the actor, newest first.
@@ -30,6 +30,9 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
      */
     public function resolve(): array
     {
-        return $this->notifications->newestItemsFor($this->current->actor(), self::SHOWN_LIMIT);
+        $actorId = $this->current->actor()->getKey();
+        $newest = Notification::query()->addressedTo($actorId)->newestNumberFirst()->limit(self::SHOWN_LIMIT)->get();
+
+        return $newest->map->toListItem()->values()->all();
     }
 }

@@ -6,14 +6,12 @@ namespace Domain\Notifications;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
-use App\Http\Data\ListPageItemData;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
-use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\Resources\NotificationResource;
 use PhpOption\Option;
@@ -21,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Notifications domain.
  */
-final readonly class NotificationsStore
+final readonly class NotificationsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -43,36 +41,6 @@ final readonly class NotificationsStore
     public function findOrFail(string $id): Notification
     {
         return Notification::query()->findOrFail($id);
-    }
-
-    /**
-     * Every notification, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Notification>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Notification::query()->newestNumberFirst());
-    }
-
-    /**
-     * The actor's newest notifications as list items, at most this many.
-     *
-     * @return list<ListPageItemData>
-     */
-    public function newestItemsFor(Actor $actor, int $most): array
-    {
-        $newest = Notification::query()->addressedTo($actor->getKey())->newestNumberFirst()->limit($most)->get();
-
-        return $newest->map->toListItem()->values()->all();
-    }
-
-    /**
-     * How many notifications for the actor are still unread.
-     */
-    public function unreadCountFor(Actor $actor): int
-    {
-        return Notification::query()->unreadFor($actor->getKey())->count();
     }
 
     // ----------[ Writes ]----------
@@ -102,20 +70,5 @@ final readonly class NotificationsStore
     public function delete(Actor $actor, string $notificationId): void
     {
         $this->commands->dispatch(new DeleteNotificationCommand($notificationId));
-    }
-
-    /**
-     * Marks every unread notification of the actor read, and gives back how many it marked.
-     */
-    public function readAllFor(Actor $actor): int
-    {
-        $unreadIds = Notification::query()->unreadFor($actor->getKey())->pluck('id')->all();
-        $read = new UpdateNotificationData(status: NotificationStatus::Read);
-
-        foreach ($unreadIds as $notificationId) {
-            $this->update($actor, $notificationId, $read);
-        }
-
-        return count($unreadIds);
     }
 }

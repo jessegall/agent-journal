@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
 
 /**
@@ -18,7 +17,7 @@ final class MemoryRequest extends RecordRequest
      */
     public function record(): Memory
     {
-        return $this->makeStore(MemoryStore::class)->findOrFail($this->recordId());
+        return Memory::query()->findOrFail($this->recordId());
     }
 
     /**

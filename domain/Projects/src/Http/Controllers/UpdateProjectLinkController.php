@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Actors\KeyedActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\Requests\LinkFolderRequest;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\ProjectsStore;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Response;
 use PhpOption\Option;
@@ -25,7 +26,7 @@ final readonly class UpdateProjectLinkController
     public function __construct(
         #[Config('journal.projects.host_folder')]
         private string|null $hostFolder,
-        private ProjectsStore $projects,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -35,10 +36,10 @@ final readonly class UpdateProjectLinkController
     {
         try {
             $code = $request->code();
-            $project = $this->projects->findWaitingOnLinkCode($code)->getOrThrow(ProjectRefused::linkCodeRefused());
+            $project = Project::findWaitingOnLinkCode($code)->getOrThrow(ProjectRefused::linkCodeRefused());
             $data = UpdateProjectLinkData::from(['code' => $code, ...$request->reported()]);
-            $this->projects->linkFolder(new KeyedActor($project->actor_id), $project->id, $data);
-            $link = $this->projects->linkOf($project)->getOrThrow(ProjectRefused::linkCodeRefused());
+            $this->commands->dispatch(new UpdateProjectLinkCommand($project->id, $data));
+            $link = $project->currentLink()->getOrThrow(ProjectRefused::linkCodeRefused());
         } catch (ProjectRefused $refused) {
             return new Response($refused->getMessage(), self::REFUSED, ['Content-Type' => 'text/plain']);
         }

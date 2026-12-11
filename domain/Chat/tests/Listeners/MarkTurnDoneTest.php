@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
-use Domain\Chat\ChatStore;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkTurnDone;
@@ -45,7 +45,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $this->domain(AgentsStore::class)->create($user, $agent, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agent]);
-        $this->domain(ChatStore::class)->createMark($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped));
+        $this->dispatch(new CreateChatMarkCommand($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped)));
 
         $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Partly done'));
 

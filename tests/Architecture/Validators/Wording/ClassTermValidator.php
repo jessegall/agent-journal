@@ -20,8 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class is named for what it is in plain programming terms: Data (a page object Page or Layout), a model's
- * Resource, a command Command, a handler Handler; a Dto never Data, a model or a value never a Service, and no class
- * hides its kind behind List, Map or Catalogue. Each finding is "path<TAB>class<TAB>why".
+ * Resource, a command or an interface commands implement Command, a handler Handler; a Dto never Data, a model or a
+ * value never a Service, and no class hides its kind behind List, Map or Catalogue. Each finding is
+ * "path<TAB>class<TAB>why".
  *
  * @phpstan-type Declared array{fact: 'class', path: string, class: string, kinds: list<string>}
  *
@@ -52,7 +53,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'class-term:2';
+        return 'class-term:3';
     }
 
     public function collect(ParsedFile $file): array
@@ -63,6 +64,10 @@ final readonly class ClassTermValidator extends ArchitectureValidator
         foreach ($file->reflectors() as $reflector) {
             $class = $reflector->name();
             $kinds = array_keys(array_filter(self::KINDS, static fn (string $base) => Reflector::matchesType($class, $base)));
+
+            if ($reflector->isInterface()) {
+                $kinds[] = 'interface';
+            }
             $facts[] = ['fact' => 'class', 'path' => $relative, 'class' => class_basename($class), 'kinds' => $kinds];
         }
 
@@ -124,7 +129,7 @@ final readonly class ClassTermValidator extends ArchitectureValidator
             $faults[] = 'a command is named Command';
         }
 
-        if ($endsIn('Command') && ! $is('command') && ! $is('console')) {
+        if ($endsIn('Command') && ! $is('command') && ! $is('console') && ! $is('interface')) {
             $faults[] = 'only a command is named Command';
         }
 

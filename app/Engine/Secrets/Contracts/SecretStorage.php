@@ -11,7 +11,7 @@ use App\Engine\Secrets\Exceptions\SecretUnreadable;
  * Keeps a secret, such as a token, out of the database and the logs: it seals the value and gives back a reference,
  * opens a reference for its owner, and erases it. Every domain that holds a secret keeps only the reference.
  */
-interface SecretStore
+interface SecretStorage
 {
     /**
      * Seals the secret for its owner and gives back the reference that names it.

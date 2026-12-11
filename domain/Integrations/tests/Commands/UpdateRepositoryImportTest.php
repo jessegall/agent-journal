@@ -7,12 +7,12 @@ namespace Domain\Integrations\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
@@ -63,6 +63,6 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         $this->owner = $this->actor();
         $account = $this->connectedAccount($this->owner);
 
-        return $this->domain(IntegrationsStore::class)->createImport($this->owner, $account->id, new CreateRepositoryImportData(self::READABLE_REPOSITORY));
+        return $this->dispatch(new CreateRepositoryImportCommand($this->owner->getKey(), $account->id, new CreateRepositoryImportData(self::READABLE_REPOSITORY)));
     }
 }

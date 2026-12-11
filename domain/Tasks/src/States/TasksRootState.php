@@ -11,7 +11,6 @@ use App\Engine\States\Attributes\StateType;
 use App\Engine\States\StateAnswer;
 use Domain\Actors\Models\Actor;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksStore;
 
 /**
  * Holds an agent's stop once while it has a task started, asking it to log, close or block the task first; the stop
@@ -21,8 +20,6 @@ use Domain\Tasks\TasksStore;
 #[StateType('tasks.root')]
 final class TasksRootState extends ActorState
 {
-    public function __construct(private readonly TasksStore $tasks) {}
-
     // ----------[ Hooks ]----------
 
     /**
@@ -36,7 +33,7 @@ final class TasksRootState extends ActorState
             return;
         }
 
-        $started = $this->tasks->startedTasksOf($this->actorId);
+        $started = Task::query()->ownedBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
 
         if ($started !== []) {
             yield StateAnswer::deny(self::refusalFor($started));

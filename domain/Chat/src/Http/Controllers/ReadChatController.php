@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Chat\ChatStore;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Inboxes\InboxesStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -16,7 +17,7 @@ use Illuminate\Routing\Redirector;
 final readonly class ReadChatController
 {
     public function __construct(
-        private ChatStore $chats,
+        private InboxesStore $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -27,7 +28,15 @@ final readonly class ReadChatController
     public function __invoke(ChatRequest $request): RedirectResponse
     {
         $inboxId = $request->recordId();
-        $this->chats->markChatRead($this->current->actor(), $inboxId);
+        $viewer = $this->current->actor();
+
+        foreach ($this->inboxes->unreadMessageIdsOf($inboxId, $viewer) as $messageId) {
+            $this->inboxes->readMessage($viewer, $inboxId, $messageId);
+        }
+
+        if ($this->inboxes->isHiddenBy($viewer, $inboxId)) {
+            $this->inboxes->updateMember($viewer, $inboxId, new UpdateInboxMemberData(isHidden: false));
+        }
 
         return $this->redirect->back();
     }

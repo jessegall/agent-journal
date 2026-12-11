@@ -7,7 +7,7 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -18,7 +18,7 @@ use Generator;
 #[Handles(CreateRepositoryImportCommand::class)]
 final readonly class CreateRepositoryImportHandler extends CommandHandler
 {
-    public function __construct(private GithubClient $github, private SecretStore $secrets) {}
+    public function __construct(private GithubClient $github, private SecretStorage $secrets) {}
 
     /**
      * Checks the account can read the repository, creates the import and yields the job that clones it.

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Agents\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Agents\AgentsStore;
 use Domain\Agents\Models\Agent;
 
 /**
@@ -18,7 +17,7 @@ final class AgentRequest extends RecordRequest
      */
     public function record(): Agent
     {
-        return $this->makeStore(AgentsStore::class)->findOrFail($this->recordId());
+        return Agent::query()->findOrFail($this->recordId());
     }
 
     /**

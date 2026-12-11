@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Requests\CreateProjectRequest;
-use Domain\Projects\ProjectsStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
@@ -23,7 +24,7 @@ final readonly class CreateProjectController
     private const string NOTICE = 'notice';
 
     public function __construct(
-        private ProjectsStore $projects,
+        private CommandBus $commands,
         private CurrentActor $current,
         private Redirector $redirect,
         private ResponseFactory $inertia,
@@ -35,7 +36,7 @@ final readonly class CreateProjectController
     public function __invoke(CreateProjectRequest $request): RedirectResponse
     {
         $data = new CreateProjectData($request->name(), $request->folder());
-        $created = $this->projects->create($this->current->actor(), $data);
+        $created = $this->commands->dispatch(new CreateProjectCommand($this->current->actor()->getKey(), $data));
         $this->inertia->flash(self::NOTICE, $created->createdNotice());
 
         return $this->redirect->back();

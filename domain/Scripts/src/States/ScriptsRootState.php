@@ -16,7 +16,7 @@ use Domain\Scripts\Language\EventObject;
 use Domain\Scripts\Language\HookObject;
 use Domain\Scripts\Language\ScriptParser;
 use Domain\Scripts\Language\ScriptRunner;
-use Domain\Scripts\ScriptsStore;
+use Domain\Scripts\Models\Script;
 
 /**
  * The root state of every agent: it runs every saved script's handlers for the agent's hooks and the journal's
@@ -26,7 +26,7 @@ use Domain\Scripts\ScriptsStore;
 #[StateType('scripts.root')]
 final class ScriptsRootState extends ActorState implements AnyEventReceiver
 {
-    public function __construct(private readonly ScriptsStore $scripts, private readonly ScriptRunner $runner) {}
+    public function __construct(private readonly ScriptRunner $runner) {}
 
     // ----------[ Hooks ]----------
 
@@ -113,7 +113,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      */
     private function runScripts(string $trigger, array $objects): iterable
     {
-        foreach ($this->scripts->scripts() as $script) {
+        foreach (Script::query()->newestFirst()->get()->values()->all() as $script) {
             $parsed = ScriptParser::parse($script->source);
 
             yield from $this->runner->run($parsed, $trigger, $objects, $this->actorId);

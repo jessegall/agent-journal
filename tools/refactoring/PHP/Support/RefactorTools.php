@@ -19,6 +19,7 @@ use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InlineLocals;
+use Tools\Refactoring\PHP\Tools\InlineStoreCalls;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAttributeDefaults;
@@ -48,6 +49,7 @@ use Tools\Refactoring\PHP\Tools\ReturnTags;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
+use Tools\Refactoring\PHP\Tools\StoreInterfaces;
 use Tools\Refactoring\PHP\Tools\TestedFallbacks;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
 use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
@@ -78,6 +80,8 @@ final class RefactorTools
         'inline-locals' => InlineLocals::class,
         'tested-fallbacks' => TestedFallbacks::class,
         'unused-command-properties' => UnusedCommandProperties::class,
+        'inline-store-calls' => InlineStoreCalls::class,
+        'store-interfaces' => StoreInterfaces::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

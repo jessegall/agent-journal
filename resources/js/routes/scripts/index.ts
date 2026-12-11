@@ -181,7 +181,7 @@ show.form = showForm
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 export const update = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ update.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 update.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -223,7 +223,7 @@ update.url = (args: { script: string | number } | [script: string | number ] | s
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 update.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -233,7 +233,7 @@ update.post = (args: { script: string | number } | [script: string | number ] | 
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 const updateForm = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -243,7 +243,7 @@ const updateForm = (args: { script: string | number } | [script: string | number
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:33
+* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:32
 * @route '/scripts/{script}'
 */
 updateForm.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
-use Domain\Chat\ChatStore;
+use Domain\Chat\ChatSubject;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 
@@ -14,16 +16,16 @@ use Domain\Chat\Enums\ChatMarkType;
  */
 final readonly class MarkStoppedRun
 {
-    public function __construct(private ChatStore $chats) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Creates the stopped mark in the chat the run works for; a run for anything else gets none.
      */
     public function handle(DriverRunStopRequested $stop): void
     {
-        foreach (ChatStore::chatIdOfSubject($stop->subject) as $inboxId) {
+        foreach (ChatSubject::chatIdOf($stop->subject) as $inboxId) {
             $mark = new CreateChatMarkData(ChatMarkType::Stopped);
-            $this->chats->createMark($stop->actorId, $inboxId, $mark);
+            $this->commands->dispatch(new CreateChatMarkCommand($stop->actorId, $inboxId, $mark));
         }
     }
 }

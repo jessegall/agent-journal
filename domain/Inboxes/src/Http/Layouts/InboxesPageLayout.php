@@ -9,7 +9,6 @@ use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -21,9 +20,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class InboxesPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(InboxesStore::class)]
-    public InboxesStore $inboxes;
-
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
@@ -45,7 +41,9 @@ abstract class InboxesPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->inboxes->listQuery($this->current->actor());
+        $actor = $this->current->actor();
+
+        return new ListQuery(Inbox::query()->withMember($actor)->newestFirst()->withUnreadCount($actor));
     }
 
     /**

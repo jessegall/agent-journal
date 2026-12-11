@@ -13,7 +13,7 @@ use App\Engine\States\Contracts\ToolUseCounter;
 use Domain\Actors\Models\Actor;
 use Domain\Inboxes\Events\MessageCreated;
 use Domain\Inboxes\Events\MessageRead;
-use Domain\Inboxes\InboxesStore;
+use Domain\Inboxes\Models\Inbox;
 
 /**
  * Holds an agent's tools that may change something, after a few more uses, while a message someone else wrote in one
@@ -42,7 +42,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      */
     public int $toolUses = 0;
 
-    public function __construct(private readonly InboxesStore $inboxes, private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings) {}
 
     /**
      * The countdown that holds the agent's tools while a message waits.
@@ -91,8 +91,8 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      */
     public function onMessageCreated(MessageCreated $event): iterable
     {
-        $isForAgent = $event->writerId !== $this->actorId
-            && in_array($this->actorId, $this->inboxes->memberIdsOf($event->inboxId), true);
+        $inbox = Inbox::query()->findOrFail($event->inboxId);
+        $isForAgent = $event->writerId !== $this->actorId && in_array($this->actorId, $inbox->memberActorIds(), true);
 
         if ($isForAgent) {
             $this->inboxIdsByUnreadMessage[$event->messageId] = $event->inboxId;

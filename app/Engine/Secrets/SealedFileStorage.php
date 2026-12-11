@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Illuminate\Container\Attributes\Config;
@@ -16,7 +16,7 @@ use SensitiveParameter;
  * The store the credentials container runs: each secret in a file of its own, sealed with the container's key and
  * bound to its reference and owner, so a file moved to another owner does not open.
  */
-final readonly class SealedFileStore implements SecretStore
+final readonly class SealedFileStorage implements SecretStorage
 {
     private const string KEY_ID = 'k2';
 

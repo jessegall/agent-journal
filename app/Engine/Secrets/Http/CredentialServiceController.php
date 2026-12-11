@@ -7,7 +7,7 @@ namespace App\Engine\Secrets\Http;
 use App\Engine\Secrets\CredentialServiceClient;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Engine\Secrets\Http\Requests\CredentialServiceRequest;
-use App\Engine\Secrets\SealedFileStore;
+use App\Engine\Secrets\SealedFileStorage;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class CredentialServiceController
 {
-    public function __construct(private SealedFileStore $store) {}
+    public function __construct(private SealedFileStorage $store) {}
 
     /**
      * Seals the secret and answers its reference.

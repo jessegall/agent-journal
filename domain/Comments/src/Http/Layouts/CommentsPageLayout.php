@@ -8,10 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Comments\CommentsStore;
 use Domain\Comments\Models\Comment;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every comment, newest number first: the list every comment page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class CommentsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(CommentsStore::class)]
-    public CommentsStore $comments;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class CommentsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->comments->listQuery();
+        return new ListQuery(Comment::query()->newestNumberFirst());
     }
 
     /**

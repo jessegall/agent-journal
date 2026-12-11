@@ -8,10 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every memory, newest number first: the list every memory page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class MemoryPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(MemoryStore::class)]
-    public MemoryStore $memories;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class MemoryPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->memories->listQuery();
+        return new ListQuery(Memory::query()->newestNumberFirst());
     }
 
     /**

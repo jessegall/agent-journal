@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
+use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Http\Requests\UpdateScriptRequest;
-use Domain\Scripts\ScriptsStore;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -22,8 +22,7 @@ final readonly class UpdateScriptController
     private const string SOURCE_FIELD = 'source';
 
     public function __construct(
-        private ScriptsStore $scripts,
-        private CurrentActor $current,
+        private CommandBus $commands,
         private PageActionResponder $responder,
     ) {}
 
@@ -33,7 +32,7 @@ final readonly class UpdateScriptController
     public function __invoke(UpdateScriptRequest $request): RedirectResponse
     {
         try {
-            $updated = $this->scripts->update($this->current->actor(), $request->recordId(), $request->update());
+            $updated = $this->commands->dispatch(new UpdateScriptCommand($request->recordId(), $request->update()));
         } catch (ScriptRefused $refused) {
             return $this->responder->backWithError(self::SOURCE_FIELD, $refused->getMessage());
         }

@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Drivers\HookPayload;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Enums\Icon;
 use Domain\Chat\Support\ToolUseLabel;
@@ -40,13 +41,12 @@ final class ChatActivityData extends Data
     ) {}
 
     /**
-     * The activity line of a tool request, with the call made when the tool finished, if it has.
-     *
-     * @param  Option<DriverRunHookCallResource>  $finish
-     * @return self
+     * The activity line of a tool call, with the call made when the tool finished, if it has.
      */
-    public static function ofToolCall(DriverRunHookCallResource $request, Option $finish): self
+    public static function fromDriverRunToolCall(DriverRunToolCall $call): self
     {
+        $request = $call->request;
+        $finish = $call->finish;
         $icon = self::iconOf($request->toolType);
         $label = ToolUseLabel::of($request->toolName->get());
         $input = HookPayload::fromArray($request->payload)->toolInputJson();

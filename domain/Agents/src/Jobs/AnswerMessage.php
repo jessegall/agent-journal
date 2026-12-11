@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\SessionAnswer;
 use App\Engine\Sessions\Sessions;
 use App\Engine\Sessions\SessionSettings;
-use Domain\Agents\AgentsStore;
 use Domain\Agents\Models\Agent;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
@@ -33,9 +32,9 @@ final readonly class AnswerMessage implements ShouldQueue
     /**
      * Answers the message in a new session of the agent.
      */
-    public function handle(AgentsStore $agents, InboxesStore $inboxes, Sessions $sessions): void
+    public function handle(InboxesStore $inboxes, Sessions $sessions): void
     {
-        $agent = $agents->findOrFail($this->agentId);
+        $agent = Agent::query()->findOrFail($this->agentId);
         $answer = $this->answerOf($agent, $inboxes, $sessions);
 
         if (! $answer->isCompleted) {

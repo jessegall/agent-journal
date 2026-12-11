@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Comments\CommentsStore;
 use Domain\Comments\Models\Comment;
 
 /**
@@ -18,7 +17,7 @@ final class CommentRequest extends RecordRequest
      */
     public function record(): Comment
     {
-        return $this->makeStore(CommentsStore::class)->findOrFail($this->recordId());
+        return Comment::query()->findOrFail($this->recordId());
     }
 
     /**

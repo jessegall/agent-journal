@@ -14,9 +14,6 @@ use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\RulesStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every rule, newest number first: the list every rule page shows.
@@ -25,9 +22,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class RulesPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(RulesStore::class)]
-    public RulesStore $rules;
-
     /**
      * The page's Inertia component.
      */
@@ -46,7 +40,7 @@ abstract class RulesPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->rules->listQuery();
+        return new ListQuery(Rule::query()->newestNumberFirst());
     }
 
     /**

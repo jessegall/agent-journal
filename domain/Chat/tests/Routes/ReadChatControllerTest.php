@@ -6,10 +6,10 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatStore;
 use Domain\Chat\Http\Controllers\ReadChatController;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Inboxes\InboxesStore;
 
 #[Tests(ReadChatController::class)]
@@ -35,7 +35,7 @@ final class ReadChatControllerTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($viewer, new CreateInboxData('Talk'), [$viewer]);
-        $this->domain(ChatStore::class)->closeTab($viewer, $chat->id);
+        $this->domain(InboxesStore::class)->updateMember($viewer, $chat->id, new UpdateInboxMemberData(isHidden: true));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read");
 

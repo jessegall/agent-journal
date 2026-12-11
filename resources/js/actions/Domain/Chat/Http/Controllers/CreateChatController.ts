@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 const CreateChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 CreateChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 CreateChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 const CreateChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 CreateChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

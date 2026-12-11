@@ -14,8 +14,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A domain store's public method that gives back a query builder or a relation, which would let its callers add
- * conditions of their own. Each fault is "line<TAB>Store::method".
+ * A domain store's public method that gives back a query builder, a list query or a relation, which would let its
+ * callers add conditions of their own (owner 72334). Each fault is "line<TAB>Store::method".
  *
  * @extends ArchitectureValidator<string>
  */
@@ -29,7 +29,7 @@ final readonly class StoreQueryValidator extends ArchitectureValidator
     /**
      * The return types that hand out a query: a builder or a relation.
      */
-    private const string QUERY_TYPE = '/^(Builder|ModelQuery|Relation|(Has|Belongs|Morph)[A-Za-z]*)$/';
+    private const string QUERY_TYPE = '/^(Builder|ModelQuery|ListQuery|Relation|(Has|Belongs|Morph)[A-Za-z]*)$/';
 
     // ----------[ Rule ]----------
 
@@ -61,8 +61,8 @@ final readonly class StoreQueryValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return 'A store gives back records, Options and values, never a query its callers can add conditions to: '
-            .'return a ListQuery for a list page, or a read that gets the records.';
+        return 'A store gives back records, Options and values, never a query, a list query included: return a read that '
+            .'gets the records.';
     }
 
     /**
@@ -92,9 +92,9 @@ final readonly class StoreQueryValidator extends ArchitectureValidator
             {
                 return [
                     new FixtureCase(
-                        'a store method giving back a builder or a relation is found, and a private one or a list query is not',
+                        'a store method giving back a builder, a list query or a relation is found, and a private one is not',
                         ['tests/Fixtures/StoreQueries'],
-                        ["17\tShelfStore::bookQuery", "22\tShelfStore::labels"],
+                        ["17\tShelfStore::bookQuery", "22\tShelfStore::labels", "27\tShelfStore::listQuery"],
                     ),
                 ];
             }

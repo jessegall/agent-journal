@@ -6,7 +6,7 @@ namespace Domain\Rules;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Rules domain.
  */
-final readonly class RulesStore
+final readonly class RulesStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -41,26 +41,6 @@ final readonly class RulesStore
     public function findOrFail(string $id): Rule
     {
         return Rule::query()->findOrFail($id);
-    }
-
-    /**
-     * Every rule, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Rule>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Rule::query()->newestNumberFirst());
-    }
-
-    /**
-     * Every rule that holds, oldest first.
-     *
-     * @return list<Rule>
-     */
-    public function activeRules(): array
-    {
-        return Rule::query()->activeOldestFirst()->get()->values()->all();
     }
 
     // ----------[ Writes ]----------

@@ -9,7 +9,6 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Inboxes\Http\Requests\InboxRequest;
-use Domain\Inboxes\InboxesStore;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -27,7 +26,6 @@ final readonly class InboxMembersDataResolver implements PageResolver
 
     public function __construct(
         private InboxRequest $request,
-        private InboxesStore $inboxes,
         private ActorNames $names,
     ) {}
 
@@ -36,7 +34,8 @@ final readonly class InboxMembersDataResolver implements PageResolver
      */
     public function resolve(): ReaderSectionData
     {
-        $memberIds = $this->inboxes->memberIdsOf($this->request->recordId());
+        $inbox = $this->request->record();
+        $memberIds = $inbox->memberActorIds();
         $names = $this->names->namesOf($memberIds);
         $lines = [];
 

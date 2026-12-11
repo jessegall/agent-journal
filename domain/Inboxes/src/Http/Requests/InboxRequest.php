@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 
 /**
@@ -18,7 +17,7 @@ final class InboxRequest extends RecordRequest
      */
     public function record(): Inbox
     {
-        return $this->makeStore(InboxesStore::class)->findOrFail($this->recordId());
+        return Inbox::query()->findOrFail($this->recordId());
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Actors;
 
 use App\Engine\Actors\Contracts\Actor as ActorContract;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Actors\Models\Actor;
 use Domain\Actors\Resources\ActorResource;
@@ -14,7 +15,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Actors domain.
  */
-final readonly class ActorsStore
+final readonly class ActorsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 

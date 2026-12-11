@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Runs refactor tools one after another on one shared tree of the codebase, parsed once, and writes the changed files
  * once at the end; without --apply it shows each change as a diff.
  *
- *   php tools/refactor <tool> [<tool>...] [--apply | --check] [--in=<folder>,<folder>]
+ *   php tools/refactor <tool> [<tool>...] [--apply | --check] [--in=<folder or file>,...]
  *   php tools/refactor move-classes <Old> <New> [<Old> <New>...] [--list=<file>] [--apply]
  *       --in limits the tree to those folders of the project, for a quick try on part of it; a tool that takes
  *       arguments gets the words after its name, its own --options and the lines of each --list file; --check shows

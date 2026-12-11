@@ -6,7 +6,7 @@ namespace Domain\Agents;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -21,7 +21,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Agents domain.
  */
-final readonly class AgentsStore
+final readonly class AgentsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -67,13 +67,11 @@ final readonly class AgentsStore
     }
 
     /**
-     * Every agent, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Agent>
+     * Whether the actor is an agent.
      */
-    public function listQuery(): ListQuery
+    public function isAgent(string $actorId): bool
     {
-        return new ListQuery(Agent::query()->newestNumberFirst());
+        return Agent::query()->ofActorIds([$actorId])->exists();
     }
 
     // ----------[ Writes ]----------

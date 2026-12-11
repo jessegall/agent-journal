@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Http\CredentialServiceController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -17,7 +17,7 @@ final class SecretsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(SecretStore::class, CredentialServiceClient::class);
+        $this->app->bind(SecretStorage::class, CredentialServiceClient::class);
     }
 
     /**

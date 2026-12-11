@@ -25,10 +25,10 @@ final class UpdateChatReactionTest extends EngineTestCase
         $command = new UpdateChatReactionCommand($actor->getKey(), $chat->id, $message->id, new MessageReactionData(Reaction::Party));
 
         $this->dispatch($command);
-        $isGiven = $inboxes->hasReaction($actor, $chat->id, $message->id, Reaction::Party);
+        $isGiven = $inboxes->messageOf($chat->id, $message->id)->hasReactionFrom($actor, Reaction::Party);
         $this->dispatch($command);
 
         $this->assertTrue($isGiven);
-        $this->assertFalse($inboxes->hasReaction($actor, $chat->id, $message->id, Reaction::Party));
+        $this->assertFalse($inboxes->messageOf($chat->id, $message->id)->hasReactionFrom($actor, Reaction::Party));
     }
 }

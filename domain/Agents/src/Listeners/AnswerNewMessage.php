@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Listeners;
 
-use Domain\Agents\AgentsStore;
 use Domain\Agents\Jobs\AnswerMessage;
 use Domain\Agents\Models\Agent;
 use Domain\Inboxes\Events\MessageCreated;
@@ -18,7 +17,6 @@ final readonly class AnswerNewMessage
 {
     public function __construct(
         private InboxesStore $inboxes,
-        private AgentsStore $agents,
         private Dispatcher $jobs,
     ) {}
 
@@ -28,13 +26,13 @@ final readonly class AnswerNewMessage
     public function handle(MessageCreated $event): void
     {
         // An agent answers users, never another agent, so two agents in one inbox do not answer each other forever.
-        if ($this->agents->forActorIds([$event->writerId])->isNotEmpty()) {
+        if (Agent::query()->ofActorIds([$event->writerId])->exists()) {
             return;
         }
 
         $readers = array_diff($this->inboxes->memberIdsOf($event->inboxId), [$event->writerId]);
 
-        foreach ($this->agents->forActorIds(array_values($readers)) as $agent) {
+        foreach (Agent::query()->ofActorIds(array_values($readers))->get() as $agent) {
             $this->queueAnswer($agent, $event);
         }
     }

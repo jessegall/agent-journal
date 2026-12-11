@@ -129,7 +129,7 @@ values. `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `
   content is one more prop with its own resolver, read only on that tab's page.
 - Each record a page addresses has its own named form request on the `RecordRequest` base: `ProjectRequest` names its
   route value once (`PARAMETER`), gives the one id read (`recordId()`) and the record itself (`record()`, typed as its model), read through
-  the domain's store and answered as not found when it does not exist. A page and its resolvers take the request with
+  the model's own query (never the domain's store, owner 72247) and answered as not found when it does not exist. A page and its resolvers take the request with
   `#[Hidden, FromContainer(ProjectRequest::class)]` and never read the route themselves. A request reads optional input
   only through `ParsesOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
 
@@ -140,7 +140,7 @@ final class ProjectRequest extends RecordRequest
 
     public function record(): Project
     {
-        return $this->store(ProjectsStore::class)->findOrFail($this->recordId());
+        return Project::query()->findOrFail($this->recordId());
     }
 }
 ```

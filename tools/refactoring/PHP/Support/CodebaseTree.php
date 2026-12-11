@@ -107,17 +107,18 @@ final class CodebaseTree
     }
 
     /**
-     * The tree of the project's PHP code under its root, or of the given folders of it only.
+     * The tree of the project's PHP code under its root, or of the given folders and files of it only.
      *
-     * @param  list<string>  $only  folders relative to the root
+     * @param  list<string>  $only  folders and files relative to the root
      * @return self
      */
     public static function ofProject(string $root, array $only = []): self
     {
         $chosen = $only === [] ? self::CODE_FOLDERS : $only;
-        $folders = array_map(static fn (string $folder) => "{$root}/{$folder}", $chosen);
-        $existing = array_values(array_filter($folders, is_dir(...)));
-        $files = DomainFileReader::in($existing);
+        $paths = array_map(static fn (string $path) => "{$root}/{$path}", $chosen);
+        $folders = array_values(array_filter($paths, is_dir(...)));
+        $namedFiles = array_values(array_filter($paths, is_file(...)));
+        $files = [...DomainFileReader::in($folders), ...$namedFiles];
         $current = array_filter($files, self::isCurrentCode(...));
         $kept = $only === [] ? array_filter($current, self::isNoFixture(...)) : $current;
 

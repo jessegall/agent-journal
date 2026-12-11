@@ -6,7 +6,6 @@ namespace Domain\Skills\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\SkillsStore;
 
 /**
  * The request of a page about one skill.
@@ -18,7 +17,7 @@ final class SkillRequest extends RecordRequest
      */
     public function record(): Skill
     {
-        return $this->makeStore(SkillsStore::class)->findOrFail($this->recordId());
+        return Skill::query()->findOrFail($this->recordId());
     }
 
     /**

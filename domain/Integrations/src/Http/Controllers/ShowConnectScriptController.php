@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use Domain\Integrations\IntegrationsStore;
+use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\Response;
 use Illuminate\View\Factory;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,14 +16,14 @@ final readonly class ShowConnectScriptController
 {
     private const string VIEW = 'resources/views/github-handover-script.blade.php';
 
-    public function __construct(private IntegrationsStore $integrations, private Factory $views) {}
+    public function __construct(private Factory $views) {}
 
     /**
      * Answers the script that posts the GitHub CLI's token to the connect route.
      */
     public function __invoke(string $code): Response
     {
-        $this->integrations->findWaitingOnCode($code)->getOrThrow(new NotFoundHttpException());
+        IntegrationAccount::findWaitingOnCode($code)->getOrThrow(new NotFoundHttpException());
 
         $data = [
             'connectAddress' => route('integrations.connect'),

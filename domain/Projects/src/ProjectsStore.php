@@ -6,7 +6,7 @@ namespace Domain\Projects;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -24,7 +24,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Projects domain.
  */
-final readonly class ProjectsStore
+final readonly class ProjectsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -46,16 +46,6 @@ final readonly class ProjectsStore
     public function findOrFail(string $id): Project
     {
         return Project::query()->findOrFail($id);
-    }
-
-    /**
-     * Every project, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Project>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Project::query()->newestNumberFirst()->readyToList());
     }
 
     /**
@@ -90,16 +80,6 @@ final readonly class ProjectsStore
         $digest = ProjectLink::digestOf($key);
 
         return Project::query()->linkedByKeyDigest($digest)->option();
-    }
-
-    /**
-     * The project's link to a folder, when it has one.
-     *
-     * @return Option<ProjectLink>
-     */
-    public function linkOf(Project $project): Option
-    {
-        return $project->currentLink();
     }
 
     // ----------[ Writes ]----------

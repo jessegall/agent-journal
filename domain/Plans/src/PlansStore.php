@@ -6,29 +6,24 @@ namespace Domain\Plans;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
-use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
-use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
-use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PhaseResource;
-use Domain\Plans\Resources\PhaseTaskResource;
 use Domain\Plans\Resources\PlanResource;
-use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
  * The reads and writes of the Plans domain.
  */
-final readonly class PlansStore
+final readonly class PlansStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -50,26 +45,6 @@ final readonly class PlansStore
     public function findOrFail(string $id): Plan
     {
         return Plan::query()->findOrFail($id);
-    }
-
-    /**
-     * Every plan, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Plan>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Plan::query()->newestNumberFirst()->withTaskProgress());
-    }
-
-    /**
-     * Every plan that holds the task.
-     *
-     * @return Collection<int, Plan>
-     */
-    public function plansWithTask(string $taskId): Collection
-    {
-        return Plan::query()->holdingTask($taskId)->get();
     }
 
     // ----------[ Writes ]----------
@@ -109,26 +84,6 @@ final readonly class PlansStore
         return $this->commands->dispatch(new CreatePhaseCommand(
             $planId,
             $data,
-        ));
-    }
-
-    /**
-     * Deletes the phase.
-     */
-    public function deletePhase(Actor $actor, string $planId, string $phaseId): void
-    {
-        $this->commands->dispatch(new DeletePhaseCommand($planId, $phaseId));
-    }
-
-    /**
-     * Adds the task to the phase.
-     */
-    public function addPhaseTask(Actor $actor, string $planId, string $phaseId, string $taskId): PhaseTaskResource
-    {
-        return $this->commands->dispatch(new AddPhaseTaskCommand(
-            $planId,
-            $phaseId,
-            $taskId,
         ));
     }
 

@@ -84,7 +84,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $projects->createLink($actor, $created->id);
         $project = Project::query()->findOrFail($created->id);
 
-        return $projects->linkOf($project)->get()->oneTimeCode()->get();
+        return $project->currentLink()->get()->oneTimeCode()->get();
     }
 
     /**

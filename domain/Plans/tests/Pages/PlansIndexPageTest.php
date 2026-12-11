@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlansIndexPage;
@@ -40,8 +41,8 @@ final class PlansIndexPageTest extends EngineTestCase
         $phase = $this->phaseOf($plan);
         $plans = $this->domain(PlansStore::class);
         $done = $this->task();
-        $plans->addPhaseTask($this->actor(), $plan->id, $phase->id, $done->id);
-        $plans->addPhaseTask($this->actor(), $plan->id, $phase->id, $this->task()->id);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
         $finished = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
         $this->domain(TasksStore::class)->update($this->actor(), $done->id, $finished);
 

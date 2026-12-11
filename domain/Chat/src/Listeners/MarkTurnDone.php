@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use Domain\Chat\ChatStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Agents\AgentsStore;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Models\ChatMark;
 use Domain\Inboxes\Events\MessageCreated;
 
 /**
@@ -14,21 +17,21 @@ use Domain\Inboxes\Events\MessageCreated;
  */
 final readonly class MarkTurnDone
 {
-    public function __construct(private ChatStore $chats) {}
+    public function __construct(private AgentsStore $agents, private CommandBus $commands) {}
 
     /**
      * Creates the done mark after an agent's message, unless its turn was stopped; a message of anyone else gets none.
      */
     public function handle(MessageCreated $created): void
     {
-        $isAgentReply = $this->chats->isAgent($created->writerId);
-        $isStopped = $this->chats->isTurnStoppedIn($created->inboxId);
+        $isAgentReply = $this->agents->isAgent($created->writerId);
+        $isStopped = ChatMark::isTurnStoppedIn($created->inboxId);
 
         $endsTurn = $isAgentReply && ! $isStopped;
 
         if ($endsTurn) {
             $mark = new CreateChatMarkData(ChatMarkType::Done);
-            $this->chats->createMark($created->writerId, $created->inboxId, $mark);
+            $this->commands->dispatch(new CreateChatMarkCommand($created->writerId, $created->inboxId, $mark));
         }
     }
 }

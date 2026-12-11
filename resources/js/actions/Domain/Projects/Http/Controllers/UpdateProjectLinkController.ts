@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 const UpdateProjectLinkController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UpdateProjectLinkController.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 UpdateProjectLinkController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ UpdateProjectLinkController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 UpdateProjectLinkController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ UpdateProjectLinkController.post = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 const UpdateProjectLinkControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const UpdateProjectLinkControllerForm = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:34
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
 */
 UpdateProjectLinkControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

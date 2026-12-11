@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 
 /**
  * A secret store that keeps its secrets in memory, for a test that holds no real token.
  */
-final class FakeSecretStore implements SecretStore
+final class FakeSecretStorage implements SecretStorage
 {
     /**
      * @var array<string, array{secret: string, owner: string}>

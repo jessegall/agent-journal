@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatStore;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -21,7 +21,7 @@ final class DeleteChatMarkTest extends EngineTestCase
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
-        $mark = $this->domain(ChatStore::class)->createMark($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working));
+        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
         $this->recordEvents();
 
         $this->dispatch(new DeleteChatMarkCommand($mark->id));

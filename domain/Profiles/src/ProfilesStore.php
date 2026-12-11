@@ -6,7 +6,7 @@ namespace Domain\Profiles;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -20,13 +20,8 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Profiles domain.
  */
-final readonly class ProfilesStore
+final readonly class ProfilesStore implements ResourceStore
 {
-    /**
-     * The name of the profile the journal ships as the default, chosen first on the New chat page.
-     */
-    public const string DEFAULT_PROFILE = 'Coordinator';
-
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
@@ -50,13 +45,13 @@ final readonly class ProfilesStore
     }
 
     /**
-     * Every profile, newest number first, for a list page to page.
+     * The profile the journal ships as the default, if it is there.
      *
-     * @return ListQuery<Profile>
+     * @return Option<Profile>
      */
-    public function listQuery(): ListQuery
+    public function shippedDefault(): Option
     {
-        return new ListQuery(Profile::query()->coordinatorFirst()->newestNumberFirst());
+        return Profile::query()->named(Profile::DEFAULT_NAME)->option();
     }
 
     /**
@@ -67,14 +62,6 @@ final readonly class ProfilesStore
     public function all(): Collection
     {
         return Profile::query()->coordinatorFirst()->newestNumberFirst()->get();
-    }
-
-    /**
-     * Whether any profile exists.
-     */
-    public function hasAny(): bool
-    {
-        return Profile::query()->exists();
     }
 
     // ----------[ Writes ]----------

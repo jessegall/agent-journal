@@ -7,6 +7,7 @@ namespace Domain\Plans\Tests\Mcp;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
@@ -25,7 +26,7 @@ final class RemovePlanTaskToolTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
-        $this->domain(PlansStore::class)->addPhaseTask($this->actor(), $plan->id, $phase->id, $task->id);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         JournalServer::tool(RemovePlanTaskTool::class, ['plan' => $plan->id, 'task' => $task->id])->assertHasNoErrors();
 

@@ -12,7 +12,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesStore;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsStore;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -61,8 +60,7 @@ final class ChatNewPage extends PageObject
     {
         $profileModels = $this->profiles->all();
         $profiles = $profileModels->all();
-        $shippedDefault = Option::fromValue($profileModels->firstWhere('name', ProfilesStore::DEFAULT_PROFILE));
-        $defaultProfile = $shippedDefault->map(static fn (Profile $profile): string => $profile->id);
+        $defaultProfile = $this->profiles->shippedDefault()->map(static fn (Profile $profile): string => $profile->id);
         $projects = $this->projects->all()->map(self::projectOption(...))->all();
         $accounts = Account::query()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');

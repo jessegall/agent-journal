@@ -6,7 +6,7 @@ namespace Domain\Skills;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -15,13 +15,12 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
-use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
  * The reads and writes of the Skills domain.
  */
-final readonly class SkillsStore
+final readonly class SkillsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -43,26 +42,6 @@ final readonly class SkillsStore
     public function findOrFail(string $id): Skill
     {
         return Skill::query()->findOrFail($id);
-    }
-
-    /**
-     * Every skill, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Skill>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Skill::query()->newestNumberFirst());
-    }
-
-    /**
-     * The skills every agent must read, oldest number first.
-     *
-     * @return Collection<int, Skill>
-     */
-    public function requiredSkills(): Collection
-    {
-        return Skill::query()->required()->oldestNumberFirst()->get();
     }
 
     // ----------[ Writes ]----------

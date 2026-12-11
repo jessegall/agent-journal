@@ -8,7 +8,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatStore;
+use Domain\Chat\Commands\CreateChatAnswer\CreateChatAnswerHandler;
 use Domain\Chat\Http\Controllers\AnswerChatQuestionController;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\InboxesStore;
@@ -33,7 +33,7 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
 
         $answered = $questions->findOrFail($question->id);
         $this->assertSame([QuestionStatus::Answered, 'Postgres'], [$answered->status, $answered->answer->get()]);
-        $answerText = ChatStore::answerTextOf($question->number, 'Postgres');
+        $answerText = CreateChatAnswerHandler::answerTextOf($question->number, 'Postgres');
         $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'body' => $answerText]);
     }
 }

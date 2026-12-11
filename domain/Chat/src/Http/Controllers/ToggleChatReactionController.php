@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\CurrentActor;
-use Domain\Chat\ChatStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Chat\Commands\UpdateChatReaction\UpdateChatReactionCommand;
 use Domain\Chat\Http\Requests\ToggleChatReactionRequest;
+use Domain\Inboxes\Data\MessageReactionData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 final readonly class ToggleChatReactionController
 {
     public function __construct(
-        private ChatStore $chats,
+        private CommandBus $commands,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -23,8 +25,11 @@ final readonly class ToggleChatReactionController
      */
     public function __invoke(ToggleChatReactionRequest $request): RedirectResponse
     {
-        $actor = $this->current->actor();
-        $this->chats->toggleReaction($actor, $request->inboxId(), $request->messageId(), $request->reaction());
+        $actorId = $this->current->actor()->getKey();
+        $data = new MessageReactionData($request->reaction());
+        $this->commands->dispatch(
+            new UpdateChatReactionCommand($actorId, $request->inboxId(), $request->messageId(), $data),
+        );
 
         return $this->redirect->back();
     }

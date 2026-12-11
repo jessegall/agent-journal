@@ -15,11 +15,8 @@ use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksStore;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every task, newest number first: the list every task page shows.
@@ -28,9 +25,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class TasksPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(TasksStore::class)]
-    public TasksStore $tasks;
-
     /**
      * The tasks page under the Tasks domain's pages.
      */
@@ -49,7 +43,7 @@ abstract class TasksPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->tasks->listQuery();
+        return new ListQuery(Task::query()->newestNumberFirst());
     }
 
     /**

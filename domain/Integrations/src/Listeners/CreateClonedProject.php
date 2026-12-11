@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Listeners;
 
 use App\Engine\Actors\KeyedActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Integrations\Commands\CreateClonedProject\CreateClonedProjectCommand;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportUpdated;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Projects\Data\CreateProjectData;
 
 /**
@@ -16,7 +17,7 @@ use Domain\Projects\Data\CreateProjectData;
  */
 final readonly class CreateClonedProject
 {
-    public function __construct(private IntegrationsStore $integrations) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Creates the project of an import that was cloned and has none yet.
@@ -31,7 +32,7 @@ final readonly class CreateClonedProject
         $name = basename($event->repository);
         $project = new CreateProjectData($name, $event->folder);
 
-        $this->integrations->createClonedProject($actor, $event->importId, $project);
+        $this->commands->dispatch(new CreateClonedProjectCommand($actor->getKey(), $event->importId, $project));
     }
 
     /**

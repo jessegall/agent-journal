@@ -56,6 +56,11 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
 {
     use MatchesWords;
 
+    /**
+     * The name of the profile the journal ships as the default, chosen first on the New chat page.
+     */
+    public const string DEFAULT_NAME = 'Coordinator';
+
     protected const string WORDS_COLUMN = 'name';
 
     private const int NAME_MAX_LENGTH = 120;
@@ -210,5 +215,16 @@ final class Profile extends RootModel implements ListedRecord, ReadableRecord
     protected function coordinatorFirst(Builder $query): void
     {
         $query->orderByDesc('is_coordinator');
+    }
+
+    /**
+     * Keeps the profile of the name.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function named(Builder $query, string $name): void
+    {
+        $query->where('name', $name);
     }
 }

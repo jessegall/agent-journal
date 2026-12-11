@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Illuminate\Container\Attributes\Config;
@@ -18,7 +18,7 @@ use SensitiveParameter;
  * The app's side of the credentials container: each operation is one post on the container's Unix socket, and the
  * container's key never leaves it.
  */
-final readonly class CredentialServiceClient implements SecretStore
+final readonly class CredentialServiceClient implements SecretStorage
 {
     /**
      * The answer header that carries the reason the container refused an operation.

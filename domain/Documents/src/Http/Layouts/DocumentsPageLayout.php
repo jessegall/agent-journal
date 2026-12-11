@@ -8,10 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Documents\DocumentsStore;
 use Domain\Documents\Models\Document;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every document, newest number first: the list every document page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class DocumentsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(DocumentsStore::class)]
-    public DocumentsStore $documents;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->documents->listQuery();
+        return new ListQuery(Document::query()->newestNumberFirst());
     }
 
     /**

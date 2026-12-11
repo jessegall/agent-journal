@@ -8,11 +8,12 @@ use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\CreationFieldType;
 use App\Http\Pages\Contracts\ReaderAddition;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
-use Domain\Comments\CommentsStore;
+use Domain\Comments\Models\Comment;
 
 /**
  * The comments on a record, oldest first, and the action that comments on it, added to the record's reader; a
@@ -28,8 +29,6 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     private const string SECTION = 'Comments';
 
     private const string COMMENT_TYPE = 'comment';
-
-    public function __construct(private CommentsStore $comments) {}
 
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {
@@ -47,7 +46,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
      */
     private function withComments(RecordReaderData $reader, string $record): RecordReaderData
     {
-        $lines = $this->comments->linesOn($record);
+        $lines = self::linesOn($record);
         $form = self::formFor($record);
         $withAction = $reader->withSecondaryFormAction(self::COMMENT_LABEL, $form);
 
@@ -56,6 +55,19 @@ final readonly class CommentsReaderAddition implements ReaderAddition
         }
 
         return $withAction->withSection(self::SECTION, $lines);
+    }
+
+    /**
+     * The reader line of each comment on the record, oldest first.
+     *
+     * @return list<ReaderLineData>
+     */
+    private static function linesOn(string $record): array
+    {
+        $comments = Comment::query()->onRecord($record)->oldestNumberFirst()->get();
+        $numbers = $comments->pluck('number', 'id')->all();
+
+        return $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers))->values()->all();
     }
 
     /**

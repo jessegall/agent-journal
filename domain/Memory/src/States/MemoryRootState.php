@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\States;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
@@ -16,7 +15,6 @@ use Domain\Actors\Models\Actor;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
-use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
 
 /**
@@ -57,7 +55,7 @@ final class MemoryRootState extends ActorState
      */
     public bool $isWeighingDue = false;
 
-    public function __construct(private readonly MemoryStore $memories, private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings) {}
 
     // ----------[ Hooks ]----------
 
@@ -79,7 +77,7 @@ final class MemoryRootState extends ActorState
 
         $limit = $this->settings->numberOf(self::SESSION_START_MEMORY_LIMIT);
 
-        foreach ($this->memories->heaviestMemoriesOf(new KeyedActor($this->actorId), $limit) as $memory) {
+        foreach (Memory::query()->ofActor($this->actorId)->active()->heaviestFirst()->limit($limit)->get() as $memory) {
             if ($this->isShown($isAfterCompaction, $memory)) {
                 yield new ContextLine($this->lineOf($memory));
             }
@@ -147,7 +145,7 @@ final class MemoryRootState extends ActorState
      */
     public function onMemoriesWeighed(MemoriesWeighed $event): iterable
     {
-        $isEveryMemory = count($event->memoryIds) >= $this->memories->activeCountOf($event->actorId);
+        $isEveryMemory = count($event->memoryIds) >= Memory::query()->ofActor($event->actorId)->active()->count();
 
         if ($this->isFullWeighing($event, $isEveryMemory)) {
             $this->isWeighingDue = false;
@@ -267,7 +265,7 @@ final class MemoryRootState extends ActorState
      */
     private function isNewMark(int $mark): bool
     {
-        return $mark > $this->highestPercentPassed && $this->memories->activeCountOf($this->actorId) > 0;
+        return $mark > $this->highestPercentPassed && Memory::query()->ofActor($this->actorId)->active()->count() > 0;
     }
 
     /**

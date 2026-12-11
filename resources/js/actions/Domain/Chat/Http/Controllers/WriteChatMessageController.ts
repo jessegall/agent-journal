@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:27
+* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
 * @route '/chats/{inbox}/messages'
 */
 const WriteChatMessageController = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ WriteChatMessageController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:27
+* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
 * @route '/chats/{inbox}/messages'
 */
 WriteChatMessageController.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ WriteChatMessageController.url = (args: { inbox: string | number } | [inbox: str
 
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:27
+* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
 * @route '/chats/{inbox}/messages'
 */
 WriteChatMessageController.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ WriteChatMessageController.post = (args: { inbox: string | number } | [inbox: st
 
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:27
+* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
 * @route '/chats/{inbox}/messages'
 */
 const WriteChatMessageControllerForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const WriteChatMessageControllerForm = (args: { inbox: string | number } | [inbo
 
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:27
+* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
 * @route '/chats/{inbox}/messages'
 */
 WriteChatMessageControllerForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

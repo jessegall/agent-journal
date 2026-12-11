@@ -63,18 +63,29 @@ abstract class ChildModel extends DomainModel
         throw ChildModelReadRefused::for(static::class);
     }
 
+    /**
+     * @param  $relations
+     * @return mixed
+     */
     #[Override]
     public static function with($relations)
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    /**
+     * @param  $connection
+     * @return mixed
+     */
     #[Override]
     public static function on($connection = null)
     {
         throw ChildModelReadRefused::for(static::class);
     }
 
+    /**
+     * @return mixed
+     */
     #[Override]
     public static function onWriteConnection()
     {

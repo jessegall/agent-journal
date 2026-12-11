@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\FakeSecretStore;
+use App\Engine\Testing\FakeSecretStorage;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationProvider;
@@ -32,10 +32,10 @@ trait SeedsIntegrations
     /**
      * Keeps secrets in memory for the rest of the test.
      */
-    protected function fakeSecrets(): FakeSecretStore
+    protected function fakeSecrets(): FakeSecretStorage
     {
-        $secrets = new FakeSecretStore();
-        $this->app->instance(SecretStore::class, $secrets);
+        $secrets = new FakeSecretStorage();
+        $this->app->instance(SecretStorage::class, $secrets);
 
         return $secrets;
     }

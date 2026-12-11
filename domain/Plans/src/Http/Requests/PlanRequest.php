@@ -6,7 +6,6 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\PlansStore;
 
 /**
  * The request of a page about one plan.
@@ -18,7 +17,7 @@ final class PlanRequest extends RecordRequest
      */
     public function record(): Plan
     {
-        return $this->makeStore(PlansStore::class)->findOrFail($this->recordId());
+        return Plan::query()->findOrFail($this->recordId());
     }
 
     /**

@@ -9,9 +9,6 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\PlansStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every plan, newest number first: the list every plan page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class PlansPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(PlansStore::class)]
-    public PlansStore $plans;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class PlansPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->plans->listQuery();
+        return new ListQuery(Plan::query()->newestNumberFirst()->withTaskProgress());
     }
 
     /**

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use Domain\Chat\ChatStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\DriverRunStore;
+use Domain\Chat\ChatSubject;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Questions\Events\QuestionCreated;
@@ -15,7 +18,11 @@ use Domain\Questions\QuestionsStore;
  */
 final readonly class MarkAskedQuestion
 {
-    public function __construct(private ChatStore $chats, private QuestionsStore $questions) {}
+    public function __construct(
+        private DriverRunStore $runs,
+        private QuestionsStore $questions,
+        private CommandBus $commands,
+    ) {}
 
     /**
      * Creates the question's mark in the asking actor's chat; an actor working in no chat gets none.
@@ -24,9 +31,11 @@ final readonly class MarkAskedQuestion
     {
         $askerId = $this->questions->findOrFail($created->questionId)->actor_id;
 
-        foreach ($this->chats->lastChatOf($askerId) as $inboxId) {
+        $chat = $this->runs->lastSubjectOf($askerId, ChatSubject::PREFIX)->flatMap(ChatSubject::chatIdOf(...));
+
+        foreach ($chat as $inboxId) {
             $mark = new CreateChatMarkData(ChatMarkType::Question, $created->questionId);
-            $this->chats->createMark($askerId, $inboxId, $mark);
+            $this->commands->dispatch(new CreateChatMarkCommand($askerId, $inboxId, $mark));
         }
     }
 }

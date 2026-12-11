@@ -6,7 +6,6 @@ namespace Domain\Reminders\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\RemindersStore;
 
 /**
  * The request of a page about one reminder.
@@ -18,7 +17,7 @@ final class ReminderRequest extends RecordRequest
      */
     public function record(): Reminder
     {
-        return $this->makeStore(RemindersStore::class)->findOrFail($this->recordId());
+        return Reminder::query()->findOrFail($this->recordId());
     }
 
     /**

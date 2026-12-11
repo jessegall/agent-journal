@@ -276,6 +276,16 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
     // ----------[ Internals ]----------
 
     /**
+     * The account waiting on the one-time code, if one is.
+     *
+     * @return Option<self>
+     */
+    public static function findWaitingOnCode(string $code): Option
+    {
+        return self::query()->waitingOnDigest(self::digestOf($code))->option();
+    }
+
+    /**
      * The SHA-256 digest a code is kept as.
      */
     public static function digestOf(string $code): string

@@ -6,7 +6,6 @@ namespace Domain\Projects\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsStore;
 
 /**
  * The request of a page about one project.
@@ -18,7 +17,7 @@ final class ProjectRequest extends RecordRequest
      */
     public function record(): Project
     {
-        return $this->makeStore(ProjectsStore::class)->findOrFail($this->recordId());
+        return Project::query()->findOrFail($this->recordId());
     }
 
     /**

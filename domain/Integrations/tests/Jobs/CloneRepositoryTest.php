@@ -10,10 +10,10 @@ use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\FakeSecretStore;
+use App\Engine\Testing\FakeSecretStorage;
 use Closure;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -32,7 +32,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
     private const string TOKEN = 'ghp_a-fake-token-for-the-test';
 
-    private FakeSecretStore $secrets;
+    private FakeSecretStorage $secrets;
 
     /**
      * @var list<ContainerStart>
@@ -135,7 +135,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         Queue::fake();
         $data = new CreateRepositoryImportData(self::READABLE_REPOSITORY);
-        $import = $this->domain(IntegrationsStore::class)->createImport($actor, $account->id, $data);
+        $import = $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, $data));
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode));
 
         return $import;

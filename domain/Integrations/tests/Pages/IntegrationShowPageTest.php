@@ -6,11 +6,11 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\IntegrationForms;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
@@ -42,7 +42,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = new CreateRepositoryImportData(self::READABLE_REPOSITORY);
-        $this->domain(IntegrationsStore::class)->createImport($actor, $account->id, $data);
+        $this->dispatch(new CreateRepositoryImportCommand($actor->getKey(), $account->id, $data));
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', IntegrationAccountStatus::Connected->label())

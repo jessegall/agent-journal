@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
+use App\Drivers\HookPayload;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
@@ -24,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use PhpOption\Option;
 
 /**
  * One start of an actor's program, named by the token its hooks call with: the engine's own root.
@@ -192,9 +196,64 @@ final class DriverRun extends RootModel
         return $this->hookCalls()->toolFinishesNewestFirst()->limit($limit)->get()->map->asResource()->values()->all();
     }
 
+    /**
+     * The tools the run asked to use, the newest first, at most the limit, each with the hook call made when it
+     * finished.
+     *
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCalls(int $limit): array
+    {
+        return $this->toolCallsOfRequests($this->toolRequests($limit), $limit);
+    }
+
+    /**
+     * The tools of the type the run used, such as the subagents it started, the newest first, each with how it
+     * finished.
+     *
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCallsOfType(ToolType $type, int $limit): array
+    {
+        $requests = array_filter(
+            $this->toolRequests($limit),
+            static fn (DriverRunHookCallResource $request): bool => $request->toolType === $type,
+        );
+
+        return $this->toolCallsOfRequests(array_values($requests), $limit);
+    }
+
     public function asResource(): DriverRunResource
     {
         return DriverRunResource::from($this);
+    }
+
+    /**
+     * Each tool request with the hook call made when its tool finished, matched by the tool call's id.
+     *
+     * @param  list<DriverRunHookCallResource>  $requests
+     * @return list<DriverRunToolCall>
+     */
+    private function toolCallsOfRequests(array $requests, int $limit): array
+    {
+        $finishesById = [];
+
+        foreach ($this->toolFinishes($limit) as $finish) {
+            $finishId = HookPayload::fromArray($finish->payload)->toolCallId();
+
+            if ($finishId !== '') {
+                $finishesById[$finishId] = $finish;
+            }
+        }
+
+        $calls = [];
+
+        foreach ($requests as $request) {
+            $callId = HookPayload::fromArray($request->payload)->toolCallId();
+            $calls[] = new DriverRunToolCall($request, Option::fromArraysValue($finishesById, $callId));
+        }
+
+        return $calls;
     }
 
     // ----------[ Relations ]----------

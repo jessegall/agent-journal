@@ -9,17 +9,17 @@ use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\WeighMemoriesData;
-use Domain\Memory\MemoryStore;
+use Domain\Memory\Models\Memory;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use PhpOption\Option;
 
 #[Description('Gives several of your memories a new weight each, from 0 to 9. A memory at 0 fades at the next compaction.')]
 final class WeighMemoriesTool extends CommandTool
 {
     protected string $name = 'memory_weigh';
-
-    public function __construct(private readonly MemoryStore $memories) {}
 
     /**
      * The arguments the tool takes.
@@ -32,7 +32,10 @@ final class WeighMemoriesTool extends CommandTool
         ]);
 
         return [
-            'memories' => $schema->array()->items($weighed)->description('The memories to weigh, each with its new weight.')->required(),
+            'memories' => $schema->array()
+                ->items($weighed)
+                ->description('The memories to weigh, each with its new weight.')
+                ->required(),
         ];
     }
 
@@ -41,10 +44,17 @@ final class WeighMemoriesTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
+        $memories = $request->array('memories');
+        $numbers = array_values(array_map(static fn (array $weighed): int => (int) $weighed['number'], $memories));
+        $idsByNumber = Memory::query()->withNumbers($numbers)->pluck('id', 'number')->all();
         $weights = [];
 
-        foreach ($request->array('memories') as $weighed) {
-            $weights[$this->memories->idOfNumber((int) $weighed['number'])] = (int) $weighed['weight'];
+        foreach ($memories as $weighed) {
+            $number = (int) $weighed['number'];
+            $memoryId = Option::fromArraysValue($idsByNumber, $number)->getOrThrow(
+                new ModelNotFoundException()->setModel(Memory::class, [$number]),
+            );
+            $weights[$memoryId] = (int) $weighed['weight'];
         }
 
         $data = WeighMemoriesData::validateAndCreate(['weights' => $weights]);

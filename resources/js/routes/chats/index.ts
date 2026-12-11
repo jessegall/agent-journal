@@ -166,7 +166,7 @@ newMethod.form = newMethodForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -181,7 +181,7 @@ store.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -190,7 +190,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -200,7 +200,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -210,7 +210,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/CreateChatController.php:27
+* @see domain/Chat/src/Http/Controllers/CreateChatController.php:28
 * @route '/chats'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -321,7 +321,7 @@ show.form = showForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
 * @route '/chats/{inbox}/read'
 */
 export const read = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -336,7 +336,7 @@ read.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
 * @route '/chats/{inbox}/read'
 */
 read.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -363,7 +363,7 @@ read.url = (args: { inbox: string | number } | [inbox: string | number ] | strin
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
 * @route '/chats/{inbox}/read'
 */
 read.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -373,7 +373,7 @@ read.post = (args: { inbox: string | number } | [inbox: string | number ] | stri
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
 * @route '/chats/{inbox}/read'
 */
 const readForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -383,7 +383,7 @@ const readForm = (args: { inbox: string | number } | [inbox: string | number ] |
 
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReadChatController.php:27
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
 * @route '/chats/{inbox}/read'
 */
 readForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -395,7 +395,7 @@ read.form = readForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:27
+* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 export const close = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -410,7 +410,7 @@ close.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:27
+* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 close.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -437,7 +437,7 @@ close.url = (args: { inbox: string | number } | [inbox: string | number ] | stri
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:27
+* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 close.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -447,7 +447,7 @@ close.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:27
+* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 const closeForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -457,7 +457,7 @@ const closeForm = (args: { inbox: string | number } | [inbox: string | number ] 
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:27
+* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 closeForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

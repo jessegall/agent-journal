@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Listeners;
 
 use App\Engine\Actors\KeyedActor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Events\UserCreated;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\ProfilesStore;
+use Domain\Profiles\Models\Profile;
 
 /**
  * Creates the profiles the journal ships, Default, Reviewer and Researcher, when the first user of an installation is
@@ -25,21 +27,21 @@ final readonly class CreateShippedProfiles
         before you report to the user.
         BRIEF;
 
-    public function __construct(private ProfilesStore $profiles) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Creates the shipped profiles for an installation without any.
      */
     public function handle(UserCreated $event): void
     {
-        if ($this->profiles->hasAny()) {
+        if (Profile::query()->exists()) {
             return;
         }
 
         $user = new KeyedActor($event->userId);
 
         foreach (self::shipped() as $profile) {
-            $this->profiles->create($user, $profile);
+            $this->commands->dispatch(new CreateProfileCommand($user->getKey(), $profile));
         }
     }
 
@@ -51,7 +53,7 @@ final readonly class CreateShippedProfiles
     private static function shipped(): array
     {
         return [
-            new CreateProfileData(ProfilesStore::DEFAULT_PROFILE, 'claude', 'opus', self::COORDINATOR_BRIEF, isCoordinator: true),
+            new CreateProfileData(Profile::DEFAULT_NAME, 'claude', 'opus', self::COORDINATOR_BRIEF, isCoordinator: true),
             new CreateProfileData('Reviewer', 'claude', 'opus', 'Review the change you are given and report what is wrong, with the file and the line.'),
             new CreateProfileData('Researcher', 'claude', 'sonnet', 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.'),
         ];

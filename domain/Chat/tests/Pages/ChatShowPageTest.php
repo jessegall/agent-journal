@@ -21,7 +21,7 @@ use App\Http\Enums\Icon;
 use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
-use Domain\Chat\ChatStore;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -29,6 +29,7 @@ use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Support\ToolUseLabel;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Inboxes\InboxesStore;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
@@ -43,7 +44,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Fix it'));
         $this->travel(1)->seconds();
-        $this->domain(ChatStore::class)->createMark($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working));
+        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
         $this->travel(1)->seconds();
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Done'));
 
@@ -66,7 +67,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $idle = $this->get("/chats/{$chat->id}");
-        $this->domain(ChatStore::class)->createMark($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working));
+        $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
         $stopUrl = ChatStopData::ofRun($runId)->url;
 
         $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
@@ -138,7 +139,7 @@ final class ChatShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesStore::class);
         $kept = $inboxes->create($viewer, new CreateInboxData('Kept'), [$viewer]);
         $closed = $inboxes->create($viewer, new CreateInboxData('Closed'), [$viewer]);
-        $this->domain(ChatStore::class)->closeTab($viewer, $closed->id);
+        $this->domain(InboxesStore::class)->updateMember($viewer, $closed->id, new UpdateInboxMemberData(isHidden: true));
 
         $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('layout.tabs', 1)
@@ -150,10 +151,9 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
-        $chats = $this->domain(ChatStore::class);
 
         foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
-            $chats->createMark($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool));
+            $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool)));
         }
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page

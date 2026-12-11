@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use Domain\Projects\ProjectsStore;
+use Domain\Projects\Models\Project;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Response;
@@ -24,14 +24,14 @@ final readonly class ShowProjectLinkScriptController
 
     private const string DEFAULT_SERVER_NAME = 'journal';
 
-    public function __construct(private ProjectsStore $projects, private Factory $views, private Filesystem $files) {}
+    public function __construct(private Factory $views, private Filesystem $files) {}
 
     /**
      * Answers the script that reports its folder to the link route and keeps what the journal answers.
      */
     public function __invoke(string $code): Response
     {
-        $this->projects->findWaitingOnLinkCode($code)->getOrThrow(new NotFoundHttpException());
+        Project::findWaitingOnLinkCode($code)->getOrThrow(new NotFoundHttpException());
 
         $data = [
             'linkAddress' => route('projects.link-folder'),

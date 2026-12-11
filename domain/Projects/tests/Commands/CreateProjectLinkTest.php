@@ -60,7 +60,7 @@ final class CreateProjectLinkTest extends EngineTestCase
      */
     private function codeOf(Project $project): Option
     {
-        return $this->domain(ProjectsStore::class)->linkOf($project)->flatMap(self::waitingCodeOf(...));
+        return $project->currentLink()->flatMap(self::waitingCodeOf(...));
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksStore;
 
 /**
  * The request of a page about one task.
@@ -18,7 +17,7 @@ final class TaskRequest extends RecordRequest
      */
     public function record(): Task
     {
-        return $this->makeStore(TasksStore::class)->findOrFail($this->recordId());
+        return Task::query()->findOrFail($this->recordId());
     }
 
     /**

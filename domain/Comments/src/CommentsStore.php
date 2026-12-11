@@ -6,8 +6,7 @@ namespace Domain\Comments;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
-use App\Http\Data\ReaderLineData;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
@@ -21,7 +20,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Comments domain.
  */
-final readonly class CommentsStore
+final readonly class CommentsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -43,29 +42,6 @@ final readonly class CommentsStore
     public function findOrFail(string $id): Comment
     {
         return Comment::query()->findOrFail($id);
-    }
-
-    /**
-     * Every comment, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Comment>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Comment::query()->newestNumberFirst());
-    }
-
-    /**
-     * The comments on a record as reader lines, oldest first.
-     *
-     * @return list<ReaderLineData>
-     */
-    public function linesOn(string $record): array
-    {
-        $comments = Comment::query()->onRecord($record)->oldestNumberFirst()->get();
-        $numbers = $comments->pluck('number', 'id')->all();
-
-        return $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers))->values()->all();
     }
 
     // ----------[ Writes ]----------

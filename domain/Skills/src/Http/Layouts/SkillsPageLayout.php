@@ -9,9 +9,6 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\SkillsStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every skill, newest number first: the list every skill page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class SkillsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(SkillsStore::class)]
-    public SkillsStore $skills;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class SkillsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->skills->listQuery();
+        return new ListQuery(Skill::query()->newestNumberFirst());
     }
 
     /**

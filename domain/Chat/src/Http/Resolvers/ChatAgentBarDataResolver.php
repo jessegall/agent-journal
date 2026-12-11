@@ -4,10 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\ChatStore;
+use Domain\Agents\AgentsStore;
+use Domain\Agents\Models\Agent;
+use Domain\Chat\ChatSubject;
 use Domain\Chat\Data\ChatAgentBarData;
+use Domain\Chat\Data\ChatAgentData;
+use Domain\Chat\Data\ChatAgentSettingData;
+use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Models\ChatMark;
+use PhpOption\Option;
 
 /**
  * The bar under the chat's composer: what its agent is doing and the agent its menu opens.
@@ -16,13 +28,112 @@ use Domain\Chat\Http\Requests\ChatRequest;
  */
 final readonly class ChatAgentBarDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private ChatStore $chats) {}
+    private const string IDLE = 'Idle';
+
+    private const string MENU_LABEL = 'Agent menu';
+
+    private const string OPEN_AGENT_LABEL = 'Open the agent';
+
+    private const string ACTIVITY_LABEL = 'Recent activity';
+
+    private const string TERMINAL_LABEL = 'Terminal';
+
+    private const string MODEL_LABEL = 'Model';
+
+    private const string EFFORT_LABEL = 'Effort';
+
+    public function __construct(
+        private ChatRequest $request,
+        private AgentsStore $agents,
+        private DriverRunStore $runs,
+        private DriverRegistry $drivers,
+    ) {}
 
     /**
      * The chat's agent bar.
      */
     public function resolve(): ChatAgentBarData
     {
-        return $this->chats->agentBarOf($this->request->recordId());
+        $inbox = $this->request->record();
+        $agent = $this->agents->forActorIds($inbox->memberActorIds())->first();
+        $chatAgent = Option::fromValue($agent)->map($this->chatAgentOf(...));
+        $isWorking = ChatMark::isAgentWorkingIn($inbox->id);
+        $doing = $this->currentActivityOf($inbox->id, $isWorking);
+        $stop = $this->stopButtonOf($inbox->id, $isWorking);
+
+        return new ChatAgentBarData(
+            $doing,
+            $isWorking,
+            $chatAgent,
+            self::MENU_LABEL,
+            self::OPEN_AGENT_LABEL,
+            self::ACTIVITY_LABEL,
+            self::TERMINAL_LABEL,
+            $stop,
+        );
+    }
+
+    /**
+     * What the chat's agent is doing: the newest tool it asked for while it works, or that it is idle.
+     */
+    private function currentActivityOf(string $inboxId, bool $isWorking): string
+    {
+        $request = $this->runs->newestToolRequestOf(ChatSubject::PREFIX, $inboxId)->filter(
+            static fn (): bool => $isWorking,
+        );
+
+        return $request->map(self::toolLabelOf(...))->getOrElse(self::IDLE);
+    }
+
+    /**
+     * The words of a tool request: its detail, such as the command it runs, or the tool's name.
+     */
+    private static function toolLabelOf(DriverRunHookCallResource $request): string
+    {
+        return $request->detail->getOrElse($request->toolName->get());
+    }
+
+    /**
+     * The way to stop the chat's agent: its open run while it works; none while it is idle.
+     *
+     * @return Option<ChatStopData>
+     */
+    private function stopButtonOf(string $inboxId, bool $isWorking): Option
+    {
+        $run = $this->runs->openRunOf(ChatSubject::PREFIX, $inboxId)->filter(static fn (): bool => $isWorking);
+
+        return $run->map(static fn (DriverRun $open): ChatStopData => ChatStopData::ofRun($open->id));
+    }
+
+    /**
+     * The agent as the chat's menu shows it.
+     */
+    private function chatAgentOf(Agent $agent): ChatAgentData
+    {
+        $mark = $this->drivers->markOf($agent->driver);
+        $href = route('agents.show', $agent->id);
+        $provider = AccountProvider::ofAgentDriver($agent->driver);
+        $settings = $provider->map(
+            static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
+        )->getOrElse([]);
+
+        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model}", $href, $settings);
+    }
+
+    /**
+     * The settings of the agent its menu offers: the provider's models and efforts, the agent's own marked.
+     *
+     * @return list<ChatAgentSettingData>
+     */
+    private static function settingsOf(Agent $agent, AccountProvider $provider): array
+    {
+        $currentEffort = $agent->effort->getOrElse('');
+        $models = $provider->models();
+        $efforts = $provider->efforts();
+
+        return [
+            ChatAgentSettingData::ofValues(self::MODEL_LABEL, $agent->id, 'model', $models, $agent->model),
+            ChatAgentSettingData::ofValues(self::EFFORT_LABEL, $agent->id, 'effort', $efforts, $currentEffort),
+        ];
     }
 }

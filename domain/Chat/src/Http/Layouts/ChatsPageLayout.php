@@ -13,7 +13,6 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Chat\ChatStore;
 use Domain\Chat\Data\ChatListItemData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
@@ -29,9 +28,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ChatsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(ChatStore::class)]
-    public ChatStore $chats;
-
     #[Hidden, FromContainer(InboxesStore::class)]
     public InboxesStore $inboxes;
 
@@ -56,7 +52,9 @@ abstract class ChatsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->inboxes->listQuery($this->current->actor());
+        $inboxes = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
+
+        return new ListQuery($inboxes);
     }
 
     /**

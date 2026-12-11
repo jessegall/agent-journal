@@ -8,7 +8,6 @@ use App\Engine\Actors\ActorNames;
 use App\Http\Data\ScrolledLinesData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Inboxes\Http\Requests\InboxRequest;
-use Domain\Inboxes\InboxesStore;
 
 /**
  * One page of the messages of the inbox the page shows.
@@ -19,7 +18,6 @@ final readonly class InboxMessagesDataResolver implements PageResolver
 {
     public function __construct(
         private InboxRequest $request,
-        private InboxesStore $inboxes,
         private ActorNames $names,
     ) {}
 
@@ -28,7 +26,8 @@ final readonly class InboxMessagesDataResolver implements PageResolver
      */
     public function resolve(): ScrolledLinesData
     {
-        $memberIds = $this->inboxes->memberIdsOf($this->request->recordId());
+        $inbox = $this->request->record();
+        $memberIds = $inbox->memberActorIds();
         $authorNames = $this->names->namesOf($memberIds);
 
         return $this->request->record()->toScrolledMessages($authorNames);

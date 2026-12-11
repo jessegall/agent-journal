@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Jobs;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use PhpOption\None;
 
 /**
  * Clones the repository of a waiting import with its account's token, then marks the import cloned or failed.
@@ -30,11 +31,11 @@ final class CloneRepository implements BusMessage, ShouldQueue
     /**
      * Clones the import's repository; an import that is gone or no longer waiting is left alone.
      */
-    public function handle(IntegrationsStore $integrations, SecretStore $secrets, RepositoryCloner $cloner): void
+    public function handle(SecretStorage $secrets, RepositoryCloner $cloner, CommandBus $commands): void
     {
-        foreach ($integrations->findImport($this->importId) as $import) {
+        foreach (RepositoryImport::findById($this->importId) as $import) {
             if ($import->isWaiting()) {
-                $this->clone($import, $integrations, $secrets, $cloner);
+                $this->clone($import, $secrets, $cloner, $commands);
             }
         }
     }
@@ -46,9 +47,9 @@ final class CloneRepository implements BusMessage, ShouldQueue
      */
     private function clone(
         RepositoryImport $import,
-        IntegrationsStore $integrations,
-        SecretStore $secrets,
+        SecretStorage $secrets,
         RepositoryCloner $cloner,
+        CommandBus $commands,
     ): void {
         $account = $import->account;
 
@@ -60,9 +61,8 @@ final class CloneRepository implements BusMessage, ShouldQueue
         }
 
         $status = $isCloned ? RepositoryImportStatus::Cloned : RepositoryImportStatus::Failed;
-        $actor = new KeyedActor($import->actor_id);
         $changes = new UpdateRepositoryImportData($status);
 
-        $integrations->updateImport($actor, $import->id, $changes);
+        $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $changes, None::create()));
     }
 }

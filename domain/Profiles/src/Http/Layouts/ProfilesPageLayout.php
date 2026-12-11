@@ -9,9 +9,6 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every profile, newest number first: the list every profile page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(ProfilesStore::class)]
-    public ProfilesStore $profiles;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->profiles->listQuery();
+        return new ListQuery(Profile::query()->coordinatorFirst()->newestNumberFirst());
     }
 
     /**

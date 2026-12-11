@@ -7,7 +7,6 @@ namespace Domain\Scripts\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\ScriptsStore;
 
 /**
  * The request that changes a script: its name, its source, or both.
@@ -50,7 +49,7 @@ final class UpdateScriptRequest extends RecordRequest
      */
     public function record(): Script
     {
-        return $this->makeStore(ScriptsStore::class)->findOrFail($this->recordId());
+        return Script::query()->findOrFail($this->recordId());
     }
 
     /**

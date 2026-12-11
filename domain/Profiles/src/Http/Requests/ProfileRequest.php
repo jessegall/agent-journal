@@ -6,7 +6,6 @@ namespace Domain\Profiles\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesStore;
 
 /**
  * The request of a page about one profile.
@@ -18,7 +17,7 @@ final class ProfileRequest extends RecordRequest
      */
     public function record(): Profile
     {
-        return $this->makeStore(ProfilesStore::class)->findOrFail($this->recordId());
+        return Profile::query()->findOrFail($this->recordId());
     }
 
     /**

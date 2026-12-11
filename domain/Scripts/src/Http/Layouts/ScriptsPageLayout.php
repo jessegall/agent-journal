@@ -9,9 +9,6 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\ScriptsStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every script, newest first: the list every script page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ScriptsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(ScriptsStore::class)]
-    public ScriptsStore $scripts;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->scripts->listQuery();
+        return new ListQuery(Script::query()->newestFirst());
     }
 
     /**

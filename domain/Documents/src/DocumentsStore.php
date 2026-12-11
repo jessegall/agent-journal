@@ -6,7 +6,7 @@ namespace Domain\Documents;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 /**
  * The reads and writes of the Documents domain.
  */
-final readonly class DocumentsStore
+final readonly class DocumentsStore implements ResourceStore
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -41,16 +41,6 @@ final readonly class DocumentsStore
     public function findOrFail(string $id): Document
     {
         return Document::query()->findOrFail($id);
-    }
-
-    /**
-     * Every document, newest number first, for a list page to page.
-     *
-     * @return ListQuery<Document>
-     */
-    public function listQuery(): ListQuery
-    {
-        return new ListQuery(Document::query()->newestNumberFirst());
     }
 
     // ----------[ Writes ]----------

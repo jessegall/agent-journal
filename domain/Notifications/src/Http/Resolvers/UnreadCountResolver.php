@@ -6,7 +6,7 @@ namespace Domain\Notifications\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Notifications\NotificationsStore;
+use Domain\Notifications\Models\Notification;
 
 /**
  * How many notifications for the signed-in actor are still unread.
@@ -15,13 +15,13 @@ use Domain\Notifications\NotificationsStore;
  */
 final readonly class UnreadCountResolver implements PageResolver
 {
-    public function __construct(private CurrentActor $current, private NotificationsStore $notifications) {}
+    public function __construct(private CurrentActor $current) {}
 
     /**
      * The actor's unread notifications.
      */
     public function resolve(): int
     {
-        return $this->notifications->unreadCountFor($this->current->actor());
+        return Notification::query()->unreadFor($this->current->actor()->getKey())->count();
     }
 }

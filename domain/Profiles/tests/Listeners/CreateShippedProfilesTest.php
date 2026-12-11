@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
 use Domain\Profiles\Listeners\CreateShippedProfiles;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesStore;
 
 #[Tests(CreateShippedProfiles::class)]
@@ -20,6 +21,6 @@ final class CreateShippedProfilesTest extends EngineTestCase
 
         $names = $this->domain(ProfilesStore::class)->all()->pluck('name')->all();
 
-        $this->assertSame([ProfilesStore::DEFAULT_PROFILE, 'Researcher', 'Reviewer'], $names);
+        $this->assertSame([Profile::DEFAULT_NAME, 'Researcher', 'Reviewer'], $names);
     }
 }

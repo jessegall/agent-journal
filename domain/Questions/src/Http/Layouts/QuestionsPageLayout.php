@@ -9,9 +9,6 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsStore;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every question, newest number first: the list every question page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class QuestionsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(QuestionsStore::class)]
-    public QuestionsStore $questions;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->questions->listQuery();
+        return new ListQuery(Question::query()->newestNumberFirst());
     }
 
     /**

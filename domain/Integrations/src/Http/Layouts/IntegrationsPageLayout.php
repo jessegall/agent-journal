@@ -8,10 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Integrations\IntegrationsStore;
 use Domain\Integrations\Models\IntegrationAccount;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every integration account, newest number first: the list every integrations page shows.
@@ -20,9 +17,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(IntegrationsStore::class)]
-    public IntegrationsStore $integrations;
-
     /**
      * The page's Inertia component.
      */
@@ -41,7 +35,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->integrations->listQuery();
+        return new ListQuery(IntegrationAccount::query()->newestNumberFirst());
     }
 
     /**

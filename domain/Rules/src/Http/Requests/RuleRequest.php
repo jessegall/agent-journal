@@ -6,7 +6,6 @@ namespace Domain\Rules\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\RulesStore;
 
 /**
  * The request of a page about one rule.
@@ -18,7 +17,7 @@ final class RuleRequest extends RecordRequest
      */
     public function record(): Rule
     {
-        return $this->makeStore(RulesStore::class)->findOrFail($this->recordId());
+        return Rule::query()->findOrFail($this->recordId());
     }
 
     /**

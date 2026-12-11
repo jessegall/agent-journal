@@ -13,11 +13,8 @@ use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Notifications\Http\Filters\NotificationListFilter;
 use Domain\Notifications\Models\Notification;
-use Domain\Notifications\NotificationsStore;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every notification, newest number first: the list every notification page shows.
@@ -30,9 +27,6 @@ abstract class NotificationsPageLayout extends ListPageLayout
      * The dialog of the Mark all read action.
      */
     private const string READ_ALL = 'notifications.read-all';
-
-    #[Hidden, FromContainer(NotificationsStore::class)]
-    public NotificationsStore $notifications;
 
     /**
      * The page's Inertia component.
@@ -52,7 +46,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
 
     final protected function query(): ListQuery
     {
-        return $this->notifications->listQuery();
+        return new ListQuery(Notification::query()->newestNumberFirst());
     }
 
     /**
