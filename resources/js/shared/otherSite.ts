@@ -1,0 +1,11 @@
+/**
+ * Whether an address leads off the journal: a full address on another origin. The journal's own pages, whether the
+ * server sends them as paths or as full addresses, and route objects stay inside the app.
+ */
+export function isOtherSite(href: string | object | undefined): boolean {
+    if (typeof href !== "string") return false;
+
+    const address = new URL(href, window.location.origin);
+
+    return address.origin !== window.location.origin;
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
+import { isOtherSite as isOtherSiteAddress } from "@shared/otherSite";
 import { computed } from "vue";
 import Spinner from "@components/feedback/Spinner.vue";
 
@@ -85,9 +86,7 @@ const isInactive = computed(() => props.disabled || props.pending);
 
 // A route object or an address of this journal is a page of the app, visited by Inertia; another site's address
 // opens in a new tab.
-const isOtherSite = computed(
-    () => typeof props.href === "string" && !(props.href.startsWith("/") && !props.href.startsWith("//")),
-);
+const isOtherSite = computed(() => isOtherSiteAddress(props.href));
 const tag = computed(() => {
     if (props.href === undefined) return "button";
 

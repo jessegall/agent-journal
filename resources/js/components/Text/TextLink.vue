@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
+import { isOtherSite } from "@shared/otherSite";
 import { computed } from "vue";
 
 /**
@@ -11,9 +12,9 @@ const props = withDefaults(defineProps<{ variant?: "inline" | "quiet"; href?: st
     variant: "inline",
     href: undefined,
 });
-// A route object or an address of this journal is a page of the app; anything else is another site or a place here.
+// A route object or an address of this journal is a page of the app; another site or a place on this page is not.
 const isJournalPage = computed(
-    () => typeof props.href === "object" || (props.href?.startsWith("/") === true && !props.href.startsWith("//")),
+    () => !isOtherSite(props.href) && !(typeof props.href === "string" && props.href.startsWith("#")),
 );
 // A button when it acts, an Inertia link to a page of the journal, or a plain anchor otherwise.
 const tag = computed(() => {

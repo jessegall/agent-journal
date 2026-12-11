@@ -10,9 +10,19 @@ it("gives a solid danger action its background and legible text", () => {
 });
 
 it("opens another site's address in a new tab as a plain link", () => {
-    const button = mount(Button, { props: { href: "https://auth.openai.com/codex/device" }, slots: { default: "Open" } });
+    const button = mount(Button, {
+        props: { href: "https://auth.openai.com/codex/device" },
+        slots: { default: "Open" },
+    });
 
     expect(button.element.tagName).toBe("A");
     expect(button.attributes("target")).toBe("_blank");
     expect(button.attributes("rel")).toBe("noopener noreferrer");
+});
+
+it("keeps a full address of the journal itself in the app, not a new tab", () => {
+    const href = `${window.location.origin}/chats/new`;
+    const button = mount(Button, { props: { href }, slots: { default: "New chat" } });
+
+    expect(button.attributes("target")).toBeUndefined();
 });
