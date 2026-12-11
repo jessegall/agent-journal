@@ -23,6 +23,7 @@ final readonly class ListenHookHandler extends StateStackHandler
     public function handle(ListenHookCommand $command, Actor $actor): Generator
     {
         yield from $this->pushMissingRootStates($actor);
+
         $moment = HookMoment::tryFrom($command->call->event);
 
         if ($moment === null) {

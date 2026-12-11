@@ -47,12 +47,15 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
     {
         if ($local->isEmpty()) {
             $data = new CreateLocalAccountData($command->provider);
+
             yield new CreateLocalAccountCommand($command->actorId, $command->localAccountId, $data);
         }
 
         $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
+
         $participant = yield new CreateActorCommand();
         yield new CreateAgentCommand($participant->id, $accountId, $command->data, None::create());
+
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
 
         yield new CreateDriverRunCommand($participant->id, $subject, $command->tokenHash, $command->data->driver);

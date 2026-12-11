@@ -4,6 +4,7 @@
   that implements a project contract inherits the contract's line, and one that implements a vendor's method needs only
   its doc comment, tags included. Test methods and constructors are left out. `MethodDescriptionValidator` lists each
   method that lacks one.
+- A statement that yields has a blank line above and below it; one-line yields that follow each other may stand together (`YieldSpacingValidator`, `php tools/refactor yield-blank-lines --apply`).
 - A returned array is written one item per line. The project's `ArrayLinesFixer` does it:
   `vendor/bin/php-cs-fixer fix --config=tools/code-style/php-cs-fixer.php --path-mode=intersection <paths>`.
 - A doc comment that carries tags (`@param`, `@template`, `@phpstan-assert`) also states its `@return`

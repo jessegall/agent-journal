@@ -8,95 +8,112 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt;
-use PhpParser\Node\Stmt\Expression;
 use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
- * Writes a blank line above and below each statement that yields; yields that follow each other stand together.
+ * Where a blank line is missing around a statement that yields: one stands above and below each, but one-line yields
+ * that follow each other may stand together.
  */
 final class YieldSpacing
 {
-    public static function spaced(string $code): string
+    /**
+     * The line numbers after which a blank line is missing, in order.
+     *
+     * @param  list<Node>  $statements
+     * @return list<int>
+     */
+    public static function linesNeedingBlankAfter(array $statements): array
     {
-        if (! str_contains($code, 'yield ')) {
-            return $code;
+        $lines = [];
+
+        foreach (NodeIndex::find($statements, self::holdsStatements(...)) as $holder) {
+            array_push($lines, ...self::missingIn(array_values($holder->stmts)));
         }
 
-        $statements = ParsedTreeCache::raw(self::class, $code);
-        $yielding = array_filter(NodeIndex::findInstanceOf($statements, Expression::class), self::yields(...));
-        $lines = explode("\n", $code);
-        $isYieldLine = [];
+        $unique = array_values(array_unique($lines));
+        sort($unique);
 
-        foreach ($yielding as $statement) {
-            foreach (range($statement->getStartLine(), $statement->getEndLine()) as $line) {
-                $isYieldLine[$line] = true;
-            }
-        }
-
-        return implode("\n", self::withBlankLinesAround($lines, $isYieldLine));
+        return $unique;
     }
 
     /**
-     * @param  list<string>  $lines
-     * @param  array<int, true>  $isYieldLine  by line number, counted from one
-     * @return list<string>
+     * The lines after which one list of statements lacks a blank line around a yield.
+     *
+     * @param  list<Stmt>  $statements
+     * @return list<int>
      */
-    private static function withBlankLinesAround(array $lines, array $isYieldLine): array
+    private static function missingIn(array $statements): array
     {
-        $written = [];
+        $lines = [];
 
-        foreach ($lines as $index => $line) {
-            $number = $index + 1;
-
-            if (trim($line) === '' && isset($isYieldLine[$number - 1], $isYieldLine[$number + 1])) {
+        foreach ($statements as $index => $statement) {
+            if (! self::yields($statement)) {
                 continue;
             }
 
-            $isYield = isset($isYieldLine[$number]);
-            $follows = isset($isYieldLine[$number - 1]) || self::followsYieldAcrossBlank($lines, $isYieldLine, $index);
+            $previous = $statements[$index - 1] ?? null;
+            $next = $statements[$index + 1] ?? null;
 
-            if ($isYield !== $follows && self::needsBlankBetween($written, $line)) {
-                $written[] = '';
+            if ($previous !== null && ! self::mayStandTogether($previous, $statement) && ! self::isBlankBetween($previous, $statement)) {
+                $lines[] = $previous->getEndLine();
             }
 
-            $written[] = $line;
+            if ($next !== null && ! self::mayStandTogether($statement, $next) && ! self::isBlankBetween($statement, $next)) {
+                $lines[] = $statement->getEndLine();
+            }
         }
 
-        return $written;
+        return $lines;
     }
 
     /**
-     * Whether a blank line belongs between what is written and the next line: none after an opening brace, before a
-     * closing one, or where one stands already.
-     *
-     * @param  list<string>  $written
-     * @return bool
+     * Whether the two statements are one-line yields, which may stand together.
      */
-    private static function needsBlankBetween(array $written, string $next): bool
+    private static function mayStandTogether(Stmt $first, Stmt $second): bool
     {
-        $last = trim($written[count($written) - 1] ?? '');
-
-        return $last !== '' && ! str_ends_with($last, '{') && trim($next) !== '' && ! str_starts_with(trim($next), '}');
+        return self::yields($first) && self::yields($second) && self::isOneLine($first) && self::isOneLine($second);
     }
 
     /**
-     * Whether the line stands right after a blank line that parted two yields, which is left out.
-     *
-     * @param  list<string>  $lines
-     * @param  array<int, true>  $isYieldLine
-     * @return bool
+     * Whether a blank line stands between the two statements, the second's comments counted as part of it.
      */
-    private static function followsYieldAcrossBlank(array $lines, array $isYieldLine, int $index): bool
+    private static function isBlankBetween(Stmt $first, Stmt $second): bool
     {
-        return $index > 0 && trim($lines[$index - 1]) === '' && isset($isYieldLine[$index - 1], $isYieldLine[$index + 1]);
+        $comments = $second->getComments();
+        $secondStart = $comments === [] ? $second->getStartLine() : $comments[0]->getStartLine();
+
+        return $secondStart - $first->getEndLine() >= 2;
     }
 
+    /**
+     * Whether the statement fits on one line.
+     */
+    private static function isOneLine(Stmt $statement): bool
+    {
+        return $statement->getStartLine() === $statement->getEndLine();
+    }
+
+    /**
+     * Whether the node holds a list of statements, such as a method's body.
+     */
+    private static function holdsStatements(Node $node): bool
+    {
+        return property_exists($node, 'stmts') && is_array($node->stmts) && $node->stmts !== [];
+    }
+
+    /**
+     * Whether the statement yields: an expression or a return whose value holds a yield, never a block that holds one.
+     */
     private static function yields(Stmt $statement): bool
     {
-        return NodeIndex::findFirst([$statement], self::isYield(...)) !== null;
+        $isSimple = $statement instanceof Stmt\Expression || $statement instanceof Stmt\Return_;
+
+        return $isSimple && NodeIndex::findFirst([$statement], self::isYield(...)) !== null;
     }
 
+    /**
+     * Whether the node is a yield or a yield from.
+     */
     private static function isYield(Node $node): bool
     {
         return $node instanceof Yield_ || $node instanceof YieldFrom;
