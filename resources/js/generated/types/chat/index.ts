@@ -14,6 +14,7 @@ readonly agent: ChatAgentData | null,
 readonly menuLabel: string,
 readonly openAgentLabel: string,
 readonly activityLabel: string,
+readonly stop: ChatStopData | null,
 };
 export type ChatAgentData = {
 readonly name: string,
@@ -81,7 +82,7 @@ readonly actorId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity';
+export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped';
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
@@ -101,6 +102,14 @@ agentBar?: ChatAgentBarData,
 activity: ChatActivityData[],
 subagents: ChatActivityData[],
 layout?: ChatLayoutData,
+};
+export type ChatStopData = {
+readonly url: string,
+readonly label: string,
+readonly title: string,
+readonly text: string,
+readonly confirmLabel: string,
+readonly cancelLabel: string,
 };
 export type ChatTabData = {
 readonly key: string,

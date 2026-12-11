@@ -36,4 +36,14 @@ final readonly class StateAnswer
 
         return new self(HookDecision::Deny, $deniedWith);
     }
+
+    /**
+     * An answer that ends the program's turn, with the reason.
+     */
+    public static function stop(string $reason): self
+    {
+        $stoppedWith = Some::create($reason);
+
+        return new self(HookDecision::Stop, $stoppedWith);
+    }
 }

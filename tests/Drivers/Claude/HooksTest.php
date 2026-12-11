@@ -29,6 +29,17 @@ final class HooksTest extends EngineTestCase
         $this->assertSame(['stdout' => '', 'stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
     }
 
+    public function test_a_stop_ends_the_turn_with_its_reason(): void
+    {
+        $hooks = new Hooks();
+        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash']);
+
+        $reply = $hooks->replyOf($call, new HookAnswer(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE)));
+
+        $stop = json_encode(['continue' => false, 'stopReason' => self::SAMPLE_NO_SHELL_HERE]);
+        $this->assertSame(['stdout' => $stop, 'stderr' => '', 'exitCode' => 0], $reply);
+    }
+
     public function test_context_lines_go_to_standard_output(): void
     {
         $hooks = new Hooks();

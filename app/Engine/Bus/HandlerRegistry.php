@@ -20,6 +20,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunHandler;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunHandler;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionHandler;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallHandler;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunHandler;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingHandler;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessHandler;
@@ -56,6 +57,7 @@ final class HandlerRegistry
         ResetSettingHandler::class,
         CreateDriverRunHandler::class,
         EndDriverRunHandler::class,
+        StopDriverRunHandler::class,
         RecordHookCallHandler::class,
         CreateProcessHandler::class,
         FinishProcessHandler::class,

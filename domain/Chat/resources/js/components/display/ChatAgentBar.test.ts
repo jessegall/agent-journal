@@ -2,9 +2,11 @@
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 
+const post = vi.fn();
+
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    router: { post: () => undefined },
+    router: { post },
 }));
 
 const { default: ChatAgentBar } = await import("./ChatAgentBar.vue");
@@ -27,6 +29,14 @@ const bar = {
     menuLabel: "Agent menu",
     openAgentLabel: "Open the agent",
     activityLabel: "Recent activity",
+    stop: {
+        url: "/actions/StopDriverRunCommand/r1",
+        label: "Stop",
+        title: "Stop the agent?",
+        text: "The agent stops at its next step.",
+        confirmLabel: "Stop",
+        cancelLabel: "Keep working",
+    },
 };
 
 it("shows what the agent is doing and opens its menu with its page and recent activity", async () => {
@@ -41,5 +51,21 @@ it("shows what the agent is doing and opens its menu with its page and recent ac
 
     (document.querySelector("[data-agent-activity]") as HTMLButtonElement).click();
     expect(view.emitted("activity")).toHaveLength(1);
+    view.unmount();
+});
+
+it("stops the working agent once the question is confirmed", async () => {
+    const view = mount(ChatAgentBar, { props: { bar }, attachTo: document.body });
+
+    await view.get("[data-chat-stop]").trigger("click");
+    expect(post).not.toHaveBeenCalled();
+
+    (document.querySelector("[data-chat-stop-confirm]") as HTMLButtonElement).click();
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/StopDriverRunCommand/r1",
+        {},
+        { preserveScroll: true, preserveState: true },
+    );
     view.unmount();
 });

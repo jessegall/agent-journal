@@ -95,11 +95,16 @@ final class WalkResult
     }
 
     /**
-     * A deny of any receiver of the frame wins over an allow.
+     * A stop of any receiver of the frame wins over a deny, and a deny over an allow; the first refusal keeps its reason.
      */
     private function decideFrame(StateAnswer $answer): void
     {
-        if ($this->frameDecision === HookDecision::Deny) {
+        $isOutranked = $answer->decision->rank() < $this->frameDecision->rank();
+        $isRefusedAlready = $answer->decision === $this->frameDecision && $this->frameDecision->isRefusal();
+
+        $keepsFrameDecision = $isOutranked || $isRefusedAlready;
+
+        if ($keepsFrameDecision) {
             return;
         }
 

@@ -88,6 +88,16 @@ abstract readonly class JsonHooks implements ProviderHooks
      */
     public function replyOf(HookCall $call, HookAnswer $answer): array
     {
+        if ($answer->decision === HookDecision::Stop) {
+            $stop = ['continue' => false, 'stopReason' => $answer->reason->get()];
+
+            return [
+                'stdout' => json_encode($stop, JSON_THROW_ON_ERROR),
+                'stderr' => '',
+                'exitCode' => 0,
+            ];
+        }
+
         if ($answer->decision === HookDecision::Deny) {
             return [
                 'stdout' => '',

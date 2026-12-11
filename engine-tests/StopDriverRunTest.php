@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EngineTests;
+
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\Sessions\Exceptions\DriverRunRefused;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+
+#[EngineTest(StopDriverRunCommand::class)]
+final class StopDriverRunTest extends EngineTestCase
+{
+    public function test_an_open_run_is_asked_to_stop(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token')));
+        $this->recordEvents();
+
+        $this->dispatch(new StopDriverRunCommand($actorId, $run->id));
+
+        $this->assertRaised(DriverRunStopRequested::class);
+    }
+
+    public function test_a_run_that_ended_is_refused(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token')));
+        $this->dispatch(new EndDriverRunCommand($actorId, $run->id));
+
+        $this->expectExceptionObject(DriverRunRefused::ended($run->id));
+
+        $this->dispatch(new StopDriverRunCommand($actorId, $run->id));
+    }
+}

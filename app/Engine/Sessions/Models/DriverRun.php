@@ -9,7 +9,9 @@ use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -84,6 +86,25 @@ final class DriverRun extends RootModel
         $this->is_ended = true;
         $this->save();
         $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
+    }
+
+    /**
+     * Asks the run's program to stop its turn; a run that has ended has no turn to stop.
+     */
+    public function requestStop(): void
+    {
+        $this->assertOpen();
+        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
+    }
+
+    /**
+     * Refuses a run that has ended.
+     */
+    private function assertOpen(): void
+    {
+        if ($this->is_ended) {
+            throw DriverRunRefused::ended($this->id);
+        }
     }
 
     // ----------[ Getters ]----------
@@ -197,6 +218,17 @@ final class DriverRun extends RootModel
     protected function ofActorWithSubjectPrefix(Builder $query, string $actorId, string $prefix): void
     {
         $query->where('actor_id', $actorId)->where('subject', 'like', "{$prefix}%");
+    }
+
+    /**
+     * Limits the runs to those that have not ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->where('is_ended', false);
     }
 
     /**

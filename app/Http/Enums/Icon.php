@@ -23,6 +23,7 @@ enum Icon: string
     case SignOut = 'sign-out';
     case Keyboard = 'keyboard';
     case Activity = 'activity';
+    case Stop = 'stop';
     case Accounts = 'accounts';
     case Connections = 'connections';
     case Sequence = 'sequence';

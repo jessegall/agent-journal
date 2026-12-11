@@ -23,14 +23,11 @@ final readonly class MarkHookCall
      */
     public function handle(HookCalled $call): void
     {
-        if (! str_starts_with($call->subject, ChatStore::INBOX_SUBJECT_PREFIX)) {
-            return;
-        }
-
-        foreach (self::markTypeOf($call->event) as $type) {
-            $inboxId = self::inboxIdOf($call->subject);
-            $mark = new CreateChatMarkData($inboxId, $type, $call->toolName);
-            $this->chats->createMark($call->actorId, $mark);
+        foreach (ChatStore::chatOfSubject($call->subject) as $inboxId) {
+            foreach (self::markTypeOf($call->event) as $type) {
+                $mark = new CreateChatMarkData($inboxId, $type, $call->toolName);
+                $this->chats->createMark($call->actorId, $mark);
+            }
         }
     }
 
@@ -48,15 +45,5 @@ final readonly class MarkHookCall
         };
 
         return Option::fromValue($type);
-    }
-
-    /**
-     * The inbox a run's subject names.
-     */
-    private static function inboxIdOf(string $subject): string
-    {
-        $prefixLength = strlen(ChatStore::INBOX_SUBJECT_PREFIX);
-
-        return substr($subject, $prefixLength);
     }
 }

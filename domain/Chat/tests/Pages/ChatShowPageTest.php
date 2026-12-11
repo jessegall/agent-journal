@@ -17,6 +17,7 @@ use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\ChatStore;
+use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Pages\ChatShowPage;
@@ -51,6 +52,20 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.2.text', 'Done')
             ->where('agentBar.isWorking', true)
             ->has('agentBar.doing'));
+    }
+
+    public function test_the_bar_offers_to_stop_the_agent_only_while_it_works(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $idle = $this->get("/chats/{$chat->id}");
+        $this->domain(ChatStore::class)->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
+        $stopUrl = ChatStopData::ofRun($runId)->url;
+
+        $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentBar.stop.url', $stopUrl));
     }
 
     public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void

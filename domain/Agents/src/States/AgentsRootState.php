@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents\States;
+
+use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\RootState;
+use App\Engine\States\Attributes\StateType;
+use App\Engine\States\StateAnswer;
+use Domain\Actors\Models\Actor;
+
+/**
+ * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
+ */
+#[RootState(Actor::class)]
+#[StateType('agents.root')]
+final class AgentsRootState extends ActorState
+{
+    private const string STOPPED = 'Your turn was stopped. Stop working now and wait for the next message.';
+
+    /**
+     * Whether someone asked the actor's turn to stop since the turn began.
+     */
+    public bool $isStopRequested = false;
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Starts each turn with no stop asked for.
+     *
+     * @return iterable<never>
+     */
+    public function onSessionStarted(HookCall $call): iterable
+    {
+        $this->isStopRequested = false;
+
+        return [];
+    }
+
+    /**
+     * Ends the turn as the program asks to use a tool, once a stop was asked for.
+     *
+     * @return iterable<StateAnswer>
+     */
+    public function onToolRequested(HookCall $call): iterable
+    {
+        return $this->stopAnswers();
+    }
+
+    /**
+     * Ends the turn as a tool finishes, once a stop was asked for.
+     *
+     * @return iterable<StateAnswer>
+     */
+    public function onToolFinished(HookCall $call): iterable
+    {
+        return $this->stopAnswers();
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Keeps that someone asked the actor's turn to stop.
+     *
+     * @return iterable<never>
+     */
+    public function onDriverRunStopRequested(DriverRunStopRequested $event): iterable
+    {
+        $isOwnRun = $event->actorId === $this->actorId;
+
+        if ($isOwnRun) {
+            $this->isStopRequested = true;
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The answer that ends the turn, once, when a stop was asked for; none otherwise.
+     *
+     * @return list<StateAnswer>
+     */
+    private function stopAnswers(): array
+    {
+        if (! $this->isStopRequested) {
+            return [];
+        }
+
+        $this->isStopRequested = false;
+
+        return [StateAnswer::stop(self::STOPPED)];
+    }
+}

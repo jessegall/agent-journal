@@ -28,6 +28,7 @@ use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dtos\NewChatChoices;
@@ -39,7 +40,9 @@ use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -108,9 +111,9 @@ final readonly class ChatStore
         $memberIds = $inbox->memberActorIds();
         $agents = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
         $agent = self::agentOf($inbox, $agents)->map($this->chatAgentOf(...));
-        $newestMarks = ChatMark::query()->newestOfInboxes([$inboxId])->get()->all();
-        $isWorking = Option::fromArraysValue($newestMarks, 0)->map(self::isWorkingMark(...))->getOrElse(false);
+        $isWorking = $this->isAgentWorkingIn($inboxId);
         $doing = $this->doingOf($inboxId, $isWorking);
+        $stop = $this->stopOf($inboxId, $isWorking);
 
         return new ChatAgentBarData(
             $doing,
@@ -119,6 +122,7 @@ final readonly class ChatStore
             self::MENU_LABEL,
             self::OPEN_AGENT_LABEL,
             self::ACTIVITY_LABEL,
+            $stop,
         );
     }
 
@@ -151,6 +155,32 @@ final readonly class ChatStore
     }
 
     /**
+     * Whether the chat's agent is at work, by the chat's newest mark.
+     */
+    public function isAgentWorkingIn(string $inboxId): bool
+    {
+        $newestMarks = ChatMark::query()->newestOfInboxes([$inboxId])->get()->all();
+
+        return Option::fromArraysValue($newestMarks, 0)->map(self::isWorkingMark(...))->getOrElse(false);
+    }
+
+    /**
+     * The chat a run's subject names; none for a run that works for something other than a chat.
+     *
+     * @return Option<string>
+     */
+    public static function chatOfSubject(string $subject): Option
+    {
+        if (! str_starts_with($subject, self::INBOX_SUBJECT_PREFIX)) {
+            return None::create();
+        }
+
+        $prefixLength = strlen(self::INBOX_SUBJECT_PREFIX);
+
+        return new Some(substr($subject, $prefixLength));
+    }
+
+    /**
      * The chat the actor's newest run in a chat works for; none for an actor that has never worked in one.
      *
      * @return Option<string>
@@ -162,7 +192,9 @@ final readonly class ChatStore
             ->newestFirst()
             ->first();
 
-        return Option::fromValue($run)->map(self::inboxIdOfRun(...));
+        $subject = Option::fromValue($run)->map(self::subjectOfRun(...));
+
+        return $subject->flatMap(self::chatOfSubject(...));
     }
 
     /**
@@ -574,12 +606,32 @@ final readonly class ChatStore
     }
 
     /**
-     * The inbox a chat run works for, read from its subject.
+     * The subject a run works for.
      */
-    private static function inboxIdOfRun(DriverRun $run): string
+    private static function subjectOfRun(DriverRun $run): string
     {
-        $subjectPrefixLength = strlen(self::INBOX_SUBJECT_PREFIX);
+        return $run->subject;
+    }
 
-        return substr($run->subject, $subjectPrefixLength);
+    /**
+     * The way to stop the chat's agent: its open run while it works; none while it is idle.
+     *
+     * @return Option<ChatStopData>
+     */
+    private function stopOf(string $inboxId, bool $isWorking): Option
+    {
+        $subject = self::INBOX_SUBJECT_PREFIX.$inboxId;
+        $run = DriverRun::query()->withSubject($subject)->open()->newestFirst()->first();
+        $workingRun = Option::fromValue($run)->filter(static fn (): bool => $isWorking);
+
+        return $workingRun->map(self::stopOfRun(...));
+    }
+
+    /**
+     * The way to stop the run.
+     */
+    private static function stopOfRun(DriverRun $run): ChatStopData
+    {
+        return ChatStopData::ofRun($run->id);
     }
 }

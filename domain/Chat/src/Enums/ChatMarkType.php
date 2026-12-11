@@ -16,6 +16,7 @@ enum ChatMarkType: string
     case Done = 'done';
     case Failed = 'failed';
     case Activity = 'activity';
+    case Stopped = 'stopped';
 
     /**
      * The icon a mark of this type shows in the chat.
@@ -28,6 +29,7 @@ enum ChatMarkType: string
             self::Done => Icon::Done,
             self::Failed => Icon::Restart,
             self::Activity => Icon::Activity,
+            self::Stopped => Icon::Stop,
         };
     }
 

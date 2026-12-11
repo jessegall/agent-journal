@@ -12,4 +12,26 @@ enum HookDecision: string
     case Allow = 'allow';
     case Deny = 'deny';
     case Neutral = 'neutral';
+    case Stop = 'stop';
+
+    /**
+     * How strongly the decision holds against another answer of the same frame: a stop over a deny over an allow.
+     */
+    public function rank(): int
+    {
+        return match ($this) {
+            self::Neutral => 0,
+            self::Allow => 1,
+            self::Deny => 2,
+            self::Stop => 3,
+        };
+    }
+
+    /**
+     * Whether the decision keeps the program from going on as it asked.
+     */
+    public function isRefusal(): bool
+    {
+        return $this === self::Deny || $this === self::Stop;
+    }
 }
