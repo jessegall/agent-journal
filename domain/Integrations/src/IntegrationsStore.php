@@ -22,6 +22,7 @@ use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Data\CreateProjectData;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -154,6 +155,7 @@ final readonly class IntegrationsStore
             $actor->getKey(),
             $importId,
             $data,
+            None::create(),
         ));
     }
 }

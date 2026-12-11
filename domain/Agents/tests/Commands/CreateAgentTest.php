@@ -12,6 +12,7 @@ use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Events\AgentCreated;
 use Domain\Agents\Exceptions\AgentRefused;
+use PhpOption\None;
 
 #[Tests(CreateAgentCommand::class)]
 final class CreateAgentTest extends EngineTestCase
@@ -22,8 +23,8 @@ final class CreateAgentTest extends EngineTestCase
         $first = $this->participant();
         $second = $this->participant();
 
-        $one = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $first->getKey(), new CreateAgentData('  Ada ')));
-        $two = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $second->getKey(), new CreateAgentData('Ada')));
+        $one = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $first->getKey(), new CreateAgentData('  Ada '), None::create(), None::create()));
+        $two = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $second->getKey(), new CreateAgentData('Ada'), None::create(), None::create()));
 
         $this->assertSame(['Ada', $first->getKey()], [$one->name, $one->actorId]);
         $this->assertSame($one->number + 1, $two->number);
@@ -35,7 +36,7 @@ final class CreateAgentTest extends EngineTestCase
     {
         $participant = $this->participant();
 
-        $agent = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $participant->getKey(), new CreateAgentData()));
+        $agent = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $participant->getKey(), new CreateAgentData(), None::create(), None::create()));
 
         $number = (string) $agent->number;
         $this->assertStringEndsWith($number, $agent->name);
@@ -45,7 +46,7 @@ final class CreateAgentTest extends EngineTestCase
     public function test_an_actor_is_one_agent_at_most(): void
     {
         $participant = $this->participant();
-        $command = new CreateAgentCommand($this->actor()->getKey(), $participant->getKey(), new CreateAgentData('Ada'));
+        $command = new CreateAgentCommand($this->actor()->getKey(), $participant->getKey(), new CreateAgentData('Ada'), None::create(), None::create());
         $this->dispatch($command);
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
@@ -55,7 +56,7 @@ final class CreateAgentTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $this->recordEvents();
-        $command = new CreateAgentCommand($this->actor()->getKey(), $this->participant()->getKey(), new CreateAgentData('   '));
+        $command = new CreateAgentCommand($this->actor()->getKey(), $this->participant()->getKey(), new CreateAgentData('   '), None::create(), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
         $this->assertDatabaseCount('agents', 0);

@@ -22,7 +22,7 @@ final class CreateChatMarkTest extends EngineTestCase
         $chat = $this->chat();
         $this->recordEvents();
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Using, ' Bash ')));
+        $mark = $this->dispatch(new CreateChatMarkCommand($this->actor()->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, ' Bash ')));
 
         $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject]);
         $this->assertRaised(ChatMarkCreated::class);

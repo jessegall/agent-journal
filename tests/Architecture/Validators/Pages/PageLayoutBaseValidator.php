@@ -122,7 +122,7 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
 
         $name = $relative."\t".$location[2];
 
-        return [['kind' => 'page', 'scope' => $scope, 'name' => $name, 'items' => $drawn]];
+        return [['kind' => 'page', 'scope' => $scope, 'name' => $name, 'items' => array_values($drawn)]];
     }
 
     /**

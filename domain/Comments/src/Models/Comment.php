@@ -81,8 +81,10 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
 
     /**
      * A new comment with the next comment number.
+     *
+     * @param  Option<string>  $answersCommentId
      */
-    public static function create(Actor $actor, CreateCommentData $data): self
+    public static function create(Actor $actor, CreateCommentData $data, Option $answersCommentId): self
     {
         $label = trim($data->text);
         self::assertValidText($label);
@@ -92,7 +94,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->text = $label;
         $comment->record = RecordReference::fromText($data->record)->toText();
-        $comment->answers_comment_id = Option::fromValue($data->answersCommentId);
+        $comment->answers_comment_id = $answersCommentId;
         $comment->save();
         $comment->raise(new CommentCreated($comment->id, $comment->number));
 

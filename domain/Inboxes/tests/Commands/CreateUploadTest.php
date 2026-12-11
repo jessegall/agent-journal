@@ -7,6 +7,7 @@ namespace Domain\Inboxes\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
@@ -16,6 +17,7 @@ use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PhpOption\None;
 
 #[Tests(CreateUploadCommand::class)]
 final class CreateUploadTest extends EngineTestCase
@@ -28,7 +30,8 @@ final class CreateUploadTest extends EngineTestCase
         $this->recordEvents();
 
         $upload = $this->dispatch(new CreateUploadCommand($writer->getKey(), $inbox->id, new CreateUploadData(UploadedFile::fake()->create('notes.txt', 2))));
-        $message = $this->domain(InboxesStore::class)->createMessage($writer, $inbox->id, new CreateMessageData('See the file', uploadIds: [$upload->id]));
+        $command = new CreateMessageCommand($writer->getKey(), $inbox->id, new CreateMessageData('See the file'), None::create(), [$upload->id]);
+        $message = $this->dispatch($command);
 
         $this->assertDatabaseHas('uploads', ['id' => $upload->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
         $this->assertRaised(UploadCreated::class);

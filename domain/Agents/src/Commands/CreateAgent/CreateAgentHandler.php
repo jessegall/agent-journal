@@ -16,8 +16,8 @@ final readonly class CreateAgentHandler extends CommandHandler
     /**
      * Creates the agent for the actor with the next number.
      */
-    public function handle(Actor $participant, CreateAgentData $data): Agent
+    public function handle(CreateAgentCommand $command, Actor $participant, CreateAgentData $data): Agent
     {
-        return Agent::create($participant, $data);
+        return Agent::create($participant, $data, $command->accountId, $command->projectId);
     }
 }

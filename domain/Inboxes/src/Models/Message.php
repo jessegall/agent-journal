@@ -78,9 +78,17 @@ final class Message extends ChildModel
 
     /**
      * A new message by a member of the inbox, given the uploads the Data names.
+     *
+     * @param  Option<string>  $answersMessageId
+     * @param  list<string>  $uploadIds
      */
-    public static function create(Inbox $inbox, Actor $actor, CreateMessageData $data): self
-    {
+    public static function create(
+        Inbox $inbox,
+        Actor $actor,
+        CreateMessageData $data,
+        Option $answersMessageId,
+        array $uploadIds,
+    ): self {
         $inbox->assertMember($actor);
 
         $message = new self();
@@ -88,10 +96,10 @@ final class Message extends ChildModel
         $message->actor_id = $actor->getKey();
         $message->number = $inbox->nextMessageNumber();
         $message->body = $data->body;
-        $message->answers_message_id = Option::fromValue($data->answersMessageId);
+        $message->answers_message_id = $answersMessageId;
         $message->save();
 
-        foreach ($inbox->uploads()->findMany($data->uploadIds) as $upload) {
+        foreach ($inbox->uploads()->findMany($uploadIds) as $upload) {
             $upload->attachTo($message);
         }
 

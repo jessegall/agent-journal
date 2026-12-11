@@ -15,6 +15,7 @@ use Domain\Agents\Data\UpdateAgentData;
 use Domain\Agents\Models\Agent;
 use Domain\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -86,6 +87,8 @@ final readonly class AgentsStore
             $actor->getKey(),
             $participant->getKey(),
             $data,
+            None::create(),
+            None::create(),
         ));
     }
 

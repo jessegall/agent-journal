@@ -15,6 +15,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -75,7 +76,7 @@ final readonly class CommentsStore
      */
     public function create(Actor $actor, CreateCommentData $data): CommentResource
     {
-        return $this->commands->dispatch(new CreateCommentCommand($actor->getKey(), $data));
+        return $this->commands->dispatch(new CreateCommentCommand($actor->getKey(), $data, None::create()));
     }
 
     /**

@@ -22,8 +22,8 @@ final readonly class MarkStoppedRun
     public function handle(DriverRunStopRequested $stop): void
     {
         foreach (ChatStore::chatIdOfSubject($stop->subject) as $inboxId) {
-            $mark = new CreateChatMarkData($inboxId, ChatMarkType::Stopped);
-            $this->chats->createMark($stop->actorId, $mark);
+            $mark = new CreateChatMarkData(ChatMarkType::Stopped);
+            $this->chats->createMark($stop->actorId, $inboxId, $mark);
         }
     }
 }

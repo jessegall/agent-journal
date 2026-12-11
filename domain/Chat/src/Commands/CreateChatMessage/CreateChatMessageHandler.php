@@ -42,9 +42,10 @@ final readonly class CreateChatMessageHandler extends CommandHandler
             $uploadIds[] = $upload->id;
         }
 
-        $answersMessageId = $command->answersMessageId->getOrElse(null);
-        $message = new CreateMessageData($command->data->body, $answersMessageId, $uploadIds);
+        $message = new CreateMessageData($command->data->body);
 
-        yield new CreateMessageCommand($command->actorId, $command->inboxId, $message);
+        $answersMessageId = $command->answersMessageId;
+
+        yield new CreateMessageCommand($command->actorId, $command->inboxId, $message, $answersMessageId, $uploadIds);
     }
 }

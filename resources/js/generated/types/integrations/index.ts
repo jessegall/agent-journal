@@ -57,5 +57,4 @@ readonly token: string,
 };
 export type UpdateRepositoryImportData = {
 readonly status: RepositoryImportStatus,
-readonly projectId?: string,
 };

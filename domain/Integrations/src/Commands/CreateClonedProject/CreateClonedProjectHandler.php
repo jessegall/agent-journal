@@ -14,6 +14,7 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Generator;
+use PhpOption\Some;
 
 #[Handles(CreateClonedProjectCommand::class)]
 final readonly class CreateClonedProjectHandler extends CommandHandler
@@ -36,8 +37,9 @@ final readonly class CreateClonedProjectHandler extends CommandHandler
     private static function stepsOf(CreateClonedProjectCommand $command): Generator
     {
         $project = yield new CreateProjectCommand($command->actorId, $command->data);
-        $changes = new UpdateRepositoryImportData(RepositoryImportStatus::Cloned, $project->id);
+        $changes = new UpdateRepositoryImportData(RepositoryImportStatus::Cloned);
+        $projectId = new Some($project->id);
 
-        yield new UpdateRepositoryImportCommand($command->actorId, $command->importId, $changes);
+        yield new UpdateRepositoryImportCommand($command->actorId, $command->importId, $changes, $projectId);
     }
 }

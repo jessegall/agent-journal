@@ -18,9 +18,9 @@ final class CreateAccountTest extends EngineTestCase
     public function test_a_pasted_setup_token_becomes_a_claude_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
-        $data = new CreateAccountData(self::FOLDER, AccountProvider::Claude, 'Main', 'a-setup-token');
+        $data = new CreateAccountData(AccountProvider::Claude, 'Main', 'a-setup-token');
 
-        $account = $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), $data));
+        $account = $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), self::FOLDER, $data));
 
         $this->assertSame([self::FOLDER, AccountProvider::Claude], [$account->id, $account->provider]);
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/.credentials.json'), true);
@@ -30,9 +30,9 @@ final class CreateAccountTest extends EngineTestCase
     public function test_a_pasted_api_key_becomes_a_codex_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
-        $data = new CreateAccountData(self::FOLDER, AccountProvider::Codex, 'Work', 'an-api-key');
+        $data = new CreateAccountData(AccountProvider::Codex, 'Work', 'an-api-key');
 
-        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), $data));
+        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), self::FOLDER, $data));
 
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/auth.json'), true);
         $this->assertSame(['OPENAI_API_KEY' => 'an-api-key'], $login);

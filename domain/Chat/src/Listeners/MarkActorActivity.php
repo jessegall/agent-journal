@@ -27,8 +27,8 @@ final readonly class MarkActorActivity
             $line = $activity->activityLine();
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();
-            $mark = new CreateChatMarkData($inboxId, ChatMarkType::Activity, $line, $icon, $details);
-            $this->chats->createMark($actorId, $mark);
+            $mark = new CreateChatMarkData(ChatMarkType::Activity, $line, $icon, $details);
+            $this->chats->createMark($actorId, $inboxId, $mark);
         }
     }
 }

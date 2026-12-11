@@ -55,8 +55,8 @@ final class AnswerNewMessageTest extends EngineTestCase
         $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));
         $inboxes->addMember($user, $inbox->id, $agentActor);
 
-        $reply = new CreateMessageData('Reply with exactly the word: apple', $answered->id);
-        $inboxes->createMessage($user, $inbox->id, $reply);
+        $reply = new CreateMessageData('Reply with exactly the word: apple');
+        $inboxes->createAnswer($user, $inbox->id, $answered->id, $reply);
 
         $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'actor_id' => $agentActor->getKey(), 'body' => 'apple']);
     }

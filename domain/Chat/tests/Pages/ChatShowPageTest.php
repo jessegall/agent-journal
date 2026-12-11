@@ -43,7 +43,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Fix it'));
         $this->travel(1)->seconds();
-        $this->domain(ChatStore::class)->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
+        $this->domain(ChatStore::class)->createMark($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working));
         $this->travel(1)->seconds();
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Done'));
 
@@ -66,7 +66,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $idle = $this->get("/chats/{$chat->id}");
-        $this->domain(ChatStore::class)->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
+        $this->domain(ChatStore::class)->createMark($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working));
         $stopUrl = ChatStopData::ofRun($runId)->url;
 
         $idle->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop', null));
@@ -153,7 +153,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chats = $this->domain(ChatStore::class);
 
         foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
-            $chats->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Using, $tool));
+            $chats->createMark($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool));
         }
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page

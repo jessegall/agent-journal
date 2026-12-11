@@ -13,6 +13,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Generator;
+use PhpOption\None;
 
 #[Handles(CreateTerminalSessionCommand::class)]
 final readonly class CreateTerminalSessionHandler extends CommandHandler
@@ -37,7 +38,8 @@ final readonly class CreateTerminalSessionHandler extends CommandHandler
     private static function stepsOf(CreateTerminalSessionCommand $command): Generator
     {
         $participant = yield new CreateActorCommand($command->actorId);
-        yield new CreateAgentCommand($command->actorId, $participant->id, $command->data);
+        $none = None::create();
+        yield new CreateAgentCommand($command->actorId, $participant->id, $command->data, $none, $none);
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
 
         yield new CreateDriverRunCommand($participant->id, $subject, $command->tokenHash, $command->data->driver);

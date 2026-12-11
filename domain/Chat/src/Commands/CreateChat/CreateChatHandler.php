@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChat;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -18,8 +17,7 @@ use Domain\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Resources\InboxResource;
 use Generator;
-use PhpOption\Option;
-use Spatie\LaravelData\Optional;
+use PhpOption\Some;
 
 #[Handles(CreateChatCommand::class)]
 final readonly class CreateChatHandler extends CommandHandler
@@ -29,44 +27,41 @@ final readonly class CreateChatHandler extends CommandHandler
      *
      * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
      */
-    public function handle(CreateChatCommand $command, Actor $actor, Account $account, CreateChatData $data): Generator
+    public function handle(CreateChatCommand $command, Account $account): Generator
     {
-        $agentData = self::agentDataOf($data, $account, $command->projectId);
-
-        return yield $this->atomic(self::stepsOf($actor, $data->label, $agentData));
+        return yield $this->atomic(self::stepsOf($command, $account));
     }
 
     /**
-     * Creates the agent's actor, the agent, and the inbox between the actor and the agent.
+     * Creates the agent's actor, the agent on the account, and the inbox between the actor and the agent.
      *
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(Actor $actor, string $label, CreateAgentData $agentData): Generator
+    private static function stepsOf(CreateChatCommand $command, Account $account): Generator
     {
-        $actorId = $actor->getKey();
+        $actorId = $command->actorId;
         $participant = yield new CreateActorCommand($actorId);
-        yield new CreateAgentCommand($actorId, $participant->id, $agentData);
+        $agentData = self::agentDataOf($command->data, $account);
+        $accountId = new Some($command->accountId);
+        yield new CreateAgentCommand($actorId, $participant->id, $agentData, $accountId, $command->projectId);
         $members = [
             $actorId,
             $participant->id,
         ];
-        yield new CreateInboxCommand($actorId, new CreateInboxData($label), $members);
+        yield new CreateInboxCommand($actorId, new CreateInboxData($command->data->label), $members);
     }
 
     /**
-     * The chat's agent: on the account's chat driver, with the chosen model, effort and project.
+     * The chat's agent: on the account's chat driver, with the chosen model and effort.
      *
-     * @param  Option<string>  $projectId
      * @return CreateAgentData
      */
-    private static function agentDataOf(CreateChatData $data, Account $account, Option $projectId): CreateAgentData
+    private static function agentDataOf(CreateChatData $data, Account $account): CreateAgentData
     {
         return CreateAgentData::from([
             'driver' => $account->provider->agentDriver(),
             'model' => $data->model,
-            'accountId' => $account->id,
             'effort' => $data->effort,
-            'projectId' => $projectId->getOrElse(Optional::create()),
         ]);
     }
 }

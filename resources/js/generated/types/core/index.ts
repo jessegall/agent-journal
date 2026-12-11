@@ -111,7 +111,6 @@ readonly memoryBytes: number,
 readonly memoryLimitBytes: number,
 };
 export type CreateAccountData = {
-readonly folderId: string,
 readonly provider: AccountProvider,
 readonly label: string,
 readonly secret: string,

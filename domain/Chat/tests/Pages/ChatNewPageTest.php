@@ -19,8 +19,8 @@ final class ChatNewPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $actorId = $this->actor()->getKey();
-        $account = new CreateAccountData('01JAAAAAAAAAAAAAAAAAAAAAAA', AccountProvider::Claude, 'Main', 'a-setup-token');
-        $this->dispatch(new CreateAccountCommand($actorId, $account));
+        $account = new CreateAccountData(AccountProvider::Claude, 'Main', 'a-setup-token');
+        $this->dispatch(new CreateAccountCommand($actorId, '01JAAAAAAAAAAAAAAAAAAAAAAA', $account));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/New')

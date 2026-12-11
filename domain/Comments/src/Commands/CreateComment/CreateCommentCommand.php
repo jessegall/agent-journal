@@ -7,15 +7,20 @@ namespace Domain\Comments\Commands\CreateComment;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Data\CreateCommentData;
+use PhpOption\Option;
 
 /**
  * Creates a comment with the next comment number.
  */
 final readonly class CreateCommentCommand extends CommentCommand
 {
+    /**
+     * @param  Option<string>  $answersCommentId  the comment it answers; none for a comment that answers none
+     */
     public function __construct(
         #[AuthenticatedActor]
         public string $actorId,
         public CreateCommentData $data,
+        public Option $answersCommentId,
     ) {}
 }

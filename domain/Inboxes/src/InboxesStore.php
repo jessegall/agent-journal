@@ -37,7 +37,9 @@ use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
 use Domain\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Collection;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The reads and writes of the Inboxes domain.
@@ -275,11 +277,21 @@ final readonly class InboxesStore
      */
     public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->commands->dispatch(new CreateMessageCommand(
-            $actor->getKey(),
-            $inboxId,
-            $data,
-        ));
+        return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data, None::create()));
+    }
+
+    /**
+     * Creates the actor's message in the inbox as the answer to another message.
+     */
+    public function createAnswer(
+        Actor $actor,
+        string $inboxId,
+        string $answeredMessageId,
+        CreateMessageData $data,
+    ): MessageResource {
+        $answered = new Some($answeredMessageId);
+
+        return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data, $answered));
     }
 
     /**

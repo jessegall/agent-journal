@@ -27,8 +27,8 @@ final readonly class MarkTurnDone
         $endsTurn = $isAgentReply && ! $isStopped;
 
         if ($endsTurn) {
-            $mark = new CreateChatMarkData($created->inboxId, ChatMarkType::Done);
-            $this->chats->createMark($created->writerId, $mark);
+            $mark = new CreateChatMarkData(ChatMarkType::Done);
+            $this->chats->createMark($created->writerId, $created->inboxId, $mark);
         }
     }
 }

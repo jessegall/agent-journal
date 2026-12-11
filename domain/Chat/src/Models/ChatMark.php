@@ -64,10 +64,10 @@ final class ChatMark extends RootModel
     /**
      * Creates the chat mark of the actor in an inbox.
      */
-    public static function create(Actor $actor, CreateChatMarkData $data): self
+    public static function create(Actor $actor, string $inboxId, CreateChatMarkData $data): self
     {
         $mark = new self();
-        $mark->inbox_id = $data->inboxId;
+        $mark->inbox_id = $inboxId;
         $mark->actor_id = $actor->getKey();
         $mark->type = $data->type;
         $mark->subject = trim($data->subject);

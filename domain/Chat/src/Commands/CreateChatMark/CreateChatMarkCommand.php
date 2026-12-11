@@ -16,6 +16,7 @@ final readonly class CreateChatMarkCommand extends ChatCommand
     public function __construct(
         #[AuthenticatedActor]
         public string $actorId,
+        public string $inboxId,
         public CreateChatMarkData $data,
     ) {}
 }

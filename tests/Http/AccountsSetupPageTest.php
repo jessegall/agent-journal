@@ -22,8 +22,8 @@ final class AccountsSetupPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
         $user = User::createFirst('Ada', 'ada@example.com', 'secret-words');
-        $data = new CreateAccountData(self::FOLDER, AccountProvider::Claude, 'Work', 'a-setup-token');
-        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), $data));
+        $data = new CreateAccountData(AccountProvider::Claude, 'Work', 'a-setup-token');
+        $this->dispatch(new CreateAccountCommand($this->actor()->getKey(), self::FOLDER, $data));
 
         $this->actingAs($user)->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Accounts')

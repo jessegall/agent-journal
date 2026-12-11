@@ -12,6 +12,7 @@ use Domain\Agents\Data\CreateAgentData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use PhpOption\None;
 
 #[Description('Makes an existing actor an agent, with a name and the next agent number.')]
 final class CreateAgentTool extends CommandTool
@@ -36,6 +37,8 @@ final class CreateAgentTool extends CommandTool
     {
         $data = CreateAgentData::validateAndCreate(['name' => $request->string('name')->toString()]);
 
-        return new CreateAgentCommand($actor->getKey(), $request->string('actor')->toString(), $data);
+        $participantId = $request->string('actor')->toString();
+
+        return new CreateAgentCommand($actor->getKey(), $participantId, $data, None::create(), None::create());
     }
 }

@@ -371,9 +371,9 @@ final readonly class ChatStore
     /**
      * Creates a chat mark.
      */
-    public function createMark(string $actorId, CreateChatMarkData $data): ChatMarkResource
+    public function createMark(string $actorId, string $inboxId, CreateChatMarkData $data): ChatMarkResource
     {
-        return $this->commands->dispatch(new CreateChatMarkCommand($actorId, $data));
+        return $this->commands->dispatch(new CreateChatMarkCommand($actorId, $inboxId, $data));
     }
 
     /**

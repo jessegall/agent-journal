@@ -39,8 +39,8 @@ final class CreateChatMarkTool extends CommandTool
         $inboxId = $request->string('inbox')->toString();
         $type = $request->string('type')->toString();
         $subject = $request->string('subject')->toString();
-        $data = CreateChatMarkData::validateAndCreate(['inboxId' => $inboxId, 'type' => $type, 'subject' => $subject]);
+        $data = CreateChatMarkData::validateAndCreate(['type' => $type, 'subject' => $subject]);
 
-        return new CreateChatMarkCommand($actor->getKey(), $data);
+        return new CreateChatMarkCommand($actor->getKey(), $inboxId, $data);
     }
 }

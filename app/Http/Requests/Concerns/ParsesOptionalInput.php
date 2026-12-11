@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Concerns;
 
+use App\Http\Requests\OptionalInput;
 use PhpOption\Option;
 
 /**
@@ -18,8 +19,6 @@ trait ParsesOptionalInput
      */
     protected function optionalString(string $key): Option
     {
-        $text = $this->string($key)->toString();
-
-        return Option::fromValue($text, '');
+        return OptionalInput::stringOf($this, $key);
     }
 }

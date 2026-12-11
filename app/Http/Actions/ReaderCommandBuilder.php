@@ -11,7 +11,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
+use App\Http\Requests\OptionalInput;
 use Illuminate\Http\Request;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -41,7 +43,7 @@ final readonly class ReaderCommandBuilder
     }
 
     /**
-     * The value of one constructor parameter: the actor, the record, or the Data the request fills.
+     * The value of one constructor parameter: the actor, the record, an id the request may send, or the Data it fills.
      */
     private function valueFor(ReflectedParameter $parameter, Actor $actor, Request $request): mixed
     {
@@ -51,6 +53,10 @@ final readonly class ReaderCommandBuilder
 
         if ($parameter->hasAttribute(Target::class)) {
             return $request->route('target') ?? throw new NotFoundHttpException();
+        }
+
+        if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
+            return OptionalInput::stringOf($request, $parameter->name());
         }
 
         $data = $parameter->typeAssignableTo(Data::class)->getOrThrow(new NotFoundHttpException());

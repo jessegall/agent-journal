@@ -4,8 +4,6 @@ readonly label: string,
 };
 export type CreateMessageData = {
 readonly body: string,
-readonly answersMessageId: string | null,
-readonly uploadIds: string[],
 };
 export type CreateUploadData = {
 readonly file: undefined,

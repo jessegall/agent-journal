@@ -94,8 +94,11 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
     /**
      * A new agent for an actor that has none yet, with the next agent number.
+     *
+     * @param  Option<string>  $accountId
+     * @param  Option<string>  $projectId
      */
-    public static function create(Actor $actor, CreateAgentData $data): self
+    public static function create(Actor $actor, CreateAgentData $data, Option $accountId, Option $projectId): self
     {
         $number = NumberAllocator::of(self::class)->next();
         $name = self::nameOf($data, $number);
@@ -103,6 +106,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
         $agent = new self();
         $agent->takeCreateData($actor, $number, $name, $data);
+        $agent->account_id = $accountId;
+        $agent->project_id = $projectId;
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -222,9 +227,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $this->name = $name;
         $this->driver = $data->driver;
         $this->model = $data->model;
-        $this->account_id = self::optionOf($data->accountId);
         $this->effort = self::optionOf($data->effort);
-        $this->project_id = self::optionOf($data->projectId);
     }
 
     /**

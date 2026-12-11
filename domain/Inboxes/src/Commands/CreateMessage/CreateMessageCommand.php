@@ -9,17 +9,24 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Inboxes\Commands\MessageCommand;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Models\Inbox;
+use PhpOption\Option;
 
 /**
  * Writes a message in an inbox, as the actor the command names.
  */
 final readonly class CreateMessageCommand extends MessageCommand
 {
+    /**
+     * @param  Option<string>  $answersMessageId  the message it answers; none for a message that answers none
+     * @param  list<string>  $uploadIds  the files stored before it, which it carries
+     */
     public function __construct(
         #[AuthenticatedActor]
         public string $actorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateMessageData $data,
+        public Option $answersMessageId,
+        public array $uploadIds = [],
     ) {}
 }

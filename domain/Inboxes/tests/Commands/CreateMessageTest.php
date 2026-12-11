@@ -15,6 +15,7 @@ use Domain\Inboxes\Events\MessageCreated;
 use Domain\Inboxes\Exceptions\InboxRefused;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
+use PhpOption\None;
 
 #[Tests(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
@@ -25,8 +26,8 @@ final class CreateMessageTest extends EngineTestCase
         $inbox = $this->inboxWith($writer);
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, new CreateMessageData('One')));
-        $second = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, new CreateMessageData('Two')));
+        $first = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, new CreateMessageData('One'), None::create()));
+        $second = $this->dispatch(new CreateMessageCommand($writer->getKey(), $inbox->id, new CreateMessageData('Two'), None::create()));
 
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->getKey(), $second->actorId);
@@ -38,7 +39,7 @@ final class CreateMessageTest extends EngineTestCase
         $inbox = $this->inboxWith();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateMessageCommand(KeyedActor::fresh()->getKey(), $inbox->id, new CreateMessageData('Hi'))),
+            fn () => $this->dispatch(new CreateMessageCommand(KeyedActor::fresh()->getKey(), $inbox->id, new CreateMessageData('Hi'), None::create())),
             InboxRefused::class,
         );
         $this->assertDatabaseCount('messages', 0);

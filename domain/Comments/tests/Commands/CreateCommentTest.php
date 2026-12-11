@@ -10,6 +10,7 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
+use PhpOption\None;
 
 #[Tests(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
@@ -21,8 +22,8 @@ final class CreateCommentTest extends EngineTestCase
         $this->recordEvents();
         $actor = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA')));
-        $second = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $first = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
+        $second = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData(self::SAMPLE_THIS_NEEDS_A, 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create()));
 
         $this->assertSame(self::SAMPLE_THIS_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);
@@ -31,7 +32,7 @@ final class CreateCommentTest extends EngineTestCase
 
     public function test_a_blank_text_is_refused(): void
     {
-        $command = new CreateCommentCommand($this->actor()->getKey(), new CreateCommentData('  ', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        $command = new CreateCommentCommand($this->actor()->getKey(), new CreateCommentData('  ', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), CommentRefused::class);
         $this->assertDatabaseCount('comments', 0);

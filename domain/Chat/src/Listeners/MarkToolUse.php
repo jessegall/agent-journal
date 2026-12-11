@@ -29,8 +29,8 @@ final readonly class MarkToolUse
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
-                $mark = new CreateChatMarkData($inboxId, $type, $call->toolName, details: self::detailsOf($call));
-                $this->chats->createMark($call->actorId, $mark);
+                $mark = new CreateChatMarkData($type, $call->toolName, details: self::detailsOf($call));
+                $this->chats->createMark($call->actorId, $inboxId, $mark);
             }
         }
     }

@@ -21,8 +21,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use PhpOption\Option;
-use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * One repository being cloned into a folder of the journal's machine: waiting, cloned or failed, and the project it
@@ -93,15 +91,17 @@ final class RepositoryImport extends RootModel
 
     /**
      * Marks the import cloned or failed, or gives a cloned import the project it became.
+     *
+     * @param  Option<string>  $projectId  the project a cloned import became; none to keep the one it has
      */
-    public function updateWith(UpdateRepositoryImportData $data): void
+    public function updateWith(UpdateRepositoryImportData $data, Option $projectId): void
     {
-        $this->assertMayChangeTo($data);
+        $this->assertMayChangeTo($data, $projectId);
 
         $this->status = $data->status;
 
-        if (! $data->projectId instanceof Optional) {
-            $this->project_id = new Some($data->projectId);
+        if ($projectId->isDefined()) {
+            $this->project_id = $projectId;
         }
 
         $this->save();
@@ -151,15 +151,18 @@ final class RepositoryImport extends RootModel
 
     /**
      * Refuses a move other than from waiting to cloned or failed, or from cloned without a project to cloned with it.
+     *
+     * @param  Option<string>  $projectId
+     * @return void
      */
-    private function assertMayChangeTo(UpdateRepositoryImportData $data): void
+    private function assertMayChangeTo(UpdateRepositoryImportData $data, Option $projectId): void
     {
         $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
 
         $isGivenProject = $this->status === RepositoryImportStatus::Cloned
             && $data->status === RepositoryImportStatus::Cloned
             && $this->project_id->isEmpty()
-            && ! $data->projectId instanceof Optional;
+            && $projectId->isDefined();
 
         if ($this->isMoveNotAllowed($isFromWaiting, $isGivenProject)) {
             throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);

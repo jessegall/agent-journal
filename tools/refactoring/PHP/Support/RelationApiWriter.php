@@ -80,6 +80,8 @@ final class RelationApiWriter
      */
     private const int MOST_RELATION_DEPTH = 3;
 
+    private const int WIDEST_LINE = 120;
+
     public function __construct(private readonly CodebaseTree $tree) {}
 
     /**
@@ -389,12 +391,11 @@ final class RelationApiWriter
 
         $tags = [...$this->parameterTags($constructor, $rest), "@return {$relatedName}"];
         $words = Str::lower(Str::snake($record, ' '));
-        $parameters = implode(', ', $signature);
         $passed = implode(', ', $arguments);
         $code = $this->method(
             "Creates a {$words} of the record, with the record as its parent.",
             $tags,
-            "{$name}({$parameters}): {$relatedName}",
+            self::signatureOf($name, $signature, $relatedName),
             "{$relatedName}::create({$passed})",
         );
 
@@ -599,7 +600,7 @@ final class RelationApiWriter
     }
 
     /**
-     * One generated method's code.
+     * One generated method's code; a signature over several lines opens its body on its last line.
      *
      * @param  list<string>  $tags
      */
@@ -611,8 +612,29 @@ final class RelationApiWriter
             $tagLines .= "     * {$tag}\n";
         }
 
-        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    public function {$signature}\n    {\n"
+        $opening = str_contains($signature, "\n") ? ' {' : "\n    {";
+
+        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    public function {$signature}{$opening}\n"
             ."        return {$body};\n    }\n";
+    }
+
+    /**
+     * A method's signature on one line, or with one parameter to a line when one line runs past the widest line.
+     *
+     * @param  list<string>  $parameters
+     */
+    private static function signatureOf(string $name, array $parameters, string $returnType): string
+    {
+        $joined = implode(', ', $parameters);
+        $oneLine = "{$name}({$joined}): {$returnType}";
+
+        if (strlen("    public function {$oneLine}") <= self::WIDEST_LINE) {
+            return $oneLine;
+        }
+
+        $lines = implode(",\n        ", $parameters);
+
+        return "{$name}(\n        {$lines},\n    ): {$returnType}";
     }
 
     /**

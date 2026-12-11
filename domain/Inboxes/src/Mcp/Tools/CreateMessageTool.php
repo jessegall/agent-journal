@@ -12,6 +12,7 @@ use Domain\Inboxes\Data\CreateMessageData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use PhpOption\None;
 
 #[Description('Writes a message in an inbox.')]
 final class CreateMessageTool extends CommandTool
@@ -36,6 +37,8 @@ final class CreateMessageTool extends CommandTool
     {
         $data = CreateMessageData::validateAndCreate(['body' => $request->string('body')->toString()]);
 
-        return new CreateMessageCommand($actor->getKey(), $request->string('inbox')->toString(), $data);
+        $inboxId = $request->string('inbox')->toString();
+
+        return new CreateMessageCommand($actor->getKey(), $inboxId, $data, None::create());
     }
 }

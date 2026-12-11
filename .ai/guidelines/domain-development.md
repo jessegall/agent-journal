@@ -56,7 +56,8 @@ example. Read both whole before writing or changing a domain. These are its rule
   `#[Target(Model::class)] public string $<model>Id`, its children `#[Child(Model::class)]`, actor targets
   `public string $<role>Id`, and at most one Data of plain values checked by attributes.
 - Every id is a parameter of the command, never a property of its Data: the Data holds only the record's own values
-  (owner 72033, task 5537).
+  (owner 72033, `CommandDataIdsValidator`). An id that may be missing is an `Option<string>` parameter, and a
+  reader action fills it from the request value of the same name.
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
   reads, resolves and names it itself; code never reaches back to the property beside its attribute (owner 71960,

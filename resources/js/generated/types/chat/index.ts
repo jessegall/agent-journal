@@ -187,7 +187,6 @@ readonly model: string,
 readonly effort: string,
 };
 export type CreateChatMarkData = {
-readonly inboxId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,

@@ -43,12 +43,12 @@ final class Account extends RootModel
     /**
      * The login in this folder as an account; refused when the folder holds no login of its provider.
      */
-    public static function create(CreateAccountData $data, bool $isLoginHeld): self
+    public static function create(string $id, CreateAccountData $data, bool $isLoginHeld): self
     {
-        self::assertLoginHeld($data, $isLoginHeld);
+        self::assertLoginHeld($id, $data, $isLoginHeld);
 
         $account = new self();
-        $account->id = $data->folderId;
+        $account->id = $id;
         $account->provider = $data->provider;
         $account->label = $data->label;
         $account->save();
@@ -96,10 +96,10 @@ final class Account extends RootModel
     /**
      * Throws when the account's folder holds no login.
      */
-    private static function assertLoginHeld(CreateAccountData $data, bool $isLoginHeld): void
+    private static function assertLoginHeld(string $id, CreateAccountData $data, bool $isLoginHeld): void
     {
         if (! $isLoginHeld) {
-            throw AccountRefused::loginMissing($data->folderId, $data->provider->value);
+            throw AccountRefused::loginMissing($id, $data->provider->value);
         }
     }
 

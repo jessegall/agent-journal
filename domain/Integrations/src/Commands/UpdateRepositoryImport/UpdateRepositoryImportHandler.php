@@ -15,9 +15,12 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
     /**
      * Updates the import with its new status and project.
      */
-    public function handle(RepositoryImport $import, UpdateRepositoryImportData $data): RepositoryImport
-    {
-        $import->updateWith($data);
+    public function handle(
+        UpdateRepositoryImportCommand $command,
+        RepositoryImport $import,
+        UpdateRepositoryImportData $data,
+    ): RepositoryImport {
+        $import->updateWith($data, $command->projectId);
 
         return $import;
     }

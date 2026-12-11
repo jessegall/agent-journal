@@ -16,6 +16,7 @@ final readonly class CreateAccountCommand extends Command
     public function __construct(
         #[AuthenticatedActor]
         public string $actorId,
+        public string $accountId,
         public CreateAccountData $data,
     ) {}
 }

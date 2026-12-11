@@ -16,8 +16,8 @@ final readonly class CreateCommentHandler extends CommandHandler
     /**
      * Creates the comment for the actor with the next number.
      */
-    public function handle(Actor $actor, CreateCommentData $data): Comment
+    public function handle(CreateCommentCommand $command, Actor $actor, CreateCommentData $data): Comment
     {
-        return Comment::create($actor, $data);
+        return Comment::create($actor, $data, $command->answersCommentId);
     }
 }

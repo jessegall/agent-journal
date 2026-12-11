@@ -38,6 +38,14 @@ final class CreateAccountRequest extends FormRequest
         $label = $this->string('label')->toString();
         $secret = $this->string('secret')->trim()->toString();
 
-        return new CreateAccountData((string) Str::ulid(), $provider, $label, $secret);
+        return new CreateAccountData($provider, $label, $secret);
+    }
+
+    /**
+     * A new id for the account, which also names its login folder.
+     */
+    public function newAccountId(): string
+    {
+        return (string) Str::ulid();
     }
 }

@@ -45,7 +45,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $this->domain(AgentsStore::class)->create($user, $agent, new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agent]);
-        $this->domain(ChatStore::class)->createMark($agent->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Stopped));
+        $this->domain(ChatStore::class)->createMark($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped));
 
         $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Partly done'));
 

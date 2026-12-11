@@ -12,6 +12,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use PhpOption\None;
 
 #[Description('Creates a comment with the next comment number.')]
 final class CreateCommentTool extends CommandTool
@@ -38,6 +39,6 @@ final class CreateCommentTool extends CommandTool
         $record = $request->string('record')->toString();
         $data = CreateCommentData::validateAndCreate(['text' => $text, 'record' => $record]);
 
-        return new CreateCommentCommand($actor->getKey(), $data);
+        return new CreateCommentCommand($actor->getKey(), $data, None::create());
     }
 }

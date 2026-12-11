@@ -41,8 +41,8 @@ final readonly class AnswerMessage implements ShouldQueue
             return;
         }
 
-        $reply = new CreateMessageData($answer->text, answersMessageId: $this->messageId);
-        $inboxes->createMessage($agent->actor(), $this->inboxId, $reply);
+        $reply = new CreateMessageData($answer->text);
+        $inboxes->createAnswer($agent->actor(), $this->inboxId, $this->messageId, $reply);
     }
 
     /**
