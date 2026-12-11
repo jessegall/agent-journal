@@ -253,7 +253,7 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     {
         $revisions = $this->revisions()->newestNumberFirst()->get();
 
-        return array_values($revisions->map->toReaderLine()->all());
+        return $revisions->map->toReaderLine()->values()->all();
     }
 
     /**

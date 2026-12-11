@@ -19,7 +19,7 @@ final readonly class SkillSearch implements SearchProvider
     {
         $skillRecords = Skill::query()->containingWords($words)->limit($limit)->get();
 
-        return array_values($skillRecords->map(self::hitOf(...))->all());
+        return $skillRecords->map(self::hitOf(...))->values()->all();
     }
 
     /**

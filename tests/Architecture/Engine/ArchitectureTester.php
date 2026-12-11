@@ -110,6 +110,7 @@ use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Architecture\Support\WireArrayScan;
 use Tests\Architecture\Support\WrappedTextKeyScan;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
+use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
@@ -350,6 +351,7 @@ final class ArchitectureTester
         FirstWrappedInOptionValidator::class,
         StoreQueryValidator::class,
         ReturnTagValidator::class,
+        CollectionValuesValidator::class,
         RedundantScopeValidator::class,
         ChildCreationValidator::class,
         ConstructorShapeScan::class,

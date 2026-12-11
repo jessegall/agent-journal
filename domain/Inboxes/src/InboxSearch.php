@@ -19,7 +19,7 @@ final readonly class InboxSearch implements SearchProvider
     {
         $inboxRecords = Inbox::query()->containingWords($words)->limit($limit)->get();
 
-        return array_values($inboxRecords->map(self::hitOf(...))->all());
+        return $inboxRecords->map(self::hitOf(...))->values()->all();
     }
 
     /**

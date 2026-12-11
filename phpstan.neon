@@ -30,3 +30,9 @@ parameters:
         - tests/Architecture/Seeding/*
 
     level: 7
+
+services:
+    -
+        class: Tools\PHPStan\CollectionValuesListExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension

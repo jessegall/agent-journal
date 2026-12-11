@@ -68,7 +68,9 @@ final readonly class MemoryStore
      */
     public function heaviestMemoriesOf(Actor $actor, int $limit): array
     {
-        return array_values(Memory::query()->ofActor($actor->getKey())->active()->heaviestFirst()->limit($limit)->get()->all());
+        $memories = Memory::query()->ofActor($actor->getKey())->active()->heaviestFirst()->limit($limit)->get();
+
+        return $memories->values()->all();
     }
 
     /**

@@ -42,7 +42,7 @@ final readonly class ScriptsStore
      */
     public function scripts(): array
     {
-        return array_values(Script::query()->newestFirst()->get()->all());
+        return Script::query()->newestFirst()->get()->values()->all();
     }
 
     /**

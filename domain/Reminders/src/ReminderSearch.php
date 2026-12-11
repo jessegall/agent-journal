@@ -19,7 +19,7 @@ final readonly class ReminderSearch implements SearchProvider
     {
         $reminderRecords = Reminder::query()->containingWords($words)->limit($limit)->get();
 
-        return array_values($reminderRecords->map(self::hitOf(...))->all());
+        return $reminderRecords->map(self::hitOf(...))->values()->all();
     }
 
     /**

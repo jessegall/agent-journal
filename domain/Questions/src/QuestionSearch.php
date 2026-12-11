@@ -19,7 +19,7 @@ final readonly class QuestionSearch implements SearchProvider
     {
         $questionRecords = Question::query()->containingWords($words)->limit($limit)->get();
 
-        return array_values($questionRecords->map(self::hitOf(...))->all());
+        return $questionRecords->map(self::hitOf(...))->values()->all();
     }
 
     /**

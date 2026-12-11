@@ -119,7 +119,7 @@ final class ChatMark extends RootModel
      */
     public function shownDetails(): array
     {
-        return array_values($this->details->all());
+        return $this->details->items();
     }
 
     /**

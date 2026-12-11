@@ -19,7 +19,7 @@ final readonly class ScriptSearch implements SearchProvider
     {
         $scriptRecords = Script::query()->containingWords($words)->limit($limit)->get();
 
-        return array_values($scriptRecords->map(self::hitOf(...))->all());
+        return $scriptRecords->map(self::hitOf(...))->values()->all();
     }
 
     /**

@@ -28,6 +28,6 @@ final readonly class AccountLoginsResolver implements PageResolver
         $viewer = $this->current->actor();
         $logins = AccountLogin::query()->ofActorNewestFirst($viewer)->limit(1)->get();
 
-        return array_values($logins->map->asResource()->all());
+        return $logins->map->asResource()->values()->all();
     }
 }

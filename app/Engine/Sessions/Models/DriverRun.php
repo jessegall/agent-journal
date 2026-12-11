@@ -47,7 +47,7 @@ use Illuminate\Support\Carbon;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorWithSubjectPrefix(string $actorId, string $prefix)
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $prefix, string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
  *
  * @mixin \Eloquent
@@ -159,7 +159,7 @@ final class DriverRun extends RootModel
 
         $resources = $changes->map->asResource();
 
-        return array_values($resources->all());
+        return $resources->values()->all();
     }
 
     /**
@@ -173,7 +173,7 @@ final class DriverRun extends RootModel
 
         $resources = $calls->map->asResource();
 
-        return array_values($resources->all());
+        return $resources->values()->all();
     }
 
     /**
@@ -187,7 +187,7 @@ final class DriverRun extends RootModel
 
         $resources = $calls->map->asResource();
 
-        return array_values($resources->all());
+        return $resources->values()->all();
     }
 
     /**
@@ -201,7 +201,7 @@ final class DriverRun extends RootModel
 
         $resources = $calls->map->asResource();
 
-        return array_values($resources->all());
+        return $resources->values()->all();
     }
 
     public function asResource(): DriverRunResource
@@ -266,14 +266,14 @@ final class DriverRun extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the runs to those working for the subject.
+     * Limits the runs to those whose subject is the record the prefix and id name, such as inbox:<id>.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withSubject(Builder $query, string $subject): void
+    protected function withSubject(Builder $query, string $prefix, string $id): void
     {
-        $query->where('subject', $subject);
+        $query->where('subject', $prefix.$id);
     }
 
     /**

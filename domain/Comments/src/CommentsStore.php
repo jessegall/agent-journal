@@ -65,7 +65,7 @@ final readonly class CommentsStore
         $numbers = $comments->pluck('number', 'id')->all();
         $lines = $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers));
 
-        return array_values($lines->all());
+        return $lines->values()->all();
     }
 
     // ----------[ Writes ]----------

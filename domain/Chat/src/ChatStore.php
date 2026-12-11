@@ -619,9 +619,9 @@ final readonly class ChatStore
      */
     private function runsOf(string $inboxId): Collection
     {
-        $subject = self::INBOX_SUBJECT_PREFIX.$inboxId;
+        $runs = DriverRun::query()->withSubject(self::INBOX_SUBJECT_PREFIX, $inboxId)->newestFirst();
 
-        return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::ACTIVITY_LIMIT)->get();
+        return $runs->limit(self::ACTIVITY_LIMIT)->get();
     }
 
     /**
@@ -811,8 +811,7 @@ final readonly class ChatStore
      */
     private function stopButtonOf(string $inboxId, bool $isWorking): Option
     {
-        $subject = self::INBOX_SUBJECT_PREFIX.$inboxId;
-        $run = DriverRun::query()->withSubject($subject)->open()->newestFirst()->option();
+        $run = DriverRun::query()->withSubject(self::INBOX_SUBJECT_PREFIX, $inboxId)->open()->newestFirst()->option();
         $workingRun = $run->filter(static fn (): bool => $isWorking);
 
         return $workingRun->map(self::stopButtonOfRun(...));

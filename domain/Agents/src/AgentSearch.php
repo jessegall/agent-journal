@@ -19,7 +19,7 @@ final readonly class AgentSearch implements SearchProvider
     {
         $agentRecords = Agent::query()->containingWords($words)->limit($limit)->get();
 
-        return array_values($agentRecords->map(self::hitOf(...))->all());
+        return $agentRecords->map(self::hitOf(...))->values()->all();
     }
 
     /**

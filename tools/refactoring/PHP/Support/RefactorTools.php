@@ -10,6 +10,7 @@ use Tools\Refactoring\PHP\Tools\AddCallArguments;
 use Tools\Refactoring\PHP\Tools\AddDocTag;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
+use Tools\Refactoring\PHP\Tools\CollectionValues;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBases;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
@@ -67,6 +68,7 @@ final class RefactorTools
         'name-words' => PrintNameWords::class,
         'rename-data-keys' => RenameDataKeys::class,
         'reorder-call-arguments' => ReorderCallArguments::class,
+        'collection-values' => CollectionValues::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,
         'relation-api' => RelationApi::class,

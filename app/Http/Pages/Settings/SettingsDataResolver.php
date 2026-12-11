@@ -27,7 +27,7 @@ final readonly class SettingsDataResolver implements PageResolver
     {
         $grouped = collect($this->settings->all())->groupBy(self::groupOf(...));
 
-        return array_values($grouped->map(self::groupDataOf(...))->all());
+        return $grouped->map(self::groupDataOf(...))->values()->all();
     }
 
     /**
@@ -47,7 +47,7 @@ final readonly class SettingsDataResolver implements PageResolver
     private static function groupDataOf(iterable $settings, string $group): SettingGroupData
     {
         $title = ucfirst($group);
-        $listed = array_values(collect($settings)->all());
+        $listed = collect($settings)->values()->all();
 
         return SettingGroupData::from(['title' => $title, 'settings' => $listed]);
     }

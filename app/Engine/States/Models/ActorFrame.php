@@ -116,7 +116,7 @@ final class ActorFrame extends RootModel
      */
     public static function stackOf(Actor $actor): array
     {
-        return array_values(self::query()->ofActor($actor->getKey())->topFirst()->get()->all());
+        return self::query()->ofActor($actor->getKey())->topFirst()->get()->values()->all();
     }
 
     /**
@@ -127,7 +127,7 @@ final class ActorFrame extends RootModel
      */
     public static function actorIdsHolding(array $types): array
     {
-        return array_values(self::query()->ofTypes($types)->distinct()->pluck('actor_id')->all());
+        return self::query()->ofTypes($types)->distinct()->pluck('actor_id')->values()->all();
     }
 
     // ----------[ Scopes ]----------

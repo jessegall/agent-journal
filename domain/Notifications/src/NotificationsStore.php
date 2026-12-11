@@ -64,7 +64,7 @@ final readonly class NotificationsStore
     {
         $newest = Notification::query()->addressedTo($actor->getKey())->newestNumberFirst()->limit($most)->get();
 
-        return array_values($newest->map->toListItem()->all());
+        return $newest->map->toListItem()->values()->all();
     }
 
     /**

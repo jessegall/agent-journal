@@ -168,7 +168,7 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $lines = array_values($this->logs()->inOrder()->get()->map->toReaderLine()->all());
+        $lines = $this->logs()->inOrder()->get()->map->toReaderLine()->values()->all();
         $reader = RecordReaderData::titled($this->title)
             ->withMeta("Task {$this->number}")
             ->withState($this->status->label(), $this->status->tone())

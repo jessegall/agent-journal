@@ -103,6 +103,7 @@
             "Tests\\": "tests/",
             "Tools\\CodeStyle\\": "tools/code-style/",
             "Tools\\ModelDocs\\": "tools/model-docs/",
+            "Tools\\PHPStan\\": "tools/phpstan/",
             "Tools\\Refactoring\\PHP\\": "tools/refactoring/PHP/"
         }
     },

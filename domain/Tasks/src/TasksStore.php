@@ -67,7 +67,7 @@ final readonly class TasksStore
     {
         $tasks = Task::query()->ownedBy($actorId)->startedLowestNumberFirst()->get();
 
-        return array_values($tasks->all());
+        return $tasks->values()->all();
     }
 
     /**

@@ -99,7 +99,7 @@ final class Phase extends ChildModel
 
     public function asResource(): PhaseResource
     {
-        $taskIds = array_values($this->phaseTasks()->inOrder()->pluck('task_id')->all());
+        $taskIds = $this->phaseTasks()->inOrder()->pluck('task_id')->values()->all();
 
         return new PhaseResource($this->id, $this->plan_id, $this->position, $this->title, $this->goal, $taskIds);
     }

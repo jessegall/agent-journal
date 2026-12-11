@@ -62,7 +62,7 @@ final readonly class RulesStore
     {
         $rules = Rule::query()->activeOldestFirst()->get();
 
-        return array_values($rules->all());
+        return $rules->values()->all();
     }
 
     // ----------[ Writes ]----------

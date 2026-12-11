@@ -24,6 +24,6 @@ final readonly class ConnectedAccountsResolver implements PageResolver
     {
         $accounts = Account::query()->get()->map->asResource();
 
-        return array_values($accounts->all());
+        return $accounts->values()->all();
     }
 }
