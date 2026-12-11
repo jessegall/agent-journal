@@ -130,6 +130,7 @@ use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
+use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
@@ -366,6 +367,7 @@ final class ArchitectureTester
         DomainBoundaryValidator::class,
         CoreDomainRequirementValidator::class,
         DomainListValidator::class,
+        DomainRequirementValidator::class,
         StoreContractValidator::class,
         WritesOutsideHandlersValidator::class,
         HandlerCommandFirstValidator::class,
