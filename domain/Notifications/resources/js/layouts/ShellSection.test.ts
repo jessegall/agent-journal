@@ -39,6 +39,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: ShellSection } = await import("./ShellSection.vue");
+const { shownToast } = await import("@shared/toasts");
 
 describe("the notification bell", () => {
     it("names the unread count and opens the newest notifications with a link to them all", async () => {
@@ -71,5 +72,30 @@ describe("the notification bell", () => {
         page.props.notificationBell = undefined;
 
         expect(mount(ShellSection).find("[data-notification-bell]").exists()).toBe(false);
+    });
+
+    it("shows a notification that arrives while the page is open as a toast", async () => {
+        page.props.notificationBell = {
+            label: "Notifications",
+            unreadLabel: "unread",
+            href: "/notifications",
+            seeAllLabel: "All",
+            emptyLabel: "None",
+        };
+        const view = mount(ShellSection);
+        const arrived = {
+            key: "n2",
+            label: "Plan done",
+            line: "Plan 2 is done.",
+            href: "/notifications/n2",
+            icon: "activity",
+            mark: null,
+            markLabel: null,
+        };
+
+        page.props.recentNotificationItems = [arrived, ...(page.props.recentNotificationItems as object[])];
+        await view.vm.$nextTick();
+
+        expect(shownToast.value).toBe("Plan done");
     });
 });
