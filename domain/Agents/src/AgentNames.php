@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents;
+
+use App\Engine\Actors\Contracts\ActorNameSource;
+use Domain\Agents\Models\Agent;
+
+/**
+ * The names of the agents, by the id of the actor each one is.
+ */
+final readonly class AgentNames implements ActorNameSource
+{
+    public function namesOf(array $actorIds): array
+    {
+        return Agent::query()->ofActorIds($actorIds)->pluck('name', 'actor_id')->all();
+    }
+}

@@ -32,8 +32,9 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('reader.title', 'Team')
             ->where('reader.primaryActions.0.label', InboxForms::WRITE)
             ->has('reader.secondaryActions', 3)
-            ->has('reader.sections', 1)
-            ->has('reader.sections.0.lines', 1)
+            ->has('reader.sections', 0)
+            ->where('members.title', 'Members')
+            ->has('members.lines', 1)
             ->has('messages.items', 2)
             ->where('messages.items.0.text', 'Second'));
         $this->assertDatabaseCount('message_readers', 0);

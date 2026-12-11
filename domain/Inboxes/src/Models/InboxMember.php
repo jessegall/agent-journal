@@ -6,13 +6,11 @@ namespace Domain\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
-use App\Http\Data\ReaderLineData;
 use Domain\Inboxes\Resources\InboxMemberResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Spatie\LaravelData\Optional;
 
 /**
  * An actor in an inbox.
@@ -46,14 +44,6 @@ final class InboxMember extends ChildModel
     public function asResource(): InboxMemberResource
     {
         return InboxMemberResource::from($this);
-    }
-
-    /**
-     * The member as a line of its inbox's reader.
-     */
-    public function toReaderLine(): ReaderLineData
-    {
-        return new ReaderLineData($this->actor_id, Optional::create());
     }
 
     // ----------[ Relations ]----------

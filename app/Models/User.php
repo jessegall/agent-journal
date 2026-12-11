@@ -6,7 +6,9 @@ namespace App\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Events\UserCreated;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -55,5 +57,19 @@ final class User extends Authenticatable implements Actor
     public function getKey(): string
     {
         return (string) parent::getKey();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the users with these ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function withIds(Builder $query, array $ids): void
+    {
+        $query->whereIn('id', $ids);
     }
 }

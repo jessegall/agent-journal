@@ -14,11 +14,12 @@ describe("InboxReader", () => {
                 reader: {
                     title: "Team",
                     fields: [],
-                    sections: [{ title: "Members", lines: [{ text: "Ada" }] }],
+                    sections: [],
                     primaryActions: [],
                     secondaryActions: [],
                     forms: [],
                 },
+                members: { title: "Members", lines: [{ text: "Ada" }] },
                 messages: { title: "Messages", items: [{ text: "Hello", note: "Message 1" }] },
             },
         });

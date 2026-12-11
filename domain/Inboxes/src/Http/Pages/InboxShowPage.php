@@ -7,11 +7,13 @@ namespace Domain\Inboxes\Http\Pages;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrolledLinesData;
 use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Inboxes\Http\Requests\InboxRequest;
+use Domain\Inboxes\Http\Resolvers\InboxMembersDataResolver;
 use Domain\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
 use Inertia\ScrollProp;
 use PhpOption\Option;
@@ -33,6 +35,9 @@ final class InboxShowPage extends InboxesPageLayout
 
     #[RecordReader(InboxRequest::class)]
     public ClosureLazy|RecordReaderData $reader;
+
+    #[DataResolver(InboxMembersDataResolver::class)]
+    public ClosureLazy|ReaderSectionData $members;
 
     /**
      * @phpstan-var ScrollProp<ScrolledLinesData>|ScrolledLinesData

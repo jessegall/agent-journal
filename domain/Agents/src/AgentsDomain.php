@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Agents;
 
+use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -24,7 +25,7 @@ use Domain\Inboxes\InboxesDomain;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements Domain
+final readonly class AgentsDomain implements ActorNameSourceProvider, Domain
 {
     // ----------[ Registration ]----------
 
@@ -106,5 +107,10 @@ final readonly class AgentsDomain implements Domain
                 Icon::Accounts,
             ),
         );
+    }
+
+    public function actorNameSources(): array
+    {
+        return [AgentNames::class];
     }
 }

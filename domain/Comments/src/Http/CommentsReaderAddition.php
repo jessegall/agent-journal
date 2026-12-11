@@ -31,13 +31,22 @@ final readonly class CommentsReaderAddition implements ReaderAddition
 
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {
-        if ($record->type === self::COMMENT_TYPE) {
+        $isComment = $record->type === self::COMMENT_TYPE;
+
+        if ($isComment) {
             return $reader;
         }
 
-        $text = $record->toText();
-        $lines = $this->comments->linesOn($text);
-        $form = self::formFor($text);
+        return $this->withComments($reader, $record->toText());
+    }
+
+    /**
+     * The reader with the Comment action, and the comments on the record when it has some.
+     */
+    private function withComments(RecordReaderData $reader, string $record): RecordReaderData
+    {
+        $lines = $this->comments->linesOn($record);
+        $form = self::formFor($record);
         $withAction = $reader->withSecondaryForm(self::COMMENT, $form);
 
         if ($lines === []) {

@@ -48,8 +48,6 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
 
     private const string READER_META = 'Inbox';
 
-    private const string READER_MEMBERS = 'Members';
-
     /**
      * The most messages one page of the inbox's reader shows; scrolling down reads the next page.
      */
@@ -141,13 +139,11 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        $members = array_values($this->members()->get()->map->toReaderLine()->all());
 
         $inbox = $this->asResource();
 
         return RecordReaderData::titled($this->label)
             ->withMeta(self::READER_META)
-            ->withSection(self::READER_MEMBERS, $members)
             ->withPrimaryForm(InboxForms::WRITE, InboxForms::write($inbox))
             ->withSecondaryForm(InboxForms::RENAME, InboxForms::rename($inbox))
             ->withSecondaryForm(InboxForms::DELETE, InboxForms::delete($inbox));
