@@ -24,6 +24,7 @@ use Tools\Refactoring\PHP\Tools\NameClosures;
 use Tools\Refactoring\PHP\Tools\NameIfConditions;
 use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
+use Tools\Refactoring\PHP\Tools\QueryOptionCalls;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
@@ -63,6 +64,7 @@ final class RefactorTools
         'name-words' => PrintNameWords::class,
         'rename-data-keys' => RenameDataKeys::class,
         'reorder-call-arguments' => ReorderCallArguments::class,
+        'query-option-calls' => QueryOptionCalls::class,
         'shared-prefix-names' => SharedPrefixNames::class,
         'split-long-strings' => SplitLongStrings::class,
         'test-names-after-subjects' => TestNamesAfterSubjects::class,

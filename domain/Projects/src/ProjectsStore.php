@@ -65,9 +65,8 @@ final readonly class ProjectsStore
     public function findWaitingOnLinkCode(string $code): Option
     {
         $digest = ProjectLink::digestOf($code);
-        $project = Project::query()->linkWaitingOnDigest($digest)->first();
 
-        return Option::fromValue($project);
+        return Project::query()->linkWaitingOnDigest($digest)->option();
     }
 
     /**
@@ -78,9 +77,8 @@ final readonly class ProjectsStore
     public function findByLinkKey(string $key): Option
     {
         $digest = ProjectLink::digestOf($key);
-        $project = Project::query()->linkedByKeyDigest($digest)->first();
 
-        return Option::fromValue($project);
+        return Project::query()->linkedByKeyDigest($digest)->option();
     }
 
     /**

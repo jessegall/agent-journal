@@ -144,6 +144,7 @@ use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
+use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
@@ -342,6 +343,7 @@ final class ArchitectureTester
         ArrayCastValidator::class,
         ColumnJsonValidator::class,
         ManualDataMappingValidator::class,
+        FirstWrappedInOptionValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,

@@ -165,9 +165,7 @@ final class Project extends RootModel implements ListedRecord, ReadableRecord
      */
     public function currentLink(): Option
     {
-        $link = $this->link()->first();
-
-        return Option::fromValue($link);
+        return $this->link()->option();
     }
 
     /**

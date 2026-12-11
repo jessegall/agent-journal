@@ -9,6 +9,7 @@ use App\Engine\Bus\MessageCollector;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use Spatie\LaravelData\Resource;
 
 /**
@@ -31,6 +32,22 @@ abstract class DomainModel extends Model
      * The model as the one value it is sent out as.
      */
     abstract public function asResource(): Resource;
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public function newEloquentBuilder($query): ModelQuery
+    {
+        /**
+         * @var ModelQuery<static> $builder
+         */
+        $builder = new ModelQuery($query);
+
+        return $builder;
+    }
 
     // ----------[ Internals ]----------
 

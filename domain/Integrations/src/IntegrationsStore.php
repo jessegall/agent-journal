@@ -58,9 +58,7 @@ final readonly class IntegrationsStore
     {
         $digest = IntegrationAccount::digestOf($code);
 
-        $account = IntegrationAccount::query()->waitingOnDigest($digest)->first();
-
-        return Option::fromValue($account);
+        return IntegrationAccount::query()->waitingOnDigest($digest)->option();
     }
 
     /**

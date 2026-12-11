@@ -86,10 +86,10 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     {
         $number = NumberAllocator::of(self::class)->next();
         $name = self::nameOf($data, $number);
-        self::assertValidName($name);
         self::assertActorFree($actor);
 
-        $agent = self::unsaved($actor, $number, $name, $data);
+        $agent = new self();
+        $agent->takeCreateData($actor, $number, $name, $data);
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -200,21 +200,18 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Internals ]----------
 
     /**
-     * A new agent of the actor, filled from the data and not yet saved.
+     * Fills the new agent of the actor with its number, its name and what the data says it runs on.
      */
-    private static function unsaved(Actor $actor, int $number, string $name, CreateAgentData $data): self
+    private function takeCreateData(Actor $actor, int $number, string $name, CreateAgentData $data): void
     {
-        $agent = new self();
-        $agent->actor_id = $actor->getKey();
-        $agent->number = $number;
-        $agent->name = $name;
-        $agent->driver = $data->driver;
-        $agent->model = $data->model;
-        $agent->account_id = self::optionOf($data->accountId);
-        $agent->effort = self::optionOf($data->effort);
-        $agent->project_id = self::optionOf($data->projectId);
-
-        return $agent;
+        $this->actor_id = $actor->getKey();
+        $this->number = $number;
+        $this->name = $name;
+        $this->driver = $data->driver;
+        $this->model = $data->model;
+        $this->account_id = self::optionOf($data->accountId);
+        $this->effort = self::optionOf($data->effort);
+        $this->project_id = self::optionOf($data->projectId);
     }
 
     /**
@@ -226,7 +223,10 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
             return self::DEFAULT_NAME_PREFIX.$number;
         }
 
-        return trim($data->name);
+        $name = trim($data->name);
+        self::assertValidName($name);
+
+        return $name;
     }
 
     /**

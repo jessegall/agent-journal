@@ -19,8 +19,6 @@ final readonly class Processes
      */
     public function findByToolCall(string $runId, string $toolCallId): Option
     {
-        $process = Process::query()->withToolCall($runId, $toolCallId)->first();
-
-        return Option::fromValue($process);
+        return Process::query()->withToolCall($runId, $toolCallId)->option();
     }
 }

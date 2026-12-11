@@ -51,9 +51,7 @@ final readonly class AgentsStore
      */
     public function forActor(Actor $actor): Option
     {
-        $agent = Agent::query()->ofActor($actor)->first();
-
-        return Option::fromValue($agent);
+        return Agent::query()->ofActor($actor)->option();
     }
 
     /**

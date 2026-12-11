@@ -32,9 +32,7 @@ abstract class RootModel extends DomainModel
      */
     public static function findById(string $id): Option
     {
-        $root = static::query()->withId($id)->first();
-
-        return Option::fromValue($root);
+        return static::query()->withId($id)->option();
     }
 
     // ----------[ Scopes ]----------

@@ -107,8 +107,8 @@ final readonly class Sessions
      */
     private function providerSessionIdOf(Actor $agent, string $driver): Option
     {
-        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->first();
+        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
 
-        return Option::fromValue($session)->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
+        return $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
     }
 }
