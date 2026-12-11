@@ -13,7 +13,7 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkHandler;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkHandler;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunHandler;
-use App\Engine\Sessions\Commands\DeleteDriverRun\DeleteDriverRunHandler;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunHandler;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionHandler;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallHandler;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
@@ -44,7 +44,7 @@ final class HandlerRegistry
         UpdateSettingHandler::class,
         ResetSettingHandler::class,
         CreateDriverRunHandler::class,
-        DeleteDriverRunHandler::class,
+        EndDriverRunHandler::class,
         RecordHookCallHandler::class,
         CreateProcessHandler::class,
         FinishProcessHandler::class,

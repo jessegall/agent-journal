@@ -2,7 +2,7 @@
     "mcpServers": {
         "journal": {
             "type": "http",
-            "url": "${JOURNAL_URL}/agent/mcp/v1",
+            "url": "http://journal:54700/agent/mcp/v1",
             "headers": {
                 "Authorization": "Bearer ${JOURNAL_TOKEN}"
             }

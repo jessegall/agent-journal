@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Jobs;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\SessionAnswer;
 use App\Engine\Sessions\Sessions;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Agents\AgentsStore;
@@ -31,9 +33,7 @@ final readonly class AnswerMessage implements ShouldQueue
     public function handle(AgentsStore $agents, InboxesStore $inboxes, Sessions $sessions): void
     {
         $agent = $agents->findOrFail($this->agentId);
-        $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $settings = $this->settingsFor($agent);
-        $answer = $sessions->ask($agent->actor(), $settings, $message->body);
+        $answer = $this->answerOf($agent, $inboxes, $sessions);
 
         if (! $answer->isCompleted) {
             return;
@@ -41,6 +41,29 @@ final readonly class AnswerMessage implements ShouldQueue
 
         $reply = new CreateMessageData($answer->text, answersMessageId: $this->messageId);
         $inboxes->createMessage($agent->actor(), $this->inboxId, $reply);
+    }
+
+    /**
+     * The agent's answer to the message, after it has read every message waiting for it in the inbox.
+     */
+    private function answerOf(Agent $agent, InboxesStore $inboxes, Sessions $sessions): SessionAnswer
+    {
+        $message = $inboxes->messageOf($this->inboxId, $this->messageId);
+        $this->readWaitingMessages($inboxes, $agent->actor());
+        $settings = $this->settingsFor($agent);
+
+        return $sessions->ask($agent->actor(), $settings, $message->body);
+    }
+
+    /**
+     * Records the agent as a reader of every message waiting for it in the inbox: the prompt and any before it, which
+     * its turn answers, so nothing holds its tools for them.
+     */
+    private function readWaitingMessages(InboxesStore $inboxes, Actor $agent): void
+    {
+        foreach ($inboxes->unreadMessageIdsOf($this->inboxId, $agent) as $messageId) {
+            $inboxes->readMessage($agent, $this->inboxId, $messageId);
+        }
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -23,10 +24,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $actor_id
  * @property string $subject
  * @property string $token_hash
+ * @property bool $is_ended
  */
 #[Table('driver_runs')]
 final class DriverRun extends RootModel
 {
+    protected $attributes = [
+        'is_ended' => false,
+    ];
+
+    protected function casts(): array
+    {
+        return ['is_ended' => 'boolean'];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -63,6 +74,16 @@ final class DriverRun extends RootModel
         );
 
         $this->raise($called);
+    }
+
+    /**
+     * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read.
+     */
+    public function end(): void
+    {
+        $this->is_ended = true;
+        $this->save();
+        $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
     }
 
     // ----------[ Getters ]----------
@@ -165,13 +186,13 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to the one that holds the token.
+     * Limits the runs to the one that holds the token, while it has not ended.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function withToken(Builder $query, string $token): void
     {
-        $query->where('token_hash', self::hashOf($token));
+        $query->where('token_hash', self::hashOf($token))->where('is_ended', false);
     }
 }

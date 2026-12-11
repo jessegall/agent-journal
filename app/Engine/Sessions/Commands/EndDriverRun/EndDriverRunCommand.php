@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Sessions\Commands\DeleteDriverRun;
+namespace App\Engine\Sessions\Commands\EndDriverRun;
 
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Target;
@@ -10,9 +10,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
- * Closes a run; its token names nothing after.
+ * Ends a run: its token names nothing after, and its hook calls stay.
  */
-final readonly class DeleteDriverRunCommand extends Command
+final readonly class EndDriverRunCommand extends Command
 {
     public function __construct(
         #[AuthenticatedActor]

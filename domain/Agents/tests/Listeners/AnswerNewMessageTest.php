@@ -39,5 +39,6 @@ final class AnswerNewMessageTest extends EngineTestCase
             'answers_message_id' => $question->id,
         ]);
         $this->assertDatabaseHas('agent_sessions', ['actor_id' => $agentActor->getKey(), 'driver' => 'claude.stream-json']);
+        $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 }

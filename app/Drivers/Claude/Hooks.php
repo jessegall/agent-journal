@@ -23,6 +23,7 @@ final readonly class Hooks extends JsonHooks
         'LS' => ToolType::Read,
         'WebFetch' => ToolType::Read,
         'WebSearch' => ToolType::Read,
+        'ToolSearch' => ToolType::Read,
         'Write' => ToolType::Write,
         'Edit' => ToolType::Write,
         'MultiEdit' => ToolType::Write,

@@ -44,12 +44,14 @@ final class HooksTest extends EngineTestCase
         $hooks = new Hooks();
         $types = [];
 
-        foreach (['Read', 'Write', 'Bash', 'mcp__journal__memory_weigh', 'TodoWrite'] as $toolName) {
+        foreach (['Read', 'ToolSearch', 'Task', 'Write', 'Bash', 'mcp__journal__memory_weigh', 'TodoWrite'] as $toolName) {
             $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName])->toolType;
         }
 
         $this->assertSame([
             'Read' => ToolType::Read,
+            'ToolSearch' => ToolType::Read,
+            'Task' => ToolType::Subagent,
             'Write' => ToolType::Write,
             'Bash' => ToolType::Shell,
             'mcp__journal__memory_weigh' => ToolType::Journal,

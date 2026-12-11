@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStart;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Commands\DeleteDriverRun\DeleteDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
@@ -37,7 +37,7 @@ final readonly class Sessions
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token);
         $sessionId = $this->runTurn($start, $settings, $token, $prompt, $collector);
-        $this->commands->dispatch(new DeleteDriverRunCommand($agent->getKey(), $driverRun->id));
+        $this->commands->dispatch(new EndDriverRunCommand($agent->getKey(), $driverRun->id));
         $this->recordSession($agent, $settings, $sessionId);
 
         return $collector->answer();
