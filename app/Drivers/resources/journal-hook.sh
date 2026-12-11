@@ -19,6 +19,7 @@ main() {
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
+    start_file_scan "$moment" "$folder/payload"
     add_context_usage "$folder/payload"
     add_reported_window "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
@@ -75,6 +76,17 @@ add_reported_window() {
         '. + ($reported[0] | {journal_context_percent: .percent, journal_context_window: .window}
             | with_entries(select(.value != null)))' "$1" > "$1.windowed" \
         && mv "$1.windowed" "$1"
+}
+
+# After a tool finishes, the working folder is scanned for the files that changed, detached so the hook never waits.
+start_file_scan() {
+    local scanner cwd cutoff
+    scanner=${JOURNAL_FILE_SCAN:-/usr/local/bin/journal-file-scan}
+    [ "$1" = PostToolUse ] && [ -x "$scanner" ] || return 0
+    cwd=$(jq -r '.cwd // empty' "$2" 2> /dev/null) || return 0
+    [ -n "$cwd" ] && [ -d "$cwd" ] || return 0
+    cutoff=$(( $(date +%s) - 30 ))
+    nohup "$scanner" "$cwd" "$cutoff" > /dev/null 2>&1 &
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

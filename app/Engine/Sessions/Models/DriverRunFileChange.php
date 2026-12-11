@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Domains\ChildModel;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use PhpOption\Option;
+use Spatie\LaravelData\DataCollection;
+
+/**
+ * A file a driver run changed in its working folder, as the run's file watcher reported it.
+ *
+ * @property string $id
+ * @property string $driver_run_id
+ * @property string $path
+ * @property Option<string> $moved_from
+ * @property FileChangeType $type
+ * @property int $added
+ * @property int $removed
+ * @property DataCollection<int, FileChangeRowData> $rows
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read DriverRun $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('driver_run_file_changes')]
+final class DriverRunFileChange extends ChildModel
+{
+    protected function casts(): array
+    {
+        return [
+            'moved_from' => OptionCast::class,
+            'type' => FileChangeType::class,
+            'rows' => DataCollection::class.':'.FileChangeRowData::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its run, from one change its file watcher reported.
+     */
+    public static function create(DriverRun $run, FileChangeData $change): self
+    {
+        $fileChange = new self();
+        $fileChange->driver_run_id = $run->id;
+        $fileChange->path = $change->path;
+        $fileChange->moved_from = $change->movedFromPath();
+        $fileChange->type = $change->type;
+        $fileChange->added = $change->added;
+        $fileChange->removed = $change->removed;
+        $fileChange->rows = FileChangeRowData::collect($change->rows, DataCollection::class);
+        $fileChange->save();
+
+        return $fileChange;
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): DriverRunFileChangeResource
+    {
+        return DriverRunFileChangeResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<DriverRun, $this>
+     */
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(DriverRun::class, 'driver_run_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Orders the changes newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+}

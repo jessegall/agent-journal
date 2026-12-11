@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EngineTests;
+
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\Events\FileChangesRecorded;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+
+#[EngineTest(RecordFileChangesCommand::class)]
+final class RecordFileChangesTest extends EngineTestCase
+{
+    public function test_each_reported_change_is_kept_under_the_run(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), 'claude.stream-json'));
+        $rows = [new FileChangeRowData(FileChangeRowData::ADDED, 'new line')];
+        $changes = [
+            new FileChangeData('notes.md', FileChangeType::Update, 1, 0, $rows),
+            new FileChangeData('docs/new.md', FileChangeType::Move, 0, 0, [], 'old.md'),
+        ];
+        $this->recordEvents();
+
+        $this->dispatch(new RecordFileChangesCommand($actorId, $run->id, new RecordFileChangesData($changes)));
+
+        $this->assertDatabaseHas('driver_run_file_changes', ['driver_run_id' => $run->id, 'path' => 'notes.md', 'added' => 1]);
+        $this->assertDatabaseHas('driver_run_file_changes', ['path' => 'docs/new.md', 'moved_from' => 'old.md', 'type' => 'move']);
+        $this->assertRaised(FileChangesRecorded::class);
+    }
+}

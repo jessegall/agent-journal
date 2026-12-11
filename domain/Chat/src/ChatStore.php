@@ -637,23 +637,15 @@ final readonly class ChatStore
     }
 
     /**
-     * The files the run's edit tools changed, the newest first.
+     * The files the run changed, the newest first.
      *
      * @return list<ChatFileEditData>
      */
     private static function fileEditsOfRun(DriverRun $run): array
     {
-        $edits = [];
+        $changes = $run->fileChangesNewestFirst(self::ACTIVITY_LIMIT);
 
-        foreach ($run->toolFinishes(self::ACTIVITY_LIMIT) as $finish) {
-            $isEdit = $finish->toolType === ToolType::Write;
-
-            if ($isEdit) {
-                $edits = [...$edits, ...ChatFileEditData::ofFinishedCall($finish)];
-            }
-        }
-
-        return array_values($edits);
+        return array_values(ChatFileEditData::collect($changes));
     }
 
     /**

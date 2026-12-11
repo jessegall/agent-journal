@@ -9,5 +9,6 @@ namespace App\Engine\Sessions\Models\Concerns\Api;
  */
 trait DriverRunRelationApi
 {
+    use DriverRunFileChangesApi;
     use DriverRunHookCallsApi;
 }

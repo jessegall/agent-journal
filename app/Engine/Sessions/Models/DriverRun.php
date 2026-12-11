@@ -7,12 +7,15 @@ namespace App\Engine\Sessions\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
+use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -32,6 +35,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_ended
+ * @property string $driver
+ * @property-read Collection<int, DriverRunFileChange> $fileChanges
+ * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
  *
@@ -63,20 +69,35 @@ final class DriverRun extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the driver run with the hash of its token.
+     * Creates the driver run on the driver with the hash of its token.
      */
-    public static function create(Actor $actor, string $subject, string $tokenHash): self
+    public static function create(Actor $actor, string $subject, string $tokenHash, string $driver): self
     {
         $run = new self();
         $run->actor_id = $actor->getKey();
         $run->subject = $subject;
         $run->token_hash = $tokenHash;
+        $run->driver = $driver;
         $run->save();
 
         return $run;
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Records the files the run's file watcher found changed.
+     *
+     * @param  list<FileChangeData>  $changes
+     */
+    public function recordFileChanges(array $changes): void
+    {
+        foreach ($changes as $change) {
+            $this->createFileChange($change);
+        }
+
+        $this->raise(new FileChangesRecorded($this->id, $this->actor_id, $this->subject));
+    }
 
     /**
      * Records one hook call of the run, after the ones it has, and raises the event for it.
@@ -128,6 +149,20 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The files the run changed, the newest first, at most the limit.
+     *
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesNewestFirst(int $limit): array
+    {
+        $changes = $this->fileChanges()->newestFirst()->limit($limit)->get();
+
+        $resources = $changes->map->asResource();
+
+        return array_values($resources->all());
+    }
+
+    /**
      * The hook calls recorded after the one with the given number, in their order.
      *
      * @return list<DriverRunHookCallResource>
@@ -175,6 +210,16 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The files the run changed, as its file watcher reported them.
+     *
+     * @return HasMany<DriverRunFileChange, $this>
+     */
+    public function fileChanges(): HasMany
+    {
+        return $this->hasMany(DriverRunFileChange::class, 'driver_run_id');
+    }
 
     /**
      * The hook calls the run's program made.

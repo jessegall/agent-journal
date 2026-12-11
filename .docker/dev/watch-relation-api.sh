@@ -33,7 +33,7 @@ main() {
     while true; do
         if [ "$generated" = 0 ] || detect_model_changes "$stamp"; then
             wait_for_quiet detect_model_changes record_models "$pending"
-            if php tools/refactor relation-traits --apply; then
+            if php tools/refactor relation-api --apply; then
                 cp "$pending" "$stamp"
                 generated=1
             fi

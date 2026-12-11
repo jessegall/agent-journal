@@ -108,9 +108,7 @@ final readonly class HookPayload
      */
     public function patchLines(): array
     {
-        $isCreated = $this->line->text(self::TOOL_RESPONSE, self::CHANGE_TYPE) === self::CREATED;
-
-        if ($isCreated) {
+        if ($this->isCreatedFile()) {
             return $this->createdLines();
         }
 
@@ -121,6 +119,14 @@ final readonly class HookPayload
         }
 
         return $lines;
+    }
+
+    /**
+     * Whether the edit tool answered that it created the file.
+     */
+    public function isCreatedFile(): bool
+    {
+        return $this->line->text(self::TOOL_RESPONSE, self::CHANGE_TYPE) === self::CREATED;
     }
 
     /**

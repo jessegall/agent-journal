@@ -21,4 +21,9 @@ interface Driver
      * How the driver's program is shown: its name and its product mark.
      */
     public function mark(): DriverMarkData;
+
+    /**
+     * How the driver's runs report the files they change.
+     */
+    public function fileWatcher(): FileWatcher;
 }

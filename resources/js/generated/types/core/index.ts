@@ -162,6 +162,15 @@ readonly markUrl: string,
 readonly hasOwnColours: boolean,
 };
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
+export type DriverRunFileChangeResource = {
+readonly id: string,
+readonly path: string,
+readonly movedFrom: string | null,
+readonly type: FileChangeType,
+readonly added: number,
+readonly removed: number,
+readonly rows: FileChangeRowData[],
+};
 export type DriverRunHookCallResource = {
 readonly id: string,
 readonly number: number,
@@ -196,6 +205,19 @@ export type ExecState = {
 readonly isRunning: boolean,
 readonly exitCode: number | null,
 };
+export type FileChangeData = {
+readonly path: string,
+readonly type: FileChangeType,
+readonly added: number,
+readonly removed: number,
+readonly rows: FileChangeRowData[],
+readonly movedFrom?: string,
+};
+export type FileChangeRowData = {
+readonly type: string,
+readonly text: string,
+};
+export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
 export type GroupSignal = 'TERM' | 'KILL';
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
 export type HookMoment = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd';
@@ -407,6 +429,9 @@ readonly lines: ReaderLineData[],
 export type ReaderStateData = {
 readonly label: string,
 readonly tone: StateTone,
+};
+export type RecordFileChangesData = {
+readonly changes: FileChangeData[],
 };
 export type RecordReaderData = {
 readonly title: string,

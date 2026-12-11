@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Data;
+namespace App\Engine\Drivers\Data;
 
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One line of a file edit's change: added, removed or kept as context, with its text.
+ * One line of a file change: added, removed or kept as context, with its text.
  */
 #[TypeScript]
-final class ChatDiffRowData extends Data
+final class FileChangeRowData extends Data
 {
     public const string ADDED = 'add';
 
@@ -23,6 +23,23 @@ final class ChatDiffRowData extends Data
         public readonly string $type,
         public readonly string $text,
     ) {}
+
+    /**
+     * How many of the rows are of the type.
+     *
+     * @param  list<self>  $rows
+     * @return int
+     */
+    public static function countOf(array $rows, string $type): int
+    {
+        $count = 0;
+
+        foreach ($rows as $row) {
+            $count += $row->type === $type ? 1 : 0;
+        }
+
+        return $count;
+    }
 
     /**
      * The row of a patch line: its first character says whether it was added, removed or kept.

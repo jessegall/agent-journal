@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ListResultsData, ListFrameData, ListFiltersData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, DriverRunFileChangeResource, ListResultsData, ListFrameData, ListFiltersData, CreationOptionData } from '../core';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -44,10 +44,6 @@ readonly label: string,
 readonly url: string,
 readonly isCurrent: boolean,
 };
-export type ChatDiffRowData = {
-readonly type: string,
-readonly text: string,
-};
 export type ChatEntryData = {
 readonly id: string,
 readonly type: ChatEntryType,
@@ -68,10 +64,7 @@ readonly reactions: ChatReactionData[],
 export type ChatEntryType = 'message' | 'mark' | 'question';
 export type ChatFileEditData = {
 readonly key: string,
-readonly path: string,
-readonly added: number,
-readonly removed: number,
-readonly rows: ChatDiffRowData[],
+readonly change: DriverRunFileChangeResource,
 };
 export type ChatLayoutData = {
 readonly title: string,

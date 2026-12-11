@@ -122,7 +122,7 @@ final class DomainFileReader
     }
 
     /**
-     * The relation API files under the folders, which tools/refactoring/relation-traits.php writes.
+     * The relation API files under the folders, which php tools/refactor relation-api writes.
      *
      * @param  list<string>  $folders
      * @return list<string>

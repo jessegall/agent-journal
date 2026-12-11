@@ -67,7 +67,7 @@ final readonly class Sessions
     private function openDriverRun(Actor $agent, SessionSettings $settings, string $token): DriverRunResource
     {
         $tokenHash = DriverRun::hashOf($token);
-        $command = new CreateDriverRunCommand($agent->getKey(), $settings->subject, $tokenHash);
+        $command = new CreateDriverRunCommand($agent->getKey(), $settings->subject, $tokenHash, $settings->driver);
 
         return $this->commands->dispatch($command);
     }

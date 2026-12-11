@@ -31,8 +31,9 @@ final readonly class CreateTerminalSessionController
         $owner = $request->owner();
         $subject = 'project:'.$request->project()->id;
         $participant = $this->actors->findOrFail($this->actors->create($owner)->id);
-        $this->agents->create($owner, $participant, $request->agent());
-        $command = new CreateDriverRunCommand($participant->getKey(), $subject, $request->tokenHash());
+        $agent = $request->agent();
+        $this->agents->create($owner, $participant, $agent);
+        $command = new CreateDriverRunCommand($participant->getKey(), $subject, $request->tokenHash(), $agent->driver);
 
         /**
          * @var DriverRunResource $run

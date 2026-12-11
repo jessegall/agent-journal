@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\FileChangeRowData;
+use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -17,7 +22,6 @@ use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\ChatStore;
-use Domain\Chat\Data\ChatDiffRowData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -60,7 +64,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $idle = $this->get("/chats/{$chat->id}");
         $this->domain(ChatStore::class)->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Working));
         $stopUrl = ChatStopData::ofRun($runId)->url;
@@ -181,7 +185,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => 'a.txt']);
         $this->useTool($runId, 'Read', ToolType::Read, 'a.txt');
         $input = json_encode(['command' => 'ls'], JSON_PRETTY_PRINT);
@@ -198,7 +202,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
 
@@ -222,31 +226,23 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
-        $payload = [
-            'tool_input' => ['file_path' => '/app/notes.md'],
-            'tool_response' => [
-                'filePath' => '/app/notes.md',
-                'structuredPatch' => [['lines' => [' kept', '-old line', '+new line', '+another']]],
-            ],
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), 'claude.stream-json'))->id;
+        $rows = [
+            new FileChangeRowData(FileChangeRowData::KEPT, 'kept'),
+            new FileChangeRowData(FileChangeRowData::REMOVED, 'old line'),
+            new FileChangeRowData(FileChangeRowData::ADDED, 'new line'),
         ];
-        $call = new HookCall('PostToolUse', 'Edit', None::create(), $payload, ToolType::Write, None::create());
-        $this->dispatch(new RecordHookCallCommand($actor->getKey(), $runId, $call));
-        $created = ['tool_response' => ['type' => 'create', 'filePath' => '/app/new.md', 'content' => "one\ntwo\n"]];
-        $write = new HookCall('PostToolUse', 'Write', None::create(), $created, ToolType::Write, None::create());
-        $this->dispatch(new RecordHookCallCommand($actor->getKey(), $runId, $write));
+        $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $rows)];
+        $this->dispatch(new RecordFileChangesCommand($actor->getKey(), $runId, new RecordFileChangesData($changes)));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('edits')
             ->reloadOnly('edits', fn (AssertableInertia $reload) => $reload
-                ->has('edits', 2)
-                ->where('edits.0.path', '/app/new.md')
-                ->where('edits.0.added', 2)
-                ->where('edits.0.removed', 0)
-                ->where('edits.1.path', '/app/notes.md')
-                ->where('edits.1.added', 2)
-                ->where('edits.1.removed', 1)
-                ->where('edits.1.rows.1.type', ChatDiffRowData::REMOVED)));
+                ->has('edits', 1)
+                ->where('edits.0.change.path', 'notes.md')
+                ->where('edits.0.change.added', 1)
+                ->where('edits.0.change.removed', 1)
+                ->where('edits.0.change.rows.1.type', FileChangeRowData::REMOVED)));
     }
 
     /**

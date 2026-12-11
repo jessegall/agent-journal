@@ -31,8 +31,8 @@ function toggle(key: string): void {
     openKeys.value = keys;
 }
 
-function rowsOf(edit: ChatFileEditData): ChatFileEditData["rows"] {
-    return openKeys.value.has(edit.key) ? edit.rows : edit.rows.slice(0, SHOWN_ROWS);
+function rowsOf(edit: ChatFileEditData): ChatFileEditData["change"]["rows"] {
+    return openKeys.value.has(edit.key) ? edit.change.rows : edit.change.rows.slice(0, SHOWN_ROWS);
 }
 
 function rowClass(type: string): string {
@@ -62,24 +62,32 @@ function rowSign(type: string): string {
             <template v-for="edit in edits" :key="edit.key">
                 <li class="overflow-hidden rounded-md border border-line bg-bg shadow-sm" data-chat-file-edit>
                     <div class="flex items-center gap-2 border-b border-line bg-bg-2 px-3 py-1.5 text-small">
-                        <span class="min-w-0 flex-1 truncate font-mono text-text-2" :title="edit.path">{{
-                            edit.path
+                        <span class="min-w-0 flex-1 truncate font-mono text-text-2" :title="edit.change.path">{{
+                            edit.change.path
                         }}</span>
-                        <span class="text-tone-good tabular-nums" data-chat-file-edit-added>+{{ edit.added }}</span>
-                        <span class="text-danger tabular-nums" data-chat-file-edit-removed>-{{ edit.removed }}</span>
+                        <span class="text-tone-good tabular-nums" data-chat-file-edit-added
+                            >+{{ edit.change.added }}</span
+                        >
+                        <span class="text-danger tabular-nums" data-chat-file-edit-removed
+                            >-{{ edit.change.removed }}</span
+                        >
                     </div>
                     <pre class="overflow-x-auto py-1 font-mono text-[11.5px] leading-[1.6]"><template
                         v-for="(row, index) in rowsOf(edit)"
                         :key="index"
                     ><span class="block px-3 whitespace-pre" :class="rowClass(row.type)" data-chat-diff-row>{{ rowSign(row.type) }} {{ row.text }}</span></template></pre>
-                    <template v-if="edit.rows.length > SHOWN_ROWS">
+                    <template v-if="edit.change.rows.length > SHOWN_ROWS">
                         <Button
                             variant="bare"
                             class="w-full border-t border-line px-3 py-1 text-left text-badge text-text-3 hover:text-text-2"
                             data-chat-file-edit-toggle
                             @click="toggle(edit.key)"
                         >
-                            {{ openKeys.has(edit.key) ? "Show fewer lines" : `Show all ${edit.rows.length} lines` }}
+                            {{
+                                openKeys.has(edit.key)
+                                    ? "Show fewer lines"
+                                    : `Show all ${edit.change.rows.length} lines`
+                            }}
                         </Button>
                     </template>
                 </li>

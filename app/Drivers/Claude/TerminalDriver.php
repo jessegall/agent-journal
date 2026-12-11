@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
+use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
@@ -33,5 +34,10 @@ final readonly class TerminalDriver implements Driver
     public function mark(): DriverMarkData
     {
         return AccountProvider::Claude->mark();
+    }
+
+    public function fileWatcher(): FileWatcher
+    {
+        return new ClaudeHookWatcher();
     }
 }

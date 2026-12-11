@@ -45,6 +45,9 @@ abstract class ChildModel extends DomainModel
 
     // ----------[ Queries ]----------
 
+    /**
+     * @return mixed
+     */
     #[Override]
     public static function query()
     {

@@ -15,6 +15,9 @@ RUN chmod 0755 /usr/local/bin/journal-provider
 # Every driver's hooks run this script, which relays them to the journal.
 COPY journal-hook.sh /usr/local/bin/journal-hook
 RUN chmod 0755 /usr/local/bin/journal-hook
+# After each finished tool the hook starts this scan, which reports the files the working folder changed.
+COPY journal-file-scan.sh /usr/local/bin/journal-file-scan
+RUN chmod 0755 /usr/local/bin/journal-file-scan
 
 # driver
 

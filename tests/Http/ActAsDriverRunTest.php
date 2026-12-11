@@ -19,7 +19,7 @@ final class ActAsDriverRunTest extends EngineTestCase
 
     public function test_a_run_s_token_reaches_the_journal_s_tools(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN)));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: 'claude.stream-json'));
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)
             ->assertOk()

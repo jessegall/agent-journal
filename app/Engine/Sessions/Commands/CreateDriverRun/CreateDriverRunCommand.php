@@ -17,5 +17,6 @@ final readonly class CreateDriverRunCommand extends Command
         public string $actorId,
         public string $subject,
         public string $tokenHash,
+        public string $driver,
     ) {}
 }

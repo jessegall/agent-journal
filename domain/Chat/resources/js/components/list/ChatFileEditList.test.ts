@@ -8,7 +8,10 @@ const rows = Array.from({ length: 8 }, (_, index) => ({
     type: index % 2 === 0 ? "add" : "del",
     text: `line ${index}`,
 }));
-const edit: ChatFileEditData = { key: "c1", path: "/app/notes.md", added: 4, removed: 4, rows };
+const edit: ChatFileEditData = {
+    key: "c1",
+    change: { id: "c1", path: "/app/notes.md", movedFrom: null, type: "update", added: 4, removed: 4, rows },
+};
 const empty = { emptyText: "No files changed yet", emptyLine: "Files show here", emptyIcon: "file" as const };
 
 describe("ChatFileEditList", () => {
