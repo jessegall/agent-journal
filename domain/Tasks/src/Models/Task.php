@@ -22,6 +22,7 @@ use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -52,9 +53,9 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
 
     private const int TITLE_MAX_LENGTH = 200;
 
-    private const string READER_STATUS = 'Status';
+    private const string READER_RESULT = 'Result';
 
-    private const string READER_OUTCOME = 'Outcome';
+    private const string READER_CANCEL_REASON = 'Cancelled because';
 
     private const string READER_LOG = 'Log';
 
@@ -148,13 +149,15 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     public function toRecordReader(): RecordReaderData
     {
         $lines = array_values($this->logs()->inOrder()->get()->map->toReaderLine()->all());
-
-        return RecordReaderData::titled("Task {$this->number}")
-            ->withSubtitle($this->title)
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withFieldWhenSet(self::READER_OUTCOME, $this->outcome)
+        $reader = RecordReaderData::titled($this->title)
+            ->withMeta("Task {$this->number}")
+            ->withState($this->status->standingWord(), $this->status->tone())
+            ->withFieldWhenSet($this->outcomeLabel(), $this->outcome)
             ->withBody($this->brief)
             ->withSection(self::READER_LOG, $lines);
+        $actions = TaskStatusAction::offeredFor($this->status);
+
+        return array_reduce($actions, $this->withAction(...), $reader);
     }
 
     /**
@@ -290,5 +293,21 @@ final class Task extends RootModel implements ListedRecord, ReadableRecord
     private function isChangedAfterEnd(TaskStatus $status): bool
     {
         return $this->status->isEnded() && $status !== TaskStatus::Open;
+    }
+
+    /**
+     * The reader with one action of the task on it.
+     */
+    private function withAction(RecordReaderData $reader, TaskStatusAction $action): RecordReaderData
+    {
+        return $action->addTo($reader, $this->id, $this->number);
+    }
+
+    /**
+     * What the reader calls the task's outcome: why it was cancelled, or its result.
+     */
+    private function outcomeLabel(): string
+    {
+        return $this->status === TaskStatus::Cancelled ? self::READER_CANCEL_REASON : self::READER_RESULT;
     }
 }

@@ -39,6 +39,7 @@ filters?: ListFiltersData,
 selectedKey: string | null,
 };
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
+export type TaskStatusAction = 'start' | 'finish' | 'block' | 'cancel';
 export type TasksIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

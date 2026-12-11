@@ -25,7 +25,11 @@ final class TaskShowPageTest extends EngineTestCase
             ->component('tasks/Index')
             ->where('selectedKey', $task->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Fix the socket')
+            ->where('reader.meta', "Task {$task->number}")
+            ->where('reader.title', 'Fix the socket')
+            ->where('reader.state.label', 'Open')
+            ->where('reader.primaryActions.0.label', 'Start')
+            ->where('reader.forms.0.url', route('tasks.status', ['task' => $task->id, 'status' => 'started']))
             ->where('reader.body', 'It drops.')
             ->where('reader.sections.0.lines.0.text', 'Started.'));
     }

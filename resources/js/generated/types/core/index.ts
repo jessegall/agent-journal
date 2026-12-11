@@ -403,9 +403,18 @@ export type ReaderSectionData = {
 readonly title: string,
 readonly lines: ReaderLineData[],
 };
+export type ReaderStateData = {
+readonly label: string,
+readonly tone: StateTone,
+};
 export type RecordReaderData = {
 readonly title: string,
+readonly meta?: string,
 readonly subtitle?: string,
+readonly state?: ReaderStateData,
+readonly primaryActions: PageActionData[],
+readonly secondaryActions: PageActionData[],
+readonly forms: CreationFormData[],
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly sections: ReaderSectionData[],
@@ -505,6 +514,7 @@ export type StartAccountLoginData = {
 readonly provider: AccountProvider,
 readonly label: string,
 };
+export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';

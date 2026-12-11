@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Http\Enums\StateTone;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -11,8 +12,9 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One record as the reader beside its list shows it: its title, a line under it, its fields, a body of text and
- * titled sections of lines. Built from its title with the `with` methods, each giving a new reader.
+ * One record as the reader beside its list shows it: a line above its title, its title, a line under it, its state,
+ * its actions with the forms they open, its fields, a body of text and titled sections of lines. Built from its title
+ * with the `with` methods, each giving a new reader.
  */
 #[TypeScript]
 final class RecordReaderData extends Data
@@ -20,10 +22,21 @@ final class RecordReaderData extends Data
     /**
      * @param  list<ReaderFieldData>  $fields
      * @param  list<ReaderSectionData>  $sections
+     * @param  list<PageActionData>  $primaryActions
+     * @param  list<PageActionData>  $secondaryActions
+     * @param  list<CreationFormData>  $forms
      */
     public function __construct(
         public readonly string $title,
+        public readonly string|Optional $meta = new Optional(),
         public readonly string|Optional $subtitle = new Optional(),
+        public readonly ReaderStateData|Optional $state = new Optional(),
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $primaryActions = [],
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $secondaryActions = [],
+        #[DataCollectionOf(CreationFormData::class)]
+        public readonly array $forms = [],
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields = [],
         public readonly string|Optional $body = new Optional(),
@@ -37,6 +50,44 @@ final class RecordReaderData extends Data
     public static function titled(string $title): self
     {
         return new self($title);
+    }
+
+    /**
+     * The reader with a line above its title, such as the record's number.
+     */
+    public function withMeta(string $meta): self
+    {
+        return clone ($this, ['meta' => $meta]);
+    }
+
+    /**
+     * The reader with the record's state as a badge.
+     */
+    public function withState(string $label, StateTone $tone): self
+    {
+        $state = ReaderStateData::from(['label' => $label, 'tone' => $tone]);
+
+        return clone ($this, ['state' => $state]);
+    }
+
+    /**
+     * The reader with one more leading action, opening its form.
+     */
+    public function withPrimaryForm(string $label, CreationFormData $form): self
+    {
+        $action = PageActionData::dialog($label, $form->dialog);
+
+        return $this->withAppended('primaryActions', $action)->withAppended('forms', $form);
+    }
+
+    /**
+     * The reader with one more plain action, opening its form.
+     */
+    public function withSecondaryForm(string $label, CreationFormData $form): self
+    {
+        $action = PageActionData::dialog($label, $form->dialog);
+
+        return $this->withAppended('secondaryActions', $action)->withAppended('forms', $form);
     }
 
     /**

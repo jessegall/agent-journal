@@ -11,7 +11,14 @@ describe("InboxReader", () => {
     it("draws the inbox's reader with its messages below its members", () => {
         const view = mount(InboxReader, {
             props: {
-                reader: { title: "Team", fields: [], sections: [{ title: "Members", lines: [{ text: "Ada" }] }] },
+                reader: {
+                    title: "Team",
+                    fields: [],
+                    sections: [{ title: "Members", lines: [{ text: "Ada" }] }],
+                    primaryActions: [],
+                    secondaryActions: [],
+                    forms: [],
+                },
                 messages: { title: "Messages", items: [{ text: "Hello", note: "Message 1" }] },
             },
         });

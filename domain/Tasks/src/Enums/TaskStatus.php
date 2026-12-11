@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
+use App\Http\Enums\StateTone;
+
 /**
  * The status of a task. Completed and Cancelled end it.
  */
@@ -41,6 +43,20 @@ enum TaskStatus: string
             self::Testing => 'Testing',
             self::Completed => 'Done',
             self::Cancelled => 'Cancelled',
+        };
+    }
+
+    /**
+     * The tone a task's state badge shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Open, self::Cancelled => StateTone::Quiet,
+            self::Started => StateTone::Busy,
+            self::Blocked => StateTone::Warn,
+            self::Testing => StateTone::Waiting,
+            self::Completed => StateTone::Good,
         };
     }
 

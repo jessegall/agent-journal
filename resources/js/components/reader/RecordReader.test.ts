@@ -13,6 +13,9 @@ describe("RecordReader", () => {
                     fields: [{ label: "Status", value: "open" }],
                     body: "The brief",
                     sections: [{ title: "Log", lines: [{ text: "Started", note: "10:00" }] }],
+                    primaryActions: [],
+                    secondaryActions: [],
+                    forms: [],
                 },
             },
         });
@@ -26,9 +29,64 @@ describe("RecordReader", () => {
     });
 
     it("leaves out the parts a record does not have", () => {
-        const view = mount(RecordReader, { props: { reader: { title: "Rule 2", fields: [], sections: [] } } });
+        const view = mount(RecordReader, {
+            props: {
+                reader: {
+                    title: "Rule 2",
+                    fields: [],
+                    sections: [],
+                    primaryActions: [],
+                    secondaryActions: [],
+                    forms: [],
+                },
+            },
+        });
 
         expect(view.find("dl").exists()).toBe(false);
         expect(view.find("section").exists()).toBe(false);
+    });
+
+    it("shows the record's number, state and actions, and opens an action's form", async () => {
+        const form = {
+            dialog: "tasks.start",
+            title: "Start task 7",
+            fields: [],
+            submit: "Start",
+            cancel: "Cancel",
+            url: "/tasks/t1/start",
+        };
+        const start = {
+            label: "Start",
+            icon: null,
+            href: null,
+            dialog: "tasks.start",
+            options: [],
+            isDrafted: false,
+            optionsLabel: null,
+            only: [],
+        };
+        const view = mount(RecordReader, {
+            attachTo: document.body,
+            props: {
+                reader: {
+                    title: "Fix the socket",
+                    meta: "Task 7",
+                    state: { label: "Open", tone: "quiet" },
+                    fields: [],
+                    sections: [],
+                    primaryActions: [start],
+                    secondaryActions: [],
+                    forms: [form],
+                },
+            },
+        });
+
+        expect(view.get("[data-reader-meta]").text()).toBe("Task 7");
+        expect(view.get("[data-state-badge]").text()).toBe("Open");
+
+        await view.get("button").trigger("click");
+
+        expect(document.body.textContent).toContain("Start task 7");
+        view.unmount();
     });
 });
