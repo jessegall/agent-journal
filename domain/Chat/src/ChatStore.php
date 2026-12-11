@@ -514,7 +514,6 @@ final readonly class ChatStore
         $projectId = $data->projectId->getOrElse(Optional::create());
 
         return CreateAgentData::from([
-            'name' => $data->label,
             'driver' => $driver,
             'model' => $data->model,
             'accountId' => $account->id,

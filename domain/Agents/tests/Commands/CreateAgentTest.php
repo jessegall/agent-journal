@@ -31,6 +31,17 @@ final class CreateAgentTest extends EngineTestCase
         $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
     }
 
+    public function test_an_agent_given_no_name_is_named_agent_and_its_number(): void
+    {
+        $participant = $this->participant();
+
+        $agent = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $participant->getKey(), new CreateAgentData()));
+
+        $number = (string) $agent->number;
+        $this->assertStringEndsWith($number, $agent->name);
+        $this->assertStringStartsNotWith($number, $agent->name);
+    }
+
     public function test_an_actor_is_one_agent_at_most(): void
     {
         $participant = $this->participant();

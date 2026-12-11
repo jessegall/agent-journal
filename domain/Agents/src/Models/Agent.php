@@ -54,6 +54,11 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
     private const int NAME_MAX_LENGTH = 120;
 
+    /**
+     * The start of the name an agent gets when none is given, before its number.
+     */
+    private const string DEFAULT_NAME_PREFIX = 'Agent ';
+
     private const string READER_DRIVER = 'Driver';
 
     private const string READER_MODEL = 'Model';
@@ -79,13 +84,14 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      */
     public static function create(Actor $actor, CreateAgentData $data): self
     {
-        $name = trim($data->name);
+        $number = NumberAllocator::of(self::class)->next();
+        $name = self::nameOf($data, $number);
         self::assertValidName($name);
         self::assertActorFree($actor);
 
         $agent = new self();
         $agent->actor_id = $actor->getKey();
-        $agent->number = NumberAllocator::of(self::class)->next();
+        $agent->number = $number;
         $agent->name = $name;
         $agent->driver = $data->driver;
         $agent->model = $data->model;
@@ -200,6 +206,18 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The name the data gives a new agent, or Agent and its number when it gives none.
+     */
+    private static function nameOf(CreateAgentData $data, int $number): string
+    {
+        if ($data->name instanceof Optional) {
+            return self::DEFAULT_NAME_PREFIX.$number;
+        }
+
+        return trim($data->name);
+    }
 
     /**
      * A value the data may leave out, as an option.

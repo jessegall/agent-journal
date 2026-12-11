@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Agents\Data;
 
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -16,8 +15,8 @@ use Spatie\LaravelData\Optional;
 final class CreateAgentData extends Data
 {
     public function __construct(
-        #[Required, Max(120)]
-        public readonly string $name,
+        #[Max(120)]
+        public readonly string|Optional $name = new Optional(),
         #[Max(64)]
         public readonly string $driver = 'claude.stream-json',
         #[Max(64)]
