@@ -19,6 +19,7 @@ final class CreationFieldData extends Data
         public readonly string $label,
         public readonly CreationFieldType $type,
         public readonly string $placeholder,
+        public readonly string $value = '',
     ) {}
 
     /**

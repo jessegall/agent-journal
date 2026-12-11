@@ -21,6 +21,7 @@ use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
+use Domain\Documents\Http\DocumentAction;
 use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -46,10 +47,6 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     protected const string WORDS_COLUMN = 'title';
 
     private const int TITLE_MAX_LENGTH = 200;
-
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_ABSTRACT = 'Abstract';
 
     /**
      * The values a new row starts with.
@@ -136,11 +133,14 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Document {$this->number}")
-            ->withSubtitle($this->title)
-            ->withField(self::READER_STATUS, $this->status->value)
-            ->withField(self::READER_ABSTRACT, $this->abstract)
-            ->withBody($this->body);
+        $reader = RecordReaderData::titled($this->title)
+            ->withMeta("Doc {$this->number}")
+            ->withSubtitle($this->abstract)
+            ->withState($this->status->label(), $this->status->tone())
+            ->withMarkdownBody($this->body);
+        $actions = DocumentAction::offeredFor($this->status);
+
+        return array_reduce($actions, $this->withAction(...), $reader);
     }
 
     /**
@@ -148,8 +148,11 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, "#{$this->number} {$this->title}", Icon::Documents, route('documents.show', $this->id))
-            ->withLine($this->status->value);
+        $href = route('documents.show', $this->id);
+        $line = "Doc {$this->number} · {$this->abstract}";
+
+        return ListPageItemData::of($this->id, $this->title, Icon::Documents, $href)
+            ->withLine($line);
     }
 
     // ----------[ Asserts ]----------
@@ -183,5 +186,15 @@ final class Document extends RootModel implements ListedRecord, ReadableRecord
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * The reader with one action of the document on it.
+     */
+    private function withAction(RecordReaderData $reader, DocumentAction $action): RecordReaderData
+    {
+        $resource = $this->asResource();
+
+        return $action->addTo($reader, $resource);
     }
 }

@@ -13,6 +13,7 @@ import FactList from "@components/list/FactList.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
 import Reader from "@components/reader/Reader.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
+import RichText from "@components/Text/RichText.vue";
 import type { PageActionData, RecordReaderData } from "@/generated/types/core";
 
 const props = defineProps<{ reader: RecordReaderData }>();
@@ -56,7 +57,10 @@ function openDialog(action: PageActionData): void {
                         </template>
                     </FactList>
                 </template>
-                <template v-if="reader.body">
+                <template v-if="reader.bodyHtml">
+                    <RichText class="text-body" :html="reader.bodyHtml" data-reader-body />
+                </template>
+                <template v-else-if="reader.body">
                     <p class="whitespace-pre-wrap text-body text-text">{{ reader.body }}</p>
                 </template>
                 <template v-for="section in reader.sections" :key="section.title">

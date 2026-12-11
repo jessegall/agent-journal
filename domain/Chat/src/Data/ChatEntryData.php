@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Http\Enums\Icon;
+use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
 use PhpOption\None;
 use PhpOption\Option;
@@ -51,7 +52,7 @@ final class ChatEntryData extends Data
         string $text,
         string $at,
     ): self {
-        $html = self::htmlOf($text);
+        $html = SafeMarkdown::htmlOf($text);
         $icon = None::create();
 
         return new self($id, ChatEntryType::Message, $actorId, $author, $isOwn, $text, $html, $at, $icon);
@@ -73,16 +74,5 @@ final class ChatEntryData extends Data
         $shownIcon = new Some($icon);
 
         return new self($id, ChatEntryType::Mark, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon);
-    }
-
-    /**
-     * The Markdown text as HTML, with any HTML it holds escaped and unsafe links left out.
-     */
-    private static function htmlOf(string $text): string
-    {
-        return (string) str($text)->markdown([
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-        ]);
     }
 }

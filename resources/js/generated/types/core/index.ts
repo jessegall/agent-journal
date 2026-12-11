@@ -121,6 +121,7 @@ readonly name: string,
 readonly label: string,
 readonly type: CreationFieldType,
 readonly placeholder: string,
+readonly value: string,
 };
 export type CreationFieldType = 'text' | 'multiline';
 export type CreationFormData = {
@@ -417,6 +418,7 @@ readonly secondaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly fields: ReaderFieldData[],
 readonly body?: string,
+readonly bodyHtml?: string,
 readonly sections: ReaderSectionData[],
 };
 export type ReportedConfig = {

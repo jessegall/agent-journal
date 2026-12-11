@@ -218,7 +218,7 @@ describe("ListPageLayout", () => {
         const form: CreationFormData = {
             dialog: "tasks.create",
             title: "New task",
-            fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing" }],
+            fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing", value: "" }],
             submit: "Create task",
             cancel: "Cancel",
             url: "/tasks",

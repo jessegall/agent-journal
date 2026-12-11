@@ -2,6 +2,7 @@ import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } fro
 export type CreateRuleData = {
 readonly text: string,
 };
+export type RuleAction = 'approve' | 'deny' | 'remove';
 export type RuleResource = {
 readonly id: string,
 readonly actorId: string,

@@ -4,6 +4,7 @@ readonly title: string,
 readonly abstract: string,
 readonly body: string,
 };
+export type DocumentAction = 'edit' | 'settle' | 'reopen';
 export type DocumentResource = {
 readonly id: string,
 readonly actorId: string,

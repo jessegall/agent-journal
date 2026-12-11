@@ -6,6 +6,7 @@ namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Support\SafeMarkdown;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsStore;
 use Domain\Documents\Http\Pages\DocumentShowPage;
@@ -23,9 +24,13 @@ final class DocumentShowPageTest extends EngineTestCase
             ->component('documents/Index')
             ->where('selectedKey', $document->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.title', "Document {$document->number}")
-            ->where('reader.subtitle', 'Domain blueprint')
-            ->where('reader.body', '# Domain blueprint'));
+            ->where('reader.meta', "Doc {$document->number}")
+            ->where('reader.title', $document->title)
+            ->where('reader.subtitle', $document->abstract)
+            ->where('reader.state.label', 'Open')
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Domain blueprint'))
+            ->where('reader.primaryActions.0.label', 'Edit')
+            ->where('reader.forms.0.fields.2.value', '# Domain blueprint'));
     }
 
     public function test_an_unknown_document_is_not_found(): void

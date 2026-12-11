@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Http\Enums\StateTone;
+use App\Http\Support\SafeMarkdown;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -40,6 +41,7 @@ final class RecordReaderData extends Data
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields = [],
         public readonly string|Optional $body = new Optional(),
+        public readonly string|Optional $bodyHtml = new Optional(),
         #[DataCollectionOf(ReaderSectionData::class)]
         public readonly array $sections = [],
     ) {}
@@ -130,6 +132,16 @@ final class RecordReaderData extends Data
     public function withBody(string $body): self
     {
         return clone ($this, ['body' => $body]);
+    }
+
+    /**
+     * The reader with a body of Markdown, drawn as safe HTML.
+     */
+    public function withMarkdownBody(string $markdown): self
+    {
+        $html = SafeMarkdown::htmlOf($markdown);
+
+        return clone ($this, ['bodyHtml' => $html]);
     }
 
     /**

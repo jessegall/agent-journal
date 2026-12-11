@@ -7,12 +7,12 @@ import type { CreationFormData } from "@/generated/types/core";
 
 /**
  * The dialog of a new record: the fields its form names, with the form's own texts, posted to the form's address. It
- * closes when the post is accepted; a refusal shows under the field it names. Mount it when it opens, so it starts empty.
+ * closes when the post is accepted; a refusal shows under the field it names. Each field starts with the value the form gives it; mount the dialog when it opens.
  */
 const props = defineProps<{ form: CreationFormData }>();
 const emit = defineEmits<{ close: [] }>();
 
-const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, ""])));
+const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, field.value])));
 
 function send(): void {
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });

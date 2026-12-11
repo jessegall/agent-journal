@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Enums;
 
 use App\Engine\Domains\Concerns\EndsOnce;
+use App\Http\Enums\StateTone;
 
 /**
  * The status of a document.
@@ -15,6 +16,28 @@ enum DocumentStatus: string
 
     case Open = 'open';
     case Settled = 'settled';
+
+    /**
+     * The word a document's reader names its status by.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Open => 'Open',
+            self::Settled => 'Settled',
+        };
+    }
+
+    /**
+     * The tone a document's state badge shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Open => StateTone::Good,
+            self::Settled => StateTone::Quiet,
+        };
+    }
 
     /**
      * Whether the document has ended.

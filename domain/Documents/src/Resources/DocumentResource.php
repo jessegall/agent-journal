@@ -27,4 +27,12 @@ final class DocumentResource extends Resource
         public readonly string $body,
         public readonly DocumentStatus $status,
     ) {}
+
+    /**
+     * The notice that says the document is saved.
+     */
+    public function savedNotice(): string
+    {
+        return "Doc {$this->number} saved.";
+    }
 }
