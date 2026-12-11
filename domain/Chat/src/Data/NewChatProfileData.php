@@ -24,7 +24,7 @@ final class NewChatProfileData extends Data
     /**
      * The choice of a profile.
      */
-    public static function ofProfile(Profile $profile): self
+    public static function fromProfile(Profile $profile): self
     {
         return new self($profile->id, $profile->name, $profile->program, $profile->model);
     }

@@ -33,7 +33,7 @@ final class NewChatAccountData extends Data
     /**
      * The choice of an account, with its provider's models and efforts.
      */
-    public static function ofAccount(Account $account): self
+    public static function fromAccount(Account $account): self
     {
         $provider = $account->provider;
 

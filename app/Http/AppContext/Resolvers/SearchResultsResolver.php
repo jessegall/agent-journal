@@ -32,6 +32,8 @@ final readonly class SearchResultsResolver implements PageResolver
         $words = $this->request->string(self::WORDS)->toString();
         $hits = $this->search->find($words, self::LIMIT);
 
-        return array_map(SearchResultData::ofHit(...), $hits);
+        $results = SearchResultData::collect($hits);
+
+        return array_values($results);
     }
 }

@@ -68,7 +68,7 @@ final class AddAccountDialogData extends Data
      */
     public static function ofProviders(): self
     {
-        $providers = array_map(AccountProviderChoiceData::ofProvider(...), AccountProvider::cases());
+        $providers = AccountProvider::cases();
         $url = route('setup.accounts.store');
 
         return self::from([

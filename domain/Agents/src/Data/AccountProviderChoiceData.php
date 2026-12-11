@@ -29,7 +29,7 @@ final class AccountProviderChoiceData extends Data
     /**
      * The choice of a provider, with its ways to sign in: its own login first, then its pasted secret.
      */
-    public static function ofProvider(AccountProvider $provider): self
+    public static function fromProvider(AccountProvider $provider): self
     {
         $signIns = match ($provider) {
             AccountProvider::Claude => [

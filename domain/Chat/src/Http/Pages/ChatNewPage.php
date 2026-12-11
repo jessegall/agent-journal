@@ -7,9 +7,7 @@ namespace Domain\Chat\Http\Pages;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Data\CreationOptionData;
 use App\Http\Pages\PageObject;
-use Domain\Chat\Data\NewChatAccountData;
 use Domain\Chat\Data\NewChatFormData;
-use Domain\Chat\Data\NewChatProfileData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesStore;
 use Domain\Projects\Models\Project;
@@ -62,11 +60,11 @@ final class ChatNewPage extends PageObject
     private function formOf(): NewChatFormData
     {
         $profileModels = $this->profiles->listQuery()->get();
-        $profiles = $profileModels->map(NewChatProfileData::ofProfile(...))->all();
+        $profiles = $profileModels->all();
         $shippedDefault = Option::fromValue($profileModels->firstWhere('name', ProfilesStore::DEFAULT_PROFILE));
         $defaultProfile = $shippedDefault->map(static fn (Profile $profile): string => $profile->id);
         $projects = $this->projects->listQuery()->get()->map(self::projectOption(...))->all();
-        $accounts = Account::query()->newestFirst()->get()->map(NewChatAccountData::ofAccount(...))->all();
+        $accounts = Account::query()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');
 

@@ -31,7 +31,7 @@ final class SearchResultData extends Data
     /**
      * The result that shows a search hit.
      */
-    public static function ofHit(SearchHit $hit): self
+    public static function fromHit(SearchHit $hit): self
     {
         return self::from([
             'key' => $hit->record->toText(),

@@ -117,6 +117,7 @@ use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\DataExitValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
 use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
+use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
@@ -340,6 +341,7 @@ final class ArchitectureTester
         CodeReadScan::class,
         ArrayCastValidator::class,
         ColumnJsonValidator::class,
+        ManualDataMappingValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
