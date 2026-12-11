@@ -27,7 +27,7 @@ function send(): void {
 <template>
     <form
         :aria-label="placeholder"
-        class="mb-3.5 flex flex-col rounded-composer border border-border-3 bg-bg pt-2.5 pr-2.5 pb-2 pl-3"
+        class="flex flex-col rounded-composer border border-border-3 bg-bg pt-2.5 pr-2.5 pb-2 pl-3"
         data-chat-composer
         @click="focusField"
         @submit.prevent="send"

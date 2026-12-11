@@ -113,16 +113,19 @@ watch(() => props.entries, markRead, { immediate: true });
                     </template>
                 </div>
             </div>
-            <ChatComposer
-                v-model="form.body"
-                :placeholder="layout.composerPlaceholder"
-                :send-label="layout.sendLabel"
-                :is-sending="form.processing"
-                @send="writeMessage"
-            />
-            <template v-if="agentBar">
-                <ChatAgentBar :bar="agentBar" @activity="openActivity" />
-            </template>
+            <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
+            <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
+                <ChatComposer
+                    v-model="form.body"
+                    :placeholder="layout.composerPlaceholder"
+                    :send-label="layout.sendLabel"
+                    :is-sending="form.processing"
+                    @send="writeMessage"
+                />
+                <template v-if="agentBar">
+                    <ChatAgentBar :bar="agentBar" @activity="openActivity" />
+                </template>
+            </div>
         </div>
         <template #panel="{ panel }">
             <ChatActivityList :lines="linesOf(panel)" :empty-text="panel.emptyText" />
