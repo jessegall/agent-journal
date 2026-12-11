@@ -17,6 +17,7 @@ use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Chat\ChatStore;
+use Domain\Chat\Data\ChatDiffRowData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -123,7 +124,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.label', 'First')
             ->where('layout.tabs.1.key', $second->id)
-            ->has('layout.panels', 3)
+            ->has('layout.panels', 4)
             ->where('layout.newChatHref', route('chats.new')));
     }
 
@@ -215,6 +216,37 @@ final class ChatShowPageTest extends EngineTestCase
             ->reloadOnly('terminal', fn (AssertableInertia $reload) => $reload
                 ->has('terminal', 1)
                 ->where('terminal.0.line', 'ls')));
+    }
+
+    public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines_only_when_asked_for(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token')))->id;
+        $payload = [
+            'tool_input' => ['file_path' => '/app/notes.md'],
+            'tool_response' => [
+                'filePath' => '/app/notes.md',
+                'structuredPatch' => [['lines' => [' kept', '-old line', '+new line', '+another']]],
+            ],
+        ];
+        $call = new HookCall('PostToolUse', 'Edit', None::create(), $payload, ToolType::Write, None::create());
+        $this->dispatch(new RecordHookCallCommand($actor->getKey(), $runId, $call));
+        $created = ['tool_response' => ['type' => 'create', 'filePath' => '/app/new.md', 'content' => "one\ntwo\n"]];
+        $write = new HookCall('PostToolUse', 'Write', None::create(), $created, ToolType::Write, None::create());
+        $this->dispatch(new RecordHookCallCommand($actor->getKey(), $runId, $write));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('edits')
+            ->reloadOnly('edits', fn (AssertableInertia $reload) => $reload
+                ->has('edits', 2)
+                ->where('edits.0.path', '/app/new.md')
+                ->where('edits.0.added', 2)
+                ->where('edits.0.removed', 0)
+                ->where('edits.1.path', '/app/notes.md')
+                ->where('edits.1.added', 2)
+                ->where('edits.1.removed', 1)
+                ->where('edits.1.rows.1.type', ChatDiffRowData::REMOVED)));
     }
 
     /**

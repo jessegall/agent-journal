@@ -5,6 +5,7 @@ import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
 import ChatMarkDialog from "../../components/dialog/ChatMarkDialog.vue";
+import ChatFileEditList from "../../components/list/ChatFileEditList.vue";
 import ChatMarkGroup from "../../components/list/ChatMarkGroup.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
 import ChatMessage from "../../components/list/ChatMessage.vue";
@@ -22,7 +23,7 @@ import type { ChatEntryData, ChatPanelData, ChatReplyData, ChatShowPage } from "
  */
 const props = defineProps<
     Required<Pick<ChatShowPage, "layout" | "entries">> &
-        Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "agentBar">>
+        Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "edits" | "agentBar">>
 >();
 
 const form = useForm({ body: "", answersMessageId: null as string | null, files: [] as File[] });
@@ -275,15 +276,25 @@ watch(() => props.entries, markRead, { immediate: true });
             <ChatMarkDialog :mark="openMark" :when-label="layout.markWhenLabel" @close="openMark = null" />
         </template>
         <template #panel="{ panel }">
-            <ChatActivityList
-                :lines="linesOf(panel)"
-                :empty-text="panel.emptyText"
-                :empty-line="panel.emptyLine"
-                :empty-icon="panel.icon"
-                :input-label="layout.inputLabel"
-                :output-label="layout.outputLabel"
-                :no-output-text="layout.noOutputText"
-            />
+            <template v-if="panel.prop === 'edits'">
+                <ChatFileEditList
+                    :edits="edits"
+                    :empty-text="panel.emptyText"
+                    :empty-line="panel.emptyLine"
+                    :empty-icon="panel.icon"
+                />
+            </template>
+            <template v-else>
+                <ChatActivityList
+                    :lines="linesOf(panel)"
+                    :empty-text="panel.emptyText"
+                    :empty-line="panel.emptyLine"
+                    :empty-icon="panel.icon"
+                    :input-label="layout.inputLabel"
+                    :output-label="layout.outputLabel"
+                    :no-output-text="layout.noOutputText"
+                />
+            </template>
         </template>
     </ChatPageLayout>
 </template>

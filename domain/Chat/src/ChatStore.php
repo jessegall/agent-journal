@@ -28,6 +28,7 @@ use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -170,6 +171,22 @@ final readonly class ChatStore
         }
 
         return array_slice($lines, 0, self::ACTIVITY_LIMIT);
+    }
+
+    /**
+     * The files the agents answering the inbox changed, the newest first, each with its changed lines.
+     *
+     * @return list<ChatFileEditData>
+     */
+    public function fileEditsOf(string $inboxId): array
+    {
+        $edits = [];
+
+        foreach ($this->runsOf($inboxId) as $run) {
+            $edits = [...$edits, ...self::fileEditsOfRun($run)];
+        }
+
+        return array_slice($edits, 0, self::ACTIVITY_LIMIT);
     }
 
     /**
@@ -617,6 +634,26 @@ final readonly class ChatStore
         $requests = $run->toolRequests(self::ACTIVITY_LIMIT);
 
         return self::activitiesOfRequests($run, $requests);
+    }
+
+    /**
+     * The files the run's edit tools changed, the newest first.
+     *
+     * @return list<ChatFileEditData>
+     */
+    private static function fileEditsOfRun(DriverRun $run): array
+    {
+        $edits = [];
+
+        foreach ($run->toolFinishes(self::ACTIVITY_LIMIT) as $finish) {
+            $isEdit = $finish->toolType === ToolType::Write;
+
+            if ($isEdit) {
+                $edits = [...$edits, ...ChatFileEditData::ofFinishedCall($finish)];
+            }
+        }
+
+        return array_values($edits);
     }
 
     /**

@@ -78,6 +78,13 @@ abstract class ChatPageLayout extends PageObject
                 'No commands run yet',
                 'Each command the agent runs in its shell shows here with what it printed.',
             ),
+            new ChatPanelData(
+                'edits',
+                'File edits',
+                Icon::File,
+                'No files changed yet',
+                'Each file the agent changes shows here with the lines it added and removed.',
+            ),
         ];
     }
 

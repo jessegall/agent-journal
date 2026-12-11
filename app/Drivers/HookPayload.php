@@ -23,6 +23,18 @@ final readonly class HookPayload
 
     private const string TOOL_RESPONSE = 'tool_response';
 
+    private const string FILE_PATH = 'filePath';
+
+    private const string PATCH = 'structuredPatch';
+
+    private const string PATCH_LINES = 'lines';
+
+    private const string CHANGE_TYPE = 'type';
+
+    private const string CREATED = 'create';
+
+    private const string CONTENT = 'content';
+
     private const string STDOUT = 'stdout';
 
     private const string STDERR = 'stderr';
@@ -81,6 +93,37 @@ final readonly class HookPayload
     }
 
     /**
+     * The path of the file an edit tool changed, as its answer names it; empty when it names none.
+     */
+    public function editedFilePath(): string
+    {
+        return $this->line->text(self::TOOL_RESPONSE, self::FILE_PATH);
+    }
+
+    /**
+     * The lines of the patch an edit tool answered with, each starting with + for an added line, - for a removed one
+     * or a space for one that stayed; a file it created is all added lines; none when it answered no change.
+     *
+     * @return list<string>
+     */
+    public function patchLines(): array
+    {
+        $isCreated = $this->line->text(self::TOOL_RESPONSE, self::CHANGE_TYPE) === self::CREATED;
+
+        if ($isCreated) {
+            return $this->createdLines();
+        }
+
+        $lines = [];
+
+        foreach ($this->line->entries(self::TOOL_RESPONSE, self::PATCH) as $hunk) {
+            $lines = [...$lines, ...$hunk->texts(self::PATCH_LINES)];
+        }
+
+        return $lines;
+    }
+
+    /**
      * Everything the tool was given, as JSON text.
      */
     public function toolInputJson(): string
@@ -126,5 +169,18 @@ final readonly class HookPayload
     public function responseStderr(): string
     {
         return $this->line->text(self::TOOL_RESPONSE, self::STDERR);
+    }
+
+    /**
+     * The lines of a file an edit tool created, each marked as added.
+     *
+     * @return list<string>
+     */
+    private function createdLines(): array
+    {
+        $content = $this->line->text(self::TOOL_RESPONSE, self::CONTENT);
+        $lines = explode("\n", rtrim($content, "\n"));
+
+        return array_map(static fn (string $line): string => "+{$line}", $lines);
     }
 }

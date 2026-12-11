@@ -79,6 +79,24 @@ final readonly class JsonLine
     }
 
     /**
+     * The texts of the list at this path, leaving out any entry that is not a text; none when there is no list.
+     *
+     * @return list<string>
+     */
+    public function texts(string ...$path): array
+    {
+        $value = $this->at($path);
+
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $texts = array_filter($value, is_string(...));
+
+        return array_values($texts);
+    }
+
+    /**
      * The list at this path, each entry its own line; none when there is no list.
      *
      * @return list<self>

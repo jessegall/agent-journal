@@ -44,6 +44,10 @@ readonly label: string,
 readonly url: string,
 readonly isCurrent: boolean,
 };
+export type ChatDiffRowData = {
+readonly type: string,
+readonly text: string,
+};
 export type ChatEntryData = {
 readonly id: string,
 readonly type: ChatEntryType,
@@ -62,6 +66,13 @@ readonly question: ChatQuestionData | null,
 readonly reactions: ChatReactionData[],
 };
 export type ChatEntryType = 'message' | 'mark' | 'question';
+export type ChatFileEditData = {
+readonly key: string,
+readonly path: string,
+readonly added: number,
+readonly removed: number,
+readonly rows: ChatDiffRowData[],
+};
 export type ChatLayoutData = {
 readonly title: string,
 readonly tabs: ChatTabData[],
@@ -145,6 +156,7 @@ agentBar?: ChatAgentBarData,
 activity: ChatActivityData[],
 subagents: ChatActivityData[],
 terminal: ChatActivityData[],
+edits: ChatFileEditData[],
 layout?: ChatLayoutData,
 };
 export type ChatStopData = {
