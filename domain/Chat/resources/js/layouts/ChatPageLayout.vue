@@ -66,7 +66,7 @@ function closePanel(): void {
                     :model-value="layout.currentKey"
                     :has-panels="false"
                     keeps-page-state
-                    class="min-w-0 shrink overflow-x-auto [scrollbar-width:none]"
+                    class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
                     @close="closeTab"
                 >
                     <template #tabs>
@@ -105,7 +105,6 @@ function closePanel(): void {
                     <Icon name="plus" :size="14" />
                     <span>{{ layout.newChatLabel }}</span>
                 </Button>
-                <span class="flex-1"></span>
                 <span class="flex flex-none items-center gap-0.5 pl-2">
                     <IconButton
                         icon="activity"
