@@ -20,18 +20,7 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## To do
 
-Engine parts, which the new domains stand on:
-
-- **Bus**: `app/Engine/Bus` replaces `app/Bus` (marked `@deprecated`).
-- **Domains**: `app/Engine/Domains` (the `Domain` contract, `RootModel`, `ChildModel`) replaces `app/Domains`.
-- **Models**: the model bases in `app/Models` and the resolvers in `app/Resolvers`, replaced by the engine's model bases,
-  scopes and domain classes.
-
-Core subjects, each becoming a domain or an engine part when it is rebuilt:
-
-- **Drivers**, what is left: the terminal installation on a user's machine.
-- **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
-  helpers of the parts above, rebuilt with the part they serve.
+Nothing waits: the old code is deleted (task 5448), and what the owner picks next goes under Doing.
 
 ## Not rebuilt
 
@@ -39,6 +28,12 @@ Core subjects, each becoming a domain or an engine part when it is rebuilt:
 - **Sequences**, **Sharing** and **Assignments** (owner 69414): not ported for now; handled later.
 
 ## Done
+
+- **Old code deleted** (task 5448): `app/Deprecated`, the old tests, tables, suites, seeders and the rules and tools that
+  judged only old concepts; the engine's bus, domains and model bases replaced `app/Bus`, `app/Domains` and the old
+  model bases, and the architecture walk and test helpers live in `tests/Support`.
+- **Installer** (task 5438, docs 315 and 316): the one-line install, updates, linking a project folder, the terminal on
+  the user's machine (the Terminals domain) and the first setup's accounts step.
 
 - **Integrations** (doc 314): GitHub accounts connected by a one-time code and repositories cloned into projects, with
   **Secrets** (`app/Engine/Secrets`) as the engine part that seals a token in the credentials container.
