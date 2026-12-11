@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { Icon, DriverMarkData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -35,6 +35,8 @@ readonly sendLabel: string,
 readonly panels: ChatPanelData[],
 readonly closePanelLabel: string,
 readonly widthLabel: string,
+readonly newChatLabel: string,
+readonly newChatForm: CreationFormData,
 };
 export type ChatMarkResource = {
 readonly id: string,

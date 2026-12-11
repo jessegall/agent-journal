@@ -11,4 +11,5 @@ enum CreationFieldType: string
 {
     case Text = 'text';
     case Multiline = 'multiline';
+    case Choice = 'choice';
 }

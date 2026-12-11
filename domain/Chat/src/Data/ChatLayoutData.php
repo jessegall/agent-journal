@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Http\Data\CreationFormData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the chat page shows around the conversation: its tabs, the way to every chat, the composer's texts and the panels.
+ * What the chat page shows around the conversation: its tabs, the way to every chat and to a new one, the composer's
+ * texts and the panels.
  */
 #[TypeScript]
 final class ChatLayoutData extends Data
@@ -35,5 +37,7 @@ final class ChatLayoutData extends Data
         public readonly array $panels,
         public readonly string $closePanelLabel,
         public readonly string $widthLabel,
+        public readonly string $newChatLabel,
+        public readonly CreationFormData $newChatForm,
     ) {}
 }

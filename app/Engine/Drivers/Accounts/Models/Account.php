@@ -9,7 +9,9 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Enums\AccountProvider;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A provider login the journal holds, named by the folder it lies in: the engine's own root.
@@ -81,5 +83,18 @@ final class Account extends RootModel
     private function isOtherProvider(AccountProvider $provider): bool
     {
         return $this->provider !== $provider;
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Orders the accounts newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
     }
 }

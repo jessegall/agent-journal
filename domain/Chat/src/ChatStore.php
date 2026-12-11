@@ -11,6 +11,7 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Http\Data\CreationOptionData;
 use App\Models\User;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Models\Agent;
@@ -23,6 +24,7 @@ use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
@@ -119,6 +121,33 @@ final readonly class ChatStore
     }
 
     // ----------[ Writes ]----------
+
+    /**
+     * Creates a chat between the actor and the agent, and gives back its inbox's id.
+     */
+    public function createChat(Actor $actor, string $label, string $agentId): string
+    {
+        $agent = $this->agents->findOrFail($agentId);
+        $members = [
+            $actor,
+            $agent->actor(),
+        ];
+        $data = new CreateInboxData($label);
+
+        return $this->inboxes->create($actor, $data, $members)->id;
+    }
+
+    /**
+     * The agents a new chat may be with, as the options of its form.
+     *
+     * @return list<CreationOptionData>
+     */
+    public function agentOptions(): array
+    {
+        $agents = $this->agents->listQuery()->get();
+
+        return array_values($agents->map(self::agentOption(...))->all());
+    }
 
     /**
      * Records the actor as a reader of every message of the chat it has not read.
@@ -243,6 +272,14 @@ final readonly class ChatStore
     private function markOfAgent(Agent $agent): DriverMarkData
     {
         return $this->drivers->markOf($agent->driver);
+    }
+
+    /**
+     * The option of an agent in the new chat form.
+     */
+    private static function agentOption(Agent $agent): CreationOptionData
+    {
+        return new CreationOptionData($agent->id, $agent->name);
     }
 
     /**

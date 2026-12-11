@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Enums\Icon;
 use App\Http\Pages\PageObject;
 use Domain\Chat\ChatStore;
@@ -23,6 +25,11 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ChatPageLayout extends PageObject
 {
+    /**
+     * The name of the new chat dialog.
+     */
+    public const string NEW_CHAT_DIALOG = 'chats.create';
+
     #[Hidden, FromContainer(ChatStore::class)]
     public ChatStore $chats;
 
@@ -62,6 +69,21 @@ abstract class ChatPageLayout extends PageObject
     }
 
     /**
+     * The form of a new chat: its name and the agent it is with.
+     */
+    final public static function newChatForm(ChatStore $chats): CreationFormData
+    {
+        $agentOptions = $chats->agentOptions();
+        $fields = [
+            CreationFieldData::text('label', 'Name', 'What the chat is about'),
+            CreationFieldData::choice('agent', 'Agent', 'Choose an agent', $agentOptions),
+        ];
+        $url = route('chats.store');
+
+        return CreationFormData::of(self::NEW_CHAT_DIALOG, 'New chat', $fields, 'Start chat', $url);
+    }
+
+    /**
      * Builds what the page shows around the conversation.
      */
     private function layoutOf(): ChatLayoutData
@@ -83,6 +105,8 @@ abstract class ChatPageLayout extends PageObject
             'panels' => $this->panels(),
             'closePanelLabel' => 'Close the panel',
             'widthLabel' => 'Width of the chat',
+            'newChatLabel' => 'New chat',
+            'newChatForm' => self::newChatForm($this->chats),
         ]);
     }
 }

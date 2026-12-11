@@ -14,6 +14,7 @@ use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -121,6 +122,17 @@ abstract class ListPageLayout extends PageObject
     protected function actions(): PageActionSetData
     {
         return PageActionSetData::none();
+    }
+
+    /**
+     * The other views of the same section the page switches between, such as the Agents and Accounts of the agents
+     * section; none unless the page declares them.
+     *
+     * @return list<PageLinkData>
+     */
+    protected function views(): array
+    {
+        return [];
     }
 
     /**
@@ -232,7 +244,7 @@ abstract class ListPageLayout extends PageObject
         return new ListFrameData(
             $this->title(),
             $this->actions(),
-            [],
+            $this->views(),
             null,
             $this->emptyNotice(),
             Optional::create(),

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
@@ -77,5 +80,25 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('chats.index');
+    }
+
+    /**
+     * Starting a new chat.
+     */
+    final protected function actions(): PageActionSetData
+    {
+        $create = PageActionData::dialog('New chat', ChatPageLayout::NEW_CHAT_DIALOG);
+
+        return PageActionSetData::withOptions($create, []);
+    }
+
+    /**
+     * The dialog of a new chat: its name and the agent it is with.
+     *
+     * @return list<CreationFormData>
+     */
+    final protected function creationForms(): array
+    {
+        return [ChatPageLayout::newChatForm($this->chats)];
     }
 }

@@ -1,4 +1,10 @@
-import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData, RecordReaderData } from '../core';
+export type AccountsIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
 export type AgentResource = {
 readonly id: string,
 readonly actorId: string,

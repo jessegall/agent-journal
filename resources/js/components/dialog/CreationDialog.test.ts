@@ -28,8 +28,8 @@ const form: CreationFormData = {
     dialog: "tasks.create",
     title: "New task",
     fields: [
-        { name: "title", label: "Title", type: "text", placeholder: "What needs doing" },
-        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like" },
+        { name: "title", label: "Title", type: "text", placeholder: "What needs doing", options: [] },
+        { name: "brief", label: "Brief", type: "multiline", placeholder: "Done looks like", options: [] },
     ],
     submit: "Create task",
     cancel: "Cancel",
@@ -43,7 +43,9 @@ afterEach(() => {
 });
 
 function buttonLabelled(label: string): HTMLButtonElement {
-    return [...document.body.querySelectorAll("button")].find((button) => button.textContent?.trim() === label) as HTMLButtonElement;
+    return [...document.body.querySelectorAll("button")].find(
+        (button) => button.textContent?.trim() === label,
+    ) as HTMLButtonElement;
 }
 
 describe("CreationDialog", () => {
@@ -51,8 +53,12 @@ describe("CreationDialog", () => {
         mount(CreationDialog, { attachTo: document.body, props: { form } });
 
         expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain("New task");
-        expect(document.body.querySelector('[data-creation-field="title"] input')?.getAttribute("placeholder")).toBe("What needs doing");
-        expect(document.body.querySelector('[data-creation-field="brief"] textarea')?.getAttribute("placeholder")).toBe("Done looks like");
+        expect(document.body.querySelector('[data-creation-field="title"] input')?.getAttribute("placeholder")).toBe(
+            "What needs doing",
+        );
+        expect(document.body.querySelector('[data-creation-field="brief"] textarea')?.getAttribute("placeholder")).toBe(
+            "Done looks like",
+        );
         expect(buttonLabelled("Create task")).toBeDefined();
         expect(buttonLabelled("Cancel")).toBeDefined();
     });

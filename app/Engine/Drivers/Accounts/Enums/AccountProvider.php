@@ -16,7 +16,18 @@ enum AccountProvider: string
     case Codex = 'codex';
 
     /**
-     * The name of the provider's login file.
+     * The provider's name as the journal shows it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Claude => 'Claude',
+            self::Codex => 'Codex',
+        };
+    }
+
+    /**
+     * The name of the provider's login file in an account's folder.
      */
     public function loginFile(): string
     {

@@ -111,8 +111,9 @@ readonly name: string,
 readonly label: string,
 readonly type: CreationFieldType,
 readonly placeholder: string,
+readonly options: CreationOptionData[],
 };
-export type CreationFieldType = 'text' | 'multiline';
+export type CreationFieldType = 'text' | 'multiline' | 'choice';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,
@@ -120,6 +121,10 @@ readonly fields: CreationFieldData[],
 readonly submit: string,
 readonly cancel: string,
 readonly url: string,
+};
+export type CreationOptionData = {
+readonly value: string,
+readonly label: string,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
