@@ -207,7 +207,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->missing('subagents')
             ->missing('terminal')
             ->reloadOnly('activity', fn (AssertableInertia $reload) => $reload
-                ->where('activity.0.label', 'Task')
+                ->where('activity.0.label', ToolUseLabel::of('Task'))
                 ->where('activity.1.line', 'ls')
                 ->where('activity.1.icon', Icon::Terminal->value))
             ->reloadOnly('subagents', fn (AssertableInertia $reload) => $reload

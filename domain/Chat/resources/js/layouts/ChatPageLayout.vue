@@ -136,7 +136,7 @@ function closePanel(): void {
             <template v-if="openPanel">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" :aria-label="layout.widthLabel" />
                 <BesidePanel :label="layout.inspectorLabel" data-chat-split @close="closePanel">
-                    <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border pr-3">
+                    <div class="flex h-[38px] flex-none items-stretch gap-2 border-b border-border bg-bg pr-3">
                         <Tabs
                             v-model="openTab"
                             class="relative z-10 -mb-px h-[calc(100%+1px)] min-w-0 flex-1"

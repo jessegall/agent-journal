@@ -31,11 +31,19 @@ defineProps<{
     <template v-else>
         <ol data-chat-activity>
             <template v-for="line in lines" :key="line.key">
-                <DisclosureItem>
+                <DisclosureItem variant="single">
                     <template #lead><Icon :name="line.icon" :size="14" /></template>
-                    <template #title>{{ line.label }}</template>
-                    <template v-if="line.line !== null" #subline>
-                        <span class="font-mono">{{ line.line }}</span>
+                    <template #title>
+                        <span class="flex min-w-0 items-baseline gap-2">
+                            <span class="shrink-0">{{ line.label }}</span>
+                            <template v-if="line.line !== null">
+                                <span
+                                    class="min-w-0 truncate font-mono text-[11px] text-text-3"
+                                    data-chat-activity-detail
+                                    >{{ line.line }}</span
+                                >
+                            </template>
+                        </span>
                     </template>
                     <template #detail>
                         <JsonTree :heading="inputLabel" :text="line.input" />

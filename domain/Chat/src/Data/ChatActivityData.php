@@ -9,6 +9,7 @@ use App\Drivers\HookPayload;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Enums\Icon;
+use Domain\Chat\Support\ToolUseLabel;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -47,7 +48,7 @@ final class ChatActivityData extends Data
     public static function ofToolCall(DriverRunHookCallResource $request, Option $finish): self
     {
         $icon = self::iconOf($request->toolType);
-        $label = $request->toolName->get();
+        $label = ToolUseLabel::of($request->toolName->get());
         $input = HookPayload::fromArray($request->payload)->toolInputJson();
         $output = $finish->map(self::outputOf(...));
 
