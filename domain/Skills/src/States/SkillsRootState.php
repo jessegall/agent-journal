@@ -105,7 +105,9 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     public function onSkillRead(SkillRead $event): iterable
     {
-        if ($event->readerId === $this->actorId) {
+        $isOwnRead = $event->readerId === $this->actorId;
+
+        if ($isOwnRead) {
             $this->readSkillIds[] = $event->skillId;
         }
 

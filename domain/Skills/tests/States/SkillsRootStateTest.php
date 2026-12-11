@@ -71,7 +71,8 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $answer = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $this->assertStringContainsString("Skill {$skill->number} (Messages)", $answer->context);
+        $named = "Skill {$skill->number} (Messages)";
+        $this->assertStringContainsString($named, $answer->context);
         $this->assertStringContainsString($skill->id, $answer->context);
         $this->assertStringNotContainsString('Tasks', $answer->context);
     }

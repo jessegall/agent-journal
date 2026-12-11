@@ -193,6 +193,8 @@ final class Skill extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Relations ]----------
 
     /**
+     * The actors who read the skill.
+     *
      * @return HasMany<SkillReader, $this>
      */
     public function readers(): HasMany

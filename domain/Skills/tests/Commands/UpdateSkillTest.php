@@ -16,19 +16,23 @@ use Domain\Skills\SkillsStore;
 #[Tests(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
 {
+    private const string BODY = '# Messages';
+
+    private const string REVISED_BODY = '# Messages, revised';
+
     public function test_the_parts_given_change(): void
     {
         $skill = $this->skill();
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateSkillCommand($this->actor()->getKey(), $skill->id, new UpdateSkillData(body: '# Messages, revised')));
+        $updated = $this->dispatch(new UpdateSkillCommand($this->actor()->getKey(), $skill->id, new UpdateSkillData(body: self::REVISED_BODY)));
 
-        $this->assertSame('# Messages, revised', $updated->body);
+        $this->assertSame(self::REVISED_BODY, $updated->body);
         $this->assertRaised(SkillUpdated::class);
     }
 
     private function skill(): SkillResource
     {
-        return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+        return $this->domain(SkillsStore::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', self::BODY));
     }
 }

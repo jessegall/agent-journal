@@ -15,7 +15,7 @@ readonly model: string,
 readonly brief: string,
 };
 export type ProfileShowPage = {
-reader: RecordReaderData,
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

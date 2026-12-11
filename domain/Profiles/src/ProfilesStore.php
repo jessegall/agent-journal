@@ -68,7 +68,11 @@ final readonly class ProfilesStore
      */
     public function update(Actor $actor, string $profileId, UpdateProfileData $data): ProfileResource
     {
-        return $this->commands->dispatch(new UpdateProfileCommand($actor->getKey(), $profileId, $data));
+        return $this->commands->dispatch(new UpdateProfileCommand(
+            $actor->getKey(),
+            $profileId,
+            $data,
+        ));
     }
 
     /**

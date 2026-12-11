@@ -14,12 +14,14 @@ use Domain\Skills\SkillsStore;
 #[Tests(ReadSkillTool::class)]
 final class ReadSkillToolTest extends EngineTestCase
 {
+    private const string BODY = '# Messages';
+
     public function test_opening_records_the_reader_and_gives_the_body(): void
     {
         $actor = $this->actor();
-        $skill = $this->domain(SkillsStore::class)->create($actor, new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+        $skill = $this->domain(SkillsStore::class)->create($actor, new CreateSkillData('Messages', 'Read before answering messages.', self::BODY));
 
-        JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors()->assertSee('# Messages');
+        JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors()->assertSee(self::BODY);
 
         $this->assertDatabaseHas('skill_readers', ['skill_id' => $skill->id, 'actor_id' => $actor->getKey()]);
     }

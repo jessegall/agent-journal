@@ -211,12 +211,22 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
 
             private const string FIXTURE = 'tests/Deprecated/Fixtures/LiteralSentences';
 
+            /**
+             * The rules themselves, whose own tests compare the findings their rule writes.
+             */
+            private const string RULES = 'tests/Architecture';
+
+            /**
+             * Every rule's and tool's fixtures, which keep their faults on purpose.
+             */
+            private const string FIXTURES = 'tests/Deprecated/Fixtures';
+
             public function test_no_test_asserts_a_literal_sentence(): void
             {
                 $found = [];
 
                 foreach (ArchitectureTester::findingsInFolders(LiteralSentenceAssertionScan::class, self::foldersWithTests()) as $path => $all) {
-                    if (str_starts_with($path, base_path(self::FIXTURE))) {
+                    if (self::isLeftOut($path)) {
                         continue;
                     }
 
@@ -234,6 +244,14 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
                 $found = array_column(ArchitectureTester::findings(LiteralSentenceAssertionScan::class, [$file]), 'line');
 
                 $this->assertSame([17, 25, 25], $found);
+            }
+
+            /**
+             * Whether the file is a fixture or a rule, which the project test leaves out.
+             */
+            private static function isLeftOut(string $path): bool
+            {
+                return str_starts_with($path, base_path(self::FIXTURES)) || str_starts_with($path, base_path(self::RULES));
             }
 
             /**

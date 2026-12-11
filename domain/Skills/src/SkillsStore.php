@@ -80,7 +80,11 @@ final readonly class SkillsStore
      */
     public function update(Actor $actor, string $skillId, UpdateSkillData $data): SkillResource
     {
-        return $this->commands->dispatch(new UpdateSkillCommand($actor->getKey(), $skillId, $data));
+        return $this->commands->dispatch(new UpdateSkillCommand(
+            $actor->getKey(),
+            $skillId,
+            $data,
+        ));
     }
 
     /**

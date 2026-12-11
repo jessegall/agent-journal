@@ -89,7 +89,11 @@ final readonly class ProfilesDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('profiles.index', 'Profiles', Icon::Profiles),
+            new NavigationItem(
+                'profiles.index',
+                'Profiles',
+                Icon::Profiles,
+            ),
         );
     }
 }

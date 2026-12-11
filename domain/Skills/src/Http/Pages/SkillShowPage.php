@@ -11,6 +11,7 @@ use Domain\Skills\Http\Layouts\SkillsPageLayout;
 use Domain\Skills\Http\Requests\SkillRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,5 +26,5 @@ final class SkillShowPage extends SkillsPageLayout
     public SkillRequest $request;
 
     #[RecordReader(SkillRequest::class)]
-    public RecordReaderData $reader;
+    public ClosureLazy|RecordReaderData $reader;
 }

@@ -84,9 +84,9 @@ final class CopyService
         return hash('sha256', "copy|{$source}|{$target}");
     }
 
-    private function copy(string $key, string $target): void {}
+    private function copy(string $copyKey, string $target): void {}
 
-    private function append(string $key, string $target): void {}
+    private function append(string $copyKey, string $target): void {}
 
     private static function rule(string $algorithm, string $mode): string
     {
@@ -94,4 +94,6 @@ final class CopyService
     }
 
     private function later(callable $work): void {}
+
+    public function __construct(private string $copyName = '', private string $depth = self::DEEP) {}
 }

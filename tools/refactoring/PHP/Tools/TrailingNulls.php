@@ -132,7 +132,7 @@ final class TrailingNulls extends RefactorTool
 
     /**
      * The project method the call reaches for certain: a static or new on a named class, a call on $this in a final
-     * class, or a call on an object made right there.
+     * class, a call on an object made right there, or a call on a parameter typed with a final class.
      */
     private static function calledMethod(CodebaseTree $tree, CallLike $call): ClassMethod|null
     {
@@ -143,8 +143,60 @@ final class TrailingNulls extends RefactorTool
         }
 
         [$class, $method] = $target;
+        $called = $tree->methodOf($class, $method);
+        $isOnParameter = $call instanceof MethodCall && self::isTypedParameter($call->var);
 
-        return $tree->methodOf($class, $method);
+        if ($called === null || ($isOnParameter && ! self::isInFinalClass($called))) {
+            return null;
+        }
+
+        return $called;
+    }
+
+    /**
+     * Whether the method is declared in a final class, so no subclass changes its defaults.
+     */
+    private static function isInFinalClass(ClassMethod $method): bool
+    {
+        $class = $method->getAttribute('parent');
+
+        return $class instanceof Class_ && $class->isFinal();
+    }
+
+    /**
+     * Whether the value is a variable the enclosing function takes as a parameter typed with a class.
+     */
+    private static function isTypedParameter(Expr $value): bool
+    {
+        return self::parameterTypeOf($value) instanceof Name;
+    }
+
+    /**
+     * The declared type of the enclosing function's parameter the variable names, or null when it names none.
+     */
+    private static function parameterTypeOf(Expr $value): Node|null
+    {
+        if (! $value instanceof Expr\Variable || ! is_string($value->name) || $value->name === 'this') {
+            return null;
+        }
+
+        $function = $value->getAttribute('parent');
+
+        while ($function instanceof Node && ! $function instanceof FunctionLike) {
+            $function = $function->getAttribute('parent');
+        }
+
+        if (! $function instanceof FunctionLike) {
+            return null;
+        }
+
+        foreach ($function->getParams() as $parameter) {
+            if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $value->name) {
+                return $parameter->type;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -171,6 +223,12 @@ final class TrailingNulls extends RefactorTool
     {
         if ($receiver instanceof Expr\New_ && $receiver->class instanceof Name) {
             return self::classOf($receiver->class, $receiver, $method);
+        }
+
+        $type = self::parameterTypeOf($receiver);
+
+        if ($type instanceof Name) {
+            return self::classOf($type, $receiver, $method);
         }
 
         $isThis = $receiver instanceof Expr\Variable && $receiver->name === 'this';

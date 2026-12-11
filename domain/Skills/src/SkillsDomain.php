@@ -103,7 +103,11 @@ final readonly class SkillsDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('skills.index', 'Skills', Icon::Skills),
+            new NavigationItem(
+                'skills.index',
+                'Skills',
+                Icon::Skills,
+            ),
         );
     }
 }
