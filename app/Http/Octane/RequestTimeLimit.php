@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Deprecated\Support\Octane;
+namespace App\Http\Octane;
 
 use Illuminate\Container\Attributes\Config;
 
 /**
  * Gives each request the whole time limit from its own start: a FrankenPHP worker sets the limit once when it starts,
  * so its clock runs across the requests it serves and a long poll late in its life is stopped early.
- *
- * @deprecated
  */
 final readonly class RequestTimeLimit
 {

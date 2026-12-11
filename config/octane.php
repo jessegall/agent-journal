@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Deprecated\Support\Octane\RequestTimeLimit;
+use App\Http\Octane\RequestTimeLimit;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\OperationReleased;
 use Laravel\Octane\Events\RequestHandled;

@@ -4,21 +4,15 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use Domain\Profiles\Support\BuiltInProfileSeeder;
+use Illuminate\Database\Seeder;
 
-class DatabaseSeeder extends OutsideCommandsSeeder
+/**
+ * Seeds nothing: the journal's first user is made on the setup page, and every other record through the app.
+ */
+final class DatabaseSeeder extends Seeder
 {
     /**
-     * Seeds the local app with what it needs to run and nothing made up: the inboxes, the built-in profiles, the owner
-     * and the local project. Seeding has no request, so its rows are written outside a bus command; every seeder skips
-     * what it already made.
+     * Leaves the database as the migrations made it.
      */
-    protected function seed(): void
-    {
-        $this->call(InboxesSeeder::class);
-        $this->seedDomain(BuiltInProfileSeeder::class);
-        $this->call(OwnerSeeder::class);
-        $this->call(LocalProjectSeeder::class);
-        $this->call(ScenarioAccountSeeder::class);
-    }
+    public function run(): void {}
 }

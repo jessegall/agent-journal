@@ -2,14 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Deprecated\Data\Casts\StringValueCast;
-use App\Deprecated\Data\Normalizers\PublicPropertiesNormalizer;
-use App\Deprecated\Data\Transformers\RelatedResourceTransformer;
-use App\Deprecated\Data\Transformers\StringValueTransformer;
-use App\Deprecated\Data\Validation\DefaultValueRuleBuilder;
-use App\Deprecated\Data\Validation\TextOrArrayRuleBuilder;
-use App\Deprecated\Models\Support\RelatedResource;
-use App\Deprecated\Support\Values\Contracts\StringValue;
+use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
+use App\Engine\Data\Validation\DefaultValueRuleBuilder;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
@@ -64,8 +58,6 @@ return [
      * types.
      */
     'transformers' => [
-        RelatedResource::class => RelatedResourceTransformer::class,
-        StringValue::class => StringValueTransformer::class,
         DateTimeInterface::class => DateTimeInterfaceTransformer::class,
         Arrayable::class => ArrayableTransformer::class,
         BackedEnum::class => EnumTransformer::class,
@@ -76,7 +68,6 @@ return [
      * object from simple types.
      */
     'casts' => [
-        StringValue::class => StringValueCast::class,
         DateTimeInterface::class => DateTimeInterfaceCast::class,
         BackedEnum::class => EnumCast::class,
         //        Enumerable::class => Spatie\LaravelData\Casts\EnumerableCast::class,
@@ -93,7 +84,6 @@ return [
         RequiredRuleInferrer::class,
         DefaultValueRuleBuilder::class,
         BuiltInTypesRuleInferrer::class,
-        TextOrArrayRuleBuilder::class,
         AttributesRuleInferrer::class,
     ],
 

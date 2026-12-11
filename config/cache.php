@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Deprecated\Search\Stored\StoredSearch;
-use App\Deprecated\Search\Stored\StoredSearchPosition;
 use Illuminate\Support\Str;
 
 return [
@@ -128,8 +126,6 @@ return [
     */
 
     'serializable_classes' => [
-        StoredSearch::class,
-        StoredSearchPosition::class,
     ],
 
 ];

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Deprecated\Data\Normalizers;
+namespace App\Engine\Data\Normalizers;
 
 use Spatie\LaravelData\Normalizers\Normalizer;
 use UnitEnum;
@@ -10,8 +10,6 @@ use UnitEnum;
 /**
  * A plain object hands a value class its public properties by name, so a Dto or a domain object is hydrated by Spatie
  * like an array, with no factory copying its fields.
- *
- * @deprecated
  */
 final class PublicPropertiesNormalizer implements Normalizer
 {
@@ -27,7 +25,11 @@ final class PublicPropertiesNormalizer implements Normalizer
         return get_object_vars($value);
     }
 
-    /** @phpstan-assert-if-false =object $value */
+    /**
+     * Whether the value is no object whose public properties can be read, such as a scalar or an enum case.
+     *
+     * @phpstan-assert-if-false =object $value
+     */
     private function hasNoPublicPropertiesToRead(mixed $value): bool
     {
         return ! is_object($value) || $value instanceof UnitEnum;
