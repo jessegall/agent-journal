@@ -4,6 +4,7 @@ readonly title: string,
 readonly text: string,
 readonly recipient: string,
 };
+export type NotificationAction = 'read' | 'unread';
 export type NotificationBellData = {
 readonly label: string,
 readonly unreadLabel: string,
@@ -13,6 +14,7 @@ export type NotificationBellPropsData = {
 notificationBell?: NotificationBellData,
 unreadNotifications?: number,
 };
+export type NotificationListFilter = '' | 'unread';
 export type NotificationResource = {
 readonly id: string,
 readonly actorId: string,

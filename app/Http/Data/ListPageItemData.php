@@ -40,4 +40,12 @@ class ListPageItemData extends Data
     {
         return clone ($this, ['line' => $line]);
     }
+
+    /**
+     * The item with a mark on its icon, such as busy for an unread notification, and the word that reads it.
+     */
+    public function withMark(string $mark, string $label): self
+    {
+        return clone ($this, ['mark' => $mark, 'markLabel' => $label]);
+    }
 }

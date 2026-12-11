@@ -6,6 +6,7 @@ namespace Domain\Notifications\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Support\SafeMarkdown;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\NotificationsStore;
@@ -23,8 +24,11 @@ final class NotificationShowPageTest extends EngineTestCase
             ->component('notifications/Index')
             ->where('selectedKey', $notification->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Task 12 is done')
-            ->where('reader.body', 'The worker finished it.'));
+            ->where('reader.meta', "Notification {$notification->number}")
+            ->where('reader.title', 'Task 12 is done')
+            ->where('reader.state.label', 'Unread')
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('The worker finished it.'))
+            ->where('reader.primaryActions.0.label', 'Mark read'));
     }
 
     public function test_an_unknown_notification_is_not_found(): void

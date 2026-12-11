@@ -27,4 +27,12 @@ final class NotificationResource extends Resource
         public readonly string $recipient,
         public readonly NotificationStatus $status,
     ) {}
+
+    /**
+     * The notice that says where the notification now stands.
+     */
+    public function statusNotice(): string
+    {
+        return "Notification {$this->number}: {$this->status->label()}.";
+    }
 }

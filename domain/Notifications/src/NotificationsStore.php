@@ -11,6 +11,7 @@ use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Data\UpdateNotificationData;
+use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Models\Notification;
 use Domain\Notifications\Resources\NotificationResource;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,5 +90,20 @@ final readonly class NotificationsStore
     public function delete(Actor $actor, string $notificationId): void
     {
         $this->commands->dispatch(new DeleteNotificationCommand($actor->getKey(), $notificationId));
+    }
+
+    /**
+     * Marks every unread notification of the actor read, and gives back how many it marked.
+     */
+    public function readAllFor(Actor $actor): int
+    {
+        $unreadIds = Notification::query()->unreadFor($actor->getKey())->pluck('id')->all();
+        $read = new UpdateNotificationData(status: NotificationStatus::Read);
+
+        foreach ($unreadIds as $notificationId) {
+            $this->update($actor, $notificationId, $read);
+        }
+
+        return count($unreadIds);
     }
 }

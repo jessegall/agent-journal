@@ -21,6 +21,7 @@ use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\Exceptions\NotificationRefused;
+use Domain\Notifications\Http\NotificationAction;
 use Domain\Notifications\Resources\NotificationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -47,9 +48,7 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
 
     private const int TITLE_MAX_LENGTH = 200;
 
-    private const string READER_STATUS = 'Status';
-
-    private const string READER_RECIPIENT = 'Recipient';
+    private const string READER_RECIPIENT = 'For';
 
     /**
      * The values a new row starts with.
@@ -136,11 +135,14 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Notification {$this->number}")
-            ->withSubtitle($this->title)
-            ->withField(self::READER_STATUS, $this->status->value)
+        $reader = RecordReaderData::titled($this->title)
+            ->withMeta("Notification {$this->number}")
+            ->withState($this->status->label(), $this->status->tone())
             ->withField(self::READER_RECIPIENT, $this->recipient)
-            ->withBody($this->text);
+            ->withMarkdownBody($this->text);
+        $action = NotificationAction::offeredFor($this->status);
+
+        return $action->addTo($reader, $this->id);
     }
 
     /**
@@ -148,8 +150,10 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
      */
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::of($this->id, "#{$this->number} {$this->title}", Icon::Activity, route('notifications.show', $this->id))
-            ->withLine($this->status->value);
+        $href = route('notifications.show', $this->id);
+        $item = ListPageItemData::of($this->id, $this->title, Icon::Activity, $href)->withLine($this->text);
+
+        return $this->status->markOn($item);
     }
 
     // ----------[ Asserts ]----------
@@ -183,6 +187,17 @@ final class Notification extends RootModel implements ListedRecord, ReadableReco
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Keeps the notifications not read yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unread(Builder $query): void
+    {
+        $query->where('status', NotificationStatus::Unread);
     }
 
     /**

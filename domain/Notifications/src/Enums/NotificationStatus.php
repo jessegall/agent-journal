@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Notifications\Enums;
 
 use App\Engine\Domains\Concerns\EndsOnce;
+use App\Http\Data\ListPageItemData;
+use App\Http\Enums\StateTone;
 
 /**
  * The status of a notification.
@@ -15,6 +17,39 @@ enum NotificationStatus: string
 
     case Unread = 'unread';
     case Read = 'read';
+
+    /**
+     * The word a notification's reader names its status by.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Unread => 'Unread',
+            self::Read => 'Read',
+        };
+    }
+
+    /**
+     * The tone a notification's state badge shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Unread => StateTone::Busy,
+            self::Read => StateTone::Quiet,
+        };
+    }
+
+    /**
+     * The row with the mark an unread notification shows on its icon; a read one shows none.
+     */
+    public function markOn(ListPageItemData $item): ListPageItemData
+    {
+        return match ($this) {
+            self::Unread => $item->withMark('busy', $this->label()),
+            self::Read => $item,
+        };
+    }
 
     /**
      * Whether the notification has ended.
