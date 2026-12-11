@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Events\UserCreated;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -44,6 +45,7 @@ final class User extends Authenticatable implements Actor
         $user->email = $email;
         $user->password = $password;
         $user->save();
+        event(new UserCreated($user->getKey()));
 
         return $user;
     }

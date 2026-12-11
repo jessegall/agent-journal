@@ -27,6 +27,7 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.accounts.0.label', 'Main')
             ->where('form.accounts.0.models', AccountProvider::Claude->models())
             ->where('form.accounts.0.efforts', AccountProvider::Claude->efforts())
-            ->where('form.url', route('chats.store')));
+            ->where('form.url', route('chats.store'))
+            ->where('form.defaultProfile', null));
     }
 }

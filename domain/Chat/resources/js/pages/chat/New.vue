@@ -25,7 +25,7 @@ const values = useForm({
     model: firstAccount?.models[0] ?? "",
     effort: firstAccount?.efforts[0] ?? "",
 });
-const profile = ref<string | null>(null);
+const profile = ref<string | null>(props.form.defaultProfile);
 
 const profileOptions = computed(() =>
     props.form.profiles.map((choice) => ({ value: choice.value, label: choice.label })),

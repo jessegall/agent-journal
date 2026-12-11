@@ -10,9 +10,11 @@ use App\Http\Pages\PageObject;
 use Domain\Chat\Data\NewChatAccountData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatProfileData;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesStore;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsStore;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -59,7 +61,10 @@ final class ChatNewPage extends PageObject
      */
     private function formOf(): NewChatFormData
     {
-        $profiles = $this->profiles->listQuery()->get()->map(NewChatProfileData::ofProfile(...))->all();
+        $profileModels = $this->profiles->listQuery()->get();
+        $profiles = $profileModels->map(NewChatProfileData::ofProfile(...))->all();
+        $shippedDefault = Option::fromValue($profileModels->firstWhere('name', ProfilesStore::DEFAULT_PROFILE));
+        $defaultProfile = $shippedDefault->map(static fn (Profile $profile): string => $profile->id);
         $projects = $this->projects->listQuery()->get()->map(self::projectOption(...))->all();
         $accounts = Account::query()->newestFirst()->get()->map(NewChatAccountData::ofAccount(...))->all();
         $addAccountHref = route('accounts.index');
@@ -72,6 +77,7 @@ final class ChatNewPage extends PageObject
             'profileLabel' => 'Profile',
             'noProfileLabel' => 'No profile',
             'profiles' => array_values($profiles),
+            'defaultProfile' => $defaultProfile,
             'projectLabel' => 'Project',
             'noProjectLabel' => 'No project',
             'projects' => array_values($projects),

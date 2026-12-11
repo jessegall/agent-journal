@@ -8,10 +8,12 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Events\UserCreated;
 use App\Http\Enums\Icon;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileHandler;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileHandler;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileHandler;
+use Domain\Profiles\Listeners\CreateShippedProfiles;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
@@ -50,7 +52,7 @@ final readonly class ProfilesDomain implements Domain
 
     public function listeners(): array
     {
-        return [];
+        return [UserCreated::class => [CreateShippedProfiles::class]];
     }
 
     public function migrations(): string

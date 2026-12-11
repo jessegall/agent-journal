@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Casts\OptionCast;
 use App\Http\Data\CreationOptionData;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,6 +20,7 @@ final class NewChatFormData extends Data
 {
     /**
      * @param  list<NewChatProfileData>  $profiles
+     * @param  Option<string>  $defaultProfile  the profile chosen at first; none without the shipped default
      * @param  list<CreationOptionData>  $projects
      * @param  list<NewChatAccountData>  $accounts
      */
@@ -28,6 +32,8 @@ final class NewChatFormData extends Data
         public readonly string $noProfileLabel,
         #[DataCollectionOf(NewChatProfileData::class)]
         public readonly array $profiles,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $defaultProfile,
         public readonly string $projectLabel,
         public readonly string $noProjectLabel,
         #[DataCollectionOf(CreationOptionData::class)]

@@ -21,6 +21,11 @@ use PhpOption\Option;
  */
 final readonly class ProfilesStore
 {
+    /**
+     * The name of the profile the journal ships as the default, chosen first on the New chat page.
+     */
+    public const string DEFAULT_PROFILE = 'Default';
+
     public function __construct(private CommandBus $commands) {}
 
     // ----------[ Reads ]----------
