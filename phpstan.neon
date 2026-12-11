@@ -13,6 +13,7 @@ parameters:
     # Each checkout keeps its own result cache: the main checkout and the workers' worktrees run in one container, and
     # one shared cache under /tmp was corrupted by their runs at once.
     tmpDir: %currentWorkingDirectory%/storage/framework/cache/phpstan
+    # Fixtures are code written to break the rules on purpose, so no fixture folder is analysed.
     paths:
         - app/
         - domain/
@@ -22,98 +23,11 @@ parameters:
         - routes/
         - bootstrap/domains.php
         - tests/Architecture/
-        - tests/Fixtures/
 
     # A domain's tests, like the tests in tests/Unit and the entry folders, are not analysed; nor are TestJournal's own
     # tests, which sit in tests/Architecture/Seeding beside the architecture tests.
     excludePaths:
         - domain/*/tests/*
         - tests/Architecture/Seeding/*
-        # The attribute rules' own fixtures break the rules on purpose; their tests analyse them alone.
-        - tests/Fixtures/PhpStan/*
-        # The handler answer fixtures hold wrong results on purpose; HandlerAnswerTypeTest reads their syntax trees.
-        - tests/Fixtures/HandlerAnswerType/*
-        # The constructor fixtures call an insert that no longer exists; ConstructorAlwaysMakesTest reads their trees.
-        - tests/Fixtures/ConstructorShapes/*
-        # The raw reflection fixtures use native reflection on purpose; RawReflectionTest reads their syntax trees.
-        - tests/Fixtures/RawReflection/*
-        # The resolver shape fixtures break each shape rule on purpose; ResolverShapeTest reads their syntax trees.
-        - tests/Fixtures/ResolverShapes/*
-        # The static factory scan's fixture repeats calls and passes loose names on purpose; StaticFactoryScanTest reads it.
-        - tests/Fixtures/StaticFactories/*
-        # The page selection fixtures name resolvers the scan reads only from syntax; PageSelectionTest reads them.
-        - tests/Fixtures/NativeDelivery/Selections/*
-        # The journal call scan's fixture calls verbs on untyped objects on purpose; FixtureVerbsProvenTest reads it.
-        - tests/Fixtures/JournalCalls/*
-        # The core domain text fixture is a small project tree read as text; CoreNamesNoDomainTest reads it.
-        - tests/Fixtures/CoreDomainText/*
-        # The handler record writes fixture writes records by hand on purpose; HandlerRecordWritesTest reads its syntax trees.
-        - tests/Fixtures/HandlerRecordWrites/*
-        # The public method story fixture writes methods that are no short story on purpose; PublicMethodStoriesTest reads it.
-        - tests/Fixtures/PublicMethodStories/*
-        # The code read fixture parses and tokenizes the code itself on purpose; ArchitectureTestsUseScanCacheTest reads it.
-        - tests/Fixtures/ArchitectureCodeReads/*
-        # The named steps fixture writes untyped closures and returns on purpose; the named steps checks read it.
-        - tests/Fixtures/NamedSteps/*
-        # The tests boundary fixture is a small project tree of made-up domains; TestsBoundaryTest reads its syntax trees.
-        - tests/Fixtures/TestsBoundary/*
-        # The optional domain fixtures name made-up domains on purpose; OptionalDomainsTest reads their syntax trees.
-        - tests/Fixtures/Architecture/OptionalDomains/*
-        # The swallowed failures fixture drops failures on purpose; SwallowedFailuresTest reads it by line.
-        - tests/Fixtures/Architecture/SwallowedFailures/*
-        # The test method fixture names methods against the rules on purpose; TestMethodNamesTest reads it.
-        - tests/Fixtures/TestMethods/*
-        # The page component fixture's lines are what PageComponentPathsTest asserts, so it carries no doc comments.
-        - tests/Fixtures/PageComponentPaths/*
-        - tests/Fixtures/Placement/*
-        # The pass-through handler fixture names made-up commands; PassThroughHandlersTest reads its syntax trees.
-        - tests/Fixtures/PassThroughHandlers/*
-        # The id-only read fixture names made-up commands; IdOnlyReadsTest reads its syntax trees.
-        - tests/Fixtures/IdOnlyReads/*
-        # The nested call fixture is read as a syntax tree only; NestedCallsTest reads it.
-        - tests/Fixtures/NestedCalls/*
-        - tests/Fixtures/InlineArguments/*
-        - tests/Fixtures/SupportHelpers/*
-        - tests/Fixtures/NestedClosures/*
-        # The child page and registered type fixtures break the page rules on purpose; their architecture tests read their syntax trees.
-        - tests/Fixtures/ChildPages/*
-        - tests/Fixtures/ClosedHookPoints/*
-        - tests/Fixtures/PageComponentLoads/*
-        - tests/Fixtures/HttpServiceQueries/*
-        - tests/Fixtures/ResolverNames/*
-        - tests/Fixtures/ResolverOnlyMethods/*
-        - tests/Fixtures/ResolverValues/*
-        - tests/Fixtures/ListItems/*
-        - tests/Fixtures/ContainerTags/*
-        - tests/Fixtures/RequestServices/*
-        - tests/Fixtures/HttpOnlyServices/*
-        - tests/Fixtures/ThinControllers/*
-        - tests/Fixtures/RegisteredTypesChecked/*
-        # The model Resource fixture holds a model without asResource() on purpose; ModelResourcesTest reads its syntax.
-        - tests/Fixtures/ModelResources/Models/Bulb.php (?)
-        - tests/Fixtures/DataExits/*
-        - tests/Fixtures/DeadCode/*
-        - tests/Fixtures/CoreCodeOfOneDomain/*
-        - tests/Fixtures/CollectionArrays/*
-        - tests/Fixtures/SourceShapedValues/*
-        # The affected tests' fixture is a small code tree read only for its syntax; AffectedTestsTest reads it.
-        - tests/Fixtures/AffectedTests/*
-        # The declared pages fixture is read as a syntax tree only and names a constant on purpose; DeclaredPagesTest reads it.
-        - tests/Fixtures/DeclaredPages/*
-        # The native parts fixture is read as a syntax tree only; PageOwnersTest reads it.
-        - tests/Fixtures/NativeParts/*
-        # The state return check's fixture answers with arrays on purpose; StateReturnsTest reads it.
-        - tests/Fixtures/StateReturns/*
-        # These fixtures break one code rule each on purpose, and the architecture test of that rule reads them.
-        - tests/Fixtures/TestOverlap/*
-        - tests/Fixtures/SingleKeySpreads/*
-        - tests/Fixtures/ArrayCasts/*
-        - tests/Fixtures/ModelAccessors/*
-        - tests/Fixtures/ModelSections/*
-        - tests/Fixtures/ArrayWrites/*
-        - tests/Fixtures/RawLocks/*
-        - tests/Fixtures/RawSql/*
-        - tests/Fixtures/CommandResultTypes/*
-        - tests/Fixtures/JournalReferences/*
 
     level: 7
