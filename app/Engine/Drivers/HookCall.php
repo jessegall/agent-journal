@@ -83,12 +83,42 @@ final readonly class HookCall
      */
     public function contextPercent(): Option
     {
+        $tokenPercent = $this->tokenPercent();
+
+        return $this->reportedPercent()->orElse($tokenPercent);
+    }
+
+    /**
+     * Whether the call starts a session again right after its context was compacted.
+     */
+    public function isAfterCompaction(): bool
+    {
+        return ($this->payload[self::SESSION_SOURCE] ?? null) === self::COMPACTION_SOURCE;
+    }
+
+    /**
+     * The percent the program reported itself, when it did.
+     *
+     * @return Option<int>
+     */
+    private function reportedPercent(): Option
+    {
         $reported = $this->payload[self::CONTEXT_PERCENT] ?? null;
 
-        if ($this->isNumber($reported)) {
-            return Some::create((int) $reported);
+        if (! $this->isNumber($reported)) {
+            return None::create();
         }
 
+        return Some::create((int) $reported);
+    }
+
+    /**
+     * The percent of its window the context's tokens fill, when the program reported both.
+     *
+     * @return Option<int>
+     */
+    private function tokenPercent(): Option
+    {
         $tokens = $this->payload[self::CONTEXT_TOKENS] ?? null;
         $window = $this->payload[self::CONTEXT_WINDOW] ?? null;
 
@@ -99,14 +129,6 @@ final readonly class HookCall
         $percent = intdiv($tokens * 100, $window);
 
         return Some::create($percent);
-    }
-
-    /**
-     * Whether the call starts a session again right after its context was compacted.
-     */
-    public function isAfterCompaction(): bool
-    {
-        return ($this->payload[self::SESSION_SOURCE] ?? null) === self::COMPACTION_SOURCE;
     }
 
     /**

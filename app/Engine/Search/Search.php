@@ -28,12 +28,24 @@ final readonly class Search
             return [];
         }
 
+        $hits = $this->hitsAcrossDomains($trimmed, $limit);
+
+        return array_slice($hits, 0, $limit);
+    }
+
+    /**
+     * The hits of each enabled domain in turn, until the limit is reached.
+     *
+     * @return list<SearchHit>
+     */
+    private function hitsAcrossDomains(string $words, int $limit): array
+    {
         $hits = [];
 
         foreach ($this->domains->domains() as $domain) {
             $hits = [
                 ...$hits,
-                ...self::hitsOf($domain, $trimmed, $limit - count($hits)),
+                ...self::hitsOf($domain, $words, $limit - count($hits)),
             ];
 
             if ($this->hasEnoughHits($hits, $limit)) {
@@ -41,7 +53,7 @@ final readonly class Search
             }
         }
 
-        return array_slice($hits, 0, $limit);
+        return $hits;
     }
 
     /**

@@ -36,16 +36,30 @@ final readonly class ScriptRun
         ];
 
         $parameters = self::parametersOf($class);
+        $arguments = self::argumentsOf($parameters, $withActor);
+
+        return new $class(...$arguments);
+    }
+
+    /**
+     * The command's arguments by parameter name, the values no parameter names handed to the one that takes the rest.
+     *
+     * @param  list<ReflectedParameter>  $parameters
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private static function argumentsOf(array $parameters, array $values): array
+    {
         $named = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
         $namedKeys = array_flip($named);
-        $rest = array_diff_key($withActor, $namedKeys);
+        $rest = array_diff_key($values, $namedKeys);
         $arguments = [];
 
         foreach ($parameters as $parameter) {
-            $arguments[$parameter->name()] = self::argumentOf($parameter, $withActor, $rest);
+            $arguments[$parameter->name()] = self::argumentOf($parameter, $values, $rest);
         }
 
-        return new $class(...$arguments);
+        return $arguments;
     }
 
     /**

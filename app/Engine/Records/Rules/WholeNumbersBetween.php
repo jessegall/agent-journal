@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Records\Rules;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+
+/**
+ * Refuses a list holding anything but whole numbers from the lowest to the highest.
+ */
+final readonly class WholeNumbersBetween implements ValidationRule
+{
+    public function __construct(private int $lowest, private int $highest) {}
+
+    /**
+     * Fails the property when one of its values is no whole number in the range.
+     */
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        foreach ((array) $value as $each) {
+            $isInRange = is_int($each) && $each >= $this->lowest && $each <= $this->highest;
+
+            if (! $isInRange) {
+                $fail("Every value of :attribute is a whole number from {$this->lowest} to {$this->highest}.");
+
+                return;
+            }
+        }
+    }
+}

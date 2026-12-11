@@ -27,22 +27,32 @@ final readonly class DomainRegistry
     {
         $container = Container::getInstance();
         $domains = array_map(static fn (string $class) => $container->make($class), $this->classes);
-        $isRemoving = true;
 
-        while ($isRemoving) {
-            $kept = [];
-
-            foreach ($domains as $domain) {
-                if (self::hasRequirementsAmong($domain, $domains)) {
-                    $kept[] = $domain;
-                }
-            }
-
-            $isRemoving = count($kept) < count($domains);
-            $domains = $kept;
-        }
+        do {
+            $before = count($domains);
+            $domains = self::withRequirementsMet($domains);
+        } while (count($domains) < $before);
 
         return $domains;
+    }
+
+    /**
+     * The domains whose required domains are all among them; one pass, so a domain left out can leave out another.
+     *
+     * @param  list<Domain>  $domains
+     * @return list<Domain>
+     */
+    private static function withRequirementsMet(array $domains): array
+    {
+        $kept = [];
+
+        foreach ($domains as $domain) {
+            if (self::hasRequirementsAmong($domain, $domains)) {
+                $kept[] = $domain;
+            }
+        }
+
+        return $kept;
     }
 
     /**

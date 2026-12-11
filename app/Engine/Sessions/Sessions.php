@@ -13,6 +13,7 @@ use App\Engine\Sessions\Commands\DeleteDriverRun\DeleteDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 
@@ -31,33 +32,71 @@ final readonly class Sessions
      */
     public function ask(Actor $agent, SessionSettings $settings, string $prompt): SessionAnswer
     {
+        $start = $this->startOf($agent, $settings);
+        $collector = new TurnCollector();
+        $token = Str::random(self::TOKEN_LENGTH);
+        $driverRun = $this->openDriverRun($agent, $settings, $token);
+        $sessionId = $this->runTurn($start, $settings, $token, $prompt, $collector);
+        $this->commands->dispatch(new DeleteDriverRunCommand($agent->getKey(), $driverRun->id));
+        $this->recordSession($agent, $settings, $sessionId);
+
+        return $collector->answer();
+    }
+
+    /**
+     * How the driver starts the agent's turn: its account, model and folder, resuming its last session on the driver.
+     */
+    private function startOf(Actor $agent, SessionSettings $settings): DriverStart
+    {
         $resumed = $this->providerSessionOf($agent, $settings->driver);
         $newSessionId = (string) Str::uuid();
 
-        $start = new DriverStart(
+        return new DriverStart(
             $settings->accountId,
             $settings->model,
             $settings->workingDirectory,
             $resumed,
             $newSessionId,
         );
+    }
 
-        $collector = new TurnCollector();
-        $token = Str::random(self::TOKEN_LENGTH);
-        $agentId = $agent->getKey();
+    /**
+     * Opens the driver run the turn's hooks and tools call with, kept by the hash of its token.
+     */
+    private function openDriverRun(Actor $agent, SessionSettings $settings, string $token): DriverRunResource
+    {
         $tokenHash = DriverRun::hashOf($token);
-        $driverRun = $this->commands->dispatch(new CreateDriverRunCommand($agentId, $settings->subject, $tokenHash));
+        $command = new CreateDriverRunCommand($agent->getKey(), $settings->subject, $tokenHash);
 
+        return $this->commands->dispatch($command);
+    }
+
+    /**
+     * Runs one turn of the prompt on the driver with the run's token, and gives the session the program ran in.
+     */
+    private function runTurn(
+        DriverStart $start,
+        SessionSettings $settings,
+        string $token,
+        string $prompt,
+        TurnCollector $collector,
+    ): string {
         $tokenedStart = $start->withEnvironment([DriverStart::TOKEN_VARIABLE => $token]);
         $run = $this->drivers->driverFor($settings->driver)->start($tokenedStart, $collector);
         $run->send($prompt);
         $run->stop();
-        $this->commands->dispatch(new DeleteDriverRunCommand($agentId, $driverRun->id));
 
-        $command = new RecordAgentSessionCommand($agentId, $agentId, $settings->driver, $run->sessionId());
+        return $run->sessionId();
+    }
+
+    /**
+     * Records the session the agent's turn ran in, so its next turn resumes it.
+     */
+    private function recordSession(Actor $agent, SessionSettings $settings, string $sessionId): void
+    {
+        $agentId = $agent->getKey();
+        $command = new RecordAgentSessionCommand($agentId, $agentId, $settings->driver, $sessionId);
         $this->commands->dispatch($command);
-
-        return $collector->answer();
     }
 
     /**

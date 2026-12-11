@@ -6,7 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Actors\ActorsStore;
 use Domain\Agents\AgentsStore;
 use Domain\Terminals\Http\Requests\CreateTerminalSessionRequest;
@@ -35,7 +35,7 @@ final readonly class CreateTerminalSessionController
         $command = new CreateDriverRunCommand($participant->getKey(), $subject, $request->tokenHash());
 
         /**
-         * @var DriverRun $run
+         * @var DriverRunResource $run
          */
         $run = $this->commands->dispatch($command);
 

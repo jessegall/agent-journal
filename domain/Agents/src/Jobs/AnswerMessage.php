@@ -7,6 +7,7 @@ namespace Domain\Agents\Jobs;
 use App\Engine\Sessions\Sessions;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Agents\AgentsStore;
+use Domain\Agents\Models\Agent;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -31,16 +32,7 @@ final readonly class AnswerMessage implements ShouldQueue
     {
         $agent = $agents->findOrFail($this->agentId);
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
-        $subject = "inbox:{$this->inboxId}";
-
-        $settings = new SessionSettings(
-            $agent->driver,
-            $agent->account_id,
-            $agent->model,
-            self::WORKING_FOLDER,
-            $subject,
-        );
-
+        $settings = $this->settingsFor($agent);
         $answer = $sessions->ask($agent->actor(), $settings, $message->body);
 
         if (! $answer->isCompleted) {
@@ -49,5 +41,21 @@ final readonly class AnswerMessage implements ShouldQueue
 
         $reply = new CreateMessageData($answer->text, answersMessageId: $this->messageId);
         $inboxes->createMessage($agent->actor(), $this->inboxId, $reply);
+    }
+
+    /**
+     * How the agent runs its turn: its driver, account and model, in the scratch folder, for this inbox.
+     */
+    private function settingsFor(Agent $agent): SessionSettings
+    {
+        $subject = "inbox:{$this->inboxId}";
+
+        return new SessionSettings(
+            $agent->driver,
+            $agent->account_id,
+            $agent->model,
+            self::WORKING_FOLDER,
+            $subject,
+        );
     }
 }

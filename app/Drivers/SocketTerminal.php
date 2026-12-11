@@ -32,20 +32,39 @@ final readonly class SocketTerminal implements TerminalConnection
     public function readScreen(float $seconds): Option
     {
         $stream = $this->socket->stream();
+
+        if (! self::isReadableWithin($stream, $seconds)) {
+            return new Some('');
+        }
+
+        return self::chunkOf($stream);
+    }
+
+    /**
+     * Whether the stream has something to read before the seconds run out.
+     *
+     * @param  resource  $stream
+     */
+    private static function isReadableWithin($stream, float $seconds): bool
+    {
         $read = [$stream];
         $write = null;
         $except = null;
         $whole = (int) $seconds;
         $part = (int) (($seconds - $whole) * self::MICROSECONDS);
 
-        $ready = stream_select($read, $write, $except, $whole, $part);
+        return stream_select($read, $write, $except, $whole, $part) !== 0;
+    }
 
-        if ($ready === 0) {
-            return new Some('');
-        }
-
+    /**
+     * The next chunk the stream holds, or none once the program closed it.
+     *
+     * @param  resource  $stream
+     * @return Option<string>
+     */
+    private static function chunkOf($stream): Option
+    {
         $bytes = fread($stream, self::CHUNK_BYTES);
-
         $isClosed = $bytes === false || ($bytes === '' && feof($stream));
 
         if ($isClosed) {

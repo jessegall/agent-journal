@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
-use Error;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
 use App\Engine\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -13,6 +12,7 @@ use App\Engine\Reflection\Exceptions\MethodMissing;
 use App\Engine\Reflection\Exceptions\ParameterNotNative;
 use App\Engine\Reflection\Exceptions\PropertyMissing;
 use Closure;
+use Error;
 use Illuminate\Container\Container;
 use PhpOption\None;
 use PhpOption\Option;
@@ -284,20 +284,36 @@ final class Reflector implements ReflectorContract
         $secondClass = self::of($second);
 
         foreach (self::of($first)->properties() as $property) {
-            $name = $property->name();
-
-            if (! self::isComparableProperty($property, $secondClass, $name, $leftOut)) {
-                continue;
-            }
-
-            $secondProperty = $secondClass->property($name);
-
-            if (! self::hasMatchingPropertyValues($property, $secondProperty, $first, $second, $leftOut)) {
+            if (! self::propertyMatches($property, $secondClass, $first, $second, $leftOut)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * Whether the second object holds the same value in the property, or the property is not one both compare.
+     *
+     * @param  self<object>  $secondClass
+     * @param  list<string>  $leftOut
+     */
+    private static function propertyMatches(
+        ReflectedProperty $property,
+        self $secondClass,
+        object $first,
+        object $second,
+        array $leftOut,
+    ): bool {
+        $name = $property->name();
+
+        if (! self::isComparableProperty($property, $secondClass, $name, $leftOut)) {
+            return true;
+        }
+
+        $secondProperty = $secondClass->property($name);
+
+        return self::hasMatchingPropertyValues($property, $secondProperty, $first, $second, $leftOut);
     }
 
     /**

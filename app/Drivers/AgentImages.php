@@ -25,26 +25,45 @@ final readonly class AgentImages
      */
     public function imageFor(string $provider): DockerImageContract
     {
+        $contents = $this->contentsFor($provider);
+        $folder = storage_path('app/agent-images/'.$provider.'/'.self::digestOf($contents));
+        $this->writeFolder($folder, $contents);
+
+        return new DockerImage(self::IMAGE_PREFIX.$provider, "{$folder}/Dockerfile");
+    }
+
+    /**
+     * The image's files by name: the shared ones, the provider's own and the recipe that joins both.
+     *
+     * @return array<string, string>
+     */
+    private function contentsFor(string $provider): array
+    {
         $base = __DIR__.'/resources';
         $own = __DIR__.'/'.ucfirst($provider).'/resources';
-
         $baseFiles = $this->filesIn($base);
         $ownFiles = $this->filesIn($own);
         $contents = [
             ...$baseFiles,
             ...$ownFiles,
         ];
-
         $contents['Dockerfile'] = $this->recipeOf($base, $own);
-        $folder = storage_path('app/agent-images/'.$provider.'/'.self::digestOf($contents));
 
+        return $contents;
+    }
+
+    /**
+     * Writes the files into the build folder.
+     *
+     * @param  array<string, string>  $contents
+     */
+    private function writeFolder(string $folder, array $contents): void
+    {
         $this->files->ensureDirectoryExists($folder);
 
         foreach ($contents as $name => $text) {
             $this->files->put("{$folder}/{$name}", $text);
         }
-
-        return new DockerImage(self::IMAGE_PREFIX.$provider, "{$folder}/Dockerfile");
     }
 
     /**

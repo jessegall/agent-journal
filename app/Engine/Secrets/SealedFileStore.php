@@ -39,14 +39,8 @@ final readonly class SealedFileStore implements SecretStore
     public function seal(#[SensitiveParameter] string $secret, string $owner): string
     {
         $reference = self::KEY_ID.'-'.Str::lower((string) Str::ulid());
-        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-        $boundTo = self::boundTo($reference, $owner);
-        $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($secret, $boundTo, $nonce, $this->keyBytes());
-        $path = $this->pathOf($reference);
-
-        $this->files->ensureDirectoryExists($this->folder, 0700);
-        $this->files->put($path, $nonce.$sealed);
-        $this->files->chmod($path, self::FILE_MODE);
+        $bytes = $this->sealedBytesOf($secret, $reference, $owner);
+        $this->write($reference, $bytes);
 
         return $reference;
     }
@@ -66,6 +60,38 @@ final readonly class SealedFileStore implements SecretStore
         }
 
         $bytes = $this->files->get($path);
+
+        return $this->openedSecretOf($bytes, $reference, $owner);
+    }
+
+    /**
+     * The random bytes the seal starts from, then the secret sealed to the reference and its owner.
+     */
+    private function sealedBytesOf(#[SensitiveParameter] string $secret, string $reference, string $owner): string
+    {
+        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $boundTo = self::boundTo($reference, $owner);
+        $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($secret, $boundTo, $nonce, $this->keyBytes());
+
+        return $nonce.$sealed;
+    }
+
+    /**
+     * Writes the sealed bytes to the reference's file, readable by this service alone.
+     */
+    private function write(string $reference, string $bytes): void
+    {
+        $path = $this->pathOf($reference);
+        $this->files->ensureDirectoryExists($this->folder, 0700);
+        $this->files->put($path, $bytes);
+        $this->files->chmod($path, self::FILE_MODE);
+    }
+
+    /**
+     * The secret the bytes hold, refused when they were not sealed to the reference and its owner with this key.
+     */
+    private function openedSecretOf(string $bytes, string $reference, string $owner): string
+    {
         $nonce = substr($bytes, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $sealed = substr($bytes, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $boundTo = self::boundTo($reference, $owner);

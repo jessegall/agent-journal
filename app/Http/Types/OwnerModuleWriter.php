@@ -36,6 +36,23 @@ final class OwnerModuleWriter extends ModuleWriter
      */
     public function output(array $transformed, TransformedCollection $transformedCollection): array
     {
+        $owners = self::placeByOwner($transformed);
+        $allText = self::allIndexOf($owners);
+
+        return [
+            ...parent::output($transformed, $transformedCollection),
+            new WriteableFile(self::FOLDER.'/all.ts', $allText),
+        ];
+    }
+
+    /**
+     * Puts each type in its owner's module, and gives the owners in order.
+     *
+     * @param  array<Transformed>  $transformed
+     * @return list<string>
+     */
+    private static function placeByOwner(array $transformed): array
+    {
         $owners = [];
 
         foreach ($transformed as $type) {
@@ -45,15 +62,20 @@ final class OwnerModuleWriter extends ModuleWriter
         }
 
         ksort($owners);
-        $ownerList = array_values($owners);
-        $exports = array_map(self::exportLineOf(...), $ownerList);
-        $exportText = implode("\n", $exports);
-        $allText = $exportText."\n";
 
-        return [
-            ...parent::output($transformed, $transformedCollection),
-            new WriteableFile(self::FOLDER.'/all.ts', $allText),
-        ];
+        return array_values($owners);
+    }
+
+    /**
+     * The text of the index module that exports every owner's module.
+     *
+     * @param  list<string>  $owners
+     */
+    private static function allIndexOf(array $owners): string
+    {
+        $exports = array_map(self::exportLineOf(...), $owners);
+
+        return implode("\n", $exports)."\n";
     }
 
     /**

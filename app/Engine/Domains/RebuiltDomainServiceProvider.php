@@ -45,6 +45,18 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     ];
 
     /**
+     * The engine parts' migration folders.
+     */
+    private const array ENGINE_MIGRATIONS = [
+        'Records/migrations',
+        'Sessions/migrations',
+        'Drivers/Accounts/migrations',
+        'Settings/migrations',
+        'Shell/migrations',
+        'States/migrations',
+    ];
+
+    /**
      * The engine's own listeners, by the event each handles.
      *
      * @var array<class-string, list<class-string>>
@@ -56,12 +68,86 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerDomains();
+        $this->registerReflection();
+        $this->registerBus();
+    }
+
+    /**
+     * Loads the migrations, routes and pages, wires the listeners and maps the record types.
+     */
+    public function boot(DomainRegistry $domains, Dispatcher $events): void
+    {
+        $this->bootEngine($events);
+        $recordTypes = [];
+
+        foreach ($domains->domains() as $domain) {
+            $this->bootDomain($domain, $events);
+            $recordTypes = [
+                ...$recordTypes,
+                ...$domain->recordTypes(),
+            ];
+        }
+
+        Relation::enforceMorphMap($recordTypes);
+    }
+
+    /**
+     * Loads the engine parts' migrations and wires the engine's listeners and the states' listeners.
+     */
+    private function bootEngine(Dispatcher $events): void
+    {
+        $engineMigrations = array_map(self::engineFolder(...), self::ENGINE_MIGRATIONS);
+        $this->loadMigrationsFrom($engineMigrations);
+        $this->listenAll($events, self::ENGINE_LISTENERS);
+        $this->app->make(StateListeners::class)->listenOn($events);
+    }
+
+    /**
+     * Loads the domain's migrations, routes and pages and wires its listeners.
+     */
+    private function bootDomain(Domain $domain, Dispatcher $events): void
+    {
+        $this->loadMigrationsFrom($domain->migrations());
+
+        foreach ($domain->routes() as $routes) {
+            Route::middleware(['web', 'auth'])->group($routes);
+        }
+
+        $pagePaths = [
+            ...config('inertia.pages.paths'),
+            self::pagesOf($domain),
+        ];
+
+        config(['inertia.pages.paths' => $pagePaths]);
+        $this->listenAll($events, $domain->listeners());
+    }
+
+    /**
+     * Binds the registry of enabled domains and the hook log their runs write to.
+     */
+    private function registerDomains(): void
+    {
         $this->app->singleton(DomainRegistry::class);
-        $this->app->bind(HookLog::class, DriverRunHookLog::class);
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
-        $this->app->singleton(HandlerRegistry::class);
+        $this->app->bind(HookLog::class, DriverRunHookLog::class);
+    }
+
+    /**
+     * Binds the cached reflector the bus reads commands and handlers with.
+     */
+    private function registerReflection(): void
+    {
         $this->app->singleton(ReflectorCache::class);
         $this->app->singleton(ReflectorFactory::class, CachedReflectorFactory::class);
+    }
+
+    /**
+     * Binds the command bus, its handlers and middleware, and the actor each request acts as.
+     */
+    private function registerBus(): void
+    {
+        $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(CommandMiddleware::class);
         $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
         $this->app->scoped(MessageCollector::class);
@@ -72,43 +158,11 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
     }
 
     /**
-     * Loads the migrations, routes and pages, wires the listeners and maps the record types.
+     * The path of an engine part's folder.
      */
-    public function boot(DomainRegistry $domains, Dispatcher $events): void
+    private static function engineFolder(string $part): string
     {
-        $this->loadMigrationsFrom(dirname(__DIR__).'/Records/migrations');
-        $this->loadMigrationsFrom(dirname(__DIR__).'/Sessions/migrations');
-        $this->loadMigrationsFrom(dirname(__DIR__).'/Drivers/Accounts/migrations');
-        $this->loadMigrationsFrom(dirname(__DIR__).'/Settings/migrations');
-        $this->loadMigrationsFrom(dirname(__DIR__).'/Shell/migrations');
-        $this->loadMigrationsFrom(dirname(__DIR__).'/States/migrations');
-        $this->listenAll($events, self::ENGINE_LISTENERS);
-        $recordTypes = [];
-
-        foreach ($domains->domains() as $domain) {
-            $recordTypes = [
-                ...$recordTypes,
-                ...$domain->recordTypes(),
-            ];
-
-            $this->loadMigrationsFrom($domain->migrations());
-
-            foreach ($domain->routes() as $routes) {
-                Route::middleware(['web', 'auth'])->group($routes);
-            }
-
-            $pagePaths = [
-                ...config('inertia.pages.paths'),
-                self::pagesOf($domain),
-            ];
-
-            config(['inertia.pages.paths' => $pagePaths]);
-
-            $this->listenAll($events, $domain->listeners());
-        }
-
-        Relation::enforceMorphMap($recordTypes);
-        $this->app->make(StateListeners::class)->listenOn($events);
+        return dirname(__DIR__).'/'.$part;
     }
 
     /**

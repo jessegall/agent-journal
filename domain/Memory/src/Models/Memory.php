@@ -129,17 +129,9 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
         $weighedIds = [];
 
         foreach ($memories as $memory) {
-            $memory->assertOwnedBy($actor);
-            $weight = $data->weightOf($memory->id);
-
-            if ($weight === null) {
-                continue;
+            if ($memory->weighWith($actor, $data)) {
+                $weighedIds[] = $memory->id;
             }
-
-            self::assertValidWeight($weight);
-            $memory->weight = $weight;
-            $memory->save();
-            $weighedIds[] = $memory->id;
         }
 
         $actorId = $actor->getKey();
@@ -153,20 +145,13 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     {
         $actorId = $actor->getKey();
         $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get();
+        $memoryIds = $memories->modelKeys();
         $fadedIds = [];
-        $memoryIds = [];
 
         foreach ($memories as $memory) {
-            $memoryIds[] = $memory->id;
-
-            if ($memory->weight <= self::WEIGHT_LOWEST) {
-                $memory->status = MemoryStatus::Faded;
+            if ($memory->fadeOnce()) {
                 $fadedIds[] = $memory->id;
-            } else {
-                $memory->weight--;
             }
-
-            $memory->save();
         }
 
         self::announceFaded($actorId, $memoryIds, $fadedIds);
@@ -246,6 +231,43 @@ final class Memory extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Lowers the memory's weight by one, or fades it once it is at the lowest; gives whether it faded.
+     */
+    private function fadeOnce(): bool
+    {
+        $isFading = $this->weight <= self::WEIGHT_LOWEST;
+
+        if ($isFading) {
+            $this->status = MemoryStatus::Faded;
+        } else {
+            $this->weight--;
+        }
+
+        $this->save();
+
+        return $isFading;
+    }
+
+    /**
+     * Gives the memory the weight the data names for it, when it names one; gives whether it did.
+     */
+    private function weighWith(Actor $actor, WeighMemoriesData $data): bool
+    {
+        $this->assertOwnedBy($actor);
+        $weight = $data->weightOf($this->id);
+
+        if ($weight === null) {
+            return false;
+        }
+
+        self::assertValidWeight($weight);
+        $this->weight = $weight;
+        $this->save();
+
+        return true;
+    }
 
     /**
      * Raises that the actor's memories lost a weight and some faded.

@@ -39,13 +39,23 @@ final class ContainerSocket
             return $this->stream;
         }
 
+        return $this->stream = $this->connect();
+    }
+
+    /**
+     * Connects to the program's socket, trying again until it answers or the time to connect runs out.
+     *
+     * @return resource
+     */
+    private function connect()
+    {
         $deadline = time() + self::CONNECT_SECONDS;
 
         while (time() < $deadline) {
             $stream = @stream_socket_client("unix://{$this->socketPath}", $code, $reason, 1.0);
 
             if (is_resource($stream)) {
-                return $this->stream = $stream;
+                return $stream;
             }
 
             usleep(100_000);
