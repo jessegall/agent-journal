@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Inboxes\Models\Message;
+use Domain\Inboxes\Models\Upload;
 use PhpOption\Option;
 
 /**
@@ -20,12 +22,14 @@ final readonly class ChatAuthors
      * @param  array<string, ChatAuthorData>  $authorsByActorId
      * @param  array<string, Message>  $messagesById
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
+     * @param  array<string, list<Upload>>  $uploadsByMessage
      */
     public function __construct(
         private array $authorsByActorId,
         private string $viewerId,
         private array $messagesById,
         private array $unreadIds,
+        private array $uploadsByMessage,
     ) {}
 
     /**
@@ -35,17 +39,11 @@ final readonly class ChatAuthors
     {
         $author = $this->authorOf($message->actor_id);
         $isOwn = $this->isViewer($message->actor_id);
-        $at = $message->created_at->toIso8601String();
-
         $replyTo = $message->answers_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
-
-        $actorId = $message->actor_id;
-
         $isRead = ! in_array($message->id, $this->unreadIds, true);
+        $attachments = $this->attachmentsOf($message);
 
-        $body = $message->body;
-
-        return ChatEntryData::ofMessage($message->id, $author, $isOwn, $actorId, $body, $at, $replyTo, $isRead);
+        return ChatEntryData::ofMessage($message, $author, $isOwn, $replyTo, $isRead, $attachments);
     }
 
     /**
@@ -99,5 +97,18 @@ final readonly class ChatAuthors
         $authorName = $this->authorOf($answered->actor_id)->name;
 
         return ChatReplyData::ofMessage($answered->id, $authorName, $answered->body);
+    }
+
+    /**
+     * The files given with a message.
+     *
+     * @return list<ChatAttachmentData>
+     */
+    private function attachmentsOf(Message $message): array
+    {
+        $uploads = Option::fromArraysValue($this->uploadsByMessage, $message->id)->getOrElse([]);
+        $attachments = ChatAttachmentData::collect($uploads);
+
+        return array_values($attachments);
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use PhpOption\Option;
 
 /**
@@ -29,6 +31,14 @@ final class WriteChatMessageRequest extends FormRequest
                 'string',
                 'size:26',
             ],
+            'files' => [
+                'array',
+                'max:10',
+            ],
+            'files.*' => [
+                'file',
+                'max:20480',
+            ],
         ];
     }
 
@@ -50,6 +60,18 @@ final class WriteChatMessageRequest extends FormRequest
         $messageId = $this->string('answersMessageId')->toString();
 
         return Option::fromValue($messageId, '');
+    }
+
+    /**
+     * The files given with the message; none for a message without files.
+     *
+     * @return list<UploadedFile>
+     */
+    public function files(): array
+    {
+        $files = Arr::wrap($this->file('files'));
+
+        return array_values($files);
     }
 
     /**

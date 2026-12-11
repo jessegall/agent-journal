@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Http\Enums\Icon;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Inboxes\Models\Message;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -29,6 +30,7 @@ final class ChatEntryData extends Data
      * @param  list<ChatMarkDetailData>  $details
      * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
      * @param  bool  $isRead  whether every other member of the chat has read the message; true for a mark
+     * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
      */
     public function __construct(
         #[Ulid]
@@ -48,29 +50,48 @@ final class ChatEntryData extends Data
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $replyTo,
         public readonly bool $isRead,
+        #[DataCollectionOf(ChatAttachmentData::class)]
+        public readonly array $attachments,
     ) {}
 
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.
      *
      * @param  Option<ChatReplyData>  $replyTo
+     * @param  list<ChatAttachmentData>  $attachments
      */
     public static function ofMessage(
-        string $id,
+        Message $message,
         ChatAuthorData $author,
         bool $isOwn,
-        string $actorId,
-        string $text,
-        string $at,
         Option $replyTo,
         bool $isRead,
+        array $attachments,
     ): self {
-        $html = SafeMarkdown::htmlOf($text);
+        $html = SafeMarkdown::htmlOf($message->body);
+        $at = $message->created_at->toIso8601String();
         $icon = None::create();
-
         $type = ChatEntryType::Message;
+        $body = $message->body;
+        $actorId = $message->actor_id;
 
-        return new self($id, $type, $actorId, $author, $isOwn, $text, $html, $at, $icon, [], $replyTo, $isRead);
+        $id = $message->id;
+
+        return new self(
+            $id,
+            $type,
+            $actorId,
+            $author,
+            $isOwn,
+            $body,
+            $html,
+            $at,
+            $icon,
+            [],
+            $replyTo,
+            $isRead,
+            $attachments,
+        );
     }
 
     /**
@@ -98,6 +119,20 @@ final class ChatEntryData extends Data
 
         $type = ChatEntryType::Mark;
 
-        return new self($id, $type, $actorId, $author, $isOwn, $text, $html, $at, $shownIcon, $details, $replyTo, true);
+        return new self(
+            $id,
+            $type,
+            $actorId,
+            $author,
+            $isOwn,
+            $text,
+            $html,
+            $at,
+            $shownIcon,
+            $details,
+            $replyTo,
+            true,
+            [],
+        );
     }
 }

@@ -13,6 +13,7 @@ use Domain\Agents\Models\Agent;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Message;
+use Domain\Inboxes\Models\Upload;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -66,8 +67,24 @@ final readonly class AnswerMessage implements ShouldQueue
             fn (string $answeredId): Message => $inboxes->messageOf($this->inboxId, $answeredId),
         );
         $quote = $answered->map(self::quoteOf(...));
+        $body = $message->body;
+        $text = $quote->map(static fn (string $lines): string => "{$lines}\n\n{$body}")->getOrElse($body);
+        $attachments = array_map(self::attachmentOf(...), $message->givenUploads()->all());
 
-        return $quote->map(static fn (string $lines): string => "{$lines}\n\n{$message->body}")->getOrElse($message->body);
+        return implode("\n\n", [$text, ...$attachments]);
+    }
+
+    /**
+     * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
+     * its name.
+     */
+    private static function attachmentOf(Upload $upload): string
+    {
+        $mark = '```';
+
+        return $upload->readableText()
+            ->map(static fn (string $text): string => "Attached file {$upload->name}:\n{$mark}\n{$text}\n{$mark}")
+            ->getOrElse("Attached file {$upload->name} ({$upload->mime_type}), which cannot be shown as text.");
     }
 
     /**

@@ -11,7 +11,9 @@ import type { ChatEntryData } from "@generated/types/chat";
  * the left in a fainter bubble, drawn from its Markdown, under a head of avatar, name and time unless it follows another
  * message of the same author.
  */
-const props = defineProps<{ message: ChatEntryData; continuesRun: boolean }>();
+const props = withDefaults(defineProps<{ message: ChatEntryData; continuesRun: boolean; showsReplyTo?: boolean }>(), {
+    showsReplyTo: true,
+});
 const emit = defineEmits<{ reply: []; quote: [] }>();
 
 // The words of the message's own actions.
@@ -63,7 +65,7 @@ const look = computed(() => {
             <IconButton icon="speech" size="xs" :label="QUOTE_LABEL" data-chat-quote @click="emit('quote')" />
             <IconButton icon="copy" size="xs" :label="COPY_LABEL" data-chat-copy @click="copyText" />
         </span>
-        <template v-if="message.replyTo !== null">
+        <template v-if="message.replyTo !== null && showsReplyTo">
             <a
                 :href="`#message-${message.replyTo.id}`"
                 class="mb-1 flex min-w-0 items-center gap-1.5 border-l-2 border-line pl-2 text-small text-text-3 hover:text-text-2"
@@ -72,6 +74,24 @@ const look = computed(() => {
                 <span class="font-medium text-text-2">{{ message.replyTo.authorName }}</span>
                 <span class="truncate">{{ message.replyTo.text }}</span>
             </a>
+        </template>
+        <template v-if="message.attachments.length > 0">
+            <ul class="mb-1 flex flex-wrap gap-1.5" data-chat-attachments>
+                <template v-for="attachment in message.attachments" :key="attachment.id">
+                    <li>
+                        <a
+                            :href="attachment.href"
+                            download
+                            class="inline-flex items-center gap-1.5 rounded-field border border-line px-2 py-1 text-small text-text-2 hover:bg-hover"
+                            data-chat-attachment
+                        >
+                            <Icon name="attach" :size="12" />
+                            <span class="max-w-[28ch] truncate">{{ attachment.name }}</span>
+                            <span class="text-text-3">{{ attachment.size }}</span>
+                        </a>
+                    </li>
+                </template>
+            </ul>
         </template>
         <template v-if="message.isOwn">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{{ message.text }}</p>

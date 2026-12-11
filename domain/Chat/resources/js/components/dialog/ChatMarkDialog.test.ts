@@ -20,6 +20,7 @@ const mark = {
     details: [{ label: "Memory", value: "Keep the tests fast" }],
     replyTo: null,
     isRead: false,
+    attachments: [],
 };
 
 describe("ChatMarkDialog", () => {

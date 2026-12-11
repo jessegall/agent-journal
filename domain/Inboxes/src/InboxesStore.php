@@ -24,6 +24,7 @@ use Domain\Inboxes\Data\UpdateInboxData;
 use Domain\Inboxes\Data\UpdateMessageData;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
+use Domain\Inboxes\Models\Upload;
 use Domain\Inboxes\Resources\InboxResource;
 use Domain\Inboxes\Resources\MessageResource;
 use Domain\Inboxes\Resources\UploadResource;
@@ -131,6 +132,27 @@ final readonly class InboxesStore
         $inbox = $this->findOrFail($inboxId);
 
         return $inbox->messageOrFail($messageId);
+    }
+
+    /**
+     * The uploads of the inbox's messages, by the message each was given to.
+     *
+     * @return array<string, list<Upload>>
+     */
+    public function uploadsByMessageOf(Inbox $inbox): array
+    {
+        return $inbox->uploadsByMessage();
+    }
+
+    /**
+     * One upload of the inbox, read through its inbox by one of its members.
+     */
+    public function uploadOf(Actor $viewer, string $inboxId, string $uploadId): Upload
+    {
+        $inbox = $this->findOrFail($inboxId);
+        $inbox->assertMember($viewer);
+
+        return $inbox->uploadOrFail($uploadId);
     }
 
     // ----------[ Writes ]----------

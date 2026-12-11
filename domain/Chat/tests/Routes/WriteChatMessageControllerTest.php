@@ -11,7 +11,9 @@ use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Resources\InboxResource;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(WriteChatMessageController::class)]
@@ -25,6 +27,20 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])->assertRedirect("/chats/{$chat->id}");
 
         $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'actor_id' => $actor->getKey(), 'body' => 'Hello']);
+    }
+
+    public function test_files_sent_with_a_message_show_on_it_and_download(): void
+    {
+        Storage::fake('local');
+        $chat = $this->chat();
+        $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
+
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'See the file', 'files' => [$file]]);
+
+        $page = $this->get("/chats/{$chat->id}");
+        $page->assertInertia(fn (AssertableInertia $show) => $show->where('entries.0.attachments.0.name', 'notes.txt'));
+        $href = $page->inertiaProps('entries.0.attachments.0.href');
+        $this->get($href)->assertDownload('notes.txt');
     }
 
     public function test_a_reply_answers_the_message_it_names(): void

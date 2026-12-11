@@ -16,8 +16,10 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * A file stored in an inbox, given to a message when the message is written.
@@ -34,6 +36,25 @@ use PhpOption\Some;
 #[Table('uploads')]
 final class Upload extends ChildModel
 {
+    /**
+     * The start of the MIME type of a file that is text.
+     */
+    private const string TEXT_MIME_PREFIX = 'text/';
+
+    /**
+     * The MIME types of files that are text though their type does not say so.
+     */
+    private const array TEXT_MIME_TYPES = [
+        'application/json',
+        'application/xml',
+        'application/x-yaml',
+    ];
+
+    /**
+     * The most bytes of a text file read whole.
+     */
+    private const int READABLE_SIZE_LIMIT = 100_000;
+
     public const string|null UPDATED_AT = null;
 
     /**
@@ -85,6 +106,33 @@ final class Upload extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The file's text, for a text file small enough to read whole; none for any other file.
+     *
+     * @return Option<string>
+     */
+    public function readableText(): Option
+    {
+        $hasTextType = str_starts_with($this->mime_type, self::TEXT_MIME_PREFIX);
+        $isText = $hasTextType || in_array($this->mime_type, self::TEXT_MIME_TYPES, true);
+        $isSmall = $this->size <= self::READABLE_SIZE_LIMIT;
+        $isReadable = $isText && $isSmall;
+
+        if (! $isReadable) {
+            return None::create();
+        }
+
+        return Option::fromValue(Storage::disk('local')->get($this->stored_path));
+    }
+
+    /**
+     * The stored file as a download under its own name.
+     */
+    public function download(): StreamedResponse
+    {
+        return Storage::disk('local')->download($this->stored_path, $this->name);
+    }
 
     public function asResource(): UploadResource
     {

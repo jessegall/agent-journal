@@ -27,6 +27,12 @@ export type ChatAgentSettingData = {
 readonly title: string,
 readonly choices: ChatChoiceData[],
 };
+export type ChatAttachmentData = {
+readonly id: string,
+readonly name: string,
+readonly size: string,
+readonly href: string,
+};
 export type ChatAuthorData = {
 readonly name: string,
 readonly initials: string,
@@ -50,6 +56,7 @@ readonly icon: Icon | null,
 readonly details: ChatMarkDetailData[],
 readonly replyTo: ChatReplyData | null,
 readonly isRead: boolean,
+readonly attachments: ChatAttachmentData[],
 };
 export type ChatEntryType = 'message' | 'mark';
 export type ChatLayoutData = {

@@ -17,6 +17,7 @@ const agentMessage: ChatEntryData = {
     details: [],
     replyTo: null,
     isRead: false,
+    attachments: [],
 };
 
 describe("ChatMessage", () => {
@@ -65,5 +66,22 @@ describe("ChatMessage", () => {
 
         expect(delivered.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("delivered");
         expect(read.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("read");
+    });
+
+    it("lists the files given with it, each a download", () => {
+        const attachment = {
+            id: "01JDDDDDDDDDDDDDDDDDDDDDDD",
+            name: "notes.txt",
+            size: "12 B",
+            href: "/chats/c1/uploads/u1",
+        };
+        const message = mount(ChatMessage, {
+            props: { message: { ...agentMessage, attachments: [attachment] }, continuesRun: false },
+        });
+        const link = message.get("[data-chat-attachment]");
+
+        expect(link.text()).toContain("notes.txt");
+        expect(link.attributes("href")).toBe("/chats/c1/uploads/u1");
+        expect(link.attributes("download")).toBeDefined();
     });
 });

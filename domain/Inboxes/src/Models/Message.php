@@ -20,6 +20,7 @@ use Domain\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -128,6 +129,16 @@ final class Message extends ChildModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * The files given with the message.
+     *
+     * @return Collection<int, Upload>
+     */
+    public function givenUploads(): Collection
+    {
+        return $this->uploads()->get();
+    }
 
     /**
      * Whether the actor has read the message.

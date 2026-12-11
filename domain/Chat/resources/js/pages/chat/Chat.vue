@@ -23,7 +23,7 @@ const props = defineProps<
         Partial<Pick<ChatShowPage, "activity" | "subagents" | "agentBar">>
 >();
 
-const form = useForm({ body: "", answersMessageId: null as string | null });
+const form = useForm({ body: "", answersMessageId: null as string | null, files: [] as File[] });
 const replyingTo = ref<ChatReplyData | null>(null);
 
 // The start of a message the line above the composer shows.
@@ -74,6 +74,7 @@ const turns = computed(() =>
     props.entries.map((entry, index) => ({
         entry,
         continuesRun: isSameAuthorMessage(props.entries[index - 1], entry),
+        showsReplyTo: !isAnswerToPreviousMessage(index, entry),
     })),
 );
 
@@ -84,6 +85,13 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
         entry.type === "message" &&
         previous.actorId === entry.actorId
     );
+}
+
+// A reply to the message just before it, marks between them aside, needs no line saying what it answers.
+function isAnswerToPreviousMessage(index: number, entry: ChatEntryData): boolean {
+    const earlier = props.entries.slice(0, index).filter((candidate) => candidate.type === "message");
+
+    return entry.replyTo !== null && earlier.at(-1)?.id === entry.replyTo.id;
 }
 
 function isContinuedAt(index: number): boolean {
@@ -140,6 +148,7 @@ watch(() => props.entries, markRead, { immediate: true });
                                     <ChatMessage
                                         :message="turn.entry"
                                         :continues-run="false"
+                                        :shows-reply-to="turn.showsReplyTo"
                                         @reply="replyTo(turn.entry)"
                                         @quote="quote(turn.entry)"
                                     />
@@ -149,6 +158,7 @@ watch(() => props.entries, markRead, { immediate: true });
                                 <ChatMessage
                                     :message="turn.entry"
                                     :continues-run="turn.continuesRun"
+                                    :shows-reply-to="turn.showsReplyTo"
                                     @reply="replyTo(turn.entry)"
                                     @quote="quote(turn.entry)"
                                 />
@@ -164,6 +174,7 @@ watch(() => props.entries, markRead, { immediate: true });
             <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
                 <ChatComposer
                     v-model="form.body"
+                    v-model:files="form.files"
                     :placeholder="layout.composerPlaceholder"
                     :send-label="layout.sendLabel"
                     :is-sending="form.processing"

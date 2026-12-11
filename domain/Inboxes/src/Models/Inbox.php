@@ -207,6 +207,32 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     }
 
     /**
+     * The uploads given with the inbox's messages, by the message each was given to.
+     *
+     * @return array<string, list<Upload>>
+     */
+    public function uploadsByMessage(): array
+    {
+        $uploadsByMessage = [];
+
+        foreach ($this->uploads()->get() as $upload) {
+            foreach ($upload->message_id as $messageId) {
+                $uploadsByMessage[$messageId][] = $upload;
+            }
+        }
+
+        return $uploadsByMessage;
+    }
+
+    /**
+     * One of the inbox's uploads; refused when the inbox has none with the id.
+     */
+    public function uploadOrFail(string $uploadId): Upload
+    {
+        return $this->uploads()->findOrFail($uploadId);
+    }
+
+    /**
      * The inbox's message with the id; fails when it has none.
      */
     public function messageOrFail(string $messageId): Message

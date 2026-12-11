@@ -35,9 +35,13 @@ use Domain\Chat\Dtos\NewChatChoices;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Domain\Inboxes\Models\Message;
+use Domain\Inboxes\Models\Upload;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -98,7 +102,8 @@ final readonly class ChatStore
         $messageModels = $this->inboxes->messagesOf($inbox);
         $markModels = ChatMark::query()->inInbox($inboxId)->get();
         $unreadIds = $this->unreadByAnyOtherOf($inboxId, $viewer);
-        $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels, $unreadIds);
+        $uploadsByMessage = $this->inboxes->uploadsByMessageOf($inbox);
+        $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels, $unreadIds, $uploadsByMessage);
 
         return self::entriesInOrder($authors, $messageModels, $markModels);
     }
@@ -242,6 +247,38 @@ final readonly class ChatStore
     }
 
     /**
+     * Writes the actor's message in the chat with the files given with it, answering a message when it names one.
+     *
+     * @param  Option<string>  $answersMessageId
+     * @param  list<UploadedFile>  $files
+     */
+    public function writeMessage(
+        Actor $actor,
+        string $inboxId,
+        string $body,
+        Option $answersMessageId,
+        array $files,
+    ): void {
+        $uploadIds = [];
+
+        foreach ($files as $file) {
+            $upload = $this->inboxes->createUpload($actor, $inboxId, new CreateUploadData($file));
+            $uploadIds[] = $upload->id;
+        }
+
+        $message = new CreateMessageData($body, $answersMessageId->getOrElse(null), $uploadIds);
+        $this->inboxes->createMessage($actor, $inboxId, $message);
+    }
+
+    /**
+     * A file given in the chat, read by one of its members.
+     */
+    public function uploadOf(Actor $viewer, string $inboxId, string $uploadId): Upload
+    {
+        return $this->inboxes->uploadOf($viewer, $inboxId, $uploadId);
+    }
+
+    /**
      * Records the actor as a reader of every message of the chat it has not read.
      */
     public function readChat(Actor $actor, string $inboxId): void
@@ -318,12 +355,14 @@ final readonly class ChatStore
      * @param  Collection<int, Message>  $messages
      * @param  Collection<int, ChatMark>  $marks
      * @param  list<string>  $unreadIds
+     * @param  array<string, list<Upload>>  $uploadsByMessage
      */
     private function authorsSeenBy(
         Actor $viewer,
         Collection $messages,
         Collection $marks,
         array $unreadIds,
+        array $uploadsByMessage,
     ): ChatAuthors {
         $messageActorIds = $messages->pluck('actor_id')->all();
         $markActorIds = $marks->pluck('actor_id')->all();
@@ -336,7 +375,7 @@ final readonly class ChatStore
         $authors = $this->authorsOf($actorIds);
         $messagesById = $messages->keyBy('id')->all();
 
-        return new ChatAuthors($authors, $viewer->getKey(), $messagesById, $unreadIds);
+        return new ChatAuthors($authors, $viewer->getKey(), $messagesById, $unreadIds, $uploadsByMessage);
     }
 
     /**
@@ -615,7 +654,7 @@ final readonly class ChatStore
     }
 
     /**
-     * The settings of the agent its menu offers: the provider's models and efforts, each marked where it is the agent's.
+     * The settings of the agent its menu offers: the provider's models and efforts, the agent's own marked.
      *
      * @return list<ChatAgentSettingData>
      */
