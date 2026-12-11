@@ -24,7 +24,7 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Chats')
             ->where('results.items.0.key', $chat->id)
             ->where('frame.actions.primary.href', route('chats.new'))
-            ->missing('frame.start'));
+            ->where('frame.start.title', 'Chats'));
     }
 
     private function chat(): InboxResource
