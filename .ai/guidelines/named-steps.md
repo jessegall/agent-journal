@@ -12,7 +12,10 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
 
 `tests/Architecture/InlineArgumentsTest.php` and `tests/Architecture/NestedClosuresTest.php` check this. `php tools/refactor hoist-arguments [--apply] [--list=<names file>] [--in=<folders>]` moves inline arguments into named variables, and lists those it cannot name or move safely. In the names file, each line is `<file>:<line> <name>`.
 - A filter with a wholly negated predicate uses `filterNot` on an option or `reject` on a collection.
+- A fallback is never made only to be tested away in the next statement: write `getOrThrow(...)` or `?? throw` in
+  place of the fallback and the if that throws, and a map that ends in the return where the if returns
+  (`TestedFallbackValidator`, `php tools/refactor tested-fallbacks --apply`).
 - A return or a yield may chain. A local that only the next return or yield hands on (as its value, the start of its
-  chain, or an array argument) is written in place there (owner 72064, 72133, `InlineLocalValidator`,
+  chain, or an array argument) is written in place there (`InlineLocalValidator`,
   `php tools/refactor inline-locals --apply`); a commented local and a record read keep their own line.
 - Wrap a nullable value with `Option::fromValue` and use `filter` or `filterNot` for the other conditions. Pass a method as a first-class callable when it takes no arguments.

@@ -118,11 +118,7 @@ final readonly class ResolveBindingsMiddleware implements CommandMiddlewareContr
         $class = $parameter->type()
             ->filter(self::namesClass(...))
             ->map(self::classOf(...))
-            ->getOrElse('');
-
-        if ($class === '') {
-            throw TargetUnresolved::unboundParameter($handler, $name);
-        }
+            ->getOrThrow(TargetUnresolved::unboundParameter($handler, $name));
 
         if ($command instanceof $class) {
             return $command;

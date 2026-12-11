@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * The words a chat shows for a tool an agent used: a journal tool by what it did, such as Created a memory, the
@@ -61,6 +62,8 @@ final class ToolUseLabel
         'ToolSearch' => 'Loaded tools',
     ];
 
+    private const string UNKNOWN_JOURNAL_TOOL = 'Used the journal';
+
     /**
      * The words the chat shows for the tool.
      *
@@ -85,12 +88,17 @@ final class ToolUseLabel
     private static function journalWordsOf(string $journalTool): string
     {
         $verb = Str::afterLast($journalTool, '_');
-        $past = self::PAST_TENSES[$verb] ?? null;
+        $past = Option::fromArraysValue(self::PAST_TENSES, $verb);
 
-        if ($past === null) {
-            return 'Used the journal';
-        }
+        return $past->map(static fn (string $done): string => self::doneWordsOf($journalTool, $done))
+            ->getOrElse(self::UNKNOWN_JOURNAL_TOOL);
+    }
 
+    /**
+     * A journal tool's words for the verb's past tense: Created a task.
+     */
+    private static function doneWordsOf(string $journalTool, string $past): string
+    {
         $subject = str_replace('_', ' ', Str::beforeLast($journalTool, '_'));
         $record = Str::singular($subject);
         $startsWithVowel = Str::startsWith($record, ['a', 'e', 'i', 'o', 'u']);

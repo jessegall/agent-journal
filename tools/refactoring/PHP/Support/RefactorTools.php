@@ -48,6 +48,7 @@ use Tools\Refactoring\PHP\Tools\ReturnTags;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
+use Tools\Refactoring\PHP\Tools\TestedFallbacks;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
 use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
 use Tools\Refactoring\PHP\Tools\ToolTestSections;
@@ -74,6 +75,7 @@ final class RefactorTools
         'collection-values' => CollectionValues::class,
         'find-attribute' => FindAttribute::class,
         'inline-locals' => InlineLocals::class,
+        'tested-fallbacks' => TestedFallbacks::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,
