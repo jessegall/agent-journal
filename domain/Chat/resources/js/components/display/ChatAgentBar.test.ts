@@ -29,6 +29,7 @@ const bar = {
     menuLabel: "Agent menu",
     openAgentLabel: "Open the agent",
     activityLabel: "Recent activity",
+    terminalLabel: "Terminal",
     stop: {
         url: "/actions/StopDriverRunCommand/r1",
         label: "Stop",
@@ -45,12 +46,16 @@ it("shows what the agent is doing and opens its menu with its page and recent ac
     expect(view.get("[data-running-command]").text()).toBe("npm test");
 
     await view.get("[data-agent-menu-trigger]").trigger("click");
-    expect(document.querySelector("[data-agent-menu] a")?.getAttribute("href")).toBe("/agents/a1");
+    expect(document.querySelector("[data-agent-open]")?.getAttribute("href")).toBe("/agents/a1");
 
     expect(document.querySelector("[data-agent-setting='model']")?.textContent).toContain("sonnet");
 
     (document.querySelector("[data-agent-activity]") as HTMLButtonElement).click();
     expect(view.emitted("activity")).toHaveLength(1);
+
+    await view.get("[data-agent-menu-trigger]").trigger("click");
+    (document.querySelector("[data-agent-terminal]") as HTMLButtonElement).click();
+    expect(view.emitted("terminal")).toHaveLength(1);
     view.unmount();
 });
 

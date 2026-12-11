@@ -12,6 +12,7 @@ const layout: ChatLayoutData = {
             key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
             label: "Talk",
             href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
+            closeUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/close",
             count: null,
             mark: null,
             isWorking: false,

@@ -38,6 +38,7 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
@@ -82,6 +83,8 @@ final readonly class ChatStore
     private const string OPEN_AGENT_LABEL = 'Open the agent';
 
     private const string ACTIVITY_LABEL = 'Recent activity';
+
+    private const string TERMINAL_LABEL = 'Terminal';
 
     private const string MODEL_LABEL = 'Model';
 
@@ -133,6 +136,7 @@ final readonly class ChatStore
             self::MENU_LABEL,
             self::OPEN_AGENT_LABEL,
             self::ACTIVITY_LABEL,
+            self::TERMINAL_LABEL,
             $stop,
         );
     }
@@ -152,15 +156,18 @@ final readonly class ChatStore
     }
 
     /**
-     * The subagents the agents answering the inbox started, the newest first.
+     * The tools of one type the agents answering the inbox used, such as the subagents they started or the commands
+     * they ran, the newest first.
      *
      * @return list<ChatActivityData>
      */
-    public function subagentsOf(string $inboxId): array
+    public function toolCallsOf(string $inboxId, ToolType $type): array
     {
-        $runs = $this->runsOf($inboxId);
-        $linesOfRuns = $runs->map(self::subagentsOfRun(...))->all();
-        $lines = array_merge(...$linesOfRuns);
+        $lines = [];
+
+        foreach ($this->runsOf($inboxId) as $run) {
+            $lines = [...$lines, ...self::toolCallsOfRun($run, $type)];
+        }
 
         return array_slice($lines, 0, self::ACTIVITY_LIMIT);
     }
@@ -235,13 +242,14 @@ final readonly class ChatStore
     }
 
     /**
-     * The chats the actor is in, as the chat page's tabs: the newest few, oldest first, so a new chat is the last tab.
+     * The chats the actor is in, as the chat page's tabs: the newest few whose tab the actor did not close, oldest first,
+     * so a new chat is the last tab.
      *
      * @return list<ChatTabData>
      */
     public function tabsOf(Actor $actor): array
     {
-        $inboxes = $this->inboxes->newestWithUnreadCounts($actor, self::TAB_LIMIT);
+        $inboxes = $this->inboxes->newestShownWithUnreadCounts($actor, self::TAB_LIMIT);
         /**
          * @var list<string> $inboxIds
          */
@@ -345,13 +353,25 @@ final readonly class ChatStore
     }
 
     /**
-     * Records the actor as a reader of every message of the chat it has not read.
+     * Records the actor as a reader of every message of the chat it has not read, and opens its tab again.
      */
     public function markChatRead(Actor $actor, string $inboxId): void
     {
         foreach ($this->inboxes->unreadMessageIdsOf($inboxId, $actor) as $messageId) {
             $this->inboxes->readMessage($actor, $inboxId, $messageId);
         }
+
+        if ($this->inboxes->isHiddenBy($actor, $inboxId)) {
+            $this->inboxes->updateMember($actor, $inboxId, new UpdateInboxMemberData(isHidden: false));
+        }
+    }
+
+    /**
+     * Closes the actor's tab of the chat: the chat stays out of the tab bar until the actor opens it again.
+     */
+    public function closeTab(Actor $actor, string $inboxId): void
+    {
+        $this->inboxes->updateMember($actor, $inboxId, new UpdateInboxMemberData(isHidden: true));
     }
 
     /**
@@ -600,16 +620,22 @@ final readonly class ChatStore
     }
 
     /**
-     * The subagents the run started, the newest first, each with its input and output.
+     * The tools of the type the run used, the newest first, each with its input and output.
      *
      * @return list<ChatActivityData>
      */
-    private static function subagentsOfRun(DriverRun $run): array
+    private static function toolCallsOfRun(DriverRun $run, ToolType $type): array
     {
         $requests = $run->toolRequests(self::ACTIVITY_LIMIT);
-        $subagentRequests = array_filter($requests, self::isSubagentCall(...));
+        $typedRequests = [];
 
-        return self::activitiesOfRequests($run, array_values($subagentRequests));
+        foreach ($requests as $request) {
+            if ($request->toolType === $type) {
+                $typedRequests[] = $request;
+            }
+        }
+
+        return self::activitiesOfRequests($run, $typedRequests);
     }
 
     /**
@@ -671,14 +697,6 @@ final readonly class ChatStore
     private static function toolRequestsOfRun(DriverRun $run): array
     {
         return $run->toolRequests(self::ACTIVITY_LIMIT);
-    }
-
-    /**
-     * Whether the call started a subagent.
-     */
-    private static function isSubagentCall(DriverRunHookCallResource $call): bool
-    {
-        return $call->toolType === ToolType::Subagent;
     }
 
     /**

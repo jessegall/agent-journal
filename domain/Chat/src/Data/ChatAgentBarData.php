@@ -28,6 +28,7 @@ final class ChatAgentBarData extends Data
         public readonly string $menuLabel,
         public readonly string $openAgentLabel,
         public readonly string $activityLabel,
+        public readonly string $terminalLabel,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $stop,
     ) {}

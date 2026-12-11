@@ -19,12 +19,14 @@ use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
+use Domain\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\Data\CreateUploadData;
 use Domain\Inboxes\Data\MessageReactionData;
 use Domain\Inboxes\Data\UpdateInboxData;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Inboxes\Data\UpdateMessageData;
 use Domain\Inboxes\Enums\Reaction;
 use Domain\Inboxes\Models\Inbox;
@@ -95,20 +97,38 @@ final readonly class InboxesStore
     }
 
     /**
-     * The actor's newest inboxes, at most the limit, each with its members and how many of its messages the actor has
-     * not read.
+     * The actor's newest inboxes it has not hidden, at most the limit, each with its members and how many of its
+     * messages the actor has not read.
      *
      * @return Collection<int, Inbox>
      */
-    public function newestWithUnreadCounts(Actor $actor, int $limit): Collection
+    public function newestShownWithUnreadCounts(Actor $actor, int $limit): Collection
     {
         return Inbox::query()
-            ->withMember($actor)
+            ->shownTo($actor)
             ->newestFirst()
             ->withUnreadCount($actor)
             ->limit($limit)
             ->get()
             ->load('members');
+    }
+
+    /**
+     * Whether the actor hid the inbox from its open chats.
+     *
+     * @return bool
+     */
+    public function isHiddenBy(Actor $actor, string $inboxId): bool
+    {
+        return Inbox::query()->whereKey($inboxId)->hiddenBy($actor)->exists();
+    }
+
+    /**
+     * Changes the actor's own membership of the inbox.
+     */
+    public function updateMember(Actor $actor, string $inboxId, UpdateInboxMemberData $data): InboxResource
+    {
+        return $this->commands->dispatch(new UpdateInboxMemberCommand($actor->getKey(), $inboxId, $data));
     }
 
     /**

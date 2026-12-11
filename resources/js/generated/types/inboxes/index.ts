@@ -66,6 +66,9 @@ export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type UpdateInboxData = {
 readonly label: string,
 };
+export type UpdateInboxMemberData = {
+readonly isHidden: boolean,
+};
 export type UpdateMessageData = {
 readonly body: string,
 };

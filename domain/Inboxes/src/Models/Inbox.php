@@ -16,6 +16,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\UpdateInboxData;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Inboxes\Events\InboxCreated;
 use Domain\Inboxes\Events\InboxDeleted;
 use Domain\Inboxes\Events\InboxMemberAdded;
@@ -51,10 +52,12 @@ use Illuminate\Support\Carbon;
  * @property-read int $unread_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> hiddenBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
@@ -144,6 +147,16 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
         $this->assertMember($actor);
         $this->members()->ofActor($actor)->delete();
         $this->raise(new InboxMemberRemoved($this->id, $actor->getKey()));
+    }
+
+    /**
+     * Changes the actor's own membership of the inbox.
+     */
+    public function updateMember(Actor $actor, UpdateInboxMemberData $data): void
+    {
+        $this->assertMember($actor);
+        $member = $this->members()->ofActor($actor)->firstOrFail();
+        $member->updateWith($data);
     }
 
     // ----------[ Predicates ]----------
@@ -369,6 +382,32 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     protected function withMember(Builder $query, Actor $actor): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->getKey()));
+    }
+
+    /**
+     * Limits the query to the inboxes the actor is a member of and has not hidden from its open chats.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function shownTo(Builder $query, Actor $actor): void
+    {
+        $query->whereHas('members', static fn (Builder $members) => $members
+            ->where('actor_id', $actor->getKey())
+            ->where('is_hidden', false));
+    }
+
+    /**
+     * Limits the query to the inboxes the actor hid from its open chats.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hiddenBy(Builder $query, Actor $actor): void
+    {
+        $query->whereHas('members', static fn (Builder $members) => $members
+            ->where('actor_id', $actor->getKey())
+            ->where('is_hidden', true));
     }
 
     /**

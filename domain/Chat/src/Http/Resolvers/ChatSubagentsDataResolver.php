@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatStore;
 use Domain\Chat\Data\ChatActivityData;
@@ -27,6 +28,6 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     {
         $inboxId = $this->request->recordId();
 
-        return $this->chats->subagentsOf($inboxId);
+        return $this->chats->toolCallsOf($inboxId, ToolType::Subagent);
     }
 }

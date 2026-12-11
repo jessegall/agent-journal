@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Controllers;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use Domain\Chat\ChatStore;
+use Domain\Chat\Http\Requests\ChatRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+
+/**
+ * Closes the viewer's tab of a chat; the chat opens as a tab again when the viewer opens it.
+ */
+final readonly class CloseChatTabController
+{
+    public function __construct(
+        private ChatStore $chats,
+        private CurrentActor $current,
+        private Redirector $redirect,
+    ) {}
+
+    /**
+     * Closes the chat's tab for the viewer and goes back.
+     */
+    public function __invoke(ChatRequest $request): RedirectResponse
+    {
+        $this->chats->closeTab($this->current->actor(), $request->recordId());
+
+        return $this->redirect->back();
+    }
+}

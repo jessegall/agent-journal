@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import { computed, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
@@ -36,6 +37,15 @@ function toggleInspector(): void {
     openPanel.value = openPanel.value === null ? (props.layout.panels[0] ?? null) : null;
 }
 
+// Closing a tab takes the chat out of the bar; opening the chat again brings its tab back.
+function closeTab(key: string): void {
+    const tab = props.layout.tabs.find((candidate) => candidate.key === key);
+
+    if (tab !== undefined) {
+        router.post(tab.closeUrl, {}, { preserveScroll: true, preserveState: true, only: ["layout"] });
+    }
+}
+
 function closePanel(): void {
     openPanel.value = null;
 }
@@ -49,7 +59,7 @@ function closePanel(): void {
             class="flex h-[38px] flex-none items-center gap-1 border-b border-border pr-3 text-body"
             data-chat-bar
         >
-            <div class="flex h-full w-full min-w-0 items-stretch gap-1" data-chat-tabs>
+            <div class="flex h-full w-full min-w-0 items-stretch" data-chat-tabs>
                 <Tabs
                     variant="bare"
                     :label="layout.tabsLabel"
@@ -57,6 +67,7 @@ function closePanel(): void {
                     :has-panels="false"
                     keeps-page-state
                     class="min-w-0 shrink overflow-x-auto [scrollbar-width:none]"
+                    @close="closeTab"
                 >
                     <template #tabs>
                         <template v-for="tab in layout.tabs" :key="tab.key">
@@ -66,6 +77,7 @@ function closePanel(): void {
                                 :value="tab.key"
                                 :label="tab.label"
                                 :href="tab.href"
+                                closable
                                 :data-chat-tab="tab.key"
                                 class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
                             >
@@ -86,7 +98,7 @@ function closePanel(): void {
                 </Tabs>
                 <Button
                     variant="bare"
-                    class="flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
+                    class="relative -ml-px flex flex-none items-center gap-1.5 border-x border-line px-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-left-4 before:w-4 before:backdrop-blur-[3px] before:[mask-image:linear-gradient(to_left,black,transparent)] before:content-[''] text-small whitespace-nowrap text-text-2 hover:bg-hover"
                     :href="layout.newChatHref"
                     data-new-chat
                 >
@@ -95,7 +107,6 @@ function closePanel(): void {
                 </Button>
                 <span class="flex-1"></span>
                 <span class="flex flex-none items-center gap-0.5">
-                    <span aria-hidden="true" class="mr-1 h-5 w-px bg-border"></span>
                     <IconButton
                         icon="activity"
                         :label="layout.inspectorLabel"

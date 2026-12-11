@@ -59,6 +59,7 @@ abstract class ChatPageLayout extends PageObject
         return [
             new ChatPanelData('activity', 'Activity', Icon::Activity, 'No tools used yet.'),
             new ChatPanelData('subagents', 'Subagents', Icon::Agents, 'No subagents started yet.'),
+            new ChatPanelData('terminal', 'Terminal', Icon::Terminal, 'No commands run yet.'),
         ];
     }
 

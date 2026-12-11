@@ -29,6 +29,7 @@ final class ChatTabData extends Data
         public readonly string $key,
         public readonly string $label,
         public readonly string $href,
+        public readonly string $closeUrl,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $count,
         #[WithCastAndTransformer(OptionCast::class)]
@@ -45,8 +46,9 @@ final class ChatTabData extends Data
     public static function ofInbox(Inbox $inbox, Option $mark, bool $isWorking): self
     {
         $href = route('chats.show', $inbox->id);
+        $closeUrl = route('chats.close', $inbox->id);
         $count = Option::fromValue($inbox->unread_count, 0);
 
-        return new self($inbox->id, $inbox->label, $href, $count, $mark, $isWorking);
+        return new self($inbox->id, $inbox->label, $href, $closeUrl, $count, $mark, $isWorking);
     }
 }

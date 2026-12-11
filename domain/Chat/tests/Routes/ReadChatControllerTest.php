@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\ChatStore;
 use Domain\Chat\Http\Controllers\ReadChatController;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
@@ -28,5 +29,16 @@ final class ReadChatControllerTest extends EngineTestCase
 
         $this->assertSame([], $inboxes->unreadMessageIdsOf($chat->id, $viewer));
         $this->assertDatabaseCount('message_readers', 2);
+    }
+
+    public function test_reading_a_chat_opens_its_closed_tab_again(): void
+    {
+        $viewer = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($viewer, new CreateInboxData('Talk'), [$viewer]);
+        $this->domain(ChatStore::class)->closeTab($viewer, $chat->id);
+
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read");
+
+        $this->assertDatabaseHas('inbox_members', ['actor_id' => $viewer->getKey(), 'is_hidden' => false]);
     }
 }

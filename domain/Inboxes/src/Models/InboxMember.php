@@ -6,6 +6,8 @@ namespace Domain\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use Domain\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Inboxes\Events\InboxMemberUpdated;
 use Domain\Inboxes\Resources\InboxMemberResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -20,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $inbox_id
  * @property string $actor_id
  * @property Carbon $created_at
+ * @property bool $is_hidden
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -34,6 +37,18 @@ final class InboxMember extends ChildModel
 {
     public const string|null UPDATED_AT = null;
 
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_hidden' => false,
+    ];
+
+    protected function casts(): array
+    {
+        return ['is_hidden' => 'boolean'];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -47,6 +62,18 @@ final class InboxMember extends ChildModel
         $member->save();
 
         return $member;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Changes the membership: whether the member hides the inbox from its open chats.
+     */
+    public function updateWith(UpdateInboxMemberData $data): void
+    {
+        $this->is_hidden = $data->isHidden;
+        $this->save();
+        $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
     }
 
     // ----------[ Getters ]----------

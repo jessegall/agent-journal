@@ -122,8 +122,22 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.label', 'First')
             ->where('layout.tabs.1.key', $second->id)
-            ->has('layout.panels', 2)
+            ->has('layout.panels', 3)
             ->where('layout.newChatHref', route('chats.new')));
+    }
+
+    public function test_a_chat_whose_tab_the_viewer_closed_leaves_the_tabs(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesStore::class);
+        $kept = $inboxes->create($viewer, new CreateInboxData('Kept'), [$viewer]);
+        $closed = $inboxes->create($viewer, new CreateInboxData('Closed'), [$viewer]);
+        $this->domain(ChatStore::class)->closeTab($viewer, $closed->id);
+
+        $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('layout.tabs', 1)
+            ->where('layout.tabs.0.key', $kept->id)
+            ->where('layout.tabs.0.closeUrl', route('chats.close', $kept->id)));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void
@@ -161,7 +175,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('activity.1.output', $output)));
     }
 
-    public function test_the_panels_list_the_tools_and_subagents_only_when_asked_for(): void
+    public function test_the_panels_list_the_tools_subagents_and_commands_only_when_asked_for(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
@@ -172,13 +186,17 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('activity')
             ->missing('subagents')
+            ->missing('terminal')
             ->reloadOnly('activity', fn (AssertableInertia $reload) => $reload
                 ->where('activity.0.label', 'Task')
                 ->where('activity.1.line', 'ls')
                 ->where('activity.1.icon', Icon::Terminal->value))
             ->reloadOnly('subagents', fn (AssertableInertia $reload) => $reload
                 ->has('subagents', 1)
-                ->where('subagents.0.line', 'Read the tests')));
+                ->where('subagents.0.line', 'Read the tests'))
+            ->reloadOnly('terminal', fn (AssertableInertia $reload) => $reload
+                ->has('terminal', 1)
+                ->where('terminal.0.line', 'ls')));
     }
 
     /**

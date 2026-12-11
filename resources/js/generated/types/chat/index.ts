@@ -14,6 +14,7 @@ readonly agent: ChatAgentData | null,
 readonly menuLabel: string,
 readonly openAgentLabel: string,
 readonly activityLabel: string,
+readonly terminalLabel: string,
 readonly stop: ChatStopData | null,
 };
 export type ChatAgentData = {
@@ -132,6 +133,7 @@ entries: ChatEntryData[],
 agentBar?: ChatAgentBarData,
 activity: ChatActivityData[],
 subagents: ChatActivityData[],
+terminal: ChatActivityData[],
 layout?: ChatLayoutData,
 };
 export type ChatStopData = {
@@ -146,6 +148,7 @@ export type ChatTabData = {
 readonly key: string,
 readonly label: string,
 readonly href: string,
+readonly closeUrl: string,
 readonly count: number | null,
 readonly mark: DriverMarkData | null,
 readonly isWorking: boolean,

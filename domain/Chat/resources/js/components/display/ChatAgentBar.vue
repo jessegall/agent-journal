@@ -10,7 +10,7 @@ import ChatAgentMenu from "./ChatAgentMenu.vue";
  * on the right the agent and its menu.
  */
 const props = defineProps<{ bar: ChatAgentBarData }>();
-const emit = defineEmits<{ activity: [] }>();
+const emit = defineEmits<{ activity: []; terminal: [] }>();
 
 const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
 </script>
@@ -26,13 +26,7 @@ const tone = computed(() => (props.bar.isWorking ? "busy" : "quiet"));
             </template>
         </span>
         <template v-if="bar.agent">
-            <ChatAgentMenu
-                :agent="bar.agent"
-                :menu-label="bar.menuLabel"
-                :open-agent-label="bar.openAgentLabel"
-                :activity-label="bar.activityLabel"
-                @activity="emit('activity')"
-            />
+            <ChatAgentMenu :agent="bar.agent" :bar="bar" @activity="emit('activity')" @terminal="emit('terminal')" />
         </template>
     </div>
 </template>

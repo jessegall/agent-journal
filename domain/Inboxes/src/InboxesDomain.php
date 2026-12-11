@@ -24,6 +24,7 @@ use Domain\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberHandler;
 use Domain\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionHandler;
 use Domain\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderHandler;
 use Domain\Inboxes\Commands\UpdateInbox\UpdateInboxHandler;
+use Domain\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberHandler;
 use Domain\Inboxes\Commands\UpdateMessage\UpdateMessageHandler;
 use Domain\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Inboxes\Mcp\Tools\AddMessageReactionTool;
@@ -59,6 +60,7 @@ final readonly class InboxesDomain implements Domain
             UpdateInboxHandler::class,
             DeleteInboxHandler::class,
             AddInboxMemberHandler::class,
+            UpdateInboxMemberHandler::class,
             RemoveInboxMemberHandler::class,
             CreateMessageHandler::class,
             ReadMessageHandler::class,

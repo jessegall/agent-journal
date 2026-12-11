@@ -21,7 +21,7 @@ import type { ChatEntryData, ChatPanelData, ChatReplyData, ChatShowPage } from "
  */
 const props = defineProps<
     Required<Pick<ChatShowPage, "layout" | "entries">> &
-        Partial<Pick<ChatShowPage, "activity" | "subagents" | "agentBar">>
+        Partial<Pick<ChatShowPage, "activity" | "subagents" | "terminal" | "agentBar">>
 >();
 
 const form = useForm({ body: "", answersMessageId: null as string | null, files: [] as File[] });
@@ -34,9 +34,9 @@ const openPanel = ref<ChatPanelData | null>(null);
 // The mark whose dialog is open, if any.
 const openMark = ref<ChatEntryData | null>(null);
 
-// The agent menu's Recent activity opens the activity panel beside the chat.
-function openActivity(): void {
-    openPanel.value = props.layout.panels.find((panel) => panel.prop === "activity") ?? null;
+// The agent menu's Recent activity and Terminal open their panel beside the chat.
+function openPanelOf(prop: string): void {
+    openPanel.value = props.layout.panels.find((panel) => panel.prop === prop) ?? null;
 }
 
 // The text of the message on its way, shown as pending until the chat holds it.
@@ -118,7 +118,13 @@ function readPanel(): void {
 }
 
 function linesOf(panel: ChatPanelData): ChatShowPage["activity"] | undefined {
-    return panel.prop === "subagents" ? props.subagents : props.activity;
+    const linesByPanel: Record<string, ChatShowPage["activity"] | undefined> = {
+        activity: props.activity,
+        subagents: props.subagents,
+        terminal: props.terminal,
+    };
+
+    return linesByPanel[panel.prop];
 }
 
 // Showing the chat reads its messages, so its tab's unread count clears as new ones arrive.
@@ -227,7 +233,11 @@ watch(() => props.entries, markRead, { immediate: true });
                     <FieldError data-chat-send-refused>{{ form.errors.body }}</FieldError>
                 </template>
                 <template v-if="agentBar">
-                    <ChatAgentBar :bar="agentBar" @activity="openActivity" />
+                    <ChatAgentBar
+                        :bar="agentBar"
+                        @activity="openPanelOf('activity')"
+                        @terminal="openPanelOf('terminal')"
+                    />
                 </template>
             </div>
         </div>

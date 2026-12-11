@@ -15,6 +15,7 @@ use Domain\Chat\Http\Resolvers\ChatActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
+use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
 use Domain\Inboxes\Events\InboxEvent;
 use Domain\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
@@ -56,4 +57,11 @@ final class ChatShowPage extends ChatPageLayout
     #[DataResolver(ChatSubagentsDataResolver::class)]
     #[DataCollectionOf(ChatActivityData::class)]
     public OptionalProp|array $subagents;
+
+    /**
+     * @var list<ChatActivityData>
+     */
+    #[DataResolver(ChatTerminalDataResolver::class)]
+    #[DataCollectionOf(ChatActivityData::class)]
+    public OptionalProp|array $terminal;
 }
