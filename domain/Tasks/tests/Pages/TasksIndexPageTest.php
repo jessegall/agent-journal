@@ -53,4 +53,18 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));
     }
+
+    public function test_a_search_lists_the_tasks_that_hold_its_words(): void
+    {
+        $actor = $this->actor();
+        $tasks = $this->domain(TasksStore::class);
+        $socket = $tasks->create($actor, new CreateTaskData('Fix the socket', 'The socket drops.'));
+        $tasks->create($actor, new CreateTaskData('Write the docs', 'Explain the setup.'));
+
+        $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $socket->id)
+            ->where('filters.search.words', 'socket')
+            ->where('results.isBlank', false));
+    }
 }

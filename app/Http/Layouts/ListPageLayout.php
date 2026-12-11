@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
@@ -12,6 +13,7 @@ use App\Http\Data\ListFrameData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
+use App\Http\Data\ListSearchData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageLinkData;
@@ -41,6 +43,13 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class ListPageLayout extends PageObject
 {
     private const int PAGE_SIZE = 50;
+
+    /**
+     * The query values of the list's search and of its page.
+     */
+    private const string SEARCH_PARAMETER = 'search';
+
+    private const string PAGE_PARAMETER = 'page';
 
     /**
      * What the start state says after the page's own line.
@@ -132,6 +141,16 @@ abstract class ListPageLayout extends PageObject
         $text = "{$empty->text} ".self::CHOOSE_ONE;
 
         return new Some(new PageNoticeData($empty->icon, $this->title(), $text));
+    }
+
+    /**
+     * A line the list shows above its rows, such as how its rows are ordered; none unless the page declares it.
+     *
+     * @return Option<string>
+     */
+    protected function note(): Option
+    {
+        return None::create();
     }
 
     /**
@@ -227,12 +246,16 @@ abstract class ListPageLayout extends PageObject
             $scoped->applyTo($query, $this->layoutRequest);
         }
 
+        $this->searchIn($query);
+
         $paginator = $query->paginate(self::PAGE_SIZE)->withQueryString();
         $items = array_values(array_map($this->itemOf(...), $paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
-        return new ListResultsData($items, $pager, $total, $total === 0);
+        $isBlank = $total === 0 && $this->searchWords() === '';
+
+        return new ListResultsData($items, $pager, $total, $isBlank);
     }
 
     /**
@@ -265,7 +288,7 @@ abstract class ListPageLayout extends PageObject
             $this->title(),
             $this->actions(),
             $this->views(),
-            null,
+            $this->note()->getOrElse(null),
             $this->emptyNotice(),
             $start,
             Optional::create(),
@@ -279,6 +302,66 @@ abstract class ListPageLayout extends PageObject
      */
     private function filtersOf(): ListFiltersData
     {
-        return ListFiltersData::unfiltered($this->listHref());
+        $listHref = $this->listHref();
+
+        if (! $this->isSearchable()) {
+            return ListFiltersData::unfiltered($listHref);
+        }
+
+        $searchHref = $this->layoutRequest->fullUrlWithoutQuery([
+            self::SEARCH_PARAMETER,
+            self::PAGE_PARAMETER,
+        ]);
+        $search = new ListSearchData(
+            label: "Search {$this->lowerTitle()}",
+            words: $this->searchWords(),
+            noMatch: "No {$this->lowerTitle()} match",
+            clearLabel: 'Clear search',
+            parameter: self::SEARCH_PARAMETER,
+            href: $searchHref,
+        );
+
+        return ListFiltersData::searchable($listHref, $search);
+    }
+
+    /**
+     * Narrows the query to the records that hold the searched words, when the list can be searched.
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private function searchIn(Builder $query): void
+    {
+        $words = $this->searchWords();
+        $isSearched = $this->isSearchable() && $words !== '';
+
+        if ($isSearched) {
+            $query->scopes(['matching' => [$words]]);
+        }
+    }
+
+    /**
+     * Whether the list can be searched: its model finds its rows by words.
+     */
+    private function isSearchable(): bool
+    {
+        $model = $this->query()->getModel();
+
+        return Reflector::of($model::class)->uses(MatchesWords::class);
+    }
+
+    /**
+     * The words searched for; empty while nothing is searched.
+     */
+    private function searchWords(): string
+    {
+        return trim($this->layoutRequest->string(self::SEARCH_PARAMETER)->toString());
+    }
+
+    /**
+     * The page's title as it reads inside a sentence.
+     */
+    private function lowerTitle(): string
+    {
+        return mb_strtolower($this->title());
     }
 }

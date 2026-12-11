@@ -1,4 +1,5 @@
 import type {
+    ListSearchData,
     ListFiltersData,
     ListFrameData,
     ListPageItemData,
@@ -16,6 +17,7 @@ export type ListPageGiven = Partial<ListFrameData> & {
     selectedKey?: string | null;
     listHref?: string;
     filters?: PageLinkData[];
+    search?: ListSearchData;
 };
 
 /** The four props of a list page as its page object sends them, with only what a test cares about given. */
@@ -55,6 +57,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
         filters: {
             listHref: given.listHref ?? "/rows",
             choices: given.filters ?? [],
+            search: given.search ?? null,
         },
         selectedKey: given.selectedKey ?? null,
     };

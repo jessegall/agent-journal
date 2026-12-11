@@ -243,6 +243,7 @@ readonly target: string,
 export type ListFiltersData = {
 readonly listHref: string,
 readonly choices: PageLinkData[],
+readonly search: ListSearchData | null,
 };
 export type ListFrameData = {
 readonly title: string,
@@ -283,6 +284,14 @@ readonly items: ListPageItemData[],
 readonly pager: ListPagePagerData,
 readonly total: number,
 readonly isBlank: boolean,
+};
+export type ListSearchData = {
+readonly label: string,
+readonly words: string,
+readonly noMatch: string,
+readonly clearLabel: string,
+readonly parameter: string,
+readonly href: string,
 };
 export type LoginChallengeData = {
 readonly url: string,

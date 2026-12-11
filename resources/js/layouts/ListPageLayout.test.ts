@@ -23,8 +23,24 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: ListPage } = await import("./ListPageLayout.vue");
 
 const rows = [
-    { key: "agent", label: "Agent", line: "Talks with you", href: "/profiles/agent", icon: "agents", mark: null, markLabel: null },
-    { key: "subagent", label: "Subagent", line: "Reads only", href: "/profiles/subagent", icon: "agents", mark: "failed", markLabel: "Failed" },
+    {
+        key: "agent",
+        label: "Agent",
+        line: "Talks with you",
+        href: "/profiles/agent",
+        icon: "agents",
+        mark: null,
+        markLabel: null,
+    },
+    {
+        key: "subagent",
+        label: "Subagent",
+        line: "Reads only",
+        href: "/profiles/subagent",
+        icon: "agents",
+        mark: "failed",
+        markLabel: "Failed",
+    },
 ] as const;
 
 const notices = {
@@ -44,13 +60,35 @@ describe("ListPageLayout", () => {
                     icon: null,
                     href: null,
                     dialog: "profile",
-                    options: [{ label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] }],
+                    options: [
+                        {
+                            label: "Write it yourself",
+                            icon: null,
+                            href: "/profiles/new",
+                            dialog: null,
+                            options: [],
+                            isDrafted: false,
+                            optionsLabel: null,
+                            only: [],
+                        },
+                    ],
                     isDrafted: false,
                     optionsLabel: "More ways to add a profile",
                     only: [],
                 },
                 secondary: [],
-                menu: [{ label: "Export", icon: null, href: "/profiles/export", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] }],
+                menu: [
+                    {
+                        label: "Export",
+                        icon: null,
+                        href: "/profiles/export",
+                        dialog: null,
+                        options: [],
+                        isDrafted: false,
+                        optionsLabel: null,
+                        only: [],
+                    },
+                ],
                 menuLabel: "More actions",
             },
             views: [{ label: "Profiles", href: "/profiles", isCurrent: true }],
@@ -77,8 +115,26 @@ describe("ListPageLayout", () => {
     });
 
     it("draws only the centered empty state, with its one primary action, while the list holds nothing at all", () => {
-        const option = { label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] };
-        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [option], isDrafted: false, optionsLabel: "More ways", only: [] };
+        const option = {
+            label: "Write it yourself",
+            icon: null,
+            href: "/profiles/new",
+            dialog: null,
+            options: [],
+            isDrafted: false,
+            optionsLabel: null,
+            only: [],
+        };
+        const primary = {
+            label: "Add profile",
+            icon: null,
+            href: "/profiles/new",
+            dialog: null,
+            options: [option],
+            isDrafted: false,
+            optionsLabel: "More ways",
+            only: [],
+        };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
         const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, filters, isBlank: true }) });
@@ -102,7 +158,16 @@ describe("ListPageLayout", () => {
     });
 
     it("leads the empty state's call to action with a plus when the action brings no icon", () => {
-        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] };
+        const primary = {
+            label: "Add profile",
+            icon: null,
+            href: "/profiles/new",
+            dialog: null,
+            options: [],
+            isDrafted: false,
+            optionsLabel: null,
+            only: [],
+        };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
 
@@ -116,7 +181,14 @@ describe("ListPageLayout", () => {
     });
 
     it("pages with links that request only the results", () => {
-        const pager = { page: 1, lastPage: 3, first_page_url: null, prev_page_url: null, next_page_url: "/rows?page=2", last_page_url: "/rows?page=3" };
+        const pager = {
+            page: 1,
+            lastPage: 3,
+            first_page_url: null,
+            prev_page_url: null,
+            next_page_url: "/rows?page=2",
+            last_page_url: "/rows?page=3",
+        };
         const base = listPageLayout({ ...notices, items: [...rows] });
         const view = mount(ListPage, { props: { ...base, results: { ...base.results, pager } } });
 
@@ -133,7 +205,16 @@ describe("ListPageLayout", () => {
     });
 
     it("opens the creation form an action names, and closes it on cancel", async () => {
-        const action = { label: "New task", icon: null, href: null, dialog: "tasks.create", options: [], isDrafted: false, optionsLabel: null, only: [] };
+        const action = {
+            label: "New task",
+            icon: null,
+            href: null,
+            dialog: "tasks.create",
+            options: [],
+            isDrafted: false,
+            optionsLabel: null,
+            only: [],
+        };
         const form: CreationFormData = {
             dialog: "tasks.create",
             title: "New task",
@@ -157,9 +238,28 @@ describe("ListPageLayout", () => {
         expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
         expect(view.emitted("dialog")).toBeUndefined();
 
-        const cancel = [...document.body.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Cancel");
+        const cancel = [...document.body.querySelectorAll("button")].find(
+            (button) => button.textContent?.trim() === "Cancel",
+        );
         cancel?.click();
         await flushPromises();
         expect(document.body.querySelector("[data-creation-form]")).toBeNull();
+    });
+});
+
+describe("ListPageLayout search", () => {
+    it("shows the search field, and the no-match state with Clear search when nothing matches", () => {
+        const search = {
+            label: "Search tasks",
+            words: "socket",
+            noMatch: "No tasks match",
+            clearLabel: "Clear search",
+            parameter: "search",
+            href: "/tasks",
+        };
+        const view = mount(ListPage, { props: listPageLayout({ items: [], search }) });
+
+        expect(view.find("[data-list-search]").exists()).toBe(true);
+        expect(view.get("[data-list-page-no-match]").text()).toContain("No tasks match");
     });
 });
