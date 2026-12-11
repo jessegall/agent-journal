@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -26,6 +30,7 @@ use Domain\Comments\Resources\CommentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -36,6 +41,7 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $text
  * @property string $record
+ * @property Option<string> $answers_comment_id
  */
 #[Table('comments')]
 final class Comment extends RootModel implements ListedRecord, ReadableRecord
@@ -48,7 +54,19 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
 
     private const string READER_RECORD = 'Record';
 
-    private const string READER_AUTHOR = 'Author';
+    private const string READER_ANSWERS = 'Answers';
+
+    private const string REPLY = 'Reply';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'answers_comment_id' => OptionCast::class,
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -65,6 +83,7 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->text = $label;
         $comment->record = RecordReference::fromText($data->record)->toText();
+        $comment->answers_comment_id = Option::fromValue($data->answersCommentId);
         $comment->save();
         $comment->raise(new CommentCreated($comment->id, $comment->number));
 
@@ -111,10 +130,14 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
      */
     public function toRecordReader(): RecordReaderData
     {
-        return RecordReaderData::titled("Comment {$this->number}")
+        $answered = $this->answeredNumber()->map(self::commentLabel(...));
+        $reply = CreationFormData::of('comments.reply', self::REPLY, $this->replyFields(), self::REPLY, $this->replyAddress());
+
+        return RecordReaderData::titled($this->text)
+            ->withMeta("Comment {$this->number}")
             ->withField(self::READER_RECORD, $this->record)
-            ->withField(self::READER_AUTHOR, $this->actor_id)
-            ->withBody($this->text);
+            ->withFieldWhenSet(self::READER_ANSWERS, $answered)
+            ->withPrimaryForm(self::REPLY, $reply);
     }
 
     /**
@@ -127,10 +150,16 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
 
     /**
      * The comment as a line of the reader of the record it is on.
+     *
+     * @param  array<string, int>  $numbers  the numbers of the comments on the same record, by id
      */
-    public function toReaderLine(): ReaderLineData
+    public function toReaderLine(array $numbers): ReaderLineData
     {
-        return new ReaderLineData($this->text, "Comment {$this->number}");
+        $answerKey = $this->answers_comment_id->getOrElse('');
+        $answered = Option::fromArraysValue($numbers, $answerKey);
+        $answers = $answered->map(self::answersNote(...))->getOrElse('');
+
+        return new ReaderLineData($this->text, "Comment {$this->number}{$answers}");
     }
 
     // ----------[ Asserts ]----------
@@ -144,6 +173,62 @@ final class Comment extends RootModel implements ListedRecord, ReadableRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The number of the comment this one answers; none for a comment that answers none.
+     *
+     * @return Option<int>
+     */
+    private function answeredNumber(): Option
+    {
+        return $this->answers_comment_id->flatMap(self::numberOf(...));
+    }
+
+    /**
+     * The number of a comment, when it still exists.
+     *
+     * @return Option<int>
+     */
+    private static function numberOf(string $commentId): Option
+    {
+        $number = self::query()->whereKey($commentId)->value('number');
+
+        return Option::fromValue($number);
+    }
+
+    /**
+     * A comment's name by its number.
+     */
+    private static function commentLabel(int $number): string
+    {
+        return "Comment {$number}";
+    }
+
+    /**
+     * The part of a reader line that names the comment answered.
+     */
+    private static function answersNote(int $number): string
+    {
+        return " · answers comment {$number}";
+    }
+
+    /**
+     * The one field of the Reply form.
+     *
+     * @return list<CreationFieldData>
+     */
+    private function replyFields(): array
+    {
+        return [new CreationFieldData('text', self::REPLY, CreationFieldType::Multiline, 'Your answer')];
+    }
+
+    /**
+     * Where the Reply form posts: a comment on the same record that answers this one.
+     */
+    private function replyAddress(): string
+    {
+        return route('comments.store', ['record' => $this->record, 'answersCommentId' => $this->id]);
+    }
 
     // ----------[ Scopes ]----------
 

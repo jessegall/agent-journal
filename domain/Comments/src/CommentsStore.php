@@ -62,8 +62,10 @@ final readonly class CommentsStore
     public function linesOn(string $record): array
     {
         $comments = Comment::query()->onRecord($record)->oldestNumberFirst()->get();
+        $numbers = $comments->pluck('number', 'id')->all();
+        $lines = $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers));
 
-        return array_values($comments->map->toReaderLine()->all());
+        return array_values($lines->all());
     }
 
     // ----------[ Writes ]----------

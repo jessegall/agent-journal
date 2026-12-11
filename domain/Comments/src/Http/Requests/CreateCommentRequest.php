@@ -8,7 +8,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The request that writes a comment on the record its address names.
+ * The request that writes a comment on the record its address names, answering a comment when it names one.
  */
 final class CreateCommentRequest extends FormRequest
 {
@@ -22,6 +22,7 @@ final class CreateCommentRequest extends FormRequest
         return [
             'text' => ['required', 'string', 'max:4000'],
             'record' => ['required', 'string', 'max:64'],
+            'answersCommentId' => ['sometimes', 'string', 'size:26'],
         ];
     }
 
