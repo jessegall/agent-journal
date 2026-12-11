@@ -5,6 +5,7 @@ import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
 import ChatMarkDialog from "../../components/dialog/ChatMarkDialog.vue";
+import ChatMarkGroup from "../../components/list/ChatMarkGroup.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
 import ChatMessage from "../../components/list/ChatMessage.vue";
 import ChatPendingMessage from "../../components/list/ChatPendingMessage.vue";
@@ -82,14 +83,40 @@ function quote(entry: ChatEntryData): void {
     form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
 }
 
-// A message that follows another message of the same author drops its head and sits closer, as one run.
-const turns = computed(() =>
-    props.entries.map((entry, index) => ({
-        entry,
-        continuesRun: isSameAuthorMessage(props.entries[index - 1], entry),
-        showsReplyTo: !isAnswerToPreviousMessage(index, entry),
-    })),
-);
+// A message that follows another message of the same author drops its head and sits closer, as one run; marks of
+// one kind that follow each other fold into one turn.
+const turns = computed(() => {
+    const folded: { entry: ChatEntryData; marks: ChatEntryData[]; continuesRun: boolean; showsReplyTo: boolean }[] = [];
+
+    props.entries.forEach((entry, index) => {
+        const last = folded.at(-1);
+
+        if (last !== undefined && isSameKindMark(last.entry, entry)) {
+            last.marks.push(entry);
+
+            return;
+        }
+
+        folded.push({
+            entry,
+            marks: [entry],
+            continuesRun: isSameAuthorMessage(props.entries[index - 1], entry),
+            showsReplyTo: !isAnswerToPreviousMessage(index, entry),
+        });
+    });
+
+    return folded;
+});
+
+// Two marks are of one kind when they say the same with the same icon.
+function isSameKindMark(previous: ChatEntryData, entry: ChatEntryData): boolean {
+    return (
+        previous.type === "mark" &&
+        entry.type === "mark" &&
+        previous.text === entry.text &&
+        previous.icon === entry.icon
+    );
+}
 
 function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
     return (
@@ -182,6 +209,9 @@ watch(() => props.entries, markRead, { immediate: true });
                         <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
                             <template v-if="turn.entry.type === 'question' && turn.entry.question !== null">
                                 <ChatQuestionCard :question="turn.entry.question" />
+                            </template>
+                            <template v-else-if="turn.entry.type === 'mark' && turn.marks.length > 1">
+                                <ChatMarkGroup :marks="turn.marks" @open="openMark = $event" />
                             </template>
                             <template v-else-if="turn.entry.type === 'mark'">
                                 <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry" />

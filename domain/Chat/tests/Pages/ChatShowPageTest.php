@@ -21,6 +21,7 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Pages\ChatShowPage;
+use Domain\Chat\Support\ToolUseLabel;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\CreateMessageData;
 use Domain\Inboxes\InboxesStore;
@@ -138,6 +139,23 @@ final class ChatShowPageTest extends EngineTestCase
             ->has('layout.tabs', 1)
             ->where('layout.tabs.0.key', $kept->id)
             ->where('layout.tabs.0.closeUrl', route('chats.close', $kept->id)));
+    }
+
+    public function test_a_tool_mark_says_what_the_tool_did(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chats = $this->domain(ChatStore::class);
+
+        foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
+            $chats->createMark($actor->getKey(), new CreateChatMarkData($chat->id, ChatMarkType::Using, $tool));
+        }
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.0.text', ToolUseLabel::of('mcp__journal__memories_create'))
+            ->where('entries.1.text', ToolUseLabel::of('mcp__journal__search'))
+            ->where('entries.2.text', ToolUseLabel::of('Bash'))
+            ->where('entries.3.text', ToolUseLabel::of('Frobnicate')));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void

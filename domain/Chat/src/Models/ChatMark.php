@@ -14,6 +14,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Chat\Support\ToolUseLabel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,12 +97,16 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The line the mark shows: what the agent is doing and on what, or for an activity what the actor did.
+     * The line the mark shows: the words of the tool used, what the agent is doing and on what, or what the actor did.
      */
     public function text(): string
     {
         if ($this->type === ChatMarkType::Activity) {
             return $this->subject;
+        }
+
+        if ($this->type === ChatMarkType::Using) {
+            return ToolUseLabel::of($this->subject);
         }
 
         return trim("{$this->type->value} {$this->subject}");
