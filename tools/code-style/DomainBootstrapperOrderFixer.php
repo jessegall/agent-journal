@@ -68,7 +68,7 @@ final class DomainBootstrapperOrderFixer implements FixerInterface
 
     public function supports(SplFileInfo $file): bool
     {
-        return new ProjectFolderList(['domain', 'tests/Deprecated/Fixtures/Modules'])->holds($file);
+        return new ProjectFolderList(['domain', 'tests/Fixtures/Modules'])->holds($file);
     }
 
     public function fix(SplFileInfo $file, Tokens $tokens): void

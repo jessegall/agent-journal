@@ -249,7 +249,7 @@ final readonly class LiveValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Deprecated/Fixtures/LivePageProps', 'tests/Deprecated/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Deprecated/Fixtures/LivePageProps/ListedPage.php', 'tests/Deprecated/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Deprecated/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[DataResolver] names no live events']])];
+                return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[DataResolver] names no live events']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -262,15 +262,15 @@ final readonly class LiveValueScan extends ArchitectureValidator
 
             public function test_a_list_a_hand_built_value_a_made_live_value_and_a_live_property_without_events_are_listed(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/LivePageProps')]);
+                $faults = $this->faultsIn([base_path('tests/Fixtures/LivePageProps')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
                 sort($locations);
 
                 $this->assertSame([
-                    'tests/Deprecated/Fixtures/LivePageProps/HandBuiltPage.php:23',
-                    'tests/Deprecated/Fixtures/LivePageProps/ListedPage.php:21',
-                    'tests/Deprecated/Fixtures/LivePageProps/NoteWindowPage.php:14',
-                    'tests/Deprecated/Fixtures/LivePageProps/UnnamedEventsPage.php:14',
+                    'tests/Fixtures/LivePageProps/HandBuiltPage.php:23',
+                    'tests/Fixtures/LivePageProps/ListedPage.php:21',
+                    'tests/Fixtures/LivePageProps/NoteWindowPage.php:14',
+                    'tests/Fixtures/LivePageProps/UnnamedEventsPage.php:14',
                 ], $locations);
             }
 

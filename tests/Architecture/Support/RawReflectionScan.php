@@ -357,7 +357,7 @@ final readonly class RawReflectionScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no code outside the wrapper uses native reflection', ['tests/Deprecated/Fixtures/RawReflection'], [['line' => 18, 'message' => 'new ReflectionClass
+                return [new FixtureCase('no code outside the wrapper uses native reflection', ['tests/Fixtures/RawReflection'], [['line' => 18, 'message' => 'new ReflectionClass
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 23, 'message' => 'new ReflectionMethod
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 28, 'message' => 'ReflectionProperty::getAttributes()
 Use Reflector::attributes(X::class), attribute(X::class) or hasAttribute(X::class).'], ['line' => 33, 'message' => 'ReflectionProperty::getAttributes()
@@ -376,8 +376,8 @@ Use Reflector::of($type)->isInstance($value).'], ['line' => 17, 'message' => 'Re
 Use a Reflector or the answer it gives.'], ['line' => 21, 'message' => 'new ReflectionClass
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 26, 'message' => 'ReflectionClass::getName()
 Use the Reflector answer for it; add that answer to the wrapper when it has none.'], ['line' => 32, 'message' => 'ReflectionClass type
-Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Deprecated/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
-Use a private native handle and a public answer that names no native reflector.']], judge: new RawReflectionScan(['tests/Deprecated/Fixtures/RawReflection/RawReflectionWrapper.php']))];
+Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
+Use a private native handle and a public answer that names no native reflector.']], judge: new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']))];
             }
 
             public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void
@@ -400,7 +400,7 @@ Use a private native handle and a public answer that names no native reflector.'
 
             public function test_a_wrapper_file_uses_native_reflection_and_keeps_it_out_of_its_public_signature(): void
             {
-                $scan = new RawReflectionScan(['tests/Deprecated/Fixtures/RawReflection/RawReflectionWrapper.php']);
+                $scan = new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']);
 
                 $this->assertSame([32], $this->findings($scan, 'RawReflectionWrapper.php'));
             }
@@ -437,7 +437,7 @@ Use a private native handle and a public answer that names no native reflector.'
              */
             private static function isProjectCode(string $path): bool
             {
-                $fixtures = dirname(__DIR__, 2).'/Deprecated/Fixtures/';
+                $fixtures = dirname(__DIR__, 2).'/Fixtures/';
 
                 return ! str_starts_with($path, $fixtures.'RawReflection/') && ! str_starts_with($path, $fixtures.'PureValidators/');
             }
@@ -447,7 +447,7 @@ Use a private native handle and a public answer that names no native reflector.'
              */
             private function findings(RawReflectionScan $scan, string $fixture): array
             {
-                $file = dirname(__DIR__, 2)."/Deprecated/Fixtures/RawReflection/{$fixture}";
+                $file = dirname(__DIR__, 2)."/Fixtures/RawReflection/{$fixture}";
 
                 return array_column(ArchitectureTester::findings($scan, [$file]), 'line');
             }

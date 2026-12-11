@@ -503,18 +503,18 @@ final class NameClosures extends RefactorTool implements TakesArguments
                 return [
                     new ToolFixtureCase(
                         'A closure that holds another closure becomes a static method.',
-                        NameClosures::fromArguments(['tests/Deprecated/Fixtures/RefactorTools/NameClosures/Grid.php:18 copyRow']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/NameClosures/Grid.php'],
+                        NameClosures::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Grid.php:18 copyRow']),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Grid.php'],
                     ),
                     new ToolFixtureCase(
                         'A loop given a closure as one side of a condition becomes a method that answers it.',
-                        NameClosures::fromArguments(['tests/Deprecated/Fixtures/RefactorTools/NameClosures/Finder.php:19 hasMatchingName']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/NameClosures/Finder.php'],
+                        NameClosures::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Finder.php:19 hasMatchingName']),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Finder.php'],
                     ),
                     new ToolFixtureCase(
                         'A flagged line that holds no closure leaves the file alone.',
-                        NameClosures::fromArguments(['tests/Deprecated/Fixtures/RefactorTools/NameClosures/Plain.php:14 anything']),
-                        ['tests/Deprecated/Fixtures/RefactorTools/NameClosures/Plain.php'],
+                        NameClosures::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Plain.php:14 anything']),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Plain.php'],
                     ),
                 ];
             }

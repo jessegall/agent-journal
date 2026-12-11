@@ -210,7 +210,7 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Deprecated/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];
+                return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];
             }
 
             private const string REPEATED_ADVICE = 'Hold the first answer in a variable and ask it again:';

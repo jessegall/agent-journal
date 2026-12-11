@@ -143,7 +143,7 @@ final readonly class StateEffectScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no production state changes anything itself', ['tests/Deprecated/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Deprecated/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];
+                return [new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];
             }
 
             /**
@@ -151,7 +151,7 @@ final readonly class StateEffectScan extends ArchitectureValidator
              */
             private const array STATE_FOLDERS = ['app', 'domain/*/src'];
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/Hooks/StateEffects';
+            private const string FIXTURES = 'tests/Fixtures/Hooks/StateEffects';
 
             public function test_no_production_state_changes_anything_itself(): void
             {

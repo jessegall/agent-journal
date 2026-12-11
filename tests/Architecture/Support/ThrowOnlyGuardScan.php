@@ -130,14 +130,14 @@ final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a throw only require is found and an assert and an replying validation pass', ['tests/Deprecated/Fixtures/ThrowOnlyGuards'], ['Tests\Fixtures\ThrowOnlyGuards\Gate::requireStarted', 'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStartedNow'])];
+                return [new FixtureCase('a throw only require is found and an assert and an replying validation pass', ['tests/Fixtures/ThrowOnlyGuards'], ['Tests\Fixtures\ThrowOnlyGuards\Gate::requireStarted', 'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStartedNow'])];
             }
 
             public function test_a_throw_only_require_is_found_and_an_assert_and_an_replying_validation_pass(): void
             {
                 $this->assertSame(
                     ['Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStarted', 'Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStartedNow'],
-                    $this->guardsIn([base_path('tests/Deprecated/Fixtures/ThrowOnlyGuards')]),
+                    $this->guardsIn([base_path('tests/Fixtures/ThrowOnlyGuards')]),
                 );
             }
 

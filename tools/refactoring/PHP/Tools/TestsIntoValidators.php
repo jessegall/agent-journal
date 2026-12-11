@@ -1930,16 +1930,16 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
                         'A rule the project must keep moves to the validators, a test that judges fixtures becomes a fixture case with its tool proof, a class with no test left is deleted and a test the tool cannot read stays',
                         new TestsIntoValidators(
                             'Tests\\Fixtures\\TestsIntoValidators\\Engine\\SampleTester',
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Tests',
+                            'tests/Fixtures/TestsIntoValidators/Tests',
                             'Tests\\Fixtures\\TestsIntoValidators\\Tests',
                         ),
                         [
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Engine/SampleTester.php',
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Validators/LineLengthValidator.php',
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Validators/ShoutValidator.php',
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Validators/SilentValidator.php',
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Tests/LineLengthTest.php',
-                            'tests/Deprecated/Fixtures/TestsIntoValidators/Tests/ShoutTest.php',
+                            'tests/Fixtures/TestsIntoValidators/Engine/SampleTester.php',
+                            'tests/Fixtures/TestsIntoValidators/Validators/LineLengthValidator.php',
+                            'tests/Fixtures/TestsIntoValidators/Validators/ShoutValidator.php',
+                            'tests/Fixtures/TestsIntoValidators/Validators/SilentValidator.php',
+                            'tests/Fixtures/TestsIntoValidators/Tests/LineLengthTest.php',
+                            'tests/Fixtures/TestsIntoValidators/Tests/ShoutTest.php',
                         ],
                     ),
                 ];

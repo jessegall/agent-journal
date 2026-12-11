@@ -29,7 +29,7 @@ final class ReflectorWrongAttributeTypeTest extends TestCase
             level: 5
             tmpDir: '{$root}/storage/framework/cache/phpstan-reflector-wrong-attribute-type'
             paths:
-                - '{$root}/tests/Deprecated/Fixtures/PhpStan/ReflectorWrongAttributeType.php'
+                - '{$root}/tests/Fixtures/PhpStan/ReflectorWrongAttributeType.php'
 
         NEON);
 

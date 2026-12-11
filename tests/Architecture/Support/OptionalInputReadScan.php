@@ -188,7 +188,7 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Deprecated/Fixtures/OptionalInputReads', 'tests/Deprecated/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];
+                return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Fixtures/OptionalInputReads', 'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -201,13 +201,13 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
 
             public function test_a_presence_guard_and_an_empty_input_validation_are_listed_and_a_default_and_a_plain_value_are_not(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/OptionalInputReads')]);
+                $faults = $this->faultsIn([base_path('tests/Fixtures/OptionalInputReads')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
                 sort($locations);
 
                 $this->assertSame([
-                    'tests/Deprecated/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:20',
-                    'tests/Deprecated/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:9',
+                    'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:20',
+                    'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:9',
                 ], $locations);
             }
 

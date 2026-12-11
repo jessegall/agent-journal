@@ -87,7 +87,7 @@ final readonly class UndocumentedMutationScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every model mutation says in one or two lines what it does', ['tests/Deprecated/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive']), new FixtureCase('a mutation without a documentation comment or with a long one is found', ['tests/Deprecated/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive'])];
+                return [new FixtureCase('every model mutation says in one or two lines what it does', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive']), new FixtureCase('a mutation without a documentation comment or with a long one is found', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive'])];
             }
         };
     }

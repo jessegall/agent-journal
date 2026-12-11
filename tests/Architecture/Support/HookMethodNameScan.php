@@ -121,12 +121,12 @@ final readonly class HookMethodNameScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every hook method is named after its input', ['tests/Deprecated/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Deprecated/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
+                return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
             }
 
             private const string HOW_TO_FIX = "Name each hook method on and the input it takes:\n";
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/HookMethodNames';
+            private const string FIXTURES = 'tests/Fixtures/HookMethodNames';
 
             public function test_every_hook_method_is_named_after_its_input(): void
             {

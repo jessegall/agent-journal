@@ -76,7 +76,7 @@ final readonly class ListPageLayoutValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a list page cannot supply its list or header', ['tests/Deprecated/Fixtures/ListPageLayout'], ['tests/Deprecated/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue'])];
+                return [new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue'])];
             }
         };
     }

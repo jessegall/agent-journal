@@ -76,7 +76,7 @@ final readonly class ClosedHookPointScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', ['tests/Deprecated/Fixtures/ClosedHookPoints', 'tests/Deprecated/Fixtures/ClosedHookPoints/NotePages.php'], [['line' => 9, 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself']])];
+                return [new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', ['tests/Fixtures/ClosedHookPoints', 'tests/Fixtures/ClosedHookPoints/NotePages.php'], [['line' => 9, 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -89,12 +89,12 @@ final readonly class ClosedHookPointScan extends ArchitectureValidator
 
             public function test_an_abstract_method_returning_an_enum_is_listed_and_an_interface_parameter_and_a_concrete_method_are_not(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/ClosedHookPoints')]);
+                $faults = $this->faultsIn([base_path('tests/Fixtures/ClosedHookPoints')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
                 sort($locations);
 
                 $this->assertSame([
-                    'tests/Deprecated/Fixtures/ClosedHookPoints/NotePages.php:9',
+                    'tests/Fixtures/ClosedHookPoints/NotePages.php:9',
                 ], $locations);
             }
 

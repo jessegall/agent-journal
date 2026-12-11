@@ -30,7 +30,7 @@ final readonly class WireTestsValidator extends ArchitectureValidator
     private const string MARK = '#[OverTheWire]';
 
     private const array NOT_JUDGED = [
-        'tests/Deprecated/Fixtures/',
+        'tests/Fixtures/',
         'tests/Machinery/Architecture/WireTestsTest.php',
         'tests/Architecture/Validators/Tests/WireTestsValidator.php',
     ];

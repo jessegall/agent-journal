@@ -94,10 +94,10 @@ final readonly class StaticCacheScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('nothing of the project keeps state in static memory', ['tests/Deprecated/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']]), new FixtureCase('a static variable and each static property write are listed and a constant is not', ['tests/Deprecated/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']])];
+                return [new FixtureCase('nothing of the project keeps state in static memory', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']]), new FixtureCase('a static variable and each static property write are listed and a constant is not', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']])];
             }
 
-            private const string FIXTURE = 'tests/Deprecated/Fixtures/StaticCache';
+            private const string FIXTURE = 'tests/Fixtures/StaticCache';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_nothing_of_the_project_keeps_state_in_static_memory(): void

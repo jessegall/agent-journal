@@ -75,7 +75,7 @@ final readonly class PageComponentScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Deprecated/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];
+                return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];
             }
 
             private const string NOTE_PAGE = 'domain/Notes/src/NotePage.php';
@@ -89,7 +89,7 @@ final readonly class PageComponentScan extends ArchitectureValidator
 
             public function test_a_misspelt_owner_and_a_missing_file_are_reported(): void
             {
-                $missing = $this->missingUnder(base_path('tests/Deprecated/Fixtures/PageComponents'));
+                $missing = $this->missingUnder(base_path('tests/Fixtures/PageComponents'));
 
                 $this->assertSame([
                     self::NOTE_PAGE.self::BETWEEN.'domain/Notes/resources/js/pages/MissingReader.vue',

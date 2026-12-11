@@ -15,7 +15,7 @@ final class LiveValueTokensTest extends TestCase
 {
     public function test_a_live_field_made_from_a_clock_or_a_hash_is_found_and_a_deferred_script_passes(): void
     {
-        $folder = base_path('tests/Deprecated/Fixtures/NativeDelivery');
+        $folder = base_path('tests/Fixtures/NativeDelivery');
         $clock = "{$folder}/ClockPage.php";
         $script = "{$folder}/DeferredScript.php";
 

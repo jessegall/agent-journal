@@ -89,7 +89,7 @@ final readonly class WireArrayScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a hand made array for the wire is caught', ['tests/Deprecated/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::succeeded']])];
+                return [new FixtureCase('a hand made array for the wire is caught', ['tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php'], [['line' => 18, 'target' => 'JsonResponse'], ['line' => 23, 'target' => 'ToolResult::succeeded']])];
             }
 
             private const string HOW_TO_FIX = "Hand the Data itself; the response or the tool result turns it into an array:\n";
@@ -109,7 +109,7 @@ final readonly class WireArrayScan extends ArchitectureValidator
 
             public function test_a_hand_made_array_for_the_wire_is_caught(): void
             {
-                $fixture = base_path('tests/Deprecated/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php');
+                $fixture = base_path('tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php');
 
                 $targets = array_column(ArchitectureTester::findings(WireArrayScan::class, [$fixture]), 'target');
 

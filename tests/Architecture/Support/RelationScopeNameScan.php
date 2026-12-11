@@ -96,10 +96,10 @@ final readonly class RelationScopeNameScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a scope named for a relationship is found and one named for a column is not', ['tests/Deprecated/Fixtures/RelationScopeNames'], ['Note::withLines']), new FixtureCase('no model scope is named for its relationship', ['tests/Deprecated/Fixtures/RelationScopeNames'], ['Note::withLines'])];
+                return [new FixtureCase('a scope named for a relationship is found and one named for a column is not', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines']), new FixtureCase('no model scope is named for its relationship', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines'])];
             }
 
-            private const string FIXTURES = 'tests/Deprecated/Fixtures/RelationScopeNames';
+            private const string FIXTURES = 'tests/Fixtures/RelationScopeNames';
 
             public function test_a_scope_named_for_a_relationship_is_found_and_one_named_for_a_column_is_not(): void
             {

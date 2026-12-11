@@ -155,7 +155,7 @@ final readonly class MorphKeyScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every morph key constant names a morph property', ['tests/Deprecated/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names no morph property is found', ['tests/Deprecated/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names a promoted morph property passes', ['tests/Deprecated/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property'])];
+                return [new FixtureCase('every morph key constant names a morph property', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names no morph property is found', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names a promoted morph property passes', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property'])];
             }
         };
     }

@@ -144,7 +144,7 @@ final class SharedPrefixNames extends RefactorTool
                     new ToolFixtureCase(
                         'The leading word goes from the parameter, its uses and its doc line.',
                         new SharedPrefixNames(),
-                        ['tests/Deprecated/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
+                        ['tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
                     ),
                 ];
             }

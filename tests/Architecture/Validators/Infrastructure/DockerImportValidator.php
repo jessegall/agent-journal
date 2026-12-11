@@ -74,7 +74,7 @@ final readonly class DockerImportValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a class that imports docker is caught', ['tests/Deprecated/Fixtures/Architecture/DockerImports', 'tests/Deprecated/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], ['7	imports App\Docker\Contracts\DockerApi'])];
+                return [new FixtureCase('a class that imports docker is caught', ['tests/Fixtures/Architecture/DockerImports', 'tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], ['7	imports App\Docker\Contracts\DockerApi'])];
             }
         };
     }

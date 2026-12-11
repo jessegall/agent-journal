@@ -59,7 +59,7 @@ final readonly class ModelAccessorValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('an accessor with a side effect is flagged', ['tests/Deprecated/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method'])];
+                return [new FixtureCase('an accessor with a side effect is flagged', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method'])];
             }
 
             private const string HOW_TO_FIX = 'Make these plain methods: ';

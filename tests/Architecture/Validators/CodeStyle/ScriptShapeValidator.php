@@ -387,7 +387,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Deprecated/Fixtures/SharedScriptLogic'], [['tests/Deprecated/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3', 'tests/Deprecated/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3']])];
+                return [new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [['tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3', 'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3']])];
             }
         };
     }

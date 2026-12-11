@@ -83,7 +83,7 @@ final class ToolTestSections extends TestSections
              */
             private function codesAfterRun(): array
             {
-                $root = (string) realpath(base_path('tests/Deprecated/Fixtures/RefactorTools/ToolTestSections/project'));
+                $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/ToolTestSections/project'));
                 $names = [
                     'SampleTool',
                     'UnlistedTool',

@@ -380,7 +380,7 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
     {
         return new class extends RefactorToolTestCase
         {
-            private const string FIXTURE = 'tests/Deprecated/Fixtures/RefactorTools/NameIfConditions/Release.php';
+            private const string FIXTURE = 'tests/Fixtures/RefactorTools/NameIfConditions/Release.php';
 
             private const string CONDITION = '$version !== null && ! ctype_digit($version)';
 

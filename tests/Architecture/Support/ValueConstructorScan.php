@@ -216,7 +216,7 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a method building a value with new or from is found and its constructor is not', ['tests/Deprecated/Fixtures/ValueConstructors/TallyCounter.php', 'tests/Deprecated/Fixtures/ValueConstructors/Data/Tally.php'], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally'])];
+                return [new FixtureCase('a method building a value with new or from is found and its constructor is not', ['tests/Fixtures/ValueConstructors/TallyCounter.php', 'tests/Fixtures/ValueConstructors/Data/Tally.php'], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally'])];
             }
 
             private const string ADVICE = 'Move it onto its value class as a named constructor, such as PlanProgress::ofTasks($progress).';
@@ -240,8 +240,8 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
 
             public function test_a_method_building_a_value_with_new_or_from_is_found_and_its_constructor_is_not(): void
             {
-                $counter = base_path('tests/Deprecated/Fixtures/ValueConstructors/TallyCounter.php');
-                $tally = base_path('tests/Deprecated/Fixtures/ValueConstructors/Data/Tally.php');
+                $counter = base_path('tests/Fixtures/ValueConstructors/TallyCounter.php');
+                $tally = base_path('tests/Fixtures/ValueConstructors/Data/Tally.php');
                 $findings = ArchitectureTester::findingsByFile(ValueConstructorScan::class, [$counter, $tally]);
                 $methods = array_map(static fn (string $finding) => explode(' ', $finding)[1], $findings[$counter]);
 

@@ -176,7 +176,7 @@ final readonly class SourceShapedValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Deprecated/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
+                return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for callers that reshape method results.')]
@@ -196,7 +196,7 @@ final readonly class SourceShapedValueScan extends ArchitectureValidator
 
             public function test_ternary_match_shorthand_and_coalesce_report_a_method_result(): void
             {
-                $path = base_path('tests/Deprecated/Fixtures/SourceShapedValues/ReadCursor.php');
+                $path = base_path('tests/Fixtures/SourceShapedValues/ReadCursor.php');
 
                 $this->assertSame([12, 13, 17, 18], ArchitectureTester::findings(SourceShapedValueScan::class, [$path]));
             }

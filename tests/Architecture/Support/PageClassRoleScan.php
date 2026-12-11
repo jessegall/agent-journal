@@ -63,7 +63,7 @@ final readonly class PageClassRoleScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Deprecated/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];
+                return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain page class.')]
@@ -76,7 +76,7 @@ final readonly class PageClassRoleScan extends ArchitectureValidator
 
             public function test_a_formatter_is_reported_and_a_data_class_is_allowed(): void
             {
-                $fixture = 'tests/Deprecated/Fixtures/PageClassRoles';
+                $fixture = 'tests/Fixtures/PageClassRoles';
                 $findings = self::scan([base_path($fixture)]);
 
                 $this->assertSame("{$fixture}/NoteFormatter.php:7", explode("\t", $findings, 2)[0]);

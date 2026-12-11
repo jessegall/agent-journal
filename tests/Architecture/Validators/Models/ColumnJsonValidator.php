@@ -171,12 +171,12 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Deprecated/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Deprecated/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
+                return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
             }
 
             private const string HOW_TO_FIX = 'Cast the column to its Data class instead of encoding it by hand: ';
 
-            private const string FIXTURE = 'tests/Deprecated/Fixtures/ColumnJson';
+            private const string FIXTURE = 'tests/Fixtures/ColumnJson';
 
             public function test_no_model_or_cast_writes_a_column_as_json_by_hand(): void
             {

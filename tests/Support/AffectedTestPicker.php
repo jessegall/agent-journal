@@ -6,8 +6,6 @@ namespace Tests\Support;
 
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
-use Tests\Support\AffectedTestSelection;
-use Tests\Support\CodeReferenceScan;
 
 /**
  * Picks the tests a change can break from the code's syntax trees: the classes the changed files declare, then the
@@ -45,7 +43,7 @@ final readonly class AffectedTestPicker
     /**
      * The folder of code trees tests read as data, whose files named like tests are not run.
      */
-    private const string FIXTURES = 'tests/Deprecated/Fixtures/';
+    private const string FIXTURES = 'tests/Fixtures/';
 
     public function __construct(private string $root) {}
 

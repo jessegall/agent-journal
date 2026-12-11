@@ -66,17 +66,17 @@ final readonly class RemovedAuthorizationNameValidator extends ArchitectureValid
                 return [
                     new FixtureCase(
                         'a removed class name is found',
-                        ['tests/Deprecated/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php'],
-                        ['tests/Deprecated/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php: AbilityGrant'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php: AbilityGrant'],
                     ),
                     new FixtureCase(
                         'the removed Operation attribute is found',
-                        ['tests/Deprecated/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php'],
-                        ['tests/Deprecated/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php: Attributes\\Operation'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php: Attributes\\Operation'],
                     ),
                     new FixtureCase(
                         'the current ActorAbility name passes',
-                        ['tests/Deprecated/Fixtures/RemovedAuthorizationNameValidator/KeepsCurrentName.php'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/KeepsCurrentName.php'],
                         [],
                     ),
                 ];

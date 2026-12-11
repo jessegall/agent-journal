@@ -72,7 +72,7 @@ final readonly class ShellScriptValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                $bad = 'tests/Deprecated/Fixtures/ShellScriptValidator/bad.sh';
+                $bad = 'tests/Fixtures/ShellScriptValidator/bad.sh';
 
                 return [
                     new FixtureCase(
@@ -86,7 +86,7 @@ final readonly class ShellScriptValidator extends ArchitectureValidator
                             "{$bad}:fetch_the_file: sets result, which is not local; declare it local or set it in main",
                         ],
                     ),
-                    new FixtureCase('a script of named steps ending in main passes', ['tests/Deprecated/Fixtures/ShellScriptValidator/good.sh'], []),
+                    new FixtureCase('a script of named steps ending in main passes', ['tests/Fixtures/ShellScriptValidator/good.sh'], []),
                 ];
             }
         };

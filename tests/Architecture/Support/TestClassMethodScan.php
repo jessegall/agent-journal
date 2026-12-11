@@ -85,7 +85,7 @@ final readonly class TestClassMethodScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('method collisions are reported without loading the test class', ['tests/Deprecated/Fixtures/TestMethods/NoteCase.php'], [['class' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'parent' => 'Illuminate\Foundation\Testing\TestCase', 'methods' => []], ['class' => 'Tests\Fixtures\TestMethods\NoteCase', 'parent' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'methods' => [['name' => 'post', 'line' => 13, 'protected' => false], ['name' => 'AssertSame', 'line' => 15, 'protected' => true], ['name' => 'setUp', 'line' => 17, 'protected' => true], ['name' => 'postNote', 'line' => 19, 'protected' => false]]]])];
+                return [new FixtureCase('method collisions are reported without loading the test class', ['tests/Fixtures/TestMethods/NoteCase.php'], [['class' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'parent' => 'Illuminate\Foundation\Testing\TestCase', 'methods' => []], ['class' => 'Tests\Fixtures\TestMethods\NoteCase', 'parent' => 'Tests\Fixtures\TestMethods\BaseNoteCase', 'methods' => [['name' => 'post', 'line' => 13, 'protected' => false], ['name' => 'AssertSame', 'line' => 15, 'protected' => true], ['name' => 'setUp', 'line' => 17, 'protected' => true], ['name' => 'postNote', 'line' => 19, 'protected' => false]]]])];
             }
 
             private const array FRAMEWORK_TEST_CASES = [LaravelTestCase::class, PhpUnitTestCase::class];
@@ -105,8 +105,8 @@ final readonly class TestClassMethodScan extends ArchitectureValidator
             {
                 $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
                 $paths = DomainFileReader::in($folders);
-                $fixtures = [base_path('tests/Fixtures').'/', base_path('tests/Deprecated/Fixtures').'/'];
-                $tests = array_filter($paths, fn (string $path): bool => ! array_any($fixtures, fn (string $folder): bool => str_starts_with($path, $folder)));
+                $fixtures = base_path('tests/Fixtures').'/';
+                $tests = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
                 $findings = $this->collisionsIn(array_values($tests));
 
                 $this->assertNoResults($findings);
@@ -114,7 +114,7 @@ final readonly class TestClassMethodScan extends ArchitectureValidator
 
             public function test_method_collisions_are_reported_without_loading_the_test_class(): void
             {
-                $fixture = 'tests/Deprecated/Fixtures/TestMethods/NoteCase.php';
+                $fixture = 'tests/Fixtures/TestMethods/NoteCase.php';
                 $findings = $this->collisionsIn([base_path($fixture)]);
                 $locations = self::locationsOf($findings);
 

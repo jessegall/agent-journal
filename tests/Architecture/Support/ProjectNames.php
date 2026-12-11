@@ -35,11 +35,11 @@ final class ProjectNames
     ];
 
     /**
-     * What holds no name of the project's own: installed, generated, built or recorded files, and the fixture that holds
-     * every naming fault on purpose for the test that proves the scan finds them.
+     * What holds no name of the project's own: installed, generated, built or recorded files, and the fixtures, which
+     * hold faults on purpose. A run that names a fixture folder reads it.
      */
     public const string NOT_PROJECT_NAMES = '#(^|/)(vendor|node_modules|\.build|testdata)/'
-        .'|resources/js/(generated|actions|routes)/|/Models/Concerns/Api/|tests/Deprecated/Fixtures/Architecture/Names/#';
+        .'|resources/js/(generated|actions|routes)/|/Models/Concerns/Api/|tests/Fixtures/#';
 
     /**
      * @param  list<string>  $paths

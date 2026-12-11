@@ -795,7 +795,7 @@ final class ArchitectureTester
      */
     private static function isFixture(string $file): bool
     {
-        return str_contains($file, '/tests/Fixtures/') || str_contains($file, '/tests/Deprecated/Fixtures/');
+        return str_contains($file, '/tests/Fixtures/');
     }
 
     /**

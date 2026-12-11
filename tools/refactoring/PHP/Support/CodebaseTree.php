@@ -48,7 +48,7 @@ final class CodebaseTree
      * The folders of fixtures, which keep the faults their tests prove a rule finds: a tool never changes them, unless
      * a run names them itself.
      */
-    private const string FIXTURES = '/tests/Deprecated/Fixtures/';
+    private const string FIXTURES = '/tests/Fixtures/';
 
     /**
      * The files a step changed or added, kept for the steps after it, by the path they were read from.

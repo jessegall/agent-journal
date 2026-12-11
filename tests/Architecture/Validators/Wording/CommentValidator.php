@@ -154,10 +154,10 @@ final readonly class CommentValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a comment telling history and one of four lines of prose fail, a plain comment passes',
-                        ['tests/Deprecated/Fixtures/CommentValidator/Sample.php'],
+                        ['tests/Fixtures/CommentValidator/Sample.php'],
                         [
-                            "tests/Deprecated/Fixtures/CommentValidator/Sample.php:7\thistory \"previously\": a comment says what the code is, not what it was",
-                            "tests/Deprecated/Fixtures/CommentValidator/Sample.php:12\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
+                            "tests/Fixtures/CommentValidator/Sample.php:7\thistory \"previously\": a comment says what the code is, not what it was",
+                            "tests/Fixtures/CommentValidator/Sample.php:12\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
                         ],
                     ),
                 ];

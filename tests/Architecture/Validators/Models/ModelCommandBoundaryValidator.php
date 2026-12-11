@@ -63,7 +63,7 @@ final readonly class ModelCommandBoundaryValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a model outside a models folder is not judged', ['tests/Deprecated/Fixtures/ModelCommandBoundaryValidator/KeepsAway.php'], [])];
+                return [new FixtureCase('a model outside a models folder is not judged', ['tests/Fixtures/ModelCommandBoundaryValidator/KeepsAway.php'], [])];
             }
         };
     }

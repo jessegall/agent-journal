@@ -67,7 +67,7 @@ final readonly class ComposeAgentDaemonSubnetValidator extends ArchitectureValid
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('an agent daemon on the default ranges is caught', ['tests/Deprecated/Fixtures/Architecture/Compose/agent-daemon-default-subnets.yaml'], ['agent-docker names no address range of its own'])];
+                return [new FixtureCase('an agent daemon on the default ranges is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-default-subnets.yaml'], ['agent-docker names no address range of its own'])];
             }
         };
     }

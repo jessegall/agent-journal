@@ -656,7 +656,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                $folder = 'tests/Deprecated/Fixtures/NativeDelivery';
+                $folder = 'tests/Fixtures/NativeDelivery';
                 $validator = FrontendDeliveryValidator::class;
 
                 return [
@@ -705,7 +705,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
             public function test_raw_fetch_aliases_header_dispatch_and_replaced_reload_are_reported(): void
             {
-                $folder = 'tests/Deprecated/Fixtures/NativeDelivery/Transport';
+                $folder = 'tests/Fixtures/NativeDelivery/Transport';
                 $facts = ArchitectureTester::findingsByFile(FrontendDeliveryValidator::class, [base_path($folder)]);
                 ksort($facts);
                 $findings = str_replace(base_path().'/', '', self::faultLines($facts));
