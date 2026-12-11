@@ -89,7 +89,9 @@ final class ChatMark extends RootModel
     #[Scope]
     protected function newestOfInboxes(Builder $query, array $inboxIds): void
     {
-        $query->whereIn('inbox_id', $inboxIds)->whereNotExists(static fn (QueryBuilder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'));
+        $query->whereIn('inbox_id', $inboxIds)->whereNotExists(
+            static fn (QueryBuilder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'),
+        );
     }
 
     /**

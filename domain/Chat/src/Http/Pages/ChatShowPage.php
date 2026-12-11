@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Resolvers\ChatActivityDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Inboxes\Events\InboxEvent;
@@ -31,6 +34,9 @@ final class ChatShowPage extends ChatPageLayout
     #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: [InboxEvent::class, ChatEvent::class])]
     #[DataCollectionOf(ChatEntryData::class)]
     public LiveProp|array $entries;
+
+    #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [ChatEvent::class, DriverRunEvent::class])]
+    public LiveProp|ChatAgentBarData $agentBar;
 
     /**
      * @var list<ChatActivityData>

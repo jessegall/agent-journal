@@ -5,6 +5,20 @@ readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
 };
+export type ChatAgentBarData = {
+readonly doing: string,
+readonly isWorking: boolean,
+readonly agent: ChatAgentData | null,
+readonly menuLabel: string,
+readonly openAgentLabel: string,
+readonly activityLabel: string,
+};
+export type ChatAgentData = {
+readonly name: string,
+readonly mark: DriverMarkData,
+readonly line: string,
+readonly href: string,
+};
 export type ChatAuthorData = {
 readonly name: string,
 readonly initials: string,
@@ -61,6 +75,7 @@ readonly emptyText: string,
 };
 export type ChatShowPage = {
 entries: ChatEntryData[],
+agentBar?: ChatAgentBarData,
 activity: ChatActivityData[],
 subagents: ChatActivityData[],
 layout?: ChatLayoutData,

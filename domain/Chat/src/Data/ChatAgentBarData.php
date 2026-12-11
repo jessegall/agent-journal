@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Casts\OptionCast;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The bar under a chat's composer: what the agent is doing now, or that it is idle, and the agent its menu opens.
+ */
+#[TypeScript]
+final class ChatAgentBarData extends Data
+{
+    /**
+     * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
+     */
+    public function __construct(
+        public readonly string $doing,
+        public readonly bool $isWorking,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $agent,
+        public readonly string $menuLabel,
+        public readonly string $openAgentLabel,
+        public readonly string $activityLabel,
+    ) {}
+}

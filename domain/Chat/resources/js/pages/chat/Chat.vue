@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
+import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
 import ChatMarkLine from "../../components/list/ChatMarkLine.vue";
@@ -15,11 +16,17 @@ import type { ChatEntryData, ChatPanelData, ChatShowPage } from "@generated/type
  * subagents its agent used in a panel beside it.
  */
 const props = defineProps<
-    Required<Pick<ChatShowPage, "layout" | "entries">> & Partial<Pick<ChatShowPage, "activity" | "subagents">>
+    Required<Pick<ChatShowPage, "layout" | "entries">> &
+        Partial<Pick<ChatShowPage, "activity" | "subagents" | "agentBar">>
 >();
 
 const form = useForm({ body: "" });
 const openPanel = ref<ChatPanelData | null>(null);
+
+// The agent menu's Recent activity opens the activity panel beside the chat.
+function openActivity(): void {
+    openPanel.value = props.layout.panels.find((panel) => panel.prop === "activity") ?? null;
+}
 
 function writeMessage(): void {
     form.submit(writeChatMessage(props.layout.currentKey), {
@@ -113,6 +120,9 @@ watch(() => props.entries, markRead, { immediate: true });
                 :is-sending="form.processing"
                 @send="writeMessage"
             />
+            <template v-if="agentBar">
+                <ChatAgentBar :bar="agentBar" @activity="openActivity" />
+            </template>
         </div>
         <template #panel="{ panel }">
             <ChatActivityList :lines="linesOf(panel)" :empty-text="panel.emptyText" />

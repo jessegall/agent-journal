@@ -44,7 +44,9 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.0.author.name', 'Tester')
             ->where('entries.1.type', 'mark')
             ->where('entries.1.icon', ChatMarkType::Working->icon()->value)
-            ->where('entries.2.text', 'Done'));
+            ->where('entries.2.text', 'Done')
+            ->where('agentBar.isWorking', true)
+            ->has('agentBar.doing'));
     }
 
     public function test_the_tabs_show_every_chat_of_the_viewer_the_newest_first(): void

@@ -14,6 +14,12 @@ readonly abstract: string,
 readonly body: string,
 readonly status: DocumentStatus,
 };
+export type DocumentRevisionResource = {
+readonly id: string,
+readonly documentId: string,
+readonly number: number,
+readonly actorId: string,
+};
 export type DocumentShowPage = {
 reader?: RecordReaderData,
 results?: ListResultsData,

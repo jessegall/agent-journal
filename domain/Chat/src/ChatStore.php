@@ -21,6 +21,8 @@ use Domain\Agents\Models\Agent;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\ChatActivityData;
+use Domain\Chat\Data\ChatAgentBarData;
+use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatTabData;
@@ -54,6 +56,17 @@ final readonly class ChatStore
 
     private const int TAB_LIMIT = 12;
 
+    /**
+     * The words of the agent bar under the composer.
+     */
+    private const string IDLE = 'Idle';
+
+    private const string MENU_LABEL = 'Agent menu';
+
+    private const string OPEN_AGENT_LABEL = 'Open the agent';
+
+    private const string ACTIVITY_LABEL = 'Recent activity';
+
     public function __construct(
         private CommandBus $commands,
         private InboxesStore $inboxes,
@@ -77,6 +90,29 @@ final readonly class ChatStore
         $authors = $this->authorsSeenBy($viewer, $messageModels, $markModels);
 
         return self::entriesInOrder($authors, $messageModels, $markModels);
+    }
+
+    /**
+     * The bar under the chat's composer: what its agent is doing now and the agent its menu opens.
+     */
+    public function agentBarOf(string $inboxId): ChatAgentBarData
+    {
+        $inbox = $this->inboxes->findOrFail($inboxId);
+        $memberIds = $inbox->memberActorIds();
+        $agents = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
+        $agent = self::agentOf($inbox, $agents)->map($this->chatAgentOf(...));
+        $newestMarks = ChatMark::query()->newestOfInboxes([$inboxId])->get()->all();
+        $isWorking = Option::fromArraysValue($newestMarks, 0)->map(self::isWorkingMark(...))->getOrElse(false);
+        $doing = $this->doingOf($inboxId, $isWorking);
+
+        return new ChatAgentBarData(
+            $doing,
+            $isWorking,
+            $agent,
+            self::MENU_LABEL,
+            self::OPEN_AGENT_LABEL,
+            self::ACTIVITY_LABEL,
+        );
     }
 
     /**
@@ -372,5 +408,35 @@ final readonly class ChatStore
             $other->at,
             $other->id,
         ];
+    }
+
+    /**
+     * What the chat's agent is doing: the newest tool it asked for while it works, or that it is idle.
+     */
+    private function doingOf(string $inboxId, bool $isWorking): string
+    {
+        $newest = Option::fromArraysValue($this->activityOf($inboxId), 0);
+        $command = $newest->filter(static fn (): bool => $isWorking)->map(self::commandOf(...));
+
+        return $command->getOrElse(self::IDLE);
+    }
+
+    /**
+     * The words of a tool request: its detail, such as the command it runs, or the tool's name.
+     */
+    private static function commandOf(ChatActivityData $request): string
+    {
+        return $request->line->getOrElse($request->label);
+    }
+
+    /**
+     * The agent as the chat's menu shows it.
+     */
+    private function chatAgentOf(Agent $agent): ChatAgentData
+    {
+        $mark = $this->markOfAgent($agent);
+        $href = route('agents.show', $agent->id);
+
+        return new ChatAgentData($agent->name, $mark, "{$mark->label} · {$agent->model}", $href);
     }
 }
