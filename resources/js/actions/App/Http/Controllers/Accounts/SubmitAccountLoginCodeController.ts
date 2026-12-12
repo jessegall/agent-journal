@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
 * @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
@@ -50,27 +50,5 @@ SubmitAccountLoginCodeController.post = (args: { login: string | number } | [log
     url: SubmitAccountLoginCodeController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
-* @route '/accounts/logins/{login}/code'
-*/
-const SubmitAccountLoginCodeControllerForm = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SubmitAccountLoginCodeController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
-* @route '/accounts/logins/{login}/code'
-*/
-SubmitAccountLoginCodeControllerForm.post = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: SubmitAccountLoginCodeController.url(args, options),
-    method: 'post',
-})
-
-SubmitAccountLoginCodeController.form = SubmitAccountLoginCodeControllerForm
 
 export default SubmitAccountLoginCodeController

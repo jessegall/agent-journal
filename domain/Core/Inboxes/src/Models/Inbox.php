@@ -172,6 +172,19 @@ final class Inbox extends RootModel implements ListedRecord, ReadableRecord
     // ----------[ Getters ]----------
 
     /**
+     * The files given in the inbox whose name holds the words; every file for no words.
+     *
+     * @return Collection<int, Upload>
+     */
+    public function uploadsNamed(string $words): Collection
+    {
+        $uploads = $this->uploads()->get();
+
+        return $uploads->filter(static fn (Upload $upload): bool => $words === '' || stripos($upload->name, $words) !== false)
+            ->values();
+    }
+
+    /**
      * The folder of the uploads volume that holds the files given in the inbox.
      */
     public function uploadFolder(): string

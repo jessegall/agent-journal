@@ -218,6 +218,18 @@ readonly files: undefined[],
 export type CreateChatQuestionAnswerData = {
 readonly answer: string,
 };
+export type FilesIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
+export type FilesPageLayout = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+selectedKey: string | null,
+};
 export type NewChatAccountData = {
 readonly id: string,
 readonly label: string,

@@ -132,6 +132,11 @@ final readonly class ChatDomain implements Domain
                 'Chats',
                 Icon::Speech,
             ),
+            new NavigationItem(
+                'files.index',
+                'Files',
+                Icon::File,
+            ),
         );
     }
 }

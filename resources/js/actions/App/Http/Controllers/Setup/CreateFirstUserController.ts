@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
 * @see Http/Controllers/Setup/CreateFirstUserController.php:24
@@ -32,27 +32,5 @@ CreateFirstUserController.post = (options?: RouteQueryOptions): RouteDefinition<
     url: CreateFirstUserController.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:24
-* @route '/setup'
-*/
-const CreateFirstUserControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateFirstUserController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see Http/Controllers/Setup/CreateFirstUserController.php:24
-* @route '/setup'
-*/
-CreateFirstUserControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateFirstUserController.url(options),
-    method: 'post',
-})
-
-CreateFirstUserController.form = CreateFirstUserControllerForm
 
 export default CreateFirstUserController

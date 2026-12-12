@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
 * @see Http/Responses/NotFoundResponder.php:33
@@ -60,42 +60,5 @@ NotFoundResponder.head = (args: { fallbackPlaceholder: string | number } | [fall
     url: NotFoundResponder.url(args, options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:33
-* @route '/{fallbackPlaceholder}'
-*/
-const NotFoundResponderForm = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: NotFoundResponder.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:33
-* @route '/{fallbackPlaceholder}'
-*/
-NotFoundResponderForm.get = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: NotFoundResponder.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see Http/Responses/NotFoundResponder.php:33
-* @route '/{fallbackPlaceholder}'
-*/
-NotFoundResponderForm.head = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: NotFoundResponder.url(args, {
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-NotFoundResponder.form = NotFoundResponderForm
 
 export default NotFoundResponder

@@ -12,9 +12,11 @@ use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
+use Domain\Chat\Http\Pages\FilesIndexPage;
 use Illuminate\Support\Facades\Route;
 
 Route::page('/chats', ChatsIndexPage::class)->name('chats.index');
+Route::page('/files', FilesIndexPage::class)->name('files.index');
 Route::page('/chats/new', ChatNewPage::class)->name('chats.new');
 Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::page('/chats/{inbox}', ChatShowPage::class)->name('chats.show');

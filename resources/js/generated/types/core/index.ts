@@ -41,6 +41,10 @@ readonly actorId: string,
 readonly depth: number,
 readonly type: string,
 };
+export type ActorPresenceResource = {
+readonly actorId: string,
+readonly isOnline: boolean,
+};
 export type AgentSessionResource = {
 readonly id: string,
 readonly actorId: string,
@@ -267,11 +271,13 @@ readonly User: string,
 readonly WorkingDir: string,
 readonly AttachStdout: boolean,
 readonly AttachStderr: boolean,
+readonly Env: string[],
 };
 export type ExecStart = {
 readonly command: string[],
 readonly user: string,
 readonly workingFolder: string | null,
+readonly environment: Record<string, string>,
 };
 export type ExecStartConfigData = {
 readonly Detach: boolean,

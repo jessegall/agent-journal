@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
 * @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
@@ -50,27 +50,5 @@ WriteChatMessageController.post = (args: { inbox: string | number } | [inbox: st
     url: WriteChatMessageController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
-* @route '/chats/{inbox}/messages'
-*/
-const WriteChatMessageControllerForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: WriteChatMessageController.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/WriteChatMessageController.php:29
-* @route '/chats/{inbox}/messages'
-*/
-WriteChatMessageControllerForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: WriteChatMessageController.url(args, options),
-    method: 'post',
-})
-
-WriteChatMessageController.form = WriteChatMessageControllerForm
 
 export default WriteChatMessageController

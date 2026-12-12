@@ -39,6 +39,7 @@ use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
+use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\States\InboxesRootState;
 
@@ -90,6 +91,7 @@ final readonly class InboxesDomain implements Domain
             UpdateMessageTool::class,
             DeleteMessageTool::class,
             RemoveMessageReaderTool::class,
+            UpdateUploadTool::class,
         ];
     }
 

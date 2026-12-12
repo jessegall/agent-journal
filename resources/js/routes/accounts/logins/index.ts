@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
 * @see Http/Controllers/Accounts/StartAccountLoginController.php:28
@@ -32,28 +32,6 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
-* @route '/accounts/logins'
-*/
-const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Accounts\StartAccountLoginController::__invoke
-* @see Http/Controllers/Accounts/StartAccountLoginController.php:28
-* @route '/accounts/logins'
-*/
-storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-})
-
-store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
@@ -106,28 +84,6 @@ code.post = (args: { login: string | number } | [login: string | number ] | stri
     url: code.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
-* @route '/accounts/logins/{login}/code'
-*/
-const codeForm = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: code.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Accounts\SubmitAccountLoginCodeController::__invoke
-* @see Http/Controllers/Accounts/SubmitAccountLoginCodeController.php:28
-* @route '/accounts/logins/{login}/code'
-*/
-codeForm.post = (args: { login: string | number } | [login: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: code.url(args, options),
-    method: 'post',
-})
-
-code.form = codeForm
 
 const logins = {
     store: Object.assign(store, store),

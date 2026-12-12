@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
 * @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
@@ -32,27 +32,5 @@ CreateRuleController.post = (options?: RouteQueryOptions): RouteDefinition<'post
     url: CreateRuleController.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
-* @route '/rules'
-*/
-const CreateRuleControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateRuleController.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Rules\Http\Controllers\CreateRuleController::__invoke
-* @see domain/Rules/src/Http/Controllers/CreateRuleController.php:36
-* @route '/rules'
-*/
-CreateRuleControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: CreateRuleController.url(options),
-    method: 'post',
-})
-
-CreateRuleController.form = CreateRuleControllerForm
 
 export default CreateRuleController

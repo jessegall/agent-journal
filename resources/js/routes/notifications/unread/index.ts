@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
 * @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
@@ -32,28 +32,6 @@ update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: update.url(options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
-* @route '/notifications/unread'
-*/
-const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
-* @route '/notifications/unread'
-*/
-updateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(options),
-    method: 'post',
-})
-
-update.form = updateForm
 
 const unread = {
     update: Object.assign(update, update),

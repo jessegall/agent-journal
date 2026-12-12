@@ -33,6 +33,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -126,6 +127,22 @@ final readonly class InboxesStore implements ResourceStore
             $inboxId,
             $data,
         ));
+    }
+
+    /**
+     * One page of the files given in the member's inboxes whose name holds the words, newest first.
+     *
+     * @return LengthAwarePaginator<int, Upload>
+     */
+    public function uploadPaginator(Actor $member, int $size, string $words): LengthAwarePaginator
+    {
+        $inboxes = Inbox::query()->withMember($member)->get();
+        $uploads = $inboxes->flatMap(static fn (Inbox $inbox): Collection => $inbox->uploadsNamed($words));
+        $newestFirst = $uploads->sortByDesc('created_at')->values();
+        $page = Paginator::resolveCurrentPage();
+        $pageItems = $newestFirst->forPage($page, $size)->values();
+
+        return new LengthAwarePaginator($pageItems, $newestFirst->count(), $size, $page);
     }
 
     /**

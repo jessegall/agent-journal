@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\SetupPageController::__invoke
 * @see Http/Controllers/Setup/SetupPageController.php:21
@@ -42,42 +42,5 @@ SetupPageController.head = (options?: RouteQueryOptions): RouteDefinition<'head'
     url: SetupPageController.url(options),
     method: 'head',
 })
-
-/**
-* @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
-* @route '/setup'
-*/
-const SetupPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SetupPageController.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
-* @route '/setup'
-*/
-SetupPageControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SetupPageController.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\SetupPageController::__invoke
-* @see Http/Controllers/Setup/SetupPageController.php:21
-* @route '/setup'
-*/
-SetupPageControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SetupPageController.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-SetupPageController.form = SetupPageControllerForm
 
 export default SetupPageController

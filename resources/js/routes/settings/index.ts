@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @see Http/Controllers/Settings/UpdateSettingController.php:39
@@ -52,28 +52,6 @@ update.post = (args: { setting: string | number } | [setting: string | number ] 
 })
 
 /**
-* @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
-* @route '/settings/{setting}'
-*/
-const updateForm = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see Http/Controllers/Settings/UpdateSettingController.php:39
-* @route '/settings/{setting}'
-*/
-updateForm.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, options),
-    method: 'post',
-})
-
-update.form = updateForm
-
-/**
 * @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
 * @see Http/Controllers/Settings/ResetSettingController.php:32
 * @route '/settings/{setting}/reset'
@@ -124,28 +102,6 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
     url: reset.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
-* @route '/settings/{setting}/reset'
-*/
-const resetForm = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: reset.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Settings\ResetSettingController::__invoke
-* @see Http/Controllers/Settings/ResetSettingController.php:32
-* @route '/settings/{setting}/reset'
-*/
-resetForm.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: reset.url(args, options),
-    method: 'post',
-})
-
-reset.form = resetForm
 
 const settings = {
     update: Object.assign(update, update),
