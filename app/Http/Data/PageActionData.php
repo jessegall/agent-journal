@@ -72,6 +72,14 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * An action that opens a creation dialog by its name, which an agent may draft from a sentence.
+     */
+    public static function draft(string $label, string $dialog): self
+    {
+        return clone (self::dialog($label, $dialog), ['isDrafted' => true]);
+    }
+
+    /**
      * An action that runs the record's delete command through the reader action route once its question is confirmed,
      * shows the notice, and goes back, or to the address the values name after it.
      *

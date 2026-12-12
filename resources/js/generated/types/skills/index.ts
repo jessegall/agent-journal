@@ -1,4 +1,4 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
@@ -51,6 +51,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type SkillsIndexPage = {
@@ -58,6 +59,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type SkillsPageLayout = {
@@ -65,6 +67,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type UpdateSkillData = {

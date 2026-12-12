@@ -1,4 +1,4 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
 export type CreateReminderData = {
 readonly title: string,
 readonly dueAt: string,
@@ -45,6 +45,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ReminderStatus = 'waiting' | 'done' | 'cancelled';
@@ -53,6 +54,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type RemindersPageLayout = {
@@ -60,6 +62,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type UpdateReminderData = {

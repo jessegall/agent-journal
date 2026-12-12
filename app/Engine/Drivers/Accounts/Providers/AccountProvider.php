@@ -80,6 +80,16 @@ abstract readonly class AccountProvider implements Castable
     abstract public function efforts(): array;
 
     /**
+     * The provider's cheapest model, for a short job such as drafting a form.
+     */
+    abstract public function cheapestModel(): DriverModel;
+
+    /**
+     * The least the provider's agent may think.
+     */
+    abstract public function lowestEffort(): DriverEffort;
+
+    /**
      * The ways a user signs in to the provider: its own login first, then its pasted secret.
      *
      * @return list<AccountSignInData>

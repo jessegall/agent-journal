@@ -1,4 +1,4 @@
-import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData } from '../core';
+import { PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData } from '../core';
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
@@ -43,6 +43,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ScriptVocabularyData = {
@@ -54,6 +55,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ScriptsPageLayout = {
@@ -61,6 +63,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type UpdateScriptData = {

@@ -1,9 +1,10 @@
-import { ListResultsData, ListFrameData, ListFiltersData, PageActionData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type ActorTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type CreateTaskData = {
@@ -64,6 +65,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
@@ -73,6 +75,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type TasksPageLayout = {
@@ -80,6 +83,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type UpdateTaskData = {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router, useProp } from "@inertiajs/vue3";
 import { computed, ref, useSlots, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
@@ -17,6 +17,7 @@ import ReaderStart from "@components/reader/ReaderStart.vue";
 import type {
     ListFiltersData,
     ListFrameData,
+    DialogDraftData,
     ListPageItemData,
     ListResultsData,
     PageActionData,
@@ -49,6 +50,10 @@ const slots = useSlots();
 
 // The creation form the chosen action opens; none while no dialog is open.
 const openForm = ref<string | null>(null);
+// Whether the open dialog's action lets an agent draft it from a sentence.
+const isOpenDrafted = ref(false);
+const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
+const shownDraft = computed(() => dialogDraft.value.value ?? null);
 const shownForm = computed(() => props.frame.forms.find((form) => form.dialog === openForm.value));
 
 function openDialog(action: PageActionData): void {
@@ -56,6 +61,7 @@ function openDialog(action: PageActionData): void {
 
     if (named) {
         openForm.value = action.dialog;
+        isOpenDrafted.value = action.isDrafted;
 
         return;
     }
@@ -209,6 +215,6 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
         </ListReaderLayout>
     </template>
     <template v-if="shownForm">
-        <CreationDialog :form="shownForm" @close="openForm = null" />
+        <CreationDialog :form="shownForm" :is-drafted="isOpenDrafted" :draft="shownDraft" @close="openForm = null" />
     </template>
 </template>

@@ -1,4 +1,4 @@
-import { PageActionData, ListResultsData, ListFrameData, ListFiltersData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, Icon, ReaderStateData, CreationFormData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
@@ -11,6 +11,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type MemoryListItemData = {
@@ -28,6 +29,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type MemoryReaderData = {
@@ -57,6 +59,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type MemoryStatus = 'active' | 'faded';

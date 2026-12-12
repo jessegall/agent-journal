@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Enums\DialogDraftStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An agent's draft of a creation dialog: the dialog's name, where it stands, the values it gave each field and why it
+ * was refused.
+ */
+#[TypeScript]
+final class DialogDraftData extends JournalData
+{
+    /**
+     * @param  array<string, string>  $values
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $dialog,
+        public readonly DialogDraftStatus $status,
+        public readonly array $values,
+        public readonly string|null $refusal = null,
+    ) {}
+}

@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
+import { ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import Field from "@components/form/Field.vue";
-import type { CreationFormData } from "@/generated/types/core";
+import type { CreationFormData, DialogDraftData } from "@/generated/types/core";
+import { store as storeDraft } from "@generated/routes/drafts";
 
 /**
  * The dialog of a new record: the fields its form names, with the form's own texts, posted to the form's address. It
- * closes when the post is accepted; a refusal shows under the field it names. Each field starts with the value the form gives it; mount the dialog when it opens.
+ * closes when the post is accepted; a refusal shows under the field it names. Each field starts with the value the form
+ * gives it; mount the dialog when it opens. A drafted dialog also takes a sentence an agent fills the fields from.
  */
-const props = defineProps<{ form: CreationFormData }>();
+const props = withDefaults(
+    defineProps<{ form: CreationFormData; isDrafted?: boolean; draft?: DialogDraftData | null }>(),
+    {
+        isDrafted: false,
+        draft: null,
+    },
+);
 const emit = defineEmits<{ close: [] }>();
 
 const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, field.value])));
@@ -17,10 +26,72 @@ const values = useForm(Object.fromEntries(props.form.fields.map((field) => [fiel
 function send(): void {
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });
 }
+
+// The sentence to draft from, and the draft that stood before it was sent, whose answer is not this dialog's.
+const sentence = ref("");
+const isDrafting = ref(false);
+const draftBefore = ref<string | null>(props.draft?.id ?? null);
+const refusal = ref<string | null>(null);
+
+function requestDraft(): void {
+    const fields = props.form.fields.map((field) => ({ name: field.name, label: field.label }));
+    draftBefore.value = props.draft?.id ?? null;
+    isDrafting.value = true;
+    refusal.value = null;
+    router.post(
+        storeDraft.url(),
+        { dialog: props.form.dialog, sentence: sentence.value, fields },
+        { preserveState: true, preserveScroll: true, only: ["dialogDraft"] },
+    );
+}
+
+/** Fills the fields from a new answer of the agent for this dialog, or shows its refusal. */
+watch(
+    () => props.draft,
+    (draft) => {
+        const isNewReply =
+            draft !== null &&
+            draft.dialog === props.form.dialog &&
+            draft.id !== draftBefore.value &&
+            draft.status !== "waiting";
+
+        if (!isDrafting.value || !isNewReply) return;
+
+        isDrafting.value = false;
+        refusal.value = draft.refusal;
+
+        for (const [name, value] of Object.entries(draft.values)) {
+            if (name in values) values[name] = value;
+        }
+    },
+);
 </script>
 
 <template>
     <Dialog :open="true" :title="form.title" @close="emit('close')">
+        <template v-if="isDrafted">
+            <form class="mb-3 flex items-end gap-2" data-creation-draft @submit.prevent="requestDraft">
+                <Field
+                    v-model="sentence"
+                    class="flex-1"
+                    label="Describe it in a sentence"
+                    placeholder="An agent fills the fields for you"
+                    data-creation-sentence
+                    @submit="requestDraft"
+                />
+                <Button
+                    variant="bordered"
+                    :pending="isDrafting"
+                    :disabled="sentence.trim() === ''"
+                    data-creation-draft-send
+                    @click="requestDraft"
+                    >{{ isDrafting ? "Drafting…" : "Draft" }}</Button
+                >
+            </form>
+            <template v-if="refusal">
+                <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>{{ refusal }}</p>
+            </template>
+        </template>
         <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
             <template v-for="field in form.fields" :key="field.name">
                 <Field

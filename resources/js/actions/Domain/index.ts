@@ -10,6 +10,7 @@ import Documents from './Documents'
 import Memory from './Memory'
 import Scripts from './Scripts'
 import Terminals from './Terminals'
+import Autofill from './Autofill'
 
 const Domain = {
     Chat: Object.assign(Chat, Chat),
@@ -24,6 +25,7 @@ const Domain = {
     Memory: Object.assign(Memory, Memory),
     Scripts: Object.assign(Scripts, Scripts),
     Terminals: Object.assign(Terminals, Terminals),
+    Autofill: Object.assign(Autofill, Autofill),
 }
 
 export default Domain

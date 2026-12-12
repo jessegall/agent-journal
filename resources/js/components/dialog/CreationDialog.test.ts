@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CreationFormData } from "@/generated/types/core";
 
 const posts: { url: string; sent: Record<string, string> }[] = [];
+const draftPosts: { url: string; data: Record<string, unknown> }[] = [];
 let refusal: Record<string, string> = {};
 
 vi.mock("@inertiajs/vue3", () => ({
+    router: { post: (url: string, data: Record<string, unknown>) => draftPosts.push({ url, data }) },
     useForm: (data: Record<string, string>) => {
         const form: Record<string, unknown> = {
             ...data,
@@ -39,6 +41,7 @@ const form: CreationFormData = {
 afterEach(() => {
     document.body.innerHTML = "";
     posts.length = 0;
+    draftPosts.length = 0;
     refusal = {};
 });
 
@@ -85,5 +88,39 @@ describe("CreationDialog", () => {
 
         expect(view.emitted("close")).toBeUndefined();
         expect(document.body.querySelector('[data-creation-field="title"]')?.textContent).toContain("required");
+    });
+
+    it("sends a sentence for an agent to draft and fills the fields from its answer", async () => {
+        const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
+
+        const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
+        sentence.value = "Fix the socket by Friday";
+        sentence.dispatchEvent(new Event("input"));
+        await flushPromises();
+        buttonLabelled("Draft").click();
+        await flushPromises();
+
+        expect(draftPosts[0]?.data).toEqual({
+            dialog: "notes.create",
+            sentence: "Fix the socket by Friday",
+            fields: [
+                { name: "title", label: "Title" },
+                { name: "brief", label: "Brief" },
+            ],
+        });
+
+        await view.setProps({
+            draft: {
+                id: "d1",
+                dialog: "notes.create",
+                status: "filled",
+                values: { title: "Fix the socket" },
+                refusal: null,
+            },
+        });
+        buttonLabelled("Create note").click();
+        await flushPromises();
+
+        expect(posts).toEqual([{ url: "/notes", sent: { title: "Fix the socket", brief: "" } }]);
     });
 });

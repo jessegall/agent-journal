@@ -1,5 +1,6 @@
 export * from "./actors";
 export * from "./agents";
+export * from "./autofill";
 export * from "./chat";
 export * from "./comments";
 export * from "./core";

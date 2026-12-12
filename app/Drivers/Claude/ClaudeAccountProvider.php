@@ -7,6 +7,8 @@ namespace App\Drivers\Claude;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
 use PhpOption\None;
 use PhpOption\Option;
@@ -55,6 +57,16 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function efforts(): array
     {
         return Effort::cases();
+    }
+
+    public function cheapestModel(): DriverModel
+    {
+        return Model::Haiku;
+    }
+
+    public function lowestEffort(): DriverEffort
+    {
+        return Effort::Low;
     }
 
     public function signIns(): array

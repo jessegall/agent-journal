@@ -6,8 +6,10 @@ namespace App\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Engine\Reflection\Reflector;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogDraftData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListPageItemData;
@@ -21,13 +23,16 @@ use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
+use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use PhpOption\None;
 use PhpOption\Option;
@@ -76,6 +81,9 @@ abstract class ListPageLayout extends PageObject
     #[Hidden, FromContainer(Request::class)]
     public Request $layoutRequest;
 
+    #[Hidden, FromContainer(DialogDraftResolver::class)]
+    public DialogDraftResolver $dialogDrafts;
+
     /**
      * One page of the list's items, with its pager.
      */
@@ -108,6 +116,16 @@ abstract class ListPageLayout extends PageObject
     #[Computed]
     public OptionalProp|array $recordActions {
         get => new OptionalProp($this->readRecordActions(...));
+    }
+
+    /**
+     * The signed-in actor's newest draft of a creation dialog, which fills the dialog; reloaded as a draft changes.
+     *
+     * @var LiveProp|DialogDraftData|null
+     */
+    #[Computed]
+    public LiveProp|DialogDraftData|null $dialogDraft {
+        get => DataResolver::liveReadOf($this->dialogDrafts->resolve(...), [DialogDraftEvent::class]);
     }
 
     /**

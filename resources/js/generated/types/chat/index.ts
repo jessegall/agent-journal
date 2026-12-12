@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, DriverRunFileChangeResource, PageComponentData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, PageActionData, DialogDraftData, CreationOptionData } from '../core';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -229,6 +229,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ChatsPageLayout = {
@@ -236,6 +237,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type CreateChatData = {
@@ -273,6 +275,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type FilesPageLayout = {
@@ -280,6 +283,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type NewChatAccountData = {

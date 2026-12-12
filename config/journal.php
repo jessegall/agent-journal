@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Autofill\AutofillDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\DocumentsDomain;
@@ -59,6 +60,7 @@ return [
         MemoryDomain::class,
         ScriptsDomain::class,
         TerminalsDomain::class,
+        AutofillDomain::class,
     ],
 
     'accounts' => [

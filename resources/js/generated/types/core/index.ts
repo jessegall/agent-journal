@@ -273,6 +273,14 @@ export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
 };
+export type DialogDraftData = {
+readonly id: string,
+readonly dialog: string,
+readonly status: DialogDraftStatus,
+readonly values: Record<string, string>,
+readonly refusal: string | null,
+};
+export type DialogDraftStatus = 'waiting' | 'filled' | 'refused';
 export type DockerImage = object;
 export type DoneSetupPage = {
 nextHref: string,
@@ -482,6 +490,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ListPagePagerData = {
@@ -825,6 +834,7 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: PageActionData[],
+dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ShellData = {
