@@ -32,9 +32,7 @@ final readonly class RedirectParser
          * @var ArgumentToken $target
          */
         $target = $cursor->next();
-        $operatorSpan = $operator->span();
-        $span = $operatorSpan->through($target->span());
 
-        return new Redirect($operator->type, $operator->descriptor, $target->argument, $span, $operator->hereDocument);
+        return Redirect::of($operator, $target);
     }
 }

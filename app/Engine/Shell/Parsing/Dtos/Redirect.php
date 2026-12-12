@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Dtos;
 
 use App\Engine\Shell\Parsing\Enums\RedirectType;
+use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
+use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 
@@ -24,6 +26,17 @@ final class Redirect extends Dto
         public readonly SourceSpan $span,
         public readonly Option $hereDocument,
     ) {}
+
+    /**
+     * The redirect a redirect operator and the argument after it make.
+     */
+    public static function of(RedirectToken $operator, ArgumentToken $target): self
+    {
+        $operatorSpan = $operator->span();
+        $span = $operatorSpan->through($target->span());
+
+        return new self($operator->type, $operator->descriptor, $target->argument, $span, $operator->hereDocument);
+    }
 
     /**
      * The arguments of this redirect that may run commands: its target and the body of its here document.
