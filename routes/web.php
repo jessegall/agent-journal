@@ -17,6 +17,7 @@ use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Http\Controllers\Setup\SetupPageController;
 use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignOutController;
+use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\SendToSetupWithoutUser;
 use App\Http\Pages\Login\LoginPage;
 use App\Http\Pages\Settings\SettingsPage;
@@ -38,7 +39,10 @@ Route::page('/setup/accounts', AccountsSetupPage::class)->middleware('auth')->na
 Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth')->name('setup.accounts.store');
 Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
 Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)->middleware('auth')->name('accounts.logins.code');
-Route::post('/hooks/{provider}', HookController::class)->withoutMiddleware([PreventRequestForgery::class])->name('hooks');
+Route::post('/hooks/{provider}', HookController::class)
+    ->withoutMiddleware([PreventRequestForgery::class])
+    ->middleware(ActAsDriverRun::class)
+    ->name('hooks');
 Route::post('/shell-lines', ShellLineController::class)
     ->withoutMiddleware([PreventRequestForgery::class])
     ->name('shell-lines');

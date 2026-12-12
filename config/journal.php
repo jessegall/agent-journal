@@ -127,6 +127,14 @@ return [
         'connection' => env('SHELL_DB_CONNECTION', 'shell'),
     ],
 
+    /*
+    | An actor counts as offline once it gave no sign (a page request, a hook call, a tool call) for this many minutes;
+    | an agent's container stops when its actor goes offline.
+    */
+    'presence' => [
+        'offline_after_minutes' => (int) env('JOURNAL_OFFLINE_AFTER_MINUTES', 15),
+    ],
+
     'owner' => [
         'name' => env('JOURNAL_OWNER_NAME', 'Owner'),
         'email' => env('JOURNAL_OWNER_EMAIL', 'owner@journal.local'),

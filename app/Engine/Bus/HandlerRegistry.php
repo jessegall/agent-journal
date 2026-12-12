@@ -14,6 +14,8 @@ use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCo
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
+use App\Engine\Presence\Commands\UpdateActorPresence\UpdateActorPresenceCommand;
+use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Reflection\Reflector;
@@ -70,6 +72,8 @@ final class HandlerRegistry
         FinishProcessCommand::class,
         CreateShellSegmentsCommand::class,
         UpdateShellSegmentCommand::class,
+        UpdateActorPresenceCommand::class,
+        UpdateStaleActorPresencesCommand::class,
         CreateShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,

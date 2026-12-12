@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Presence\Commands\UpdateStaleActorPresences;
+
+use App\Engine\Bus\Command;
+
+/**
+ * Takes offline every online actor that gave no sign for the minutes given.
+ */
+final readonly class UpdateStaleActorPresencesCommand extends Command
+{
+    public function __construct(public int $offlineAfterMinutes) {}
+}

@@ -65,7 +65,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $inbox = $this->request->record();
         $foundAgent = $this->agentOf($inbox);
-        $chatAgent = $foundAgent->map($this->chatAgentOf(...));
+        $agent = $foundAgent->map($this->chatAgentOf(...));
         $isWorking = ChatMark::isAgentWorkingIn($inbox->id);
         $active = $this->currentActivityOf($inbox->id, $isWorking);
         $stop = $this->stopButtonOf($inbox->id, $isWorking);
@@ -74,7 +74,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         return new ChatAgentBarData(
             $active,
             $isWorking,
-            $chatAgent,
+            $agent,
             self::MENU_LABEL,
             self::OPEN_AGENT_LABEL,
             self::ACTIVITY_LABEL,

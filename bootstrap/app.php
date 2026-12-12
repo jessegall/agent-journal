@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\InertiaMiddleware;
+use App\Http\Middleware\RecordActorSign;
 use App\Http\Responses\NotFoundResponder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -28,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The app listens on 127.0.0.1 only, so whatever forwards to it is the server's own HTTPS proxy.
         $middleware->trustProxies(at: '*');
-        $middleware->web(append: [ActAsSignedInUser::class, InertiaMiddleware::class]);
+        $middleware->web(append: [ActAsSignedInUser::class, InertiaMiddleware::class, RecordActorSign::class]);
         $middleware->trimStrings(except: [HookController::isHookCall(...)]);
         $middleware->convertEmptyStringsToNull(except: [HookController::isHookCall(...)]);
     })

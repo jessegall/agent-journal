@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Events\ShellClassificationCreated;
+use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Resources\LearnedClassificationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,15 +30,15 @@ final class LearnedClassification extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates or replaces the actions an actor gave for a shape.
+     * Creates the actions an actor gave for a shape.
      *
      * @param  list<Action>  $actions
      * @return self
      */
     public static function create(Actor $actor, string $shape, string $program, array $actions): self
     {
-        $classification = self::query()->ofShape($shape)->option()->getOrCall(static fn (): self => new self());
         $values = array_map(self::valueOf(...), $actions);
+        $classification = new self();
         $classification->shape = $shape;
         $classification->program = $program;
         $classification->actions = implode(',', $values);
@@ -46,6 +47,22 @@ final class LearnedClassification extends RootModel
         $classification->raise(new ShellClassificationCreated($classification->actor_id, $shape));
 
         return $classification;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Replaces the actions of the shape with the ones an actor gave.
+     *
+     * @param  list<Action>  $actions
+     */
+    public function updateActions(Actor $actor, array $actions): void
+    {
+        $values = array_map(self::valueOf(...), $actions);
+        $this->actions = implode(',', $values);
+        $this->actor_id = $actor->getKey();
+        $this->save();
+        $this->raise(new ShellClassificationUpdated($this->actor_id, $this->shape));
     }
 
     // ----------[ Getters ]----------
