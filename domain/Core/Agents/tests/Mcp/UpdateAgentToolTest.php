@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Mcp;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -20,7 +21,7 @@ final class UpdateAgentToolTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
-        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
 
         JournalServer::tool(UpdateAgentTool::class, ['agent' => $agent->id, 'name' => 'Grace'])->assertHasNoErrors();
 

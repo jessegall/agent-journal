@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Drivers\Contracts\Driver;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -187,7 +188,7 @@ final readonly class ComparedValueScan extends ArchitectureValidator
             }
 
             /**
-             * The KEY and PROVIDER words a driver's class declares.
+             * The KEY and PROVIDER words a class of a driver's folder declares, and the key a driver states.
              *
              * @return list<string>
              */
@@ -196,6 +197,10 @@ final readonly class ComparedValueScan extends ArchitectureValidator
                 $words = [];
 
                 foreach (ParsedFile::fromPath($file)->classNames() as $class) {
+                    if (is_a($class, Driver::class, true)) {
+                        $words[] = $class::key();
+                    }
+
                     foreach (['KEY', 'PROVIDER'] as $constant) {
                         $name = "{$class}::{$constant}";
 

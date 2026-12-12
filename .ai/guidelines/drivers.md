@@ -23,3 +23,10 @@
 - In code a provider is its object; only the database and the wire hold its key (`claude`, `codex`). The model column
   casts through the provider itself (`'provider' => AccountProvider::class`), a Data property through the global
   `AccountProviderCast`, and the frontend sees a string. A request validates the key with `Rule::in($providers->keys())`.
+
+- A driver is named by its class everywhere in code (`StreamJsonDriver::class`, `Claude\TerminalDriver::class`), never by
+  a key written or built (`'claude.stream-json'`, `$program.'.terminal'`). Its key is written once, in its own static
+  `key()`, and stored only in the `agents`, `driver_runs` and `agent_sessions` tables through `DriverCast`; a resource
+  sends it out through `DriverKeyTransformer`, and a value sent over the wire asks the driver (`StreamJsonDriver::key()`).
+  A provider names its agent and terminal drivers (`agentDriver()`, `terminalDriver()`). `DriverKeyValidator` flags a key
+  written elsewhere; `php tools/refactor driver-classes --apply` moves them (`--list` keeps the key at wire places).

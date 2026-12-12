@@ -9,46 +9,87 @@ use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Contracts\Container\Container;
-use PhpOption\Option;
 
 /**
- * Every driver by its key, such as claude.stream-json, as the drivers' service provider lists them by hand.
+ * Every driver by its class, and the class of each key a driver is stored under, as the drivers' service provider lists them.
  */
 final readonly class DriverRegistry
 {
     /**
-     * @param  array<string, class-string<Driver>>  $drivers
+     * @var array<string, class-string<Driver>>
      */
-    public function __construct(private Container $container, private array $drivers) {}
+    private array $classes;
 
     /**
-     * The driver listed under the key.
+     * @param  list<class-string<Driver>>  $drivers
      */
-    public function driverFor(string $key): Driver
+    public function __construct(private Container $container, array $drivers)
     {
-        $class = $this->drivers[$key] ?? throw DriverUnknown::for($key);
+        $keys = array_map(self::keyOf(...), $drivers);
+        $this->classes = array_combine($keys, $drivers);
+    }
 
+    /**
+     * The driver of the class.
+     *
+     * @param  class-string<Driver>  $class
+     * @return Driver
+     */
+    public function driverFor(string $class): Driver
+    {
         return $this->container->make($class);
     }
 
     /**
-     * The file watcher of the driver listed under the key; none for a key no driver is listed under, such as a run
-     * opened before runs kept their driver.
+     * The class of the driver stored under the key.
      *
-     * @return Option<FileWatcher>
+     * @return class-string<Driver>
      */
-    public function fileWatcherFor(string $key): Option
+    public function classOf(string $key): string
     {
-        $class = Option::fromArraysValue($this->drivers, $key);
-
-        return $class->map(fn (string $driver): FileWatcher => $this->container->make($driver)->fileWatcher());
+        return $this->classes[$key] ?? throw DriverUnknown::for($key);
     }
 
     /**
-     * How the driver listed under the key is shown.
+     * The keys every driver is stored under.
+     *
+     * @return list<string>
      */
-    public function markOf(string $key): DriverMarkData
+    public function keys(): array
     {
-        return $this->driverFor($key)->mark();
+        return array_keys($this->classes);
+    }
+
+    /**
+     * The file watcher of the driver.
+     *
+     * @param  class-string<Driver>  $class
+     * @return FileWatcher
+     */
+    public function fileWatcherFor(string $class): FileWatcher
+    {
+        return $this->driverFor($class)->fileWatcher();
+    }
+
+    /**
+     * How the driver is shown.
+     *
+     * @param  class-string<Driver>  $class
+     * @return DriverMarkData
+     */
+    public function markOf(string $class): DriverMarkData
+    {
+        return $this->driverFor($class)->mark();
+    }
+
+    /**
+     * The key a driver class is stored under.
+     *
+     * @param  class-string<Driver>  $class
+     * @return string
+     */
+    private static function keyOf(string $class): string
+    {
+        return $class::key();
     }
 }

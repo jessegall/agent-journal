@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
@@ -37,7 +38,7 @@ final class CreateTerminalSessionControllerTest extends EngineTestCase
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
         $agent = $this->domain(AgentsStore::class)->forActor(new KeyedActor($run->actor_id))->get();
         $response->assertExactJson(['session' => strtolower($run->id), 'skills' => []]);
-        $this->assertSame(['Grace', 'codex.terminal', 'gpt-5.5'], [$agent->name, $agent->driver, $agent->model]);
+        $this->assertSame(['Grace', TerminalDriver::class, 'gpt-5.5'], [$agent->name, $agent->driver, $agent->model]);
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();
     }
 

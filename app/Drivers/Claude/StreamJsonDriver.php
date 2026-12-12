@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -21,8 +20,6 @@ use App\Engine\Drivers\ProgramStartOptions;
  */
 final readonly class StreamJsonDriver implements Driver
 {
-    public const string KEY = 'claude.stream-json';
-
     private const string PROGRAM = 'claude';
 
     private const array ARGUMENTS = [
@@ -92,6 +89,11 @@ final readonly class StreamJsonDriver implements Driver
             ...self::SETTINGS,
             ...$session,
         ];
+    }
+
+    public static function key(): string
+    {
+        return 'claude.stream-json';
     }
 
     public function mark(): DriverMarkData

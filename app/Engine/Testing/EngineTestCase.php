@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Command;
@@ -11,7 +12,6 @@ use App\Engine\Bus\CommandBus as EngineCommandBus;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;

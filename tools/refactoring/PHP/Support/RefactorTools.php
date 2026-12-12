@@ -14,6 +14,7 @@ use Tools\Refactoring\PHP\Tools\CollectionValues;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\DataBases;
 use Tools\Refactoring\PHP\Tools\DomainCommands;
+use Tools\Refactoring\PHP\Tools\DriverClasses;
 use Tools\Refactoring\PHP\Tools\FindAttribute;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\HandlerCommandFirst;
@@ -90,6 +91,7 @@ final class RefactorTools
         'remove-unused-parameters' => RemoveUnusedParameters::class,
         'local-argument-renames' => LocalArgumentRenames::class,
         'domain-commands' => DomainCommands::class,
+        'driver-classes' => DriverClasses::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

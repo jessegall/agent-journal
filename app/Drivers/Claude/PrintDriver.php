@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -20,8 +19,6 @@ use App\Engine\Drivers\DriverStartOptions;
  */
 final readonly class PrintDriver implements Driver
 {
-    public const string KEY = 'claude.hooks';
-
     public function __construct(private ProgramLauncher $launcher) {}
 
     /**
@@ -30,6 +27,11 @@ final readonly class PrintDriver implements Driver
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         return new PrintRun($this->launcher, $start, $events);
+    }
+
+    public static function key(): string
+    {
+        return 'claude.hooks';
     }
 
     public function mark(): DriverMarkData

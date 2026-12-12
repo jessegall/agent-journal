@@ -95,7 +95,7 @@ final class InstallScriptTest extends TestCase
     public function test_the_first_free_port_is_taken_when_the_first_is_in_use(): void
     {
         $docker = $this->installedDocker();
-        $first = $this->takeTwoAdjacentPorts();
+        $first = $this->findTwoAdjacentPorts();
 
         $run = $this->install($docker, ['JOURNAL_FIRST_PORT' => (string) $first]);
 
@@ -107,7 +107,7 @@ final class InstallScriptTest extends TestCase
     public function test_a_port_that_is_named_and_in_use_is_refused_before_anything_is_written(): void
     {
         $docker = $this->installedDocker();
-        $taken = $this->takeTwoAdjacentPorts();
+        $taken = $this->findTwoAdjacentPorts();
 
         $run = $this->install($docker, ['APP_PORT' => (string) $taken]);
 
@@ -266,7 +266,7 @@ final class InstallScriptTest extends TestCase
     /**
      * Listens on a port whose next one is free, and gives that port.
      */
-    private function takeTwoAdjacentPorts(): int
+    private function findTwoAdjacentPorts(): int
     {
         do {
             $port = $this->freePort();

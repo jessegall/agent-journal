@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
@@ -23,7 +24,7 @@ final class MarkActorActivityTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
 
         $this->app->make(Dispatcher::class)->dispatch($this->activityOf($actor->getKey()));
 

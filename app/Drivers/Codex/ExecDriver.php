@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -19,8 +18,6 @@ use App\Engine\Drivers\DriverStartOptions;
  */
 final readonly class ExecDriver implements Driver
 {
-    public const string KEY = 'codex.exec';
-
     public function __construct(private ProgramLauncher $launcher) {}
 
     /**
@@ -29,6 +26,11 @@ final readonly class ExecDriver implements Driver
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         return new ExecRun($this->launcher, $start, $events);
+    }
+
+    public static function key(): string
+    {
+        return 'codex.exec';
     }
 
     public function mark(): DriverMarkData

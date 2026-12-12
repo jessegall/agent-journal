@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Providers;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
@@ -49,8 +50,17 @@ abstract readonly class AccountProvider implements Castable
 
     /**
      * The driver an agent on the provider runs on.
+     *
+     * @return class-string<Driver>
      */
     abstract public function agentDriver(): string;
+
+    /**
+     * The driver an agent in a terminal on the user's machine runs on.
+     *
+     * @return class-string<Driver>
+     */
+    abstract public function terminalDriver(): string;
 
     /**
      * The models an agent on the provider may run, the default first.

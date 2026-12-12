@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Listeners;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -26,7 +27,7 @@ final class AnswerNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user, $agentActor]);
 
@@ -38,7 +39,7 @@ final class AnswerNewMessageTest extends EngineTestCase
             'body' => 'apple',
             'answers_message_id' => $question->id,
         ]);
-        $this->assertDatabaseHas('agent_sessions', ['actor_id' => $agentActor->getKey(), 'driver' => 'claude.stream-json']);
+        $this->assertDatabaseHas('agent_sessions', ['actor_id' => $agentActor->getKey(), 'driver' => StreamJsonDriver::key()]);
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 
@@ -49,7 +50,7 @@ final class AnswerNewMessageTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user]);
         $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));

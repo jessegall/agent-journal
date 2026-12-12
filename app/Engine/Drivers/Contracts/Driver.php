@@ -13,6 +13,11 @@ use App\Engine\Drivers\DriverStartOptions;
 interface Driver
 {
     /**
+     * The key the driver is stored under, such as claude.stream-json.
+     */
+    public static function key(): string;
+
+    /**
      * Starts the driver's program and reports its output, hook calls and end to the events.
      */
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver;

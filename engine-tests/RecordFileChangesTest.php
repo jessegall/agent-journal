@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeRowData;
 use App\Engine\Drivers\Enums\FileChangeType;
@@ -21,7 +22,7 @@ final class RecordFileChangesTest extends EngineTestCase
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
         $authenticatedActorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), 'claude.stream-json'));
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class));
         $rows = [new FileChangeRowData(FileChangeRowData::ADDED, 'new line')];
         $changes = [
             new FileChangeData('notes.md', FileChangeType::Update, 1, 0, $rows),

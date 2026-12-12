@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
-use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsStore;
@@ -24,8 +25,8 @@ final class AgentsIndexPageTest extends EngineTestCase
         $agents = $this->domain(AgentsStore::class);
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
-        $agents->create($first, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
-        $newest = $agents->create($second, $this->accountId(), new CreateAgentData('Grace', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $agents->create($first, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
+        $newest = $agents->create($second, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('agents/Index')

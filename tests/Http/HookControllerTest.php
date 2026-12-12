@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
@@ -22,7 +23,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_recorded_tool_call_is_handled_and_answered_neutrally(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: 'claude.stream-json'));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class));
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))
@@ -36,7 +37,7 @@ final class HookControllerTest extends EngineTestCase
     {
         foreach (['claude', 'codex'] as $provider) {
             $token = self::TOKEN.$provider;
-            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: 'claude.stream-json'));
+            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class));
 
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))->assertOk();

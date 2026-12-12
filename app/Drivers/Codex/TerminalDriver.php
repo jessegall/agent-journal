@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -19,8 +18,6 @@ use App\Engine\Drivers\DriverStartOptions;
  */
 final readonly class TerminalDriver implements Driver
 {
-    public const string KEY = 'codex.terminal';
-
     public function __construct(private ProgramLauncher $launcher, private HookLog $hookLog) {}
 
     /**
@@ -29,6 +26,11 @@ final readonly class TerminalDriver implements Driver
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         return new TerminalRun($this->launcher, $this->hookLog, $start, $events);
+    }
+
+    public static function key(): string
+    {
+        return 'codex.terminal';
     }
 
     public function mark(): DriverMarkData

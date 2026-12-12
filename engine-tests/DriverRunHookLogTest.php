@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -66,7 +67,7 @@ final class DriverRunHookLogTest extends EngineTestCase
      */
     private function startRun(string $token): string
     {
-        return $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: 'claude.stream-json'))->id;
+        return $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class))->id;
     }
 
     /**

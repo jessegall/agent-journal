@@ -8,6 +8,8 @@ use App\Drivers\HookPayload;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Casts\DriverCast;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -39,7 +41,7 @@ use PhpOption\Option;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_ended
- * @property string $driver
+ * @property class-string<Driver> $driver
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
@@ -65,15 +67,25 @@ final class DriverRun extends RootModel
         'is_ended' => false,
     ];
 
+    /**
+     * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
-        return ['is_ended' => 'boolean'];
+        return [
+            'driver' => DriverCast::class,
+            'is_ended' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * Creates the driver run on the driver with the hash of its token.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return self
      */
     public static function create(Actor $actor, string $subject, string $tokenHash, string $driver): self
     {

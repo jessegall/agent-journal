@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Drivers\Accounts\Providers;
+namespace App\Drivers\Claude;
 
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use PhpOption\None;
 use PhpOption\Option;
@@ -38,7 +39,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     public function agentDriver(): string
     {
-        return 'claude.stream-json';
+        return StreamJsonDriver::class;
+    }
+
+    public function terminalDriver(): string
+    {
+        return TerminalDriver::class;
     }
 
     public function models(): array

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeRowData;
 use App\Engine\Drivers\Enums\FileChangeType;
@@ -65,7 +66,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
         $idle = $this->get("/chats/{$chat->id}");
         $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
         $stopUrl = ChatStopData::ofRun($runId)->url;
@@ -95,7 +96,7 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor, $participant]);
         $modelCount = count(new ClaudeAccountProvider()->models());
 
@@ -185,7 +186,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => 'a.txt']);
         $this->useTool($runId, 'Read', ToolType::Read, 'a.txt');
         $input = json_encode(['command' => 'ls'], JSON_PRETTY_PRINT);
@@ -202,7 +203,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: StreamJsonDriver::class))->id;
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
 
@@ -226,7 +227,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
-        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), 'claude.stream-json'))->id;
+        $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), StreamJsonDriver::class))->id;
         $rows = [
             new FileChangeRowData(FileChangeRowData::KEPT, 'kept'),
             new FileChangeRowData(FileChangeRowData::REMOVED, 'old line'),

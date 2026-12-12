@@ -39,7 +39,7 @@ final class CrashTolerantRunner implements RunnerInterface
     public function run(): int
     {
         $suite = $this->suiteRun();
-        $exitCode = $suite($this->takeCrash(...), $this->workerForgetting());
+        $exitCode = $suite($this->recordCrash(...), $this->workerForgetting());
 
         foreach ($this->crashes as $crash) {
             $this->output->writeln($crash);
@@ -58,7 +58,7 @@ final class CrashTolerantRunner implements RunnerInterface
     /**
      * Keeps a crashed worker's report for the end of the run.
      */
-    private function takeCrash(WrapperWorker $worker): void
+    private function recordCrash(WrapperWorker $worker): void
     {
         $this->crashes[] = $worker->getWorkerCrashedException()->getMessage();
     }

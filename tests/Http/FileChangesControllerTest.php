@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
@@ -17,7 +18,7 @@ final class FileChangesControllerTest extends EngineTestCase
 
     public function test_a_scan_report_is_recorded_under_the_run_its_token_names(): void
     {
-        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:chat', DriverRun::hashOf(self::TOKEN), 'claude.stream-json'));
+        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class));
         $report = [
             'folder' => '/projects/scratch',
             'changes' => [[

@@ -62,7 +62,7 @@ final class CommandBus implements CommandBusContract
 
         $result = $this->runInTransaction($command);
 
-        foreach ($this->messages->takeAll() as $message) {
+        foreach ($this->messages->pullAll() as $message) {
             $this->send($message);
         }
 

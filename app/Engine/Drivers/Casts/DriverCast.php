@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Casts;
+
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\DriverRegistry;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Database\Eloquent\Castable;
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Turns the key a driver is stored under into its class and back, for a model column.
+ *
+ * @implements CastsAttributes<class-string<Driver>, class-string<Driver>>
+ */
+final readonly class DriverCast implements Castable, CastsAttributes
+{
+    public function __construct(private DriverRegistry $drivers) {}
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     * @return self
+     */
+    public static function castUsing(array $arguments): self
+    {
+        return Container::getInstance()->make(self::class);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return class-string<Driver>
+     */
+    public function get(Model $model, string $key, mixed $value, array $attributes): string
+    {
+        return $this->drivers->classOf((string) $value);
+    }
+
+    /**
+     * @param  class-string<Driver>  $value
+     * @param  array<string, mixed>  $attributes
+     * @return string
+     */
+    public function set(Model $model, string $key, mixed $value, array $attributes): string
+    {
+        return $value::key();
+    }
+}

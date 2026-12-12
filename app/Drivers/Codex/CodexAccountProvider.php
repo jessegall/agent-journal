@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Drivers\Accounts\Providers;
+namespace App\Drivers\Codex;
 
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use PhpOption\None;
 use PhpOption\Option;
@@ -38,7 +39,12 @@ final readonly class CodexAccountProvider extends AccountProvider
 
     public function agentDriver(): string
     {
-        return 'codex.exec';
+        return ExecDriver::class;
+    }
+
+    public function terminalDriver(): string
+    {
+        return TerminalDriver::class;
     }
 
     public function models(): array

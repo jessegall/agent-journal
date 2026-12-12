@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Setups\AccountsSetupPage;

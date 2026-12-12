@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;

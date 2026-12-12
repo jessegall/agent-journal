@@ -11,6 +11,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Casts\DriverCast;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
@@ -40,7 +42,7 @@ use Spatie\LaravelData\Optional;
  * @property string $actor_id
  * @property int $number
  * @property string $name
- * @property string $driver
+ * @property class-string<Driver> $driver
  * @property string $model
  * @property string $account_id
  * @property Carbon|null $created_at
@@ -79,11 +81,14 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     private const string READER_EFFORT = 'Effort';
 
     /**
+     * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
+            'driver' => DriverCast::class,
             'effort' => OptionCast::class,
             'project_id' => OptionCast::class,
         ];
@@ -102,8 +107,8 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         self::assertActorFree($actor);
 
         $agent = new self();
-        $agent->takeCreateData($actor, $data);
-        $agent->takeCreateIds($accountId, $projectId);
+        $agent->setCreateData($actor, $data);
+        $agent->setCreateIds($accountId, $projectId);
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -173,7 +178,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
 
         return RecordReaderData::titled($this->name)
             ->withMeta("Agent {$this->number}")
-            ->withField(self::READER_DRIVER, $this->driver)
+            ->withField(self::READER_DRIVER, $this->driver::key())
             ->withField(self::READER_MODEL, $this->model)
             ->withFieldWhenSet(self::READER_EFFORT, $this->effort)
             ->withPrimaryFormAction(AgentFormFactory::RENAME, AgentFormFactory::rename($agent))
@@ -188,7 +193,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
         $href = route('agents.show', $this->id);
 
         return ListPageItemData::of($this->id, $this->name, Icon::Agents, $href)
-            ->withLine("{$this->driver} · {$this->model}");
+            ->withLine("{$this->driver::key()} · {$this->model}");
     }
 
     // ----------[ Asserts ]----------
@@ -216,7 +221,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
     /**
      * Fills the new agent of the actor with the next number, its name and what the data says it runs on.
      */
-    private function takeCreateData(Actor $actor, CreateAgentData $data): void
+    private function setCreateData(Actor $actor, CreateAgentData $data): void
     {
         $this->actor_id = $actor->getKey();
         $this->number = NumberAllocator::of(self::class)->next();
@@ -232,7 +237,7 @@ final class Agent extends RootModel implements ListedRecord, ReadableRecord
      * @param  Option<string>  $projectId
      * @return void
      */
-    private function takeCreateIds(string $accountId, Option $projectId): void
+    private function setCreateIds(string $accountId, Option $projectId): void
     {
         $this->account_id = $accountId;
         $this->project_id = $projectId;

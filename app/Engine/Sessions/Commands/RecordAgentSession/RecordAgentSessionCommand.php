@@ -7,12 +7,16 @@ namespace App\Engine\Sessions\Commands\RecordAgentSession;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Drivers\Contracts\Driver;
 
 /**
  * Stores the provider session an actor's last run on a driver reported, so the next message resumes it.
  */
 final readonly class RecordAgentSessionCommand extends Command
 {
+    /**
+     * @param  class-string<Driver>  $driver
+     */
     public function __construct(
         #[Target(Actor::class)]
         public string $agentId,

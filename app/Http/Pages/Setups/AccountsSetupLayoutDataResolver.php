@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
-use App\Engine\Drivers\Accounts\Providers\ClaudeAccountProvider;
-use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;

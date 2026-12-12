@@ -6,6 +6,8 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Casts\DriverCast;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -17,7 +19,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $actor_id
- * @property string $driver
+ * @property class-string<Driver> $driver
  * @property string $provider_session_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -25,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> onDriver(string $driver)
+ * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<Driver> $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -33,6 +35,16 @@ use Illuminate\Support\Carbon;
 #[Table('agent_sessions')]
 final class AgentSession extends RootModel
 {
+    /**
+     * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['driver' => DriverCast::class];
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): AgentSessionResource
@@ -41,9 +53,11 @@ final class AgentSession extends RootModel
     }
 
     // ----------[ Queries ]----------
-
     /**
      * The actor's session on this driver, made or moved to the provider session the last run reported.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return self
      */
     public static function record(Actor $actor, string $driver, string $providerSessionId): self
     {
@@ -73,10 +87,11 @@ final class AgentSession extends RootModel
      * Limits the sessions to those on the driver.
      *
      * @param  Builder<self>  $query
+     * @param  class-string<Driver>  $driver
      */
     #[Scope]
     protected function onDriver(Builder $query, string $driver): void
     {
-        $query->where('driver', $driver);
+        $query->where('driver', $driver::key());
     }
 }

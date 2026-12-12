@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Accounts\Providers\CodexAccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -21,8 +20,6 @@ use App\Engine\Drivers\ProgramStartOptions;
  */
 final readonly class AppServerDriver implements Driver
 {
-    public const string KEY = 'codex.app-server';
-
     private const string PROGRAM = 'codex';
 
     private const array ARGUMENTS = [
@@ -55,6 +52,11 @@ final readonly class AppServerDriver implements Driver
         $run->initialize($start);
 
         return $run;
+    }
+
+    public static function key(): string
+    {
+        return 'codex.app-server';
     }
 
     public function mark(): DriverMarkData

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Illuminate\Support\Str;
@@ -66,12 +67,11 @@ final class CreateTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The new agent's name, driver, model and effort.
+     * The new agent's name, model and effort, on the provider's terminal driver.
      */
-    public function agent(): CreateAgentData
+    public function agent(AccountProvider $provider): CreateAgentData
     {
-        $driver = $this->string('command')->append('.terminal')->toString();
-
+        $driver = $provider->terminalDriver();
         $name = $this->string('name')->toString();
         $model = $this->string('model')->toString();
         $effort = $this->string('effort')->toString();

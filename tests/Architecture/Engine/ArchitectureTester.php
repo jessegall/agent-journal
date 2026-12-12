@@ -156,7 +156,7 @@ use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeRestartPolicyValidator;
 use Tests\Architecture\Validators\Infrastructure\DockerfileCacheValidator;
 use Tests\Architecture\Validators\Infrastructure\DockerImportValidator;
-use Tests\Architecture\Validators\Infrastructure\DriverImplementationsValidator;
+use Tests\Architecture\Validators\Infrastructure\DriverKeyValidator;
 use Tests\Architecture\Validators\Infrastructure\EnvironmentVariableValidator;
 use Tests\Architecture\Validators\Infrastructure\GatewayProgramsImageValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
@@ -278,7 +278,6 @@ final class ArchitectureTester
         DataExitValidator::class,
         TypesDeclared::class,
         AgentColumnValidator::class,
-        DriverImplementationsValidator::class,
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
@@ -388,6 +387,7 @@ final class ArchitectureTester
         FindAttributeValidator::class,
         InlineLocalValidator::class,
         YieldSpacingValidator::class,
+        DriverKeyValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,

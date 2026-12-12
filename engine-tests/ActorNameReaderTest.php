@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EngineTests;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -21,7 +22,7 @@ final class ActorNameReaderTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
 

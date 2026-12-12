@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -25,7 +26,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create(new CreateInboxData('Talk'), [$user]);
 
@@ -42,7 +43,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agent = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
+        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada', driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $chat = $inboxes->create(new CreateInboxData('Talk'), [$user, $agent]);
         $this->dispatch(new CreateChatMarkCommand($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped)));

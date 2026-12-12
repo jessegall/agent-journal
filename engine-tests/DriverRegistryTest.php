@@ -20,11 +20,11 @@ final class DriverRegistryTest extends EngineTestCase
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
 
-        $this->assertInstanceOf(StreamJsonDriver::class, $this->app->make(DriverRegistry::class)->driverFor('claude.stream-json'));
+        $this->assertInstanceOf(StreamJsonDriver::class, $this->app->make(DriverRegistry::class)->driverFor(StreamJsonDriver::class));
     }
 
     public function test_an_unknown_key_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->app->make(DriverRegistry::class)->driverFor('nobody.nothing'), DriverUnknown::class);
+        $this->assertThrows(fn () => $this->app->make(DriverRegistry::class)->classOf('nobody.nothing'), DriverUnknown::class);
     }
 }

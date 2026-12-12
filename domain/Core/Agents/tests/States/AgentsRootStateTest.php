@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
@@ -24,7 +25,7 @@ final class AgentsRootStateTest extends EngineTestCase
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {
         $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
-        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $stopped = $this->toolRequestOf($authenticatedActorId);
@@ -36,7 +37,7 @@ final class AgentsRootStateTest extends EngineTestCase
     public function test_a_new_turn_forgets_a_stop_asked_for_before_it(): void
     {
         $authenticatedActorId = $this->domain(ActorsStore::class)->create()->id;
-        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
+        $run = $this->dispatch(new CreateDriverRunCommand($authenticatedActorId, 'inbox:chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class));
         $this->dispatch(new StopDriverRunCommand($run->id));
         $call = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
         $this->dispatch(new ListenHookCommand($authenticatedActorId, $call));

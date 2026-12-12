@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -103,6 +104,7 @@ final readonly class SessionRunner
     /**
      * The session id the provider gave the agent on the driver, none when it has none.
      *
+     * @param  class-string<Driver>  $driver
      * @return Option<string>
      */
     private function providerSessionIdOf(Actor $agent, string $driver): Option

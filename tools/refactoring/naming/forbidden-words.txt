@@ -229,3 +229,4 @@ heard
 hearing
 tell
 tells
+verb:take	a method of our own that fills, keeps or removes says what it does: set, record, pull or find (owner 72633, 72635)
