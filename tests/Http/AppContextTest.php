@@ -7,8 +7,8 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\Tests;
 use App\Http\AppContext\AppContextData;
 use App\Models\User;
-use EngineTests\TestDomainTestCase;
 use Inertia\Testing\AssertableInertia;
+use Tests\Engine\TestDomainTestCase;
 
 #[Tests(AppContextData::class)]
 final class AppContextTest extends TestDomainTestCase

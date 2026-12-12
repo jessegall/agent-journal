@@ -7,8 +7,8 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\Tests;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Models\User;
-use EngineTests\TestDomainTestCase;
 use Inertia\Testing\AssertableInertia;
+use Tests\Engine\TestDomainTestCase;
 
 #[Tests(SettingsPage::class)]
 final class SettingsPageTest extends TestDomainTestCase

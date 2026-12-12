@@ -30,7 +30,7 @@ final readonly class HookAttributeValidator extends CodeValidator
 
     public function paths(): array
     {
-        return [...parent::paths(), base_path('engine-tests')];
+        return [...parent::paths(), base_path('tests/Engine')];
     }
 
     public function codeFiles(): array

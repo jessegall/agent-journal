@@ -65,7 +65,6 @@ final readonly class FilledOptionValidator extends CodeValidator
             base_path('app'),
             ...self::domainCode(),
             ...array_values(array_filter(self::pathsMatching('tests/*'), self::isOutsideFixtures(...))),
-            base_path('engine-tests'),
             ...self::domainFolders('tests'),
         ];
     }
@@ -286,7 +285,7 @@ final readonly class FilledOptionValidator extends CodeValidator
      */
     private static function isTestPath(string $path): bool
     {
-        $isTest = str_starts_with($path, 'tests/') || str_starts_with($path, 'engine-tests/') || str_contains($path, '/tests/');
+        $isTest = str_starts_with($path, 'tests/') || str_contains($path, '/tests/');
 
         return $isTest && ! str_contains($path, 'tests/Fixtures/');
     }

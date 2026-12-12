@@ -303,7 +303,7 @@ final readonly class MoveClassesStep implements RefactorStep
 
         if ($namespace !== null && $namespace->name?->toString() !== $newNamespace) {
             $this->importOldNeighbours($file, $namespace->name?->toString() ?? '', $old);
-            self::importDocumentNeighbours($tree, $file, $namespace->name?->toString() ?? '', $old);
+            $this->importDocumentNeighbours($tree, $file, $namespace->name?->toString() ?? '', $old);
             $namespace->name = new Name($newNamespace);
         }
 
@@ -311,15 +311,15 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Imports each class of the old namespace the moved file names without a namespace, as it no longer sits beside
-     * them.
+     * Imports each class that stays in the old namespace and that the moved file names without a namespace, as it no
+     * longer sits beside them.
      */
     private function importOldNeighbours(TreeFile $file, string $oldNamespace, string $moved): void
     {
         foreach ($file->nodesOf(Name::class) as $name) {
             $resolved = CodebaseTree::resolvedNameOf($name);
             $isNeighbour = ! $name->isQualified() && ! $name->isFullyQualified() && ! $name->isSpecialClassName()
-                && ClassNameText::namespaceOf($resolved) === $oldNamespace && $resolved !== $moved;
+                && ClassNameText::namespaceOf($resolved) === $oldNamespace && $this->staysBehind($resolved, $moved);
 
             if ($isNeighbour && ! $name->getAttribute('parent') instanceof UseItem) {
                 $file->import($resolved);
@@ -328,11 +328,11 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Imports each class of the old namespace the moved file names only in a doc comment, such as a type in @extends or
+     * Imports each class that stays in the old namespace and that the moved file names only in a doc comment, such as a type in @extends or
      *
      * @return, as it no longer sits beside them.
      */
-    private static function importDocumentNeighbours(CodebaseTree $tree, TreeFile $file, string $oldNamespace, string $moved): void
+    private function importDocumentNeighbours(CodebaseTree $tree, TreeFile $file, string $oldNamespace, string $moved): void
     {
         $words = [];
 
@@ -348,10 +348,19 @@ final readonly class MoveClassesStep implements RefactorStep
         foreach (array_unique($words) as $word) {
             $class = "{$oldNamespace}\\{$word}";
 
-            if ($class !== $moved && $tree->classDeclaration($class) !== null) {
+            if ($this->staysBehind($class, $moved) && $tree->classDeclaration($class) !== null) {
                 $file->import($class);
             }
         }
+    }
+
+    /**
+     * Whether the class keeps its name while the moved class leaves; a neighbour that moves too is imported by its new
+     * name already.
+     */
+    private function staysBehind(string $class, string $moved): bool
+    {
+        return $class !== $moved && ! isset($this->moves[$class]);
     }
 
     /**

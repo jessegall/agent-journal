@@ -157,6 +157,17 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                         ],
                     ),
                     new ToolFixtureCase(
+                        'two neighbours that move together still name each other without an import',
+                        new ClassMover([
+                            self::SPACE.'\Harbour\Ship' => self::SPACE.'\Sea\Ship',
+                            self::SPACE.'\Harbour\Captain' => self::SPACE.'\Sea\Captain',
+                        ], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Harbour/Ship.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Harbour/Captain.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
                         'two moved classes that take one short name are written through their namespaces, never imported twice',
                         new ClassMover([
                             self::SPACE.'\Drivers\ClaudeDriver' => self::SPACE.'\Claude\Driver',

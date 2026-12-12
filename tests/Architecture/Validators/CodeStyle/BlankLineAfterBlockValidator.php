@@ -37,7 +37,6 @@ final readonly class BlankLineAfterBlockValidator extends CodeValidator
             base_path('app'),
             ...self::domainCode(),
             ...array_values(array_filter(self::pathsMatching('tests/*'), self::isOutsideFixtures(...))),
-            base_path('engine-tests'),
             ...self::domainFolders('tests'),
         ];
     }

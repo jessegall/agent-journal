@@ -137,7 +137,7 @@ code. Read it before writing or changing a domain.
   `domain/<Name>/tests/Commands`, `tests/Pages` (asserted with Inertia's `assertInertia`) and `tests/Mcp`. A test class
   names its subject with the engine's `#[Tests(<Class>::class)]` and seeds through the engine's test helper; an
   architecture rule fails on an untested command, page or tool.
-- Everything a rebuilt domain uses is new: the engine, its own classes and the engine's test tools. The engine's own tests live in `engine-tests`, each marked `#[EngineTest(<EngineClass>::class)]`; `composer
+- Everything a rebuilt domain uses is new: the engine, its own classes and the engine's test tools. The engine's own tests live in `tests/Engine`, each marked `#[EngineTest(<EngineClass>::class)]`; `composer
   test` runs only the engine suite and the rebuilt domains' tests, and the old suites run only when named.
 
 ## Running tests

@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Setups\Commands\UpdateSetupRun\UpdateSetupRunCommand;
+use App\Engine\Setups\Data\UpdateSetupRunData;
+use App\Engine\Setups\Enums\SetupRunChange;
+use App\Engine\Setups\Enums\SetupRunStatus;
+use App\Engine\Setups\Events\SetupRunUpdated;
+use App\Engine\Setups\Models\SetupRun;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+
+#[EngineTest(UpdateSetupRunCommand::class)]
+final class UpdateSetupRunTest extends EngineTestCase
+{
+    private const string SETUP = 'welcome';
+
+    private Actor $runner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->runner = $this->actor();
+    }
+
+    public function test_the_first_step_reached_creates_the_run_in_progress(): void
+    {
+        $this->recordEvents();
+
+        $run = $this->change(SetupRunChange::Step, 2);
+
+        $this->assertSame(SetupRunStatus::InProgress, $run->status);
+        $this->assertSame(2, $run->stage);
+        $this->assertRaised(SetupRunUpdated::class, fn (SetupRunUpdated $updated): bool => $updated->setupRunId === $run->id);
+    }
+
+    public function test_a_step_reached_after_a_skip_takes_the_run_up_again(): void
+    {
+        $this->change(SetupRunChange::Step, 1);
+        $this->change(SetupRunChange::Skip, 1);
+
+        $run = $this->change(SetupRunChange::Step, 3);
+
+        $this->assertSame(SetupRunStatus::InProgress, $run->status);
+        $this->assertSame(3, $run->stage);
+    }
+
+    public function test_a_completed_run_stays_completed_when_a_step_is_opened_again(): void
+    {
+        $this->change(SetupRunChange::Step, 4);
+        $this->change(SetupRunChange::Complete, 1);
+
+        $run = $this->change(SetupRunChange::Step, 2);
+
+        $this->assertSame(SetupRunStatus::Completed, $run->status);
+        $this->assertTrue($run->lastCompletedAt()->isDefined());
+    }
+
+    public function test_a_restart_begins_at_the_first_stage_and_keeps_when_it_was_last_completed(): void
+    {
+        $this->change(SetupRunChange::Step, 4);
+        $this->change(SetupRunChange::Complete, 1);
+
+        $run = $this->change(SetupRunChange::Restart, 1);
+
+        $this->assertSame(SetupRunStatus::Restarted, $run->status);
+        $this->assertSame(1, $run->stage);
+        $this->assertTrue($run->lastCompletedAt()->isDefined());
+    }
+
+    /**
+     * Sends the change for the actor running the setup and reads the run back.
+     */
+    private function change(SetupRunChange $change, int $stage): SetupRun
+    {
+        $data = new UpdateSetupRunData($change, $stage);
+        $run = $this->dispatch(new UpdateSetupRunCommand(self::SETUP, $data));
+
+        return SetupRun::query()->findOrFail($run->id);
+    }
+}

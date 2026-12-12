@@ -37,7 +37,6 @@ final readonly class RenameMembersStep implements RefactorStep
         'app',
         'domain',
         'tests',
-        'engine-tests',
         'routes',
         'bootstrap',
         'config',

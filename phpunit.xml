@@ -12,7 +12,7 @@
     <testsuites>
         <!-- The engine's own machinery tests: what composer test runs, with the rebuilt domains. -->
         <testsuite name="Engine">
-            <directory>engine-tests</directory>
+            <directory>tests/Engine</directory>
         </testsuite>
         <!-- The domains rebuilt on the engine: their commands, pages and MCP tools. -->
         <testsuite name="Domains">

@@ -95,7 +95,6 @@
             "Domain\\Core\\Actors\\Tests\\": "domain/Core/Actors/tests/",
             "Domain\\Core\\Agents\\Tests\\": "domain/Core/Agents/tests/",
             "Domain\\Core\\Inboxes\\Tests\\": "domain/Core/Inboxes/tests/",
-            "EngineTests\\": "engine-tests/",
             "Tests\\Fixtures\\Modules\\DispatchFixture\\": "tests/Fixtures/Modules/DispatchFixture/src/",
             "Tests\\Fixtures\\Modules\\NumberAllocation\\": "tests/Fixtures/Modules/NumberAllocation/src/",
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",
@@ -129,7 +128,7 @@
         ],
         "lint": [
             "@php tools/refactor relation-api --apply",
-            "@php tools/refactor typed-constants --in=app,domain,tests,engine-tests,tools --apply",
+            "@php tools/refactor typed-constants --in=app,domain,tests,tools --apply",
             "@php tools/refactor ternary-returns --in=app,domain,tools --apply",
             "@php tools/refactor attribute-order --in=app,domain --apply",
             "@php tools/refactor standalone-attributes --in=app,domain --apply",
@@ -137,14 +136,14 @@
             "@php tools/refactor model-sections --in=app,domain --apply",
             "@php tools/refactor multiline-spacing --in=app,domain --apply",
             "@php tools/refactor handler-steps --in=app,domain --apply",
-            "@php tools/refactor blank-line-after-block --in=app,domain,tests,engine-tests --apply",
+            "@php tools/refactor blank-line-after-block --in=app,domain,tests --apply",
             "pint --parallel",
             "@php tools/refactor guideline-code --apply"
         ],
         "lint:check": [
             "@php tools/refactor relation-api --check",
             "pint --parallel --test",
-            "@php tools/refactor typed-constants --in=app,domain,tests,engine-tests,tools --check",
+            "@php tools/refactor typed-constants --in=app,domain,tests,tools --check",
             "@php tools/refactor ternary-returns --in=app,domain,tools --check",
             "@php tools/refactor attribute-order --in=app,domain --check",
             "@php tools/refactor standalone-attributes --in=app,domain --check",
@@ -152,7 +151,7 @@
             "@php tools/refactor model-sections --in=app,domain --check",
             "@php tools/refactor multiline-spacing --in=app,domain --check",
             "@php tools/refactor handler-steps --in=app,domain --check",
-            "@php tools/refactor blank-line-after-block --in=app,domain,tests,engine-tests --check",
+            "@php tools/refactor blank-line-after-block --in=app,domain,tests --check",
             "@php tools/refactor guideline-code --check"
         ],
         "ci:check": [

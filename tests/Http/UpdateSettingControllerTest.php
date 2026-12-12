@@ -7,7 +7,7 @@ namespace Tests\Http;
 use App\Engine\Settings\Settings;
 use App\Engine\Testing\Attributes\Tests;
 use App\Http\Controllers\Settings\UpdateSettingController;
-use EngineTests\TestDomainTestCase;
+use Tests\Engine\TestDomainTestCase;
 
 #[Tests(UpdateSettingController::class)]
 final class UpdateSettingControllerTest extends TestDomainTestCase

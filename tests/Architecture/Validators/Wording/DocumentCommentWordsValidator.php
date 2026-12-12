@@ -25,7 +25,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     private const array JUDGED_FOLDERS = [
         'app/',
         'domain/',
-        'engine-tests/',
+        'tests/Engine/',
         'tests/Fixtures/DocCommentWords/',
     ];
 

@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\Tests;
 use App\Http\Responses\NotFoundResponder;
 use App\Models\User;
-use EngineTests\Fixtures\Box;
-use EngineTests\TestDomainTestCase;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
+use Tests\Engine\Fixtures\Box;
+use Tests\Engine\TestDomainTestCase;
 
 #[Tests(NotFoundResponder::class)]
 final class NotFoundResponderTest extends TestDomainTestCase

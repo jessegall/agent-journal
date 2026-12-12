@@ -25,7 +25,6 @@ final class ProjectNameReader
         'domain',
         'resources/js',
         'tests',
-        'engine-tests',
         'tools',
         'scripts',
         '.docker',

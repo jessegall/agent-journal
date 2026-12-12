@@ -32,7 +32,7 @@ final readonly class DriverKeyValidator extends CodeValidator
 
     public function paths(): array
     {
-        return [...parent::paths(), base_path('tests'), base_path('engine-tests'), ...self::domainFolders('tests')];
+        return [...parent::paths(), base_path('tests'), ...self::domainFolders('tests')];
     }
 
     public function codeFiles(): array

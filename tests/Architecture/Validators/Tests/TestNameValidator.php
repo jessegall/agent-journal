@@ -55,7 +55,7 @@ final readonly class TestNameValidator extends CodeValidator
      */
     public function paths(): array
     {
-        return [base_path('tests'), base_path('domain'), base_path('engine-tests')];
+        return [base_path('tests'), base_path('domain')];
     }
 
     /**
@@ -313,7 +313,7 @@ final readonly class TestNameValidator extends CodeValidator
             {
                 $coreFolders = DomainFileReader::foldersMatching(base_path('tests/*'));
                 $domainFolders = DomainFileReader::foldersMatching(base_path('domain/*/tests/*'));
-                $folders = [...$coreFolders, ...$domainFolders, base_path('engine-tests')];
+                $folders = [...$coreFolders, ...$domainFolders];
 
                 return array_values(array_filter($folders, self::holdsTests(...)));
             }

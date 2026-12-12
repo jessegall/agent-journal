@@ -36,7 +36,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
         'app/Drivers/',
         'app/Casts/',
         'app/Models/',
-        'engine-tests/',
+        'tests/Engine/',
     ];
 
     // ----------[ Rule ]----------

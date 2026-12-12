@@ -36,7 +36,6 @@ final class CodebaseTree
         'app',
         'domain',
         'tests',
-        'engine-tests',
         'database',
         'routes',
         'config',

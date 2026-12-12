@@ -180,7 +180,7 @@ final class RelationApi extends CodeGenerator
      */
     private function isFixture(TreeFile $file): bool
     {
-        return str_contains($file->path, '/engine-tests/Fixtures/');
+        return str_contains($file->path, '/tests/Engine/Fixtures/');
     }
 
     // ----------[ Tests ]----------

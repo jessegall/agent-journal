@@ -30,7 +30,7 @@ final readonly class ImportAliasValidator extends CodeValidator
 
     public function paths(): array
     {
-        return [...parent::paths(), base_path('tests'), base_path('engine-tests'), base_path('tools'), ...self::domainFolders('tests')];
+        return [...parent::paths(), base_path('tests'), base_path('tools'), ...self::domainFolders('tests')];
     }
 
     public function codeFiles(): array
