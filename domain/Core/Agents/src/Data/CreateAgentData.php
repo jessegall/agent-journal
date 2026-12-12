@@ -15,12 +15,12 @@ final class CreateAgentData extends Data
 {
     public function __construct(
         #[Max(120)]
-        public readonly string|Optional $name = new Optional(),
+        public readonly string|Optional $name,
         #[Max(64)]
-        public readonly string $driver = 'claude.stream-json',
+        public readonly string $driver,
         #[Max(64)]
-        public readonly string $model = 'haiku',
+        public readonly string $model,
         #[Max(16)]
-        public readonly string|Optional $effort = new Optional(),
+        public readonly string $effort,
     ) {}
 }

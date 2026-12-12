@@ -13,6 +13,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use PhpOption\None;
+use Spatie\LaravelData\Optional;
 
 #[Tests(CreateAgentCommand::class)]
 final class CreateAgentTest extends EngineTestCase
@@ -23,8 +24,8 @@ final class CreateAgentTest extends EngineTestCase
         $first = $this->participant();
         $second = $this->participant();
 
-        $one = $this->dispatch(new CreateAgentCommand($first->getKey(), $this->accountId(), new CreateAgentData('  Ada '), None::create()));
-        $two = $this->dispatch(new CreateAgentCommand($second->getKey(), $this->accountId(), new CreateAgentData('Ada'), None::create()));
+        $one = $this->dispatch(new CreateAgentCommand($first->getKey(), $this->accountId(), new CreateAgentData('  Ada ', driver: 'claude.stream-json', model: 'haiku', effort: 'low'), None::create()));
+        $two = $this->dispatch(new CreateAgentCommand($second->getKey(), $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'), None::create()));
 
         $this->assertSame(['Ada', $first->getKey()], [$one->name, $one->actorId]);
         $this->assertSame($one->number + 1, $two->number);
@@ -36,7 +37,7 @@ final class CreateAgentTest extends EngineTestCase
     {
         $participant = $this->participant();
 
-        $agent = $this->dispatch(new CreateAgentCommand($participant->getKey(), $this->accountId(), new CreateAgentData(), None::create()));
+        $agent = $this->dispatch(new CreateAgentCommand($participant->getKey(), $this->accountId(), new CreateAgentData(name: new Optional(), driver: 'claude.stream-json', model: 'haiku', effort: 'low'), None::create()));
 
         $number = (string) $agent->number;
         $this->assertStringEndsWith($number, $agent->name);
@@ -46,7 +47,7 @@ final class CreateAgentTest extends EngineTestCase
     public function test_an_actor_is_one_agent_at_most(): void
     {
         $participant = $this->participant();
-        $command = new CreateAgentCommand($participant->getKey(), $this->accountId(), new CreateAgentData('Ada'), None::create());
+        $command = new CreateAgentCommand($participant->getKey(), $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'), None::create());
         $this->dispatch($command);
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
@@ -56,7 +57,7 @@ final class CreateAgentTest extends EngineTestCase
     public function test_a_blank_name_is_refused(): void
     {
         $this->recordEvents();
-        $command = new CreateAgentCommand($this->participant()->getKey(), $this->accountId(), new CreateAgentData('   '), None::create());
+        $command = new CreateAgentCommand($this->participant()->getKey(), $this->accountId(), new CreateAgentData('   ', driver: 'claude.stream-json', model: 'haiku', effort: 'low'), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
         $this->assertDatabaseCount('agents', 0);

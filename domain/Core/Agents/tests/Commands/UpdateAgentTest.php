@@ -64,6 +64,6 @@ final class UpdateAgentTest extends EngineTestCase
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
-        return $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada'));
+        return $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
     }
 }

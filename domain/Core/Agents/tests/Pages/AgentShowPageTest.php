@@ -21,7 +21,7 @@ final class AgentShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
-        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada'));
+        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('agents/Index')

@@ -37,6 +37,11 @@ final class CreateTerminalSessionRequest extends TerminalRequest
                 'string',
                 'max:64',
             ],
+            'effort' => [
+                'required',
+                'string',
+                'max:16',
+            ],
             'token_digest' => [
                 'required',
                 'regex:/^[0-9a-f]{64}$/',
@@ -61,13 +66,17 @@ final class CreateTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The new agent's name, driver and model.
+     * The new agent's name, driver, model and effort.
      */
     public function agent(): CreateAgentData
     {
         $driver = $this->string('command')->append('.terminal')->toString();
 
-        return new CreateAgentData($this->string('name')->toString(), $driver, $this->string('model')->toString());
+        $name = $this->string('name')->toString();
+        $model = $this->string('model')->toString();
+        $effort = $this->string('effort')->toString();
+
+        return new CreateAgentData($name, $driver, $model, $effort);
     }
 
     /**

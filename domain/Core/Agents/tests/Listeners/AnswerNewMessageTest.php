@@ -21,12 +21,12 @@ final class AnswerNewMessageTest extends EngineTestCase
 {
     public function test_an_agent_in_the_inbox_answers_a_message(): void
     {
-        $recording = base_path('tests/Recordings/Drivers/claude-stream-json.jsonl');
+        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user, $agentActor]);
 
@@ -44,12 +44,12 @@ final class AnswerNewMessageTest extends EngineTestCase
 
     public function test_an_agent_answering_a_reply_gets_the_answered_message_as_a_quote(): void
     {
-        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-reply.jsonl');
+        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-reply.jsonl');
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada'));
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
         $inboxes = $this->domain(InboxesStore::class);
         $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user]);
         $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));

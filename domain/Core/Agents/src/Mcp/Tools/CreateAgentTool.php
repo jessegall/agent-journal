@@ -28,6 +28,9 @@ final class CreateAgentTool extends CommandTool
             'actor' => $schema->string()->description('The id of the actor that becomes the agent.')->required(),
             'name' => $schema->string()->description('The agent\'s name.')->required(),
             'account' => $schema->string()->description('The id of the account the agent runs on.')->required(),
+            'driver' => $schema->string()->description('The driver the agent runs on, such as claude.stream-json.')->required(),
+            'model' => $schema->string()->description('The model the agent runs, such as sonnet.')->required(),
+            'effort' => $schema->string()->description('The effort the agent runs at, such as medium.')->required(),
         ];
     }
 
@@ -36,7 +39,12 @@ final class CreateAgentTool extends CommandTool
      */
     protected function commandFor(Request $request, Actor $actor): Command
     {
-        $data = CreateAgentData::validateAndCreate(['name' => $request->string('name')->toString()]);
+        $data = CreateAgentData::validateAndCreate([
+            'name' => $request->string('name')->toString(),
+            'driver' => $request->string('driver')->toString(),
+            'model' => $request->string('model')->toString(),
+            'effort' => $request->string('effort')->toString(),
+        ]);
 
         $participantId = $request->string('actor')->toString();
 

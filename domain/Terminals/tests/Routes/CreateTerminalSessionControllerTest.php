@@ -45,7 +45,7 @@ final class CreateTerminalSessionControllerTest extends EngineTestCase
     {
         $this->linkedFolderKey($this->actor());
         $this->withExceptionHandling();
-        $chat = ['command' => 'claude', 'name' => 'Ada', 'model' => 'opus', 'token_digest' => str_repeat('a', 64)];
+        $chat = ['command' => 'claude', 'name' => 'Ada', 'model' => 'opus', 'effort' => 'high', 'token_digest' => str_repeat('a', 64)];
 
         $this->withToken(str_repeat('0', 64))->postJson('/terminal/sessions', $chat)->assertUnauthorized();
 

@@ -21,7 +21,7 @@ final class ActorNameReaderTest extends EngineTestCase
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
         $participant = $actors->findOrFail($actors->create()->id);
-        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Grace'));
+        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Grace', driver: 'claude.stream-json', model: 'haiku', effort: 'low'));
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
 

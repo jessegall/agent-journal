@@ -17,7 +17,7 @@ final class CreateAgentToolTest extends EngineTestCase
     {
         $participant = $this->domain(ActorsStore::class)->create();
 
-        JournalServer::tool(CreateAgentTool::class, ['actor' => $participant->id, 'name' => 'Ada', 'account' => $this->accountId()])->assertHasNoErrors();
+        JournalServer::tool(CreateAgentTool::class, ['actor' => $participant->id, 'name' => 'Ada', 'account' => $this->accountId(), 'driver' => 'claude.stream-json', 'model' => 'haiku', 'effort' => 'low'])->assertHasNoErrors();
 
         $this->assertDatabaseHas('agents', ['actor_id' => $participant->id, 'name' => 'Ada']);
     }
