@@ -1,7 +1,8 @@
 import type { CompletionContext, CompletionResult } from "@codemirror/autocomplete";
 import type { Diagnostic } from "@codemirror/lint";
-import { StreamLanguage, type StreamParser } from "@codemirror/language";
+import { HighlightStyle, StreamLanguage, type StreamParser } from "@codemirror/language";
 import type { Text } from "@codemirror/state";
+import { tags } from "@lezer/highlight";
 
 /**
  * The editor's view of the script language, built from what the journal says it is: its keyword tokens, its objects
@@ -48,6 +49,18 @@ function enclosingTrigger(source: string): RegExpMatchArray | undefined {
 
     return handler;
 }
+
+/**
+ * The colours of a script, from the theme's own tones, so they read well in the light and the dark theme.
+ */
+export const scriptColors = HighlightStyle.define([
+    { tag: tags.keyword, color: "var(--tone-work)", fontWeight: "600" },
+    { tag: tags.string, color: "var(--tone-good)" },
+    { tag: [tags.number, tags.atom], color: "var(--tone-warn)" },
+    { tag: tags.propertyName, color: "var(--tone-commit)" },
+    { tag: tags.operator, color: "var(--text-2)" },
+    { tag: tags.comment, color: "var(--text-4)", fontStyle: "italic" },
+]);
 
 /**
  * Highlights the keywords, object members, strings and comments of a script.

@@ -7,6 +7,7 @@ import { router } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
+import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Button from "@components/button/Button.vue";
@@ -15,7 +16,7 @@ import Tabs from "@components/tabs/Tabs.vue";
 import { update } from "@generated/routes/scripts";
 import { store as storeRevision } from "@generated/routes/scripts/revisions";
 import type { ScriptShowPage } from "@generated/types/scripts";
-import { scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
+import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
 import ScriptCompilationPanel from "./ScriptCompilationPanel.vue";
 
 const props =
@@ -100,6 +101,7 @@ onMounted(() => {
         extensions: [
             basicSetup,
             scriptHighlighting(vocabulary),
+            syntaxHighlighting(scriptColors),
             autocompletion({ override: [scriptCompletion(vocabulary)] }),
             keymap.of([{ key: "Mod-s", run: save }]),
             EditorView.updateListener.of((change) => {
