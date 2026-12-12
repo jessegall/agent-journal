@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkCreated;
@@ -45,6 +46,8 @@ use Spatie\LaravelData\Optional;
 #[Table('project_links')]
 final class ProjectLink extends ChildModel
 {
+    use HoldsOneTimeCode;
+
     private const int CODE_MINUTES = 10;
 
     /**
@@ -130,20 +133,6 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * The code the link waits on; none once it is linked or its code ran out.
-     *
-     * @return Option<string>
-     */
-    public function oneTimeCode(): Option
-    {
-        if (! $this->isWaitingOnCode()) {
-            return None::create();
-        }
-
-        return Some::create($this->codeValue());
-    }
-
-    /**
      * The key a linked folder keeps to reach the journal with; none while the link waits.
      *
      * @return Option<string>
@@ -200,40 +189,10 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * The SHA-256 digest a code is kept as.
-     */
-    public static function digestOf(string $code): string
-    {
-        return hash('sha256', $code);
-    }
-
-    /**
-     * The code of the link: made from its id and its time with the application key, so it is never stored.
-     */
-    private function codeValue(): string
-    {
-        $source = "{$this->id}|{$this->code_expires_at->getTimestamp()}";
-
-        return hash_hmac('sha256', $source, (string) config('app.key'));
-    }
-
-    /**
      * Whether the link still waits for its script and its code has not run out.
      */
-    private function isWaitingOnCode(): bool
+    protected function isWaitingOnCode(): bool
     {
         return $this->status === ProjectLinkStatus::Waiting && $this->code_expires_at->isFuture();
-    }
-
-    /**
-     * Whether the kept digest is the digest of the code.
-     */
-    private function hasDigestOf(string $code): bool
-    {
-        foreach ($this->code_digest as $digest) {
-            return hash_equals($digest, self::digestOf($code));
-        }
-
-        return false;
     }
 }

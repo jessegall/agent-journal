@@ -63,16 +63,13 @@ final readonly class InboxFormFactory
      */
     public static function deleteForm(InboxResource $inbox): CreationFormData
     {
-        $after = route('inboxes.index', absolute: false);
-        $notice = $inbox->deletedNotice();
-
         return CreationFormData::deleteThrough(
             'inboxes.delete',
             $inbox->label,
             DeleteInboxCommand::class,
             $inbox->id,
-            $after,
-            $notice,
+            'inboxes.index',
+            $inbox->deletedNotice(),
         );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Data;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Enums\Icon;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,4 +21,12 @@ final class SetupOptionData extends Data
         public readonly string $title,
         public readonly string $line,
     ) {}
+
+    /**
+     * The card that chooses an account provider, under its name.
+     */
+    public static function ofProvider(AccountProvider $provider, Icon $icon, string $line): self
+    {
+        return new self($provider->key(), $icon, $provider->label(), $line);
+    }
 }

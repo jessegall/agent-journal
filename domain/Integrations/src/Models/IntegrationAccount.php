@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
+use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
@@ -71,6 +72,7 @@ use PhpOption\Some;
 #[Table('integration_accounts')]
 final class IntegrationAccount extends RootModel implements ListedRecord, ReadableRecord
 {
+    use HoldsOneTimeCode;
     use IntegrationAccountRelationApi;
     use MatchesWords;
 
@@ -167,20 +169,6 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
     public function secretReference(): string
     {
         return $this->secret_ref->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
-    }
-
-    /**
-     * The one-time code while the account waits for it; none once it was spent or ran out.
-     *
-     * @return Option<string>
-     */
-    public function oneTimeCode(): Option
-    {
-        if (! $this->isWaitingOnCode()) {
-            return None::create();
-        }
-
-        return Some::create($this->codeValue());
     }
 
     /**
@@ -286,42 +274,11 @@ final class IntegrationAccount extends RootModel implements ListedRecord, Readab
     }
 
     /**
-     * The SHA-256 digest a code is kept as.
-     */
-    public static function digestOf(string $code): string
-    {
-        return hash('sha256', $code);
-    }
-
-    /**
-     * The code that connects the account: made from its id and its time with the application key, so it is never
-     * stored and the digest is all that is kept to check it by.
-     */
-    private function codeValue(): string
-    {
-        $source = "{$this->id}|{$this->code_expires_at->getTimestamp()}";
-
-        return hash_hmac('sha256', $source, (string) config('app.key'));
-    }
-
-    /**
      * Whether the account still waits for its token and its code has not run out.
      */
-    private function isWaitingOnCode(): bool
+    protected function isWaitingOnCode(): bool
     {
         return $this->status === IntegrationAccountStatus::Waiting && $this->code_expires_at->isFuture();
-    }
-
-    /**
-     * Whether the kept digest is the digest of the code.
-     */
-    private function hasDigestOf(string $code): bool
-    {
-        foreach ($this->code_digest as $digest) {
-            return hash_equals($digest, self::digestOf($code));
-        }
-
-        return false;
     }
 
     /**

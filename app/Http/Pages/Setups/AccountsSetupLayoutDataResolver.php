@@ -8,6 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 
 /**
@@ -23,6 +24,10 @@ final readonly class AccountsSetupLayoutDataResolver implements PageResolver
 
     private const string PRIMARY_LABEL = 'Connect';
 
+    private const string CLAUDE_LINE = 'With a setup token from claude setup-token.';
+
+    private const string CODEX_LINE = 'With an OpenAI API key.';
+
     /**
      * A form step with a card for Claude and one for Codex.
      */
@@ -33,18 +38,8 @@ final readonly class AccountsSetupLayoutDataResolver implements PageResolver
             'line' => self::LINE,
             'primary' => ['label' => self::PRIMARY_LABEL],
             'options' => [
-                [
-                    'choice' => ClaudeAccountProvider::KEY,
-                    'icon' => Icon::Model,
-                    'title' => 'Claude',
-                    'line' => 'With a setup token from claude setup-token.',
-                ],
-                [
-                    'choice' => CodexAccountProvider::KEY,
-                    'icon' => Icon::Terminal,
-                    'title' => 'Codex',
-                    'line' => 'With an OpenAI API key.',
-                ],
+                SetupOptionData::ofProvider(new ClaudeAccountProvider(), Icon::Model, self::CLAUDE_LINE),
+                SetupOptionData::ofProvider(new CodexAccountProvider(), Icon::Terminal, self::CODEX_LINE),
             ],
             'isCentred' => false,
             'isWide' => false,

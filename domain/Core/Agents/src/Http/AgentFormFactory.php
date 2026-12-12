@@ -43,16 +43,13 @@ final readonly class AgentFormFactory
      */
     public static function delete(AgentResource $agent): CreationFormData
     {
-        $after = route('agents.index', absolute: false);
-        $notice = $agent->deletedNotice();
-
         return CreationFormData::deleteThrough(
             'agents.delete',
             $agent->name,
             DeleteAgentCommand::class,
             $agent->id,
-            $after,
-            $notice,
+            'agents.index',
+            $agent->deletedNotice(),
         );
     }
 }

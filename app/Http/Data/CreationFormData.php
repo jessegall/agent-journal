@@ -103,7 +103,7 @@ final class CreationFormData extends Data
     }
 
     /**
-     * A dialog that deletes a record through the reader action of the command, then goes to the address with the notice.
+     * A dialog that deletes a record through the reader action of the command, then goes to the route's page with the notice.
      *
      * @param  class-string<Command>  $command
      * @return self
@@ -113,9 +113,10 @@ final class CreationFormData extends Data
         string $name,
         string $command,
         string $recordId,
-        string $after,
+        string $afterRoute,
         string $notice,
     ): self {
+        $after = route($afterRoute, absolute: false);
         $values = [
             'after' => $after,
             'notice' => $notice,
