@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @see Http/Controllers/Settings/UpdateSettingController.php:39
@@ -50,5 +50,27 @@ UpdateSettingController.post = (args: { setting: string | number } | [setting: s
     url: UpdateSettingController.url(args, options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
+* @see Http/Controllers/Settings/UpdateSettingController.php:39
+* @route '/settings/{setting}'
+*/
+const UpdateSettingControllerForm = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: UpdateSettingController.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
+* @see Http/Controllers/Settings/UpdateSettingController.php:39
+* @route '/settings/{setting}'
+*/
+UpdateSettingControllerForm.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: UpdateSettingController.url(args, options),
+    method: 'post',
+})
+
+UpdateSettingController.form = UpdateSettingControllerForm
 
 export default UpdateSettingController

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\EnableTwoStepController::__invoke
 * @see Http/Controllers/Setup/EnableTwoStepController.php:24
@@ -32,5 +32,27 @@ EnableTwoStepController.post = (options?: RouteQueryOptions): RouteDefinition<'p
     url: EnableTwoStepController.url(options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Setup\EnableTwoStepController::__invoke
+* @see Http/Controllers/Setup/EnableTwoStepController.php:24
+* @route '/setup/security'
+*/
+const EnableTwoStepControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: EnableTwoStepController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setup\EnableTwoStepController::__invoke
+* @see Http/Controllers/Setup/EnableTwoStepController.php:24
+* @route '/setup/security'
+*/
+EnableTwoStepControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: EnableTwoStepController.url(options),
+    method: 'post',
+})
+
+EnableTwoStepController.form = EnableTwoStepControllerForm
 
 export default EnableTwoStepController

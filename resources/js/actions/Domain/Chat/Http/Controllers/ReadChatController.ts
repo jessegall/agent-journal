@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
 * @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
@@ -50,5 +50,27 @@ ReadChatController.post = (args: { inbox: string | number } | [inbox: string | n
     url: ReadChatController.url(args, options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @route '/chats/{inbox}/read'
+*/
+const ReadChatControllerForm = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: ReadChatController.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReadChatController.php:28
+* @route '/chats/{inbox}/read'
+*/
+ReadChatControllerForm.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: ReadChatController.url(args, options),
+    method: 'post',
+})
+
+ReadChatController.form = ReadChatControllerForm
 
 export default ReadChatController

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useFollowBottom } from "@shared/useFollowBottom";
 import ChatAgentBar from "../../components/display/ChatAgentBar.vue";
 import ChatComposer from "../../components/form/ChatComposer.vue";
 import ChatActivityList from "../../components/list/ChatActivityList.vue";
@@ -161,6 +162,8 @@ function markRead(): void {
 }
 
 const conversation = useTemplateRef<HTMLElement>("conversation");
+// New messages keep the conversation at its end, unless the reader scrolled up to read back.
+useFollowBottom(conversation, () => props.entries.length);
 
 // Opening a chat lands at once on the first message not read yet, or at the end when every message is read.
 async function openAtFirstUnread(): Promise<void> {

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\ConfirmTwoStepController::__invoke
 * @see Http/Controllers/Setup/ConfirmTwoStepController.php:30
@@ -32,5 +32,27 @@ ConfirmTwoStepController.post = (options?: RouteQueryOptions): RouteDefinition<'
     url: ConfirmTwoStepController.url(options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\Setup\ConfirmTwoStepController::__invoke
+* @see Http/Controllers/Setup/ConfirmTwoStepController.php:30
+* @route '/setup/scan'
+*/
+const ConfirmTwoStepControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: ConfirmTwoStepController.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setup\ConfirmTwoStepController::__invoke
+* @see Http/Controllers/Setup/ConfirmTwoStepController.php:30
+* @route '/setup/scan'
+*/
+ConfirmTwoStepControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: ConfirmTwoStepController.url(options),
+    method: 'post',
+})
+
+ConfirmTwoStepController.form = ConfirmTwoStepControllerForm
 
 export default ConfirmTwoStepController

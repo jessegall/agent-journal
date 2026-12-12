@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import code414516 from './code'
 /**
 * @see \App\Http\Controllers\SignIn\SignInController::__invoke
@@ -33,6 +33,28 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
+
+/**
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:28
+* @route '/login'
+*/
+const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\SignIn\SignInController::__invoke
+* @see Http/Controllers/SignIn/SignInController.php:28
+* @route '/login'
+*/
+storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+})
+
+store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -81,6 +103,43 @@ code.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
+* @route '/login/code'
+*/
+const codeForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: code.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/login/code'
+*/
+codeForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: code.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/login/code'
+*/
+codeForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: code.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+code.form = codeForm
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
 * @route '/login/backup-code'
 */
 export const backupCode = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -121,6 +180,43 @@ backupCode.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: backupCode.url(options),
     method: 'head',
 })
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/login/backup-code'
+*/
+const backupCodeForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: backupCode.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/login/backup-code'
+*/
+backupCodeForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: backupCode.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/login/backup-code'
+*/
+backupCodeForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: backupCode.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+backupCode.form = backupCodeForm
 
 const login = {
     code: Object.assign(code, code414516),

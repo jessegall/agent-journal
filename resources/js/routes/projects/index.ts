@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @see Http/Controllers/RenderPageController.php:24
@@ -42,6 +42,43 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
 })
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/projects'
+*/
+const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/projects'
+*/
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/projects'
+*/
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -106,6 +143,43 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 })
 
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/projects/{project}'
+*/
+const showForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/projects/{project}'
+*/
+showForm.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @see Http/Controllers/RenderPageController.php:24
+* @route '/projects/{project}'
+*/
+showForm.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+show.form = showForm
+
+/**
 * @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
 * @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
 * @route '/projects'
@@ -138,6 +212,28 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @route '/projects'
+*/
+const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\CreateProjectController::__invoke
+* @see domain/Projects/src/Http/Controllers/CreateProjectController.php:36
+* @route '/projects'
+*/
+storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+})
+
+store.form = storeForm
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
@@ -190,6 +286,28 @@ link.post = (args: { project: string | number } | [project: string | number ] | 
     url: link.url(args, options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
+* @route '/projects/{project}/link'
+*/
+const linkForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: link.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
+* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
+* @route '/projects/{project}/link'
+*/
+linkForm.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: link.url(args, options),
+    method: 'post',
+})
+
+link.form = linkForm
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
@@ -254,6 +372,43 @@ linkScript.head = (args: { code: string | number } | [code: string | number ] | 
 })
 
 /**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
+* @route '/projects/link/{code}.sh'
+*/
+const linkScriptForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: linkScript.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
+* @route '/projects/link/{code}.sh'
+*/
+linkScriptForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: linkScript.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
+* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
+* @route '/projects/link/{code}.sh'
+*/
+linkScriptForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: linkScript.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+linkScript.form = linkScriptForm
+
+/**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
 * @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
 * @route '/projects/link'
@@ -286,6 +441,28 @@ linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: linkFolder.url(options),
     method: 'post',
 })
+
+/**
+* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @route '/projects/link'
+*/
+const linkFolderForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: linkFolder.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:35
+* @route '/projects/link'
+*/
+linkFolderForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: linkFolder.url(options),
+    method: 'post',
+})
+
+linkFolder.form = linkFolderForm
 
 const projects = {
     index: Object.assign(index, index),
