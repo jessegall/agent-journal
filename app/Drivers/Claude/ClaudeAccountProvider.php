@@ -34,7 +34,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     public function mark(): DriverMarkData
     {
-        return DriverMarkData::inOwnColours($this->label(), '/images/drivers/claude-code.svg');
+        return DriverMarkData::inBrandColours($this->label(), '/images/drivers/claude-code.svg');
     }
 
     public function agentDriver(): string

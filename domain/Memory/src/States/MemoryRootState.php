@@ -179,7 +179,7 @@ final class MemoryRootState extends ActorState
      */
     private function startCountAgainFor(string $actorId): iterable
     {
-        if ($this->isOwnActor($actorId)) {
+        if ($this->isActingActor($actorId)) {
             $this->toolUses = 0;
             $this->wasStopRefused = false;
         }
@@ -261,7 +261,7 @@ final class MemoryRootState extends ActorState
     /**
      * Whether the actor is the one of this state.
      */
-    private function isOwnActor(string $actorId): bool
+    private function isActingActor(string $actorId): bool
     {
         return $actorId === $this->actorId;
     }

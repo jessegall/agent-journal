@@ -101,9 +101,9 @@ final class MoveClasses extends RefactorTool implements TakesArguments
             $name = $class->namespacedName?->toString() ?? '';
 
             // A second type declared in another class's file moves with that file, not on its own.
-            $hasOwnFile = $name !== '' && $tree->classDeclaration($name) !== null;
+            $hasSeparateFile = $name !== '' && $tree->classDeclaration($name) !== null;
 
-            if (str_starts_with($name, $from) && $hasOwnFile) {
+            if (str_starts_with($name, $from) && $hasSeparateFile) {
                 $moves[$name] = $to.substr($name, strlen($from));
             }
         }

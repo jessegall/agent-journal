@@ -11,7 +11,7 @@ withDefaults(defineProps<{ mark: DriverMarkData | null; size?: 12 | 14 | 16 | 18
 </script>
 
 <template>
-    <template v-if="mark !== null && mark.hasOwnColours">
+    <template v-if="mark !== null && mark.hasBrandColours">
         <img :src="mark.markUrl" :width="size" :height="size" alt="" aria-hidden="true" class="block flex-none" />
     </template>
     <template v-else-if="mark !== null">

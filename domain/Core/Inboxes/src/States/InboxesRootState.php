@@ -108,7 +108,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
      */
     public function onMessageRead(MessageRead $event): iterable
     {
-        if ($this->isOwnRead($event)) {
+        if ($this->isSelfRead($event)) {
             unset($this->inboxIdsByUnreadMessage[$event->messageId]);
         }
 
@@ -141,7 +141,7 @@ final class InboxesRootState extends ActorState implements ToolUseCounter
     /**
      * Whether the read was made by the actor of this state.
      */
-    private function isOwnRead(MessageRead $event): bool
+    private function isSelfRead(MessageRead $event): bool
     {
         return $event->readerId === $this->actorId;
     }

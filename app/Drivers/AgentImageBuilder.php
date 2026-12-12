@@ -42,11 +42,11 @@ final readonly class AgentImageBuilder
         $base = __DIR__.'/resources';
         $own = __DIR__.'/'.ucfirst($provider).'/resources';
         $baseFiles = $this->filesIn($base);
-        $ownFiles = $this->filesIn($own);
+        $localFiles = $this->filesIn($own);
 
         $contents = [
             ...$baseFiles,
-            ...$ownFiles,
+            ...$localFiles,
         ];
 
         $contents['Dockerfile'] = $this->dockerfileFor($base, $own);

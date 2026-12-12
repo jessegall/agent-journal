@@ -562,8 +562,8 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return $seen;
         }
 
-        if ($actual instanceof StaticCall && self::isOwnClass($actual->class)) {
-            return $this->observeOwnHelper($tree, $actual);
+        if ($actual instanceof StaticCall && self::isProjectClass($actual->class)) {
+            return $this->observeLocalHelper($tree, $actual);
         }
 
         throw new UnexpectedValueException('what it asserts on is not what a rule finds on fixture files');
@@ -617,7 +617,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
      *
      * @return array{kind: string, validator: string, judge: New_|null, paths: list<string>, tool: New_|null}
      */
-    private function observeOwnHelper(CodebaseTree $tree, StaticCall $call): array
+    private function observeLocalHelper(CodebaseTree $tree, StaticCall $call): array
     {
         $name = $call->name instanceof Identifier ? $call->name->toString() : '';
         $arguments = self::flatArguments($call);
@@ -688,7 +688,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         return $call->name instanceof Identifier && $call->name->toString() === $method;
     }
 
-    private static function isOwnClass(Node $class): bool
+    private static function isProjectClass(Node $class): bool
     {
         return $class instanceof Name && in_array($class->toLowerString(), ['self', 'static'], true);
     }
@@ -908,8 +908,8 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return self::copyName($node);
         }
 
-        if ($node instanceof ClassConstFetch && self::isOwnClass($node->class)) {
-            return $this->ownConstant($node, $class, $depth);
+        if ($node instanceof ClassConstFetch && self::isProjectClass($node->class)) {
+            return $this->classConstant($node, $class, $depth);
         }
 
         if (($node instanceof MethodCall || $node instanceof StaticCall) && $this->isHelperCall($node, $class)) {
@@ -990,7 +990,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         return in_array($name->toLowerString(), ['self', 'static', 'parent'], true);
     }
 
-    private function ownConstant(ClassConstFetch $fetch, Class_ $class, int $depth): Node
+    private function classConstant(ClassConstFetch $fetch, Class_ $class, int $depth): Node
     {
         $name = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
 
@@ -1012,7 +1012,7 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
         }
 
         if ($call instanceof StaticCall) {
-            return self::isOwnClass($call->class);
+            return self::isProjectClass($call->class);
         }
 
         return $call->var instanceof Variable && $call->var->name === 'this';
@@ -1854,10 +1854,10 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
             return "{$root}/tests/Architecture";
         }
 
-        $isOwnConstant = $part instanceof ClassConstFetch && $part->class instanceof Name
+        $isClassConstant = $part instanceof ClassConstFetch && $part->class instanceof Name
             && in_array($part->class->toLowerString(), ['self', 'static'], true) && $part->name instanceof Identifier;
 
-        if ($isOwnConstant) {
+        if ($isClassConstant) {
             foreach ($test->getConstants() as $constants) {
                 foreach ($constants->consts as $constant) {
                     if ($constant->name->toString() === $part->name->toString()) {

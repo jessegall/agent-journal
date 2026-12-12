@@ -8,7 +8,7 @@ const agentMessage: ChatEntryData = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     type: "message",
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
-    author: { name: "Ada", initials: "A", mark: { label: "Claude", markUrl: "/claude.svg", hasOwnColours: true } },
+    author: { name: "Ada", initials: "A", mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true } },
     isOwn: false,
     text: "**Done**",
     html: "<p><strong>Done</strong></p>",

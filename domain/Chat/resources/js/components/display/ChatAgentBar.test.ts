@@ -16,7 +16,7 @@ const bar = {
     isWorking: true,
     agent: {
         name: "Ada",
-        mark: { label: "Claude", markUrl: "/claude.svg", hasOwnColours: true },
+        mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
         line: "Claude · sonnet",
         href: "/agents/a1",
         settings: [

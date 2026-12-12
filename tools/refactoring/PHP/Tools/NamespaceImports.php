@@ -64,7 +64,7 @@ final class NamespaceImports extends RefactorTool
             return;
         }
 
-        $isImported = $this->isOutsideOwnNamespace($file, $parent);
+        $isImported = $this->isOutsideFileNamespace($file, $parent);
         $imported = $this->importedNamespaceOf($parent, $prefix);
         $alias = (string) $item->alias;
         $written = $prefix === '' ? $item->name->getLast() : "{$prefix}\\{$item->name->getLast()}";
@@ -221,7 +221,7 @@ final class NamespaceImports extends RefactorTool
     /**
      * Whether the namespace lies outside the file's own, so the file imports it.
      */
-    private function isOutsideOwnNamespace(TreeFile $file, string $parent): bool
+    private function isOutsideFileNamespace(TreeFile $file, string $parent): bool
     {
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
         $isOwn = $parent === $namespace || str_starts_with($parent, "{$namespace}\\");

@@ -19,13 +19,13 @@ final class ActorTasksPageTest extends EngineTestCase
     public function test_the_page_lists_only_the_tasks_of_the_actor_its_route_names(): void
     {
         $owner = $this->actor();
-        $ownTask = $this->taskOf($owner);
+        $assignedTask = $this->taskOf($owner);
         $this->taskOf($this->actor());
 
         $this->get("/tasks/actors/{$owner->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('tasks/Index')
             ->has('results.items', 1)
-            ->where('results.items.0.key', $ownTask->id));
+            ->where('results.items.0.key', $assignedTask->id));
     }
 
     private function taskOf(Actor $actor): TaskResource

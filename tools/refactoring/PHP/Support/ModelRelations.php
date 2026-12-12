@@ -66,10 +66,10 @@ final class ModelRelations
         $statements = $method->stmts ?? [];
         $only = count($statements) === 1 ? $statements[0] : null;
         $returned = $only instanceof Return_ ? $only->expr : null;
-        $isOwnCall = $returned instanceof MethodCall && $returned->var instanceof Variable
+        $isSelfCall = $returned instanceof MethodCall && $returned->var instanceof Variable
             && $returned->var->name === 'this' && $returned->name instanceof Identifier;
 
-        if ($isOwnCall) {
+        if ($isSelfCall) {
             return $returned;
         }
 

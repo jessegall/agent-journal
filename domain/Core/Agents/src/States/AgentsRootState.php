@@ -74,9 +74,9 @@ final class AgentsRootState extends ActorState
      */
     public function onDriverRunStopRequested(DriverRunStopRequested $event): iterable
     {
-        $isOwnRun = $event->actorId === $this->actorId;
+        $isSameRun = $event->actorId === $this->actorId;
 
-        if ($isOwnRun) {
+        if ($isSameRun) {
             $this->isStopRequested = true;
         }
 

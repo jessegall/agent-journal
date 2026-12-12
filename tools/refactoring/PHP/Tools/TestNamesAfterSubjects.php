@@ -135,9 +135,9 @@ final class TestNamesAfterSubjects extends RefactorTool
             return $plain;
         }
 
-        $ownWords = substr(ClassNameText::shortName($test), 0, -strlen('Test'));
+        $distinctWords = substr(ClassNameText::shortName($test), 0, -strlen('Test'));
 
-        return "{$namespace}\\{$subject}{$ownWords}Test";
+        return "{$namespace}\\{$subject}{$distinctWords}Test";
     }
 
     // ----------[ Tests ]----------

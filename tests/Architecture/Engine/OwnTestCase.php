@@ -67,7 +67,7 @@ abstract class OwnTestCase extends Assert
      */
     public function hasTests(): bool
     {
-        return $this->ownTests() !== [];
+        return $this->selfTests() !== [];
     }
 
     /**
@@ -80,7 +80,7 @@ abstract class OwnTestCase extends Assert
     {
         $failures = [];
 
-        foreach ($this->ownTests() as $method) {
+        foreach ($this->selfTests() as $method) {
             foreach ($this->dataSetsOf($method) as $set => $arguments) {
                 $this->expectedException = null;
 
@@ -115,7 +115,7 @@ abstract class OwnTestCase extends Assert
     /**
      * @return list<ReflectionMethod>
      */
-    private function ownTests(): array
+    private function selfTests(): array
     {
         $methods = new ReflectionClass($this)->getMethods(ReflectionMethod::IS_PUBLIC);
 

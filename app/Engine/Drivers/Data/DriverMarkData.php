@@ -17,13 +17,13 @@ final class DriverMarkData extends Data
     public function __construct(
         public readonly string $label,
         public readonly string $markUrl,
-        public readonly bool $hasOwnColours,
+        public readonly bool $hasBrandColours,
     ) {}
 
     /**
      * The mark of a driver whose product mark keeps its own colours.
      */
-    public static function inOwnColours(string $label, string $markUrl): self
+    public static function inBrandColours(string $label, string $markUrl): self
     {
         return new self($label, $markUrl, true);
     }

@@ -43,13 +43,13 @@ function copyText(): void {
 }
 
 const time = computed(() => new Date(props.message.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-const OWN_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
+const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
 const OTHER_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
 
 const look = computed(() => {
     if (props.message.isOwn) {
-        return OWN_LOOK;
+        return BRAND_LOOK;
     }
 
     return props.continuesRun ? [OTHER_LOOK, RUN_LOOK] : OTHER_LOOK;

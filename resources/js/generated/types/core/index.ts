@@ -168,7 +168,7 @@ export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
 readonly label: string,
 readonly markUrl: string,
-readonly hasOwnColours: boolean,
+readonly hasBrandColours: boolean,
 };
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
 export type DriverRunFileChangeResource = {

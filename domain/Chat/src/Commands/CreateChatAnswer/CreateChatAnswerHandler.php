@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\CreateQuestionReply;
+namespace Domain\Chat\Commands\CreateChatAnswer;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
@@ -16,20 +16,19 @@ use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Generator;
 use PhpOption\None;
-use Domain\Chat\Commands\CreateQuestionReply\CreateQuestionReplyCommand;
 
 /**
  * Answers the question and writes the answer in the chat, in one transaction.
  */
-#[Handles(CreateQuestionReplyCommand::class)]
-final readonly class CreateQuestionReplyHandler extends CommandHandler
+#[Handles(CreateChatAnswerCommand::class)]
+final readonly class CreateChatAnswerHandler extends CommandHandler
 {
     /**
      * Answers the question and writes the answer in the chat, and gives back the message that carries it.
      *
      * @return Generator<int, AtomicCommandBatch, MessageResource, MessageResource>
      */
-    public function handle(CreateQuestionReplyCommand $command): Generator
+    public function handle(CreateChatAnswerCommand $command): Generator
     {
         return yield $this->atomic(self::stepsOf($command));
     }
@@ -37,9 +36,9 @@ final readonly class CreateQuestionReplyHandler extends CommandHandler
     /**
      * The message that carries an answer to a question back into the chat.
      */
-    public static function replyTextOf(int $questionNumber, string $reply): string
+    public static function answerTextOf(int $questionNumber, string $answer): string
     {
-        return "Answer to question {$questionNumber}: {$reply}";
+        return "Answer to question {$questionNumber}: {$answer}";
     }
 
     /**
@@ -47,13 +46,13 @@ final readonly class CreateQuestionReplyHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateQuestionReplyCommand $command): Generator
+    private static function stepsOf(CreateChatAnswerCommand $command): Generator
     {
-        $data = new UpdateQuestionData(answer: $command->data->reply, status: QuestionStatus::Answered);
+        $data = new UpdateQuestionData(answer: $command->data->answer, status: QuestionStatus::Answered);
 
         $question = yield new UpdateQuestionCommand($command->questionId, $data);
 
-        $body = self::replyTextOf($question->number, $command->data->reply);
+        $body = self::answerTextOf($question->number, $command->data->answer);
 
         yield new CreateMessageCommand(
             $command->authenticatedActorId,

@@ -256,7 +256,7 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
         foreach ($class->getMethods() as $method) {
             foreach (self::commandNamesIn($method, $command) as $variable) {
                 $reads = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => self::isReadOf($node, $variable));
-                $passes = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => self::isOwnCallWith($node, $variable));
+                $passes = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => self::isSelfCallWith($node, $variable));
                 $uses = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $variable);
                 $handsOut = $handsOut || count($uses) > count($reads) + count($passes);
 
@@ -334,7 +334,7 @@ final readonly class UnusedCommandPropertyValidator extends ArchitectureValidato
     /**
      * Whether the node passes the variable to a method of the handler itself.
      */
-    private static function isOwnCallWith(Node $node, string $variable): bool
+    private static function isSelfCallWith(Node $node, string $variable): bool
     {
         $isOwnCall = ($node instanceof StaticCall && $node->class instanceof Name && in_array($node->class->toLowerString(), ['self', 'static'], true))
             || ($node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this');

@@ -43,7 +43,7 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
     /**
      * The names that stand for the class the code is written in.
      */
-    private const array OWN_CLASS_NAMES = [
+    private const array PROJECT_CLASS_NAMES = [
         'self',
         'static',
     ];
@@ -155,7 +155,7 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
     private static function dataClassBuiltBy(Expr $callback, Class_ $class, string $className): string|null
     {
         if ($callback instanceof StaticCall && $callback->isFirstClassCallable()) {
-            $isOwnHelper = self::isOwnClass($callback->class) && ! self::givesBackOwnClass($class, $callback);
+            $isOwnHelper = self::isProjectClass($callback->class) && ! self::givesBackSameClass($class, $callback);
 
             return $isOwnHelper ? null : self::dataClassNamed($callback->class, $className);
         }
@@ -263,7 +263,7 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
             return null;
         }
 
-        $name = in_array($class->toLowerString(), self::OWN_CLASS_NAMES, true) ? $className : $class->getLast();
+        $name = in_array($class->toLowerString(), self::PROJECT_CLASS_NAMES, true) ? $className : $class->getLast();
 
         return self::regexMatch(self::DATA_CLASS_NAME, $name) === 1 ? $name : null;
     }
@@ -271,21 +271,21 @@ final readonly class ManualDataMappingValidator extends ArchitectureValidator
     /**
      * Whether a class reference names the class the code is written in.
      */
-    private static function isOwnClass(Node $class): bool
+    private static function isProjectClass(Node $class): bool
     {
-        return $class instanceof Name && in_array($class->toLowerString(), self::OWN_CLASS_NAMES, true);
+        return $class instanceof Name && in_array($class->toLowerString(), self::PROJECT_CLASS_NAMES, true);
     }
 
     /**
      * Whether the class's own static method a callable names gives back the class itself.
      */
-    private static function givesBackOwnClass(Class_ $class, StaticCall $callable): bool
+    private static function givesBackSameClass(Class_ $class, StaticCall $callable): bool
     {
         $methodName = $callable->name instanceof Node\Identifier ? $callable->name->name : '';
         $method = $class->getMethod($methodName);
         $returnType = $method?->returnType;
 
-        return $returnType instanceof Name && in_array($returnType->toLowerString(), self::OWN_CLASS_NAMES, true);
+        return $returnType instanceof Name && in_array($returnType->toLowerString(), self::PROJECT_CLASS_NAMES, true);
     }
 
     /**

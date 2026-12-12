@@ -84,7 +84,7 @@ final class ResourcesFromModels extends RefactorTool
         $resource = $file->imports()[strtolower($shortName)] ?? $this->inNamespaceOf($file, $shortName);
         $parameters = $this->parametersOf($tree, $resource);
 
-        if ($parameters === [] || ! $this->passesOwnColumns($new, $parameters)) {
+        if ($parameters === [] || ! $this->passesModelColumns($new, $parameters)) {
             return [];
         }
 
@@ -153,7 +153,7 @@ final class ResourcesFromModels extends RefactorTool
      * @param  list<string>  $parameters
      * @return bool
      */
-    private function passesOwnColumns(New_ $new, array $parameters): bool
+    private function passesModelColumns(New_ $new, array $parameters): bool
     {
         if (count($new->args) !== count($parameters)) {
             return false;
@@ -161,12 +161,12 @@ final class ResourcesFromModels extends RefactorTool
 
         foreach ($new->args as $index => $argument) {
             $value = $argument->value;
-            $isOwnColumn = $value instanceof PropertyFetch
+            $isModelColumn = $value instanceof PropertyFetch
                 && $value->var instanceof Variable
                 && $value->var->name === 'this'
                 && $value->name instanceof Identifier;
 
-            if (! $isOwnColumn || self::camelOf($value->name->toString()) !== $parameters[$index]) {
+            if (! $isModelColumn || self::camelOf($value->name->toString()) !== $parameters[$index]) {
                 return false;
             }
         }

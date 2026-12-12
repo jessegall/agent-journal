@@ -16,7 +16,7 @@ const dialog = {
     providers: [
         {
             value: "codex",
-            mark: { label: "Codex", markUrl: "/codex.svg", hasOwnColours: false },
+            mark: { label: "Codex", markUrl: "/codex.svg", hasBrandColours: false },
             signIns: [
                 {
                     value: "login",

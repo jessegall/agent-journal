@@ -71,7 +71,7 @@ final class ArchitectureTest extends TestCase
      */
     #[DataProvider('validators')]
     #[TimeLimit(seconds: 60, reason: 'A rule\'s own tests may judge the whole project the way its old test class did.')]
-    public function test_the_rule_s_own_tests_pass(string $validator): void
+    public function test_the_rule_s_self_tests_pass(string $validator): void
     {
         $failures = ArchitectureTester::validatorFor($validator)->tests()->failures();
 
@@ -130,7 +130,7 @@ final class ArchitectureTest extends TestCase
      */
     #[DataProvider('tools')]
     #[TimeLimit(seconds: 60, reason: 'A tool\'s own tests run it over whole trees of fixture files.')]
-    public function test_the_tool_s_own_tests_pass(string $tool): void
+    public function test_the_tool_s_self_tests_pass(string $tool): void
     {
         $this->assertSame([], $tool::tests()->failures());
     }

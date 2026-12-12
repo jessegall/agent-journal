@@ -268,7 +268,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         };
         $imports = $needsTests ? ['use '.$this->home()->testCase.';'] : $imports;
         $kept = self::withoutMembers($code, array_values(array_filter([$fixtures, $tests])), $class, $this->dividers());
-        $first = array_values(array_filter($class->getMethods(), self::isOwnMember(...)))[0] ?? null;
+        $first = array_values(array_filter($class->getMethods(), self::isDeclaredMember(...)))[0] ?? null;
 
         if ($isRegistered && $first !== null) {
             $kept['body'] = $this->withBodyDivider($kept['body'], $this->withoutDividers(self::linesOf($code, $first, $first)));
@@ -374,7 +374,7 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
     /**
      * Whether the method is the class's own, not one of its two sections at the bottom.
      */
-    private static function isOwnMember(ClassMethod $method): bool
+    private static function isDeclaredMember(ClassMethod $method): bool
     {
         return ! in_array($method->name->toString(), ['fixtures', 'tests'], true);
     }

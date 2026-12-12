@@ -95,7 +95,7 @@ final class RelationApiWriter
         $namespace = $this->apiNamespaceOf($model);
         $folder = dirname($path).'/Concerns/Api';
         $modelName = $model->name?->toString() ?? '';
-        $taken = $this->ownMethodNames($model);
+        $taken = $this->declaredMethodNames($model);
         $files = [];
         $traits = [];
 
@@ -142,7 +142,7 @@ final class RelationApiWriter
                 continue;
             }
 
-            $taken = $this->ownMethodNames($model);
+            $taken = $this->declaredMethodNames($model);
             $this->readMethodsOf($model, $taken);
 
             foreach ($model->getMethods() as $method) {
@@ -617,7 +617,7 @@ final class RelationApiWriter
      *
      * @return array<string, true>
      */
-    private function ownMethodNames(Class_ $model): array
+    private function declaredMethodNames(Class_ $model): array
     {
         $names = [];
 

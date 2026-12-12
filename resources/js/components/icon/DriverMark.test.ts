@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import DriverMark from "@components/icon/DriverMark.vue";
 
-const mark = { label: "Claude", markUrl: "/claude.svg", hasOwnColours: true };
+const mark = { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true };
 
 describe("DriverMark", () => {
     it("names the driver, and its agent's state when it has one", () => {

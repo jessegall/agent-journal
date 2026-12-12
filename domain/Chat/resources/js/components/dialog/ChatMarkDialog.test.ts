@@ -10,7 +10,7 @@ const mark = {
     author: {
         name: "Ada",
         initials: "A",
-        mark: { label: "Claude", markUrl: "/marks/claude.svg", hasOwnColours: true as const },
+        mark: { label: "Claude", markUrl: "/marks/claude.svg", hasBrandColours: true as const },
     },
     isOwn: false,
     text: "Saved memory 7",
