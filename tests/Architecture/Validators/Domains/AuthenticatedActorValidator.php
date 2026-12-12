@@ -87,7 +87,7 @@ final readonly class AuthenticatedActorValidator extends ArchitectureValidator
     {
         $faults = [];
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $property = is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
 
             if (in_array($property, self::ACTOR_PROPERTIES, true) && ! self::isMarked($parameter)) {

@@ -21,7 +21,7 @@ final class MarkAskedQuestionTest extends EngineTestCase
     public function test_a_question_asked_from_a_chat_shows_there_as_its_card(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'));
 
         $question = $this->domain(QuestionsStore::class)->create($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.'));

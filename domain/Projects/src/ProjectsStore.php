@@ -95,7 +95,7 @@ final readonly class ProjectsStore implements ResourceStore
     /**
      * Updates the project and gives back its resource.
      */
-    public function update(Actor $actor, string $projectId, UpdateProjectData $data): ProjectResource
+    public function update(string $projectId, UpdateProjectData $data): ProjectResource
     {
         return $this->commands->dispatch(new UpdateProjectCommand(
             $projectId,
@@ -106,7 +106,7 @@ final readonly class ProjectsStore implements ResourceStore
     /**
      * Gives the project a link that waits on a new one-time code.
      */
-    public function createLink(Actor $actor, string $projectId): ProjectResource
+    public function createLink(string $projectId): ProjectResource
     {
         return $this->commands->dispatch(new CreateProjectLinkCommand($projectId));
     }
@@ -114,7 +114,7 @@ final readonly class ProjectsStore implements ResourceStore
     /**
      * Links the project to the folder its link script reported.
      */
-    public function linkFolder(Actor $actor, string $projectId, UpdateProjectLinkData $data): ProjectResource
+    public function linkFolder(string $projectId, UpdateProjectLinkData $data): ProjectResource
     {
         $command = new UpdateProjectLinkCommand($projectId, $data);
 
@@ -124,7 +124,7 @@ final readonly class ProjectsStore implements ResourceStore
     /**
      * Deletes the project.
      */
-    public function delete(Actor $actor, string $projectId): void
+    public function delete(string $projectId): void
     {
         $this->commands->dispatch(new DeleteProjectCommand($projectId));
     }

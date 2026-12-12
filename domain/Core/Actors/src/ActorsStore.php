@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Actors;
 
-use App\Engine\Actors\Contracts\Actor as ActorContract;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\ResourceStore;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
@@ -44,7 +43,7 @@ final readonly class ActorsStore implements ResourceStore
     /**
      * Creates the actor's record.
      */
-    public function create(ActorContract $actor): ActorResource
+    public function create(): ActorResource
     {
         return $this->commands->dispatch(new CreateActorCommand());
     }

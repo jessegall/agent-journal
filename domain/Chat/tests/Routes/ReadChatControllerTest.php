@@ -20,7 +20,7 @@ final class ReadChatControllerTest extends EngineTestCase
         $other = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($other, new CreateInboxData('Talk'), [$other, $viewer]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$other, $viewer]);
         $inboxes->createMessage($other, $chat->id, new CreateMessageData('First'));
         $inboxes->createMessage($other, $chat->id, new CreateMessageData('Second'));
         $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
@@ -34,7 +34,7 @@ final class ReadChatControllerTest extends EngineTestCase
     public function test_reading_a_chat_opens_its_closed_tab_again(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($viewer, new CreateInboxData('Talk'), [$viewer]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$viewer]);
         $this->domain(InboxesStore::class)->updateMember($viewer, $chat->id, new UpdateInboxMemberData(isHidden: true));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read");

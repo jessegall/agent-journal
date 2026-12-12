@@ -27,7 +27,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($user, new CreateInboxData('Team'), [$user, $agent]);
+        $inbox = $inboxes->create(new CreateInboxData('Team'), [$user, $agent]);
         $message = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Please look at the socket.'));
 
         $allowed = [
@@ -51,7 +51,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($user, new CreateInboxData('Team'), [$user, $agent]);
+        $inbox = $inboxes->create(new CreateInboxData('Team'), [$user, $agent]);
         $message = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Please look at the socket.'));
 
         foreach (range(1, 3) as $use) {
@@ -70,7 +70,7 @@ final class InboxesRootStateTest extends EngineTestCase
         $this->actor();
         $agent = $this->agent();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($agent, new CreateInboxData('Notes'), [$agent]);
+        $inbox = $inboxes->create(new CreateInboxData('Notes'), [$agent]);
         $inboxes->createMessage($agent, $inbox->id, new CreateMessageData('A note to myself.'));
 
         $decisions = [];
@@ -87,7 +87,7 @@ final class InboxesRootStateTest extends EngineTestCase
      */
     private function agent(): Actor
     {
-        $created = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
+        $created = $this->domain(ActorsStore::class)->create();
 
         return new KeyedActor($created->id);
     }

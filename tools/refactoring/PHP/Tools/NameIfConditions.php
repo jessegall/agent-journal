@@ -111,7 +111,7 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
             $entry = $this->accepted[$file->path][$condition->getStartFilePos()] ?? null;
 
             if ($entry !== null) {
-                $this->name($file, $condition, $entry, $added, $names);
+                $this->name($file, $condition, $entry, $names);
             }
         }
     }
@@ -123,7 +123,7 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
      * @param  array<string, array<string, true>>  $added  the question methods added, by class and lowercase name
      * @param  array<string, array{string, bool, bool, array<string, string>}>  $names  how each added method is defined
      */
-    private function name(TreeFile $file, Expr $condition, array $entry, array &$added, array &$names): void
+    private function name(TreeFile $file, Expr $condition, array $entry, array &$names): void
     {
         $scope = IfQuestionScope::for($condition, $entry['argumentTypes'] ?? []);
         $line = $entry['line'];

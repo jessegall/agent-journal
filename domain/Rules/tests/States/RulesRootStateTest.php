@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\States;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -28,9 +27,9 @@ final class RulesRootStateTest extends EngineTestCase
         $first = $rules->create($user, new CreateRuleData('Run the judge before a commit.'));
         $rules->create($user, new CreateRuleData('Never push on Fridays.'));
         $second = $rules->create($user, new CreateRuleData('Name things plainly.'));
-        $rules->update($user, $first->id, new UpdateRuleData(status: RuleStatus::Active));
-        $rules->update($user, $second->id, new UpdateRuleData(status: RuleStatus::Active));
-        $agent = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
+        $rules->update($first->id, new UpdateRuleData(status: RuleStatus::Active));
+        $rules->update($second->id, new UpdateRuleData(status: RuleStatus::Active));
+        $agent = $this->domain(ActorsStore::class)->create();
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'compact'], ToolType::Other, None::create());
 
         $answer = $this->dispatch(new ListenHookCommand($agent->id, $call));

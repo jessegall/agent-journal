@@ -24,15 +24,15 @@ final class MarkTurnDoneTest extends EngineTestCase
     {
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $agent = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agent, $this->accountId(), new CreateAgentData('Ada'));
+        $agent = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$user]);
 
         $inboxes->createMessage($user, $chat->id, new CreateMessageData('Hello'));
         $this->assertDatabaseMissing('chat_marks', ['type' => 'done']);
 
-        $inboxes->addMember($user, $chat->id, $agent);
+        $inboxes->addMember($chat->id, $agent);
         $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Hi'));
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done', 'actor_id' => $agent->getKey()]);
     }
@@ -41,10 +41,10 @@ final class MarkTurnDoneTest extends EngineTestCase
     {
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $agent = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agent, $this->accountId(), new CreateAgentData('Ada'));
+        $agent = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($agent, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agent]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$user, $agent]);
         $this->dispatch(new CreateChatMarkCommand($agent->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Stopped)));
 
         $inboxes->createMessage($agent, $chat->id, new CreateMessageData('Partly done'));

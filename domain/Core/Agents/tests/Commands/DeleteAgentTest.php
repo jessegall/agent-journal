@@ -19,8 +19,8 @@ final class DeleteAgentTest extends EngineTestCase
     public function test_the_agent_goes_and_its_actor_stays(): void
     {
         $actors = $this->domain(ActorsStore::class);
-        $participant = $actors->findOrFail($actors->create($this->actor())->id);
-        $agent = $this->domain(AgentsStore::class)->create($this->actor(), $participant, $this->accountId(), new CreateAgentData('Ada'));
+        $participant = $actors->findOrFail($actors->create()->id);
+        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada'));
         $this->recordEvents();
 
         $this->dispatch(new DeleteAgentCommand($agent->id));

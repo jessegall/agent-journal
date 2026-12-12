@@ -56,7 +56,7 @@ final readonly class RulesStore implements ResourceStore
     /**
      * Updates the rule and gives back its resource.
      */
-    public function update(Actor $actor, string $ruleId, UpdateRuleData $data): RuleResource
+    public function update(string $ruleId, UpdateRuleData $data): RuleResource
     {
         return $this->commands->dispatch(new UpdateRuleCommand(
             $ruleId,
@@ -67,7 +67,7 @@ final readonly class RulesStore implements ResourceStore
     /**
      * Deletes the rule.
      */
-    public function delete(Actor $actor, string $ruleId): void
+    public function delete(string $ruleId): void
     {
         $this->commands->dispatch(new DeleteRuleCommand($ruleId));
     }

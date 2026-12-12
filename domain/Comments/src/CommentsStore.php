@@ -61,7 +61,7 @@ final readonly class CommentsStore implements ResourceStore
     /**
      * Updates the comment.
      */
-    public function update(Actor $actor, string $commentId, UpdateCommentData $data): CommentResource
+    public function update(string $commentId, UpdateCommentData $data): CommentResource
     {
         return $this->commands->dispatch(new UpdateCommentCommand(
             $commentId,
@@ -72,7 +72,7 @@ final readonly class CommentsStore implements ResourceStore
     /**
      * Deletes the comment.
      */
-    public function delete(Actor $actor, string $commentId): void
+    public function delete(string $commentId): void
     {
         $this->commands->dispatch(new DeleteCommentCommand($commentId));
     }

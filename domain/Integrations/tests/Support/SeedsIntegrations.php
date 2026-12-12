@@ -71,7 +71,7 @@ trait SeedsIntegrations
         $code = $this->codeOf($waiting->id);
         $data = new UpdateIntegrationAccountData($code, self::FAKE_TOKEN);
 
-        return $this->domain(IntegrationsStore::class)->update($actor, $waiting->id, $data);
+        return $this->domain(IntegrationsStore::class)->update($waiting->id, $data);
     }
 
     /**

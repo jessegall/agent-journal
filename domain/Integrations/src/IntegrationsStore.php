@@ -69,7 +69,6 @@ final readonly class IntegrationsStore implements ResourceStore
      * Connects the waiting account with its token, as the actor the account belongs to.
      */
     public function update(
-        Actor $actor,
         string $accountId,
         UpdateIntegrationAccountData $data,
     ): IntegrationAccountResource {
@@ -82,7 +81,7 @@ final readonly class IntegrationsStore implements ResourceStore
     /**
      * Deletes the account.
      */
-    public function delete(Actor $actor, string $accountId): void
+    public function delete(string $accountId): void
     {
         $this->commands->dispatch(new DeleteIntegrationAccountCommand($accountId));
     }

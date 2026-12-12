@@ -56,7 +56,7 @@ final readonly class ScriptsStore implements ResourceStore
     /**
      * Updates the script.
      */
-    public function update(Actor $actor, string $scriptId, UpdateScriptData $data): ScriptResource
+    public function update(string $scriptId, UpdateScriptData $data): ScriptResource
     {
         return $this->commands->dispatch(new UpdateScriptCommand(
             $scriptId,
@@ -67,7 +67,7 @@ final readonly class ScriptsStore implements ResourceStore
     /**
      * Deletes the script.
      */
-    public function delete(Actor $actor, string $scriptId): void
+    public function delete(string $scriptId): void
     {
         $this->commands->dispatch(new DeleteScriptCommand($scriptId));
     }

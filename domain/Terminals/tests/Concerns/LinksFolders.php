@@ -22,10 +22,10 @@ trait LinksFolders
     {
         $projects = $this->domain(ProjectsStore::class);
         $created = $projects->create($actor, new CreateProjectData('Journal', '/projects/journal'));
-        $projects->createLink($actor, $created->id);
+        $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
         $code = $project->currentLink()->get()->oneTimeCode()->get();
-        $projects->linkFolder($actor, $project->id, new UpdateProjectLinkData($code, '/Users/someone/journal'));
+        $projects->linkFolder($project->id, new UpdateProjectLinkData($code, '/Users/someone/journal'));
 
         return $project->currentLink()->get()->key()->get();
     }

@@ -180,7 +180,7 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
         return [
             ...self::emptyLiterals($bare, $declared),
             ...self::generatedLiterals($bare, $generated),
-            ...self::casts($bare, $declared, $parameters, $generated),
+            ...self::casts($bare, $declared, $parameters),
         ];
     }
 
@@ -429,10 +429,9 @@ final readonly class FrontendInventedValueValidator extends ArchitectureValidato
     /**
      * @param  array<string, int>  $known
      * @param  list<string>  $parameters
-     * @param  list<string>  $generated
      * @return list<array{int, string}>
      */
-    private static function casts(string $bare, array $known, array $parameters, array $generated): array
+    private static function casts(string $bare, array $known, array $parameters): array
     {
         self::regexMatchAll('~(?<![\w$.])as\s+([A-Za-z_$][\w$]*)~', $bare, $casts, PREG_OFFSET_CAPTURE);
 

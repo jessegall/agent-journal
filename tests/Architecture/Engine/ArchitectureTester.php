@@ -118,6 +118,7 @@ use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
 use Tests\Architecture\Validators\CodeStyle\SingleKeySpreadValidator;
 use Tests\Architecture\Validators\CodeStyle\TestedFallbackValidator;
+use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tests\Architecture\Validators\CodeStyle\YieldSpacingValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\DataExitValidator;
@@ -383,6 +384,7 @@ final class ArchitectureTester
         FindAttributeValidator::class,
         InlineLocalValidator::class,
         YieldSpacingValidator::class,
+        UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
         ChildCreationValidator::class,

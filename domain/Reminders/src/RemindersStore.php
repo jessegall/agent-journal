@@ -56,7 +56,7 @@ final readonly class RemindersStore implements ResourceStore
     /**
      * Updates the reminder and gives back its resource.
      */
-    public function update(Actor $actor, string $reminderId, UpdateReminderData $data): ReminderResource
+    public function update(string $reminderId, UpdateReminderData $data): ReminderResource
     {
         return $this->commands->dispatch(new UpdateReminderCommand(
             $reminderId,
@@ -67,7 +67,7 @@ final readonly class RemindersStore implements ResourceStore
     /**
      * Deletes the reminder.
      */
-    public function delete(Actor $actor, string $reminderId): void
+    public function delete(string $reminderId): void
     {
         $this->commands->dispatch(new DeleteReminderCommand($reminderId));
     }

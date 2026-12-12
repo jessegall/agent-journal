@@ -29,6 +29,6 @@ final class RemoveInboxMemberToolTest extends EngineTestCase
 
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
-        return $this->domain(InboxesStore::class)->create($creator, new CreateInboxData('Team'), [$creator, ...$others]);
+        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Team'), [$creator, ...$others]);
     }
 }

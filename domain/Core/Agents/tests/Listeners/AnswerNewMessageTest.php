@@ -25,10 +25,10 @@ final class AnswerNewMessageTest extends EngineTestCase
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $agentActor = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agentActor, $this->accountId(), new CreateAgentData('Ada'));
+        $agentActor = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($user, new CreateInboxData('Talk'), [$user, $agentActor]);
+        $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user, $agentActor]);
 
         $question = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Reply with exactly the word: apple'));
 
@@ -48,12 +48,12 @@ final class AnswerNewMessageTest extends EngineTestCase
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
         $user = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $agentActor = $actors->findOrFail($actors->create($user)->id);
-        $this->domain(AgentsStore::class)->create($user, $agentActor, $this->accountId(), new CreateAgentData('Ada'));
+        $agentActor = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($agentActor, $this->accountId(), new CreateAgentData('Ada'));
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($user, new CreateInboxData('Talk'), [$user]);
+        $inbox = $inboxes->create(new CreateInboxData('Talk'), [$user]);
         $answered = $inboxes->createMessage($user, $inbox->id, new CreateMessageData('Which fruit?'));
-        $inboxes->addMember($user, $inbox->id, $agentActor);
+        $inboxes->addMember($inbox->id, $agentActor);
 
         $reply = new CreateMessageData('Reply with exactly the word: apple');
         $inboxes->createAnswer($user, $inbox->id, $answered->id, $reply);

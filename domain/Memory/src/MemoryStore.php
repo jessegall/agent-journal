@@ -56,7 +56,7 @@ final readonly class MemoryStore implements ResourceStore
     /**
      * Updates the memory and gives back its resource.
      */
-    public function update(Actor $actor, string $memoryId, UpdateMemoryData $data): MemoryResource
+    public function update(string $memoryId, UpdateMemoryData $data): MemoryResource
     {
         return $this->commands->dispatch(new UpdateMemoryCommand(
             $memoryId,
@@ -67,7 +67,7 @@ final readonly class MemoryStore implements ResourceStore
     /**
      * Deletes the memory.
      */
-    public function delete(Actor $actor, string $memoryId): void
+    public function delete(string $memoryId): void
     {
         $this->commands->dispatch(new DeleteMemoryCommand($memoryId));
     }

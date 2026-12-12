@@ -56,7 +56,7 @@ final readonly class NotificationsStore implements ResourceStore
     /**
      * Updates the notification and gives back its resource.
      */
-    public function update(Actor $actor, string $notificationId, UpdateNotificationData $data): NotificationResource
+    public function update(string $notificationId, UpdateNotificationData $data): NotificationResource
     {
         return $this->commands->dispatch(new UpdateNotificationCommand(
             $notificationId,
@@ -67,7 +67,7 @@ final readonly class NotificationsStore implements ResourceStore
     /**
      * Deletes the notification.
      */
-    public function delete(Actor $actor, string $notificationId): void
+    public function delete(string $notificationId): void
     {
         $this->commands->dispatch(new DeleteNotificationCommand($notificationId));
     }

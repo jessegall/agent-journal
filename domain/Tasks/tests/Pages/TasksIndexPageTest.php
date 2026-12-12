@@ -76,7 +76,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $tasks = $this->domain(TasksStore::class);
         $tasks->create($actor, new CreateTaskData('Fix the socket', 'The socket drops.'));
         $written = $tasks->create($actor, new CreateTaskData('Write the docs', 'Explain the setup.'));
-        $tasks->update($actor, $written->id, new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Written.'));
+        $tasks->update($written->id, new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Written.'));
 
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)

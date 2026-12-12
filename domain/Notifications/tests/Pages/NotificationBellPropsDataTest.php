@@ -25,7 +25,7 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $this->notificationFor($actor, $actor->getKey());
         $read = $this->notificationFor($actor, $actor->getKey());
         $markRead = new UpdateNotificationData(status: NotificationStatus::Read);
-        $this->domain(NotificationsStore::class)->update($actor, $read->id, $markRead);
+        $this->domain(NotificationsStore::class)->update($read->id, $markRead);
         $this->notificationFor($actor, '01JAAAAAAAAAAAAAAAAAAAAAAA');
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page

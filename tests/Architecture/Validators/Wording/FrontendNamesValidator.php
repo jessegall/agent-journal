@@ -308,7 +308,7 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
             return;
         }
 
-        foreach (self::parametersIn($clean, $matches, $open, $close) as [$at, $name]) {
+        foreach (self::parametersIn($clean, $open, $close) as [$at, $name]) {
             $inner[] = [$at, 'parameter', $name];
         }
 
@@ -491,10 +491,9 @@ final readonly class FrontendNamesValidator extends ArchitectureValidator
     }
 
     /**
-     * @param  array<int, int>  $matches
      * @return list<array{int, string}> the offset of each parameter and each name it binds
      */
-    private static function parametersIn(string $clean, array $matches, int $open, int $close): array
+    private static function parametersIn(string $clean, int $open, int $close): array
     {
         $content = substr($clean, $open + 1, $close - $open - 1);
         $found = [];

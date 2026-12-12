@@ -5,6 +5,7 @@
   its doc comment, tags included. Test methods and constructors are left out. `MethodDescriptionValidator` lists each
   method that lacks one.
 - A statement that yields has a blank line above and below it; one-line yields that follow each other may stand together (`YieldSpacingValidator`, `php tools/refactor yield-blank-lines --apply`).
+- A method parameter its body never reads goes, with its argument at every call; an inherited signature, a listener's handle and a state's hook keep theirs (`UnusedParameterValidator`, `php tools/refactor remove-unused-parameters --apply`).
 - A returned array is written one item per line. The project's `ArrayLinesFixer` does it:
   `vendor/bin/php-cs-fixer fix --config=tools/code-style/php-cs-fixer.php --path-mode=intersection <paths>`.
 - A doc comment that carries tags (`@param`, `@template`, `@phpstan-assert`) also states its `@return`

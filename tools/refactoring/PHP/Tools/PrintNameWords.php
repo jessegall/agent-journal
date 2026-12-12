@@ -9,7 +9,6 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWords;
 use Tests\Architecture\Support\ProjectNames;
-use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
@@ -48,7 +47,7 @@ final class PrintNameWords extends RefactorTool implements TakesArguments
         ];
     }
 
-    private function printWords(CodebaseTree $tree): void
+    private function printWords(): void
     {
         $paths = ProjectNames::PROJECT_FOLDERS;
         $names = array_filter(ProjectNames::projectNames($paths), $this->isOfType(...));
@@ -62,7 +61,6 @@ final class PrintNameWords extends RefactorTool implements TakesArguments
                 }
             }
         }
-
         uasort($namesByWord, fn (array $first, array $second) => count($second) <=> count($first));
 
         foreach ($namesByWord as $word => $wordNames) {

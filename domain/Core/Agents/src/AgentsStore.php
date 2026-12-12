@@ -79,7 +79,7 @@ final readonly class AgentsStore implements ResourceStore
     /**
      * Creates the agent for an actor.
      */
-    public function create(Actor $actor, Actor $participant, string $accountId, CreateAgentData $data): AgentResource
+    public function create(Actor $participant, string $accountId, CreateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new CreateAgentCommand(
             $participant->getKey(),
@@ -92,7 +92,7 @@ final readonly class AgentsStore implements ResourceStore
     /**
      * Updates the agent.
      */
-    public function update(Actor $actor, string $agentId, UpdateAgentData $data): AgentResource
+    public function update(string $agentId, UpdateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new UpdateAgentCommand(
             $agentId,
@@ -103,7 +103,7 @@ final readonly class AgentsStore implements ResourceStore
     /**
      * Deletes the agent.
      */
-    public function delete(Actor $actor, string $agentId): void
+    public function delete(string $agentId): void
     {
         $this->commands->dispatch(new DeleteAgentCommand($agentId));
     }

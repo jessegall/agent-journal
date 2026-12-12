@@ -20,7 +20,7 @@ final class AddMessageReactionToolTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($actor, new CreateInboxData('Team'), [$actor]);
+        $inbox = $inboxes->create(new CreateInboxData('Team'), [$actor]);
         $message = $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('Hello'));
 
         $arguments = ['inbox' => $inbox->id, 'message' => $message->id, 'reaction' => Reaction::ThumbsUp->value];

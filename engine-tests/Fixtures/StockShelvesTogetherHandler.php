@@ -20,7 +20,7 @@ final readonly class StockShelvesTogetherHandler extends CommandHandler
      */
     public function handle(StockShelvesTogetherCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command->authenticatedActorId));
+        return yield $this->atomic(self::stepsOf());
     }
 
     /**
@@ -28,7 +28,7 @@ final readonly class StockShelvesTogetherHandler extends CommandHandler
      *
      * @return Generator<int, StockShelfCommand, ShelfResource, void>
      */
-    private static function stepsOf(string $actorId): Generator
+    private static function stepsOf(): Generator
     {
         $first = yield new StockShelfCommand('First');
         yield new StockShelfCommand("After {$first->label}");

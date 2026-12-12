@@ -82,7 +82,7 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function agent(): Actor
     {
-        $created = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
+        $created = $this->domain(ActorsStore::class)->create();
 
         return new KeyedActor($created->id);
     }

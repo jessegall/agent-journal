@@ -36,7 +36,7 @@ final class DeletePlanToolTest extends EngineTestCase
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($plan->id, new CreatePhaseData('Build', 'It runs.'));
     }
 
     private function task(): TaskResource

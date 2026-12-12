@@ -22,7 +22,7 @@ final class MarkActorActivityTest extends EngineTestCase
     public function test_what_an_actor_did_shows_as_a_mark_in_its_chat_with_its_details(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'));
 
         $this->app->make(Dispatcher::class)->dispatch($this->activityOf($actor->getKey()));

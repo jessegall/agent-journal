@@ -41,7 +41,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_messages_and_marks_show_in_the_order_they_happened(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $this->domain(InboxesStore::class)->createMessage($actor, $chat->id, new CreateMessageData('Fix it'));
         $this->travel(1)->seconds();
         $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
@@ -64,7 +64,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_offers_to_stop_the_agent_only_while_it_works(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $idle = $this->get("/chats/{$chat->id}");
         $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Working)));
@@ -79,9 +79,9 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $other = $actors->findOrFail($actors->create($actor)->id);
+        $other = $actors->findOrFail($actors->create()->id);
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($actor, new CreateInboxData('Talk'), [$actor, $other]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$actor, $other]);
         $message = $inboxes->createMessage($actor, $chat->id, new CreateMessageData('Hello'));
         $unread = $this->get("/chats/{$chat->id}");
         $inboxes->readMessage($other, $chat->id, $message->id);
@@ -94,9 +94,9 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $participant = $actors->findOrFail($actors->create($actor)->id);
-        $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Ada'));
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor, $participant]);
+        $participant = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada'));
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor, $participant]);
         $modelCount = count(AccountProvider::Claude->models());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -110,7 +110,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_conversation_reloads_when_any_message_is_written_or_read(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
 
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
         $listeners = json_encode($page['liveProps']['entries'], JSON_THROW_ON_ERROR);
@@ -122,9 +122,9 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_tabs_show_the_viewers_chats_oldest_first_so_a_new_chat_is_last(): void
     {
         $actor = $this->actor();
-        $first = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('First'), [$actor]);
+        $first = $this->domain(InboxesStore::class)->create(new CreateInboxData('First'), [$actor]);
         $this->travel(1)->seconds();
-        $second = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Second'), [$actor]);
+        $second = $this->domain(InboxesStore::class)->create(new CreateInboxData('Second'), [$actor]);
 
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.label', 'First')
@@ -137,8 +137,8 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $kept = $inboxes->create($viewer, new CreateInboxData('Kept'), [$viewer]);
-        $closed = $inboxes->create($viewer, new CreateInboxData('Closed'), [$viewer]);
+        $kept = $inboxes->create(new CreateInboxData('Kept'), [$viewer]);
+        $closed = $inboxes->create(new CreateInboxData('Closed'), [$viewer]);
         $this->domain(InboxesStore::class)->updateMember($viewer, $closed->id, new UpdateInboxMemberData(isHidden: true));
 
         $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -150,7 +150,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_tool_mark_says_what_the_tool_did(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
 
         foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
             $this->dispatch(new CreateChatMarkCommand($actor->getKey(), $chat->id, new CreateChatMarkData(ChatMarkType::Using, $tool)));
@@ -168,12 +168,12 @@ final class ChatShowPageTest extends EngineTestCase
         $other = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($other, new CreateInboxData('Talk'), [$other, $viewer]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$other, $viewer]);
         $inboxes->createMessage($other, $chat->id, new CreateMessageData('One'));
         $inboxes->createMessage($other, $chat->id, new CreateMessageData('Two'));
         $inboxes->createMessage($viewer, $chat->id, new CreateMessageData('Mine'));
         $this->travel(1)->seconds();
-        $quiet = $inboxes->create($viewer, new CreateInboxData('Quiet'), [$viewer]);
+        $quiet = $inboxes->create(new CreateInboxData('Quiet'), [$viewer]);
 
         $this->get("/chats/{$quiet->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.key', $chat->id)
@@ -184,7 +184,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => 'a.txt']);
         $this->useTool($runId, 'Read', ToolType::Read, 'a.txt');
@@ -201,7 +201,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_panels_list_the_tools_subagents_and_commands_only_when_asked_for(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'))->id;
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
@@ -225,7 +225,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines_only_when_asked_for(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $runId = $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), 'claude.stream-json'))->id;
         $rows = [
             new FileChangeRowData(FileChangeRowData::KEPT, 'kept'),

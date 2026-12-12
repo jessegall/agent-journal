@@ -57,7 +57,7 @@ final readonly class SkillsStore implements ResourceStore
     /**
      * Updates the skill and gives back its resource.
      */
-    public function update(Actor $actor, string $skillId, UpdateSkillData $data): SkillResource
+    public function update(string $skillId, UpdateSkillData $data): SkillResource
     {
         return $this->commands->dispatch(new UpdateSkillCommand(
             $skillId,
@@ -76,7 +76,7 @@ final readonly class SkillsStore implements ResourceStore
     /**
      * Deletes the skill.
      */
-    public function delete(Actor $actor, string $skillId): void
+    public function delete(string $skillId): void
     {
         $this->commands->dispatch(new DeleteSkillCommand($skillId));
     }

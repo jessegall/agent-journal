@@ -22,7 +22,7 @@ final class AnswerChatQuestionControllerTest extends EngineTestCase
     public function test_an_answer_closes_the_question_and_is_written_in_the_chat(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
         $this->dispatch(new CreateDriverRunCommand($actor->getKey(), "inbox:{$chat->id}", DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $questions = $this->domain(QuestionsStore::class);
         $question = $questions->create($actor, new CreateQuestionData('Which database?', 'Postgres or SQLite.'));

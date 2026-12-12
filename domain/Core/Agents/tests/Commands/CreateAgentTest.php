@@ -65,7 +65,7 @@ final class CreateAgentTest extends EngineTestCase
 
     private function participant(): Actor
     {
-        $actor = $this->domain(ActorsStore::class)->create($this->actor());
+        $actor = $this->domain(ActorsStore::class)->create();
 
         return $this->domain(ActorsStore::class)->findOrFail($actor->id);
     }

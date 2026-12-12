@@ -44,7 +44,7 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
         $finished = new UpdateTaskData(status: TaskStatus::Completed, outcome: 'Fixed.');
-        $this->domain(TasksStore::class)->update($this->actor(), $done->id, $finished);
+        $this->domain(TasksStore::class)->update($done->id, $finished);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
@@ -58,7 +58,7 @@ final class PlansIndexPageTest extends EngineTestCase
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($plan->id, new CreatePhaseData('Build', 'It runs.'));
     }
 
     private function task(): TaskResource

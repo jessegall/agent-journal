@@ -34,6 +34,6 @@ final class DeleteChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesStore::class)->create($actor, new CreateInboxData('Talk'), [$actor]);
+        return $this->domain(InboxesStore::class)->create(new CreateInboxData('Talk'), [$actor]);
     }
 }

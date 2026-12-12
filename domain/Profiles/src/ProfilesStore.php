@@ -77,7 +77,7 @@ final readonly class ProfilesStore implements ResourceStore
     /**
      * Updates the profile and gives back its resource.
      */
-    public function update(Actor $actor, string $profileId, UpdateProfileData $data): ProfileResource
+    public function update(string $profileId, UpdateProfileData $data): ProfileResource
     {
         return $this->commands->dispatch(new UpdateProfileCommand(
             $profileId,
@@ -88,7 +88,7 @@ final readonly class ProfilesStore implements ResourceStore
     /**
      * Deletes the profile.
      */
-    public function delete(Actor $actor, string $profileId): void
+    public function delete(string $profileId): void
     {
         $this->commands->dispatch(new DeleteProfileCommand($profileId));
     }

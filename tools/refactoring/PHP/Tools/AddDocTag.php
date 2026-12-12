@@ -63,7 +63,7 @@ final class AddDocTag extends RefactorTool implements TakesArguments
             }
 
             $code = $file->committedCode();
-            $insertions = $this->insertionsIn($file->statements, $code);
+            $insertions = $this->insertionsIn($file->statements);
 
             if ($insertions !== []) {
                 $file->rewriteText(self::applied($code, $insertions));
@@ -77,7 +77,7 @@ final class AddDocTag extends RefactorTool implements TakesArguments
      * @param  list<Node>  $statements
      * @return array<int, string>
      */
-    private function insertionsIn(array $statements, string $code): array
+    private function insertionsIn(array $statements): array
     {
         $types = new NodeFinder()->findInstanceOf($statements, ClassLike::class);
         $insertions = [];

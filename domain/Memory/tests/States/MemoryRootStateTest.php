@@ -147,7 +147,7 @@ final class MemoryRootStateTest extends EngineTestCase
     private function agent(): KeyedActor
     {
         $this->actor();
-        $created = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
+        $created = $this->domain(ActorsStore::class)->create();
 
         return new KeyedActor($created->id);
     }

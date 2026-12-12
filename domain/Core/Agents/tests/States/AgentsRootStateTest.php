@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
@@ -24,7 +23,7 @@ final class AgentsRootStateTest extends EngineTestCase
 {
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create(KeyedActor::fresh())->id;
+        $actorId = $this->domain(ActorsStore::class)->create()->id;
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $this->dispatch(new StopDriverRunCommand($run->id));
 
@@ -36,7 +35,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_a_new_turn_forgets_a_stop_asked_for_before_it(): void
     {
-        $actorId = $this->domain(ActorsStore::class)->create(KeyedActor::fresh())->id;
+        $actorId = $this->domain(ActorsStore::class)->create()->id;
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), driver: 'claude.stream-json'));
         $this->dispatch(new StopDriverRunCommand($run->id));
         $start = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());

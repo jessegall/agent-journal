@@ -20,7 +20,7 @@ final readonly class StockThenFailTogetherHandler extends CommandHandler
      */
     public function handle(StockThenFailTogetherCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command->authenticatedActorId));
+        return yield $this->atomic(self::stepsOf());
     }
 
     /**
@@ -28,7 +28,7 @@ final readonly class StockThenFailTogetherHandler extends CommandHandler
      *
      * @return Generator<int, StockShelfCommand|FailAfterStockingCommand, mixed, void>
      */
-    private static function stepsOf(string $actorId): Generator
+    private static function stepsOf(): Generator
     {
         yield new StockShelfCommand('First');
         yield new FailAfterStockingCommand();

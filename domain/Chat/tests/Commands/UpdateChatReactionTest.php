@@ -20,7 +20,7 @@ final class UpdateChatReactionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$actor]);
         $message = $inboxes->createMessage($actor, $chat->id, new CreateMessageData('Hello'));
         $command = new UpdateChatReactionCommand($actor->getKey(), $chat->id, $message->id, new MessageReactionData(Reaction::Party));
 

@@ -84,8 +84,8 @@ final readonly class ClassTermValidator extends ArchitectureValidator
     ];
 
     /**
-     * A name whose last word is a plural: it ends in s, but not in ss, us, is or ics, and is not Settings, a word that
-     * names one thing.
+     * A name whose last word is a plural: it ends in s, but not in ss, us, is or ics, and is not Settings, which names one
+     * group of values.
      */
     private const string PLURAL_ENDING = '/[a-z](?<!s|u|i|ic)s(?<!Settings)$/';
 

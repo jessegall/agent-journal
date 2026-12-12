@@ -81,7 +81,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $actor = $this->actor();
         $projects = $this->domain(ProjectsStore::class);
         $created = $projects->create($actor, new CreateProjectData('Journal', '/projects/journal'));
-        $projects->createLink($actor, $created->id);
+        $projects->createLink($created->id);
         $project = Project::query()->findOrFail($created->id);
 
         return $project->currentLink()->get()->oneTimeCode()->get();

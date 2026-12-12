@@ -180,7 +180,7 @@ final readonly class InboxesStore implements ResourceStore
      * @param  list<Actor>  $members
      * @return InboxResource
      */
-    public function create(Actor $actor, CreateInboxData $data, array $members = []): InboxResource
+    public function create(CreateInboxData $data, array $members = []): InboxResource
     {
         $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
@@ -193,7 +193,7 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Updates the inbox.
      */
-    public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource
+    public function update(string $inboxId, UpdateInboxData $data): InboxResource
     {
         return $this->commands->dispatch(new UpdateInboxCommand(
             $inboxId,
@@ -204,7 +204,7 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Deletes the inbox.
      */
-    public function delete(Actor $actor, string $inboxId): void
+    public function delete(string $inboxId): void
     {
         $this->commands->dispatch(new DeleteInboxCommand($inboxId));
     }
@@ -212,7 +212,7 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Adds the member to the inbox.
      */
-    public function addMember(Actor $actor, string $inboxId, Actor $member): InboxResource
+    public function addMember(string $inboxId, Actor $member): InboxResource
     {
         return $this->commands->dispatch(new AddInboxMemberCommand(
             $inboxId,
@@ -223,7 +223,7 @@ final readonly class InboxesStore implements ResourceStore
     /**
      * Removes the member from the inbox.
      */
-    public function removeMember(Actor $actor, string $inboxId, Actor $member): InboxResource
+    public function removeMember(string $inboxId, Actor $member): InboxResource
     {
         return $this->commands->dispatch(new RemoveInboxMemberCommand(
             $inboxId,

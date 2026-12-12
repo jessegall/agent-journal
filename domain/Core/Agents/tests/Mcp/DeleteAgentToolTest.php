@@ -19,8 +19,8 @@ final class DeleteAgentToolTest extends EngineTestCase
     {
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $participant = $actors->findOrFail($actors->create($actor)->id);
-        $agent = $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Ada'));
+        $participant = $actors->findOrFail($actors->create()->id);
+        $agent = $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Ada'));
 
         JournalServer::tool(DeleteAgentTool::class, ['agent' => $agent->id])->assertHasNoErrors();
 

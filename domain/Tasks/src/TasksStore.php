@@ -59,7 +59,7 @@ final readonly class TasksStore implements ResourceStore
     /**
      * Updates the task and gives back its resource.
      */
-    public function update(Actor $actor, string $taskId, UpdateTaskData $data): TaskResource
+    public function update(string $taskId, UpdateTaskData $data): TaskResource
     {
         return $this->commands->dispatch(new UpdateTaskCommand(
             $taskId,
@@ -70,7 +70,7 @@ final readonly class TasksStore implements ResourceStore
     /**
      * Deletes the task.
      */
-    public function delete(Actor $actor, string $taskId): void
+    public function delete(string $taskId): void
     {
         $this->commands->dispatch(new DeleteTaskCommand($taskId));
     }

@@ -20,7 +20,7 @@ final class ToggleChatReactionControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $chat = $inboxes->create($actor, new CreateInboxData('Talk'), [$actor]);
+        $chat = $inboxes->create(new CreateInboxData('Talk'), [$actor]);
         $message = $inboxes->createMessage($actor, $chat->id, new CreateMessageData('Hello'));
         $address = "/chats/{$chat->id}/messages/{$message->id}/reactions";
         $reaction = ['reaction' => Reaction::Party->value];

@@ -69,7 +69,7 @@ final readonly class QuestionsStore implements ResourceStore
     /**
      * Updates the question and gives back its resource.
      */
-    public function update(Actor $actor, string $questionId, UpdateQuestionData $data): QuestionResource
+    public function update(string $questionId, UpdateQuestionData $data): QuestionResource
     {
         return $this->commands->dispatch(new UpdateQuestionCommand(
             $questionId,
@@ -80,7 +80,7 @@ final readonly class QuestionsStore implements ResourceStore
     /**
      * Deletes the question.
      */
-    public function delete(Actor $actor, string $questionId): void
+    public function delete(string $questionId): void
     {
         $this->commands->dispatch(new DeleteQuestionCommand($questionId));
     }

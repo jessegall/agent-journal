@@ -42,7 +42,7 @@ final class RemovePlanTaskTest extends EngineTestCase
         $task = $this->task();
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
-        $this->domain(TasksStore::class)->delete($this->actor(), $task->id);
+        $this->domain(TasksStore::class)->delete($task->id);
 
         $this->assertDatabaseCount('plan_phase_tasks', 0);
     }
@@ -54,7 +54,7 @@ final class RemovePlanTaskTest extends EngineTestCase
 
     private function phaseOf(PlanResource $plan): PhaseResource
     {
-        return $this->domain(PlansStore::class)->createPhase($this->actor(), $plan->id, new CreatePhaseData('Build', 'It runs.'));
+        return $this->domain(PlansStore::class)->createPhase($plan->id, new CreatePhaseData('Build', 'It runs.'));
     }
 
     private function task(): TaskResource

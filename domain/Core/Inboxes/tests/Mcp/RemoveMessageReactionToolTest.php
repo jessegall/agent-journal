@@ -20,7 +20,7 @@ final class RemoveMessageReactionToolTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesStore::class);
-        $inbox = $inboxes->create($actor, new CreateInboxData('Team'), [$actor]);
+        $inbox = $inboxes->create(new CreateInboxData('Team'), [$actor]);
         $message = $inboxes->createMessage($actor, $inbox->id, new CreateMessageData('Hello'));
         $inboxes->addReaction($actor, $inbox->id, $message->id, Reaction::ThumbsUp);
 

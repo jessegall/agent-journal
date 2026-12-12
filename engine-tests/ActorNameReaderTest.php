@@ -20,8 +20,8 @@ final class ActorNameReaderTest extends EngineTestCase
         $person = User::createFirst('Ada', 'ada@example.com', 'secret-words');
         $actor = $this->actor();
         $actors = $this->domain(ActorsStore::class);
-        $participant = $actors->findOrFail($actors->create($actor)->id);
-        $this->domain(AgentsStore::class)->create($actor, $participant, $this->accountId(), new CreateAgentData('Grace'));
+        $participant = $actors->findOrFail($actors->create()->id);
+        $this->domain(AgentsStore::class)->create($participant, $this->accountId(), new CreateAgentData('Grace'));
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([$person->getKey(), $participant->getKey(), 'unknown']);
 

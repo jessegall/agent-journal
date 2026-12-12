@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\States;
 
-use App\Engine\Actors\KeyedActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -24,7 +23,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     public function test_a_saved_script_answers_an_agent_s_hook(): void
     {
         $user = $this->actor();
-        $agent = $this->domain(ActorsStore::class)->create(KeyedActor::fresh());
+        $agent = $this->domain(ActorsStore::class)->create();
         $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
         $this->domain(ScriptsStore::class)->create($user, new CreateScriptData('Review', $source));
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());

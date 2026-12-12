@@ -38,6 +38,7 @@ use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveDocTag;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\RemoveMethods;
+use Tools\Refactoring\PHP\Tools\RemoveUnusedParameters;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
@@ -84,6 +85,7 @@ final class RefactorTools
         'inline-store-calls' => InlineStoreCalls::class,
         'store-interfaces' => StoreInterfaces::class,
         'yield-blank-lines' => YieldBlankLines::class,
+        'remove-unused-parameters' => RemoveUnusedParameters::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'query-option-calls' => QueryOptionCalls::class,
         'redundant-scopes' => RedundantScopes::class,

@@ -68,7 +68,7 @@ final readonly class DocumentsStore implements ResourceStore
     /**
      * Deletes the document.
      */
-    public function delete(Actor $actor, string $documentId): void
+    public function delete(string $documentId): void
     {
         $this->commands->dispatch(new DeleteDocumentCommand($documentId));
     }
