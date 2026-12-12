@@ -198,7 +198,7 @@ final readonly class ComparedValueScan extends CodeValidator
                 $words = [];
 
                 foreach (ParsedFile::fromPath($file)->classNames() as $class) {
-                    if (Reflector::isTypeAssignableTo($class, Driver::class)) {
+                    if (Reflector::matchesType($class, Driver::class)) {
                         $words[] = $class::key();
                     }
 

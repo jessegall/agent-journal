@@ -51,6 +51,7 @@ final class ScriptTestRun extends ChildModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new test run of the script's working copy, numbered one past its last.
      *

@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('engine_boxes')]
 final class Box extends RootModel
 {
+    // ----------[ Constructors ]----------
+
     public static function create(string $label): self
     {
         $box = new self();
@@ -27,10 +29,14 @@ final class Box extends RootModel
         return $box;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): BoxResource
     {
         return new BoxResource($this->id, $this->label);
     }
+
+    // ----------[ Relations ]----------
 
     /**
      * @return HasMany<Book, $this>

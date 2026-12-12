@@ -271,7 +271,7 @@ final readonly class StateTypeRegistry
      */
     private static function namesEvent(DeclaredType $type): bool
     {
-        return $type->namesClass() && Reflector::isTypeAssignableTo($type->className(), BusMessage::class);
+        return $type->namesClass() && Reflector::matchesType($type->className(), BusMessage::class);
     }
 
     /**

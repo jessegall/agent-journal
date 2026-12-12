@@ -11,6 +11,7 @@ use App\Engine\Records\Events\LinkDeleted;
 use App\Engine\Records\Exceptions\LinkRefused;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\Resources\LinkResource;
+use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -120,6 +121,20 @@ final class Link extends RootModel
         }
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * The condition that the record stands at this end of the link, its type and its id alike.
+     *
+     * @return Closure(Builder<self>): Builder<self>
+     */
+    private static function endIs(string $end, RecordReference $record): Closure
+    {
+        return static fn (Builder $query): Builder => $query
+            ->where("{$end}_type", $record->type)
+            ->where("{$end}_id", $record->id);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -130,29 +145,7 @@ final class Link extends RootModel
     #[Scope]
     protected function ofRecord(Builder $query, RecordReference $record): void
     {
-        $asSource = [
-            [
-                'source_type',
-                $record->type,
-            ],
-            [
-                'source_id',
-                $record->id,
-            ],
-        ];
-
-        $asTarget = [
-            [
-                'target_type',
-                $record->type,
-            ],
-            [
-                'target_id',
-                $record->id,
-            ],
-        ];
-
-        $query->where(static fn (Builder $either) => $either->where($asSource)->orWhere($asTarget));
+        $query->where(self::endIs('source', $record))->orWhere(self::endIs('target', $record));
     }
 
     /**

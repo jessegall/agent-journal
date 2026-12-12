@@ -23,6 +23,12 @@ final class ReflectorTest extends EngineTestCase
         $this->assertFalse(Reflector::exists(OrphanedChild::class));
     }
 
+    public function test_a_class_whose_parent_is_gone_is_a_subtype_of_nothing(): void
+    {
+        $this->assertFalse(Reflector::isStrictSubtype(OrphanedChild::class, Book::class));
+        $this->assertFalse(Reflector::matchesType(OrphanedChild::class, Book::class));
+    }
+
     public function test_a_name_no_file_declares_does_not_exist(): void
     {
         $this->assertFalse(Reflector::exists('Tests\Engine\Fixtures\NoSuchClass'));

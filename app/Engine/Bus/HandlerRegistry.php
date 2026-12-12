@@ -183,7 +183,7 @@ final class HandlerRegistry
      */
     private static function isHandlerOf(string $handler, string $command): bool
     {
-        $isHandler = Reflector::isExistingClass($handler) && Reflector::isTypeAssignableTo(
+        $isHandler = Reflector::isExistingClass($handler) && Reflector::matchesType(
             $handler,
             CommandHandler::class,
         );

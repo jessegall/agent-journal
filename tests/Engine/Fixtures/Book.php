@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('engine_books')]
 final class Book extends ChildModel
 {
+    // ----------[ Constructors ]----------
+
     public static function create(Box $box, string $title): self
     {
         $book = new self();
@@ -28,10 +30,14 @@ final class Book extends ChildModel
         return $book;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): BoxResource
     {
         return new BoxResource($this->id, $this->title);
     }
+
+    // ----------[ Relations ]----------
 
     /**
      * @return BelongsTo<Box, $this>

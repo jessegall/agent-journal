@@ -37,7 +37,7 @@ final class ScriptValidator
      */
     private static function assertRunnable(ScriptHandler $handler): void
     {
-        $isUnknownEvent = $handler->isEvent && ! Reflector::isTypeAssignableTo($handler->trigger, BusMessage::class);
+        $isUnknownEvent = $handler->isEvent && ! Reflector::matchesType($handler->trigger, BusMessage::class);
 
         if ($isUnknownEvent) {
             throw ScriptSyntaxError::at(0, "No event {$handler->trigger} exists.");

@@ -206,14 +206,6 @@ final class Reflector implements Contracts\Reflector
     }
 
     /**
-     * Whether the type is the other type or extends or implements it.
-     */
-    public static function isTypeAssignableTo(string $name, string $type): bool
-    {
-        return is_a($name, $type, true);
-    }
-
-    /**
      * The signature of the closure, its parameters and return type.
      */
     public static function closureSignature(Closure $closure): ReflectedClosure
@@ -500,7 +492,7 @@ final class Reflector implements Contracts\Reflector
      */
     public static function isStrictSubtype(string $name, string $type): bool
     {
-        return is_subclass_of($name, $type);
+        return self::exists($name) && is_subclass_of($name, $type);
     }
 
     /**
@@ -508,7 +500,7 @@ final class Reflector implements Contracts\Reflector
      */
     public static function matchesType(string $name, string $type): bool
     {
-        return is_a($name, $type, true);
+        return self::exists($name) && is_a($name, $type, true);
     }
 
     /**
